@@ -46,17 +46,25 @@ def head_shape():
         parts.append(("e", HC + V((0.297 * s, 0.02, -0.04)), (0.055, 0.055, 0.085)))                    # Ohren
     return blob("Kopf", parts, voxel=0.011, smooth=6)
 
+def hair_wave(P, N):
+    """sanfte Wellen im Haar (-1 … 1): oben laufen die Strähnen quer über den Kopf, an den Seiten und hinten fallen sie"""
+    rel = P - f3(HC)
+    top = smoothstep(0.3, 0.75, N[..., 2])
+    w_top = np.sin(2 * np.pi * (rel[..., 1] + 0.05 * np.sin(rel[..., 0] * 7.0)) / 0.17)       # wenige breite Wellen
+    w_side = np.sin(8.0 * np.arctan2(rel[..., 0], rel[..., 1]) + 3.0 * rel[..., 2])
+    return top * w_top + (1 - top) * w_side
+
 def hair_shape():
     """Dickes, welliges Haar als eine zusammenhängende Haarpracht: eine Kappe über dem Schädel, darauf große runde
     Wellen (die Tolle schwingt nach links oben, volle Seiten, langes Haar im Nacken), alles miteinander verschmolzen."""
-    cap = blob("Haarkappe", [("e", HC + V((0, 0.04, 0.085)), (0.325, 0.315, 0.275)), ("e", HC + V((0, 0.145, -0.04)), (0.305, 0.225, 0.28))], voxel=0.014, smooth=4)
+    cap = blob("Haarkappe", [("e", HC + V((0, 0.07, 0.105)), (0.325, 0.3, 0.27)), ("e", HC + V((0, 0.145, -0.04)), (0.305, 0.225, 0.28))], voxel=0.014, smooth=4)
     L = [  # Ansatz, Stützpunkt, Spitze (ab Kopfmitte), Dicke
-        ((-0.2, -0.2, 0.2), (0.0, -0.36, 0.36), (0.3, -0.2, 0.33), 0.125),      # große Tolle: von rechts vorn nach links oben
+        ((-0.2, -0.17, 0.3), (0.0, -0.33, 0.46), (0.3, -0.18, 0.4), 0.115),     # große Tolle: von rechts vorn nach links oben
         ((-0.24, -0.1, 0.24), (-0.02, -0.2, 0.46), (0.27, -0.06, 0.4), 0.12),   # zweite Welle darüber
         ((-0.16, 0.04, 0.28), (0.02, 0.0, 0.5), (0.24, 0.1, 0.42), 0.115),      # Scheitel
-        ((-0.14, -0.24, 0.17), (-0.3, -0.26, 0.2), (-0.34, -0.14, 0.02), 0.085),  # Büschel an der rechten Schläfe
+        ((-0.16, -0.2, 0.25), (-0.32, -0.22, 0.24), (-0.35, -0.12, 0.04), 0.085),  # Büschel an der rechten Schläfe
         ((-0.24, -0.1, 0.16), (-0.37, -0.05, 0.14), (-0.36, 0.03, -0.06), 0.09),
-        ((0.2, -0.2, 0.2), (0.33, -0.18, 0.2), (0.35, -0.08, 0.0), 0.085),      # linke Schläfe
+        ((0.2, -0.17, 0.27), (0.33, -0.17, 0.24), (0.36, -0.08, 0.02), 0.085),  # linke Schläfe
         ((0.25, -0.06, 0.2), (0.38, 0.0, 0.2), (0.37, 0.08, -0.04), 0.09),
         ((-0.2, 0.12, 0.24), (-0.36, 0.2, 0.3), (-0.4, 0.26, 0.14), 0.095),     # wilde Spitzen hinten rechts
         ((0.2, 0.14, 0.24), (0.34, 0.24, 0.32), (0.4, 0.3, 0.16), 0.095),       # hinten links
@@ -64,7 +72,7 @@ def hair_shape():
         ((-0.2, 0.22, 0.08), (-0.3, 0.33, 0.02), (-0.27, 0.34, -0.14), 0.09),   # Nacken
         ((0.2, 0.22, 0.08), (0.3, 0.33, 0.02), (0.27, 0.34, -0.14), 0.09),
         ((0.0, 0.27, 0.06), (0.0, 0.38, -0.02), (0.0, 0.35, -0.2), 0.1),
-        ((-0.07, -0.25, 0.22), (-0.12, -0.33, 0.2), (-0.17, -0.3, 0.1), 0.06)]  # kleine Strähne in der Stirn
+        ]
     L += [((0.1, -0.16, 0.27), (0.26, -0.2, 0.36), (0.36, -0.1, 0.24), 0.1),      # füllt die Tolle links auf
           ((-0.05, 0.1, 0.3), (-0.2, 0.16, 0.42), (-0.32, 0.12, 0.3), 0.1),       # oben rechts
           ((0.1, 0.2, 0.22), (0.2, 0.34, 0.24), (0.22, 0.38, 0.06), 0.095), ((-0.1, 0.2, 0.22), (-0.2, 0.34, 0.24), (-0.22, 0.38, 0.06), 0.095)]
@@ -74,6 +82,12 @@ def hair_shape():
     locks = [wave("Welle%d" % i, HC + V(a_), HC + V(b_) * 0.95, HC + V(c_) * 0.95, r * 1.28) for i, (a_, b_, c_, r) in enumerate(L)]
     g = join_parts([cap] + locks, "Haare")                                          # alles zu einer Haarpracht verschmelzen:
     finish_skin(g, 0.0095, 1.0, smooth_it=11)                                       # keine Lücken, keine harten Enden, weiche Wellen
+    me = g.data; n = len(me.vertices)                                               # Wellen sanft herausarbeiten
+    P = np.zeros(n * 3, np.float32); me.vertices.foreach_get("co", P); P = P.reshape(n, 3)
+    Nv = np.array([tuple(v.normal) for v in me.vertices], np.float32)
+    P += Nv * (0.0075 * hair_wave(P, Nv))[:, None]
+    me.vertices.foreach_set("co", P.ravel()); me.update()
+    md = g.modifiers.new("Glatt", 'SMOOTH'); md.factor = 0.5; md.iterations = 3; apply_mod(g, md)
     return [g]
 
 def shoe(s):
@@ -164,7 +178,7 @@ def eye_material_b():
     nt.links.new(tex.outputs["Color"], pr.inputs["Base Color"])
     return m
 
-def headphones():
+def headphones(bvh):
     """Kopfhörer um den Hals: zwei runde Muscheln stehen vorn seitlich heraus, der Bügel läuft sichtbar um den Nacken"""
     shells, cush, teal = [], [], []
     for s in (1, -1):
@@ -177,9 +191,21 @@ def headphones():
         shells.append(o)
         cush.append(torus("Polster%d" % s, c - ax * 0.03, ax, 0.084, 0.036, n=18, m=8))
         teal.append(torus("Leuchtring%d" % s, c + ax * 0.034, ax, 0.07, 0.014, n=18, m=6))
-    R = 0.292
-    pts = [V((R * math.sin(a_), 0.01 + R * math.cos(a_), 1.31 + 0.055 * max(0.0, math.cos(a_)))) for a_ in np.linspace(-2.02, 2.02, 17)]
-    shells.append(sweep("Buegel", pts, [0.04] * 17, segs=8, flat=0.55, flat_axis=(0, 0, 1)))
+    # Bügel: liegt rundum auf Schultern und Kapuze auf (von oben auf die Kleidung gelotet), nichts geht durch die Schulter
+    angs = np.linspace(-2.02, 2.02, 21); zs = []
+    ring = lambda a_: (0.285 * math.sin(a_), 0.0 + 0.265 * math.cos(a_))
+    for a_ in angs:
+        x_, y_ = ring(a_); top = 1.2
+        for dx, dy in ((0, 0), (0.03, 0), (-0.03, 0), (0, 0.03), (0, -0.03)):            # höchste Stelle unter der Bandbreite
+            hit = bvh.ray_cast(V((x_ + dx, y_ + dy, 2.2)), V((0, 0, -1)), 2.0)[0]
+            if hit is not None:
+                top = max(top, hit.z)
+        zs.append(top)
+    zs = np.array(zs)
+    for _ in range(2):                                                                   # ruhiger Verlauf, aber nie unter die Kleidung
+        zs = np.maximum(zs, np.convolve(np.pad(zs, 1, mode='edge'), [0.25, 0.5, 0.25], mode='valid'))
+    pts = [V((ring(a_)[0], ring(a_)[1], z_ + 0.03)) for a_, z_ in zip(angs, zs)]
+    shells.append(sweep("Buegel", pts, [0.04] * len(pts), segs=8, flat=0.55, flat_axis=(0, 0, 1)))
     return shells, cush, teal
 
 def backpack(bvh):
@@ -390,6 +416,8 @@ def paint(g):
     # ---- Haare
     hr = sel(T_HAIR)
     hcol = three(HAIR_D, HAIR_M, HAIR_L, smoothstep(0.1, 0.95, 0.75 * lit + 0.25 * (1 - occ)))
+    hw = hair_wave(P, N)
+    hcol = mix(hcol, HAIR_L, 0.14 * np.clip(hw, 0, 1)); hcol = mix(hcol, HAIR_D, 0.16 * np.clip(-hw, 0, 1))    # Wellenkämme heller, Täler dunkler
     lay(hr, mix(hcol, (0.22, 0.1, 0.06), 0.55 * occ))
     # ---- Schuhe
     shm = sel(T_SHOE)
@@ -407,7 +435,7 @@ def paint(g):
     lay(sel(T_PHONE), mix(three((0.56, 0.5, 0.8), (0.8, 0.76, 0.95), (0.95, 0.93, 1.0), lit), (0.3, 0.24, 0.55), 0.4 * occ))
     lay(sel(T_CUSH), three((0.1, 0.06, 0.22), (0.2, 0.13, 0.38), (0.32, 0.23, 0.54), lit))
     lay(sel(T_GLASS), three((0.11, 0.07, 0.24), (0.2, 0.14, 0.4), (0.38, 0.3, 0.62), lit))
-    lay(sel(T_BROW), three((0.2, 0.1, 0.05), (0.32, 0.17, 0.09), (0.46, 0.27, 0.15), lit))
+    lay(sel(T_BROW), three((0.04, 0.03, 0.06), (0.1, 0.08, 0.13), (0.24, 0.21, 0.29), lit))       # fast schwarz: Kontrast zu den Haaren
     lay(sel(T_MOUTH), np.zeros(P.shape, np.float32) + f3((0.5, 0.17, 0.17)))
     lay(sel(T_LACE), mix(three((0.7, 0.66, 0.9), (0.9, 0.88, 0.99), (1.0, 1.0, 1.0), lit), (0.4, 0.34, 0.66), 0.35 * occ))
     lay(sel(T_TAB), three((0.5, 0.42, 0.76), (0.68, 0.61, 0.9), (0.84, 0.79, 0.97), lit))
@@ -451,7 +479,7 @@ def build(out):
     eye_m = eye_material_b()
     eyes, brows, mouth = face_parts(bvh_h, eye_m)
     parts += [mark(o, T_BROW, G_HEAD, "Head") for o in brows] + [mark(o, T_MOUTH, G_HEAD, "Head") for o in mouth]
-    shells, cush, teal = headphones()
+    shells, cush, teal = headphones(bvh_b)
     parts += [mark(o, T_PHONE, G_PHONE, "Chest") for o in shells] + [mark(o, T_CUSH, G_PHONE, "Chest") for o in cush] + [mark(o, T_TEAL, G_PHONE, "Chest") for o in teal]
     main, teal, straps = backpack(bvh_b)
     parts += [mark(o, T_PACK, G_PACK, "Chest") for o in main] + [mark(o, T_TEAL, G_PACK, "Chest") for o in teal] + [mark(o, T_STRAP, G_PACK, "Chest") for o in straps]
