@@ -12,6 +12,7 @@ J = dict(hips=(0, 0, 0.68), spine=(0, 0, 0.82), chest=(0, 0, 1.0), neck=(0, 0.01
          clav=(0.07, 0, 1.24), shoulder=(0.275, 0, 1.225), elbow=(0.43, 0, 0.965), wrist=(0.57, 0, 0.735), palm=(0.63, 0, 0.63),
          hip=(0.15, 0, 0.66), knee=(0.215, -0.01, 0.43), ankle=(0.265, 0, 0.2), toe=(0.29, -0.3, 0.05))       # breiter Stand wie in der Vorlage
 HAND_K = 1.22
+INDEX_CURL = 0.4                                # rechter Zeigefinger: am Knöchel nach unten gebeugt, tippt auf die Bedienfläche
 V = lambda p: Vector(p)
 mir = lambda p: Vector((-p[0], p[1], p[2]))
 
@@ -276,6 +277,14 @@ LAP_V = V((-0.36, 1.0, 0.0)).normalized()       # von hinten (Scharnier) nach vo
 LAP_U = LAP_V.cross(V((0, 0, 1))).normalized()          # Breite, nach links der Figur
 LAP_TK = 0.011
 
+def index_tip(k, c):
+    """Mitte der Zeigefingerkuppe im Maß der Hand (wie in hand_mesh gebaut), bei Beugung c"""
+    p = V((-0.048 * k, 0.108 * k, 0.0)); ang = 0.0
+    for frac, bend in ((0.42, 62), (0.33, 78), (0.25, 55)):
+        ang += math.radians(bend) * c
+        p = p + V((0, math.cos(ang), -math.sin(ang))) * (0.1 * k * frac)
+    return p
+
 def lap_pt(u, v, w, c=None):
     return (c if c is not None else LAP_C) + LAP_U * u + LAP_V * v + V((0, 0, 1)) * w
 
@@ -302,10 +311,18 @@ def hold_pose(arm, tap=0.0, push=0.0, breathe=0.0, nod=0.0, lean=0.0, hop=0.0, r
     wl_now = bone_head(arm, "Hand.L")
     # rechte Hand: Zeigefinger auf der Bedienfläche
     if right is None:
-        tip = lap_pt(-0.075, 0.045, 2 * LAP_TK + 0.004 + tap, C)
-        fin_r = V((0.34, -0.52, -0.78)).normalized(); back_r = V((0.1, -0.5, 0.86))
+        # Der Handrücken liegt gerade in der Verlängerung des Unterarms (kein abgeknicktes Handgelenk); nur der
+        # Zeigefinger beugt sich am Knöchel nach unten zur Bedienfläche.
+        tip = lap_pt(-0.075, 0.045, 2 * LAP_TK + 0.0225 * k + 0.002 + tap, C)
+        loc = index_tip(k, INDEX_CURL); fin_r = V((0.55, -0.8, -0.15)).normalized(); back_r = V((0, 0, 1))
+        for _ in range(3):
+            Zr = (back_r - fin_r * back_r.dot(fin_r)).normalized(); Xr = fin_r.cross(Zr)
+            wr = tip - Matrix((Xr, fin_r, Zr)).transposed() @ loc
+            reach(arm, ".R", wr, (-0.75, 0.2, -0.45))
+            fore = (bone_head(arm, "Hand.R") - bone_head(arm, "ForeArm.R")).normalized()
+            fin_r = (fore + V((0, 0, -0.1))).normalized()                           # Hand folgt dem Unterarm, ganz leicht geneigt
         Zr = (back_r - fin_r * back_r.dot(fin_r)).normalized(); Xr = fin_r.cross(Zr)
-        wr = tip - Matrix((Xr, fin_r, Zr)).transposed() @ V((-0.048 * k, 0.2 * k, -0.03 * k))
+        wr = tip - Matrix((Xr, fin_r, Zr)).transposed() @ loc
     else:
         wr, fin_r, back_r = right
     reach(arm, ".R", wr, (-0.75, 0.2, -0.45)); turn_hand(arm, ".R", fin_r, back_r)
@@ -438,7 +455,7 @@ def build(out):
     tighten_arms(body, J)
     parts = [body, mark(head, T_SKIN, G_HEAD, "Head")] + [mark(o, T_HAIR, G_HEAD, "Head") for o in hair]
     # Hände: rechts zeigt der Zeigefinger (tippt), links stützt die offene Hand den Laptop
-    for s, sfx, curls, th in ((-1, ".R", (0.12, 0.85, 0.9, 0.92), 0.7), (1, ".L", (0.62, 0.62, 0.64, 0.66), 0.0)):
+    for s, sfx, curls, th in ((-1, ".R", (INDEX_CURL, 0.85, 0.9, 0.92), 0.7), (1, ".L", (0.62, 0.62, 0.64, 0.66), 0.0)):
         h = to_tris(hand_mesh("Hand" + sfx, HAND_K, curls, thumb=th), 1100)
         wr, el = V((J["wrist"][0] * s, 0, J["wrist"][2])), V((J["elbow"][0] * s, 0, J["elbow"][2]))
         Y = (wr - el).normalized()
