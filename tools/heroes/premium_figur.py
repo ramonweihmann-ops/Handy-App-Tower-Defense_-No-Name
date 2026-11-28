@@ -191,3 +191,23 @@ def ribbon(name, pts, normals, w, th, segs=8):
             bm.faces.new([a[k], a[(k + 1) % segs], b[(k + 1) % segs], b[k]])
     bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
     return finish(name, bm)
+
+def loop_frame(name, pts, normal, w, th, segs=8):
+    """Geschlossener schlanker Rahmen (Brille): Breite w in der Rahmenebene, Tiefe th entlang normal"""
+    P = [Vector(p) for p in pts]; n = len(P); nn = Vector(normal).normalized(); bm = bmesh.new(); rings = []
+    for i in range(n):
+        t = (P[(i + 1) % n] - P[i - 1]).normalized()
+        c = t.cross(nn).normalized()
+        rings.append([bm.verts.new(P[i] + c * (w * math.cos(a)) + nn * (th * math.sin(a))) for a in [k * 2 * math.pi / segs for k in range(segs)]])
+    for i in range(n):
+        a, b = rings[i], rings[(i + 1) % n]
+        for k in range(segs):
+            bm.faces.new([a[k], a[(k + 1) % segs], b[(k + 1) % segs], b[k]])
+    return finish(name, bm)
+
+def wave(name, p0, p1, p2, r, n=10, segs=10):
+    """Haarwelle: dicke runde Strähne mit weichem, rundem Ende (keine Spitze)"""
+    ts = np.linspace(0, 1, n)
+    pts = [qbez(Vector(p0), Vector(p1), Vector(p2), t) for t in ts]
+    rad = [r * (0.82 + 0.18 * math.sin(math.pi * t)) * (1 - 0.5 * t * t) for t in ts]
+    return sweep(name, pts, rad, segs=segs)

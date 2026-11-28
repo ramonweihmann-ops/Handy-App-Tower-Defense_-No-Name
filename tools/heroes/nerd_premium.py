@@ -47,9 +47,8 @@ def head_shape():
     return blob("Kopf", parts, voxel=0.011, smooth=6)
 
 def hair_shape():
-    """Frisur aus wenigen großen runden Strähnen: eine Kappe über dem Schädel, darauf die Tolle, die nach links oben
-    schwingt, Büschel an den Schläfen und wilde Spitzen am Hinterkopf. Liefert die Teile (nicht verschmolzen: zwischen
-    den Strähnen bleiben klare Furchen)."""
+    """Dickes, welliges Haar als eine zusammenhängende Haarpracht: eine Kappe über dem Schädel, darauf große runde
+    Wellen (die Tolle schwingt nach links oben, volle Seiten, langes Haar im Nacken), alles miteinander verschmolzen."""
     cap = blob("Haarkappe", [("e", HC + V((0, 0.04, 0.085)), (0.325, 0.315, 0.275)), ("e", HC + V((0, 0.145, -0.04)), (0.305, 0.225, 0.28))], voxel=0.014, smooth=4)
     L = [  # Ansatz, Stützpunkt, Spitze (ab Kopfmitte), Dicke
         ((-0.2, -0.2, 0.2), (0.0, -0.36, 0.36), (0.3, -0.2, 0.33), 0.125),      # große Tolle: von rechts vorn nach links oben
@@ -69,8 +68,13 @@ def hair_shape():
     L += [((0.1, -0.16, 0.27), (0.26, -0.2, 0.36), (0.36, -0.1, 0.24), 0.1),      # füllt die Tolle links auf
           ((-0.05, 0.1, 0.3), (-0.2, 0.16, 0.42), (-0.32, 0.12, 0.3), 0.1),       # oben rechts
           ((0.1, 0.2, 0.22), (0.2, 0.34, 0.24), (0.22, 0.38, 0.06), 0.095), ((-0.1, 0.2, 0.22), (-0.2, 0.34, 0.24), (-0.22, 0.38, 0.06), 0.095)]
-    locks = [lock("Straehne%d" % i, HC + V(a_) * 1.0, HC + V(b_) * 0.94, HC + V(c_) * 0.94, r * 1.3, flat=1.0) for i, (a_, b_, c_, r) in enumerate(L)]
-    return [cap] + locks
+    L += [((-0.26, 0.16, 0.0), (-0.36, 0.26, -0.08), (-0.3, 0.3, -0.24), 0.1), ((0.26, 0.16, 0.0), (0.36, 0.26, -0.08), (0.3, 0.3, -0.24), 0.1),   # langes Haar im Nacken
+          ((-0.1, 0.28, -0.02), (-0.14, 0.38, -0.12), (-0.1, 0.36, -0.28), 0.105), ((0.1, 0.28, -0.02), (0.14, 0.38, -0.12), (0.1, 0.36, -0.28), 0.105),
+          ((-0.3, 0.02, 0.1), (-0.4, 0.1, 0.02), (-0.36, 0.16, -0.16), 0.095), ((0.3, 0.02, 0.1), (0.4, 0.1, 0.02), (0.36, 0.16, -0.16), 0.095)]
+    locks = [wave("Welle%d" % i, HC + V(a_), HC + V(b_) * 0.95, HC + V(c_) * 0.95, r * 1.28) for i, (a_, b_, c_, r) in enumerate(L)]
+    g = join_parts([cap] + locks, "Haare")                                          # alles zu einer Haarpracht verschmelzen:
+    finish_skin(g, 0.0095, 1.0, smooth_it=11)                                       # keine Lücken, keine harten Enden, weiche Wellen
+    return [g]
 
 def shoe(s):
     x = J["ankle"][0]
@@ -78,11 +82,14 @@ def shoe(s):
              ("e", (x, 0.08, 0.145), (0.14, 0.125, 0.14)), ("e", (x, 0.0, 0.265), (0.132, 0.14, 0.08)),            # Ferse, Schaft
              ("e", (x, -0.105, 0.04), (0.166, 0.295, 0.052))]                                                     # kräftige Sohle
     g = blob("Schuh", parts, voxel=0.011, smooth=5, ground=True)
-    g.data.transform(Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(-13), 4, 'Z') @ Matrix.Translation((-x, 0, 0)))
-    laces = [rounded_box("Band", (x, -0.17 + 0.08 * i, 0.228 + 0.022 * i), (0.094, 0.026, 0.015), 0.01,
-                         Euler((math.radians(-14), 0, 0))) for i in range(3)]
-    for o in laces:
-        o.data.transform(Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(-13), 4, 'Z') @ Matrix.Translation((-x, 0, 0)))
+    bvh = BVHTree.FromObject(g, bpy.context.evaluated_depsgraph_get())
+    laces = []
+    for i, yy in enumerate((-0.305, -0.245, -0.185)):                                # drei breite Schnürbänder quer über den Spann
+        pts, nrm = [], []
+        for dx in np.linspace(-0.105, 0.105, 9):
+            hit, n, _, _ = bvh.ray_cast(V((x + dx, yy, 1.0)), V((0, 0, -1)), 2.0)
+            pts.append(hit + n * 0.006); nrm.append(n)
+        laces.append(ribbon("Band%d" % i, pts, nrm, 0.022, 0.011))
     out = [g] + laces
     if s < 0:
         out = [mirror_x(o) for o in out]
@@ -91,22 +98,22 @@ def shoe(s):
 # ---------------------------------------------------------------- Zubehör
 
 def glasses(bvh):
-    """kräftiger, eckig-runder Rahmen ohne Gläser, Steg und Bügel bis zu den Ohren"""
+    """schlanker Rahmen mit weich gerundeten Ecken, ohne Gläser; Steg und Bügel bis zu den Ohren"""
     parts = []
     for s in (1, -1):
         pts = []
         for k in range(28):
             a = k * 2 * math.pi / 28
-            u = 0.1 * abs(math.cos(a)) ** 0.42 * (1 if math.cos(a) >= 0 else -1); w = 0.084 * abs(math.sin(a)) ** 0.42 * (1 if math.sin(a) >= 0 else -1)
+            u = 0.1 * abs(math.cos(a)) ** 0.62 * (1 if math.cos(a) >= 0 else -1); w = 0.082 * abs(math.sin(a)) ** 0.62 * (1 if math.sin(a) >= 0 else -1)
             x = (0.128 + u) * s; z = HC.z - 0.015 + w
             hit = bvh.ray_cast(V((x, -2.0, z)), V((0, 1, 0)), 6.0)[0]
             pts.append(V((x, min(hit.y if hit is not None else -0.2, -0.2) - 0.034, z)))
         ys = sum(q.y for q in pts) / len(pts)
         pts = [V((q.x, 0.6 * ys + 0.4 * q.y, q.z)) for q in pts]                                         # fast ebener Rahmen
-        parts.append(loop_tube("Rahmen%d" % s, [tuple(q) for q in pts], 0.025, segs=8))
+        parts.append(loop_frame("Rahmen%d" % s, pts, (0, -1, 0), 0.0125, 0.011))
         a = V((0.23 * s, ys + 0.004, HC.z + 0.02)); b = V((0.305 * s, 0.0, HC.z + 0.03))
-        parts.append(sweep("Buegel%d" % s, [a, a.lerp(b, 0.5) + V((0.012 * s, 0, 0)), b], [0.014, 0.013, 0.012], segs=6))
-    parts.append(sweep("Steg", [V((-0.03, ys - 0.004, HC.z + 0.012)), V((0, ys - 0.012, HC.z + 0.02)), V((0.03, ys - 0.004, HC.z + 0.012))], [0.014] * 3, segs=6))
+        parts.append(sweep("Buegel%d" % s, [a, a.lerp(b, 0.5) + V((0.012 * s, 0, 0)), b], [0.009, 0.009, 0.008], segs=6))
+    parts.append(sweep("Steg", [V((-0.03, ys - 0.004, HC.z + 0.012)), V((0, ys - 0.012, HC.z + 0.02)), V((0.03, ys - 0.004, HC.z + 0.012))], [0.0095] * 3, segs=6))
     return parts
 
 def face_parts(bvh, eye_m):
@@ -158,20 +165,21 @@ def eye_material_b():
     return m
 
 def headphones():
-    """Kopfhörer um den Hals: zwei runde Muscheln vorn seitlich, Bügel hinten herum"""
+    """Kopfhörer um den Hals: zwei runde Muscheln stehen vorn seitlich heraus, der Bügel läuft sichtbar um den Nacken"""
     shells, cush, teal = [], [], []
     for s in (1, -1):
-        c = V((0.2 * s, -0.135, 1.285)); ax = V((0.78 * s, -0.6, 0.18)).normalized()
+        c = V((0.245 * s, -0.15, 1.3)); ax = V((0.8 * s, -0.56, 0.2)).normalized()
         e1 = ax.cross(V((0, 0, 1))).normalized(); e2 = ax.cross(e1)
         o = sphere("Muschel%d" % s, (0, 0, 0), 1.0, segs=(18, 10))
         for v in o.data.vertices:
             q = v.co.copy()
-            v.co = c + e1 * (q.x * 0.112) + e2 * (q.y * 0.112) + ax * (q.z * 0.05 * (1.0 if q.z > 0 else 0.6))
+            v.co = c + e1 * (q.x * 0.118) + e2 * (q.y * 0.118) + ax * (q.z * 0.055 * (1.0 if q.z > 0 else 0.6))
         shells.append(o)
-        cush.append(torus("Polster%d" % s, c - ax * 0.028, ax, 0.08, 0.034, n=18, m=8))
-        teal.append(torus("Leuchtring%d" % s, c + ax * 0.03, ax, 0.066, 0.014, n=18, m=6))
-    pts = [V((0.235 * math.sin(a_), 0.02 + 0.235 * math.cos(a_), 1.285 + 0.03 * math.cos(a_))) for a_ in np.linspace(-2.05, 2.05, 15)]
-    shells.append(sweep("Buegel", pts, [0.034] * 15, segs=8, flat=0.6, flat_axis=(0, 0, 1)))
+        cush.append(torus("Polster%d" % s, c - ax * 0.03, ax, 0.084, 0.036, n=18, m=8))
+        teal.append(torus("Leuchtring%d" % s, c + ax * 0.034, ax, 0.07, 0.014, n=18, m=6))
+    R = 0.292
+    pts = [V((R * math.sin(a_), 0.01 + R * math.cos(a_), 1.31 + 0.055 * max(0.0, math.cos(a_)))) for a_ in np.linspace(-2.02, 2.02, 17)]
+    shells.append(sweep("Buegel", pts, [0.04] * 17, segs=8, flat=0.55, flat_axis=(0, 0, 1)))
     return shells, cush, teal
 
 def backpack(bvh):
@@ -190,11 +198,17 @@ def backpack(bvh):
         straps.append(ribbon("Gurt%d" % s, pts, nrm, 0.04, 0.014))
     return main, teal, straps
 
-def cargo(s):
+def cargo(s, bvh):
+    """aufgesetzte Tasche mit Klappe außen vorn auf dem Oberschenkel: sitzt auf der Hose, folgt der Richtung des Beins"""
     hp, kn = V(J["hip"]), V(J["knee"])
-    ax = (kn - hp).normalized(); c = hp.lerp(kn, 0.55) + V((0.125, -0.005, 0))
-    rot = V((0, 0, -1)).rotation_difference(ax).to_euler()
-    out = [rounded_box("Tasche", c, (0.035, 0.085, 0.085), 0.025, rot), rounded_box("Klappe", c + V((0.008, 0, 0.062)), (0.036, 0.092, 0.036), 0.02, rot)]
+    ax = (kn - hp).normalized(); a = hp.lerp(kn, 0.56)
+    out_d = V((1, -0.3, 0)); out_d = (out_d - ax * out_d.dot(ax)).normalized()
+    hit = bvh.ray_cast(a, out_d, 1.0)[0]                                             # von der Beinachse nach außen: Hosenoberfläche
+    Z = -ax; Y = Z.cross(out_d).normalized()
+    rot = Matrix((out_d, Y, Z)).transposed().to_euler()
+    c = hit + out_d * 0.02
+    out = [rounded_box("Tasche", c, (0.042, 0.098, 0.1), 0.028, rot), rounded_box("Klappe", c + out_d * 0.012 + Z * 0.07, (0.042, 0.106, 0.042), 0.022, rot),
+           sphere("Knopf", tuple(c + out_d * 0.056 + Z * 0.05), 0.016, segs=(10, 6))]
     return [mirror_x(o) for o in out] if s < 0 else out
 
 LAP_W, LAP_D = 0.2, 0.14
@@ -381,13 +395,13 @@ def paint(g):
     shm = sel(T_SHOE)
     scol = three(DARK_D, (0.36, 0.25, 0.62), (0.5, 0.38, 0.78), lit)
     light = three((0.62, 0.56, 0.84), (0.84, 0.8, 0.96), (0.96, 0.94, 1.0), lit)
-    white = np.clip(smoothstep(0.072, 0.064, z) + smoothstep(-0.29, -0.305, y) * (z > 0.05) + smoothstep(0.14, 0.155, y) * (z < 0.23), 0, 1)
+    white = np.clip(smoothstep(0.072, 0.064, z) + smoothstep(-0.345, -0.36, y) * (z > 0.05) + smoothstep(0.14, 0.155, y) * (z < 0.23), 0, 1)
     scol = scol * (1 - white[..., None]) + light * white[..., None]
     scol = mix(scol, (0.24, 0.16, 0.44), 0.8 * smoothstep(0.006, 0.002, np.abs(z - 0.074)))     # Linie über der Sohle
     lay(shm, mix(scol, (0.12, 0.07, 0.26), 0.45 * occ))
     # ---- Rucksack, Gurte, Taschen
     for t_, base in ((T_PACK, ((0.2, 0.12, 0.4), (0.34, 0.23, 0.6), (0.48, 0.36, 0.76))), (T_STRAP, ((0.14, 0.08, 0.3), (0.24, 0.16, 0.45), (0.36, 0.26, 0.6))),
-                     (T_POCKET, ((0.2, 0.12, 0.4), (0.33, 0.23, 0.58), (0.46, 0.34, 0.72)))):
+                     (T_POCKET, ((0.22, 0.14, 0.42), (0.36, 0.26, 0.6), (0.52, 0.4, 0.78)))):
         lay(sel(t_), mix(three(*base, lit), (0.08, 0.04, 0.2), 0.5 * occ))
     # ---- Kopfhörer, Brille, Brauen, Mund, helle Teile
     lay(sel(T_PHONE), mix(three((0.56, 0.5, 0.8), (0.8, 0.76, 0.95), (0.95, 0.93, 1.0), lit), (0.3, 0.24, 0.55), 0.4 * occ))
@@ -409,7 +423,7 @@ FLAT = {T_SKIN: (0.95, 0.72, 0.55), T_CLOTH: (0.76, 0.7, 0.93), T_HAIR: (0.56, 0
         T_POCKET: (0.3, 0.2, 0.52), T_LACE: (0.92, 0.9, 1.0), T_TAB: (0.82, 0.77, 0.96), T_MOUTH: (0.5, 0.2, 0.2), T_CUSH: (0.25, 0.17, 0.44)}
 
 def build(out):
-    body = to_tris(body_shape(), 6500); head = to_tris(head_shape(), 2600); hair = hair_shape(); to_tris(hair[0], 900)
+    body = to_tris(body_shape(), 6500); head = to_tris(head_shape(), 2600); hair = hair_shape(); to_tris(hair[0], 5600)
     dg = bpy.context.evaluated_depsgraph_get()
     bvh_b = BVHTree.FromObject(body, dg); bvh_h = BVHTree.FromObject(head, dg)
     arm = biped(J)
@@ -432,7 +446,7 @@ def build(out):
     for s, sfx in ((1, ".L"), (-1, ".R")):
         sh, laces = shoe(s)
         parts.append(mark(to_tris(sh, 900), T_SHOE, G_BODY, "Foot" + sfx)); parts += [mark(o, T_LACE, G_BODY, "Foot" + sfx) for o in laces]
-        parts += [mark(o, T_POCKET, G_BODY, "UpLeg" + sfx) for o in cargo(s)]
+        parts += [mark(o, T_POCKET, G_BODY, "UpLeg" + sfx) for o in cargo(s, bvh_b)]
     parts += [mark(o, T_GLASS, G_HEAD, "Head") for o in glasses(bvh_h)]
     eye_m = eye_material_b()
     eyes, brows, mouth = face_parts(bvh_h, eye_m)
