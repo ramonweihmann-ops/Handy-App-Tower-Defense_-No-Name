@@ -46,28 +46,93 @@ def head_shape():
              ("e", HC + V((0, -0.285, -0.07)), (0.036, 0.04, 0.034)),                                    # Nase
              ("c", (0, 0.01, 1.27), (0, 0.01, 1.45), 0.088)]                                             # Hals
     for s in (1, -1):
-        parts.append(("e", HC + V((0.297 * s, 0.02, -0.04)), (0.055, 0.055, 0.085)))                    # Ohren
+        parts.append(("e", HC + V((0.312 * s, 0.03, -0.045)), (0.058, 0.06, 0.09)))                     # Ohren, liegen wie in der Vorlage frei unter den Haaren
     return blob("Kopf", parts, voxel=0.011, smooth=6)
 
+def hair_pt(az, el, r):
+    """Punkt um den Kopf: az = Winkel um die Hochachse (0 vorn, +90 links der Figur, 180 hinten), el = Höhenwinkel, r = Abstand"""
+    a_, e_ = math.radians(az), math.radians(el)
+    return HC + V((math.sin(a_) * math.cos(e_), -math.cos(a_) * math.cos(e_), math.sin(e_))) * r
+
+def spline(c, t):
+    """weiche Kurve durch alle Punkte (Catmull-Rom), t von 0 bis 1"""
+    n = len(c) - 1; u = min(max(t, 0.0), 1.0) * n; i = min(int(u), n - 1); f = u - i
+    p0, p1, p2, p3 = c[max(i - 1, 0)], c[i], c[i + 1], c[min(i + 2, n)]
+    return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3)
+
+def leaf_lock(name, c, W, thick=0.48, tilt=14, n=12, segs=12, sq=3.2, root=0.55, peak=0.25, hold=0.38, tip=0.95):
+    """Eine Locke wie in der Vorlage: ein dickes, weiches Blatt mit breiter, gewölbter Oberseite und klarer Kante,
+    das zur Spitze weich zuläuft. c: Punkte von der Wurzel zur Spitze, die Kurve läuft durch alle.
+    W halbe Breite, thick Dicke im Verhältnis dazu, tilt: um so viel Grad steht die untere Kante vom Kopf ab
+    (wie Dachziegel: die obere Kante liegt unter der nächsten Locke, unter der unteren liegt Schatten)."""
+    frame = []
+    for t in np.linspace(0.0, 0.985, n):
+        P = spline(c, t); tan = (spline(c, min(t + 0.02, 1.0)) - spline(c, max(t - 0.02, 0.0))).normalized()
+        rad = (P - HC); rad = (rad - tan * rad.dot(tan)).normalized()
+        frame.append((t, P, rad, tan.cross(rad)))
+    side = 1.0 if frame[n // 2][3].z < 0 else -1.0                                    # die Kante, die nach unten zeigt, ist die freie
+    ct, st = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    pw = lambda v: math.copysign(abs(v) ** (2.0 / sq), v)
+    bm = bmesh.new(); rings = []
+    for t, P, rad, acr in frame:
+        rise = root + (1 - root) * math.sin(math.pi / 2 * min(t / peak, 1.0))
+        fall = math.cos(math.pi / 2 * max(t - hold, 0.0) / (1.0 - hold))
+        w = W * rise * fall ** tip; th = min(thick * W * rise * fall ** 0.5, 0.85 * w)     # läuft in eine weiche Spitze aus, bleibt bis dahin füllig
+        ring = []
+        for k in range(segs):
+            a_ = k * 2 * math.pi / segs; cx, cy = w * pw(math.cos(a_)), th * pw(math.sin(a_))
+            ring.append(bm.verts.new(P + acr * (cx * ct - side * cy * st) + rad * (side * cx * st + cy * ct + 0.3 * th)))
+        rings.append(ring)
+    first = bm.verts.new(frame[0][1] - frame[0][2].cross(frame[0][3]) * (W * 0.2)); last = bm.verts.new(spline(c, 1.0) + frame[-1][2] * (0.06 * thick * W))
+    for k in range(segs):
+        bm.faces.new([first, rings[0][(k + 1) % segs], rings[0][k]]); bm.faces.new([last, rings[-1][k], rings[-1][(k + 1) % segs]])
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(segs):
+            bm.faces.new([r0[k], r0[(k + 1) % segs], r1[(k + 1) % segs], r1[k]])
+    return finish(name, bm)
+
+# Frisur, an der Vorlage ausgemessen (Bildpunkte in Winkel um den Kopf umgerechnet): Alle vorderen Locken entspringen
+# einem Wirbel über der rechten Schläfe. Punkte (az, el, ab) von der Wurzel zur Spitze: Winkel um die Hochachse
+# (0 vorn, +90 links der Figur), Höhenwinkel, Abstand über der Haarmasse; dann halbe Breite und Extras.
+HAIR_LOCKS = [
+    (((-54, 52, -.03), (-32, 49, .01), (-8, 39, .02), (22, 39, .035), (53, 40, .1)), .088, dict(thick=.42, root=.3, peak=.45, hold=.62, tip=.85, n=18, segs=16)),   # Stirnwelle: schmal am Wirbel, hängt zwischen den Brauen am tiefsten, Spitze zeigt nach links
+    (((-56, 60, -.03), (-22, 65, .026), (6, 60, .034), (34, 55, .055), (55, 57, .1), (66, 63, .13)), .08, dict(thick=.52, hold=.66, tip=.85, n=20, segs=16)),      # Schwung darüber, Spitze biegt nach oben auf
+    (((-76, 64, -.03), (-46, 80, .03), (10, 80, .036), (50, 68, .026)), .08, dict(thick=.55, tilt=10, hold=.55, tip=.85, n=16, segs=14)),                         # Scheitelwelle
+    (((-104, 58, -.03), (-130, 72, .016), (140, 74, .018), (98, 60, .014)), .11, dict(thick=.45, tilt=8, hold=.55, tip=.85, n=16, segs=14)),                      # hinterer Scheitel
+    (((-66, 66, -.03), (-82, 60, .012), (-102, 52, .04), (-120, 42, .1)), .1, {}),                                        # rechts oben, steht nach hinten ab
+    (((-54, 58, -.03), (-65, 47, .012), (-80, 36, .03), (-96, 23, .075)), .105, {}),                                        # rechts, große Locke über der Schläfe
+    (((-88, 57, -.03), (-98, 44, .012), (-111, 31, .035), (-125, 17, .09)), .105, {}),                                     # rechts, dahinter
+    (((-46, 48, -.05), (-54, 37, .014), (-63, 26, .024), (-76, 15, .055)), .08, {}),                                         # rechte Schläfe, vor dem Ohr
+    (((-68, 43, -.03), (-76, 33, .01), (-84, 24, .024), (-93, 16, .05)), .085, {}),                                         # rechts, über dem Ohr
+    (((-98, 38, -.03), (-106, 26, .008), (-113, 13, .022), (-118, 0, .055)), .085, {}),                                      # rechts, hinter dem Ohr
+    (((-116, 41, -.03), (-123, 28, .008), (-129, 14, .022), (-133, 1, .06)), .09, {}),
+    (((74, 66, -.03), (90, 60, .012), (108, 52, .035), (124, 43, .09)), .1, {}),                                            # linke Seite ebenso, unter den Wellenspitzen
+    (((60, 55, -.03), (72, 45, .012), (85, 34, .03), (98, 23, .07)), .105, {}),
+    (((90, 57, -.03), (100, 44, .012), (112, 31, .035), (125, 18, .085)), .105, {}),
+    (((56, 46, -.04), (62, 36, .012), (68, 26, .02), (78, 15, .05)), .08, {}),
+    (((70, 43, -.03), (77, 33, .01), (85, 24, .024), (93, 16, .05)), .085, {}),
+    (((98, 38, -.03), (106, 26, .008), (113, 13, .022), (118, 0, .055)), .085, {}),
+    (((116, 41, -.03), (123, 28, .008), (129, 14, .022), (133, 1, .06)), .09, {})]
+for _az in (-152, 180, 152):                                                          # Hinterkopf, obere Reihe (in der Vorlage nicht zu sehen, aus den Seiten abgeleitet)
+    HAIR_LOCKS.append((((_az, 64, -.03), (_az + 4, 44, .006), (_az, 24, .014), (_az - 5, 5, .045)), .11, dict(tilt=10)))
+for _sg in (-1, 1):                                                                   # hinter dem Ohr, untere Reihe
+    HAIR_LOCKS.append((((_sg * 118, 22, -.03), (_sg * 121, 8, .006), (_sg * 124, -6, .014), (_sg * 126, -19, .04)), .08, {}))
+for _az in (-168, 168, -138, 138):                                                    # Nacken
+    HAIR_LOCKS.append((((_az, 30, -.03), (_az, 10, .004), (_az, -6, .012), (_az, -21, .04)), .095, dict(tilt=10)))
+
 def hair_shape():
-    """Dickes, welliges Haar als eine zusammenhängende Haarpracht. Die Wellen laufen geordnet nebeneinander statt
-    kreuz und quer: oben fünf lange Wellen von rechts über den Kopf nach links (die vorderste ist die Tolle), an den
-    Seiten fällt das Haar vor und hinter dem Ohr herab, hinten fällt es vom Wirbel in den Nacken. Alles ist miteinander
-    verschmolzen und kräftig geglättet: weiche, runde Formen ohne Beulen, Lücken oder harte Enden."""
-    cap = blob("Haarkappe", [("e", HC + V((0, 0.07, 0.105)), (0.325, 0.3, 0.27)), ("e", HC + V((0, 0.145, -0.04)), (0.305, 0.225, 0.28))], voxel=0.014, smooth=4)
-    L = []                                       # Ansatz, Stützpunkt, Ende (ab Kopfmitte), Dicke
-    for j, yy in enumerate((-0.2, -0.1, 0.0, 0.1, 0.2)):
-        f = 1.0 if j == 0 else 0.0               # die Tolle steigt höher und kommt weiter nach vorn
-        L.append(((-0.27, yy + 0.02, 0.14), (-0.04, yy - 0.05 - 0.06 * f, 0.5 + 0.03 * f), (0.34, yy, 0.27 + 0.06 * f), 0.118 - 0.004 * j))
-    L += [((-0.24, -0.16, 0.2), (-0.37, -0.16, 0.12), (-0.35, -0.1, -0.06), 0.085), ((-0.28, 0.0, 0.16), (-0.4, 0.04, 0.06), (-0.36, 0.1, -0.14), 0.095),   # rechte Seite
-          ((0.28, -0.14, 0.18), (0.38, -0.12, 0.08), (0.35, -0.06, -0.06), 0.085), ((0.3, 0.02, 0.16), (0.4, 0.06, 0.04), (0.36, 0.12, -0.14), 0.095)]     # linke Seite
-    for a_ in (-1.05, -0.52, 0.0, 0.52, 1.05):   # hinten: fünf Wellen fallen vom Wirbel in den Nacken
-        sx, cy = math.sin(a_), math.cos(a_)
-        L.append(((0.2 * sx, 0.14 + 0.1 * cy, 0.24), (0.36 * sx, 0.1 + 0.3 * cy, 0.1), (0.32 * sx, 0.08 + 0.29 * cy, -0.2), 0.105))
-    locks = [wave("Welle%d" % i, HC + V(a_), HC + V(b_), HC + V(c_), r * 1.28) for i, (a_, b_, c_, r) in enumerate(L)]
-    g = join_parts([cap] + locks, "Haare")
-    finish_skin(g, 0.0095, 1.0, smooth_it=16)
-    return [g]
+    """Frisur neu nach der Vorlage: eine volle Haarmasse, darauf lockere, dicke Locken als weiche Blätter. Vorn zwei
+    große Wellen, die vom Wirbel über der rechten Schläfe nach links schwingen; an den Seiten und hinten liegen die
+    Locken wie Federn übereinander und zeigen nach hinten unten."""
+    cap = blob("Haarkappe", [("e", HC + V((0, 0.09, 0.15)), (0.355, 0.31, 0.285)), ("e", HC + V((0, 0.17, -0.05)), (0.29, 0.19, 0.27))], voxel=0.014, smooth=4)    # Nacken: beginnt erst hinter dem Ohr
+    bvh = BVHTree.FromObject(cap, bpy.context.evaluated_depsgraph_get())
+    def pt(az, el, off):                                                              # Punkt auf der Haarmasse (mindestens auf der Kopfhaut) plus Abstand
+        a_, e_ = math.radians(az), math.radians(el); d = V((math.sin(a_) * math.cos(e_), -math.cos(a_) * math.cos(e_), math.sin(e_)))
+        hit = bvh.ray_cast(HC + d * 1.5, -d, 1.5)[0]
+        return HC + d * (max((hit - HC).length if hit else 0.0, 0.295) + off)
+    locks = [leaf_lock("Locke%d" % i, [pt(*q) for q in ctrl], W, **kw) for i, (ctrl, W, kw) in enumerate(HAIR_LOCKS)]
+    burns = [rounded_box("Kotelette%d" % sg, HC + V((0.286 * sg, -0.07, -0.005)), (0.013, 0.03, 0.042), 0.011) for sg in (1, -1)]
+    return [cap] + locks + burns
 
 def shoe(s):
     x = J["ankle"][0]
@@ -353,7 +418,7 @@ def animate(arm):
 HEM = 0.718                                     # Unterkante des Hoodies
 HOOD_L, HOOD_M, HOOD_D = (0.86, 0.81, 0.98), (0.74, 0.67, 0.93), (0.52, 0.44, 0.78)
 DARK_L, DARK_M, DARK_D = (0.38, 0.27, 0.62), (0.25, 0.16, 0.45), (0.14, 0.08, 0.28)
-HAIR_L, HAIR_M, HAIR_D = (0.72, 0.46, 0.27), (0.55, 0.32, 0.18), (0.34, 0.18, 0.1)
+HAIR_L, HAIR_M, HAIR_D = (0.7, 0.45, 0.33), (0.55, 0.32, 0.22), (0.35, 0.18, 0.12)      # warmes Braun wie in der Vorlage
 SKIN_L, SKIN_M, SKIN_D = (1.0, 0.86, 0.73), (1.0, 0.79, 0.64), (0.92, 0.66, 0.52)
 
 def paint(g):
@@ -412,8 +477,8 @@ def paint(g):
     lay(sk, mix(sc, (0.8, 0.5, 0.4), 0.28 * occ))
     # ---- Haare
     hr = sel(T_HAIR)
-    hcol = three(HAIR_D, HAIR_M, HAIR_L, smoothstep(0.1, 0.95, 0.75 * lit + 0.25 * (1 - occ)))
-    lay(hr, mix(hcol, (0.22, 0.1, 0.06), 0.55 * occ))
+    hcol = three(HAIR_D, HAIR_M, HAIR_L, smoothstep(0.1, 0.95, 0.6 * lit + 0.4 * (1 - occ)))
+    lay(hr, mix(hcol, (0.26, 0.12, 0.07), 0.32 * occ))
     # ---- Schuhe
     shm = sel(T_SHOE)
     scol = three(DARK_D, (0.36, 0.25, 0.62), (0.5, 0.38, 0.78), lit)
@@ -446,7 +511,9 @@ FLAT = {T_SKIN: (0.95, 0.72, 0.55), T_CLOTH: (0.76, 0.7, 0.93), T_HAIR: (0.56, 0
         T_POCKET: (0.3, 0.2, 0.52), T_LACE: (0.92, 0.9, 1.0), T_TAB: (0.82, 0.77, 0.96), T_MOUTH: (0.5, 0.2, 0.2), T_CUSH: (0.25, 0.17, 0.44)}
 
 def build(out):
-    body = to_tris(body_shape(), 6500); head = to_tris(head_shape(), 2600); hair = hair_shape(); to_tris(hair[0], 5600)
+    body = to_tris(body_shape(), 6500); head = to_tris(head_shape(), 2600); hair = hair_shape(); to_tris(hair[0], 900)
+    for i, o in enumerate(hair[1:1 + len(HAIR_LOCKS)]):                              # Locken ausdünnen: die Unterseiten liegen ohnehin in der Haarmasse
+        to_tris(o, 440 if i < 4 else 220)
     dg = bpy.context.evaluated_depsgraph_get()
     bvh_b = BVHTree.FromObject(body, dg); bvh_h = BVHTree.FromObject(head, dg)
     arm = biped(J)
