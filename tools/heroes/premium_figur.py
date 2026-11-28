@@ -211,3 +211,27 @@ def wave(name, p0, p1, p2, r, n=10, segs=10):
     pts = [qbez(Vector(p0), Vector(p1), Vector(p2), t) for t in ts]
     rad = [r * (0.82 + 0.18 * math.sin(math.pi * t)) * (1 - 0.5 * t * t) for t in ts]
     return sweep(name, pts, rad, segs=segs)
+
+def tighten_arms(body, J, r=0.15):
+    """Armknochen wirken nur auf den Arm selbst (Schulterkugel, Ärmel), nicht auf Brust und Rücken: hebt sich der Arm,
+    bleibt der Rumpf stehen und die Schulter bleibt als runde Form erkennbar, statt dass die ganze Seite mitgezogen wird."""
+    sh, el = Vector(J["shoulder"]), Vector(J["elbow"]); ax = el - sh; L = ax.length; ax = ax / L
+    names = {g.index: g.name for g in body.vertex_groups}
+    chest = body.vertex_groups.get("Chest") or body.vertex_groups.new(name="Chest")
+    for v in body.data.vertices:
+        p = Vector((abs(v.co.x), v.co.y, v.co.z)) - sh
+        u = p.dot(ax) / L; rho = (p - ax * (u * L)).length
+        f = max(ramp(u, -0.32, 0.12) * (1 - ramp(rho, r * 0.85, r * 1.15)), ramp(u, 0.45, 0.75))
+        if f >= 0.999:
+            continue
+        moved = 0.0
+        for e in list(v.groups):
+            nm = names[e.group]
+            if nm.startswith(("UpperArm", "ForeArm", "Shoulder", "Hand")):
+                w = e.weight; moved += w * (1 - f)
+                if w * f < 0.002:
+                    body.vertex_groups[e.group].remove([v.index])
+                else:
+                    body.vertex_groups[e.group].add([v.index], w * f, 'REPLACE')
+        if moved > 0.002:
+            chest.add([v.index], moved, 'ADD')

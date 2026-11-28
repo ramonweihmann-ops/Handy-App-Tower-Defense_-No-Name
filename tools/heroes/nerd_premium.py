@@ -292,7 +292,7 @@ def hold_pose(arm, tap=0.0, push=0.0, breathe=0.0, nod=0.0, lean=0.0, hop=0.0, r
         pass                                                                        # der breite Stand steckt schon in der Ruhelage
     rot_world(arm, "Shoulder.R", (0, 1, 0), shrug)                                  # rechte Schulter hebt sich mit dem Arm
     update()
-    C = LAP_C + V((0, -push, 0.4 * push))
+    C = LAP_C + V((0, -push, 0.4 * push + hop))                                     # der Laptop hüpft mit dem Körper mit
     # linke Hand: flach unter der Basis, Finger zeigen schräg nach vorn rechts, Daumen außen
     fin = (LAP_U * 0.92 - LAP_V * 0.38).normalized(); back = V((0, 0, -1))      # Finger zeigen zur linken Kante und greifen um sie
     palm = lap_pt(LAP_W + 0.014 - 0.048 * k, 0.0, -0.004, C)                    # Fingeransatz knapp außerhalb der Kante
@@ -325,8 +325,9 @@ def animate(arm):
              (12, lambda: hold_pose(arm, tap=0.02))]
     def cheer(t):
         up = 0.5 + 0.5 * S(t * 2)
-        wr = V((-0.66, -0.1, 1.36 + 0.16 * up))                                     # weit seitlich: außen an den Haaren vorbei
-        hold_pose(arm, hop=0.1 * abs(S(t)), nod=-6, lean=-2, shrug=10 + 8 * up, right=(wr, V((-0.3, -0.1, 1.0)), V((-1, 0.1, 0.15))))
+        h = 0.1 * abs(S(t))
+        wr = V((-0.63, -0.16, 1.47 + 0.13 * up + h))                                 # ein Arm geht hoch, mit Abstand neben den Haaren
+        hold_pose(arm, hop=h, nod=-6, lean=-2, shrug=4, right=(wr, V((-0.2, -0.08, 1.0)), V((-1, 0.1, 0.1))))
     win = [(i * 6, (lambda t=i / 8.0: cheer(t))) for i in range(9)]
     make_actions(arm, [("Idle", idle), ("Pose", pose), ("Shoot", shoot), ("Victory", win)])
 
@@ -434,6 +435,7 @@ def build(out):
     arm = biped(J)
     mark(body, T_CLOTH, G_BODY)
     auto_bind(body, arm, {"Hips", "Spine", "Chest", "Neck"} | {b + s for b in ("Shoulder", "UpperArm", "ForeArm", "UpLeg", "Leg", "Foot") for s in (".L", ".R")})
+    tighten_arms(body, J)
     parts = [body, mark(head, T_SKIN, G_HEAD, "Head")] + [mark(o, T_HAIR, G_HEAD, "Head") for o in hair]
     # Hände: rechts zeigt der Zeigefinger (tippt), links stützt die offene Hand den Laptop
     for s, sfx, curls, th in ((-1, ".R", (0.12, 0.85, 0.9, 0.92), 0.7), (1, ".L", (0.62, 0.62, 0.64, 0.66), 0.0)):
