@@ -25,9 +25,11 @@ def body_shape():
              ("e", (0, -0.005, 0.755), (0.31, 0.24, 0.06)),                                              # Saum des Hoodies
              ("e", (0, 0, 0.67), (0.27, 0.195, 0.115)),                                                  # Becken
              ("e", (0, 0.17, 1.25), (0.2, 0.105, 0.14))]                                                 # Kapuze im Nacken
-    for k in range(12):                                                                                  # Kragenwulst der Kapuze
-        a = k * 2 * math.pi / 12
-        parts.append(("e", (0.165 * math.sin(a), 0.025 - 0.15 * math.cos(a), 1.325 - 0.035 * math.cos(a)), (0.078, 0.078, 0.07)))
+    for k in range(1, 12):                                                                               # Kragenwulst der Kapuze, vorn offen:
+        a = k * 2 * math.pi / 12                                                                         # kleiner Ausschnitt am Hals
+        end = 0.82 if k in (1, 11) else 1.0
+        parts.append(("e", (0.165 * math.sin(a), 0.025 - 0.15 * math.cos(a), 1.325 - 0.035 * math.cos(a) - 0.012 * (1 - end) * 5),
+                      (0.078 * end, 0.078 * end, 0.07 * end)))
     for s in (1, -1):
         sh, el, wr = [V((p[0] * s, p[1], p[2])) for p in (J["shoulder"], J["elbow"], J["wrist"])]
         d = (wr - el).normalized()
@@ -46,48 +48,24 @@ def head_shape():
         parts.append(("e", HC + V((0.297 * s, 0.02, -0.04)), (0.055, 0.055, 0.085)))                    # Ohren
     return blob("Kopf", parts, voxel=0.011, smooth=6)
 
-def hair_wave(P, N):
-    """sanfte Wellen im Haar (-1 … 1): oben laufen die Strähnen quer über den Kopf, an den Seiten und hinten fallen sie"""
-    rel = P - f3(HC)
-    top = smoothstep(0.3, 0.75, N[..., 2])
-    w_top = np.sin(2 * np.pi * (rel[..., 1] + 0.05 * np.sin(rel[..., 0] * 7.0)) / 0.17)       # wenige breite Wellen
-    w_side = np.sin(8.0 * np.arctan2(rel[..., 0], rel[..., 1]) + 3.0 * rel[..., 2])
-    return top * w_top + (1 - top) * w_side
-
 def hair_shape():
-    """Dickes, welliges Haar als eine zusammenhängende Haarpracht: eine Kappe über dem Schädel, darauf große runde
-    Wellen (die Tolle schwingt nach links oben, volle Seiten, langes Haar im Nacken), alles miteinander verschmolzen."""
+    """Dickes, welliges Haar als eine zusammenhängende Haarpracht. Die Wellen laufen geordnet nebeneinander statt
+    kreuz und quer: oben fünf lange Wellen von rechts über den Kopf nach links (die vorderste ist die Tolle), an den
+    Seiten fällt das Haar vor und hinter dem Ohr herab, hinten fällt es vom Wirbel in den Nacken. Alles ist miteinander
+    verschmolzen und kräftig geglättet: weiche, runde Formen ohne Beulen, Lücken oder harte Enden."""
     cap = blob("Haarkappe", [("e", HC + V((0, 0.07, 0.105)), (0.325, 0.3, 0.27)), ("e", HC + V((0, 0.145, -0.04)), (0.305, 0.225, 0.28))], voxel=0.014, smooth=4)
-    L = [  # Ansatz, Stützpunkt, Spitze (ab Kopfmitte), Dicke
-        ((-0.2, -0.17, 0.3), (0.0, -0.33, 0.46), (0.3, -0.18, 0.4), 0.115),     # große Tolle: von rechts vorn nach links oben
-        ((-0.24, -0.1, 0.24), (-0.02, -0.2, 0.46), (0.27, -0.06, 0.4), 0.12),   # zweite Welle darüber
-        ((-0.16, 0.04, 0.28), (0.02, 0.0, 0.5), (0.24, 0.1, 0.42), 0.115),      # Scheitel
-        ((-0.16, -0.2, 0.25), (-0.32, -0.22, 0.24), (-0.35, -0.12, 0.04), 0.085),  # Büschel an der rechten Schläfe
-        ((-0.24, -0.1, 0.16), (-0.37, -0.05, 0.14), (-0.36, 0.03, -0.06), 0.09),
-        ((0.2, -0.17, 0.27), (0.33, -0.17, 0.24), (0.36, -0.08, 0.02), 0.085),  # linke Schläfe
-        ((0.25, -0.06, 0.2), (0.38, 0.0, 0.2), (0.37, 0.08, -0.04), 0.09),
-        ((-0.2, 0.12, 0.24), (-0.36, 0.2, 0.3), (-0.4, 0.26, 0.14), 0.095),     # wilde Spitzen hinten rechts
-        ((0.2, 0.14, 0.24), (0.34, 0.24, 0.32), (0.4, 0.3, 0.16), 0.095),       # hinten links
-        ((0.0, 0.16, 0.27), (0.02, 0.36, 0.36), (0.04, 0.42, 0.2), 0.105),      # Wirbel am Hinterkopf
-        ((-0.2, 0.22, 0.08), (-0.3, 0.33, 0.02), (-0.27, 0.34, -0.14), 0.09),   # Nacken
-        ((0.2, 0.22, 0.08), (0.3, 0.33, 0.02), (0.27, 0.34, -0.14), 0.09),
-        ((0.0, 0.27, 0.06), (0.0, 0.38, -0.02), (0.0, 0.35, -0.2), 0.1),
-        ]
-    L += [((0.1, -0.16, 0.27), (0.26, -0.2, 0.36), (0.36, -0.1, 0.24), 0.1),      # füllt die Tolle links auf
-          ((-0.05, 0.1, 0.3), (-0.2, 0.16, 0.42), (-0.32, 0.12, 0.3), 0.1),       # oben rechts
-          ((0.1, 0.2, 0.22), (0.2, 0.34, 0.24), (0.22, 0.38, 0.06), 0.095), ((-0.1, 0.2, 0.22), (-0.2, 0.34, 0.24), (-0.22, 0.38, 0.06), 0.095)]
-    L += [((-0.26, 0.16, 0.0), (-0.36, 0.26, -0.08), (-0.3, 0.3, -0.24), 0.1), ((0.26, 0.16, 0.0), (0.36, 0.26, -0.08), (0.3, 0.3, -0.24), 0.1),   # langes Haar im Nacken
-          ((-0.1, 0.28, -0.02), (-0.14, 0.38, -0.12), (-0.1, 0.36, -0.28), 0.105), ((0.1, 0.28, -0.02), (0.14, 0.38, -0.12), (0.1, 0.36, -0.28), 0.105),
-          ((-0.3, 0.02, 0.1), (-0.4, 0.1, 0.02), (-0.36, 0.16, -0.16), 0.095), ((0.3, 0.02, 0.1), (0.4, 0.1, 0.02), (0.36, 0.16, -0.16), 0.095)]
-    locks = [wave("Welle%d" % i, HC + V(a_), HC + V(b_) * 0.95, HC + V(c_) * 0.95, r * 1.28) for i, (a_, b_, c_, r) in enumerate(L)]
-    g = join_parts([cap] + locks, "Haare")                                          # alles zu einer Haarpracht verschmelzen:
-    finish_skin(g, 0.0095, 1.0, smooth_it=11)                                       # keine Lücken, keine harten Enden, weiche Wellen
-    me = g.data; n = len(me.vertices)                                               # Wellen sanft herausarbeiten
-    P = np.zeros(n * 3, np.float32); me.vertices.foreach_get("co", P); P = P.reshape(n, 3)
-    Nv = np.array([tuple(v.normal) for v in me.vertices], np.float32)
-    P += Nv * (0.0075 * hair_wave(P, Nv))[:, None]
-    me.vertices.foreach_set("co", P.ravel()); me.update()
-    md = g.modifiers.new("Glatt", 'SMOOTH'); md.factor = 0.5; md.iterations = 3; apply_mod(g, md)
+    L = []                                       # Ansatz, Stützpunkt, Ende (ab Kopfmitte), Dicke
+    for j, yy in enumerate((-0.2, -0.1, 0.0, 0.1, 0.2)):
+        f = 1.0 if j == 0 else 0.0               # die Tolle steigt höher und kommt weiter nach vorn
+        L.append(((-0.27, yy + 0.02, 0.14), (-0.04, yy - 0.05 - 0.06 * f, 0.5 + 0.03 * f), (0.34, yy, 0.27 + 0.06 * f), 0.118 - 0.004 * j))
+    L += [((-0.24, -0.16, 0.2), (-0.37, -0.16, 0.12), (-0.35, -0.1, -0.06), 0.085), ((-0.28, 0.0, 0.16), (-0.4, 0.04, 0.06), (-0.36, 0.1, -0.14), 0.095),   # rechte Seite
+          ((0.28, -0.14, 0.18), (0.38, -0.12, 0.08), (0.35, -0.06, -0.06), 0.085), ((0.3, 0.02, 0.16), (0.4, 0.06, 0.04), (0.36, 0.12, -0.14), 0.095)]     # linke Seite
+    for a_ in (-1.05, -0.52, 0.0, 0.52, 1.05):   # hinten: fünf Wellen fallen vom Wirbel in den Nacken
+        sx, cy = math.sin(a_), math.cos(a_)
+        L.append(((0.2 * sx, 0.14 + 0.1 * cy, 0.24), (0.36 * sx, 0.1 + 0.3 * cy, 0.1), (0.32 * sx, 0.08 + 0.29 * cy, -0.2), 0.105))
+    locks = [wave("Welle%d" % i, HC + V(a_), HC + V(b_), HC + V(c_), r * 1.28) for i, (a_, b_, c_, r) in enumerate(L)]
+    g = join_parts([cap] + locks, "Haare")
+    finish_skin(g, 0.0095, 1.0, smooth_it=16)
     return [g]
 
 def shoe(s):
@@ -301,7 +279,7 @@ LAP_TK = 0.011
 def lap_pt(u, v, w, c=None):
     return (c if c is not None else LAP_C) + LAP_U * u + LAP_V * v + V((0, 0, 1)) * w
 
-def hold_pose(arm, tap=0.0, push=0.0, breathe=0.0, nod=0.0, lean=0.0, hop=0.0, right=None):
+def hold_pose(arm, tap=0.0, push=0.0, breathe=0.0, nod=0.0, lean=0.0, hop=0.0, right=None, shrug=0.0):
     """Haltung der Vorlage: linke Hand stützt den Laptop von unten, rechter Zeigefinger tippt auf die Bedienfläche.
     tap: Finger hebt sich um so viel (0 = berührt); push: Laptop geht so weit nach vorn; right: andere Lage der rechten
     Hand als (Handgelenk, Finger, Handrücken). Liefert die Lage des Laptops (auch für die Ruhelage)."""
@@ -312,6 +290,7 @@ def hold_pose(arm, tap=0.0, push=0.0, breathe=0.0, nod=0.0, lean=0.0, hop=0.0, r
     rot_world(arm, "Neck", (1, 0, 0), 3 + nod); rot_world(arm, "Head", (1, 0, 0), 4 + nod); rot_world(arm, "Head", (0, 0, 1), 12)   # Blick zum Laptop
     for sfx, sg in ((".L", 1), (".R", -1)):
         pass                                                                        # der breite Stand steckt schon in der Ruhelage
+    rot_world(arm, "Shoulder.R", (0, 1, 0), shrug)                                  # rechte Schulter hebt sich mit dem Arm
     update()
     C = LAP_C + V((0, -push, 0.4 * push))
     # linke Hand: flach unter der Basis, Finger zeigen schräg nach vorn rechts, Daumen außen
@@ -346,8 +325,8 @@ def animate(arm):
              (12, lambda: hold_pose(arm, tap=0.02))]
     def cheer(t):
         up = 0.5 + 0.5 * S(t * 2)
-        wr = V((-0.36, -0.08, 1.5 + 0.1 * up))
-        hold_pose(arm, hop=0.1 * abs(S(t)), nod=-10, lean=-3, right=(wr, V((-0.15, 0.0, 1.0)), V((-1, 0.2, 0))))
+        wr = V((-0.66, -0.1, 1.36 + 0.16 * up))                                     # weit seitlich: außen an den Haaren vorbei
+        hold_pose(arm, hop=0.1 * abs(S(t)), nod=-6, lean=-2, shrug=10 + 8 * up, right=(wr, V((-0.3, -0.1, 1.0)), V((-1, 0.1, 0.15))))
     win = [(i * 6, (lambda t=i / 8.0: cheer(t))) for i in range(9)]
     make_actions(arm, [("Idle", idle), ("Pose", pose), ("Shoot", shoot), ("Victory", win)])
 
@@ -416,8 +395,6 @@ def paint(g):
     # ---- Haare
     hr = sel(T_HAIR)
     hcol = three(HAIR_D, HAIR_M, HAIR_L, smoothstep(0.1, 0.95, 0.75 * lit + 0.25 * (1 - occ)))
-    hw = hair_wave(P, N)
-    hcol = mix(hcol, HAIR_L, 0.14 * np.clip(hw, 0, 1)); hcol = mix(hcol, HAIR_D, 0.16 * np.clip(-hw, 0, 1))    # Wellenkämme heller, Täler dunkler
     lay(hr, mix(hcol, (0.22, 0.1, 0.06), 0.55 * occ))
     # ---- Schuhe
     shm = sel(T_SHOE)
@@ -483,9 +460,15 @@ def build(out):
     parts += [mark(o, T_PHONE, G_PHONE, "Chest") for o in shells] + [mark(o, T_CUSH, G_PHONE, "Chest") for o in cush] + [mark(o, T_TEAL, G_PHONE, "Chest") for o in teal]
     main, teal, straps = backpack(bvh_b)
     parts += [mark(o, T_PACK, G_PACK, "Chest") for o in main] + [mark(o, T_TEAL, G_PACK, "Chest") for o in teal] + [mark(o, T_STRAP, G_PACK, "Chest") for o in straps]
-    for sx in (1, -1):                                                              # zwei flache Bänder der Kapuze
-        hit = bvh_b.ray_cast(V((0.05 * sx, -2.0, 1.17)), V((0, 1, 0)), 6.0)[0]
-        parts.append(mark(rounded_box("Band%d" % sx, hit + V((0, -0.006, -0.02)), (0.016, 0.009, 0.055), 0.007), T_TAB, G_BODY, "Chest"))
+    for sx in (1, -1):                                                              # zwei kurze flache Schnüre der Kapuze:
+        pts, nrm = [], []                                                           # hängen am Kragenende und liegen auf der Brust auf
+        for t in np.linspace(0, 1, 9):
+            hit, n, _, _ = bvh_b.ray_cast(V(((0.085 + 0.012 * t) * sx, -2.0, 1.305 - 0.185 * t)), V((0, 1, 0)), 6.0)
+            pts.append(hit + n * 0.008); nrm.append(n)
+        cord = ribbon("Schnur%d" % sx, pts[:7], nrm[:7], 0.015, 0.008); tip = ribbon("Schnurende%d" % sx, pts[6:], nrm[6:], 0.018, 0.0105)
+        eye = sphere("Oese%d" % sx, tuple(pts[0]), 0.017, segs=(10, 6))
+        for o, t_ in ((cord, T_TAB), (tip, T_CUSH), (eye, T_CUSH)):
+            mark(o, t_, G_BODY); copy_weights(o, body); parts.append(o)
     g = join_parts(parts, "Nerd")
     for p in g.data.polygons:
         p.use_smooth = True
