@@ -592,7 +592,7 @@ def build(out):
     shell, grid = jacket_shell(bvh_b)
     follow.append((shell, T_JACKET))
     leather, metal = jacket_parts(grid, BVHTree.FromObject(shell, bpy.context.evaluated_depsgraph_get()))
-    follow += [(o, T_LEATHER) for o in leather] + [(o, T_METAL) for o in metal]
+    follow += [(o, T_JACKET) for o in leather] + [(o, T_METAL) for o in metal]             # Aufschläge, Kragen, Klappe und Bund haben dieselbe Lederfarbe wie die Jacke
     b_leather, b_metal = belt_parts(bvh_b)
     follow.append((b_leather[0], T_LEATHER))
     parts += [mark(o, T_LEATHER, G_BODY, "Hips") for o in b_leather[1:]] + [mark(o, T_METAL, G_BODY, "Hips") for o in b_metal]
