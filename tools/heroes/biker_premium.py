@@ -38,7 +38,7 @@ def body_shape():
     for s in (1, -1):
         parts.append(("e", (0.185 * s, 0, 1.21), (0.105, 0.125, 0.085)))                                # Schulterpartie
         hp, kn, an = side(J["hip"], s), side(J["knee"], s), side(J["ankle"], s)
-        parts += [("c", hp, kn, 0.124), ("c", kn, an + V((0, 0, 0.12)), 0.112)]
+        parts += [("c", hp, kn, 0.128), ("c", kn, an + V((0, 0, 0.12)), 0.124)]                              # weite Hosenbeine: füllen den Stiefelschaft
     return blob("Koerper", parts, voxel=0.012, smooth=6)
 
 def open_width(z):
@@ -202,8 +202,12 @@ def fist_parts(k):
         fingers.append(sweep("Finger", pts, [r * k] * len(pts), segs=10)); lines.append((pts, r * k))
     th = smooth_line([Vector(q) * k for q in ((-0.056, 0.006, -0.012), (-0.088, 0.03, -0.026), (-0.099, 0.054, -0.04), tuple(FIST_THUMB_TIP))], 4)   # kurz und kräftig
     tr = [k * (0.028 - 0.003 * i / (len(th) - 1)) for i in range(len(th))]
-    gap = min((q - f).length - r - rf for q, r in zip(th[4:], tr[4:]) for pts, rf in lines for f in pts)   # ab dem Ansatz: Daumen und Finger dürfen sich berühren, nicht durchdringen
-    print("FAUST kleinster Abstand Daumen-Finger %.4f" % gap)
+    clear = lambda: min((q - f).length - r - rf for q, r in zip(th[4:], tr[4:]) for pts, rf in lines for f in pts)
+    gap = clear()                                                                                         # ab dem Ansatz: Daumen und Finger dürfen sich berühren, nicht durchdringen
+    if gap < 0.001 * k:                                                                                   # sonst den Daumen so weit nach außen rücken, bis er frei neben dem Zeigefinger liegt
+        for i, q in enumerate(th):
+            q.x -= (0.0015 * k - gap) * min(i / 4.0, 1.0)
+    print("FAUST Abstand Daumen-Finger vorher %.4f, jetzt %.4f" % (gap, clear()))
     thumb = sweep("Daumen", th, tr, segs=10)
     return palm, fingers, thumb
 
@@ -289,7 +293,7 @@ def belt_parts(bvh):
 
 def knee_pad(bvh, s, nr=6, nt=24):
     """Knieschützer, in die Hose eingearbeitet: folgt der Form des Beins, mit eingelassener Fläche und Wulst am Rand"""
-    K = V((J["knee"][0] * s + 0.004 * s, 0, J["knee"][2] + 0.105)); a, b = 0.06, 0.07
+    K = V((J["knee"][0] * s + 0.004 * s, 0, J["knee"][2] + 0.125)); a, b = 0.058, 0.064
     pw = lambda v: math.copysign(abs(v) ** 0.5, v)
     def pt(rho, th):
         u_, v_ = rho * a * pw(math.cos(th)), rho * b * pw(math.sin(th))
@@ -310,28 +314,26 @@ def boot(s):
     x = J["ankle"][0]
     lean = (J["ankle"][0] - J["hip"][0]) / (J["hip"][2] - J["ankle"][2])                                          # Neigung des Beins: der Schaft folgt ihr, das Bein knickt am Knöchel nicht ab
     sx = lambda z: x - lean * (z - 0.22)
-    parts = [("e", (x, -0.09, 0.15), (0.14, 0.238, 0.116)), ("e", (x, -0.25, 0.138), (0.134, 0.142, 0.104)),          # Fuß, runde Kappe
-             ("e", (x, 0.07, 0.17), (0.136, 0.124, 0.14)), ("c", (x, 0.0, 0.22), (sx(0.455), 0.0, 0.455), 0.14)]   # Ferse, Schaft
+    parts = [("e", (x, -0.09, 0.135), (0.14, 0.238, 0.116)), ("e", (x, -0.25, 0.123), (0.134, 0.142, 0.104)),         # Fuß, runde Kappe
+             ("e", (x, 0.07, 0.155), (0.136, 0.124, 0.14)), ("c", (x, 0.0, 0.2), (sx(0.39), 0.0, 0.39), 0.138)]    # Ferse, kurzer Schaft: endet deutlich unter dem Knieschützer
     g = blob("Stiefel", parts, voxel=0.011, smooth=5)
-    sole = blob("Sohle", [("e", (x, -0.095, 0.04), (0.164, 0.296, 0.066)), ("e", (x, 0.07, 0.05), (0.15, 0.14, 0.078))], voxel=0.011, smooth=3, ground=True)
+    sole = blob("Sohle", [("e", (x, -0.095, 0.02), (0.15, 0.27, 0.042)), ("e", (x, 0.07, 0.025), (0.14, 0.13, 0.05))], voxel=0.011, smooth=3, ground=True)   # flache, schmale Sohle: tritt zurück
     bvh = BVHTree.FromObject(g, bpy.context.evaluated_depsgraph_get())
     leather, metal = [], []
-    leather.append(torus("Schaftrand", (sx(0.462), 0, 0.462), (-lean, 0, 1), 0.142, 0.022, n=22, m=8, flat=0.8))       # klarer Rand oben: hier endet der Stiefel, darüber beginnt die Hose
+    leather.append(torus("Schaftrand", (sx(0.4), 0, 0.4), (-lean, 0, 1), 0.14, 0.02, n=22, m=8, flat=0.8))             # klarer Rand oben: hier endet der Stiefel, darüber beginnt die Hose
     pts, nrm = [], []
-    for k in range(33):                                                                                           # breiter Riemen tief um den Schaft, die Schnalle sitzt über dem Spann
+    for k in range(33):                                                                                           # breiter Riemen um den Schaft, vorn die große Schnalle
         a = k * 2 * math.pi / 32; d = V((math.sin(a), -math.cos(a), 0))
-        hit = bvh.ray_cast(V((sx(0.325), 0, 0.325)), d, 2.0)[0]
-        pts.append(hit + d * 0.013); nrm.append(d)
-    leather.append(ribbon("Riemen", pts, nrm, 0.052, 0.013, segs=8))
-    metal += square_frame("Stiefelschnalle", pts[0] + V((0, -0.024, 0)), (1, 0, 0), (0, 0, 1), (0, -1, 0), (0.056, 0.05), w=0.015, th=0.014)
+        hit = bvh.ray_cast(V((sx(0.31), 0, 0.31)), d, 2.0)[0]
+        pts.append(hit + d * 0.012); nrm.append(d)
+    leather.append(ribbon("Riemen", pts, nrm, 0.046, 0.012, segs=8))
+    metal += square_frame("Stiefelschnalle", pts[0] + V((0, -0.022, 0)), (1, 0, 0), (0, 0, 1), (0, -1, 0), (0.054, 0.046), w=0.015, th=0.014)
     pts, nrm = [], []
-    for dx in np.linspace(-0.135, 0.135, 11):                                                                     # schmaler Riemen über dem Spann
-        hit, n, _, _ = bvh.ray_cast(V((x + dx, -0.175, 1.0)), V((0, 0, -1)), 2.0)
-        pts.append(hit + n * 0.009); nrm.append(n)
-    leather.append(ribbon("Spannriemen", pts, nrm, 0.03, 0.011, segs=8))
-    c, n = pts[5], nrm[5]; e1 = V((1, 0, 0)); e2 = n.cross(e1).normalized()
-    metal.append(rounded_box("Spannbeschlag", c + n * 0.012, (0.062, 0.03, 0.009), 0.007, Matrix((e1, e2, n)).transposed().to_euler()))
-    out = [[g, to_tris(sole, 420)], leather, metal]
+    for dx in np.linspace(-0.118, 0.118, 11):                                                                     # helles Metallband über dem Spann zur Fußspitze hin, wie in der Vorlage
+        hit, n, _, _ = bvh.ray_cast(V((x + dx, -0.25, 1.0)), V((0, 0, -1)), 2.0)
+        pts.append(hit + n * 0.008); nrm.append(n)
+    metal.append(ribbon("Spannband", pts, nrm, 0.03, 0.01, segs=8))
+    out = [[g, to_tris(sole, 360)], leather, metal]
     R = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(TOE_OUT), 4, 'Z') @ Matrix.Translation((-x, 0, 0))
     for grp in out:
         for o in grp:
@@ -443,10 +445,10 @@ def paint(g):
     # ---- Stiefel, Leder, Knieschützer, Metall, Leuchte
     bt = sel(T_BOOT)
     bc = three((0.03, 0.02, 0.055), (0.085, 0.06, 0.135), (0.23, 0.18, 0.33), lit)                           # deutlich dunkler als die Hose
-    bc = mix(bc, LEA_L, 0.3 * smoothstep(0.007, 0.003, np.abs(z - 0.125)) * (z > 0.1))                    # Rahmennaht über der Sohle
+    bc = mix(bc, LEA_L, 0.3 * smoothstep(0.006, 0.003, np.abs(z - 0.085)) * (z > 0.06))                    # Rahmennaht über der Sohle
     lay(bt, mix(bc, (0.03, 0.02, 0.06), 0.45 * occ))
     so = three((0.03, 0.02, 0.06), (0.08, 0.06, 0.13), (0.2, 0.16, 0.3), lit)
-    so = mix(so, (0.015, 0.01, 0.04), 0.85 * (z < 0.062) * smoothstep(0.5, 0.85, 0.5 + 0.5 * np.sin((y + 0.3 * ax) * 52)) * (np.abs(N[..., 2]) < 0.6))   # Profilkerben
+    so = mix(so, (0.015, 0.01, 0.04), 0.85 * (z < 0.04) * smoothstep(0.5, 0.85, 0.5 + 0.5 * np.sin((y + 0.3 * ax) * 52)) * (np.abs(N[..., 2]) < 0.6))   # Profilkerben
     lay(sel(T_SOLE), mix(so, (0.01, 0.01, 0.03), 0.4 * occ))
     lay(sel(T_LEATHER), mix(three((0.1, 0.07, 0.16), (0.23, 0.18, 0.32), (0.44, 0.37, 0.57), lit), (0.04, 0.03, 0.08), 0.45 * occ))
     lay(sel(T_PAD), mix(three((0.12, 0.09, 0.19), (0.25, 0.2, 0.36), (0.45, 0.38, 0.6), lit), (0.04, 0.03, 0.08), 0.6 * occ))
