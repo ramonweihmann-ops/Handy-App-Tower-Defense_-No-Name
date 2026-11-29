@@ -43,10 +43,10 @@ def body_shape():
     return blob("Koerper", parts, voxel=0.012, smooth=6)
 
 def open_width(z):
-    """halbe Breite der offenen Jacke in der Höhe z: wie in der Vorlage steht sie von oben bis zum Saum offen, das Hemd
-    ist bis zum Gürtel zu sehen; zum Kragen hin wird die Öffnung weiter"""
+    """halbe Breite der offenen Jacke in der Höhe z: wie in der Vorlage steht sie von oben bis zum Saum weit offen, das
+    Hemd ist bis zum Gürtel zu sehen"""
     t = min(max((z - HEM_Z) / (1.3 - HEM_Z), 0.0), 1.0)
-    return 0.06 + 0.045 * t * t
+    return 0.1 - 0.014 * t
 
 def jacket_shell(bvh, lift=0.02, na=38):
     """Kurze Lederjacke als eigene Schale über dem Rumpf, vorn offen. Liefert die Schale und ihr Gitter:
@@ -113,66 +113,71 @@ def band(name, pts, normals, widths, th, segs=8):
     bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
     return finish(name, bm)
 
-def jacket_parts(grid):
-    """Was auf der offenen Jacke liegt, wie in der Vorlage: breite Aufschläge, die oben in den Kragen übergehen (ein
-    durchgehend umgeschlagenes Stück); die silberne Reißverschlusskante läuft außen am Aufschlag entlang schräg zur
-    Brust und dann senkrecht an der Jackenkante hinab zum Saum; unten an der rechten Kante hängt der Schieber;
-    Taschenklappen mit Niete, Nieten an den Kragenspitzen, Schulterklappen, Bund am Saum. Liefert (Leder, Metall)."""
+LAPEL = ((0.086, 1.272), (0.234, 1.204), (0.104, 1.03))         # Aufschlag (x, z): Ecke am Hals, äußere obere Ecke, Knickpunkt an der Jackenkante
+
+def jacket_parts(grid, bvh):
+    """Was auf der offenen Jacke liegt, an beiden Vorlagenbildern abgelesen: Der Aufschlag ist ein großes Dreieck (vom
+    Hals zur äußeren oberen Ecke und hinab zum Knickpunkt an der Jackenkante). Der Reißverschluss sitzt an der
+    Jackenkante: als kräftige silberne Kante läuft er von der äußeren Ecke des Aufschlags schräg zur Brust und dann
+    senkrecht an der Kante hinab bis zum Saum; rechts endet er im großen Schieber. Darüber liegt der Kragen als eigenes,
+    deutlich abgesetztes Stück um den Nacken, mit je einer Spitze samt Niete auf der Schulter. Dazu die schräge
+    Taschenklappe mit Niete rechts und der Bund am Saum. Liefert (Leder, Metall)."""
     leather, metal = [], []
-    nj, na = len(grid), len(grid[0]); j0 = 4                                                              # ab dieser Reihe ist die Jacke umgeschlagen
-    L = list(range(na)); R = L[::-1]
-    def lap_w(j):                                                                                         # halbe Breite des Aufschlags: unten spitz, an der Brust breit, zum Kragen etwas schmaler
-        t = (j - j0) / float(nj - 1 - j0)
-        return 0.008 + 0.054 * math.sin(math.pi / 2 * min(t / 0.5, 1.0)) ** 0.9 - 0.026 * max(t - 0.5, 0.0) / 0.5     # breit an der Brust, bleibt oben vor der Ärmelkugel
-    def at(j, cols, dist):                                                                                # Punkt in Reihe j im Abstand dist von der Jackenkante
-        e = grid[j][cols[0]][0]; c = dist / (grid[j][cols[1]][0] - e).length; i0 = int(c)
-        return grid[j][cols[i0]][0].lerp(grid[j][cols[i0 + 1]][0], c - i0), grid[j][cols[i0]][1]
-    sp = (grid[nj - 1][1][0] - grid[nj - 1][0][0]).length
-    out_ = {nj - 3: 0.008, nj - 2: 0.024, nj - 1: 0.048}                                                  # oben schwenkt der Aufschlag in weitem Bogen nach außen in den Kragen ein
-    shr = lambda j: 1.0 if j < nj - 2 else 0.86 if j == nj - 2 else 0.72
-    ia = int((lap_w(nj - 1) + 0.048 + 0.04) / sp) + 1
-    def side_pts(cols):
-        P_, N_, W_ = [], [], []
-        for j in range(j0, nj):
-            p, n = at(j, cols, lap_w(j) + out_.get(j, 0.0)); P_.append(p + n * 0.021); N_.append(n); W_.append(lap_w(j) * shr(j))
-        return P_, N_, W_
-    pl, nl, wl = side_pts(L); pr, nr, wr_ = side_pts(R)
-    pc, nc = [], []
-    for i in range(ia, na - ia):                                                                          # Kragen um den Nacken
-        p, n = grid[nj - 1][i]; pc.append(p + n * 0.021 + V((0, 0, 0.004))); nc.append(n)
-    pts = pl + pc + pr[::-1]; nrm = nl + nc + nr[::-1]; wd = wl + [0.038] * len(pc) + wr_[::-1]
-    pts, nrm, wd = smooth_line(pts, 2, (nrm, wd))
-    leather.append(band("Umschlag", pts, nrm, wd, 0.012, segs=6))
-    for s, cols in ((1, L), (-1, R)):                                                                     # s = 1: linke Körperseite (Kante bei i = 0)
-        zp, zn = [], []
-        for j in range(nj - 1):                                                                           # Reißverschlusskante: unten auf der Jackenkante, ab der Brust außen am Aufschlag
-            if j < j0:
-                p, n = grid[j][cols[0]]; zp.append(p + n * 0.006)
-            else:
-                p, n = at(j, cols, lap_w(j) + out_.get(j, 0.0) + lap_w(j) * shr(j) - 0.004)
-                zp.append(p + n * (0.006 + 0.028 * min((j - j0 + 1) / 2.0, 1.0)))
-            zn.append(n)
-        zp, zn = smooth_line(zp, 3, (zn,))
-        metal.append(band("Zipper%d" % s, zp, zn, [0.0085] * len(zp), 0.0055, segs=6))
-        p, n = at(nj - 3, cols, lap_w(nj - 3) * 0.9); metal.append(sphere("Niete", tuple(p + n * 0.037), 0.017, segs=(8, 5)))   # Niete an der Kragenspitze
-        # Taschenklappe mit Niete auf der Vorderseite
-        pk, pn = grid[2][cols[6]]; e1 = (grid[2][cols[7]][0] - grid[2][cols[5]][0]).normalized() * s; e2 = e1.cross(pn)
-        rot = Matrix((e1, pn, e2)).transposed().to_euler()
-        leather.append(rounded_box("Klappe%d" % s, pk + pn * 0.006 + e2 * 0.012, (0.058, 0.012, 0.028), 0.01, rot))
-        metal.append(sphere("Niete", tuple(pk + pn * 0.022 + e2 * 0.004), 0.016, segs=(8, 5)))
-    p0, n0 = grid[1][na - 1]                                                                              # Schieber: hängt unten an der rechten Jackenkante
-    metal += [rounded_box("Schieber", p0 + n0 * 0.018 + V((0, 0, -0.016)), (0.017, 0.009, 0.034), 0.007),
-              torus("Schieberoese", p0 + n0 * 0.02 + V((0, 0, 0.028)), n0, 0.014, 0.006, n=10, m=6)]
+    nj, na = len(grid), len(grid[0])
+    def on(x, z, lift):
+        for dz in (0.0, -0.01, -0.02, -0.035, -0.05):
+            hit, n, _, _ = bvh.ray_cast(V((x, -1.5, z + dz)), V((0, 1, 0)), 4.0)
+            if hit is not None and n.y < -0.05:
+                return hit + n * lift, n
+        raise RuntimeError("Jacke nicht getroffen bei %.3f %.3f" % (x, z))
+    for s in (1, -1):
+        N_, C_, B_ = [V((x * s, 0, z)) for x, z in LAPEL]
+        tri = [N_, C_, B_]; outline = []
+        for k in range(3):                                                                                # Dreieck mit weich gerundeten Ecken
+            P, prev, nxt = tri[k], tri[k - 1], tri[(k + 1) % 3]
+            outline += [P + (prev - P) * 0.14, P * 0.84 + (prev + nxt) * 0.08, P + (nxt - P) * 0.14, P + (nxt - P) * 0.38, P + (nxt - P) * 0.62]
+        cen = (N_ + C_ + B_) / 3.0
+        bm = bmesh.new(); m = len(outline)
+        top = [[bm.verts.new(on(q.x, q.z, 0.017 * min(1.0, 2.2 * (1 - r) + 0.55))[0]) for q in [cen + (o - cen) * r for o in outline]] for r in (1.0, 0.72, 0.4)]
+        mid = bm.verts.new(on(cen.x, cen.z, 0.017)[0]); skirt = [bm.verts.new(on(o.x, o.z, 0.0)[0]) for o in outline]
+        order = (lambda q: q) if s > 0 else (lambda q: q[::-1])
+        for k in range(m):
+            k1 = (k + 1) % m
+            bm.faces.new(order([skirt[k], skirt[k1], top[0][k1], top[0][k]]))
+            for r0, r1 in zip(top, top[1:]):
+                bm.faces.new(order([r0[k], r0[k1], r1[k1], r1[k]]))
+            bm.faces.new(order([top[-1][k], top[-1][k1], mid]))
+        leather.append(finish("Aufschlag%d" % s, bm))
+        # Reißverschluss: sitzt an der Jackenkante. Auf dem Aufschlag ist das die schräge untere Kante, darunter die Vorderkante.
+        e = (B_ - C_).normalized(); inw = V((-e.z, 0, e.x)) * s; inw = inw if (cen - C_).dot(inw) > 0 else -inw
+        zl = [on(*(lambda q: (q.x, q.z))(C_ + e * ((B_ - C_).length * t) + inw * 0.02), 0.028)[0] for t in (0.08, 0.3, 0.5, 0.7, 0.88)]
+        xb = B_.x + 0.012 * s
+        zl += [on(xb, z, 0.012)[0] for z in (B_.z - 0.03, B_.z - 0.055, 0.985, HEM_Z + 0.012)]
+        zl = smooth_line(zl, 3)
+        metal.append(sweep("Zipper%d" % s, zl, [0.0135] * len(zl), segs=8))
+        end, n_end = on(xb, HEM_Z + 0.004, 0.014)
+        if s < 0:                                                                                         # rechts: großer Schieber mit Öse, wie in der Vorlage
+            metal += [rounded_box("Schieber", end + V((0, -0.004, -0.02)), (0.022, 0.011, 0.04), 0.008),
+                      rounded_box("Schieberkopf", end + V((0, -0.004, 0.03)), (0.016, 0.012, 0.016), 0.007)]
+        else:
+            metal.append(sphere("Zipperende", tuple(end), 0.015, segs=(8, 5)))
+    # schräge Taschenklappe mit großer Niete, rechts unten auf der Brust (wie in der Vorlage nur auf dieser Seite)
+    pk, pn = on(-0.19, 1.0, 0.007); e1 = V((1, 0, 0.32)).normalized(); e1 = (e1 - pn * e1.dot(pn)).normalized(); e2 = e1.cross(pn)
+    leather.append(rounded_box("Klappe", pk, (0.066, 0.011, 0.03), 0.01, Matrix((e1, pn, e2)).transposed().to_euler()))
+    metal.append(sphere("Niete", tuple(pk + pn * 0.014 - e1 * 0.012), 0.021, segs=(10, 6)))
     hem = grid[0]                                                                                         # Bund am Saum der kurzen Jacke
     leather.append(ribbon("Bund", [p + n * 0.004 for p, n in hem], [n for _, n in hem], 0.02, 0.011, segs=6))
-    for s in (1, -1):                                                                                     # Schulterklappe: liegt als Band auf der Schulter, vom Kragen zur Schulterspitze, mit Niete
-        pts, nrm = [], []
-        for j in range(nj - 2, nj - 9, -1):
-            q = min((c for c in grid[j] if c[0].x * s > 0), key=lambda c: abs(c[0].y - 0.01))
-            pts.append(q[0] + q[1] * 0.009); nrm.append(q[1])
-        pts, nrm = smooth_line(pts, 2, (nrm,))
-        leather.append(band("Schulterklappe%d" % s, pts, nrm, [0.034] * len(pts), 0.008, segs=8))
-        metal.append(sphere("Niete", tuple(pts[-4] + nrm[-4] * 0.012), 0.016, segs=(8, 5)))
+    # Kragen: deutlich abgesetztes Stück um den Nacken, vorn läuft es auf jeder Schulter in eine Spitze mit Niete aus
+    top = grid[nj - 1]; i0 = 2
+    side_pt = lambda j, s: min((c for c in grid[j] if c[0].x * s > 0), key=lambda c: abs(c[0].y + 0.085))
+    wing = lambda s: [side_pt(j, s) for j in (nj - 7, nj - 6, nj - 5, nj - 4, nj - 3, nj - 2)]                    # von der Spitze vorn auf der Schulter hinauf zum Hals
+    pts = [q[0] + q[1] * 0.02 for q in wing(1)] + [p + n * 0.02 + V((0, 0, 0.006)) for p, n in top[i0 + 3:na - i0 - 3]] + [q[0] + q[1] * 0.02 for q in wing(-1)[::-1]]
+    nrm = [q[1] for q in wing(1)] + [n for _, n in top[i0 + 3:na - i0 - 3]] + [q[1] for q in wing(-1)[::-1]]
+    nw = len(pts); wd = [0.024 + 0.022 * min(k, nw - 1 - k, 3) / 3.0 for k in range(nw)]                    # an den Spitzen schmal, im Nacken breit
+    pts, nrm, wd = smooth_line(pts, 2, (nrm, wd))
+    leather.append(band("Kragen", pts, nrm, wd, 0.016, segs=8))
+    for s in (1, -1):
+        q = side_pt(nj - 6, s); metal.append(sphere("Niete", tuple(q[0] + q[1] * 0.038), 0.022, segs=(10, 6)))
     return leather, metal
 
 # ---------------------------------------------------------------- Kette
@@ -586,7 +591,7 @@ def build(out):
     follow = []                                                                                          # liegt auf Rumpf oder Hose und bewegt sich mit ihnen
     shell, grid = jacket_shell(bvh_b)
     follow.append((shell, T_JACKET))
-    leather, metal = jacket_parts(grid)
+    leather, metal = jacket_parts(grid, BVHTree.FromObject(shell, bpy.context.evaluated_depsgraph_get()))
     follow += [(o, T_LEATHER) for o in leather] + [(o, T_METAL) for o in metal]
     b_leather, b_metal = belt_parts(bvh_b)
     follow.append((b_leather[0], T_LEATHER))
