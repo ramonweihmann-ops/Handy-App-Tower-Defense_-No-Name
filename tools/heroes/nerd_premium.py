@@ -134,28 +134,29 @@ def leaf_lock(name, c, W, thick=0.46, tilt=6, n=17, segs=14, sq=2.4, root=0.55, 
 # (0 vorn, +90 links der Figur), Höhenwinkel, Abstand über der Haarmasse; dann halbe Breite und Extras.
 HAIR_LOCKS = [
     # vorn und oben
-    (((-54, 52, -.03), (-32, 49, .01), (-8, 39, .02), (22, 39, .035), (53, 40, .1)), .088, dict(thick=.44, tilt=12, root=.3, peak=.45, hold=.62, tip=.85, n=18, segs=16)),   # Stirnwelle: schmal am Wirbel, hängt zwischen den Brauen am tiefsten, Spitze zeigt nach links
+    (((-54, 52, -.03), (-32, 49, .006), (-8, 39, .01), (22, 39, .014), (53, 40, .04)), .088, dict(thick=.44, tilt=5, root=.3, peak=.45, hold=.62, tip=.85, n=18, segs=16)),   # Stirnwelle: schmal am Wirbel, hängt zwischen den Brauen am tiefsten, Spitze zeigt nach links
     (((-56, 60, -.03), (-24, 67, .03), (4, 58, .036), (32, 53, .055), (55, 56, .095), (66, 61, .115)), .09, dict(thick=.52, tilt=12, hold=.66, tip=.85, n=20, segs=16)),      # Schwung darüber, Spitze biegt nach oben auf
     (((-80, 62, -.03), (-60, 78, .03), (0, 80, .036), (66, 78, .03), (104, 64, .024)), .135, dict(hold=.6)),                  # eine große Welle über den Scheitel
     (((8, 67, .0), (30, 68, .022), (52, 68, .0)), .075, dict(thick=.7, sq=2.0, hold=.5)),                                  # füllt die Mulde zwischen Schwung und Scheitelwelle
-    # rechte Seite
-    (((-62, 62, -.03), (-82, 54, .012), (-104, 50, .03), (-126, 38, .06), (-140, 24, .07)), .12, {}),                       # oben, schwingt nach hinten
-    (((-48, 50, -.05), (-58, 38, .014), (-72, 30, .022), (-86, 21, .035), (-96, 15, .05)), .1, {}),                        # Schläfe, über dem Ohr
-    (((-106, 42, -.03), (-120, 28, .01), (-126, 12, .018), (-136, -4, .03), (-131, -19, .045)), .1, {}),                    # hinter dem Ohr
+    # rechte Seite: liegt am Kopf an, die Spitzen stehen nur wenig ab
+    (((-62, 62, -.03), (-82, 54, .008), (-104, 50, .014), (-126, 38, .02), (-140, 24, .026)), .12, {}),                     # oben, schwingt nach hinten
+    (((-48, 50, -.05), (-58, 38, .006), (-72, 30, .008), (-86, 21, .01), (-96, 14, .014)), .1, dict(tilt=3)),               # Schläfe, über dem Ohr
+    (((-106, 42, -.03), (-120, 28, .006), (-126, 12, .01), (-136, -6, .014), (-131, -22, .02)), .1, dict(tilt=3)),          # hinter dem Ohr
     # linke Seite
-    (((78, 60, -.03), (92, 52, .012), (112, 48, .03), (130, 36, .06), (142, 22, .07)), .12, {}),
-    (((56, 48, -.04), (64, 37, .014), (76, 29, .022), (88, 21, .035), (96, 15, .05)), .1, {}),
-    (((106, 42, -.03), (120, 28, .01), (126, 12, .018), (136, -4, .03), (131, -19, .045)), .1, {}),
+    (((78, 60, -.03), (92, 52, .008), (112, 48, .014), (130, 36, .02), (142, 22, .026)), .12, {}),
+    (((56, 48, -.04), (64, 37, .006), (76, 29, .008), (88, 21, .01), (96, 14, .014)), .1, dict(tilt=3)),
+    (((106, 42, -.03), (120, 28, .006), (126, 12, .01), (136, -6, .014), (131, -22, .02)), .1, dict(tilt=3)),
     # Scheitel und Hinterkopf (in der Vorlage nicht zu sehen): breite Bahnen, die dicht an dicht vom Wirbel aus schräg nach
     # links unten schwingen und sich überlappen, damit von hinten und von oben nirgends eine Lücke bleibt
-    (((-150, 84, -.02), (150, 80, .012), (118, 64, .016), (102, 50, .03)), .085, dict(thick=.6, sq=2.0)),
-    (((-172, 76, -.02), (160, 60, .0), (136, 43, .008), (122, 30, .035)), .085, dict(thick=.6, sq=2.0)),
-    (((-150, 74, -.02), (176, 56, .012), (150, 37, .018), (134, 20, .024), (128, 6, .045)), .085, dict(thick=.6, sq=2.0)),
-    (((-140, 68, -.02), (-176, 50, .0), (160, 30, .006), (146, 11, .012), (140, -5, .04)), .085, dict(thick=.6, sq=2.0)),
-    (((-132, 60, -.02), (-163, 42, .012), (173, 23, .018), (158, 5, .024), (152, -12, .05)), .085, dict(thick=.6, sq=2.0)),
-    (((-124, 50, -.02), (-150, 33, .0), (-173, 15, .006), (171, -3, .012), (165, -18, .04)), .085, dict(thick=.6, sq=2.0)),
-    (((-120, 38, -.02), (-143, 23, .012), (-162, 6, .018), (-176, -10, .024), (178, -22, .05)), .08, dict(thick=.6, sq=2.0)),
-    (((-118, 27, -.02), (-136, 13, .0), (-151, -3, .008), (-161, -18, .035)), .08, dict(thick=.6, sq=2.0))]
+    (((-150, 84, -.02), (150, 80, .012), (118, 64, .016), (102, 50, .022)), .085, dict(thick=.6, sq=2.0)),
+    (((-172, 76, -.02), (160, 60, .0), (136, 43, .008), (122, 30, .02)), .085, dict(thick=.6, sq=2.0)),
+    (((-150, 74, -.02), (176, 56, .012), (150, 37, .018), (134, 20, .022), (128, 4, .024)), .085, dict(thick=.6, sq=2.0)),
+    (((-140, 68, -.02), (-176, 50, .0), (160, 30, .006), (146, 11, .012), (140, -9, .02)), .085, dict(thick=.6, sq=2.0)),
+    (((-132, 60, -.02), (-163, 42, .012), (173, 23, .018), (158, 4, .022), (152, -17, .024)), .085, dict(thick=.6, sq=2.0)),
+    (((-124, 50, -.02), (-150, 33, .0), (-173, 15, .006), (171, -5, .012), (165, -24, .02)), .085, dict(thick=.6, sq=2.0)),
+    (((-120, 38, -.02), (-143, 23, .012), (-162, 6, .018), (-176, -12, .022), (178, -28, .024)), .08, dict(thick=.6, sq=2.0)),
+    (((-118, 27, -.02), (-136, 13, .0), (-151, -5, .008), (-161, -24, .02)), .08, dict(thick=.6, sq=2.0)),
+    (((-112, 12, -.02), (-128, 2, .0), (-141, -12, .008), (-148, -26, .018)), .075, dict(thick=.6, sq=2.0))]
 
 def keep_largest(g):
     """nur die größte zusammenhängende Hülle behalten: beim Verschmelzen entstehen innen eingeschlossene Hohlräume,
@@ -184,7 +185,7 @@ def hair_shape():
     """Frisur neu nach der Vorlage: eine volle Haarmasse, darauf lockere, dicke Locken als weiche Blätter. Vorn zwei
     große Wellen, die vom Wirbel über der rechten Schläfe nach links schwingen; an den Seiten und hinten liegen die
     Locken wie Federn übereinander und zeigen nach hinten unten."""
-    cap = blob("Haarkappe", [("e", HC + V((0, 0.09, 0.15)), (0.355, 0.31, 0.285)), ("e", HC + V((0, 0.19, -0.06)), (0.26, 0.17, 0.25))], voxel=0.014, smooth=4)    # Nacken: beginnt erst hinter dem Ohr
+    cap = blob("Haarkappe", [("e", HC + V((0, 0.09, 0.15)), (0.335, 0.31, 0.285)), ("e", HC + V((0, 0.17, 0.0)), (0.265, 0.2, 0.19))], voxel=0.014, smooth=4)    # Nacken: beginnt erst hinter dem Ohr
     bvh = BVHTree.FromObject(cap, bpy.context.evaluated_depsgraph_get())
     def pt(az, el, off):                                                              # Punkt auf der Haarmasse (mindestens auf der Kopfhaut) plus Abstand
         a_, e_ = math.radians(az), math.radians(el); d = V((math.sin(a_) * math.cos(e_), -math.cos(a_) * math.cos(e_), math.sin(e_)))
@@ -554,8 +555,8 @@ def paint(g):
     lay(sk, mix(sc, (0.8, 0.5, 0.4), 0.28 * occ))
     # ---- Haare
     hr = sel(T_HAIR)
-    hcol = three(HAIR_D, HAIR_M, HAIR_L, smoothstep(0.1, 0.95, 0.6 * lit + 0.4 * (1 - occ)))
-    lay(hr, mix(hcol, (0.26, 0.12, 0.07), 0.32 * occ))
+    hcol = three(HAIR_D, HAIR_M, HAIR_L, smoothstep(0.1, 0.95, 0.75 * lit + 0.25 * (1 - occ)))
+    lay(hr, mix(hcol, (0.3, 0.15, 0.09), 0.2 * occ))                        # Vertiefungen nur leicht abdunkeln, damit unter den Wellen keine dunklen Flächen stehen
     # ---- Schuhe
     shm = sel(T_SHOE)
     scol = three(DARK_D, (0.36, 0.25, 0.62), (0.5, 0.38, 0.78), lit)
