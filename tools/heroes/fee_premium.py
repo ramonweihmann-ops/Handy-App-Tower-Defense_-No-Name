@@ -17,7 +17,7 @@ HC = V((0.0, 0.035, 1.69))                      # Schädelmitte
 SKULL = (0.178, 0.19, 0.19)                     # Halbachsen des Schädels (Haare legen 2–3 cm darauf)
 J = dict(hips=(0, 0.01, 1.0), spine=(0, 0.01, 1.1), chest=(0, 0.01, 1.22), neck=(0, 0.01, 1.4), head=(0, 0.02, 1.5), top=(0, 0.03, 1.92),
          clav=(0.035, 0.0, 1.38), shoulder=(0.13, 0.01, 1.35), elbow=(0.215, 0.02, 1.17), wrist=(0.3, 0.0, 1.02), palm=(0.345, -0.02, 0.955),
-         hip=(0.075, 0.0, 0.97), knee=(0.075, -0.005, 0.52), ankle=(0.072, 0.008, 0.165), toe=(0.075, -0.12, 0.03))
+         hip=(0.09, 0.0, 0.97), knee=(0.085, 0.0, 0.52), ankle=(0.08, 0.008, 0.165), toe=(0.075, -0.12, 0.03))
 HAND_K = 0.6
 WAIST_Z, HEM_Z = 1.13, 0.82                     # Ansatz der Rockblätter, unterster Rand
 
@@ -77,11 +77,35 @@ def body_shape():
         parts += [("e", sh + V((-0.008 * s, 0, 0.004)), (0.043, 0.042, 0.042)), ("c", sh, el, 0.031), ("e", el, (0.028, 0.028, 0.028)),
                   ("c", el, el.lerp(wr, 0.5), 0.028), ("c", el.lerp(wr, 0.5), wr + d * 0.012, 0.022)]
         hp, kn, an = [V((p[0] * s, p[1], p[2])) for p in (J["hip"], J["knee"], J["ankle"])]
-        mid = hp.lerp(kn, 0.45)
-        parts += [("c", hp + V((0, 0.0, 0.02)), mid, 0.073), ("c", mid, kn, 0.056), ("e", kn, (0.048, 0.048, 0.05)),
-                  ("e", kn.lerp(an, 0.3) + V((0, 0.014, 0)), (0.053, 0.055, 0.105)),                              # Wade
-                  ("c", kn, an, 0.03), ("e", an, (0.028, 0.03, 0.03))]
+        parts.append(("e", hp + V((0, 0.0, 0.035)), (0.07, 0.07, 0.06)))                                  # Ansatz der Beine (eigene Röhren, siehe leg)
     return blob("Koerper", parts, voxel=0.0085, smooth=7)
+
+def leg(s):
+    """Bein wie bei den bisherigen Helden: eine glatte, füllige Röhre vom Becken bis in den Schuh, die gleichmäßig
+    schmaler wird, ohne abgesetztes Knie und ohne Wadenkugel (Wunsch 29.11.: Beinform von vorn anfangen).
+    Gewichte gehen am Knie und am Knöchel weich von einem Knochen auf den nächsten über."""
+    sfx = ".L" if s > 0 else ".R"
+    hp, kn, an = [V((p[0] * s, p[1], p[2])) for p in (J["hip"], J["knee"], J["ankle"])]
+    pts, rad = [], []
+    for t in np.linspace(0.0, 1.0, 26):
+        P = hp.lerp(kn, t / 0.5) if t <= 0.5 else kn.lerp(an + V((0, 0, -0.06)), (t - 0.5) / 0.5)
+        P = P + V((0, 0.006 * math.sin(math.pi * t), 0.06 * (1 - t) - 0.0))
+        pts.append(P)
+        rad.append(0.086 - 0.03 * t - 0.012 * smooth01((t - 0.55) / 0.4) + 0.003 * math.exp(-((t - 0.62) / 0.08) ** 2))
+    o = sweep("Bein", pts, rad, segs=22)
+    gu, gl, gf = o.vertex_groups.new(name="UpLeg" + sfx), o.vertex_groups.new(name="Leg" + sfx), o.vertex_groups.new(name="Foot" + sfx)
+    for v in o.data.vertices:
+        z = v.co.z
+        wk = smooth01((kn.z + 0.06 - z) / 0.12)                                                          # 0 über dem Knie, 1 darunter
+        wf = smooth01((an.z + 0.01 - z) / 0.05)
+        if 1 - wk > 0.001: gu.add([v.index], (1 - wk), 'REPLACE')
+        if wk * (1 - wf) > 0.001: gl.add([v.index], wk * (1 - wf), 'REPLACE')
+        if wf > 0.001: gf.add([v.index], wf, 'REPLACE')
+    return o
+
+def smooth01(x):
+    x = min(max(x, 0.0), 1.0)
+    return x * x * (3 - 2 * x)
 
 def head_shape():
     parts = [("e", HC, SKULL), ("e", HC + V((0, -0.045, -0.1)), (0.138, 0.135, 0.1)),                          # Schädel, Wangen und Kinn
@@ -269,13 +293,13 @@ def cuff(s):
 
 def shoe(s):
     x = J["ankle"][0]
-    parts = [("e", (x, -0.03, 0.052), (0.044, 0.085, 0.05)), ("e", (x, -0.095, 0.04), (0.04, 0.045, 0.04)),     # Schuh, runde Spitze
-             ("e", (x, 0.03, 0.06), (0.038, 0.042, 0.055)), ("e", (x, 0.005, 0.12), (0.036, 0.04, 0.035))]        # Ferse, Rand
+    parts = [("e", (x, -0.03, 0.054), (0.05, 0.09, 0.052)), ("e", (x, -0.1, 0.042), (0.046, 0.048, 0.042)),     # Schuh, runde Spitze
+             ("e", (x, 0.03, 0.062), (0.046, 0.048, 0.058)), ("e", (x, 0.008, 0.122), (0.045, 0.047, 0.038))]        # Ferse, Rand
     g = blob("Schuh", parts, voxel=0.0065, smooth=5, ground=True)
     an = V((x, J["ankle"][1], 0.17))
-    lobes = [lobe("SchuhLappen%d" % k, an + V((0.016 * sg, -0.03, 0.0)), V((0.55 * sg, -0.25, 1.0)), V((0, -1, 0.1)), 0.06, 0.02, 0.009)
+    lobes = [lobe("SchuhLappen%d" % k, an + V((0.018 * sg, -0.042, 0.0)), V((0.55 * sg, -0.25, 1.0)), V((0, -1, 0.1)), 0.06, 0.02, 0.009)
              for k, sg in enumerate((1, -1))]
-    strap = torus("Fessel", (x, 0.008, 0.155), (0, 0, 1), 0.031, 0.008, n=22, m=6, squash=1.05)
+    strap = torus("Fessel", (x, 0.008, 0.158), (0, 0, 1), 0.043, 0.008, n=22, m=6, squash=1.05)
     out = [g, strap] + lobes
     if s < 0:
         out = [mirror_x(o) for o in out]
@@ -445,7 +469,8 @@ def build(out):
     arm = biped(J, wing_bones)
     mark(body, T_SKIN, G_BODY)
     auto_bind(body, arm, {"Hips", "Spine", "Chest", "Neck"} | {b + s for b in ("Shoulder", "UpperArm", "ForeArm", "UpLeg", "Leg", "Foot") for s in (".L", ".R")})
-    parts = [body, mark(head, T_SKIN, G_HEAD, "Head"), mark(hair, T_HAIR, G_HEAD, "Head"), mark(to_tris(bun(), 1500), T_HAIR, G_HEAD, "Head")]
+    parts = [mark(to_tris(leg(sg), 900), T_SKIN, G_BODY) for sg in (1, -1)]
+    parts += [body, mark(head, T_SKIN, G_HEAD, "Head"), mark(hair, T_HAIR, G_HEAD, "Head"), mark(to_tris(bun(), 1500), T_HAIR, G_HEAD, "Head")]
     parts += [mark(ear(sg), T_SKIN, G_HEAD, "Head") for sg in (1, -1)]
     # Haarblüte vorn außen am Dutt, Brustblüte auf dem oberen Brustbein
     fn = BUN_N
