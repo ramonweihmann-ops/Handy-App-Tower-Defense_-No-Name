@@ -39,17 +39,26 @@ def body_shape():
                   ("e", an + V((0, 0, 0.11)), (0.158, 0.162, 0.08))]                                     # weite Hose, unten gerafft
     return blob("Koerper", parts, voxel=0.013, smooth=7)
 
-def sleeve_parts(s):
-    """Ärmel als eigene Teile: Oberarm und Unterarm stecken in Schulter und Ellbogen rund ineinander und sitzen enger am
-    Arm. So bleibt der Arm in jeder Haltung ein schlanker, runder Arm; beim Jubel entsteht kein Trapez mehr zwischen
-    Brust und Arm. Liefert Liste (Teil, Knochen)."""
+def sleeve(s):
+    """Ärmel als eine weiche, durchgehende Haut von der Schulter bis zum Bündchen: bauschig wie in der Vorlage, am
+    Ellbogen ohne Kante, vor dem Handgelenk leicht gerafft, darunter ein weiches, rundes Bündchen. Am Ellbogen biegt
+    sich der Stoff weich mit (die Gewichte gehen fließend vom Oberarm auf den Unterarm über)."""
     sfx = ".L" if s > 0 else ".R"
     sh, el, wr = [V((p[0] * s, p[1], p[2])) for p in (J["shoulder"], J["elbow"], J["wrist"])]
-    d = (wr - el).normalized()
-    upper = to_tris(blob("Aermel", [("e", sh, (0.108, 0.108, 0.108)), ("c", sh, el, 0.085), ("e", el, (0.089, 0.089, 0.089))], voxel=0.011, smooth=5), 560)
-    lower = to_tris(blob("Unteraermel", [("e", el, (0.078, 0.078, 0.078)), ("c", el, wr - d * 0.05, 0.079),            # die Kugel am Ellbogen steckt ganz im Oberarm
-                                         ("e", wr - d * 0.05, (0.082, 0.082, 0.082))], voxel=0.011, smooth=5), 520)       # mit Bündchen
-    return [(upper, "UpperArm" + sfx), (lower, "ForeArm" + sfx)]
+    u = (el - sh).normalized(); d = (wr - el).normalized()
+    parts = [("e", sh, (0.108, 0.108, 0.108)), ("c", sh, el, 0.087), ("e", el + u * 0.005, (0.093, 0.093, 0.093)),
+             ("c", el, wr - d * 0.11, 0.084), ("e", wr - d * 0.115, (0.091, 0.091, 0.091)),                         # Bausch vor dem Bündchen
+             ("e", wr - d * 0.042, (0.079, 0.079, 0.052), V((0, 0, 1)).rotation_difference(d))]                    # Bündchen: weicher runder Wulst
+    o = to_tris(blob("Aermel", parts, voxel=0.011, smooth=7), 1000)
+    ax = (wr - sh).normalized()
+    gu, gf = o.vertex_groups.new(name="UpperArm" + sfx), o.vertex_groups.new(name="ForeArm" + sfx)
+    for v in o.data.vertices:
+        t = min(max(((v.co - el).dot(ax) + 0.075) / 0.15, 0.0), 1.0); w = t * t * (3 - 2 * t)
+        if w < 0.999:
+            gu.add([v.index], 1 - w, 'REPLACE')
+        if w > 0.001:
+            gf.add([v.index], w, 'REPLACE')
+    return o
 
 def head_shape():
     parts = [("e", HC, (0.292, 0.282, 0.292)), ("e", HC + V((0, -0.026, -0.14)), (0.226, 0.232, 0.168)),  # Schädel; Kinnpartie schmaler: der Kopf läuft nach unten zu statt kugelrund zu sein
@@ -613,8 +622,7 @@ def build(out):
     mark(body, T_CLOTH, G_BODY)
     auto_bind(body, arm, {"Hips", "Spine", "Chest", "Neck"} | {b + s for b in ("UpLeg", "Leg", "Foot") for s in (".L", ".R")})
     parts = [body, mark(head, T_SKIN, G_HEAD, "Head")] + [mark(o, T_HAIR, G_HEAD, "Head") for o in hair] + [mark(ear(sg), T_SKIN, G_HEAD, "Head") for sg in (1, -1)]
-    for sg in (1, -1):
-        parts += [mark(o, T_CLOTH, G_BODY, bone) for o, bone in sleeve_parts(sg)]
+    parts += [mark(sleeve(sg), T_CLOTH, G_BODY) for sg in (1, -1)]
     # Hände: rechts zeigt der Zeigefinger (tippt), links stützt die offene Hand den Laptop
     for s, sfx, curls, th in ((-1, ".R", (INDEX_CURL, 0.85, 0.9, 0.92), 0.7), (1, ".L", (0.62, 0.62, 0.64, 0.66), 0.0)):
         h = to_tris(hand_mesh("Hand" + sfx, HAND_K, curls, thumb=th), 1100)

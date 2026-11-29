@@ -12,8 +12,8 @@ from premium_figur import *
 _rounded_box = rounded_box
 rounded_box = lambda name, c, half, r, rot=None: _rounded_box(name, c, half, r, rot, segs=2)   # kleine Beschläge: zwei Stufen an den Kanten genügen
 
-HC = Vector((0.0, -0.005, 1.675))                # Helmmitte
-HELM_R = (0.298, 0.322, 0.322)
+HC = Vector((0.0, -0.01, 1.76))                 # Helmmitte
+HELM_R = (0.42, 0.43, 0.40)   
 J = dict(hips=(0, 0, 0.8), spine=(0, 0, 0.93), chest=(0, 0, 1.07), neck=(0, 0.005, 1.27), head=(0, 0.005, 1.37), top=(0, 0.005, 2.0),
          clav=(0.07, 0, 1.25), shoulder=(0.285, 0, 1.215), elbow=(0.41, 0, 0.985), wrist=(0.51, -0.01, 0.765), palm=(0.55, -0.02, 0.67),
          hip=(0.125, 0, 0.78), knee=(0.168, -0.008, 0.52), ankle=(0.21, 0, 0.26), toe=(0.235, -0.3, 0.06))        # breiter Stand wie in der Vorlage
@@ -183,64 +183,81 @@ def arm_parts(s):
     out += [(seam, T_LEATHER, "Chest"), (flap, T_LEATHER, "Chest"), (stud, T_METAL, "Chest")]
     return out
 
-FIST_THUMB_TIP = Vector((-0.012, 0.11, -0.076))                                                          # Daumenspitze im Maß der Hand
+FIST_THUMB_TIP = Vector((-0.1, 0.076, -0.052))                                                         # Daumenspitze im Maß der Hand
 
 def fist_parts(k):
-    """Faust im eigenen Maß der Hand (Finger nach +y, Handrücken nach +z, Daumen bei -x): Handteller und Handrücken sind
-    ein glatter Block mit Stulpe, davor vier einzeln eingerollte Finger mit runden Kuppen, der Daumen liegt quer unter
-    ihnen. Liefert (Handteil, Finger, Daumen)."""
-    palm = blob("Handteil", [("e", (0, 0.05 * k, -0.004 * k), (0.076 * k, 0.06 * k, 0.034 * k)), ("e", (0, 0.0, 0), (0.058 * k, 0.05 * k, 0.043 * k))], voxel=0.0068, smooth=4)
-    S_, A_ = [0, 0.08, 0.2, 0.5, 0.62, 0.8, 1.0], [10, 50, 88, 92, 150, 186, 236]                       # Beugung entlang des Fingers: Knöchel, Mittelgelenk, Kuppe
-    fingers = []
-    for x, L, r, zk in zip((-0.0555, -0.0185, 0.0185, 0.0535), (0.098, 0.106, 0.1, 0.084), (0.0195, 0.0202, 0.0195, 0.0176), (0.003, 0.007, 0.005, -0.001)):
-        p = Vector((x * k, 0.096 * k, zk * k)); pts = [p.copy()]; n = 13
+    """Faust wie in der Vorlage, im eigenen Maß der Hand (Finger nach +y, Handrücken nach +z, Daumen bei -x):
+    Handteil mit glattem Handrücken und Stulpe; vier kräftige Finger, dicht an dicht, jeder mit drei Gliedern: das erste
+    zeigt vom Knöchel nach unten, das zweite läuft zurück zur Handfläche, das dritte rollt sich ein. Der Daumen liegt
+    außen an der Seite des Zeigefingers an und zeigt zu den Knöcheln; er kreuzt keinen Finger.
+    Liefert (Handteil, Finger, Daumen)."""
+    palm = blob("Handteil", [("e", (0, 0.052 * k, -0.002 * k), (0.078 * k, 0.062 * k, 0.035 * k)), ("e", (0, 0.0, 0), (0.058 * k, 0.05 * k, 0.043 * k))], voxel=0.0068, smooth=4)
+    S_, A_ = [0, 0.06, 0.32, 0.58, 0.76, 0.94, 1.0], [30, 72, 80, 166, 178, 250, 262]                    # Winkel entlang des Fingers: gerade Glieder, klare Gelenke
+    fingers, lines = [], []
+    for x, L, r in zip((-0.0545, -0.018, 0.018, 0.0525), (0.103, 0.11, 0.104, 0.09), (0.0212, 0.0216, 0.021, 0.0192)):
+        p = Vector((x * k, 0.09 * k, 0.005 * k)); pts = [p.copy()]; n = 18
         for i in range(n):
             a = math.radians(float(np.interp((i + 0.5) / n, S_, A_)))
             p = p + Vector((0, math.cos(a), -math.sin(a))) * (L * k / n); pts.append(p.copy())
-        fingers.append(sweep("Finger", pts, [r * k] * len(pts), segs=10))
-    th = smooth_line([Vector(q) * k for q in ((-0.046, 0.034, -0.022), (-0.058, 0.07, -0.046), (-0.042, 0.1, -0.068), tuple(FIST_THUMB_TIP))], 3)   # kurz, liegt quer unter den Fingern an
-    thumb = sweep("Daumen", th, [k * (0.026 - 0.004 * i / (len(th) - 1)) for i in range(len(th))], segs=8)
+        fingers.append(sweep("Finger", pts, [r * k] * len(pts), segs=10)); lines.append((pts, r * k))
+    th = smooth_line([Vector(q) * k for q in ((-0.056, 0.006, -0.012), (-0.088, 0.03, -0.026), (-0.099, 0.054, -0.04), tuple(FIST_THUMB_TIP))], 4)   # kurz und kräftig
+    tr = [k * (0.028 - 0.003 * i / (len(th) - 1)) for i in range(len(th))]
+    gap = min((q - f).length - r - rf for q, r in zip(th[4:], tr[4:]) for pts, rf in lines for f in pts)   # ab dem Ansatz: Daumen und Finger dürfen sich berühren, nicht durchdringen
+    print("FAUST kleinster Abstand Daumen-Finger %.4f" % gap)
+    thumb = sweep("Daumen", th, tr, segs=10)
     return palm, fingers, thumb
 
 # ---------------------------------------------------------------- Helm
 
 def helmet_shape():
-    """Helm in der Form eines Kopfes: oben rund, nach unten zum Kinn hin schmaler, glatt und ohne Ränder"""
-    parts = [("e", HC, HELM_R), ("e", HC + V((0, -0.03, -0.15)), (0.246, 0.266, 0.14))]                   # Schale, Kinnpartie
-    return blob("Helm", parts, voxel=0.011, smooth=8)
+    """Helm wie in der Vorlage: eine große, glatte Kugel (fast so breit wie die Schultern), unten vorn etwas voller
+    für das Kinnteil; keine Ränder, keine Beulen"""
+    parts = [("e", HC, HELM_R), ("e", HC + V((0, -0.05, -0.2)), (0.33, 0.36, 0.2))]
+    return blob("Helm", parts, voxel=0.012, smooth=8)
 
-VIS_PH, VIS_ZH, VIS_Z0 = math.radians(62), 0.112, -0.008                                                  # Visierfenster: halbe Breite (Winkel), halbe Höhe, Mitte
+VIS_PH, VIS_ZH, VIS_Z0 = math.radians(70), 0.15, -0.11          # Visierfenster: halbe Breite (Winkel), halbe Höhe, Mitte (sitzt in der unteren Helmhälfte)
+
+def loop_band(name, pts, normals, w, th, segs=10, sq=2.8):
+    """Geschlossener, flacher Rahmen auf einer gewölbten Fläche: Breite w in der Fläche, Höhe th von ihr weg"""
+    n = len(pts); bm = bmesh.new(); rings = []
+    pw = lambda v: math.copysign(abs(v) ** (2.0 / sq), v)
+    for i in range(n):
+        t = (pts[(i + 1) % n] - pts[i - 1]).normalized(); nn = normals[i]; nn = (nn - t * nn.dot(t)).normalized(); c = t.cross(nn)
+        rings.append([bm.verts.new(pts[i] + c * (w * pw(math.cos(a))) + nn * (th * (0.4 + pw(math.sin(a))))) for a in [k * 2 * math.pi / segs for k in range(segs)]])
+    for i in range(n):
+        r0, r1 = rings[i], rings[(i + 1) % n]
+        for k in range(segs):
+            bm.faces.new([r0[k], r0[(k + 1) % segs], r1[(k + 1) % segs], r1[k]])
+    return finish(name, bm)
 
 def helmet_parts(bvh):
-    """Visier als Fenster mit runden Ecken in einem schlanken Rahmen (kein umlaufendes Band), runde Seitenteile mit
-    Ring und Knopf, drei Lüftungsschlitze am Kinn, Leuchte. Unten bleibt der Helm glatt. Liefert Liste (Teil, Farbe)."""
+    """Großes, breites Visierfenster in einem breiten flachen Rahmen, das Glas liegt tiefer als der Rahmen; große runde
+    Seitenteile mit abgesetzter Scheibe; Leuchte unter dem rechten Seitenteil. Liefert Liste (Teil, Farbe)."""
     out = []
     def on(ph, z, lift):
         d = V((math.sin(ph), -math.cos(ph), 0))
-        hit, n, _, _ = bvh.ray_cast(V((0, HC.y, z)) + d * 1.2, -d, 3.0)
+        hit, n, _, _ = bvh.ray_cast(V((0, HC.y, z)) + d * 1.5, -d, 3.0)
         return hit + n * lift, n
-    pw = lambda v: math.copysign(abs(v) ** 0.58, v)
-    def vis(rho, th, lift):
-        return on(rho * VIS_PH * pw(math.cos(th)), HC.z + VIS_Z0 + rho * VIS_ZH * pw(math.sin(th)), lift)[0]
-    nr, nt = 5, 40
-    bm = bmesh.new(); mid = bm.verts.new(vis(0, 0, 0.004))
-    rings = [[bm.verts.new(vis(i / nr, k * 2 * math.pi / nt, 0.004)) for k in range(nt)] for i in range(1, nr + 1)]
+    pw = lambda v: math.copysign(abs(v) ** 0.5, v)
+    def vis(rho, th, lift, grow=0.0):
+        sag = 0.02 * math.cos(th) ** 2 * (1 if math.sin(th) < 0 else 0)                                   # die untere Kante hängt in der Mitte leicht durch
+        return on(rho * (VIS_PH + grow / 0.4) * pw(math.cos(th)), HC.z + VIS_Z0 + rho * (VIS_ZH + grow) * pw(math.sin(th)) - sag * abs(math.sin(th)), lift)
+    nr, nt = 6, 48
+    bm = bmesh.new(); mid = bm.verts.new(vis(0, 0, 0.009)[0])
+    rings = [[bm.verts.new(vis(i / nr, k * 2 * math.pi / nt, 0.009)[0]) for k in range(nt)] for i in range(1, nr + 1)]
     for k in range(nt):
         bm.faces.new([mid, rings[0][k], rings[0][(k + 1) % nt]])
         for r0, r1 in zip(rings, rings[1:]):
             bm.faces.new([r0[k], r1[k], r1[(k + 1) % nt], r0[(k + 1) % nt]])
     out.append((finish("Visier", bm), T_VISOR))
-    out.append((loop_tube("Visierrahmen", [tuple(vis(1.0, k * 2 * math.pi / nt, 0.008)) for k in range(nt)], 0.017, segs=8), T_RIM))
+    fr = [vis(1.0, k * 2 * math.pi / nt, 0.0, grow=0.024) for k in range(nt)]
+    out.append((loop_band("Visierrahmen", [q[0] for q in fr], [q[1] for q in fr], 0.03, 0.019), T_RIM))
     for s in (1, -1):
-        c = bvh.ray_cast(HC + V((1.2 * s, 0.05, -0.01)), V((-s, 0, 0)), 3.0)[0] - V((0.012 * s, 0, 0))    # sitzt auf der Helmseite hinter dem Visier
-        out += [(sphere("Seitenteil", tuple(c), 0.08, squash=(0.36, 1, 1), segs=(18, 12)), T_HELM),
-                (torus("Seitenring", c + V((0.025 * s, 0, 0)), (1, 0, 0), 0.05, 0.01, n=20, m=6), T_RIM),
-                (sphere("Seitenknopf", tuple(c + V((0.028 * s, 0, 0))), 0.024, squash=(0.5, 1, 1), segs=(12, 8)), T_RIM)]
-    for k in (-1, 0, 1):                                                                                  # drei Lüftungsschlitze am Kinn, bündig eingelassen
-        hit, n = on(0.3 * k, HC.z - 0.2, -0.001)
-        rot = Matrix((n.cross(V((0, 0, 1))).normalized(), n, V((0, 0, 1)))).transposed().to_euler()
-        out.append((rounded_box("Lamelle", hit, (0.028, 0.006, 0.0065), 0.004, rot), T_VISOR))
-    out.append((sphere("Leuchte", tuple(on(math.radians(-80), HC.z - 0.15, -0.012)[0]), 0.024, segs=(12, 8)), T_TEAL))   # kleine Leuchte, halb eingelassen
+        c = bvh.ray_cast(HC + V((1.5 * s, 0.04, 0.0)), V((-s, 0, 0)), 3.0)[0]                              # große runde Seitenteile auf Höhe der Helmmitte
+        out += [(sphere("Seitenteil", tuple(c - V((0.02 * s, 0, 0))), 0.135, squash=(0.3, 1, 1), segs=(20, 10)), T_RIM),
+                (sphere("Seitenscheibe", tuple(c + V((0.006 * s, 0, 0))), 0.1, squash=(0.36, 1, 1), segs=(18, 10)), T_HELM)]
+    lp, ln = on(math.radians(-80), HC.z - 0.21, 0.0)
+    out.append((sphere("Leuchte", tuple(lp + ln * 0.002), 0.04, squash=(0.6, 0.6, 1.0), segs=(12, 8)), T_TEAL))
     return out
 
 # ---------------------------------------------------------------- Gürtel, Knie, Stiefel
@@ -386,18 +403,21 @@ def paint(g):
     lay(jk, jc)
     # ---- Unterarme
     lay(sel(T_ARM), mix(skin, (0.72, 0.42, 0.34), 0.38 * occ))
-    # ---- Helm: zwei helle Längsstreifen
+    # ---- Helm: zwei breite helle Längsstreifen bis zum Rahmen, Fuge unter den Seitenteilen, zwei Lüftungsrillen am Kinn
     hm = sel(T_HELM)
     hc = three((0.07, 0.05, 0.12), (0.17, 0.13, 0.26), (0.42, 0.35, 0.56), lit)
-    bandx = smoothstep(0.034, 0.044, ax) * smoothstep(0.128, 0.118, ax)
-    stripe = bandx * ((z > HC.z + 0.135) | ((y > HC.y) & (z > HC.z - 0.14))) * (ax < 0.2)
+    bandx = smoothstep(0.05, 0.06, ax) * smoothstep(0.185, 0.175, ax)
+    stripe = bandx * ((z > HC.z + VIS_Z0 + VIS_ZH + 0.05) | ((y > HC.y + 0.05) & (z > HC.z - 0.24)))
     hc = hc * (1 - stripe[..., None]) + three((0.62, 0.58, 0.8), (0.86, 0.83, 0.96), (1.0, 1.0, 1.0), lit) * stripe[..., None]
+    hc = mix(hc, (0.04, 0.02, 0.08), 0.6 * smoothstep(0.008, 0.003, np.abs(z - (HC.z - 0.3))) * (ax > 0.16) * (1 - stripe))       # Fuge des unteren Teils
+    for dz in (-0.345, -0.372):
+        hc = mix(hc, (0.03, 0.02, 0.07), 0.8 * smoothstep(0.007, 0.003, np.abs(z - (HC.z + dz))) * smoothstep(0.1, 0.08, ax) * (y < HC.y - 0.12))
     lay(hm, mix(hc, (0.04, 0.02, 0.08), 0.4 * occ))
-    lay(sel(T_RIM), mix(three((0.07, 0.05, 0.12), (0.18, 0.14, 0.27), (0.4, 0.34, 0.54), lit), (0.03, 0.02, 0.06), 0.4 * occ))
+    lay(sel(T_RIM), mix(three((0.09, 0.06, 0.15), (0.21, 0.16, 0.31), (0.46, 0.39, 0.6), lit), (0.03, 0.02, 0.06), 0.4 * occ))
     vs = sel(T_VISOR)
-    vc = gradient((0.03, 0.02, 0.07), (0.14, 0.1, 0.24), smoothstep(HC.z - 0.12, HC.z + 0.14, z))          # unten tief, oben heller
-    streak = smoothstep(0.035, 0.012, np.abs((x * 0.8 + (z - HC.z) * 0.9) - 0.05)) + 0.6 * smoothstep(0.018, 0.006, np.abs((x * 0.8 + (z - HC.z) * 0.9) - 0.125))
-    vc = mix(vc, (0.42, 0.36, 0.6), 0.5 * np.clip(streak, 0, 1) * (y < HC.y - 0.1) * (z > HC.z - 0.12))   # weiche schräge Spiegelung
+    vc = gradient((0.025, 0.015, 0.06), (0.1, 0.07, 0.18), smoothstep(HC.z + VIS_Z0 - VIS_ZH, HC.z + VIS_Z0 + VIS_ZH, z))    # unten tief, oben heller
+    bars = smoothstep(0.045, 0.03, np.abs(x + 0.19)) + 0.7 * smoothstep(0.04, 0.025, np.abs(x + 0.07)) + 0.5 * smoothstep(0.03, 0.02, np.abs(x - 0.3))
+    vc = mix(vc, (0.3, 0.24, 0.46), 0.5 * np.clip(bars, 0, 1))                                             # ruhige senkrechte Spiegelstreifen wie in der Vorlage
     lay(vs, vc)
     # ---- Handschuhe: fingerlos, die Finger bleiben Haut; Fugen zwischen den Fingern, Naht am Handrücken
     gl, fg, tb = sel(T_GLOVE), sel(T_FINGER), sel(T_THUMB)
@@ -409,12 +429,12 @@ def paint(g):
         lx = loc[..., 0] * (1 if sfx == ".R" else -1)
         bare = here.astype(np.float32)                                                                    # Finger: der Handschuh endet vor den Knöcheln, die Finger sind ganz Haut
         fcol = np.where(here[..., None], gcol * (1 - bare[..., None]) + sk * bare[..., None], fcol)
-        fcol = mix(fcol, (0.62, 0.34, 0.27), 0.45 * smoothstep(0.006, 0.002, np.abs(loc[..., 2] + 0.046)) * (loc[..., 1] > 0.09) * here)   # Falte am Fingergelenk
+        fcol = mix(fcol, (0.62, 0.34, 0.27), 0.4 * smoothstep(0.005, 0.002, np.abs(loc[..., 2] + 0.052)) * (loc[..., 1] > 0.1) * here)    # Falte am Mittelgelenk
         tip = np.array(FIST_THUMB_TIP, np.float32) * f3((1 if sfx == ".R" else -1, 1, 1))
         dtip = np.linalg.norm(loc - tip, axis=-1)
-        tbare = smoothstep(0.046, 0.038, dtip) * here                                                      # Daumen: nur das vordere Glied ist Haut
+        tbare = smoothstep(0.052, 0.044, dtip) * here                                                      # Daumen: nur das vordere Glied ist Haut
         tcol_ = np.where(here[..., None], gcol * (1 - tbare[..., None]) + sk * tbare[..., None], tcol_)
-        tcol_ = mix(tcol_, LEA_L, 0.55 * smoothstep(0.004, 0.0015, np.abs(dtip - 0.042)) * here)
+        tcol_ = mix(tcol_, LEA_L, 0.55 * smoothstep(0.004, 0.0015, np.abs(dtip - 0.048)) * here)
         backh = (loc[..., 2] > 0.012) * here                                                              # Handrücken: drei feine Ziernähte und eine Quernaht
         for gx in (-0.03, 0.0, 0.03):
             gcol = mix(gcol, LEA_D, 0.4 * smoothstep(0.003, 0.001, np.abs(lx - gx * (0.6 + 4.0 * loc[..., 1]))) * backh * (loc[..., 1] > 0.03) * (loc[..., 1] < 0.09))
@@ -460,14 +480,14 @@ def animate(arm):
     def cheer(t):
         up = 0.5 + 0.5 * S(t * 2); h = 0.1 * abs(S(t))
         stand(arm, hop=h, lean=-3, nod=-6,
-              right=(V((-0.53, -0.12, 1.5 + 0.1 * up + h)), V((-0.1, 0.0, 1.0)), V((-1, 0.2, 0))))
+              right=(V((-0.66, -0.1, 1.5 + 0.1 * up + h)), V((-0.1, 0.0, 1.0)), V((-1, 0.2, 0))))
     win = [(i * 6, (lambda t=i / 8.0: cheer(t))) for i in range(9)]
     make_actions(arm, [("Idle", idle), ("Pose", pose), ("Shoot", shoot), ("Victory", win)])
 
 # ---------------------------------------------------------------- Ablauf
 
 def build(out):
-    body = to_tris(body_shape(), 3700); helm = to_tris(helmet_shape(), 2200)
+    body = to_tris(body_shape(), 3700); helm = to_tris(helmet_shape(), 2600)
     dg = bpy.context.evaluated_depsgraph_get()
     bvh_b = BVHTree.FromObject(body, dg); bvh_h = BVHTree.FromObject(helm, dg)
     arm = biped(J)
