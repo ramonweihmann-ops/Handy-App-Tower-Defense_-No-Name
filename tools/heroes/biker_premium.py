@@ -5,7 +5,7 @@
 # Lederjacke ist eine eigene Schale darüber (echte Kanten am Ausschnitt und am Saum); Ärmel, Unterarme und Fäuste sind
 # eigene starre Teile mit Kugelgelenk in Schulter, Ellbogen und Handgelenk. Helm mit geschlossenem Visier ist starr
 # (kein Gesicht dahinter) und sitzt nur auf dem Kopf, darunter bleibt ein kurzer Hals sichtbar.
-# Keine Waffe: Die Vorlage legt keine Kampfmechanik fest, „Shoot“ ist nur ein Platzhalter.
+# Waffe (Wunsch 29.11.): eine Kette in der rechten Hand; beim Angriff („Shoot“) schwingt er sie nach vorn.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from premium_figur import *
@@ -13,12 +13,13 @@ _rounded_box = rounded_box
 rounded_box = lambda name, c, half, r, rot=None: _rounded_box(name, c, half, r, rot, segs=2)   # kleine Beschläge: zwei Stufen an den Kanten genügen
 
 HC = Vector((0.0, -0.01, 1.76))                 # Helmmitte
-HELM_R = (0.42, 0.43, 0.40)   
+HELM_R = (0.41, 0.44, 0.40)   
 J = dict(hips=(0, 0, 0.8), spine=(0, 0, 0.93), chest=(0, 0, 1.07), neck=(0, 0.005, 1.27), head=(0, 0.005, 1.37), top=(0, 0.005, 2.0),
          clav=(0.07, 0, 1.25), shoulder=(0.285, 0, 1.215), elbow=(0.41, 0, 0.985), wrist=(0.51, -0.01, 0.765), palm=(0.55, -0.02, 0.67),
          hip=(0.125, 0, 0.78), knee=(0.168, -0.008, 0.52), ankle=(0.21, 0, 0.26), toe=(0.235, -0.3, 0.06))        # breiter Stand wie in der Vorlage
 HAND_K = 1.55
 BELT_Z = 0.895
+V_Z = 1.115                                     # hier öffnet sich die Jacke zum Ausschnitt
 HEM_Z = 0.94                                    # Saum der kurzen Jacke, knapp über dem Gürtel
 TOE_OUT = 9.0                                   # Fußspitzen leicht nach außen
 V = lambda p: Vector(p)
@@ -42,9 +43,10 @@ def body_shape():
     return blob("Koerper", parts, voxel=0.012, smooth=6)
 
 def open_width(z):
-    """halbe Breite des Jackenausschnitts in der Höhe z: unten schmal, zum Kragen hin weit"""
-    t = min(max((z - 0.93) / 0.37, 0.0), 1.0)
-    return 0.03 + 0.09 * (t * t * (3 - 2 * t)) ** 0.85                                                    # weiche, durchgehende Linie ohne Knicke
+    """halbe Breite der offenen Jacke in der Höhe z: wie in der Vorlage steht sie von oben bis zum Saum offen, das Hemd
+    ist bis zum Gürtel zu sehen; zum Kragen hin wird die Öffnung weiter"""
+    t = min(max((z - HEM_Z) / (1.3 - HEM_Z), 0.0), 1.0)
+    return 0.06 + 0.045 * t * t
 
 def jacket_shell(bvh, lift=0.02, na=38):
     """Kurze Lederjacke als eigene Schale über dem Rumpf, vorn offen. Liefert die Schale und ihr Gitter:
@@ -112,26 +114,27 @@ def band(name, pts, normals, widths, th, segs=8):
     return finish(name, bm)
 
 def jacket_parts(grid):
-    """Was auf der Jacke liegt: der Umschlag (beide Aufschläge und der Kragen sind ein durchgehendes, umgeschlagenes Stück
-    ohne Lücke), der Reißverschluss exakt an beiden Ausschnittkanten mit Schieber, Taschenklappen, Nieten.
-    Liefert (Leder, Metall)."""
+    """Was auf der offenen Jacke liegt, wie in der Vorlage: breite Aufschläge, die oben in den Kragen übergehen (ein
+    durchgehend umgeschlagenes Stück); die silberne Reißverschlusskante läuft außen am Aufschlag entlang schräg zur
+    Brust und dann senkrecht an der Jackenkante hinab zum Saum; unten an der rechten Kante hängt der Schieber;
+    Taschenklappen mit Niete, Nieten an den Kragenspitzen, Schulterklappen, Bund am Saum. Liefert (Leder, Metall)."""
     leather, metal = [], []
-    nj, na = len(grid), len(grid[0]); j0 = 8                                                              # ab dieser Reihe ist die Jacke umgeschlagen
+    nj, na = len(grid), len(grid[0]); j0 = 4                                                              # ab dieser Reihe ist die Jacke umgeschlagen
     L = list(range(na)); R = L[::-1]
-    def lap_w(j):                                                                                         # halbe Breite des Umschlags: unten schmal, an der Brust breit, zum Kragen etwas schmaler
+    def lap_w(j):                                                                                         # halbe Breite des Aufschlags: unten spitz, an der Brust breit, zum Kragen etwas schmaler
         t = (j - j0) / float(nj - 1 - j0)
-        return 0.012 + 0.046 * math.sin(math.pi / 2 * min(t / 0.7, 1.0)) ** 0.8 - 0.018 * max(t - 0.7, 0.0) / 0.3     # bleibt vor der Ärmelnaht
-    def at(j, cols, dist):                                                                                # Punkt in Reihe j im Abstand dist von der Ausschnittkante
+        return 0.008 + 0.054 * math.sin(math.pi / 2 * min(t / 0.5, 1.0)) ** 0.9 - 0.026 * max(t - 0.5, 0.0) / 0.5     # breit an der Brust, bleibt oben vor der Ärmelkugel
+    def at(j, cols, dist):                                                                                # Punkt in Reihe j im Abstand dist von der Jackenkante
         e = grid[j][cols[0]][0]; c = dist / (grid[j][cols[1]][0] - e).length; i0 = int(c)
         return grid[j][cols[i0]][0].lerp(grid[j][cols[i0 + 1]][0], c - i0), grid[j][cols[i0]][1]
     sp = (grid[nj - 1][1][0] - grid[nj - 1][0][0]).length
     out_ = {nj - 3: 0.008, nj - 2: 0.024, nj - 1: 0.048}                                                  # oben schwenkt der Aufschlag in weitem Bogen nach außen in den Kragen ein
+    shr = lambda j: 1.0 if j < nj - 2 else 0.86 if j == nj - 2 else 0.72
     ia = int((lap_w(nj - 1) + 0.048 + 0.04) / sp) + 1
     def side_pts(cols):
         P_, N_, W_ = [], [], []
         for j in range(j0, nj):
-            w = lap_w(j) * (1.0 if j < nj - 2 else 0.86 if j == nj - 2 else 0.72)
-            p, n = at(j, cols, lap_w(j) + out_.get(j, 0.0)); P_.append(p + n * 0.021); N_.append(n); W_.append(w)
+            p, n = at(j, cols, lap_w(j) + out_.get(j, 0.0)); P_.append(p + n * 0.021); N_.append(n); W_.append(lap_w(j) * shr(j))
         return P_, N_, W_
     pl, nl, wl = side_pts(L); pr, nr, wr_ = side_pts(R)
     pc, nc = [], []
@@ -141,21 +144,75 @@ def jacket_parts(grid):
     pts, nrm, wd = smooth_line(pts, 2, (nrm, wd))
     leather.append(band("Umschlag", pts, nrm, wd, 0.012, segs=6))
     for s, cols in ((1, L), (-1, R)):                                                                     # s = 1: linke Körperseite (Kante bei i = 0)
-        edge = [grid[j][cols[0]] for j in range(nj)]
-        lift = [0.005 + 0.031 * (lambda t: t * t * (3 - 2 * t))(min(max((j - (j0 - 3)) / 5.0, 0.0), 1.0)) for j in range(nj)]   # steigt weich von der Jackenkante auf die Kante des Umschlags             # unten auf der Jackenkante, oben auf der Kante des Umschlags
-        zp, zn = smooth_line([p + n * lift[j] for j, (p, n) in enumerate(edge)], 3, ([n for _, n in edge],))
+        zp, zn = [], []
+        for j in range(nj - 1):                                                                           # Reißverschlusskante: unten auf der Jackenkante, ab der Brust außen am Aufschlag
+            if j < j0:
+                p, n = grid[j][cols[0]]; zp.append(p + n * 0.006)
+            else:
+                p, n = at(j, cols, lap_w(j) + out_.get(j, 0.0) + lap_w(j) * shr(j) - 0.004)
+                zp.append(p + n * (0.006 + 0.028 * min((j - j0 + 1) / 2.0, 1.0)))
+            zn.append(n)
+        zp, zn = smooth_line(zp, 3, (zn,))
         metal.append(band("Zipper%d" % s, zp, zn, [0.0085] * len(zp), 0.0055, segs=6))
-        for j, f in ((nj - 4, 1.45), (j0 + 4, 1.3)):                                                      # Nieten auf dem Aufschlag
-            p, n = at(j, cols, lap_w(j) * f); metal.append(sphere("Niete", tuple(p + n * 0.036), 0.016, segs=(8, 5)))
+        p, n = at(nj - 3, cols, lap_w(nj - 3) * 0.9); metal.append(sphere("Niete", tuple(p + n * 0.037), 0.017, segs=(8, 5)))   # Niete an der Kragenspitze
         # Taschenklappe mit Niete auf der Vorderseite
-        pk, pn = grid[4][cols[6]]; e1 = (grid[4][cols[7]][0] - grid[4][cols[5]][0]).normalized() * s; e2 = e1.cross(pn)
+        pk, pn = grid[2][cols[6]]; e1 = (grid[2][cols[7]][0] - grid[2][cols[5]][0]).normalized() * s; e2 = e1.cross(pn)
         rot = Matrix((e1, pn, e2)).transposed().to_euler()
-        leather.append(rounded_box("Klappe%d" % s, pk + pn * 0.006 + e2 * 0.012, (0.062, 0.012, 0.03), 0.01, rot))
-        metal.append(sphere("Niete", tuple(pk + pn * 0.022 + e2 * 0.004), 0.015, segs=(8, 5)))
-    p0, n0 = grid[1][na - 1]                                                                              # Schieber unten an der rechten Kante
-    metal += [rounded_box("Schieber", p0 + n0 * 0.02 + V((0, 0, -0.012)), (0.016, 0.009, 0.034), 0.007),
-              torus("Schieberoese", p0 + n0 * 0.02 + V((0, 0, 0.03)), n0, 0.014, 0.006, n=10, m=6)]
+        leather.append(rounded_box("Klappe%d" % s, pk + pn * 0.006 + e2 * 0.012, (0.058, 0.012, 0.028), 0.01, rot))
+        metal.append(sphere("Niete", tuple(pk + pn * 0.022 + e2 * 0.004), 0.016, segs=(8, 5)))
+    p0, n0 = grid[1][na - 1]                                                                              # Schieber: hängt unten an der rechten Jackenkante
+    metal += [rounded_box("Schieber", p0 + n0 * 0.018 + V((0, 0, -0.016)), (0.017, 0.009, 0.034), 0.007),
+              torus("Schieberoese", p0 + n0 * 0.02 + V((0, 0, 0.028)), n0, 0.014, 0.006, n=10, m=6)]
+    hem = grid[0]                                                                                         # Bund am Saum der kurzen Jacke
+    leather.append(ribbon("Bund", [p + n * 0.004 for p, n in hem], [n for _, n in hem], 0.02, 0.011, segs=6))
+    for s in (1, -1):                                                                                     # Schulterklappe: liegt als Band auf der Schulter, vom Kragen zur Schulterspitze, mit Niete
+        pts, nrm = [], []
+        for j in range(nj - 2, nj - 9, -1):
+            q = min((c for c in grid[j] if c[0].x * s > 0), key=lambda c: abs(c[0].y - 0.01))
+            pts.append(q[0] + q[1] * 0.009); nrm.append(q[1])
+        pts, nrm = smooth_line(pts, 2, (nrm,))
+        leather.append(band("Schulterklappe%d" % s, pts, nrm, [0.034] * len(pts), 0.008, segs=8))
+        metal.append(sphere("Niete", tuple(pts[-4] + nrm[-4] * 0.012), 0.016, segs=(8, 5)))
     return leather, metal
+
+# ---------------------------------------------------------------- Kette
+
+CHAIN_BONES = ("Chain1", "Chain2", "Chain3")
+CHAIN_SEG, CHAIN_PITCH, CHAIN_LINKS = 0.2, 0.0758, 8        # kräftige Glieder wie in der Vorlage
+
+def hand_frame(s):
+    """Ruhelage einer Hand: Ansatzpunkt und Achsen (Daumenseite, Finger, Handrücken)"""
+    wr, el = side(J["wrist"], s), side(J["elbow"], s)
+    Y = (wr - el).normalized(); X = V((0, -1, 0)) if s > 0 else V((0, 1, 0))
+    Z = X.cross(Y).normalized(); X = Y.cross(Z)
+    return wr - Y * 0.012, X, Y, Z
+
+def chain_start():
+    """Wo die Kette aus der rechten Faust kommt: an der Seite des kleinen Fingers, außen (Ruhelage, Welt)"""
+    o, X, Y, Z = hand_frame(-1)
+    return o + (X * 0.096 + Y * 0.08 + Z * -0.03) * HAND_K
+
+def chain_bones():
+    e = chain_start(); out = []
+    for i, nm in enumerate(CHAIN_BONES):
+        out.append((nm, e - V((0, 0, CHAIN_SEG * i)), e - V((0, 0, CHAIN_SEG * (i + 1))), CHAIN_BONES[i - 1] if i else "Hand.R"))
+    return out
+
+def chain_parts():
+    """Kette wie in der Vorlage: große ovale Glieder, abwechselnd um 90 Grad gedreht, greifen ineinander. Das erste
+    Glied steckt in der Faust. Liefert Liste (Glied, Knochen)."""
+    e = chain_start(); out = []
+    for i in range(CHAIN_LINKS):
+        c = e - V((0, 0, CHAIN_PITCH * i))
+        o = torus("Glied%d" % i, c, (1, 0, 0) if i % 2 else (0, 1, 0), 0.034, 0.0165, n=14, m=6, squash=1.6)
+        out.append((o, CHAIN_BONES[min(int(CHAIN_PITCH * i / CHAIN_SEG), len(CHAIN_BONES) - 1)]))
+    return out
+
+def hang_chain(arm, dirs=None, sway=(0.0, 0.0)):
+    """Kette ausrichten: ohne Angabe hängt sie senkrecht nach unten, ganz leicht nach außen; sway lässt sie pendeln"""
+    for k, nm in enumerate(CHAIN_BONES):
+        d = dirs[k] if dirs else V((-0.05 + sway[0] * (k + 1) * 0.5, sway[1] * (k + 1) * 0.5, -1.0))
+        point_bone(arm, nm, d)
 
 # ---------------------------------------------------------------- Arme, Fäuste
 
@@ -165,22 +222,16 @@ def arm_parts(s):
     sfx = ".L" if s > 0 else ".R"
     sh, el, wr = side(J["shoulder"], s), side(J["elbow"], s), side(J["wrist"], s)
     u = (el - sh).normalized(); f = (wr - el).normalized()
-    sleeve = to_tris(blob("Aermel", [("e", sh, (0.12, 0.12, 0.12)), ("c", sh, el - u * 0.07, 0.106)], voxel=0.011, smooth=5), 620)
+    sleeve = to_tris(blob("Aermel", [("e", sh + V((0.012 * s, 0, -0.012)), (0.112, 0.116, 0.108)), ("c", sh, el - u * 0.07, 0.106)], voxel=0.011, smooth=6), 620)     # Ärmelkugel sitzt unter der Jackenschulter und tritt seitlich weich hervor
     roll = torus("Krempe", el - u * 0.055, u, 0.106, 0.042, n=22, m=10, flat=0.72)                        # dicke umgeschlagene Kante
     roll2 = torus("Krempe2", el - u * 0.118, u, 0.108, 0.017, n=22, m=6, flat=0.6)
     fore = to_tris(blob("Unterarm", [("e", el, (0.086, 0.086, 0.086)), ("c", el, el + f * 0.09, 0.086), ("c", el, wr - f * 0.07, 0.078), ("c", el, wr, 0.058)], voxel=0.01, smooth=5), 460)
     wband = torus("Band", wr - f * 0.035, f, 0.084, 0.044, n=20, m=8, flat=0.4)
     out = [(sleeve, T_JACKET, "UpperArm" + sfx), (roll, T_JACKET, "UpperArm" + sfx), (roll2, T_JACKET, "UpperArm" + sfx),
            (fore, T_ARM, "ForeArm" + sfx), (wband, T_LEATHER, "ForeArm" + sfx)]
-    e1 = f.cross(V((0, 1, 0))).normalized(); e2 = f.cross(e1)
-    for a in (0.5, 1.5):                                                                                 # zwei Nieten außen auf dem Band
-        out.append((sphere("Niete", tuple(wr - f * 0.035 + (e1 * math.cos(a) * s - e2 * math.sin(a)) * 0.103), 0.017, segs=(8, 5)), T_METAL, "ForeArm" + sfx))
-    # Naht, an der der Ärmel in der Jacke sitzt, und Schulterklappe mit Niete: gehören zur Jacke und bleiben am Rumpf
-    seam = torus("Aermelnaht", sh + V((-0.035 * s, 0, 0.012)), V((s, 0, 0.25)), 0.113, 0.013, n=22, m=6)
-    ep = V((0.205 * s, 0.0, 1.333))
-    flap = rounded_box("Schulterklappe", ep, (0.062, 0.04, 0.011), 0.009, Euler((0, math.radians(-13 * s), 0)))
-    stud = sphere("Niete", tuple(ep + V((0.04 * s, 0, 0.006))), 0.017, segs=(8, 5))
-    out += [(seam, T_LEATHER, "Chest"), (flap, T_LEATHER, "Chest"), (stud, T_METAL, "Chest")]
+    back = (V((0, -1, 0)) if s > 0 else V((0, 1, 0))).cross(f).normalized(); sidew = f.cross(back)            # Richtung des Handrückens: dort sitzen die Nieten gut sichtbar
+    for a in (-0.5, 0.5):
+        out.append((sphere("Niete", tuple(wr - f * 0.035 + (back * math.cos(a) + sidew * math.sin(a)) * 0.104), 0.019, segs=(8, 5)), T_METAL, "ForeArm" + sfx))
     return out
 
 FIST_THUMB_TIP = Vector((-0.03, 0.088, -0.068))                                                         # Daumenspitze im Maß der Hand
@@ -229,13 +280,24 @@ def fist_parts(k):
 
 # ---------------------------------------------------------------- Helm
 
-def helmet_shape():
-    """Helm wie in der Vorlage: eine große, glatte Kugel (fast so breit wie die Schultern), unten vorn etwas voller
-    für das Kinnteil; keine Ränder, keine Beulen"""
-    parts = [("e", HC, HELM_R), ("e", HC + V((0, -0.05, -0.2)), (0.33, 0.36, 0.2))]
-    return blob("Helm", parts, voxel=0.012, smooth=8)
+VIS_PH, VIS_ZH, VIS_Z0 = math.radians(68), 0.105, -0.07         # Visierfenster: halbe Breite (Winkel), halbe Höhe, Mitte (sitzt in der unteren Helmhälfte)
 
-VIS_PH, VIS_ZH, VIS_Z0 = math.radians(70), 0.15, -0.11          # Visierfenster: halbe Breite (Winkel), halbe Höhe, Mitte (sitzt in der unteren Helmhälfte)
+def helmet_shape():
+    """Motorradhelm: große glatte Schale, vorn unten ein kräftiges Kinnteil, das etwas vorspringt. Das Sichtfenster ist
+    in die Schale eingelassen (die Fläche dahinter liegt tiefer), nicht aufgesetzt."""
+    parts = [("e", HC, HELM_R), ("e", HC + V((0, -0.085, -0.21)), (0.33, 0.37, 0.19))]
+    g = blob("Helm", parts, voxel=0.011, smooth=8)
+    for v in g.data.vertices:
+        d = v.co - V((0, HC.y, v.co.z))
+        if d.y < 0.05:
+            ph = math.atan2(d.x, -d.y)
+            rho = (abs(ph / VIS_PH) ** 4 + abs((v.co.z - HC.z - VIS_Z0) / VIS_ZH) ** 4) ** 0.25
+            if rho < 1.0:
+                t = min((1.0 - rho) / 0.16, 1.0)
+                v.co += (HC - v.co).normalized() * (0.03 * t * t * (3 - 2 * t))                           # Mulde mit weicher Schräge am Rand
+    g.data.update()
+    return g
+
 
 def loop_band(name, pts, normals, w, th, segs=10, sq=2.8):
     """Geschlossener, flacher Rahmen auf einer gewölbten Fläche: Breite w in der Fläche, Höhe th von ihr weg"""
@@ -260,22 +322,21 @@ def helmet_parts(bvh):
         return hit + n * lift, n
     pw = lambda v: math.copysign(abs(v) ** 0.5, v)
     def vis(rho, th, lift, grow=0.0):
-        sag = 0.02 * math.cos(th) ** 2 * (1 if math.sin(th) < 0 else 0)                                   # die untere Kante hängt in der Mitte leicht durch
-        return on(rho * (VIS_PH + grow / 0.4) * pw(math.cos(th)), HC.z + VIS_Z0 + rho * (VIS_ZH + grow) * pw(math.sin(th)) - sag * abs(math.sin(th)), lift)
+        return on(rho * (VIS_PH + grow / 0.4) * pw(math.cos(th)), HC.z + VIS_Z0 + rho * (VIS_ZH + grow) * pw(math.sin(th)), lift)
     nr, nt = 6, 48
-    bm = bmesh.new(); mid = bm.verts.new(vis(0, 0, 0.009)[0])
-    rings = [[bm.verts.new(vis(i / nr, k * 2 * math.pi / nt, 0.009)[0]) for k in range(nt)] for i in range(1, nr + 1)]
+    bm = bmesh.new(); mid = bm.verts.new(vis(0, 0, 0.008)[0])
+    rings = [[bm.verts.new(vis(0.9 * i / nr, k * 2 * math.pi / nt, 0.008)[0]) for k in range(nt)] for i in range(1, nr + 1)]   # Glas liegt in der Mulde
     for k in range(nt):
         bm.faces.new([mid, rings[0][k], rings[0][(k + 1) % nt]])
         for r0, r1 in zip(rings, rings[1:]):
             bm.faces.new([r0[k], r1[k], r1[(k + 1) % nt], r0[(k + 1) % nt]])
     out.append((finish("Visier", bm), T_VISOR))
-    fr = [vis(1.0, k * 2 * math.pi / nt, 0.0, grow=0.024) for k in range(nt)]
-    out.append((loop_band("Visierrahmen", [q[0] for q in fr], [q[1] for q in fr], 0.03, 0.019), T_RIM))
+    fr = [vis(1.0, k * 2 * math.pi / nt, 0.0, grow=0.008) for k in range(nt)]                             # schmale Einfassung bündig auf der Kante der Mulde
+    out.append((loop_band("Visierrahmen", [q[0] for q in fr], [q[1] for q in fr], 0.02, 0.007), T_RIM))
     for s in (1, -1):
-        c = bvh.ray_cast(HC + V((1.5 * s, 0.04, 0.0)), V((-s, 0, 0)), 3.0)[0]                              # große runde Seitenteile auf Höhe der Helmmitte
-        out += [(sphere("Seitenteil", tuple(c - V((0.02 * s, 0, 0))), 0.135, squash=(0.3, 1, 1), segs=(20, 10)), T_RIM),
-                (sphere("Seitenscheibe", tuple(c + V((0.006 * s, 0, 0))), 0.1, squash=(0.36, 1, 1), segs=(18, 10)), T_HELM)]
+        c = bvh.ray_cast(HC + V((1.5 * s, 0.04, -0.06)), V((-s, 0, 0)), 3.0)[0]                             # große runde Seitenteile auf Höhe der Helmmitte
+        out += [(sphere("Seitenteil", tuple(c - V((0.02 * s, 0, 0))), 0.098, squash=(0.3, 1, 1), segs=(18, 10)), T_RIM),                     # Drehpunkt des Visiers, klein
+                (sphere("Seitenscheibe", tuple(c + V((0.004 * s, 0, 0))), 0.066, squash=(0.36, 1, 1), segs=(16, 8)), T_HELM)]
     lp, ln = on(math.radians(-80), HC.z - 0.21, 0.0)
     out.append((sphere("Leuchte", tuple(lp + ln * 0.002), 0.04, squash=(0.6, 0.6, 1.0), segs=(12, 8)), T_TEAL))
     return out
@@ -427,9 +488,8 @@ def paint(g):
     bandx = smoothstep(0.05, 0.06, ax) * smoothstep(0.185, 0.175, ax)
     stripe = bandx * ((z > HC.z + VIS_Z0 + VIS_ZH + 0.05) | ((y > HC.y + 0.05) & (z > HC.z - 0.24)))
     hc = hc * (1 - stripe[..., None]) + three((0.62, 0.58, 0.8), (0.86, 0.83, 0.96), (1.0, 1.0, 1.0), lit) * stripe[..., None]
-    hc = mix(hc, (0.04, 0.02, 0.08), 0.6 * smoothstep(0.008, 0.003, np.abs(z - (HC.z - 0.3))) * (ax > 0.16) * (1 - stripe))       # Fuge des unteren Teils
-    for dz in (-0.345, -0.372):
-        hc = mix(hc, (0.03, 0.02, 0.07), 0.8 * smoothstep(0.007, 0.003, np.abs(z - (HC.z + dz))) * smoothstep(0.1, 0.08, ax) * (y < HC.y - 0.12))
+    for dz in (-0.262, -0.296, -0.33):                                                                   # drei Lüftungsschlitze im Kinnteil
+        hc = mix(hc, (0.02, 0.01, 0.05), 0.9 * smoothstep(0.009, 0.005, np.abs(z - (HC.z + dz))) * smoothstep(0.14 + 0.25 * dz + 0.07, 0.12 + 0.25 * dz + 0.07, ax) * (y < HC.y - 0.12))
     lay(hm, mix(hc, (0.04, 0.02, 0.08), 0.4 * occ))
     lay(sel(T_RIM), mix(three((0.09, 0.06, 0.15), (0.21, 0.16, 0.31), (0.46, 0.39, 0.6), lit), (0.03, 0.02, 0.06), 0.4 * occ))
     vs = sel(T_VISOR)
@@ -476,9 +536,9 @@ def paint(g):
 
 # ---------------------------------------------------------------- Haltung und Bewegungen
 
-def stand(arm, breathe=0.0, lean=0.0, hop=0.0, twist=0.0, right=None, left=None, nod=0.0):
-    """Haltung der Vorlage: breiter, ruhiger Stand, die Arme hängen locker herab, rechte Faust vor der Hüfte, linke
-    seitlich; Oberkörper nur leicht gedreht"""
+def stand(arm, breathe=0.0, lean=0.0, hop=0.0, twist=0.0, right=None, left=None, nod=0.0, chain=None, sway=(0.0, 0.0)):
+    """Haltung der Vorlage: breiter, ruhiger Stand, die Arme hängen locker herab, rechte Faust mit der Kette vor der
+    Hüfte, linke seitlich; Oberkörper nur leicht gedreht. Die Kette hängt aus der rechten Faust nach unten."""
     reset_pose(arm)
     move_world(arm, "Root", (0, 0, hop))
     rot_world(arm, "Spine", (0, 0, 1), 3 + twist); rot_world(arm, "Chest", (0, 0, 1), 4 + twist)
@@ -488,27 +548,37 @@ def stand(arm, breathe=0.0, lean=0.0, hop=0.0, twist=0.0, right=None, left=None,
     wl = left or (V((0.46, -0.02, 0.81 + hop)), V((-0.06, -0.12, -1.0)), V((0.96, -0.25, 0.0)))
     reach(arm, ".R", wr[0], (-0.8, 0.55, 0.0)); turn_hand(arm, ".R", wr[1], wr[2])
     reach(arm, ".L", wl[0], (0.8, 0.5, 0.1)); turn_hand(arm, ".L", wl[1], wl[2])
+    hang_chain(arm, chain, sway)
 
 def animate(arm):
     S = lambda t, ph=0.0: math.sin((t - ph) * 2 * math.pi)
-    idle = [(i * 8, (lambda t=i / 8.0: stand(arm, breathe=1.5 * S(t), twist=1.0 * S(t, 0.1)))) for i in range(9)]
-    pose = [(i * 6, (lambda t=i / 8.0: stand(arm, breathe=1.2 * S(t), twist=0.8 * S(t, 0.1)))) for i in range(9)]
-    # Platzhalter, bis die Kampfmechanik feststeht: kurzer Ruck nach vorn und zurück
-    shoot = [(0, lambda: stand(arm)), (3, lambda: stand(arm, lean=4, twist=-3)), (7, lambda: stand(arm, lean=1, twist=1)), (12, lambda: stand(arm))]
+    idle = [(i * 8, (lambda t=i / 8.0: stand(arm, breathe=1.5 * S(t), twist=1.0 * S(t, 0.1), sway=(0.05 * S(t, 0.2), 0.04 * S(t, 0.45))))) for i in range(9)]
+    pose = [(i * 6, (lambda t=i / 8.0: stand(arm, breathe=1.2 * S(t), twist=0.8 * S(t, 0.1), sway=(0.06 * S(t, 0.2), 0.05 * S(t, 0.45))))) for i in range(9)]
+    # Angriff wie im Vorlagenbild: ausholen, dann die Kette nach vorn schwingen; Bild 0 ist die ruhige Haltung
+    fwd = (V((0, -1, -0.25)), V((0, 0.25, 1)))                                                            # Faust zeigt nach vorn, Handrücken oben
+    shoot = [(0, lambda: stand(arm)),
+             (3, lambda: stand(arm, lean=-3, twist=-10, right=(V((-0.5, 0.12, 1.02)), V((-0.3, 0.3, -0.9)), V((-0.8, -0.5, 0.2))),
+                               chain=[V((-0.1, 0.9, -0.5)), V((-0.1, 1.0, -0.2)), V((0.0, 1.0, 0.1))])),
+             (6, lambda: stand(arm, lean=7, twist=12, right=(V((-0.24, -0.47, 1.06)), fwd[0], fwd[1]),
+                               chain=[V((0.12, -1.0, 0.1)), V((0.08, -1.0, 0.0)), V((0.0, -1.0, -0.12))])),
+             (9, lambda: stand(arm, lean=4, twist=6, right=(V((-0.28, -0.42, 0.98)), fwd[0], fwd[1]),
+                               chain=[V((0.05, -0.8, -0.6)), V((0.0, -0.4, -1.0)), V((0.0, 0.0, -1.0))])),
+             (12, lambda: stand(arm))]
     def cheer(t):
         up = 0.5 + 0.5 * S(t * 2); h = 0.1 * abs(S(t))
         stand(arm, hop=h, lean=-3, nod=-6,
-              right=(V((-0.66, -0.1, 1.5 + 0.1 * up + h)), V((-0.1, 0.0, 1.0)), V((-1, 0.2, 0))))
+              right=(V((-0.66, -0.1, 1.5 + 0.1 * up + h)), V((-0.1, 0.0, 1.0)), V((-1, 0.2, 0))),
+              chain=[V((-0.5 - 0.2 * up, -0.1, -1.0)), V((-0.35 - 0.3 * up, -0.05, -1.0)), V((-0.2 - 0.3 * up, 0.0, -1.0))])
     win = [(i * 6, (lambda t=i / 8.0: cheer(t))) for i in range(9)]
     make_actions(arm, [("Idle", idle), ("Pose", pose), ("Shoot", shoot), ("Victory", win)])
 
 # ---------------------------------------------------------------- Ablauf
 
 def build(out):
-    body = to_tris(body_shape(), 3700); helm = to_tris(helmet_shape(), 2600)
+    body = to_tris(body_shape(), 3700); helm = to_tris(helmet_shape(), 3600)
     dg = bpy.context.evaluated_depsgraph_get()
     bvh_b = BVHTree.FromObject(body, dg); bvh_h = BVHTree.FromObject(helm, dg)
-    arm = biped(J)
+    arm = biped(J, chain_bones())
     mark(body, T_BODY, G_BODY)
     auto_bind(body, arm, {"Hips", "Spine", "Chest", "Neck"} | {b + s for b in ("UpLeg", "Leg", "Foot") for s in (".L", ".R")})
     parts = [body, mark(helm, T_HELM, G_HEAD, "Head")]
@@ -526,6 +596,7 @@ def build(out):
         mark(o, t, G_BODY); copy_weights(o, body); parts.append(o)
     for s in (1, -1):
         parts += [mark(o, t, G_BODY, bone) for o, t, bone in arm_parts(s)]
+    parts += [mark(o, T_METAL, G_HANDR, bone) for o, bone in chain_parts()]
     for s, sfx in ((-1, ".R"), (1, ".L")):                                                               # Fäuste
         palm, fingers, thumb = fist_parts(HAND_K); to_tris(palm, 520)
         wr, el = side(J["wrist"], s), side(J["elbow"], s)
