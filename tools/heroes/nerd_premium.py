@@ -133,19 +133,25 @@ def leaf_lock(name, c, W, thick=0.46, tilt=6, n=17, segs=14, sq=2.4, root=0.55, 
 # einem Wirbel über der rechten Schläfe. Punkte (az, el, ab) von der Wurzel zur Spitze: Winkel um die Hochachse
 # (0 vorn, +90 links der Figur), Höhenwinkel, Abstand über der Haarmasse; dann halbe Breite und Extras.
 HAIR_LOCKS = [
-    # vorn und oben
-    (((-54, 52, -.03), (-32, 49, .006), (-8, 39, .01), (22, 39, .014), (53, 40, .04)), .088, dict(thick=.44, tilt=5, root=.3, peak=.45, hold=.62, tip=.85, n=18, segs=16)),   # Stirnwelle: schmal am Wirbel, hängt zwischen den Brauen am tiefsten, Spitze zeigt nach links
-    (((-56, 60, -.03), (-24, 67, .03), (4, 58, .036), (32, 53, .055), (55, 56, .095), (66, 61, .115)), .09, dict(thick=.52, tilt=12, hold=.66, tip=.85, n=20, segs=16)),      # Schwung darüber, Spitze biegt nach oben auf
-    (((-80, 62, -.03), (-60, 78, .03), (0, 80, .036), (66, 78, .03), (104, 64, .024)), .135, dict(hold=.6)),                  # eine große Welle über den Scheitel
-    (((8, 67, .0), (30, 68, .022), (52, 68, .0)), .075, dict(thick=.7, sq=2.0, hold=.5)),                                  # füllt die Mulde zwischen Schwung und Scheitelwelle
-    # rechte Seite: liegt am Kopf an, die Spitzen stehen nur wenig ab
-    (((-62, 62, -.03), (-82, 54, .008), (-104, 50, .014), (-126, 38, .02), (-140, 24, .026)), .12, {}),                     # oben, schwingt nach hinten
-    (((-48, 50, -.05), (-58, 38, .006), (-72, 30, .008), (-86, 21, .01), (-96, 14, .014)), .1, dict(tilt=3)),               # Schläfe, über dem Ohr
-    (((-106, 42, -.03), (-120, 28, .006), (-126, 12, .01), (-136, -6, .014), (-131, -22, .02)), .1, dict(tilt=3)),          # hinter dem Ohr
+    # vorn: drei Locken, die vom Wirbel aus wie ein Fächer auseinanderlaufen statt gleich übereinanderzuliegen
+    (((-54, 54, -.03), (-34, 47, .006), (-10, 39, .01), (12, 37, .014), (30, 38, .03)), .08, dict(thick=.38, tilt=5, root=.3, peak=.42, hold=.55, tip=.95, n=18, segs=16)),    # Stirnlocke: kurz, hängt zwischen den Brauen am tiefsten
+    (((-50, 57, -.03), (-20, 56, .014), (10, 50, .02), (38, 46, .028), (58, 40, .05)), .064, dict(thick=.4, tilt=6, hold=.5, tip=.95, n=18, segs=14)),                       # mittlere Locke: läuft flach weiter und senkt sich zur linken Schläfe
+    (((-56, 61, -.03), (-28, 66, .02), (0, 64, .028), (28, 60, .036), (50, 62, .06), (64, 70, .11)), .076, dict(thick=.42, tilt=8, hold=.6, tip=.9, n=20, segs=16)),           # Schwung: steigt nach links an, Spitze biegt nach oben auf
+    # oben: eine Welle läuft vom Wirbel nach hinten über den Scheitel, daneben ein kleiner Wirbel, der sich abhebt
+    (((-70, 66, -.03), (-100, 78, .02), (-160, 82, .03), (150, 74, .028), (125, 60, .03)), .11, dict(hold=.55)),
+    (((-30, 72, -.02), (10, 80, .02), (55, 80, .03), (90, 70, .04)), .085, dict(hold=.5)),
+    (((24, 68, .0), (46, 70, .024), (66, 68, .0)), .07, dict(thick=.7, sq=2.0, hold=.5)),                                   # füllt die Mulde hinter der Schwungspitze
+    (((-70, 64, -.03), (-95, 72, .01), (-120, 73, .03), (-140, 68, .07)), .058, dict(thick=.5, hold=.45, tip=.95)),
+    # rechte Seite: liegt am Kopf an, die Strähnen laufen in verschiedene Richtungen
+    (((-62, 60, -.03), (-82, 52, .008), (-104, 46, .014), (-124, 34, .02), (-136, 20, .03)), .11, {}),                      # oben, schwingt nach hinten
+    (((-48, 50, -.05), (-52, 38, .006), (-60, 28, .01), (-70, 20, .016), (-78, 14, .03)), .07, dict(tilt=3, tip=.95)),      # Strähne an der Schläfe, vor dem Ohr
+    (((-64, 46, -.04), (-76, 36, .006), (-88, 27, .01), (-97, 17, .016)), .085, dict(tilt=3)),                              # über dem Ohr
+    (((-106, 42, -.03), (-120, 28, .006), (-126, 12, .01), (-136, -6, .014), (-131, -22, .024)), .1, dict(tilt=3)),         # hinter dem Ohr
     # linke Seite
-    (((78, 60, -.03), (92, 52, .008), (112, 48, .014), (130, 36, .02), (142, 22, .026)), .12, {}),
-    (((56, 48, -.04), (64, 37, .006), (76, 29, .008), (88, 21, .01), (96, 14, .014)), .1, dict(tilt=3)),
-    (((106, 42, -.03), (120, 28, .006), (126, 12, .01), (136, -6, .014), (131, -22, .02)), .1, dict(tilt=3)),
+    (((78, 60, -.03), (92, 52, .008), (112, 46, .014), (130, 34, .02), (140, 20, .03)), .11, {}),
+    (((60, 50, -.04), (66, 40, .006), (72, 30, .01), (77, 21, .016), (82, 14, .03)), .06, dict(tilt=3, tip=.95)),           # Strähne unter der Schwungspitze
+    (((70, 44, -.04), (80, 35, .006), (90, 27, .01), (98, 17, .016)), .085, dict(tilt=3)),
+    (((106, 42, -.03), (120, 28, .006), (126, 12, .01), (136, -6, .014), (131, -22, .024)), .1, dict(tilt=3)),
     # Scheitel und Hinterkopf (in der Vorlage nicht zu sehen): breite Bahnen, die dicht an dicht vom Wirbel aus schräg nach
     # links unten schwingen und sich überlappen, damit von hinten und von oben nirgends eine Lücke bleibt
     (((-150, 84, -.02), (150, 80, .012), (118, 64, .016), (102, 50, .022)), .085, dict(thick=.6, sq=2.0)),
