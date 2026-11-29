@@ -66,7 +66,8 @@ var _profile := ""
 ## Nur für Tests mit Fenster: nach 8 Sekunden Kampf ein Bild speichern und beenden (--shot=pfad.png).
 var _shot_path := ""
 var _boost_override: Array[String] = []
-## Nur für Tests mit Fenster: Menübild speichern (--menushot=pfad.png[,reiter[,lager-voll|held:<id>|bau:<id>[:leer]|unterreiter]]) und beenden.
+## Nur für Tests mit Fenster: Menübild speichern (--menushot=pfad.png[,reiter[,lager-voll|held:<id>|bau:<id>[:leer]|unterreiter]]
+## oder ,erfolg:<id>) und beenden.
 var _menu_shot := ""
 var _squad := ""
 ## Labor: Kamera-Aussparung nachstellen (--kamera=26 = 26 Mockup-Punkte oben frei) und Goldstand fürs Bild (--gold=16684)
@@ -780,6 +781,9 @@ func _process(delta: float) -> void:
 					{"hero": "iska", "amount": 7}, {"hero": "margot", "amount": 7}]})
 			elif parts[1] == "feier":
 				menu.celebrate("gold", "+150 Gold")
+			elif parts[1].begins_with("erfolg:"):
+				# Erfolgsmeldung mit Heldenkarten fürs Bild, z. B. --menushot=bild.png,erfolg:fritzi
+				menu.reward_success([{"type": "hero", "hero": parts[1].get_slice(":", 1), "amount": 20}], "Tag 3 · Tägliche Belohnung")
 			else:
 				if parts.size() > 2 and parts[2] == "lager-voll":
 					# Testzustand fürs Bild: alle Champions, Gebäude 1–15 gebaut, Lager voll

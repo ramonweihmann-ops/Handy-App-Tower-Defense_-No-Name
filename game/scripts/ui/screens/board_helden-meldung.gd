@@ -31,7 +31,7 @@ const HINT := Rect2(40, 538, 310, 40)
 const DESC := Rect2(53, 592, 284, 60)
 
 var _layer: Layer
-var _view: HeroView3D
+var _view: Control       # gemaltes Bild (PaintedHero), 3D nur ohne Bild
 var _lock_tex: Texture2D
 var _bg_name := "violett"
 
@@ -60,11 +60,9 @@ func _ready() -> void:
 	_layer = Layer.new()
 	_layer.board = self
 	place_at(_layer, Rect2(0, 0, W, H))
-	# Figur im Bildfeld (wie auf der Heldenseite, hier in Farbe und ganz)
+	# Figur im Bildfeld: das gemalte Heldenbild von vorn, in Farbe und ganz
 	var r := live_rect("bild").grow(-2.0)
-	_view = HeroView3D.make(hero, true, false)
-	_view.fig = 0.9
-	_view.feet = 0.98
+	_view = PaintedHero.figure(hero, 0.9, 0.98)
 	place_at(_view, r)
 	live_image("schloss", true)
 	bind()

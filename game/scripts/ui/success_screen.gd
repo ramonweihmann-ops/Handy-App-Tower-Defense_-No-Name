@@ -29,7 +29,7 @@ var source := ""
 var chip_text := ""
 var _layer: CenterLayer
 var _rays: TextureRect
-var _hero_view: HeroView3D
+var _hero_view: Control   # gemaltes Bild (PaintedHero), 3D nur ohne Bild
 var _icon: Icon
 var _t := 0.0
 
@@ -71,10 +71,9 @@ func _ready() -> void:
 	_layer.view = self
 	place_at(_layer, Rect2(0, 0, W, H))
 	if kind == "hero":
-		_hero_view = HeroView3D.make(str(item["hero"]))
-		_hero_view.aspect = 200.0 / 210.0
-		_hero_view.fig = 0.9
-		_hero_view.feet = 0.97
+		_hero_view = PaintedHero.figure(str(item["hero"]), 0.9, 0.97)
+		if _hero_view is HeroView3D:
+			(_hero_view as HeroView3D).aspect = 200.0 / 210.0
 		_hero_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		place_at(_hero_view, Rect2(95, 226, 200, 210))
 	elif not kind in ["gems", "gold", "energy", "pass"]:
