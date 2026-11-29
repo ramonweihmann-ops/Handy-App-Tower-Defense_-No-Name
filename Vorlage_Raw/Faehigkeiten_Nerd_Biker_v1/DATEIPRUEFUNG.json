@@ -1,0 +1,162 @@
+{
+  "code_special": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "motivbereich": [
+      47,
+      41,
+      458,
+      471
+    ],
+    "quelle": "769f0b27-2940-489e-b073-89c752257780"
+  },
+  "code_ult": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "motivbereich": [
+      119,
+      41,
+      364,
+      471
+    ],
+    "quelle": "1a2ad979-6598-429a-9a9b-34afa0dc6d5b"
+  },
+  "code_skill1": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "motivbereich": [
+      43,
+      43,
+      469,
+      471
+    ],
+    "quelle": "229e7cbf-5ea9-427b-9a02-4ec33d4b16b7"
+  },
+  "code_skill2": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "motivbereich": [
+      41,
+      46,
+      471,
+      469
+    ],
+    "quelle": "635f5291-ed64-4374-a98e-e68841ac68e5"
+  },
+  "chain_special": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "motivbereich": [
+      41,
+      43,
+      471,
+      470
+    ],
+    "quelle": "98ed588c-cece-4408-aaab-81271dcbf06d"
+  },
+  "chain_ult": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "motivbereich": [
+      51,
+      92,
+      467,
+      469
+    ],
+    "quelle": "5f526bb2-cc2e-4eb2-b314-81b1732dfd8b"
+  },
+  "chain_skill1": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "motivbereich": [
+      41,
+      48,
+      470,
+      465
+    ],
+    "quelle": "49604c36-b5bb-49fc-aa1b-3962a4e1bb9a"
+  },
+  "chain_skill2": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "motivbereich": [
+      52,
+      41,
+      470,
+      458
+    ],
+    "quelle": "6b98f3cb-9f52-4988-91b4-b0fd5a6a2647"
+  }
+}
