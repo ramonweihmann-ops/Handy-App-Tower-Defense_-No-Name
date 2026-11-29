@@ -12,6 +12,7 @@ J = dict(hips=(0, 0, 0.68), spine=(0, 0, 0.82), chest=(0, 0, 1.0), neck=(0, 0.01
          clav=(0.07, 0, 1.24), shoulder=(0.275, 0, 1.225), elbow=(0.43, 0, 0.965), wrist=(0.57, 0, 0.735), palm=(0.63, 0, 0.63),
          hip=(0.15, 0, 0.66), knee=(0.215, -0.01, 0.43), ankle=(0.265, 0, 0.2), toe=(0.29, -0.3, 0.05))       # breiter Stand wie in der Vorlage
 HAND_K = 1.22
+HEAD_SCALE, HEAD_LIFT, HEAD_PIVOT = 0.9, 0.075, Vector((0.0, 0.01, 1.36))    # Kopf: Maßstab, Anheben, Drehpunkt am Halsansatz
 INDEX_CURL = 0.4                                # rechter Zeigefinger: am Knöchel nach unten gebeugt, tippt auf die Bedienfläche
 V = lambda p: Vector(p)
 mir = lambda p: Vector((-p[0], p[1], p[2]))
@@ -26,10 +27,10 @@ def body_shape():
              ("e", (0, -0.005, 0.755), (0.31, 0.24, 0.06)),                                              # Saum des Hoodies
              ("e", (0, 0, 0.67), (0.27, 0.195, 0.115)),                                                  # Becken
              ("e", (0, 0.17, 1.25), (0.2, 0.105, 0.14))]                                                 # Kapuze im Nacken
-    for k in range(1, 12):                                                                               # Kragenwulst der Kapuze, vorn offen:
+    for k in range(1, 12):                                                                               # Kragenwulst der Kapuze, vorn offen, etwas tiefer: darüber bleibt ein kleiner Hals frei
         a = k * 2 * math.pi / 12                                                                         # kleiner Ausschnitt am Hals
         end = 0.82 if k in (1, 11) else 1.0
-        parts.append(("e", (0.165 * math.sin(a), 0.025 - 0.15 * math.cos(a), 1.325 - 0.035 * math.cos(a) - 0.012 * (1 - end) * 5),
+        parts.append(("e", (0.165 * math.sin(a), 0.025 - 0.15 * math.cos(a), 1.303 - 0.035 * math.cos(a) - 0.012 * (1 - end) * 5),
                       (0.078 * end, 0.078 * end, 0.07 * end)))
     for s in (1, -1):
         parts.append(("e", (0.19 * s, 0, 1.2), (0.1, 0.118, 0.09)))                                      # Schulterpartie; die Ärmel sind eigene Teile (sleeve_parts)
@@ -51,9 +52,9 @@ def sleeve_parts(s):
     return [(upper, "UpperArm" + sfx), (lower, "ForeArm" + sfx)]
 
 def head_shape():
-    parts = [("e", HC, (0.3, 0.285, 0.29)), ("e", HC + V((0, -0.02, -0.125)), (0.255, 0.245, 0.175)),    # Schädel, Kinnpartie
+    parts = [("e", HC, (0.292, 0.282, 0.292)), ("e", HC + V((0, -0.026, -0.14)), (0.226, 0.232, 0.168)),  # Schädel; Kinnpartie schmaler: der Kopf läuft nach unten zu statt kugelrund zu sein
              ("e", HC + V((0, -0.285, -0.07)), (0.036, 0.04, 0.034)),                                    # Nase
-             ("c", (0, 0.01, 1.27), (0, 0.01, 1.45), 0.088)]                                             # Hals
+             ("c", (0, 0.01, 1.13), (0, 0.01, 1.45), 0.086)]                                             # Hals (reicht tief in den Kragen, damit er nach dem Anheben des Kopfes nicht endet)
     return blob("Kopf", parts, voxel=0.011, smooth=6)
 
 # Ohr: eigenes Teil, liegt wie in der Vorlage frei unter den Haaren. Maße im eigenen Bild des Ohrs:
@@ -657,6 +658,13 @@ def build(out):
     bpy.ops.uv.smart_project(angle_limit=math.radians(30), island_margin=0.004); bpy.ops.object.mode_set(mode='OBJECT')
     paint(g)
     g = join_parts([g] + [mark(o, 20, G_HEAD, "Head") for o in eyes], "Nerd")
+    # Kopf samt Haaren, Brille und Gesicht etwas kleiner und höher setzen: weniger groß, darunter wird ein kleiner Hals frei.
+    # Erst nach dem Bemalen, weil die Bemalung mit den Maßen des Kopfes in seiner Bauhöhe rechnet.
+    grp = np.zeros(len(g.data.vertices), np.float32); g.data.attributes["gruppe"].data.foreach_get("value", grp)
+    M = Matrix.Translation(HEAD_PIVOT + V((0, 0, HEAD_LIFT))) @ Matrix.Scale(HEAD_SCALE, 4) @ Matrix.Translation(-HEAD_PIVOT)
+    for v in g.data.vertices:
+        if int(round(grp[v.index])) == G_HEAD:
+            v.co = M @ v.co
     bpy.context.scene.render.fps = FPS
     reset_pose(arm)
     # Laptop: in der Haltung der Vorlage bauen und in die Ruhelage der linken Hand zurückrechnen (hängt starr an ihr)
