@@ -551,6 +551,9 @@ def build(out):
     reset_pose(arm)
     g.parent = arm; md = g.modifiers.new("Armature", 'ARMATURE'); md.object = arm
     animate(arm)
+    # Schusspunkt: vor der rechten Handfläche, knapp hinter den Fingerspitzen (wandert mit der Hand: beim Wurf vorn)
+    Fr = HAND_FRAMES[".R"]; wr_r = V((-J["wrist"][0], J["wrist"][1], J["wrist"][2]))
+    add_muzzle(arm, "Hand.R", wr_r + Fr.col[1] * 0.1 - Fr.col[2] * 0.035)
     co = np.array([tuple(v.co) for v in g.data.vertices])
     print("MASSE x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f" % (co[:, 0].min(), co[:, 0].max(), co[:, 1].min(), co[:, 1].max(), co[:, 2].min(), co[:, 2].max()))
     print("DREIECKE", sum(len(p.vertices) - 2 for p in g.data.polygons), "AKTIONEN", [(a_.name, int(a_.frame_range[1])) for a_ in bpy.data.actions])
@@ -586,7 +589,19 @@ def animate(arm):
             rot_world(arm, "ForeArm" + sfx, (0, 1, 0), -sg * 22)
         update()
     win = [(i * 6, (lambda t=i / 8.0: cheer(t))) for i in range(9)]
-    make_actions(arm, [("Idle", idle), ("Pose", pose), ("Victory", win)])
+    # Angriff „Blütenwirbel“ (Entscheidung 29.11.): Sie holt mit der rechten Hand neben dem Kopf aus und wirft die Blüten-
+    # blätter mit offener Hand nach vorn; der Oberkörper dreht mit, die Flügel schlagen einmal kräftig. Kurz wie bei den
+    # anderen Helden (12 Bilder), beginnt und endet im Schweben.
+    def throw(wr, fin, back, twist, lean, flap, lift=0.0):
+        float_pose(arm, lift=lift, flap=flap, nod=-0.5 * lean)
+        rot_world(arm, "Chest", (0, 0, 1), twist); rot_world(arm, "Spine", (1, 0, 0), lean); update()
+        reach(arm, ".R", wr, (-0.7, 0.3, -0.6)); turn_hand(arm, ".R", fin, back)
+    shoot = [(0, lambda: float_pose(arm)),
+             (2, lambda: throw((-0.3, 0.06, 1.5), (-0.15, 0.25, 0.95), (0, 1, -0.1), -14, -2, -0.7, 0.01)),      # ausholen
+             (5, lambda: throw((-0.14, -0.31, 1.36), (0.1, -0.8, 0.55), (0, 0.55, 0.8), 10, 7, 1.0, 0.03)),      # werfen: Handfläche nach vorn
+             (8, lambda: throw((-0.2, -0.25, 1.2), (0.1, -0.9, -0.2), (0, -0.2, 1.0), 5, 4, 0.3, 0.01)),         # ausschwingen
+             (12, lambda: float_pose(arm))]
+    make_actions(arm, [("Idle", idle), ("Pose", pose), ("Shoot", shoot), ("Victory", win)])
 
 # ---------------------------------------------------------------- Bemalung (Stufe voll)
 
