@@ -17,7 +17,7 @@ HC = V((0.0, 0.035, 1.69))                      # Schädelmitte
 SKULL = (0.178, 0.19, 0.19)                     # Halbachsen des Schädels (Haare legen 2–3 cm darauf)
 J = dict(hips=(0, 0.01, 1.0), spine=(0, 0.01, 1.1), chest=(0, 0.01, 1.22), neck=(0, 0.01, 1.4), head=(0, 0.02, 1.5), top=(0, 0.03, 1.92),
          clav=(0.035, 0.0, 1.38), shoulder=(0.13, 0.01, 1.35), elbow=(0.215, 0.02, 1.17), wrist=(0.3, 0.0, 1.02), palm=(0.345, -0.02, 0.955),
-         hip=(0.09, 0.0, 0.97), knee=(0.085, 0.0, 0.52), ankle=(0.08, 0.008, 0.165), toe=(0.075, -0.12, 0.03))
+         hip=(0.092, 0.0, 0.97), knee=(0.072, 0.0, 0.52), ankle=(0.072, 0.008, 0.165), toe=(0.075, -0.12, 0.03))
 HAND_K = 0.6
 WAIST_Z, HEM_Z = 1.13, 0.82                     # Ansatz der Rockblätter, unterster Rand
 
@@ -68,8 +68,9 @@ def shell(name, f, nr=8, nt=40, th=0.01, edge=0.35):
 # ---------------------------------------------------------------- Körper (Haut), Kopf
 
 def body_shape():
-    parts = [("e", (0, 0.005, 1.27), (0.112, 0.078, 0.1)), ("e", (0, 0.012, 1.335), (0.118, 0.07, 0.05)),       # Brustkorb, Schulterlinie
-             ("e", (0, 0.012, 1.14), (0.082, 0.064, 0.085)), ("e", (0, 0.012, 1.0), (0.122, 0.088, 0.085)),       # Taille, Becken
+    parts = [("e", (0, 0.005, 1.27), (0.108, 0.076, 0.1)), ("e", (0, 0.012, 1.335), (0.115, 0.07, 0.05)),       # Brustkorb, Schulterlinie
+             ("e", (0.044, -0.045, 1.262), (0.044, 0.034, 0.038)), ("e", (-0.044, -0.045, 1.262), (0.044, 0.034, 0.038)),   # ganz geringe Brust
+             ("e", (0, 0.012, 1.15), (0.07, 0.058, 0.085)), ("e", (0, 0.018, 1.0), (0.142, 0.1, 0.09)),         # schmale Taille, weibliche Hüfte
              ("c", (0, 0.012, 1.34), (0, 0.022, 1.55), 0.041)]                                                  # Hals
     for s in (1, -1):
         sh, el, wr = [V((p[0] * s, p[1], p[2])) for p in (J["shoulder"], J["elbow"], J["wrist"])]
@@ -77,21 +78,34 @@ def body_shape():
         parts += [("e", sh + V((-0.008 * s, 0, 0.004)), (0.043, 0.042, 0.042)), ("c", sh, el, 0.031), ("e", el, (0.028, 0.028, 0.028)),
                   ("c", el, el.lerp(wr, 0.5), 0.028), ("c", el.lerp(wr, 0.5), wr + d * 0.012, 0.022)]
         hp, kn, an = [V((p[0] * s, p[1], p[2])) for p in (J["hip"], J["knee"], J["ankle"])]
-        parts.append(("e", hp + V((0, 0.0, 0.035)), (0.07, 0.07, 0.06)))                                  # Ansatz der Beine (eigene Röhren, siehe leg)
+        parts.append(("e", hp + V((0, 0.0, 0.035)), (0.074, 0.074, 0.06)))                                  # Ansatz der Beine (eigene Röhren, siehe leg)
     return blob("Koerper", parts, voxel=0.0085, smooth=7)
 
+# Beinprofil (Wunsch 29.11.: weiblich und schlank, nicht geradlinig, aber ohne Knubbel): Halbmesser entlang des Beins,
+# t 0 Beckenansatz, 0,5 Knie, 1 im Schuh. Voller Oberschenkel, der zum Knie schlank zuläuft, darunter eine sanfte
+# Wade etwas hinten, schmale Fessel. Die Kurve läuft weich durch alle Punkte (keine Kanten, keine Kugeln).
+LEG_R = [(0.0, 0.086), (0.13, 0.084), (0.27, 0.076), (0.4, 0.06), (0.5, 0.048), (0.58, 0.052), (0.66, 0.06),
+         (0.75, 0.052), (0.86, 0.035), (0.93, 0.03), (1.0, 0.033)]
+LEG_BACK = [(0.0, 0.0), (0.3, -0.006), (0.5, 0.0), (0.66, 0.017), (0.86, 0.005), (1.0, 0.0)]       # Schenkel leicht nach vorn, Wade nach hinten
+LEG_OUT = [(0.0, 0.0), (0.22, 0.007), (0.5, 0.0), (0.66, 0.005), (0.86, 0.0), (1.0, 0.0)]          # Schwung außen an Schenkel und Wade (trainiert, sportlich)
+
+def prof(tab, t):
+    xs = [a for a, _ in tab]; ys = [b for _, b in tab]
+    i = max(0, min(len(xs) - 2, int(np.searchsorted(xs, t)) - 1)); f = (t - xs[i]) / (xs[i + 1] - xs[i])
+    c = [V((ys[max(i - 1, 0)], 0, 0)), V((ys[i], 0, 0)), V((ys[i + 1], 0, 0)), V((ys[min(i + 2, len(ys) - 1)], 0, 0))]
+    p0, p1, p2, p3 = c
+    return (0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3)).x
+
 def leg(s):
-    """Bein wie bei den bisherigen Helden: eine glatte, füllige Röhre vom Becken bis in den Schuh, die gleichmäßig
-    schmaler wird, ohne abgesetztes Knie und ohne Wadenkugel (Wunsch 29.11.: Beinform von vorn anfangen).
-    Gewichte gehen am Knie und am Knöchel weich von einem Knochen auf den nächsten über."""
+    """Bein als eigene, glatte Röhre vom Becken bis in den Schuh mit weiblich-schlankem Profil (LEG_R). Die
+    Oberschenkel laufen leicht zur Mitte zum Knie hin. Gewichte gehen am Knie und am Knöchel weich über."""
     sfx = ".L" if s > 0 else ".R"
     hp, kn, an = [V((p[0] * s, p[1], p[2])) for p in (J["hip"], J["knee"], J["ankle"])]
     pts, rad = [], []
-    for t in np.linspace(0.0, 1.0, 26):
+    for t in np.linspace(0.0, 1.0, 34):
         P = hp.lerp(kn, t / 0.5) if t <= 0.5 else kn.lerp(an + V((0, 0, -0.06)), (t - 0.5) / 0.5)
-        P = P + V((0, 0.006 * math.sin(math.pi * t), 0.06 * (1 - t) - 0.0))
-        pts.append(P)
-        rad.append(0.086 - 0.03 * t - 0.012 * smooth01((t - 0.55) / 0.4) + 0.003 * math.exp(-((t - 0.62) / 0.08) ** 2))
+        P = P + V((s * prof(LEG_OUT, t), prof(LEG_BACK, t), 0.06 * max(0.0, 1 - 2 * t)))
+        pts.append(P); rad.append(prof(LEG_R, t))
     o = sweep("Bein", pts, rad, segs=22)
     gu, gl, gf = o.vertex_groups.new(name="UpLeg" + sfx), o.vertex_groups.new(name="Leg" + sfx), o.vertex_groups.new(name="Foot" + sfx)
     for v in o.data.vertices:
@@ -293,13 +307,13 @@ def cuff(s):
 
 def shoe(s):
     x = J["ankle"][0]
-    parts = [("e", (x, -0.03, 0.054), (0.05, 0.09, 0.052)), ("e", (x, -0.1, 0.042), (0.046, 0.048, 0.042)),     # Schuh, runde Spitze
-             ("e", (x, 0.03, 0.062), (0.046, 0.048, 0.058)), ("e", (x, 0.008, 0.122), (0.045, 0.047, 0.038))]        # Ferse, Rand
+    parts = [("e", (x, -0.03, 0.05), (0.043, 0.085, 0.048)), ("e", (x, -0.098, 0.04), (0.039, 0.045, 0.039)),    # zierlicher Schuh, runde Spitze
+             ("e", (x, 0.026, 0.056), (0.037, 0.04, 0.052)), ("e", (x, 0.008, 0.115), (0.037, 0.039, 0.032))]        # Ferse, Rand
     g = blob("Schuh", parts, voxel=0.0065, smooth=5, ground=True)
     an = V((x, J["ankle"][1], 0.17))
-    lobes = [lobe("SchuhLappen%d" % k, an + V((0.018 * sg, -0.042, 0.0)), V((0.55 * sg, -0.25, 1.0)), V((0, -1, 0.1)), 0.06, 0.02, 0.009)
+    lobes = [lobe("SchuhLappen%d" % k, an + V((0.016 * sg, -0.034, 0.0)), V((0.55 * sg, -0.25, 1.0)), V((0, -1, 0.1)), 0.078, 0.027, 0.011)
              for k, sg in enumerate((1, -1))]
-    strap = torus("Fessel", (x, 0.008, 0.158), (0, 0, 1), 0.043, 0.008, n=22, m=6, squash=1.05)
+    strap = torus("Fessel", (x, 0.008, 0.152), (0, 0, 1), 0.035, 0.0075, n=22, m=6, squash=1.05)
     out = [g, strap] + lobes
     if s < 0:
         out = [mirror_x(o) for o in out]
@@ -309,7 +323,7 @@ def shoe(s):
 
 def skirt_r(v, phi):
     """Radius der Glocke in Höhe v (0 Taille .. 1 Saum) und Richtung phi (0 vorn): etwas tiefer als breit"""
-    r = 0.095 + 0.16 * min(v / 0.86, 1.0) ** 0.75 - 0.022 * max(0.0, v - 0.86) / 0.14
+    r = 0.084 + 0.171 * min(v / 0.86, 1.0) ** 0.7 - 0.022 * max(0.0, v - 0.86) / 0.14
     return r * (1.0 - 0.16 * math.cos(phi) ** 2)
 
 def petal(name, phi0, layer, W=0.15, drop=0.0):
@@ -337,7 +351,7 @@ def petal(name, phi0, layer, W=0.15, drop=0.0):
 
 def under_skirt():
     """Kurzer geschlossener Innenrock unter den Blättern: blickdicht, auch von schräg unten"""
-    prof = [(0.09, 1.16), (0.11, 1.1), (0.145, 1.02), (0.168, 0.96), (0.176, 0.92), (0.168, 0.9), (0.13, 0.893), (0.06, 0.89), (0.0, 0.889)]
+    prof = [(0.078, 1.16), (0.1, 1.1), (0.145, 1.02), (0.168, 0.96), (0.176, 0.92), (0.168, 0.9), (0.13, 0.893), (0.06, 0.89), (0.0, 0.889)]
     bm = bmesh.new(); n = 40; rows = []
     for (r, z) in prof:
         rows.append([bm.verts.new((r * math.sin(a) * 0.98, -r * math.cos(a) * 0.84 + 0.012, z)) for a in [k * 2 * math.pi / n for k in range(n)]])
@@ -566,7 +580,7 @@ def animate(arm):
 
 # ---------------------------------------------------------------- Bemalung (Stufe voll)
 
-SKIN_L, SKIN_M, SKIN_D = (1.0, 0.88, 0.79), (0.99, 0.79, 0.68), (0.88, 0.62, 0.54)
+SKIN_L, SKIN_M, SKIN_D = (1.0, 0.91, 0.83), (1.0, 0.84, 0.74), (0.94, 0.7, 0.61)
 WHITE_L, WHITE_M, WHITE_D = (1.0, 1.0, 1.0), (0.98, 0.97, 1.0), (0.85, 0.82, 0.93)     # #F5F0FA mit Lavendelschatten (#C9BDDF): Blüten, Reife, Schuhe
 HAIR_L, HAIR_M, HAIR_D = (0.88, 0.85, 0.97), (0.76, 0.71, 0.9), (0.56, 0.5, 0.75)        # Haare: perlweiß mit deutlichem Lavendel wie in Bild 01
 DRESS_L, DRESS_M, DRESS_D = (0.92, 0.9, 0.99), (0.82, 0.78, 0.94), (0.62, 0.56, 0.8)
@@ -624,7 +638,7 @@ def paint(g):
     along = Pe @ f3(EAR_DIR)
     in_ear = (along > 0.01) & (along < 0.16) & (np.linalg.norm(Pe - along[..., None] * f3(EAR_DIR), axis=-1) < 0.05) & (N[..., 1] < 0.0)
     sc = mix(sc, (0.95, 0.62, 0.55), 0.45 * in_ear * smoothstep(0.16, 0.04, along))                      # Mulde im Ohr
-    lay(sk * (1 - bod), mix(sc, (0.78, 0.5, 0.46), 0.32 * occ))
+    lay(sk * (1 - bod), mix(sc, (0.86, 0.58, 0.52), 0.26 * occ))
     dc = three(DRESS_D, DRESS_M, DRESS_L, lit)
     seam = np.minimum(np.abs(ax - 0.055 - 0.02 * smoothstep(1.3, 1.05, z)), 1.0)                         # Teilungsnähte vorn und hinten
     dc = mix(dc, DRESS_D, 0.35 * smoothstep(0.005, 0.0015, seam) * (z < 1.33))
