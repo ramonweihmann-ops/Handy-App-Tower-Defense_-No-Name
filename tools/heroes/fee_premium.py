@@ -241,20 +241,30 @@ def hair_shape():
     locks = [
         # Pony: eine dominante Fläche vom Scheitel links über die Stirn nach rechts zur Schläfe, zwei kleinere Begleiter
         # (Stirn: Punkte über dem Schädel statt auf der Kappe, die dort noch nicht so weit herunterreicht)
-        band("Pony1", [pt(48, 66, -0.02), pt(28, 52, 0.006), sk(4, 30, 0.024), sk(-24, 16, 0.024), sk(-50, 7, 0.022)], 0.095, thick=0.3, hold=0.5, blunt=0.45),
-        band("Pony2", [pt(30, 74, -0.02), pt(8, 62, 0.014), sk(-16, 44, 0.03), sk(-40, 32, 0.028)], 0.065, thick=0.34, hold=0.4),
-        band("Pony3", [pt(64, 56, -0.02), sk(58, 40, 0.02), sk(50, 28, 0.024), sk(44, 20, 0.024)], 0.055, thick=0.36, hold=0.35, blunt=0.45),
+        band("Pony1", [pt(48, 66, -0.02), pt(28, 52, 0.006), sk(4, 30, 0.024), sk(-24, 16, 0.024), sk(-50, 7, 0.022)], 0.095, thick=0.3, hold=0.5, blunt=0.45, sq=2.0, root=0.4, peak=0.42),
+        band("Pony2", [pt(30, 74, -0.02), pt(8, 62, 0.014), sk(-16, 44, 0.03), sk(-40, 32, 0.028)], 0.065, thick=0.3, hold=0.4, sq=2.0, root=0.35, peak=0.45),
+        band("Pony3", [pt(64, 56, -0.02), sk(58, 40, 0.02), sk(50, 28, 0.024), sk(44, 20, 0.024)], 0.055, thick=0.32, hold=0.35, blunt=0.45, sq=2.0, root=0.35, peak=0.45),
         # Seitensträhnen vor dem Ohr bis ungefähr zum Kinn, mit etwas Abstand zum Gesicht
         band("SeiteL", [pt(54, 34, -0.02), V((0.165, -0.07, 1.70)), V((0.182, -0.074, 1.6)), V((0.186, -0.07, 1.52)), V((0.196, -0.06, 1.46))], 0.03, thick=0.5, hold=0.6, blunt=0.5),
         band("SeiteR", [pt(-54, 34, -0.02), V((-0.165, -0.07, 1.70)), V((-0.182, -0.074, 1.6)), V((-0.186, -0.07, 1.52)), V((-0.196, -0.06, 1.46))], 0.03, thick=0.5, hold=0.6, blunt=0.5),
         # Hinterkopf: breite, flache Züge vom Nacken schräg hoch zum Dutt (ruhige Erhebungen, keine Würste)
-        band("Rueck1", [pt(150, -38, -0.015), pt(160, -5, 0.004), pt(175, 30, 0.006), pt(-160, 55, -0.01)], 0.1, thick=0.3, root=0.85, hold=0.75, blunt=0.6),
-        band("Rueck2", [pt(-165, -40, -0.015), pt(-160, -5, 0.004), pt(-150, 28, 0.006), pt(-140, 50, -0.01)], 0.1, thick=0.3, root=0.85, hold=0.75, blunt=0.6),
-        band("Rueck3", [pt(115, -25, -0.015), pt(130, 10, 0.004), pt(150, 45, 0.006), pt(-175, 64, -0.01)], 0.09, thick=0.3, root=0.85, hold=0.75, blunt=0.6),
-        band("Rueck4", [pt(-110, -20, -0.015), pt(-118, 10, 0.004), pt(-128, 35, 0.006), pt(-135, 48, -0.01)], 0.085, thick=0.3, root=0.85, hold=0.75, blunt=0.6),
+        band("Rueck1", [pt(150, -38, -0.015), pt(160, -5, 0.004), pt(175, 30, 0.006), pt(-160, 55, -0.01)], 0.1, thick=0.2, root=0.6, peak=0.4, hold=0.7, blunt=0.5, sq=2.0),
+        band("Rueck2", [pt(-165, -40, -0.015), pt(-160, -5, 0.004), pt(-150, 28, 0.006), pt(-140, 50, -0.01)], 0.1, thick=0.2, root=0.6, peak=0.4, hold=0.7, blunt=0.5, sq=2.0),
+        band("Rueck3", [pt(115, -25, -0.015), pt(130, 10, 0.004), pt(150, 45, 0.006), pt(-175, 64, -0.01)], 0.09, thick=0.2, root=0.6, peak=0.4, hold=0.7, blunt=0.5, sq=2.0),
+        band("Rueck4", [pt(-110, -20, -0.015), pt(-118, 10, 0.004), pt(-128, 35, 0.006), pt(-135, 48, -0.01)], 0.085, thick=0.2, root=0.6, peak=0.4, hold=0.7, blunt=0.5, sq=2.0),
     ]
     g = join_parts([cap] + locks, "Haare")
     finish_skin(g, 0.0075, 1.0, smooth_it=3)
+    # Oberkopf und Hinterkopf zusätzlich weich glätten (Wunsch 29.11.: sanfte Übergänge, keine harten Stufen zwischen den
+    # Strähnen); die Unterkante des Ponys und die Seitensträhnen vorn bleiben, wie sie sind
+    vg = g.vertex_groups.new(name="weich")
+    for v in g.data.vertices:
+        w = max(smooth01((v.co.z - (HC.z + 0.075)) / 0.08), smooth01((v.co.y - (HC.y + 0.02)) / 0.09))
+        if w > 0.001:
+            vg.add([v.index], w, 'REPLACE')
+    md = g.modifiers.new("Weich", 'SMOOTH'); md.factor = 0.5; md.iterations = 22; md.vertex_group = "weich"; apply_mod(g, md)
+    if g.vertex_groups.get("weich"):
+        g.vertex_groups.remove(g.vertex_groups["weich"])
     return keep_largest(g)
 
 # ---------------------------------------------------------------- Blüten, Schmuck
@@ -658,12 +668,12 @@ def paint(g):
     axis = (BUN_C - HC).normalized(); rel = P - f3(HC)
     e1 = axis.cross(V((0, -1, 0))).normalized(); e2 = axis.cross(e1)
     th = np.arctan2(rel @ f3(e2), rel @ f3(e1))
-    hc = mix(hc, HAIR_D, 0.22 * smoothstep(0.6, 0.95, 0.5 + 0.5 * np.cos(th * 11)) * (y > -0.05))
+    hc = mix(hc, HAIR_D, 0.13 * smoothstep(0.3, 1.0, 0.5 + 0.5 * np.cos(th * 9)) * smoothstep(-0.08, 0.02, y))     # sehr weiche Bahnen, die zum Dutt laufen
     dB = P - f3(BUN_C); F = frame_from(BUN_N, (0.0, 0.3, 1.0))
     tb = (dB @ f3(F @ V((math.sin(0.35), math.cos(0.35), 0.0)))) / BUN_R
     onbun = np.linalg.norm(dB, axis=-1) < BUN_R * 1.08
     hc = mix(hc, HAIR_D, 0.45 * onbun * smoothstep(0.75, 0.98, 0.5 + 0.5 * np.cos((tb + 1.0) * 2.0 * math.pi)))
-    lay(hr, mix(hc, LAV, 0.5 * occ))
+    lay(hr, mix(hc, LAV, (0.5 * onbun + 0.3 * (1 - onbun)) * occ))                                     # Schatten auf dem Kopf zarter als am Dutt
     # ---- Blüten, Reifen, Schuhe (weiß), Gold, Stein
     for t_ in (T_PETAL, T_SHOE):
         pc = three(WHITE_D, WHITE_M, WHITE_L, smoothstep(0.0, 0.8, lit))
