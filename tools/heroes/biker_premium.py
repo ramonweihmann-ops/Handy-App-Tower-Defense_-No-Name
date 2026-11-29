@@ -183,7 +183,9 @@ def arm_parts(s):
     out += [(seam, T_LEATHER, "Chest"), (flap, T_LEATHER, "Chest"), (stud, T_METAL, "Chest")]
     return out
 
-FIST_THUMB_TIP = Vector((-0.1, 0.076, -0.052))                                                         # Daumenspitze im Maß der Hand
+FIST_THUMB_TIP = Vector((-0.026, 0.09, -0.083))                                                         # Daumenspitze im Maß der Hand
+
+THUMB_TIP_NOW = [FIST_THUMB_TIP]
 
 def fist_parts(k):
     """Faust wie in der Vorlage, im eigenen Maß der Hand (Finger nach +y, Handrücken nach +z, Daumen bei -x):
@@ -191,23 +193,27 @@ def fist_parts(k):
     zeigt vom Knöchel nach unten, das zweite läuft zurück zur Handfläche, das dritte rollt sich ein. Der Daumen liegt
     außen an der Seite des Zeigefingers an und zeigt zu den Knöcheln; er kreuzt keinen Finger.
     Liefert (Handteil, Finger, Daumen)."""
-    palm = blob("Handteil", [("e", (0, 0.052 * k, -0.002 * k), (0.078 * k, 0.062 * k, 0.035 * k)), ("e", (0, 0.0, 0), (0.058 * k, 0.05 * k, 0.043 * k))], voxel=0.0068, smooth=4)
-    S_, A_ = [0, 0.06, 0.32, 0.58, 0.76, 0.94, 1.0], [30, 72, 80, 166, 178, 250, 262]                    # Winkel entlang des Fingers: gerade Glieder, klare Gelenke
+    palm = blob("Handteil", [("e", (0, 0.052 * k, -0.002 * k), (0.078 * k, 0.062 * k, 0.035 * k)), ("e", (0, 0.0, 0), (0.058 * k, 0.05 * k, 0.043 * k)),
+                              ("e", (-0.058 * k, 0.034 * k, -0.034 * k), (0.038 * k, 0.05 * k, 0.04 * k))], voxel=0.0068, smooth=4)     # Daumenballen: der Daumen wächst aus der Hand
+    S_, A_ = [0, 0.06, 0.3, 0.56, 0.74, 0.94, 1.0], [35, 78, 86, 170, 180, 252, 264]                    # Winkel entlang des Fingers: gerade Glieder, klare Gelenke
     fingers, lines = [], []
-    for x, L, r in zip((-0.0545, -0.018, 0.018, 0.0525), (0.103, 0.11, 0.104, 0.09), (0.0212, 0.0216, 0.021, 0.0192)):
+    for x, L, r in zip((-0.0545, -0.018, 0.018, 0.0525), (0.088, 0.094, 0.089, 0.078), (0.0205, 0.021, 0.0204, 0.0188)):     # kompakt eingerollt: die Faust bleibt flach
         p = Vector((x * k, 0.09 * k, 0.005 * k)); pts = [p.copy()]; n = 18
         for i in range(n):
             a = math.radians(float(np.interp((i + 0.5) / n, S_, A_)))
             p = p + Vector((0, math.cos(a), -math.sin(a))) * (L * k / n); pts.append(p.copy())
         fingers.append(sweep("Finger", pts, [r * k] * len(pts), segs=10)); lines.append((pts, r * k))
-    th = smooth_line([Vector(q) * k for q in ((-0.056, 0.006, -0.012), (-0.088, 0.03, -0.026), (-0.099, 0.054, -0.04), tuple(FIST_THUMB_TIP))], 4)   # kurz und kräftig
-    tr = [k * (0.028 - 0.003 * i / (len(th) - 1)) for i in range(len(th))]
-    clear = lambda: min((q - f).length - r - rf for q, r in zip(th[4:], tr[4:]) for pts, rf in lines for f in pts)
-    gap = clear()                                                                                         # ab dem Ansatz: Daumen und Finger dürfen sich berühren, nicht durchdringen
-    if gap < 0.001 * k:                                                                                   # sonst den Daumen so weit nach außen rücken, bis er frei neben dem Zeigefinger liegt
+    th = smooth_line([Vector(q) * k for q in ((-0.064, 0.03, -0.042), (-0.083, 0.056, -0.064), (-0.064, 0.08, -0.08), tuple(FIST_THUMB_TIP))], 4)
+    tr = [k * (0.027 - 0.003 * i / (len(th) - 1)) for i in range(len(th))]                                # kurz und kräftig: legt sich vorn quer über Zeige- und Mittelfinger
+    clear = lambda: min((q - f).length - r - rf for q, r in zip(th[3:], tr[3:]) for pts, rf in lines for f in pts)
+    gap = clear(); push = Vector((-0.2, 0.25, -1.0)).normalized()                                         # Daumen und Finger dürfen sich berühren, nicht durchdringen:
+    for _ in range(40):                                                                                   # sonst rückt der Daumen nach außen, bis er frei auf den Fingern liegt
+        if clear() >= 0.0005 * k:
+            break
         for i, q in enumerate(th):
-            q.x -= (0.0015 * k - gap) * min(i / 4.0, 1.0)
+            q += push * (0.001 * k * min(i / 3.0, 1.0))
     print("FAUST Abstand Daumen-Finger vorher %.4f, jetzt %.4f" % (gap, clear()))
+    THUMB_TIP_NOW[0] = th[-1] / k                                                                         # wo die Spitze nach dem Freirücken liegt (für die Bemalung)
     thumb = sweep("Daumen", th, tr, segs=10)
     return palm, fingers, thumb
 
@@ -432,11 +438,11 @@ def paint(g):
         bare = here.astype(np.float32)                                                                    # Finger: der Handschuh endet vor den Knöcheln, die Finger sind ganz Haut
         fcol = np.where(here[..., None], gcol * (1 - bare[..., None]) + sk * bare[..., None], fcol)
         fcol = mix(fcol, (0.62, 0.34, 0.27), 0.4 * smoothstep(0.005, 0.002, np.abs(loc[..., 2] + 0.052)) * (loc[..., 1] > 0.1) * here)    # Falte am Mittelgelenk
-        tip = np.array(FIST_THUMB_TIP, np.float32) * f3((1 if sfx == ".R" else -1, 1, 1))
+        tip = np.array(THUMB_TIP_NOW[0], np.float32) * f3((1 if sfx == ".R" else -1, 1, 1))
         dtip = np.linalg.norm(loc - tip, axis=-1)
-        tbare = smoothstep(0.052, 0.044, dtip) * here                                                      # Daumen: nur das vordere Glied ist Haut
+        tbare = smoothstep(0.062, 0.054, dtip) * here                                                      # Daumen: nur das vordere Glied ist Haut
         tcol_ = np.where(here[..., None], gcol * (1 - tbare[..., None]) + sk * tbare[..., None], tcol_)
-        tcol_ = mix(tcol_, LEA_L, 0.55 * smoothstep(0.004, 0.0015, np.abs(dtip - 0.048)) * here)
+        tcol_ = mix(tcol_, LEA_L, 0.55 * smoothstep(0.004, 0.0015, np.abs(dtip - 0.058)) * here)
         backh = (loc[..., 2] > 0.012) * here                                                              # Handrücken: drei feine Ziernähte und eine Quernaht
         for gx in (-0.03, 0.0, 0.03):
             gcol = mix(gcol, LEA_D, 0.4 * smoothstep(0.003, 0.001, np.abs(lx - gx * (0.6 + 4.0 * loc[..., 1]))) * backh * (loc[..., 1] > 0.03) * (loc[..., 1] < 0.09))
