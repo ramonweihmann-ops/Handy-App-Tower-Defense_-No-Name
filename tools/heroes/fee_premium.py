@@ -296,7 +296,7 @@ def petal(name, phi0, layer, W=0.15, drop=0.0):
         v = (1.0 - y) * 0.5                                                                              # y = +1 Taille, −1 Spitze
         u = x / max(math.sqrt(max(1 - y * y, 0.0)), 1e-4)
         u = max(-1.0, min(1.0, u))
-        w = W * (0.48 + 0.52 * math.sin(math.pi * min(v / 0.42, 1.0) * 0.5)) * (1.0 - max(0.0, (v - 0.55) / 0.45) ** 1.7) ** 0.62
+        w = W * (0.48 + 0.52 * math.sin(math.pi * min(v / 0.42, 1.0) * 0.5)) * (1.0 - max(0.0, (v - 0.45) / 0.55) ** 1.5) ** 0.85
         lat = u * w
         R = skirt_r(v, phi0) + layer + 0.008 * (1 - u * u) * math.sin(math.pi * min(v * 1.2, 1.0))     # gewölbt
         phi = phi0 + lat / max(R, 0.05)
@@ -543,7 +543,7 @@ def animate(arm):
 
 SKIN_L, SKIN_M, SKIN_D = (1.0, 0.88, 0.79), (0.99, 0.79, 0.68), (0.88, 0.62, 0.54)
 WHITE_L, WHITE_M, WHITE_D = (1.0, 1.0, 1.0), (0.98, 0.97, 1.0), (0.85, 0.82, 0.93)     # #F5F0FA mit Lavendelschatten (#C9BDDF): Blüten, Reife, Schuhe
-HAIR_L, HAIR_M, HAIR_D = (0.86, 0.82, 0.97), (0.72, 0.66, 0.9), (0.52, 0.45, 0.74)        # Haare: perlweiß mit deutlichem Lavendel wie in Bild 01
+HAIR_L, HAIR_M, HAIR_D = (0.88, 0.85, 0.97), (0.76, 0.71, 0.9), (0.56, 0.5, 0.75)        # Haare: perlweiß mit deutlichem Lavendel wie in Bild 01
 DRESS_L, DRESS_M, DRESS_D = (0.92, 0.9, 0.99), (0.82, 0.78, 0.94), (0.62, 0.56, 0.8)
 WING_L, WING_M, WING_D = (0.88, 0.86, 0.99), (0.76, 0.72, 0.94), (0.58, 0.52, 0.82)
 LAV = (0.66, 0.58, 0.82)
