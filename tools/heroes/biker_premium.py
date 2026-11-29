@@ -293,7 +293,7 @@ def helmet_shape():
             ph = math.atan2(d.x, -d.y)
             rho = (abs(ph / VIS_PH) ** 4 + abs((v.co.z - HC.z - VIS_Z0) / VIS_ZH) ** 4) ** 0.25
             if rho < 1.0:
-                t = min((1.0 - rho) / 0.16, 1.0)
+                t = min((1.0 - rho) / 0.22, 1.0)
                 v.co += (HC - v.co).normalized() * (0.03 * t * t * (3 - 2 * t))                           # Mulde mit weicher Schräge am Rand
     g.data.update()
     return g
@@ -331,8 +331,8 @@ def helmet_parts(bvh):
         for r0, r1 in zip(rings, rings[1:]):
             bm.faces.new([r0[k], r1[k], r1[(k + 1) % nt], r0[(k + 1) % nt]])
     out.append((finish("Visier", bm), T_VISOR))
-    fr = [vis(1.0, k * 2 * math.pi / nt, 0.0, grow=0.008) for k in range(nt)]                             # schmale Einfassung bündig auf der Kante der Mulde
-    out.append((loop_band("Visierrahmen", [q[0] for q in fr], [q[1] for q in fr], 0.02, 0.007), T_RIM))
+    fr = [vis(1.0, k * 2 * math.pi / nt, 0.004, grow=0.01) for k in range(nt)]                            # schmale Einfassung auf der Kante der Mulde; etwas angehoben,
+    out.append((loop_band("Visierrahmen", [q[0] for q in fr], [q[1] for q in fr], 0.022, 0.011), T_RIM))  # damit die Schale nirgends durch sie hindurchstößt
     for s in (1, -1):
         c = bvh.ray_cast(HC + V((1.5 * s, 0.04, -0.06)), V((-s, 0, 0)), 3.0)[0]                             # große runde Seitenteile auf Höhe der Helmmitte
         out += [(sphere("Seitenteil", tuple(c - V((0.02 * s, 0, 0))), 0.098, squash=(0.3, 1, 1), segs=(18, 10)), T_RIM),                     # Drehpunkt des Visiers, klein
@@ -575,7 +575,7 @@ def animate(arm):
 # ---------------------------------------------------------------- Ablauf
 
 def build(out):
-    body = to_tris(body_shape(), 3700); helm = to_tris(helmet_shape(), 3600)
+    body = to_tris(body_shape(), 3700); helm = to_tris(helmet_shape(), 4800)
     dg = bpy.context.evaluated_depsgraph_get()
     bvh_b = BVHTree.FromObject(body, dg); bvh_h = BVHTree.FromObject(helm, dg)
     arm = biped(J, chain_bones())
