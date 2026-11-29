@@ -45,9 +45,47 @@ def head_shape():
     parts = [("e", HC, (0.3, 0.285, 0.29)), ("e", HC + V((0, -0.02, -0.125)), (0.255, 0.245, 0.175)),    # Schädel, Kinnpartie
              ("e", HC + V((0, -0.285, -0.07)), (0.036, 0.04, 0.034)),                                    # Nase
              ("c", (0, 0.01, 1.27), (0, 0.01, 1.45), 0.088)]                                             # Hals
-    for s in (1, -1):
-        parts.append(("e", HC + V((0.312 * s, 0.03, -0.045)), (0.058, 0.06, 0.09)))                     # Ohren, liegen wie in der Vorlage frei unter den Haaren
     return blob("Kopf", parts, voxel=0.011, smooth=6)
+
+# Ohr: eigenes Teil, liegt wie in der Vorlage frei unter den Haaren. Maße im eigenen Bild des Ohrs:
+# EAR_A zeigt nach hinten außen (das Ohr steht hinten vom Kopf ab), EAR_U nach oben, EAR_N aus der Ohrmuschel heraus.
+EAR_P0 = HC + Vector((0.29, -0.022, -0.05))                                           # vorderer Ansatz, knapp im Kopf
+EAR_A = Vector((0.62, 0.78, 0.0)).normalized(); EAR_U = Vector((0.0, 0.0, 1.0)); EAR_N = EAR_A.cross(EAR_U)
+EAR_RA, EAR_RZ = 0.074, 0.088
+
+def ear_height(rho, th, back=False):
+    """Höhe der Ohrmuschel über ihrer Grundplatte: umlaufender Rand, Mulde zum Gehörgang, innerer Bogen, Knorpel vorn"""
+    if back:
+        return -0.006 - 0.012 * (1 - rho * rho)
+    ca, sa = rho * math.cos(th), rho * math.sin(th)
+    front = min(max((math.cos(th) + 0.86) / 0.5, 0.0), 1.0)                            # vorn am Ansatz kein Rand
+    lobe = 1.0 - 0.45 * math.exp(-((th + math.pi / 2) / 0.6) ** 2)                     # am Ohrläppchen flacher
+    h = 0.012 * (1 - rho ** 4)
+    h += 0.03 * front * lobe * math.exp(-((rho - 0.83) / 0.115) ** 2)                  # Rand
+    h -= 0.02 * math.exp(-((ca + 0.12) / 0.36) ** 2 - ((sa + 0.08) / 0.42) ** 2)       # Mulde
+    h += 0.017 * math.exp(-((rho - 0.5) / 0.09) ** 2) * math.exp(-((th - 0.5) / 0.9) ** 2)  # innerer Bogen hinten oben
+    h += 0.014 * math.exp(-((ca + 0.5) / 0.16) ** 2 - ((sa + 0.12) / 0.24) ** 2)       # kleiner Knorpel vor dem Gehörgang
+    h -= 0.045 * min(max((-ca - 0.66) / 0.3, 0.0), 1.0) ** 1.5                         # vorn taucht das Ohr steil in den Kopf, das gibt eine saubere Ansatzlinie
+    return h
+
+def ear(s, nr=9, nt=26):
+    C = EAR_P0 + EAR_A * EAR_RA
+    def pt(rho, th, back=False):
+        rz = EAR_RZ * (1.0 if math.sin(th) > 0 else 0.86)                              # oben größer als am Läppchen
+        a = rho * EAR_RA * math.cos(th) + 0.01 * rho * max(math.sin(th), 0.0)          # oben leicht nach hinten geneigt
+        return C + EAR_A * a + EAR_U * (rho * rz * math.sin(th)) + EAR_N * ear_height(rho, th, back)
+    bm = bmesh.new(); sides = []
+    for back in (False, True):
+        mid = bm.verts.new(pt(0.0, 0.0, back)); rings = [[bm.verts.new(pt(i / nr, k * 2 * math.pi / nt, back)) for k in range(nt)] for i in range(1, nr + 1)]
+        for k in range(nt):
+            bm.faces.new([mid, rings[0][k], rings[0][(k + 1) % nt]])
+            for r0, r1 in zip(rings, rings[1:]):
+                bm.faces.new([r0[k], r1[k], r1[(k + 1) % nt], r0[(k + 1) % nt]])
+        sides.append(rings[-1])
+    for k in range(nt):
+        bm.faces.new([sides[0][k], sides[1][k], sides[1][(k + 1) % nt], sides[0][(k + 1) % nt]])
+    o = finish("Ohr", bm)
+    return o if s > 0 else mirror_x(o)
 
 def hair_pt(az, el, r):
     """Punkt um den Kopf: az = Winkel um die Hochachse (0 vorn, +90 links der Figur, 180 hinten), el = Höhenwinkel, r = Abstand"""
@@ -60,7 +98,7 @@ def spline(c, t):
     p0, p1, p2, p3 = c[max(i - 1, 0)], c[i], c[i + 1], c[min(i + 2, n)]
     return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3)
 
-def leaf_lock(name, c, W, thick=0.48, tilt=14, n=12, segs=12, sq=3.2, root=0.55, peak=0.25, hold=0.38, tip=0.95):
+def leaf_lock(name, c, W, thick=0.46, tilt=6, n=17, segs=14, sq=2.4, root=0.55, peak=0.25, hold=0.4, tip=0.9):
     """Eine Locke wie in der Vorlage: ein dickes, weiches Blatt mit breiter, gewölbter Oberseite und klarer Kante,
     das zur Spitze weich zuläuft. c: Punkte von der Wurzel zur Spitze, die Kurve läuft durch alle.
     W halbe Breite, thick Dicke im Verhältnis dazu, tilt: um so viel Grad steht die untere Kante vom Kopf ab
@@ -81,7 +119,7 @@ def leaf_lock(name, c, W, thick=0.48, tilt=14, n=12, segs=12, sq=3.2, root=0.55,
         ring = []
         for k in range(segs):
             a_ = k * 2 * math.pi / segs; cx, cy = w * pw(math.cos(a_)), th * pw(math.sin(a_))
-            ring.append(bm.verts.new(P + acr * (cx * ct - side * cy * st) + rad * (side * cx * st + cy * ct + 0.3 * th)))
+            ring.append(bm.verts.new(P + acr * (cx * ct - side * cy * st) + rad * (side * cx * st + cy * ct + 0.2 * th)))
         rings.append(ring)
     first = bm.verts.new(frame[0][1] - frame[0][2].cross(frame[0][3]) * (W * 0.2)); last = bm.verts.new(spline(c, 1.0) + frame[-1][2] * (0.06 * thick * W))
     for k in range(segs):
@@ -95,44 +133,67 @@ def leaf_lock(name, c, W, thick=0.48, tilt=14, n=12, segs=12, sq=3.2, root=0.55,
 # einem Wirbel über der rechten Schläfe. Punkte (az, el, ab) von der Wurzel zur Spitze: Winkel um die Hochachse
 # (0 vorn, +90 links der Figur), Höhenwinkel, Abstand über der Haarmasse; dann halbe Breite und Extras.
 HAIR_LOCKS = [
-    (((-54, 52, -.03), (-32, 49, .01), (-8, 39, .02), (22, 39, .035), (53, 40, .1)), .088, dict(thick=.42, root=.3, peak=.45, hold=.62, tip=.85, n=18, segs=16)),   # Stirnwelle: schmal am Wirbel, hängt zwischen den Brauen am tiefsten, Spitze zeigt nach links
-    (((-56, 60, -.03), (-22, 65, .026), (6, 60, .034), (34, 55, .055), (55, 57, .1), (66, 63, .13)), .08, dict(thick=.52, hold=.66, tip=.85, n=20, segs=16)),      # Schwung darüber, Spitze biegt nach oben auf
-    (((-76, 64, -.03), (-46, 80, .03), (10, 80, .036), (50, 68, .026)), .08, dict(thick=.55, tilt=10, hold=.55, tip=.85, n=16, segs=14)),                         # Scheitelwelle
-    (((-104, 58, -.03), (-130, 72, .016), (140, 74, .018), (98, 60, .014)), .11, dict(thick=.45, tilt=8, hold=.55, tip=.85, n=16, segs=14)),                      # hinterer Scheitel
-    (((-66, 66, -.03), (-82, 60, .012), (-102, 52, .04), (-120, 42, .1)), .1, {}),                                        # rechts oben, steht nach hinten ab
-    (((-54, 58, -.03), (-65, 47, .012), (-80, 36, .03), (-96, 23, .075)), .105, {}),                                        # rechts, große Locke über der Schläfe
-    (((-88, 57, -.03), (-98, 44, .012), (-111, 31, .035), (-125, 17, .09)), .105, {}),                                     # rechts, dahinter
-    (((-46, 48, -.05), (-54, 37, .014), (-63, 26, .024), (-76, 15, .055)), .08, {}),                                         # rechte Schläfe, vor dem Ohr
-    (((-68, 43, -.03), (-76, 33, .01), (-84, 24, .024), (-93, 16, .05)), .085, {}),                                         # rechts, über dem Ohr
-    (((-98, 38, -.03), (-106, 26, .008), (-113, 13, .022), (-118, 0, .055)), .085, {}),                                      # rechts, hinter dem Ohr
-    (((-116, 41, -.03), (-123, 28, .008), (-129, 14, .022), (-133, 1, .06)), .09, {}),
-    (((74, 66, -.03), (90, 60, .012), (108, 52, .035), (124, 43, .09)), .1, {}),                                            # linke Seite ebenso, unter den Wellenspitzen
-    (((60, 55, -.03), (72, 45, .012), (85, 34, .03), (98, 23, .07)), .105, {}),
-    (((90, 57, -.03), (100, 44, .012), (112, 31, .035), (125, 18, .085)), .105, {}),
-    (((56, 46, -.04), (62, 36, .012), (68, 26, .02), (78, 15, .05)), .08, {}),
-    (((70, 43, -.03), (77, 33, .01), (85, 24, .024), (93, 16, .05)), .085, {}),
-    (((98, 38, -.03), (106, 26, .008), (113, 13, .022), (118, 0, .055)), .085, {}),
-    (((116, 41, -.03), (123, 28, .008), (129, 14, .022), (133, 1, .06)), .09, {})]
-for _az in (-152, 180, 152):                                                          # Hinterkopf, obere Reihe (in der Vorlage nicht zu sehen, aus den Seiten abgeleitet)
-    HAIR_LOCKS.append((((_az, 64, -.03), (_az + 4, 44, .006), (_az, 24, .014), (_az - 5, 5, .045)), .11, dict(tilt=10)))
-for _sg in (-1, 1):                                                                   # hinter dem Ohr, untere Reihe
-    HAIR_LOCKS.append((((_sg * 118, 22, -.03), (_sg * 121, 8, .006), (_sg * 124, -6, .014), (_sg * 126, -19, .04)), .08, {}))
-for _az in (-168, 168, -138, 138):                                                    # Nacken
-    HAIR_LOCKS.append((((_az, 30, -.03), (_az, 10, .004), (_az, -6, .012), (_az, -21, .04)), .095, dict(tilt=10)))
+    # vorn und oben
+    (((-54, 52, -.03), (-32, 49, .01), (-8, 39, .02), (22, 39, .035), (53, 40, .1)), .088, dict(thick=.44, tilt=12, root=.3, peak=.45, hold=.62, tip=.85, n=18, segs=16)),   # Stirnwelle: schmal am Wirbel, hängt zwischen den Brauen am tiefsten, Spitze zeigt nach links
+    (((-56, 60, -.03), (-24, 67, .03), (4, 58, .036), (32, 53, .055), (55, 56, .095), (66, 61, .115)), .09, dict(thick=.52, tilt=12, hold=.66, tip=.85, n=20, segs=16)),      # Schwung darüber, Spitze biegt nach oben auf
+    (((-80, 62, -.03), (-60, 78, .03), (0, 80, .036), (66, 78, .03), (104, 64, .024)), .135, dict(hold=.6)),                  # eine große Welle über den Scheitel
+    (((8, 67, .0), (30, 68, .022), (52, 68, .0)), .075, dict(thick=.7, sq=2.0, hold=.5)),                                  # füllt die Mulde zwischen Schwung und Scheitelwelle
+    # rechte Seite
+    (((-62, 62, -.03), (-82, 54, .012), (-104, 50, .03), (-126, 38, .06), (-140, 24, .07)), .12, {}),                       # oben, schwingt nach hinten
+    (((-48, 50, -.05), (-58, 38, .014), (-72, 30, .022), (-86, 21, .035), (-96, 15, .05)), .1, {}),                        # Schläfe, über dem Ohr
+    (((-106, 42, -.03), (-120, 28, .01), (-126, 12, .018), (-136, -4, .03), (-131, -19, .045)), .1, {}),                    # hinter dem Ohr
+    # linke Seite
+    (((78, 60, -.03), (92, 52, .012), (112, 48, .03), (130, 36, .06), (142, 22, .07)), .12, {}),
+    (((56, 48, -.04), (64, 37, .014), (76, 29, .022), (88, 21, .035), (96, 15, .05)), .1, {}),
+    (((106, 42, -.03), (120, 28, .01), (126, 12, .018), (136, -4, .03), (131, -19, .045)), .1, {}),
+    # Scheitel und Hinterkopf (in der Vorlage nicht zu sehen): breite Bahnen, die dicht an dicht vom Wirbel aus schräg nach
+    # links unten schwingen und sich überlappen, damit von hinten und von oben nirgends eine Lücke bleibt
+    (((-150, 84, -.02), (150, 80, .012), (118, 64, .016), (102, 50, .03)), .085, dict(thick=.6, sq=2.0)),
+    (((-172, 76, -.02), (160, 60, .0), (136, 43, .008), (122, 30, .035)), .085, dict(thick=.6, sq=2.0)),
+    (((-150, 74, -.02), (176, 56, .012), (150, 37, .018), (134, 20, .024), (128, 6, .045)), .085, dict(thick=.6, sq=2.0)),
+    (((-140, 68, -.02), (-176, 50, .0), (160, 30, .006), (146, 11, .012), (140, -5, .04)), .085, dict(thick=.6, sq=2.0)),
+    (((-132, 60, -.02), (-163, 42, .012), (173, 23, .018), (158, 5, .024), (152, -12, .05)), .085, dict(thick=.6, sq=2.0)),
+    (((-124, 50, -.02), (-150, 33, .0), (-173, 15, .006), (171, -3, .012), (165, -18, .04)), .085, dict(thick=.6, sq=2.0)),
+    (((-120, 38, -.02), (-143, 23, .012), (-162, 6, .018), (-176, -10, .024), (178, -22, .05)), .08, dict(thick=.6, sq=2.0)),
+    (((-118, 27, -.02), (-136, 13, .0), (-151, -3, .008), (-161, -18, .035)), .08, dict(thick=.6, sq=2.0))]
+
+def keep_largest(g):
+    """nur die größte zusammenhängende Hülle behalten: beim Verschmelzen entstehen innen eingeschlossene Hohlräume,
+    deren Wände sonst nach dem Ausdünnen als dunkle Flecken durch die Oberfläche stoßen"""
+    bm = bmesh.new(); bm.from_mesh(g.data); bm.verts.ensure_lookup_table()
+    seen, groups = set(), []
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        stack, grp = [v], []
+        seen.add(v.index)
+        while stack:
+            u = stack.pop(); grp.append(u)
+            for e in u.link_edges:
+                w = e.other_vert(u)
+                if w.index not in seen:
+                    seen.add(w.index); stack.append(w)
+        groups.append(grp)
+    groups.sort(key=len, reverse=True)
+    bmesh.ops.delete(bm, geom=[v for grp in groups[1:] for v in grp], context='VERTS')
+    bm.to_mesh(g.data); bm.free(); g.data.update()
+    print("HAARE Hüllen", len(groups), "behalten", len(groups[0]))
+    return g
 
 def hair_shape():
     """Frisur neu nach der Vorlage: eine volle Haarmasse, darauf lockere, dicke Locken als weiche Blätter. Vorn zwei
     große Wellen, die vom Wirbel über der rechten Schläfe nach links schwingen; an den Seiten und hinten liegen die
     Locken wie Federn übereinander und zeigen nach hinten unten."""
-    cap = blob("Haarkappe", [("e", HC + V((0, 0.09, 0.15)), (0.355, 0.31, 0.285)), ("e", HC + V((0, 0.17, -0.05)), (0.29, 0.19, 0.27))], voxel=0.014, smooth=4)    # Nacken: beginnt erst hinter dem Ohr
+    cap = blob("Haarkappe", [("e", HC + V((0, 0.09, 0.15)), (0.355, 0.31, 0.285)), ("e", HC + V((0, 0.19, -0.06)), (0.26, 0.17, 0.25))], voxel=0.014, smooth=4)    # Nacken: beginnt erst hinter dem Ohr
     bvh = BVHTree.FromObject(cap, bpy.context.evaluated_depsgraph_get())
     def pt(az, el, off):                                                              # Punkt auf der Haarmasse (mindestens auf der Kopfhaut) plus Abstand
         a_, e_ = math.radians(az), math.radians(el); d = V((math.sin(a_) * math.cos(e_), -math.cos(a_) * math.cos(e_), math.sin(e_)))
         hit = bvh.ray_cast(HC + d * 1.5, -d, 1.5)[0]
         return HC + d * (max((hit - HC).length if hit else 0.0, 0.295) + off)
     locks = [leaf_lock("Locke%d" % i, [pt(*q) for q in ctrl], W, **kw) for i, (ctrl, W, kw) in enumerate(HAIR_LOCKS)]
-    burns = [rounded_box("Kotelette%d" % sg, HC + V((0.286 * sg, -0.07, -0.005)), (0.013, 0.03, 0.042), 0.011) for sg in (1, -1)]
-    return [cap] + locks + burns
+    g = join_parts([cap] + locks, "Haare")                                           # alles zu einer geschlossenen Haarmasse verschmelzen:
+    finish_skin(g, 0.0105, 1.0, smooth_it=3)                                          # die Locken bleiben als weiche Schwünge, dazwischen gibt es keine Lücken und keine harten Kanten
+    return [keep_largest(g)]
 
 def shoe(s):
     x = J["ankle"][0]
@@ -421,6 +482,17 @@ DARK_L, DARK_M, DARK_D = (0.38, 0.27, 0.62), (0.25, 0.16, 0.45), (0.14, 0.08, 0.
 HAIR_L, HAIR_M, HAIR_D = (0.7, 0.45, 0.33), (0.55, 0.32, 0.22), (0.35, 0.18, 0.12)      # warmes Braun wie in der Vorlage
 SKIN_L, SKIN_M, SKIN_D = (1.0, 0.86, 0.73), (1.0, 0.79, 0.64), (0.92, 0.66, 0.52)
 
+def bleed(col, cov, n=8):
+    """Farbe über die Ränder der Abwicklungsstücke hinauslaufen lassen, damit an den Nähten keine Grundfarbe durchblitzt"""
+    col = np.array(col, dtype=np.float32); cov = cov.copy()
+    for _ in range(n):
+        acc = np.zeros_like(col); cnt = np.zeros(cov.shape, dtype=np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            c = np.roll(cov, (dy, dx), (0, 1)); acc += np.roll(col, (dy, dx), (0, 1)) * c[..., None]; cnt += c
+        new = (~cov) & (cnt > 0)
+        col[new] = acc[new] / cnt[new][:, None]; cov = cov | new
+    return col, cov
+
 def paint(g):
     ao = vertex_ao(g, rays=16, dist=0.26)
     T = texels(g); P, N, cov = T["P"], T["N"], T["cov"]
@@ -473,7 +545,12 @@ def paint(g):
     sc = three(SKIN_D, SKIN_M, SKIN_L, lit)
     for s in (1, -1):
         sc = mix(sc, (1.0, 0.62, 0.58), 0.42 * np.exp(-(((x - 0.17 * s) / 0.055) ** 2 + ((z - (HC.z - 0.105)) / 0.04) ** 2)) * (y < -0.1))   # Wangen
-        sc = mix(sc, SKIN_D, 0.6 * np.exp(-(((ax - 0.3) / 0.02) ** 2 + ((z - (HC.z - 0.04)) / 0.04) ** 2 + ((y - 0.005) / 0.03) ** 2)))     # Ohrmuschel
+    dE = Pa - np.array(EAR_P0 + EAR_A * EAR_RA, dtype=np.float32)                     # Ohrmuschel: innen dunkler und rosiger, Rand hell
+    ea, ez, en = dE @ np.array(EAR_A, dtype=np.float32) / EAR_RA, dE @ np.array(EAR_U, dtype=np.float32) / EAR_RZ, dE @ np.array(EAR_N, dtype=np.float32)
+    in_ear = (ea * ea + ez * ez < 1.3) & (np.abs(en) < 0.05)
+    sc = mix(sc, (0.86, 0.5, 0.42), 0.62 * np.exp(-((ea + 0.12) / 0.42) ** 2 - ((ez + 0.08) / 0.5) ** 2) * in_ear * (en > -0.004))
+    erho = np.sqrt(ea * ea + ez * ez); eth = np.arctan2(ez, ea)                        # feine Schattenlinie innen am Rand entlang
+    sc = mix(sc, (0.74, 0.4, 0.33), 0.5 * np.exp(-((erho - 0.64) / 0.07) ** 2) * np.clip((np.cos(eth - 0.4) + 0.55) / 0.6, 0, 1) * in_ear * (en > -0.004))
     lay(sk, mix(sc, (0.8, 0.5, 0.4), 0.28 * occ))
     # ---- Haare
     hr = sel(T_HAIR)
@@ -502,6 +579,7 @@ def paint(g):
     tl = sel(T_TEAL)
     tcol = three((0.08, 0.6, 0.66), (0.18, 0.86, 0.86), (0.6, 1.0, 0.97), lit)
     lay(tl, tcol); em += tcol * (0.55 * tl)[..., None]
+    col, T["cov"] = bleed(col, T["cov"])
     finish_paint(T, col, em, strength=1.0)
 
 # ---------------------------------------------------------------- Ablauf
@@ -511,16 +589,14 @@ FLAT = {T_SKIN: (0.95, 0.72, 0.55), T_CLOTH: (0.76, 0.7, 0.93), T_HAIR: (0.56, 0
         T_POCKET: (0.3, 0.2, 0.52), T_LACE: (0.92, 0.9, 1.0), T_TAB: (0.82, 0.77, 0.96), T_MOUTH: (0.5, 0.2, 0.2), T_CUSH: (0.25, 0.17, 0.44)}
 
 def build(out):
-    body = to_tris(body_shape(), 6500); head = to_tris(head_shape(), 2600); hair = hair_shape(); to_tris(hair[0], 900)
-    for i, o in enumerate(hair[1:1 + len(HAIR_LOCKS)]):                              # Locken ausdünnen: die Unterseiten liegen ohnehin in der Haarmasse
-        to_tris(o, 440 if i < 4 else 220)
+    body = to_tris(body_shape(), 6500); head = to_tris(head_shape(), 2600); hair = hair_shape(); to_tris(hair[0], 7600)
     dg = bpy.context.evaluated_depsgraph_get()
     bvh_b = BVHTree.FromObject(body, dg); bvh_h = BVHTree.FromObject(head, dg)
     arm = biped(J)
     mark(body, T_CLOTH, G_BODY)
     auto_bind(body, arm, {"Hips", "Spine", "Chest", "Neck"} | {b + s for b in ("Shoulder", "UpperArm", "ForeArm", "UpLeg", "Leg", "Foot") for s in (".L", ".R")})
     tighten_arms(body, J)
-    parts = [body, mark(head, T_SKIN, G_HEAD, "Head")] + [mark(o, T_HAIR, G_HEAD, "Head") for o in hair]
+    parts = [body, mark(head, T_SKIN, G_HEAD, "Head")] + [mark(o, T_HAIR, G_HEAD, "Head") for o in hair] + [mark(ear(sg), T_SKIN, G_HEAD, "Head") for sg in (1, -1)]
     # Hände: rechts zeigt der Zeigefinger (tippt), links stützt die offene Hand den Laptop
     for s, sfx, curls, th in ((-1, ".R", (INDEX_CURL, 0.85, 0.9, 0.92), 0.7), (1, ".L", (0.62, 0.62, 0.64, 0.66), 0.0)):
         h = to_tris(hand_mesh("Hand" + sfx, HAND_K, curls, thumb=th), 1100)
@@ -559,7 +635,9 @@ def build(out):
     for p in g.data.polygons:
         p.use_smooth = True
     g.data.materials.clear(); g.data.materials.append(image_material("Nerd", int(os.environ.get("TEXTUR", "2048")), color=(0.74, 0.67, 0.93), rough=0.55))
-    smart_uv(g, margin=0.004)
+    bpy.ops.object.select_all(action='DESELECT'); g.select_set(True); bpy.context.view_layer.objects.active = g     # feiner abwickeln als sonst (40 statt 60 Grad):
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')                                  # an den überhängenden Haarwellen überlappen sich die Stücke sonst und es entstehen dunkle Flecken
+    bpy.ops.uv.smart_project(angle_limit=math.radians(40), island_margin=0.004); bpy.ops.object.mode_set(mode='OBJECT')
     paint(g)
     g = join_parts([g] + [mark(o, 20, G_HEAD, "Head") for o in eyes], "Nerd")
     bpy.context.scene.render.fps = FPS
