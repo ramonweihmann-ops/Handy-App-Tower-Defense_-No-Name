@@ -1,0 +1,26 @@
+{
+  "01_gesamtbild_freigegeben.png": {
+    "breite": 1199,
+    "hoehe": 1312,
+    "farbmodus": "RGB",
+    "bytes": 1547906
+  },
+  "02_ansichten_vorn_seite_hinten.png": {
+    "breite": 1536,
+    "hoehe": 1024,
+    "farbmodus": "RGB",
+    "bytes": 1544097
+  },
+  "03_haare_und_haarbluete_details.png": {
+    "breite": 1536,
+    "hoehe": 1024,
+    "farbmodus": "RGB",
+    "bytes": 1595038
+  },
+  "04_kleid_schmuck_fluegel_details.png": {
+    "breite": 1536,
+    "hoehe": 1024,
+    "farbmodus": "RGB",
+    "bytes": 1656984
+  }
+}
