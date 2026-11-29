@@ -12,8 +12,8 @@ from premium_figur import *
 _rounded_box = rounded_box
 rounded_box = lambda name, c, half, r, rot=None: _rounded_box(name, c, half, r, rot, segs=2)   # kleine Beschläge: zwei Stufen an den Kanten genügen
 
-HC = Vector((0.0, -0.005, 1.688))                # Helmmitte
-HELM_R = (0.315, 0.338, 0.312)
+HC = Vector((0.0, -0.005, 1.675))                # Helmmitte
+HELM_R = (0.298, 0.322, 0.322)
 J = dict(hips=(0, 0, 0.8), spine=(0, 0, 0.93), chest=(0, 0, 1.07), neck=(0, 0.005, 1.27), head=(0, 0.005, 1.37), top=(0, 0.005, 2.0),
          clav=(0.07, 0, 1.25), shoulder=(0.285, 0, 1.215), elbow=(0.41, 0, 0.985), wrist=(0.51, -0.01, 0.765), palm=(0.55, -0.02, 0.67),
          hip=(0.14, 0, 0.78), knee=(0.2, -0.01, 0.53), ankle=(0.25, 0, 0.26), toe=(0.275, -0.3, 0.06))        # breiter Stand wie in der Vorlage
@@ -175,39 +175,42 @@ def fist_mesh(name, k):
 # ---------------------------------------------------------------- Helm
 
 def helmet_shape():
-    """Helm: eine runde, glatte Schale ohne Beulen; unten läuft sie rund zu und sitzt nur auf dem Kopf"""
-    parts = [("e", HC, HELM_R), ("e", HC + V((0, -0.022, -0.105)), (0.297, 0.314, 0.19))]                # Schale, nach unten zum Kinn hin verlängert
+    """Helm in der Form eines Kopfes: oben rund, nach unten zum Kinn hin schmaler, glatt und ohne Ränder"""
+    parts = [("e", HC, HELM_R), ("e", HC + V((0, -0.03, -0.15)), (0.246, 0.266, 0.14))]                   # Schale, Kinnpartie
     return blob("Helm", parts, voxel=0.011, smooth=8)
 
+VIS_PH, VIS_ZH, VIS_Z0 = math.radians(62), 0.112, -0.008                                                  # Visierfenster: halbe Breite (Winkel), halbe Höhe, Mitte
+
 def helmet_parts(bvh):
-    """Visier in schlankem Rahmen, runde Seitenteile mit Ring und Knopf, Lüftungsschlitze am Kinn, Schrauben am Visier,
-    Leuchte. Unten bleibt der Helm glatt: kein Wulst, kein Rand. Liefert Liste (Teil, Farbe)."""
+    """Visier als Fenster mit runden Ecken in einem schlanken Rahmen (kein umlaufendes Band), runde Seitenteile mit
+    Ring und Knopf, drei Lüftungsschlitze am Kinn, Leuchte. Unten bleibt der Helm glatt. Liefert Liste (Teil, Farbe)."""
     out = []
-    nphi, nz = 28, 9; ph_max = math.radians(80); phis = np.linspace(-ph_max, ph_max, nphi); zs = np.linspace(-0.12, 0.125, nz)
-    def at(ph, dz, lift):
+    def on(ph, z, lift):
         d = V((math.sin(ph), -math.cos(ph), 0))
-        z = HC.z + 0.012 + dz * (1 - 0.45 * (abs(ph) / ph_max) ** 3)                                      # zu den Seiten schmaler
-        hit = bvh.ray_cast(V((0, HC.y, z)) + d * 1.2, -d, 3.0)[0]
-        return hit + d * lift
-    bm = bmesh.new(); grid = [[bm.verts.new(at(ph, dz, 0.005)) for ph in phis] for dz in zs]
-    for j in range(nz - 1):
-        for i in range(nphi - 1):
-            bm.faces.new([grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]])
-    out.append((finish("Visier", bm), T_VISOR))
-    edge = [at(ph, zs[0], 0.008) for ph in phis] + [at(phis[-1], dz, 0.008) for dz in zs[1:-1]] + [at(ph, zs[-1], 0.008) for ph in phis[::-1]] + [at(phis[0], dz, 0.008) for dz in zs[-2:0:-1]]
-    out.append((loop_tube("Visierrahmen", [tuple(q) for q in edge[::2]], 0.016, segs=8), T_RIM))          # schlanker Rahmen
-    for s in (1, -1):
-        c = bvh.ray_cast(HC + V((1.2 * s, 0.04, -0.02)), V((-s, 0, 0)), 3.0)[0] - V((0.012 * s, 0, 0))      # sitzt auf der Helmseite, wo immer die Schale dort liegt
-        out += [(sphere("Seitenteil", tuple(c), 0.088, squash=(0.36, 1, 1), segs=(18, 12)), T_HELM),
-                (torus("Seitenring", c + V((0.027 * s, 0, 0)), (1, 0, 0), 0.055, 0.011, n=20, m=6), T_RIM),
-                (sphere("Seitenknopf", tuple(c + V((0.03 * s, 0, 0))), 0.026, squash=(0.5, 1, 1), segs=(12, 8)), T_RIM),
-                (sphere("Visierschraube", tuple(at(ph_max * s * 0.97, 0.0, 0.016)), 0.015, segs=(8, 5)), T_METAL)]
-    for k in (-1, 0, 1):                                                                                  # drei Lüftungslamellen am Kinn
-        d = V((math.sin(0.3 * k), -math.cos(0.3 * k), 0)); z = HC.z - 0.2
         hit, n, _, _ = bvh.ray_cast(V((0, HC.y, z)) + d * 1.2, -d, 3.0)
+        return hit + n * lift, n
+    pw = lambda v: math.copysign(abs(v) ** 0.58, v)
+    def vis(rho, th, lift):
+        return on(rho * VIS_PH * pw(math.cos(th)), HC.z + VIS_Z0 + rho * VIS_ZH * pw(math.sin(th)), lift)[0]
+    nr, nt = 5, 40
+    bm = bmesh.new(); mid = bm.verts.new(vis(0, 0, 0.004))
+    rings = [[bm.verts.new(vis(i / nr, k * 2 * math.pi / nt, 0.004)) for k in range(nt)] for i in range(1, nr + 1)]
+    for k in range(nt):
+        bm.faces.new([mid, rings[0][k], rings[0][(k + 1) % nt]])
+        for r0, r1 in zip(rings, rings[1:]):
+            bm.faces.new([r0[k], r1[k], r1[(k + 1) % nt], r0[(k + 1) % nt]])
+    out.append((finish("Visier", bm), T_VISOR))
+    out.append((loop_tube("Visierrahmen", [tuple(vis(1.0, k * 2 * math.pi / nt, 0.008)) for k in range(nt)], 0.017, segs=8), T_RIM))
+    for s in (1, -1):
+        c = bvh.ray_cast(HC + V((1.2 * s, 0.05, -0.01)), V((-s, 0, 0)), 3.0)[0] - V((0.012 * s, 0, 0))    # sitzt auf der Helmseite hinter dem Visier
+        out += [(sphere("Seitenteil", tuple(c), 0.08, squash=(0.36, 1, 1), segs=(18, 12)), T_HELM),
+                (torus("Seitenring", c + V((0.025 * s, 0, 0)), (1, 0, 0), 0.05, 0.01, n=20, m=6), T_RIM),
+                (sphere("Seitenknopf", tuple(c + V((0.028 * s, 0, 0))), 0.024, squash=(0.5, 1, 1), segs=(12, 8)), T_RIM)]
+    for k in (-1, 0, 1):                                                                                  # drei Lüftungsschlitze am Kinn, bündig eingelassen
+        hit, n = on(0.3 * k, HC.z - 0.2, -0.001)
         rot = Matrix((n.cross(V((0, 0, 1))).normalized(), n, V((0, 0, 1)))).transposed().to_euler()
-        out.append((rounded_box("Lamelle", hit - n * 0.001, (0.028, 0.006, 0.0065), 0.004, rot), T_VISOR))   # bündig eingelassen
-    out.append((sphere("Leuchte", tuple(HC + V((-0.268, -0.172, -0.11))), 0.032, segs=(12, 8)), T_TEAL))
+        out.append((rounded_box("Lamelle", hit, (0.028, 0.006, 0.0065), 0.004, rot), T_VISOR))
+    out.append((sphere("Leuchte", tuple(on(math.radians(-80), HC.z - 0.15, -0.012)[0]), 0.024, segs=(12, 8)), T_TEAL))   # kleine Leuchte, halb eingelassen
     return out
 
 # ---------------------------------------------------------------- Gürtel, Knie, Stiefel
@@ -354,7 +357,7 @@ def paint(g):
     hm = sel(T_HELM)
     hc = three((0.07, 0.05, 0.12), (0.17, 0.13, 0.26), (0.42, 0.35, 0.56), lit)
     bandx = smoothstep(0.034, 0.044, ax) * smoothstep(0.128, 0.118, ax)
-    stripe = bandx * ((z > HC.z + 0.152) | ((y > HC.y) & (z > HC.z - 0.14))) * (ax < 0.2)
+    stripe = bandx * ((z > HC.z + 0.135) | ((y > HC.y) & (z > HC.z - 0.14))) * (ax < 0.2)
     hc = hc * (1 - stripe[..., None]) + three((0.62, 0.58, 0.8), (0.86, 0.83, 0.96), (1.0, 1.0, 1.0), lit) * stripe[..., None]
     lay(hm, mix(hc, (0.04, 0.02, 0.08), 0.4 * occ))
     lay(sel(T_RIM), mix(three((0.07, 0.05, 0.12), (0.18, 0.14, 0.27), (0.4, 0.34, 0.54), lit), (0.03, 0.02, 0.06), 0.4 * occ))

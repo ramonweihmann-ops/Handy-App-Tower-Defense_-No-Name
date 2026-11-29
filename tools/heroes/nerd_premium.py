@@ -32,14 +32,23 @@ def body_shape():
         parts.append(("e", (0.165 * math.sin(a), 0.025 - 0.15 * math.cos(a), 1.325 - 0.035 * math.cos(a) - 0.012 * (1 - end) * 5),
                       (0.078 * end, 0.078 * end, 0.07 * end)))
     for s in (1, -1):
-        sh, el, wr = [V((p[0] * s, p[1], p[2])) for p in (J["shoulder"], J["elbow"], J["wrist"])]
-        d = (wr - el).normalized()
-        parts += [("e", sh + V((0, 0, -0.01)), (0.115, 0.115, 0.115)), ("c", sh, el, 0.098), ("c", el, wr - d * 0.05, 0.092),
-                  ("e", wr - d * 0.05, (0.084, 0.084, 0.084))]                                           # Ärmel mit Bündchen
+        parts.append(("e", (0.19 * s, 0, 1.2), (0.1, 0.118, 0.09)))                                      # Schulterpartie; die Ärmel sind eigene Teile (sleeve_parts)
         hp, kn, an = [V((p[0] * s, p[1], p[2])) for p in (J["hip"], J["knee"], J["ankle"])]
         parts += [("c", hp + V((0, 0, -0.02)), kn, 0.14), ("c", kn, an + V((0, 0, 0.1)), 0.135),
                   ("e", an + V((0, 0, 0.11)), (0.158, 0.162, 0.08))]                                     # weite Hose, unten gerafft
     return blob("Koerper", parts, voxel=0.013, smooth=7)
+
+def sleeve_parts(s):
+    """Ärmel als eigene Teile: Oberarm und Unterarm stecken in Schulter und Ellbogen rund ineinander und sitzen enger am
+    Arm. So bleibt der Arm in jeder Haltung ein schlanker, runder Arm; beim Jubel entsteht kein Trapez mehr zwischen
+    Brust und Arm. Liefert Liste (Teil, Knochen)."""
+    sfx = ".L" if s > 0 else ".R"
+    sh, el, wr = [V((p[0] * s, p[1], p[2])) for p in (J["shoulder"], J["elbow"], J["wrist"])]
+    d = (wr - el).normalized()
+    upper = to_tris(blob("Aermel", [("e", sh, (0.108, 0.108, 0.108)), ("c", sh, el, 0.085), ("e", el, (0.089, 0.089, 0.089))], voxel=0.011, smooth=5), 560)
+    lower = to_tris(blob("Unteraermel", [("e", el, (0.078, 0.078, 0.078)), ("c", el, wr - d * 0.05, 0.079),            # die Kugel am Ellbogen steckt ganz im Oberarm
+                                         ("e", wr - d * 0.05, (0.082, 0.082, 0.082))], voxel=0.011, smooth=5), 520)       # mit Bündchen
+    return [(upper, "UpperArm" + sfx), (lower, "ForeArm" + sfx)]
 
 def head_shape():
     parts = [("e", HC, (0.3, 0.285, 0.29)), ("e", HC + V((0, -0.02, -0.125)), (0.255, 0.245, 0.175)),    # Schädel, Kinnpartie
@@ -270,7 +279,7 @@ def face_parts(bvh, eye_m):
                 l[uvl].uv = uv[l.vert]
         eyes.append(give(finish("Auge%d" % s, bm), eye_m))
         pts = [on((0.045 + 0.155 * t) * s, HC.z + 0.105 + 0.05 * math.sin(t * 2.2) - 0.022 * (1 - t), 0.012) for t in np.linspace(0, 1, 6)]
-        brows.append(sweep("Braue%d" % s, pts, [0.016, 0.022, 0.023, 0.021, 0.017, 0.011], segs=8, flat=0.55))
+        brows.append(sweep("Braue%d" % s, pts, [0.01, 0.0145, 0.0155, 0.014, 0.0115, 0.0075], segs=8, flat=0.5))      # schmal und zurückhaltend, aber sichtbar
     pts = [on(x, HC.z - 0.165 - 0.018 * math.cos(x / 0.075 * math.pi / 2) + 0.01 * (x > 0) * (x / 0.075), 0.003) for x in np.linspace(-0.07, 0.085, 8)]
     mouth.append(sweep("Mund", pts, [0.004, 0.007, 0.008, 0.008, 0.008, 0.008, 0.007, 0.004], segs=6))
     return eyes, brows, mouth
@@ -596,14 +605,15 @@ FLAT = {T_SKIN: (0.95, 0.72, 0.55), T_CLOTH: (0.76, 0.7, 0.93), T_HAIR: (0.56, 0
         T_POCKET: (0.3, 0.2, 0.52), T_LACE: (0.92, 0.9, 1.0), T_TAB: (0.82, 0.77, 0.96), T_MOUTH: (0.5, 0.2, 0.2), T_CUSH: (0.25, 0.17, 0.44)}
 
 def build(out):
-    body = to_tris(body_shape(), 6500); head = to_tris(head_shape(), 2600); hair = hair_shape(); to_tris(hair[0], 7600)
+    body = to_tris(body_shape(), 5600); head = to_tris(head_shape(), 2600); hair = hair_shape(); to_tris(hair[0], 7600)
     dg = bpy.context.evaluated_depsgraph_get()
     bvh_b = BVHTree.FromObject(body, dg); bvh_h = BVHTree.FromObject(head, dg)
     arm = biped(J)
     mark(body, T_CLOTH, G_BODY)
-    auto_bind(body, arm, {"Hips", "Spine", "Chest", "Neck"} | {b + s for b in ("Shoulder", "UpperArm", "ForeArm", "UpLeg", "Leg", "Foot") for s in (".L", ".R")})
-    tighten_arms(body, J)
+    auto_bind(body, arm, {"Hips", "Spine", "Chest", "Neck"} | {b + s for b in ("UpLeg", "Leg", "Foot") for s in (".L", ".R")})
     parts = [body, mark(head, T_SKIN, G_HEAD, "Head")] + [mark(o, T_HAIR, G_HEAD, "Head") for o in hair] + [mark(ear(sg), T_SKIN, G_HEAD, "Head") for sg in (1, -1)]
+    for sg in (1, -1):
+        parts += [mark(o, T_CLOTH, G_BODY, bone) for o, bone in sleeve_parts(sg)]
     # Hände: rechts zeigt der Zeigefinger (tippt), links stützt die offene Hand den Laptop
     for s, sfx, curls, th in ((-1, ".R", (INDEX_CURL, 0.85, 0.9, 0.92), 0.7), (1, ".L", (0.62, 0.62, 0.64, 0.66), 0.0)):
         h = to_tris(hand_mesh("Hand" + sfx, HAND_K, curls, thumb=th), 1100)
@@ -644,7 +654,7 @@ def build(out):
     g.data.materials.clear(); g.data.materials.append(image_material("Nerd", int(os.environ.get("TEXTUR", "2048")), color=(0.74, 0.67, 0.93), rough=0.55))
     bpy.ops.object.select_all(action='DESELECT'); g.select_set(True); bpy.context.view_layer.objects.active = g     # feiner abwickeln als sonst (40 statt 60 Grad):
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')                                  # an den überhängenden Haarwellen überlappen sich die Stücke sonst und es entstehen dunkle Flecken
-    bpy.ops.uv.smart_project(angle_limit=math.radians(40), island_margin=0.004); bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(30), island_margin=0.004); bpy.ops.object.mode_set(mode='OBJECT')
     paint(g)
     g = join_parts([g] + [mark(o, 20, G_HEAD, "Head") for o in eyes], "Nerd")
     bpy.context.scene.render.fps = FPS
