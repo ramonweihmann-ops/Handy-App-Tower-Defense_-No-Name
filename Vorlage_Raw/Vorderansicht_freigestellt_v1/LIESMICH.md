@@ -12,3 +12,6 @@ gemalten Vorlagen zeigen; die 3D-Modelle müssen vor allem von hinten oben (Kamp
   heute und dreimal mit eingesetztem Bild. Beim Nerd und Biker stehen noch Fünkchens Name und Werte, weil beide noch
   nicht im Spiel sind.
 - Nicht im Spiel eingebaut; Übersicht und Vorschlag im Mockup „Heldenaufstellung“, Abschnitt „Idee: vorn das gemalte Bild“.
+- Nachtrag 29.11. abends: Bei `fee.webp` (zwischen den Füßen, unter dem Arm, am Hals) und `nerd.webp` (zwischen den
+  Schuhen) war ein Rest des lila Hintergrunds stehen geblieben. Entfernt, Ränder nachgezogen; `pruefung_fee.png` neu,
+  `pruefung_nerd.png` ersetzt.
