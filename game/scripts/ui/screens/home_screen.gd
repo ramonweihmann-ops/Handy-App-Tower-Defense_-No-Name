@@ -43,7 +43,17 @@ func bind() -> void:
 	set_text("WELT 1", "WELT %d" % (w + 1))
 	var name: String = GameData.WORLDS[w]["name"]
 	var dash := name.find("-")
-	set_text("Schleim-Welt", name.substr(0, dash + 1) + "\n" + name.substr(dash + 1) if dash > 0 else name)
+	var shown := name
+	if dash > 0:
+		shown = name.substr(0, dash + 1) + "\n" + name.substr(dash + 1)
+	elif name.length() > 14 and name.contains(" "):
+		# lange Namen ohne Bindestrich (z. B. „Thron der Zauberin“) am Leerzeichen nahe der Mitte umbrechen
+		var best := -1
+		for i in name.length():
+			if name[i] == " " and (best < 0 or absi(i - name.length() / 2) < absi(best - name.length() / 2)):
+				best = i
+		shown = name.substr(0, best) + "\n" + name.substr(best + 1)
+	set_text("Schleim-Welt", shown)
 	if _play_line:
 		_play_line.level = menu.selected_level
 		_play_line.cost = MetaData.ENERGY_COST

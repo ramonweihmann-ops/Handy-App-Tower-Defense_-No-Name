@@ -81,3 +81,65 @@ Das Portal auf dem Abenteuer-Pfad zeigt den Boss der gewählten Welt als rundes 
 Später (Wunsch des Nutzers 20.11.2026): Welt 1–10 und die eingefärbten Planeten-Bosse haben nur zwei Grundmodelle
 (Schleimmutter, Koloss) mit anderer Farbe. Das wirkt zu schwach; eigene Bosse je Welt kommen später (Wege: Aufsätze
 in Blender ohne Kosten oder neue Modelle über ChatGPT-Vorlagen und Meshy-Credits).
+
+## Bosse je Welt und Schlangenhöhle im Spiel (30.11.2026)
+
+Auf Wunsch des Nutzers vom 30.11.2026 („die aktualisierten Bosse, die Logos für die Karte im Reiter Kampf und die
+Schlangenhöhle schon mit drin“) sind die eigenen Bosse je Welt freigeschaltet: `GameData.BOSS_LOOKS_LIVE = true`.
+
+| Welt | Boss | gebaut mit |
+|---|---|---|
+| 1 Schleim-Welt | Schleimmutter mit Krone | `tools/bosse/boss_aufsatz.py schleimmutter_krone` |
+| 2 Zombie-Kolonie | Zombie-Koloss | `boss_aufsatz.py zombie_koloss` |
+| 3 Frostmond | Frost-Yeti | `boss_aufsatz.py frost_yeti` |
+| 4 Lava-Kolonie | Magma-Golem (Neuentwurf) | `tools/monster/magmagolem.py` |
+| 5 Giftsumpf | Giftkröte | `boss_aufsatz.py gift_kroete` |
+| 6 Kristallhöhlen | Kristallkäfer | `boss_aufsatz.py kristall_kaefer` |
+| 7 Sternenwüste | Nashorn-Krieger | `boss_aufsatz.py nashorn_krieger` |
+| 8 Nebelfelder | Nebelgeist | `boss_aufsatz.py nebel_geist` |
+| 9 Schattenreich | Schattenwesen | `boss_aufsatz.py schatten_wesen` |
+| 10 Herz des Wurmlochs | Kristallriese (Neuentwurf) | `tools/monster/kristallriese.py` |
+| 15 Rosenkristalle | Juwelenschnecke (Neuentwurf) | `tools/monster/juwelenschnecke.py` |
+| 16 Glitzerschlucht | Edelsteingolem (Neuentwurf) | `tools/monster/edelsteingolem.py` |
+| 17 | Sturmwolke (Neuentwurf) | `tools/monster/sturmwolke.py` |
+| 19 | Schrottkoloss (Neuentwurf) | `tools/monster/schrottkoloss.py` |
+| 20 | Fabrikmutter (Neuentwurf) | `tools/monster/fabrikmutter.py` |
+| 24 Sporennebel | Pilzriese (Neuentwurf) | `tools/monster/pilzriese.py` |
+| 31 Schlangennest | Schlangenkönigin | `tools/monster/schlangenkoenigin.py` |
+| 32 Thron der Zauberin | Schlangenzauberin | `tools/monster/schlangenzauberin.py` |
+
+Die Modelle liegen unter `game/models/enemies_v2/bosse/<look>.glb` (zusammen 51 MB). Noch ohne eigenes Modell und deshalb
+weiter als eingefärbter Boss: Donnerriese (Welt 18), Greifenwächter (21), Wolkeneule (22), Pilzkönigin (23) sowie die
+Welten 25–30. Welten 11–14 haben schon länger eigene Bosse (Urwaldriese, Tiefseekrake).
+
+- **Namen:** Ein Boss mit eigenem Modell trägt seinen eigenen Namen (`boss_name` bzw. `monster_names` der Welt in
+  `GameData.WORLDS`, `GameData.enemy_name`); die Namen der Boss-Level in `LEVEL_NAMES` sind angepasst
+  („Der Frost-Yeti“ statt „Die Frostmutter“ und so weiter).
+- **Boss-Bilder im Portal (Reiter „Kampf“):** `game/ui/bosse/welt_01…32.webp`, neu erzeugt mit `tools/boss_portraits.py`.
+  Das Skript nimmt jetzt das eigene Boss-Modell der Welt, wenn es eines gibt (Ausschnitt je Boss in `LOOK_FRAME`).
+- **Monster je Welt** (leicht, mittel, stark) bleiben für die Welten 3–24 aus (`MONSTER_LOOKS_LIVE = false`): Diese
+  Modelle sind nicht im Spielordner. Die Schlangenhöhle trägt `looks_live` und zeigt ihre eigenen Monster schon.
+- **Fehler behoben:** `boss_aufsatz.py kristall_kaefer` brach mit einer aus der Schleimmutter übernommenen
+  Kronen-Prüfung ab und baut wieder.
+
+### Schlangenhöhle: Planet 16, Level 151–160
+
+`Battlefields.ADVENTURE` hat 16 Planeten, `GameData.LEVEL_COUNT` ist 160. Zwei neue Welten:
+
+| Welt | Monster (leicht, mittel, stark) | Boss |
+|---|---|---|
+| 31 Schlangennest (Level 151–155) | Schlüpfling, Haubenflatterer, Schuppenpanzer (`tools/monster/schlangennest.py`) | Schlangenkönigin |
+| 32 Thron der Zauberin (Level 156–160) | Haubenwicht, Zirkelzischer, Thronwächter (`tools/monster/zauberthron.py`) | Schlangenzauberin |
+
+Werte (Leben, Tempo, Schaden) sind die der Grundarten (Schleimling, Tentakler, Panzerkäfer, Schleimmutter bzw. Krabbler,
+Zombie, Brecher, Koloss); die Stärke der Level folgt der bisherigen Kurve ab Level 51 ohne eigene Feinabstimmung.
+
+Probe vom 30.11.2026 (Profil „durchschnitt“, je 4 Kämpfe): Level 143 3/4, 146 4/4, 150 4/4 · Level 151 4/4, 153 4/4,
+155 4/4, 158 4/4, 160 3/4. Die neuen Level schließen damit ohne Bruch an; das Balance-Labor hat sie noch nicht gesehen.
+
+Die Meldung „Neuer Planet entdeckt“ zeigt 16 Planeten; die Reihe passt die Größe der kleinen Planeten an die Breite an.
+Lange Weltnamen ohne Bindestrich („Thron der Zauberin“, „Schlund des Schwarzen Lochs“) brechen im Reiter „Kampf“ am
+Leerzeichen um. Prüfbild eines Spielstands: `--menushot=bild.png,kampf,stand:155` (mit `:planet` die Planetenmeldung).
+
+**Geprüft:** `scripts/test.sh`, je ein Kampfbild aller 18 Bosse (`--boss-vorschau`) und der sechs Schlangen-Monster
+(`--monster-vorschau`), Menübilder. Auf einem echten Handy noch nicht gemessen; die App wird durch die Modelle größer.

@@ -1,4 +1,6 @@
-# Aufträge für ChatGPT – Reihenfolge (Stand 16.11.2026)
+# Aufträge für ChatGPT – Reihenfolge (Stand 30.11.2026)
+
+Seit 30.11.2026 im Spiel: alle neu entworfenen Bosse (B1–B10), die Schlangenhöhle als Planet 16 und die Premium-Helden Lilli, Nerd und Biker (`docs/MONSTER_EINBAU.md`, `docs/HELDEN_UND_SCHUESSE.md`).
 
 Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige geliefert und von Claude geprüft ist.
 
@@ -36,9 +38,9 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
 | B8 | Juwelenschnecke neu entwerfen (Schnecke bleibt, wirkt billig und unsauber; in Blender sauber nachbaubar) | `BOSSE_NEU_FUER_CHATGPT.md`, B8 | keine | **geliefert 26.11.2026** (`Juwelenschnecke_Neuentwurf_v1`), in Blender nachgebaut (`tools/monster/juwelenschnecke.py`), Mockup zur gemeinsamen Prüfung |
 | B9 | Schlangenkönigin (violette gekrönte Schlange, Vorlage vom Nutzer) | – | keine | **geliefert 26.11.2026** (`Schlangenkoenigin_Vorlage_v1`), in Blender nachgebaut (`tools/monster/schlangenkoenigin.py`) mit eigener Kriech- und Angriffsbewegung, Mockup zur Prüfung; **Boss Welt 31 „Schlangennest“ auf Planet 16 Schlangenhöhle** (Entscheidung 27.11.) |
 | B10 | Schlangenzauberin (Oberkörper mit Armen, Haarschlangen, Schlangenschwanz) | – | keine | **geliefert 26.11.2026** (`Schlangenzauberin_Vorlage_v1`), in Blender nachgebaut (`tools/monster/schlangenzauberin.py`) mit eigenen Bewegungen, Mockup zur Prüfung; **Boss Welt 32 „Thron der Zauberin“ auf Planet 16 Schlangenhöhle** (Entscheidung 27.11.) |
-| P16 | Schlangenhöhle (Planet 16, Level 151–160): Schlachtfeld mit Brücke + Planetensymbol | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, P16 | keine | offen |
-| M31 | Schlangenhöhle, Welt 31 „Schlangennest“: drei Monster (leicht, mittel, stark) | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, M31 | keine | offen, Blatt `Schlangenhoehle_Referenz/monster_blatt.png` |
-| M32 | Schlangenhöhle, Welt 32 „Thron der Zauberin“: drei Monster (leicht, mittel, stark) | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, M32 | keine | offen, Blatt `Schlangenhoehle_Referenz/monster_blatt.png` |
+| P16 | Schlangenhöhle (Planet 16, Level 151–160): Schlachtfeld mit Brücke + Planetensymbol | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, P16 | keine | **geliefert 27.11.2026, als Planet 16 im Spiel seit 30.11.2026** |
+| M31 | Schlangenhöhle, Welt 31 „Schlangennest“: drei Monster (leicht, mittel, stark) | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, M31 | keine | **geliefert und freigegeben 27.11.2026, im Spiel seit 30.11.2026** |
+| M32 | Schlangenhöhle, Welt 32 „Thron der Zauberin“: drei Monster (leicht, mittel, stark) | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, M32 | keine | **geliefert 27.11.2026, im Spiel seit 30.11.2026** |
 
 ## Gemerkt für später (noch kein Auftrag)
 

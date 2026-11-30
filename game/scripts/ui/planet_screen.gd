@@ -166,13 +166,20 @@ const ROW_BIG := 30.0
 const ROW_GAP := 3.0
 
 
+## Größe der kleinen Planeten in der Reihe: wie im Mockup, bei mehr Planeten etwas kleiner, damit die Reihe
+## mit dem großen neuen Planeten in die Breite passt (seit Planet 16)
+func _row_small() -> float:
+	var count := Battlefields.ADVENTURE.size()
+	return minf(ROW_SMALL, (390.0 - 28.0 - ROW_BIG - (count - 1) * ROW_GAP) / float(maxi(1, count - 1)))
+
+
 ## Mitte des neuen Planeten in der Reihe (Mockup-Punkte)
 func _row_center() -> Vector2:
 	var row: Rect2 = _live["row"]
 	var count := Battlefields.ADVENTURE.size()
-	var width := (count - 1) * (ROW_SMALL + ROW_GAP) + ROW_BIG
+	var width := (count - 1) * (_row_small() + ROW_GAP) + ROW_BIG
 	var n := Battlefields.planet_number(level)
-	return Vector2(row.get_center().x - width * 0.5 + (n - 1) * (ROW_SMALL + ROW_GAP) + ROW_BIG * 0.5, row.get_center().y)
+	return Vector2(row.get_center().x - width * 0.5 + (n - 1) * (_row_small() + ROW_GAP) + ROW_BIG * 0.5, row.get_center().y)
 
 
 ## Reihe aller Planeten: entdeckte farbig, der neue groß mit Ring, die übrigen als dunkle Schatten
@@ -182,11 +189,11 @@ func _build_row() -> void:
 	var row: Rect2 = _live["row"]
 	var count := Battlefields.ADVENTURE.size()
 	var n := Battlefields.planet_number(level)
-	var x := row.get_center().x - ((count - 1) * (ROW_SMALL + ROW_GAP) + ROW_BIG) * 0.5
+	var x := row.get_center().x - ((count - 1) * (_row_small() + ROW_GAP) + ROW_BIG) * 0.5
 	for i in count:
 		var k := i + 1
-		var isz := 28.0 if k == n else ROW_SMALL
-		var slot := ROW_BIG if k == n else ROW_SMALL
+		var isz := 28.0 if k == n else _row_small()
+		var slot := ROW_BIG if k == n else _row_small()
 		var tr := TextureRect.new()
 		tr.texture = Battlefields.icon(str(Battlefields.ADVENTURE[i]))
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

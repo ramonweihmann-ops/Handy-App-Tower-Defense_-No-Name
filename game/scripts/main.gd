@@ -827,6 +827,15 @@ func _process(delta: float) -> void:
 					menu.show_tab(parts[1])
 					HeroLockBoard.hero = parts[2].get_slice(":", 1)
 					menu.open_board("Helden-Meldung.dc.html")
+				elif parts.size() > 2 and parts[2].begins_with("stand:"):
+					# Spielstand fürs Bild: bis zu diesem Level gespielt, z. B. --menushot=bild.png,kampf,stand:155;
+					# mit „:planet“ dahinter die Meldung „Neuer Planet entdeckt“ dieses Levels
+					var lv := clampi(int(parts[2].get_slice(":", 1)), 1, GameData.LEVEL_COUNT)
+					Save.data["max_level"] = lv
+					menu.selected_level = lv
+					menu.show_tab(parts[1])
+					if parts[2].get_slice_count(":") > 2:
+						show_planet(lv, func() -> void: pass)
 				elif parts.size() > 2 and parts[2].begins_with("scroll:"):
 					# Liste eines Reiters verschieben fürs Bild, z. B. --menushot=bild.png,sammlung,scroll:400
 					menu.show_tab(parts[1])

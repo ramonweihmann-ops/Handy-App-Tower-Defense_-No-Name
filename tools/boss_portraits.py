@@ -18,12 +18,12 @@ OUT = os.path.join(GAME, 'ui', 'bosse')
 FRAME = {'schleimmutter': (1.0, 0.62), 'koloss': (0.5, 0.5), 'urwaldriese': (0.5, 0.5), 'tiefseekrake': (0.8, 0.62)}
 OWN_LOOK = {'urwaldriese', 'tiefseekrake'}
 # Ausschnitt der eigenen Boss-Modelle (Kopf und Schultern gut erkennbar)
-LOOK_FRAME = {'bosse/schleimmutter_krone': (1.0, 0.62), 'bosse/zombie_koloss': (0.5, 0.5), 'bosse/frost_yeti': (0.55, 0.55),
-              'bosse/magma_golem': (0.6, 0.6), 'bosse/gift_kroete': (1.0, 0.7), 'bosse/kristall_kaefer': (1.0, 0.75),
-              'bosse/nashorn_krieger': (0.5, 0.5), 'bosse/nebel_geist': (0.75, 0.7), 'bosse/schatten_wesen': (0.5, 0.5),
+LOOK_FRAME = {'bosse/schleimmutter_krone': (0.8, 0.8), 'bosse/zombie_koloss': (0.5, 0.5), 'bosse/frost_yeti': (0.55, 0.55),
+              'bosse/magma_golem': (0.6, 0.6), 'bosse/gift_kroete': (1.0, 0.7), 'bosse/kristall_kaefer': (0.8, 0.6),
+              'bosse/nashorn_krieger': (0.42, 0.45), 'bosse/nebel_geist': (0.75, 0.7), 'bosse/schatten_wesen': (0.42, 0.45),
               'bosse/kristall_riese': (0.65, 0.65), 'bosse/juwelen_schnecke': (1.0, 0.8), 'bosse/edelstein_golem': (0.55, 0.55),
               'bosse/sturm_wolke': (1.0, 0.75), 'bosse/schrott_koloss': (0.55, 0.55), 'bosse/fabrik_mutter': (1.0, 0.75),
-              'bosse/pilz_riese': (0.5, 0.55), 'bosse/schlangen_koenigin': (0.6, 0.6), 'bosse/schlangen_zauberin': (0.5, 0.5)}
+              'bosse/pilz_riese': (0.5, 0.55), 'bosse/schlangen_koenigin': (0.6, 0.6), 'bosse/schlangen_zauberin': (0.36, 0.4)}
 D = 171
 
 
