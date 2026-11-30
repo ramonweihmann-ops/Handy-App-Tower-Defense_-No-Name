@@ -263,8 +263,13 @@ func clear() -> void:
 			h.queue_free()
 	heroes.clear()
 	for c in get_children():
-		if c is Projectile or c is CPUParticles3D:
+		if c is Projectile or c is PetalShot or c is CPUParticles3D:
 			c.queue_free()
+	_dust.clear()
+	_storm_left = 0.0
+	if is_instance_valid(_storm):
+		_storm.queue_free()
+	_storm = null
 	_spawn_queue.clear()
 
 
@@ -296,7 +301,7 @@ func add_hero(id: String, joined := false) -> Hero:
 	var h := Hero.new()
 	add_child(h)
 	h.position = Vector3(0, 0, BACKDROP_HERO_Z if field != "" else HERO_Z)
-	h.reinforced = joined and GameData.HERO_TYPE.get(id, "start") == "verstaerkung"
+	h.reinforced = joined and GameData.is_reinforcer(id)
 	if h.reinforced:
 		team_aura += GameData.TEAM_AURA
 	h.setup(id, self)
@@ -910,7 +915,118 @@ func fire_patch(pos: Vector3, radius: float, burn_dps: float, duration: float) -
 	_patches.append([pos, radius, burn_dps, duration])
 
 
+## Goldstaub (Lilli): bleibt kurz liegen, wo ein Blütenblatt zerplatzt ist. slow > 0 (Talent „Goldstaub“): Gegner
+## darin laufen langsamer. Der Staub ist immer zu sehen; die „Doppelblüte“ fragt mit in_gold_dust() danach.
+var _dust: Array = []
+
+
+func gold_dust(pos: Vector3, radius: float, slow: float, duration: float) -> void:
+	# ein neuer Treffer an fast derselben Stelle frischt den Staub auf, statt einen zweiten daneben zu legen
+	for d in _dust:
+		if (d[0] as Vector3).distance_to(pos) < radius * 0.6:
+			d[2] = maxf(float(d[2]), slow)
+			d[3] = maxf(float(d[3]), duration)
+			return
+	if _dust.size() > 14:
+		_dust.pop_front()
+	_dust.append([pos, radius, slow, duration])
+
+
+func in_gold_dust(e: Enemy) -> bool:
+	for d in _dust:
+		var c: Vector3 = d[0]
+		if Vector2(e.position.x - c.x, e.position.z - c.z).length() <= float(d[1]) + e.radius():
+			return true
+	return false
+
+
+func _update_dust(delta: float) -> void:
+	if _dust.is_empty():
+		return
+	for d in _dust:
+		d[3] = float(d[3]) - delta
+		var c: Vector3 = d[0]
+		if float(d[2]) > 0.0:
+			for e in enemies:
+				if is_instance_valid(e) and e.alive and Vector2(e.position.x - c.x, e.position.z - c.z).length() <= float(d[1]) + e.radius():
+					e.apply_slow(float(d[2]), 0.25)
+		if randf() < delta * 7.0:
+			var r := float(d[1])
+			Fx.burst(self, c + Vector3(randf_range(-r, r) * 0.7, 0.12, randf_range(-r, r) * 0.7), PetalShot.GOLD, 2, 0.9, 0.045, 0.45)
+	_dust = _dust.filter(func(d: Array) -> bool: return float(d[3]) > 0.0)
+
+
+## Blütensturm (Lillis Superfähigkeit): ein Wirbel aus Blütenblättern fegt die Bahn hinauf. Solange er läuft,
+## nehmen alle Gegner in Abständen Schaden; jeder Getroffene ist danach slow_t Sekunden langsamer.
+var _storm: Node3D
+var _storm_left := 0.0
+var _storm_total := 1.0
+var _storm_tick := 0.0
+var _storm_dmg := 0.0
+var _storm_slow := 0.0
+var _storm_slow_t := 0.0
+var _storm_petals: Array = []
+const STORM_TICK := 0.5
+const STORM_PETALS := 34
+
+
+func petal_storm(tick_dmg: float, duration: float, slow: float, slow_t: float) -> void:
+	_storm_left = duration
+	_storm_total = duration
+	_storm_tick = 0.0
+	_storm_dmg = tick_dmg
+	_storm_slow = slow
+	_storm_slow_t = slow_t
+	if is_instance_valid(_storm):
+		_storm.queue_free()
+	_storm = Node3D.new()
+	add_child(_storm)
+	_storm_petals.clear()
+	for i in STORM_PETALS:
+		var q := PetalShot.make_quad(Fx.vis_rng.randf_range(0.45, 0.8))
+		_storm.add_child(q)
+		_storm_petals.append([q, Fx.vis_rng.randf_range(0.0, TAU), Fx.vis_rng.randf(), Fx.vis_rng.randf_range(0.5, 2.6), Fx.vis_rng.randf_range(6.0, 12.0)])
+	Fx.over_wall(_storm)
+	Fx.flash(self, Vector3(0, 1.2, -4.0 * z_scale), Color(1.0, 0.95, 0.75), 6.0, 0.5)
+
+
+func _update_storm(delta: float) -> void:
+	if _storm_left <= 0.0:
+		return
+	_storm_left -= delta
+	if _storm_left <= 0.0 or not is_instance_valid(_storm):
+		if is_instance_valid(_storm):
+			_storm.queue_free()
+		_storm = null
+		_storm_left = 0.0
+		return
+	# der Wirbel wandert vom Zaun die Bahn hinauf und pendelt leicht zur Seite
+	var p := 1.0 - _storm_left / _storm_total
+	var cz := lerpf(-2.5, spawn_z() * 0.8, fmod(p * 2.0, 1.0))
+	var cx := sin(p * TAU * 1.5) * 1.6
+	_storm.position = Vector3(cx, 0.0, cz)
+	for sp in _storm_petals:
+		var q: MeshInstance3D = sp[0]
+		sp[1] = float(sp[1]) + delta * (7.5 - float(sp[3]) * 1.4)
+		sp[2] = fmod(float(sp[2]) + delta * 0.6, 1.0)
+		var r := float(sp[3]) * (0.3 + float(sp[2]) * 0.9)     # Trichter: unten schmal, oben breit
+		q.position = Vector3(cos(float(sp[1])) * r, 0.2 + float(sp[2]) * 3.6, sin(float(sp[1])) * r)
+		q.rotate_object_local(Vector3.FORWARD, float(sp[4]) * delta)
+		q.rotate_object_local(Vector3.RIGHT, float(sp[4]) * 0.5 * delta)
+	if randf() < delta * 14.0:
+		Fx.burst(self, _storm.position + Vector3(randf_range(-1.5, 1.5), randf_range(0.3, 2.4), randf_range(-1.5, 1.5)), PetalShot.GOLD, 3, 1.6, 0.05, 0.5)
+	_storm_tick -= delta
+	if _storm_tick <= 0.0:
+		_storm_tick = STORM_TICK
+		for e in enemies.duplicate():
+			if is_instance_valid(e) and e.alive and e.ready_as_target():
+				apply_hit(e, _storm_dmg, false, "normal")
+				e.apply_slow(_storm_slow, _storm_slow_t)
+
+
 func _update_patches(delta: float) -> void:
+	_update_dust(delta)
+	_update_storm(delta)
 	if _patches.is_empty():
 		return
 	for p in _patches:

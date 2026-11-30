@@ -823,6 +823,11 @@ func _process(delta: float) -> void:
 					menu.show_tab(parts[1])
 					HeroLockBoard.hero = parts[2].get_slice(":", 1)
 					menu.open_board("Helden-Meldung.dc.html")
+				elif parts.size() > 2 and parts[2].begins_with("scroll:"):
+					# Liste eines Reiters verschieben fürs Bild, z. B. --menushot=bild.png,sammlung,scroll:400
+					menu.show_tab(parts[1])
+					if is_instance_valid(menu._mock) and menu._mock.has_method("scroll_to"):
+						menu._mock.scroll_to(float(parts[2].get_slice(":", 1)))
 				else:
 					if parts.size() > 2:
 						menu.sub_tab[parts[1]] = parts[2]
@@ -1343,6 +1348,7 @@ func _hero_cards(h: Hero) -> Array:
 		"drone": ["Feinmechanik", "Repariert 50 % mehr Mauer je Schuss", 3],
 		"cannon": ["Mehr Wucht", "Stößt 25 % weiter zurück", 3],
 		"gravity": ["Größeres Feld", "Schwerkraftfeld +20 %", 3],
+		"petal": ["Blütenregen", "Jeder 4. Wurf hat 2 Blütenblätter mehr (je Stufe 1 weiteres)", 3],
 	}
 	var sp: Array = special[h.family()]
 	stats.append(["special", sp[0], sp[1], sp[2]])

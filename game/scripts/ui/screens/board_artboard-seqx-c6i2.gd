@@ -35,6 +35,7 @@ const ULT_TEXT := {
 	"pip": ["Repariert die Mauer und stellt einen ", "Turm", " auf, der mitschießt.", "Mit dem 3. Stern bleibt der Turm doppelt so lange"],
 	"rollo": ["Schleudert ", "alle", " Gegner vor der Mauer weit zurück.", "Mit dem 3. Stern rollt die Walze zweimal"],
 	"nova": ["Zieht ", "alle", " Gegner zu einem Punkt und bremst sie stark.", "Mit dem 3. Stern hält das Loch 2 Sekunden länger"],
+	"lilli": ["Ein Wirbel aus Blütenblättern fegt ", "6 Sekunden", " über das Feld, trifft alle Gegner und bremst sie.", "Mit dem 3. Stern fegt der Sturm 8 Sekunden"],
 }
 ## Zwei Kampfkarten je Held: Name, Text vor, hervorgehoben, nach (aus dem Mockup)
 const CARDS := {
@@ -51,6 +52,7 @@ const CARDS := {
 	"pip": [["Notreparatur", "Unter 30 % Schild repariert Pip ", "doppelt", " so schnell."], ["Ersatzteile", "Jeder ", "8.", " besiegte Gegner lässt ein Schildstück fallen."]],
 	"rollo": [["Panzerplatte", "Die Mauer nimmt ", "10 %", " weniger Schaden."], ["Doppelwumms", "Jeder ", "4.", " Schuss stößt zweimal zurück."]],
 	"nova": [["Mini-Loch", "Getroffene Gegner werden kurz ", "zusammengezogen", "."], ["Zeitdehnung", "Gegner im Schwerkraftfeld sind ", "20 %", " langsamer."]],
+	"lilli": [["Goldstaub", "Wo ein Blatt zerplatzt, bleibt Goldstaub liegen: Gegner darin sind ", "25 %", " langsamer."], ["Doppelblüte", "Blätter treffen Gegner im Goldstaub doppelt: ", "+50 %", " Schaden."]],
 }
 const TEXT_SHADOW := "rgb(29, 107, 42) 0px 2px 0px"
 ## Fähigkeiten-Fenster und Symbolfeld darüber (Mockup-Punkte)
@@ -179,7 +181,7 @@ func bind() -> void:
 	var d: Dictionary = GameData.HEROES[hero]
 	var lvl := Save.hero_level(hero)
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return float(t["size"]) == 26.0), String(d["name"]).to_upper())
-	var typ := "Verstärkung" if GameData.HERO_TYPE.get(hero, "start") == "verstaerkung" else "Start-Held"
+	var typ := GameData.hero_type_name(hero)
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return str(t["text"]).contains("Superfähigkeit")),
 		"%s · Superfähigkeit „%s“" % [typ, _ult_name(hero)])
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return str(t["text"]).begins_with("STUFE ")), "STUFE %d" % lvl)
@@ -234,6 +236,13 @@ func _skill_icon(id: String, kind: String) -> Array:
 			var ir: Array = l["img_rect"]
 			var r: Array = l["rect"]
 			return [_tex_of(str(l["img"])), Rect2(ir[0], ir[1], ir[2], ir[3]), Rect2(r[0], r[1], r[2], r[3])]
+	# Neue Champions ohne Symbole im Mockup (Lilli): das Kartenmotiv aus ui/karten, quadratisch auf die Symbolfläche
+	var fam := str(GameData.HEROES[id].get("family", ""))
+	var path := "res://ui/karten/%s_%s.webp" % [fam, {"supe": "ult", "kett": "skill1", "luft": "skill2"}.get(kind, "ult")]
+	if ResourceLoader.exists(path):
+		if not _tex.has(path):
+			_tex[path] = load(path)
+		return [_tex[path], Rect2(0, 0, 100, 100), Rect2(0, 0, 100, 100)]
 	return []
 
 
@@ -350,7 +359,8 @@ func draw_info(ci: CanvasItem) -> void:
 		draw_img_at(ci, icon, icon[2], Vector2.ZERO)
 	# Talent des Helden (Sechseck links neben den gesperrten Plätzen)
 	var talent := _live_img("talent")
-	if not talent.is_empty():
+	# Champions ohne eigenen Zustand im Mockup zeigen sonst das Talent von Dusty Jo: dann bleibt der Platz leer
+	if not talent.is_empty() and MockView.layout_of("held").get("states", {}).has(hero):
 		draw_img_at(ci, talent, talent[2], Vector2.ZERO)
 	# Werte mit Vorschau
 	var v := _values()

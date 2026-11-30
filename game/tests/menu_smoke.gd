@@ -135,6 +135,18 @@ func _run() -> bool:
 			print("SMOKE missionen: ", save.missions()["ids"])
 			print("SMOKE munition kaufen: ", save.buy_ammo_upgrade("rate"), " stufe ", save.ammo_level("rate"))
 			print("SMOKE kalle freischalten: ", save.unlock_with_gems("kalle"), " aufstellung ", save.squad())
+			# Premium-Heldin Lilli: kein Level schaltet sie frei, nur 550 Edelsteine; Hybrid aus Start und Verstärkung.
+			# Danach wieder gesperrt und Edelsteine wie vorher, damit der Rest des Rundgangs gleich bleibt.
+			var g0: int = save.gems()
+			var lilli_zu: bool = not save.hero_unlocked("lilli") and not save.unlock_with_gems("lilli") and save.gems() == g0
+			save.data["gems"] = g0 + 600
+			var lilli_kauf: bool = save.unlock_with_gems("lilli") and save.gems() == g0 + 50 and save.hero_unlocked("lilli")
+			save.data["unlocked"].erase("lilli")
+			save.data["gems"] = g0
+			var hybrid: bool = GameData.is_starter("lilli") and GameData.is_reinforcer("lilli")
+			print("SMOKE lilli: gesperrt ohne edelsteine ", lilli_zu, " kauf für 550 ", lilli_kauf, " hybrid ", hybrid)
+			if not (lilli_zu and lilli_kauf and hybrid):
+				print("SMOKE FEHLER: Lilli")
 			print("SMOKE aufstellung ändern: '", save.toggle_squad("iska"), "' jetzt ", save.squad())
 			print("SMOKE boni: ", save.battle_bonus())
 			print("SMOKE booster: ", save.booster_slots(), " aufwerten ", save.upgrade_booster("medipack"), " tauschen '", save.toggle_booster("zeitlupe"), "'")

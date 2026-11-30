@@ -36,6 +36,7 @@ const BOTTOM_PAD := 24.0
 const BG := {
 	"lynx": "violett", "dusty": "gold", "iska": "cyan", "margot": "rosa", "brocken": "cyan", "kalle": "cyan",
 	"fritzi": "gold", "volta": "cyan", "nova": "violett", "pip": "cyan", "rollo": "gold", "fuenkchen": "rosa",
+	"lilli": "violett",
 }
 
 var _open: Array[String] = []
@@ -296,7 +297,7 @@ func _draw_locked_card(ci: CanvasItem, id: String) -> void:
 	_part(ci, "plus", Rect2(pr.end.x - 19.0, pr.position.y + 3.0, 16, 16))
 	var name := _short_name(id)
 	_text(ci, name, Rect2(p.x, p.y + 110.0, c.size.x, 20), "Fredoka", 700, 12.0 if name.length() > 10 else 15.0, "rgb(255, 226, 122)", "rgb(58, 26, 128) 0px 2px 0px")
-	_text(ci, "Level %d gewinnen" % int(MetaData.HERO_UNLOCK[id]), Rect2(p.x + 6.0, p.y + 132.0, c.size.x - 12.0, 14), "Nunito", 800, 10.5, "rgb(255, 211, 77)")
+	_text(ci, "Premium-Heldin" if MetaData.is_premium(id) else MetaData.hero_unlock_text(id), Rect2(p.x + 6.0, p.y + 132.0, c.size.x - 12.0, 14), "Nunito", 800, 10.5, "rgb(255, 211, 77)")
 	var have := Save.hero_cards(id)
 	var need := MetaData.hero_cards_needed(1)
 	var br := Rect2(p.x + 10.0, p.y + 156.0, c.size.x - 20.0, 15.0)
@@ -307,10 +308,10 @@ func _draw_locked_card(ci: CanvasItem, id: String) -> void:
 	_text(ci, "%d/%d Karten" % [have, need], br, "Nunito", 800, 10, "rgb(255, 255, 255)")
 	# Freischalten mit Edelsteinen: grüner Knopf (genug Edelsteine) oder gesperrter Knopf
 	var kr := _buy_rect(id)
-	var afford := Save.gems() >= MetaData.HERO_UNLOCK_GEMS
+	var afford := Save.gems() >= MetaData.hero_gems(id)
 	_part(ci, "knopf_gruen_normal" if afford else "knopf_gesperrt", kr)
 	var col := "rgb(15, 61, 18)" if afford else "rgb(216, 212, 240)"
-	var label := "SICHER?" if _armed == id else str(MetaData.HERO_UNLOCK_GEMS)
+	var label := "SICHER?" if _armed == id else str(MetaData.hero_gems(id))
 	var tw := MockPaint.text_width(label, "Fredoka", 700, 15)
 	var gem := 14.0 if _armed != id else 0.0
 	var x0 := kr.get_center().x - (tw + gem + (4.0 if gem > 0.0 else 0.0)) * 0.5
@@ -362,13 +363,13 @@ func _tap(p: Vector2) -> bool:
 ## Freischalten mit Edelsteinen: erst nachfragen (zweimal tippen), dann kaufen
 func _buy(id: String) -> void:
 	var name := String(GameData.HEROES[id]["name"])
-	if Save.gems() < MetaData.HERO_UNLOCK_GEMS:
-		menu.toast("Dafür fehlen noch %d Edelsteine" % (MetaData.HERO_UNLOCK_GEMS - Save.gems()))
+	if Save.gems() < MetaData.hero_gems(id):
+		menu.toast("Dafür fehlen noch %d Edelsteine" % (MetaData.hero_gems(id) - Save.gems()))
 		return
 	if _armed != id:
 		_armed = id
 		_armed_t = 3.0
-		menu.toast("Nochmal tippen: %s für %d Edelsteine freischalten" % [name, MetaData.HERO_UNLOCK_GEMS])
+		menu.toast("Nochmal tippen: %s für %d Edelsteine freischalten" % [name, MetaData.hero_gems(id)])
 		_front.queue_redraw()
 		return
 	_armed = ""

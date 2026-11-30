@@ -125,6 +125,7 @@ const FACE := {
 	"volta": Vector3(0.61, 0.245, 0.41), "kalle": Vector3(0.55, 0.242, 0.46), "margot": Vector3(0.55, 0.286, 0.35),
 	"lynx": Vector3(0.475, 0.228, 0.40), "fritzi": Vector3(0.41, 0.222, 0.33), "nova": Vector3(0.50, 0.20, 0.33),
 	"pip": Vector3(0.62, 0.298, 0.40), "rollo": Vector3(0.59, 0.267, 0.42), "fuenkchen": Vector3(0.66, 0.24, 0.45),
+	"lilli": Vector3(0.585, 0.19, 0.42),
 }
 
 

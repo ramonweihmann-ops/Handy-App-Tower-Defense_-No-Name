@@ -23,6 +23,7 @@ const STRENGTH := {
 	"drone": "Repariert den Schild",
 	"cannon": "Stößt Gegner zurück",
 	"gravity": "Zieht zusammen · bremst",
+	"petal": "Drei Blätter · drei Gegner",
 }
 ## Werte rechtsbündig in den Zeilen (rechter Innenrand) und Zeilenmitten (Mockup-Punkte)
 const VALUE_RIGHT := 338.0
@@ -85,8 +86,8 @@ func bind() -> void:
 		hide_text(t)
 	for b in buttons():
 		if str(b.info.get("href", "")) == "Artboard-seqx.dc.html" and str(b.info.get("label", "")) == "":
-			b.modulate.a = 1.0 if Save.gems() >= MetaData.HERO_UNLOCK_GEMS else 0.6
-	set_text("150", str(MetaData.HERO_UNLOCK_GEMS))
+			b.modulate.a = 1.0 if Save.gems() >= MetaData.hero_gems(hero) else 0.6
+	set_text("150", str(MetaData.hero_gems(hero)))
 	if is_instance_valid(_layer):
 		_layer.queue_redraw()
 
@@ -110,8 +111,8 @@ func handle(b: Dictionary) -> bool:
 func _unlock() -> void:
 	var d := _data()
 	var name := str(d.get("name", hero))
-	if Save.gems() < MetaData.HERO_UNLOCK_GEMS:
-		menu.toast("Dafür fehlen noch %d Edelsteine" % (MetaData.HERO_UNLOCK_GEMS - Save.gems()))
+	if Save.gems() < MetaData.hero_gems(hero):
+		menu.toast("Dafür fehlen noch %d Edelsteine" % (MetaData.hero_gems(hero) - Save.gems()))
 		return
 	if Save.unlock_with_gems(hero):
 		menu.close_board(self)
@@ -150,7 +151,8 @@ class Layer:
 		_value(str(STRENGTH.get(str(d.get("family", "")), "")), ROW_Y["strength"], "Fredoka", 700, 12.0, light)
 		# Bedingung mit Schloss
 		var need := int(MetaData.HERO_UNLOCK.get(b.hero, 0))
-		var hint := "Kommt mit Level %d · du bist auf Level %d" % [need, Save.max_level()]
+		var premium := MetaData.is_premium(b.hero)
+		var hint := "Premium-Heldin · nur mit Edelsteinen" if premium else "Kommt mit Level %d · du bist auf Level %d" % [need, Save.max_level()]
 		var fs := 12.0
 		var tw := b.text_width(hint, "Nunito", 800, fs)
 		var icon := 16.0
@@ -161,6 +163,8 @@ class Layer:
 		b.label(self, hint, Vector2(x0 + icon + 6.0, cy), "Nunito", 800, fs, Color("#ffe27a"), -1)
 		# Beschreibung, umbrochen und mittig
 		var text := "%s Gewinne Level %d, dann ist %s dabei – oder schalte %s gleich frei." % [d["blurb"], need, d["name"], d["name"]]
+		if premium:
+			text = "%s %s schreibt nur mit, wenn du sie mit Edelsteinen ins Team holst." % [d["blurb"], d["name"]]
 		# höchstens zwei Zeilen (sonst reicht der Text an den Knopf): bei langen Namen etwas kleiner
 		var size_pt := 12.0
 		var lines := b.wrap(text, "Nunito", 700, size_pt, DESC.size.x)

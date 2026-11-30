@@ -119,7 +119,7 @@ func face(c: Dictionary) -> Dictionary:
 			f["new"] = true
 			f["champ"] = id
 			f["image"] = "res://ui/heroes2d/%s.png" % id
-			var extra := "Verstärkung: +30 % Schaden, Team +6 %. " if GameData.HERO_TYPE.get(id, "start") == "verstaerkung" else ""
+			var extra := "Verstärkung: +30 % Schaden, Team +6 %. " if GameData.is_reinforcer(id) else ""
 			f["text"] = "%s mit %s: %s %s+10 Munition." % [d["role"], d["weapon"], d["blurb"], extra]
 		"hero":
 			var hid := key.get_slice(":", 0)

@@ -4,21 +4,42 @@ extends RefCounted
 ## Namen und Werte sind Arbeitsstände und werden beim Balancing angepasst.
 
 const HERO_IDS := ["dusty", "iska", "brocken", "volta", "kalle", "margot", "lynx", "fritzi",
-	"fuenkchen", "pip", "rollo", "nova"]
+	"fuenkchen", "pip", "rollo", "nova", "lilli"]
 
 ## Heldentyp: Start-Helden tragen den Anfang eines Kampfes. Verstärkungs-Helden sind als erster
 ## Held schwächer, werden aber stark, wenn sie im Kampf per Karte dazugerufen werden:
 ## eigener Schaden +30 %, das ganze Team +6 % (je Verstärkung).
 const HERO_TYPE := {"dusty": "start", "iska": "start", "brocken": "start", "kalle": "start", "fritzi": "start",
 	"volta": "verstaerkung", "margot": "verstaerkung", "lynx": "verstaerkung",
-	"fuenkchen": "start", "rollo": "start", "pip": "verstaerkung", "nova": "verstaerkung"}
+	"fuenkchen": "start", "rollo": "start", "pip": "verstaerkung", "nova": "verstaerkung",
+	# Hybrid (Lilli, entschieden 30.11.2026): zählt als Start-Heldin und bekommt den Verstärkungs-Bonus, wenn sie dazugerufen wird
+	"lilli": "hybrid"}
 const REINFORCE_DAMAGE := 0.3
 const TEAM_AURA := 0.06
 
 
+## Trägt den Anfang eines Kampfes (Start-Held oder Hybrid)
+static func is_starter(id: String) -> bool:
+	return HERO_TYPE.get(id, "start") in ["start", "hybrid"]
+
+
+## Bekommt den Verstärkungs-Bonus, wenn im Kampf dazugerufen (Verstärkung oder Hybrid)
+static func is_reinforcer(id: String) -> bool:
+	return HERO_TYPE.get(id, "start") in ["verstaerkung", "hybrid"]
+
+
+## Kurzer Name des Typs für die Menüs
+static func hero_type_name(id: String) -> String:
+	match str(HERO_TYPE.get(id, "start")):
+		"verstaerkung": return "Verstärkung"
+		"hybrid": return "Start + Verstärkung"
+	return "Start-Held"
+
+
 static func hero_type_text(id: String) -> String:
-	if HERO_TYPE.get(id, "start") == "verstaerkung":
-		return "Verstärkung: im Kampf dazugerufen +30 % Schaden, Team +6 %"
+	match str(HERO_TYPE.get(id, "start")):
+		"verstaerkung": return "Verstärkung: im Kampf dazugerufen +30 % Schaden, Team +6 %"
+		"hybrid": return "Start und Verstärkung: stark von Anfang an, dazugerufen +30 % Schaden, Team +6 %"
 	return "Start-Held: stark von Anfang an"
 
 const HEROES := {
@@ -143,6 +164,18 @@ const HEROES := {
 		"color": Color(0.5, 0.3, 0.85),
 		"skin": Color(0.66, 0.45, 0.32),
 		"damage": 20.0, "interval": 0.6, "mag": 6, "reload": 1.6, "cost": 3, "radius": 1.6,
+	},
+	# Premium-Heldin (30.11.2026): Preis wie Fünkchen als Premium, Schaden pro Sekunde auf einen Gegner ebenso (46),
+	# dafür auf drei Gegner verteilt. Modell tools/heroes/fee_premium.py, Angriff battle/petal_shot.gd.
+	"lilli": {
+		"name": "Lilli",
+		"role": "Blütenfee",
+		"weapon": "Blütenwirbel",
+		"blurb": "Drei Blütenblätter, drei Treffer, und überall glitzert Goldstaub.",
+		"family": "petal",
+		"color": Color(0.8, 0.72, 1.0),
+		"skin": Color(1.0, 0.84, 0.74),
+		"damage": 13.0, "interval": 0.6, "mag": 6, "reload": 1.5, "cost": 4, "pellets": 3,
 	},
 }
 

@@ -38,6 +38,9 @@ static func svg(family: String) -> String:
 			body = "<rect x=\"6\" y=\"4\" width=\"15\" height=\"7\" rx=\"3\" fill=\"%s\" %s/><circle cx=\"7\" cy=\"12\" r=\"4.5\" fill=\"#7a5a3a\" stroke=\"#3a2410\" stroke-width=\"1.2\"/><circle cx=\"7\" cy=\"12\" r=\"1.5\" fill=\"#3a2410\"/>" % [METAL, STROKE]
 		"gravity":
 			body = "<path d=\"M3 6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z\" fill=\"#a88aff\" stroke=\"#3a2470\" stroke-width=\"1.2\"/><path d=\"M15 9h6M17 6l3 3-3 3\" fill=\"none\" stroke=\"#ff9a3d\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+		"petal":
+			# Blüte mit fünf Blättern und goldener Mitte (Lilli wirft Blütenblätter, keine Waffe)
+			body = "<g fill=\"#f3ecff\" stroke=\"#3a2470\" stroke-width=\"1.1\"><ellipse cx=\"11\" cy=\"4.3\" rx=\"3\" ry=\"3.4\"/><ellipse cx=\"15.6\" cy=\"7.6\" rx=\"3\" ry=\"3.4\" transform=\"rotate(72 15.6 7.6)\"/><ellipse cx=\"13.8\" cy=\"13\" rx=\"3\" ry=\"3.4\" transform=\"rotate(144 13.8 13)\"/><ellipse cx=\"8.2\" cy=\"13\" rx=\"3\" ry=\"3.4\" transform=\"rotate(216 8.2 13)\"/><ellipse cx=\"6.4\" cy=\"7.6\" rx=\"3\" ry=\"3.4\" transform=\"rotate(288 6.4 7.6)\"/></g><circle cx=\"11\" cy=\"9\" r=\"2.6\" fill=\"#ffd24a\" stroke=\"#8a5a00\" stroke-width=\"1.1\"/>"
 		_:
 			return ""
 	return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"22\" height=\"18\" viewBox=\"0 0 22 18\">%s</svg>" % body

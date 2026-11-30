@@ -75,6 +75,7 @@ const MEISTER_SPECIAL := {
 	"drone": "repariert noch einmal doppelt so viel Mauer je Schuss.",
 	"cannon": "stößt noch einmal 50 % weiter zurück.",
 	"gravity": "noch einmal +40 % Schwerkraftfeld.",
+	"petal": "jeder 4. Wurf hat noch einmal 2 Blütenblätter mehr.",
 }
 
 

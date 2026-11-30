@@ -20,6 +20,9 @@ const HEROES := {
 	# size: Höhe im Verhältnis zu den Menschen (Rollo ist breit und gedrungen)
 	"fuenkchen": {"file": "heroes_v2/fuenkchen", "gun": "", "v2": true, "size": 0.95},
 	"rollo": {"file": "heroes_v2/rollo", "gun": "", "v2": true, "size": 0.72},
+	# idle: zwischen den Würfen läuft „Idle“ weiter (Lilli schwebt mit Flügelschlag); gebaut mit tools/heroes/fee_premium.py
+	# tint: Farbe, mit der das Modell im Kampf abgedunkelt wird (Lillis Weiß überstrahlt sonst im Spiellicht)
+	"lilli": {"file": "heroes_v2/lilli", "gun": "", "v2": true, "size": 0.95, "idle": true, "tint": Color(0.72, 0.69, 0.82)},
 }
 
 

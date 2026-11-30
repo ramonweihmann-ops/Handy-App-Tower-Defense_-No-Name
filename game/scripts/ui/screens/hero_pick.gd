@@ -17,7 +17,7 @@ const CARD_TOP := 325.0
 const WEAPON_COL := {"brocken": "#e8642c", "kalle": "#4fd2f2", "iska": "#3f7df0"}
 ## Lange Waffennamen zweizeilig wie „Maschinen-/gewehr“ im Mockup
 const WRAP := {"Maschinengewehr": "Maschinen-\ngewehr", "Präzisionsgewehr": "Präzisions-\ngewehr",
-	"Schraubenwerfer": "Schrauben-\nwerfer", "Raketenfäuste": "Raketen-\nfäuste", "Funkenpistole": "Funken-\npistole"}
+	"Schraubenwerfer": "Schrauben-\nwerfer", "Raketenfäuste": "Raketen-\nfäuste", "Funkenpistole": "Funken-\npistole", "Blütenwirbel": "Blüten-\nwirbel"}
 
 var options: Array = []
 var _hint_text := ""
@@ -32,7 +32,7 @@ func _ready() -> void:
 	super()
 	_fill.visible = false
 	# Hinweis unter den Karten: passt sich an Anzahl und Art der angebotenen Helden an
-	var starts := options.filter(func(id: String) -> bool: return GameData.HERO_TYPE.get(id, "start") == "start").size()
+	var starts := options.filter(func(id: String) -> bool: return GameData.is_starter(id)).size()
 	if starts == options.size():
 		_hint_text = ["Ein starker Start-Held", "Beide sind starke Start-Helden", "Alle drei sind starke Start-Helden"][clampi(options.size(), 1, 3) - 1]
 	else:

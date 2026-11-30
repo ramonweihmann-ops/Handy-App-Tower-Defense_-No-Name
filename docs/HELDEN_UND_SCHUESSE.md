@@ -208,3 +208,43 @@ sind ersetzt; Mündungen, Geschosse und Abschussbewegungen bleiben.
 - Andere ungerichtete Treffer (Voltas Blitz) unverändert; Schaden, Radius, Sog und Dauer des Schwerkraftfelds unverändert.
 - Geprüft im Spiel mit `--shot-show` (Level 14 Eisbrücke, Level 5 Raumdock), einzeln und alle drei gleichzeitig
   (`--testkarte=14,3,brocken+rollo+nova,god`).
+
+## Lilli, die Blütenfee: erste Premium-Heldin (30.11.2026)
+
+Dreizehnte Heldin, freigegeben am 30.11.2026 (Name, Angriff, Fähigkeiten, Preis, Hybrid). Vorlage
+`Vorlage_Raw/Fee_Champion_v1`, Mockups „Weiße Fee“, „Blütenwirbel“ und „Heldenaufstellung“.
+
+| Was | Wo | Inhalt |
+|---|---|---|
+| Daten | `GameData.HEROES["lilli"]` | Blütenfee, Waffe „Blütenwirbel“, Familie `petal`, 3 × 13 Schaden, Abstand 0,6 s, Magazin 6, Nachladen 1,5 s |
+| Typ | `GameData.HERO_TYPE` = `hybrid` | zählt als Start-Heldin (`is_starter`) und bekommt dazugerufen den Verstärkungs-Bonus (`is_reinforcer`: +30 % Schaden, Team +6 %) |
+| Preis | `MetaData.HERO_PREMIUM` | 550 Edelsteine (Paket 4,99 €), kein Level schaltet sie frei (`Save.hero_unlocked`); Preis je Held über `MetaData.hero_gems()` |
+| Modell | `models/heroes_v2/lilli.glb` | gebaut mit `tools/heroes/fee_premium.py`, 22 600 Dreiecke, Bewegungen Idle (Schweben mit Flügelschlag), Pose, Shoot (Wurf), Victory; im Kampf mit `tint` abgedunkelt, weil ihr Weiß im Spiellicht überstrahlt |
+| Menübilder | `ui/portraits`, `ui/heroes2d`, `ui/avatars` | das gemalte Bild aus der Vorlage, freigestellt |
+| Logos | `ui/karten/petal_*.webp` | von Claude gezeichnet (`Vorlage_Raw/Faehigkeiten_Fee_v1`) |
+
+**Angriff „Blütenwirbel“** (`battle/petal_shot.gd`, `Hero._throw_petals`): Je Wurf drei Blütenblätter. Sie lösen sich 0,1 s
+nach Beginn der Wurfbewegung vor der rechten Hand (Mündung des Modells), jedes fliegt drehend in einem eigenen Bogen zu
+einem eigenen Gegner und zieht Goldfunken hinter sich her. Sind weniger als drei Gegner da, treffen mehrere denselben.
+Beim Treffer zerplatzt das Blatt, und an der Stelle bleibt 2 Sekunden Goldstaub liegen (`Battle.gold_dust`). Zwischen den
+Würfen läuft „Idle“ weiter, Lilli schwebt also sichtbar (Eintrag `idle` in `Models.HEROES`).
+
+| Fähigkeit | Karte | Wirkung (Stufe 1 / 2 / 3) |
+|---|---|---|
+| Spezial „Blütenregen“ | `lilli:special` | jeder 4. Wurf hat 2 / 3 / 4 Blätter mehr |
+| Super „Blütensturm“ | `lilli:ult` | Wirbel fegt 6 / 7 / 8 s über die Bahn (`Battle.petal_storm`): alle 0,5 s nehmen alle Gegner 35 % eines Blatts an Schaden (je Stufe stärker) und sind danach 2 s lang 30 % langsamer |
+| Talent „Goldstaub“ | `skill1` | Gegner im Goldstaub sind 25 / 30 / 35 % langsamer |
+| Talent „Doppelblüte“ | `skill2` | Blätter machen an Gegnern im Goldstaub +50 / 65 / 80 % Schaden |
+
+Der Goldstaub ist auch ohne Talente zu sehen; die beiden Talente geben ihm erst eine Wirkung. Die „Doppelblüte“ wirkt
+dadurch auch allein.
+
+**Stärke:** 46 Schaden pro Sekunde auf einen Gegner, so viel wie Fünkchen als Premium-Held bekommen soll und knapp über
+dem stärksten Gratis-Helden (Dusty Jo, 44), dafür auf drei Gegner verteilt. Dazugerufen +30 %.
+
+**Nebenwirkung:** Die Champion-Gebäude im Basislager zählen freigeschaltete Helden. Wer Lilli kauft, hat einen Helden
+mehr und bekommt das nächste Champion-Gebäude entsprechend früher.
+
+**Geprüft:** `scripts/test.sh` (im Rundgang die Zeile „SMOKE lilli“: gesperrt ohne Edelsteine, Kauf für 550, Hybrid),
+`--faehigkeiten=1` (Goldstaub und Doppelblüte wirken), `--ultcheck` (Blütensturm löst aus), Bilder aus Kampf und
+Menüs. Auf einem echten Handy noch nicht gemessen.

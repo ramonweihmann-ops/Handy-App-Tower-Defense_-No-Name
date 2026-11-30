@@ -10,6 +10,7 @@ const HERO_BG := {
 	"kalle": [Color("#ffb070"), Color("#c8661a")], "fritzi": [Color("#9dff7a"), Color("#3f9f3a")],
 	"fuenkchen": [Color("#c8a0ff"), Color("#6a3fd8")], "pip": [Color("#8fe8e8"), Color("#1f8f9a")],
 	"rollo": [Color("#ffc070"), Color("#d8661a")], "nova": [Color("#d0a8ff"), Color("#5a2a9a")],
+	"lilli": [Color("#e6d8ff"), Color("#8a66e0")],
 }
 
 static var _tex := {}

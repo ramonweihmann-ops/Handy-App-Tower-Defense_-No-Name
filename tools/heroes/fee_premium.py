@@ -1,4 +1,4 @@
-# Weiße Fee (Wunsch 29.11.2026): neue Heldin, nachgebaut nach Vorlage_Raw/Fee_Champion_v1 (LIESMICH_CLAUDE.md,
+# Weiße Fee „Lilli“ (Wunsch 29.11.2026, im Spiel seit 30.11.2026 als game/models/heroes_v2/lilli.glb): neue Heldin, nachgebaut nach Vorlage_Raw/Fee_Champion_v1 (LIESMICH_CLAUDE.md,
 # Bild 01 hat Vorrang für die Silhouette). Aufruf: blender -b -P tools/heroes/fee_premium.py -- fee <ziel.glb>
 # Umgebung STUFE=form: nur die graue Figur ohne Bemalung (erster Prüfschritt der Vorlage).
 # Die Vorderansicht zeigen die Menüs als gemaltes Bild; das Modell ist trotzdem rundum vollständig, die meiste Arbeit
@@ -106,7 +106,7 @@ def leg(s):
         P = hp.lerp(kn, t / 0.5) if t <= 0.5 else kn.lerp(an + V((0, 0, -0.06)), (t - 0.5) / 0.5)
         P = P + V((s * prof(LEG_OUT, t), prof(LEG_BACK, t), 0.06 * max(0.0, 1 - 2 * t)))
         pts.append(P); rad.append(prof(LEG_R, t))
-    o = sweep("Bein", pts, rad, segs=22)
+    o = sweep("Bein", pts, rad, segs=14)
     gu, gl, gf = o.vertex_groups.new(name="UpLeg" + sfx), o.vertex_groups.new(name="Leg" + sfx), o.vertex_groups.new(name="Foot" + sfx)
     for v in o.data.vertices:
         z = v.co.z
@@ -143,7 +143,7 @@ def ear(s):
         cup = -0.012 * (1 - r * r) * (1 - u) ** 0.5                                                        # flache Mulde
         P = EAR_ROOT + a * (u * L) + b * (y * w) + n * cup
         return P, n
-    o = shell("Ohr", f, nr=6, nt=28, th=0.022, edge=0.45)
+    o = shell("Ohr", f, nr=4, nt=20, th=0.022, edge=0.45)
     return o if s > 0 else mirror_x(o)
 
 # ---------------------------------------------------------------- Haare
@@ -189,7 +189,7 @@ BUN_R, BUN_T = 0.116, 0.078                      # Halbmesser, halbe Dicke
 def bun():
     """Kompakter, schräger Dutt aus einem Grundvolumen mit vier breiten, schräg gedrehten Wülsten (flache Rillen)"""
     F = frame_from(BUN_N, (0.0, 0.3, 1.0))
-    o = sphere("Dutt", (0, 0, 0), 1.0, segs=(40, 24))
+    o = sphere("Dutt", (0, 0, 0), 1.0, segs=(32, 18))
     d = V((math.sin(0.35), math.cos(0.35), 0.0))                                                          # quer zu den Wülsten: von unten nach oben
     for v in o.data.vertices:
         p = v.co.copy()
@@ -279,17 +279,17 @@ def flower(name, c, n, up, D, depth, flat=1.0):
         d = r_ * math.cos(a) + u_ * math.sin(a); side = n_.cross(d)
         L = D * 0.27; Wd = D * 0.2 * (1.0 + 0.04 * (k % 2)); T = D * 0.075 * flat
         R = Matrix((side, d, n_)).transposed()
-        petals.append(ell("%sBlatt%d" % (name, k), c + d * (D * 0.22) + n_ * (T * 0.2), (Wd, L, T), R, segs=(14, 8)))
-    stone = ell(name + "Stein", c + n_ * (D * 0.07 * flat), (D * 0.13, D * 0.155, D * 0.07), F, segs=(22, 12))
-    rim = torus(name + "Rand", c + n_ * (D * 0.065 * flat), n_, D * 0.142, D * 0.022, n=28, m=8, squash=1.16)
-    plate = ell(name + "Platte", c - n_ * (D * 0.04), (D * 0.3, D * 0.3, D * 0.035), F, segs=(18, 8))
+        petals.append(ell("%sBlatt%d" % (name, k), c + d * (D * 0.22) + n_ * (T * 0.2), (Wd, L, T), R, segs=(12, 6)))
+    stone = ell(name + "Stein", c + n_ * (D * 0.07 * flat), (D * 0.13, D * 0.155, D * 0.07), F, segs=(14, 8))
+    rim = torus(name + "Rand", c + n_ * (D * 0.065 * flat), n_, D * 0.142, D * 0.022, n=20, m=6, squash=1.16)
+    plate = ell(name + "Platte", c - n_ * (D * 0.04), (D * 0.3, D * 0.3, D * 0.035), F, segs=(12, 5))
     return petals, rim, stone, plate
 
 def lobe(name, base, d, n, L, W, T):
     """Blütenblattlappen (Armreif, Schuh): breiter fester Ansatz, runde Spitze"""
     d = Vector(d).normalized(); n = Vector(n); n = (n - d * n.dot(d)).normalized(); side = n.cross(d)
     R = Matrix((side, d, n)).transposed()
-    return ell(name, base + d * (L * 0.55), (W, L * 0.6, T), R, segs=(18, 10))
+    return ell(name, base + d * (L * 0.55), (W, L * 0.6, T), R, segs=(10, 6))
 
 def cuff(s):
     """Armreif: geschlossenes Band mit ovaler Öffnung, zwei Blütenlappen außen, die zum Unterarm zeigen"""
@@ -323,7 +323,7 @@ def shoe(s):
     an = V((x, J["ankle"][1], 0.17))
     lobes = [lobe("SchuhLappen%d" % k, an + V((0.016 * sg, -0.034, 0.0)), V((0.55 * sg, -0.25, 1.0)), V((0, -1, 0.1)), 0.078, 0.027, 0.011)
              for k, sg in enumerate((1, -1))]
-    strap = torus("Fessel", (x, 0.008, 0.152), (0, 0, 1), 0.035, 0.0075, n=22, m=6, squash=1.05)
+    strap = torus("Fessel", (x, 0.008, 0.152), (0, 0, 1), 0.035, 0.0075, n=16, m=5, squash=1.05)
     out = [g, strap] + lobes
     if s < 0:
         out = [mirror_x(o) for o in out]
@@ -357,12 +357,12 @@ def petal(name, phi0, layer, W=0.15, drop=0.0):
         if N.dot(V((math.sin(phi), -math.cos(phi), 0))) < 0:
             N = -N
         return P, N
-    return shell(name, f, nr=6, nt=32, th=0.011, edge=0.4)
+    return shell(name, f, nr=4, nt=24, th=0.011, edge=0.4)
 
 def under_skirt():
     """Kurzer geschlossener Innenrock unter den Blättern: blickdicht, auch von schräg unten"""
     prof = [(0.078, 1.16), (0.1, 1.1), (0.145, 1.02), (0.168, 0.96), (0.176, 0.92), (0.168, 0.9), (0.13, 0.893), (0.06, 0.89), (0.0, 0.889)]
-    bm = bmesh.new(); n = 40; rows = []
+    bm = bmesh.new(); n = 28; rows = []
     for (r, z) in prof:
         rows.append([bm.verts.new((r * math.sin(a) * 0.98, -r * math.cos(a) * 0.84 + 0.012, z)) for a in [k * 2 * math.pi / n for k in range(n)]])
     for r0, r1 in zip(rows, rows[1:]):
@@ -394,7 +394,7 @@ def wing(side, part):
         a_root = max(a, 0.0)
         P = WING_ROOT + WING_A * a + WING_B * b + WING_N * (0.025 * (1 - r * r) + 0.06 * a_root * a_root)
         return P, WING_N
-    o = shell("Fluegel" + part, f, nr=6, nt=36, th=0.011, edge=0.45)
+    o = shell("Fluegel" + part, f, nr=4, nt=28, th=0.011, edge=0.45)
     return o if side > 0 else mirror_x(o)
 
 # ---------------------------------------------------------------- Gesicht
@@ -481,8 +481,8 @@ def neckline(bvh):
 
 def build(out):
     form = STUFE == "form"
-    body = to_tris(body_shape(), 4200); head = to_tris(head_shape(), 1800)
-    hair = to_tris(hair_shape(), 5200)
+    body = to_tris(body_shape(), 3000); head = to_tris(head_shape(), 1300)
+    hair = to_tris(hair_shape(), 3600)
     dg = bpy.context.evaluated_depsgraph_get()
     bvh_b = BVHTree.FromObject(body, dg); bvh_h = BVHTree.FromObject(head, dg)
     wing_bones = []
@@ -493,8 +493,8 @@ def build(out):
     arm = biped(J, wing_bones)
     mark(body, T_SKIN, G_BODY)
     auto_bind(body, arm, {"Hips", "Spine", "Chest", "Neck"} | {b + s for b in ("Shoulder", "UpperArm", "ForeArm", "UpLeg", "Leg", "Foot") for s in (".L", ".R")})
-    parts = [mark(to_tris(leg(sg), 900), T_SKIN, G_BODY) for sg in (1, -1)]
-    parts += [body, mark(head, T_SKIN, G_HEAD, "Head"), mark(hair, T_HAIR, G_HEAD, "Head"), mark(to_tris(bun(), 1500), T_HAIR, G_HEAD, "Head")]
+    parts = [mark(to_tris(leg(sg), 600), T_SKIN, G_BODY) for sg in (1, -1)]
+    parts += [body, mark(head, T_SKIN, G_HEAD, "Head"), mark(hair, T_HAIR, G_HEAD, "Head"), mark(to_tris(bun(), 900), T_HAIR, G_HEAD, "Head")]
     parts += [mark(ear(sg), T_SKIN, G_HEAD, "Head") for sg in (1, -1)]
     # Haarblüte vorn außen am Dutt, Brustblüte auf dem oberen Brustbein
     fn = BUN_N
@@ -508,7 +508,7 @@ def build(out):
         parts += [mark(o, T_PETAL, grp, bone) for o in pet + [plate]] + [mark(rim, T_GOLD, grp, bone), mark(stone, T_GEM, grp, bone)]
     # Hände: offen, Handflächen nach vorn wie in der Vorlage
     for s, sfx in ((1, ".L"), (-1, ".R")):
-        h = to_tris(hand_mesh("Hand" + sfx, HAND_K, (0.18, 0.14, 0.18, 0.24), thumb=0.15, spread=0.7), 700)
+        h = to_tris(hand_mesh("Hand" + sfx, HAND_K, (0.18, 0.14, 0.18, 0.24), thumb=0.15, spread=0.7), 450)
         wr, el = V((J["wrist"][0] * s, J["wrist"][1], J["wrist"][2])), V((J["elbow"][0] * s, J["elbow"][1], J["elbow"][2]))
         Y = (wr - el).normalized(); Z = V((0, 1, 0)); Z = (Z - Y * Z.dot(Y)).normalized()
         if s > 0:
@@ -520,7 +520,7 @@ def build(out):
         band_o, lobes = cuff(s)
         parts += [mark(o, T_PETAL, G_BODY, "ForeArm" + sfx) for o in [band_o] + lobes]
         sh, rest = shoe(s)
-        parts += [mark(to_tris(sh, 700), T_SHOE, G_BODY, "Foot" + sfx)] + [mark(o, T_PETAL, G_BODY, "Foot" + sfx) for o in rest]
+        parts += [mark(to_tris(sh, 400), T_SHOE, G_BODY, "Foot" + sfx)] + [mark(o, T_PETAL, G_BODY, "Foot" + sfx) for o in rest]
     # Kleid: Innenrock, sechs Rockblätter (vorn, hinten, je zwei seitlich), Träger, Saum
     us = mark(under_skirt(), T_DRESS, G_BODY, "Hips"); parts.append(us)
     for k in range(6):

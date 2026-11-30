@@ -368,6 +368,8 @@ func hero_unlocked(id: String) -> bool:
 	var need: int = MetaData.HERO_UNLOCK.get(id, 0)
 	if need == 0 or data["unlocked"].has(id):
 		return true
+	if MetaData.is_premium(id):
+		return false   # Premium-Helden gibt es nur für Edelsteine
 	return data["won_levels"].has("N" + str(need)) or data["won_levels"].has("S" + str(need))
 
 
@@ -380,7 +382,7 @@ func unlocked_heroes() -> Array[String]:
 
 
 func unlock_with_gems(id: String) -> bool:
-	if hero_unlocked(id) or not spend("gems", MetaData.HERO_UNLOCK_GEMS):
+	if hero_unlocked(id) or not spend("gems", MetaData.hero_gems(id)):
 		return false
 	data["unlocked"].append(id)
 	save_game()

@@ -37,6 +37,8 @@ const SKILLS := {
 		["Doppelwumms", "Jeder %d. Schuss stößt zweimal zurück."]],
 	"gravity": [["Mini-Loch", "Getroffene Gegner werden stärker zusammengezogen (+%d %%)."],
 		["Zeitdehnung", "Gegner im Schwerkraftfeld sind %d %% langsamer."]],
+	"petal": [["Goldstaub", "Wo ein Blatt zerplatzt, bleibt 2 Sekunden Goldstaub liegen: Gegner darin sind %d %% langsamer."],
+		["Doppelblüte", "Blätter treffen Gegner im Goldstaub doppelt: +%d %% Schaden."]],
 }
 
 
@@ -125,6 +127,8 @@ static func skill_value(fam: String, n: int, lvl: int):
 		["cannon", 2]: return 5 - lvl             # jeder 4./3./2. Schuss
 		["gravity", 1]: return 25 * lvl           # Sog +25/50/75 %
 		["gravity", 2]: return 15 + 5 * lvl       # 20/25/30 % langsamer
+		["petal", 1]: return 20 + 5 * lvl         # 25/30/35 % langsamer
+		["petal", 2]: return 35 + 15 * lvl        # +50/65/80 % Schaden
 	return 0
 
 var magazine: Array[String] = []
@@ -163,6 +167,7 @@ const ULTS := {
 	"drone": ["Geschützturm", "Repariert die Mauer und stellt einen Turm auf, der mitschießt.", 8.0],
 	"cannon": ["Dampfwalze", "Schleudert alle Gegner vor der Mauer weit zurück.", 0.0],
 	"gravity": ["Schwarzes Loch", "Zieht alle Gegner zu einem Punkt und bremst sie stark.", 0.0],
+	"petal": ["Blütensturm", "Ein Wirbel aus Blütenblättern fegt über das Feld, trifft alle Gegner und bremst sie.", 0.0],
 }
 const ULT_CD := 30.0
 const ULT_MAX := 3
@@ -248,6 +253,9 @@ func activate_ult() -> bool:
 			var t := battle.pick_target()
 			var c := t.global_position if t else Vector3(0, 0, -8.0 * battle.z_scale)
 			battle.gravity_well(c, 5.0 + lvl, dmg * 2.0, true, "normal", 0.85, 0.7, 3.0 + lvl)
+		"petal":
+			# Blütensturm: 6 Sekunden (je Stufe +1), alle Gegner nehmen in Abständen Schaden und sind danach 2 s 30 % langsamer
+			battle.petal_storm(dmg * 0.35, 6.0 + 1.0 * (lvl - 1), 0.3, 2.0)
 		"sniper":
 			var strong: Array = battle.enemies.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.alive)
 			strong.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.hp > b.hp)
@@ -338,7 +346,7 @@ const FACE_CAMERA := false
 ## Ton beim Schuss je Waffenfamilie.
 const SHOT_SOUND := {"revolver": "shot", "mg": "shot_light", "rocket": "launch", "tesla": "zap",
 	"cryo": "frost", "shotgun": "shot_heavy", "sniper": "shot_heavy", "flamer": "flame",
-	"beam": "zap", "drone": "shot_light", "cannon": "shot_heavy", "gravity": "whoosh"}
+	"beam": "zap", "drone": "shot_light", "cannon": "shot_heavy", "gravity": "whoosh", "petal": "whoosh"}
 
 
 func setup(id_: String, battle_: Battle) -> void:
@@ -667,16 +675,55 @@ func _fire(target: Enemy) -> void:
 					if skill(2) > 0:
 						note("Zeitdehnung")
 					battle.gravity_well(e.global_position, r, dmg, crit, ammo_type, pull, slow, 1.2 + (0.5 if skill(2) > 0 else 0.0)))
+		"petal":
+			# Blütenwirbel: drei Blätter je Wurf, jedes sucht sich einen eigenen Gegner (bei weniger Gegnern treffen
+			# mehrere denselben). Spezial „Blütenregen“: jeder 4. Wurf hat 2 (3, 4) Blätter mehr.
+			var n_petals := int(data["pellets"])
+			if sp() > 0 and _shot_n % 4 == 0:
+				n_petals += 1 + sp()
+				note("Blütenregen")
+			_throw_petals(target, n_petals, dmg, crit, ammo_type)
 	# Meisterfähigkeit „Doppelschuss“: jeder 3. Schuss trifft zusätzlich einen zweiten Gegner
 	if meister("rate") and _shot_n % 3 == 0 and not ult_active():
 		for other in battle.spread_targets(1, target):
 			if family() == "beam" and _breath_is_painted():
 				_breath_fx(from, other)
+			if family() == "petal":
+				_throw_petals(other, 1, maxf(dmg, damage()) * 0.8, false, ammo_type)
+				continue
 			battle.fire_bullet(from, other, maxf(dmg, damage()) * 0.8, false, ammo_type, 0, 34.0, 0.8)
 	battle.shot_style = ""
 	_recoil = 1.0
-	_flash_t = 0.0 if FxSprite.has(style + "_muendung") else 0.06
+	_flash_t = 0.0 if FxSprite.has(style + "_muendung") or family() == "petal" else 0.06
 	_shot_anim()
+
+
+## Lillis Blütenblätter: Sie lösen sich im Wurf (kurz nach Beginn der Wurfbewegung) vor der rechten Hand.
+## Bis dahin kann ein Ziel schon besiegt sein, dann nimmt das Blatt den vordersten Gegner.
+const PETAL_RELEASE := 0.1
+
+
+func _throw_petals(main: Enemy, n: int, dmg: float, crit: bool, ammo_type: String) -> void:
+	var ids: Array[int] = [main.get_instance_id()]
+	for other in battle.spread_targets(n - 1, main):
+		ids.append(other.get_instance_id())
+	var slow := float(skill_value("petal", 1, skill(1))) / 100.0 if skill(1) > 0 else 0.0
+	var bonus := float(skill_value("petal", 2, skill(2))) / 100.0 if skill(2) > 0 else 0.0
+	get_tree().create_timer(PETAL_RELEASE, false).timeout.connect(func() -> void:
+		if battle == null or not is_instance_valid(_muzzle):
+			return
+		var from := _muzzle.global_position
+		for i in ids.size():
+			var e := instance_from_id(ids[i]) as Enemy
+			if e == null or not is_instance_valid(e) or not e.alive:
+				e = battle.pick_target()
+			if e == null:
+				continue
+			var p := PetalShot.new()
+			battle.add_child(p)
+			p.dust_slow = slow
+			p.dust_bonus = bonus
+			p.launch(battle, from, e, dmg, crit and i == 0, ammo_type, (i - (ids.size() - 1) * 0.5) * 0.9))
 
 
 ## Bildfolgen je Held (Präfix in game/fx): Mündung, Geschoss, Einschlag
@@ -908,6 +955,10 @@ func _build_visual() -> void:
 			ring.position.z = -0.52
 			_weapon.add_child(ring)
 			_muzzle.position = Vector3(0, 0, -0.58)
+		"petal":
+			# Fee: keine Waffe, die Blätter kommen aus der rechten Hand (Mündung des Modells)
+			_weapon_base = Vector3(-0.25, 1.05, -0.3)
+			_muzzle.position = Vector3(0, 0, -0.1)
 		"gravity":
 			_weapon_base = Vector3(0.22, 0.9, -0.36)
 			var fist := Fx.box(Vector3(0.2, 0.2, 0.24), Fx.mat(Color(0.5, 0.3, 0.85), 0.2, 0.4, 0.4))
@@ -1101,6 +1152,16 @@ func _build_simple_body(col: Color, skin: Color, dark: Color) -> void:
 				var pad := Fx.sphere(0.14, Fx.mat(Color(0.5, 0.3, 0.85)), 10, 5)
 				pad.position = Vector3(0.27 * sx, 1.05, 0)
 				_body.add_child(pad)
+		"petal":
+			# Fee ohne Modell: Dutt und zwei Flügel an der einfachen Figur
+			var bun := Fx.sphere(0.1, Fx.mat(Color(0.8, 0.74, 0.95)), 8, 5)
+			bun.position = Vector3(0.12, 1.48, 0.06)
+			_body.add_child(bun)
+			for sx in [-1.0, 1.0]:
+				var wing := Fx.box(Vector3(0.4, 0.5, 0.03), Fx.mat(Color(0.86, 0.82, 0.98), 0.0, 0.2, 0.5))
+				wing.position = Vector3(0.34 * sx, 1.0, 0.2)
+				wing.rotation.y = 0.5 * sx
+				_body.add_child(wing)
 		"flamer":
 			var helmet := Fx.sphere(0.25, Fx.mat(Color(0.9, 0.15, 0.1), 0.1, 0.3, 0.4), 14, 8)
 			helmet.scale = Vector3(1.05, 0.75, 1.15)
@@ -1132,9 +1193,15 @@ func _build_model() -> void:
 	_model.position.y = 0.0
 	Models.recolor(_model, "Skin", data["skin"])
 	Models.recolor(_model, "Face", Color(0.1, 0.07, 0.12))
+	if Models.hero_info(id).has("tint"):
+		Models.tint_all(_model, Models.hero_info(id)["tint"])
 	_anim = Models.player(_model)
 	if Models.is_v2(id):
 		_glb_muzzle = _model.find_child("Muzzle", true, false)
+	# Lilli schwebt: zwischen den Würfen läuft „Idle“ mit Flügelschlag weiter (statt in der Zielhaltung zu stehen)
+	_idle_loop = bool(Models.hero_info(id).get("idle", false)) and _anim != null and _anim.has_animation("Idle")
+	if _idle_loop:
+		_anim.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
 	_pose_aim()
 
 
@@ -1154,7 +1221,15 @@ func _shot_anim() -> void:
 	_anim.speed_scale = 2.5
 
 
+var _idle_loop := false
+
+
 func _settle_anim() -> void:
+	if _idle_loop:
+		if _anim.current_animation == "Shoot" and (not _anim.is_playing() or _anim.current_animation_position >= 0.38):
+			_anim.speed_scale = 1.0
+			_anim.play("Idle", 0.08)
+		return
 	if _glb_muzzle:
 		if _anim and _anim.is_playing() and _anim.current_animation_position >= 0.38:
 			_anim.seek(0.0, true)
@@ -1169,6 +1244,10 @@ func _settle_anim() -> void:
 
 func _pose_aim() -> void:
 	if _anim == null:
+		return
+	if _idle_loop:
+		_anim.speed_scale = 1.0
+		_anim.play("Idle")
 		return
 	if _glb_muzzle:
 		_anim.play("Shoot")
