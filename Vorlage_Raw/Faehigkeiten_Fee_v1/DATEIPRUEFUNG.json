@@ -1,0 +1,58 @@
+{
+ "petal_special": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   58,
+   70,
+   59,
+   68
+  ]
+ },
+ "petal_ult": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   62,
+   38,
+   54,
+   48
+  ]
+ },
+ "petal_skill1": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   50,
+   87,
+   46,
+   87
+  ]
+ },
+ "petal_skill2": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   49,
+   62,
+   51,
+   49
+  ]
+ }
+}
