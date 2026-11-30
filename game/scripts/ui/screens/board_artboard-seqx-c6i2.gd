@@ -50,7 +50,7 @@ const CARDS := {
 	"margot": [["Enterhaken", "Jeder ", "6.", " Schuss zieht den vordersten Gegner 2 Felder zurück."], ["Schrotregen", "Die Breitseite trifft auch die Gegner am Rand mit ", "50 %", " Schaden."]],
 	"lynx": [["Durchschuss", "Jeder Schuss durchschlägt bis zu ", "2", " Gegner."], ["Zielfernrohr", "Gegen Bosse ", "+25 %", " kritische Treffer."]],
 	# Alle zwölf: im Kampf umgesetzt (Hero.SKILLS), Werte der Stufe 1
-	"fuenkchen": [["Sternenstaub", "Getroffene Gegner nehmen 3 Sekunden lang ", "+15 %", " Schaden."], ["Kometenschweif", "Jeder ", "5.", " Atemzug trifft auch die Nachbarreihen."]],
+	"fuenkchen": [["Sternenstaub", "Getroffene Gegner nehmen 3 Sekunden lang ", "+20 %", " Schaden."], ["Kometenschweif", "Jeder ", "4.", " Atemzug trifft auch die Nachbarreihen."]],
 	"pip": [["Notreparatur", "Unter 30 % Schild repariert Pip ", "doppelt", " so schnell."], ["Ersatzteile", "Jeder ", "8.", " besiegte Gegner lässt ein Schildstück fallen."]],
 	"rollo": [["Panzerplatte", "Die Mauer nimmt ", "10 %", " weniger Schaden."], ["Doppelwumms", "Jeder ", "4.", " Schuss stößt zweimal zurück."]],
 	"nova": [["Mini-Loch", "Getroffene Gegner werden kurz ", "zusammengezogen", "."], ["Zeitdehnung", "Gegner im Schwerkraftfeld sind ", "20 %", " langsamer."]],

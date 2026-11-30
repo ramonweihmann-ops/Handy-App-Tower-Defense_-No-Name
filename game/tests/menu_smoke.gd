@@ -147,6 +147,22 @@ func _run() -> bool:
 			print("SMOKE lilli: gesperrt ohne edelsteine ", lilli_zu, " kauf für 550 ", lilli_kauf, " hybrid ", hybrid)
 			if not (lilli_zu and lilli_kauf and hybrid):
 				print("SMOKE FEHLER: Lilli")
+			# Fünkchen ist Premium (550 Edelsteine). Ein alter Spielstand, der Level 7 gewonnen hat, behält ihn; ohne das
+			# Level bleibt er gesperrt. Danach alles wie vorher.
+			var won0: Array = save.data["won_levels"].duplicate()
+			var unl0: Array = save.data["unlocked"].duplicate()
+			save.data["unlocked"].erase("fuenkchen")
+			save.data["won_levels"] = ["N1", "N2"]
+			save.keep_old_fuenkchen()
+			var fk_zu: bool = not save.hero_unlocked("fuenkchen") and MetaData.hero_gems("fuenkchen") == 550
+			save.data["won_levels"] = ["N1", "N7"]
+			save.keep_old_fuenkchen()
+			var fk_alt: bool = save.hero_unlocked("fuenkchen")
+			save.data["won_levels"] = won0
+			save.data["unlocked"] = unl0
+			print("SMOKE fuenkchen: premium gesperrt ", fk_zu, " alter stand behält ihn ", fk_alt)
+			if not (fk_zu and fk_alt):
+				print("SMOKE FEHLER: fuenkchen")
 			# Premium-Helden Nerd und Biker: nur mit 1.200 Edelsteinen; Nerd ist Verstärkung, Biker Start-Held
 			for pid in ["nerd", "biker"]:
 				var zu: bool = not save.hero_unlocked(pid) and not save.unlock_with_gems(pid) and save.gems() == g0

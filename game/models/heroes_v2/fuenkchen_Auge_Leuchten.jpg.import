@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8t6ttn20syw"
-path="res://.godot/imported/fuenkchen_texture_0.png-429ee3cf98ebaf767d25896784db999a.ctex"
+uid="uid://bn38g7756c1hr"
+path="res://.godot/imported/fuenkchen_Auge_Leuchten.jpg-2b8d8f484c754eb578175f8813a65afa.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "42f27256f8e9fbe5506e9156ddfa65d4"
+"md5": "5608e711e23a9b9ccf6dd4630509ae81"
 }
 
 [deps]
 
-source_file="res://models/heroes_v2/fuenkchen_texture_0.png"
-dest_files=["res://.godot/imported/fuenkchen_texture_0.png-429ee3cf98ebaf767d25896784db999a.ctex"]
+source_file="res://models/heroes_v2/fuenkchen_Auge_Leuchten.jpg"
+dest_files=["res://.godot/imported/fuenkchen_Auge_Leuchten.jpg-2b8d8f484c754eb578175f8813a65afa.ctex"]
 
 [params]
 

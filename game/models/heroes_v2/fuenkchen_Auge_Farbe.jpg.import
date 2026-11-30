@@ -2,25 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yfpbqa25yfaj"
-path="res://.godot/imported/fuenkchen_normal.png-1bae23fd6de5598a7faf08217c62f370.ctex"
+uid="uid://n5y1mdtl5l6w"
+path="res://.godot/imported/fuenkchen_Auge_Farbe.jpg-328eddfc3b908a0b8d387ea95c25f15e.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "ab7a0046b6060d7a6cb9aed828ba3369"
+"md5": "c04911b15372828def1c54cbe18b91d0"
 }
 
 [deps]
 
-source_file="res://models/heroes_v2/fuenkchen_normal.png"
-dest_files=["res://.godot/imported/fuenkchen_normal.png-1bae23fd6de5598a7faf08217c62f370.ctex"]
+source_file="res://models/heroes_v2/fuenkchen_Auge_Farbe.jpg"
+dest_files=["res://.godot/imported/fuenkchen_Auge_Farbe.jpg-328eddfc3b908a0b8d387ea95c25f15e.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

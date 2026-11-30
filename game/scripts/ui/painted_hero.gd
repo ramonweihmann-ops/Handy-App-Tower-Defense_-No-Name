@@ -6,7 +6,7 @@ extends Control
 
 ## Höhe relativ zur Box und Abstand über der Fußlinie (aus PORTRAET_LAYOUT.json): Lynx kniet, Fritzi springt.
 ## Dritter Wert (wo nötig): Versatz nach rechts, gemessen in Punkten bei 300 Punkten Boxhöhe.
-const FIT := {"lynx": [0.836, 0.0], "fritzi": [0.933, 0.1], "fuenkchen": [0.98, 0.0], "pip": [0.94, 0.0],
+const FIT := {"lynx": [0.836, 0.0], "fritzi": [0.933, 0.1], "fuenkchen": [0.86, 0.0, 18.0], "pip": [0.94, 0.0],
 	"rollo": [0.84, 0.0], "nova": [1.0, 0.0], "kalle": [0.86, 0.0, 26.0]}
 
 var hero_id := ""

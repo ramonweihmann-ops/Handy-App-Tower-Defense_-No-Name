@@ -127,8 +127,8 @@ static func skill_value(fam: String, n: int, lvl: int):
 		["shotgun", 2]: return 35 + 15 * lvl      # 50/65/80 %
 		["sniper", 1]: return 1 + lvl             # 2/3/4 Gegner
 		["sniper", 2]: return 15 + 10 * lvl       # +25/35/45 %
-		["beam", 1]: return 10 + 5 * lvl          # +15/20/25 % Schaden (Stufe 1 laut Seite: +15 %)
-		["beam", 2]: return 6 - lvl               # jeder 5./4./3. Atemzug
+		["beam", 1]: return 15 + 5 * lvl          # +20/25/30 % Schaden (als Premium-Held angehoben, bisher +15/20/25 %)
+		["beam", 2]: return 5 - lvl               # jeder 4./3./2. Atemzug (bisher jeder 5./4./3.)
 		["drone", 1]: return ["doppelt", "zweieinhalbmal", "dreimal"][lvl - 1]
 		["drone", 2]: return 9 - lvl              # jeder 8./7./6. besiegte Gegner
 		["cannon", 1]: return 5 + 5 * lvl         # 10/15/20 % weniger Schaden
@@ -175,7 +175,7 @@ const ULTS := {
 	"shotgun": ["Breitseite", "Drei mächtige Schrotsalven, die alle Gegner vorne treffen.", 0.0],
 	"sniper": ["Kopfgeldjagd", "Durchschlagende Volltreffer auf die stärksten Gegner.", 0.0],
 	"flamer": ["Feuerwalze", "Flammen erfassen alle Gegner in Reichweite und setzen sie in Brand.", 6.0],
-	"beam": ["Sternenschweif", "Jeder Atemzug trifft drei Reihen auf einmal.", 6.0],
+	"beam": ["Sternenschweif", "Jeder Atemzug trifft drei Reihen auf einmal.", 8.0],   # als Premium-Held 8 statt 6 Sekunden
 	"drone": ["Geschützturm", "Repariert die Mauer und stellt einen Turm auf, der mitschießt.", 8.0],
 	"cannon": ["Dampfwalze", "Schleudert alle Gegner vor der Mauer weit zurück.", 0.0],
 	"gravity": ["Schwarzes Loch", "Zieht alle Gegner zu einem Punkt und bremst sie stark.", 0.0],

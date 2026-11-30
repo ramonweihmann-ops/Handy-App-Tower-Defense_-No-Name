@@ -59,6 +59,8 @@ func default_data() -> Dictionary:
 		# Geführter Einstieg (scripts/ui/tutorial.gd): erledigte Schritte; leer = startet von vorn
 		"tut": {},
 		"unlocked": [],
+		# Fünkchen ist Premium: neue Spielstände tragen das Zeichen gleich (ältere bekommen ihn beim Laden einmal gutgeschrieben)
+		"fk_premium": true,
 		"squad": [],
 		"ammo_up": {},
 		"quality": "hoch",
@@ -89,6 +91,9 @@ func load_game() -> void:
 			if not stored.has("perf_v2"):
 				data["perf_level"] = 0
 				data["perf_v2"] = true
+			# Fünkchen ist seit 0.10.52 Premium: wer ihn schon erspielt hatte (Level 7 gewonnen), behält ihn
+			if not stored.has("fk_premium"):
+				keep_old_fuenkchen()
 			# Konto „alles frei“: später dazugekommene Talente (z. B. die der vier neueren Champions) gleich voll
 			if account == "voll":
 				for id in MetaData.TALENTS.keys():
@@ -97,6 +102,15 @@ func load_game() -> void:
 		elif account == "voll":
 			data = full_data()
 	_ensure_heroes()
+
+
+## Spielstand aus der Zeit, als Fünkchen gratis mit Level 7 kam: Wer das Level gewonnen hat, behält ihn als Premium-Held
+func keep_old_fuenkchen() -> void:
+	var old := "N%d" % MetaData.FUENKCHEN_OLD_LEVEL
+	var old_s := "S%d" % MetaData.FUENKCHEN_OLD_LEVEL
+	if (data["won_levels"].has(old) or data["won_levels"].has(old_s)) and not data["unlocked"].has("fuenkchen"):
+		data["unlocked"].append("fuenkchen")
+	data["fk_premium"] = true
 
 
 func _section() -> String:

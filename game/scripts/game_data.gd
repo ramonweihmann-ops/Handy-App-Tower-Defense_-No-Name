@@ -127,6 +127,8 @@ const HEROES := {
 	},
 	# Ab hier die Champions aus dem zweiten Entwurf (03.11.2026); bis die GLB-Modelle da sind,
 	# zeigen die Menüs das Entwurfsbild (ui/heroes2d) und der Kampf eine einfache Figur.
+	# Premium-Held seit 30.11.2026 (550 Edelsteine): neues Modell „Sternenschuppen“ (tools/heroes/fuenkchen_premium.py)
+	# und höhere Werte (bisher 30 Schaden, Abstand 0,7, Magazin 5, Nachladen 1,6, durchschlägt 4)
 	"fuenkchen": {
 		"name": "Fünkchen",
 		"role": "Weltraumdrache",
@@ -135,7 +137,7 @@ const HEROES := {
 		"family": "beam",
 		"color": Color(0.6, 0.38, 0.92),
 		"skin": Color(0.62, 0.42, 0.9),
-		"damage": 30.0, "interval": 0.7, "mag": 5, "reload": 1.6, "cost": 4, "pierce": 4,
+		"damage": 40.0, "interval": 0.65, "mag": 6, "reload": 1.4, "cost": 4, "pierce": 5,
 	},
 	"pip": {
 		"name": "Pip",
