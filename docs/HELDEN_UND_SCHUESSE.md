@@ -322,3 +322,37 @@ gedacht ist. Die Stichprobe ist klein (6 Kämpfe je Level); den genauen Vorsprun
 `--ultcheck` (Systemabsturz und Vollgas lösen aus), `--faehigkeiten=1` (Hack, Copy & Paste, Festgezurrt, Schwungmasse
 wirken), Bilder aus Kampf und Menüs. Auf einem echten Handy noch nicht gemessen; beide Modelle haben mehr Dreiecke als
 die bisherigen Helden.
+
+## Fünkchen als Premium-Held (30.11.2026)
+
+Vom Nutzer am 30.11.2026 freigegeben. Fünkchen war gratis ab Level 7 (oder 150 Edelsteine) und ist jetzt Premium-Held.
+
+| Was | bisher | jetzt |
+|---|---|---|
+| Freischalten | Level 7 gewinnen oder 150 Edelsteine | nur 550 Edelsteine (`MetaData.HERO_PREMIUM`) |
+| Modell | Meshy-Modell | „Sternenschuppen“, `tools/heroes/fuenkchen_premium.py`, danach `tools/modelle_verkleinern.py` auf 16 000 Dreiecke |
+| Menübilder | gemaltes Porträt P2 | gemalte Premium-Vorlage (`Vorlage_Raw/Vorderansicht_freigestellt_v1/fuenkchen.webp`) |
+| Schaden / Abstand | 30 / 0,7 s | 40 / 0,65 s |
+| Magazin / Nachladen | 5 / 1,6 s | 6 / 1,4 s |
+| Durchschlägt | 4 Gegner | 5 Gegner |
+| Sternenstaub (Stufe 1 / 2 / 3) | +15 / 20 / 25 % | +20 / 25 / 30 % |
+| Kometenschweif | jeder 5. / 4. / 3. Atemzug | jeder 4. / 3. / 2. |
+| Sternenschweif | 6 s | 8 s, lädt als Premium-Held 20 % schneller |
+
+**Wer ihn schon hatte, behält ihn:** Beim Laden eines Spielstands ohne das Zeichen `fk_premium` schreibt
+`Save.keep_old_fuenkchen()` ihn gut, wenn Level 7 gewonnen ist. Neue Spielstände tragen das Zeichen von Anfang an.
+
+Zwischen Fritzi (Level 5) und Rollo (Level 10) kommt damit kein neuer Gratis-Held mehr (so entschieden).
+
+Stichprobe vom 30.11.2026 (Level 33, 35 und 38, je 6 Kämpfe, Profil „durchschnitt“, der Held als Start):
+
+| Start | Siege | Schild am Ende (Level 33 / 35 / 38) |
+|---|---|---|
+| Fünkchen Premium | 18 von 18 | 96 % / 100 % / 99 % |
+| Dusty Jo (im selben Lauf) | 17 von 18 | 73 % / 89 % / 91 % |
+
+Dusty Jo schwankt zwischen den Läufen (vorher 18 von 18 mit 91 % im Schnitt): Mit jedem neuen Helden ändert sich, wen
+die Testkämpfe dazuziehen. Fünkchen liegt in beiden Vergleichen klar vorn.
+
+**Geprüft:** `scripts/test.sh` (Zeile „SMOKE fuenkchen“: gesperrt ohne Edelsteine, alter Spielstand behält ihn), Bilder
+aus Kampf, „Held aufleveln“, Heldenliste und Belohnungsmeldung.
