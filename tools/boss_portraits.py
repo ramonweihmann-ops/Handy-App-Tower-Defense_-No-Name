@@ -7,6 +7,7 @@ eigene Gegner wie Urwaldriese und Tiefseekrake ungefärbt). Gerendert mit game/t
 violettem Grund wie im Mockup „Boss je Welt“: 171 × 171 Pixel (57 Punkte × 3).
 
 Aufruf: GODOT=/pfad/zu/godot python3 tools/boss_portraits.py     (braucht xvfb-run)
+Nur einzelne Welten neu: NUR=8,15 GODOT=… python3 tools/boss_portraits.py
 """
 import os, re, subprocess, tempfile
 from PIL import Image, ImageDraw
@@ -17,11 +18,13 @@ OUT = os.path.join(GAME, 'ui', 'bosse')
 # Ausschnitt je Modell: Anteil der Figurhöhe von oben, Anteil der Breite (wie bei der Freigabe)
 FRAME = {'schleimmutter': (1.0, 0.62), 'koloss': (0.5, 0.5), 'urwaldriese': (0.5, 0.5), 'tiefseekrake': (0.8, 0.62)}
 OWN_LOOK = {'urwaldriese', 'tiefseekrake'}
-# Ausschnitt der eigenen Boss-Modelle (Kopf und Schultern gut erkennbar)
+# Ausschnitt der eigenen Boss-Modelle (Kopf und Schultern gut erkennbar). Wahlweise zwei weitere Werte: Ausschnitt nach
+# unten schieben (Anteil der Figurhöhe; Nebelgeist: das Gesicht sitzt tief) und Drehung in Grad (Juwelenschnecke: schräg
+# von der Seite, damit man Haus, Stielaugen und Grinsen zusammen sieht) – Kommentar des Nutzers vom 30.11.2026.
 LOOK_FRAME = {'bosse/schleimmutter_krone': (0.8, 0.8), 'bosse/zombie_koloss': (0.5, 0.5), 'bosse/frost_yeti': (0.55, 0.55),
               'bosse/magma_golem': (0.6, 0.6), 'bosse/gift_kroete': (1.0, 0.7), 'bosse/kristall_kaefer': (0.8, 0.6),
-              'bosse/nashorn_krieger': (0.42, 0.45), 'bosse/nebel_geist': (0.75, 0.7), 'bosse/schatten_wesen': (0.42, 0.45),
-              'bosse/kristall_riese': (0.65, 0.65), 'bosse/juwelen_schnecke': (1.0, 0.8), 'bosse/edelstein_golem': (0.55, 0.55),
+              'bosse/nashorn_krieger': (0.42, 0.45), 'bosse/nebel_geist': (0.85, 0.85, 0.18, 0), 'bosse/schatten_wesen': (0.42, 0.45),
+              'bosse/kristall_riese': (0.65, 0.65), 'bosse/juwelen_schnecke': (1.3, 1.3, -0.1, 30), 'bosse/edelstein_golem': (0.55, 0.55),
               'bosse/sturm_wolke': (1.0, 0.75), 'bosse/schrott_koloss': (0.55, 0.55), 'bosse/fabrik_mutter': (1.0, 0.75),
               'bosse/pilz_riese': (0.5, 0.55), 'bosse/schlangen_koenigin': (0.6, 0.6), 'bosse/schlangen_zauberin': (0.36, 0.4)}
 D = 171
@@ -58,11 +61,16 @@ def main():
     godot = os.environ.get('GODOT', 'godot')
     os.makedirs(OUT, exist_ok=True)
     tmp = tempfile.mkdtemp()
+    only = {int(v) for v in os.environ.get('NUR', '').split(',') if v.strip()}
     for i, (boss, tint) in enumerate(worlds(), 1):
-        frac, wfrac = LOOK_FRAME.get(boss, FRAME.get(boss, (0.6, 0.6)))
+        if only and i not in only:
+            continue
+        fr = LOOK_FRAME.get(boss, FRAME.get(boss, (0.6, 0.6)))
+        frac, wfrac = fr[0], fr[1]
+        extra = [str(v) for v in fr[2:]]
         png = os.path.join(tmp, 'w%02d.png' % i)
         subprocess.run(['xvfb-run', '-a', '-s', '-screen 0 1280x1800x24', godot, '--path', GAME, '--resolution', '512x512',
-                        '-s', 'tests/boss_portrait.gd', '--', 'res://models/enemies_v2/%s.glb' % boss, png, tint, str(frac), str(wfrac)],
+                        '-s', 'tests/boss_portrait.gd', '--', 'res://models/enemies_v2/%s.glb' % boss, png, tint, str(frac), str(wfrac)] + extra,
                        check=False, capture_output=True, timeout=120)
         circle(png, os.path.join(OUT, 'welt_%02d.webp' % i))
         print('Welt %2d  %-14s %s' % (i, boss, tint))

@@ -3,6 +3,8 @@ extends SceneTree
 ## durchsichtiger Hintergrund, in der Färbung der Welt.
 ## Aufruf (mit Fenster): godot --path game --resolution 512x512 -s tests/boss_portrait.gd -- <modell.glb> <bild.png> <färbung r,g,b> <anteil>
 ## anteil: wie viel der Figurhöhe von oben ins Bild kommt (Schleim 1.0, Zweibeiner etwa 0.55)
+## Danach wahlweise: <breitenanteil> <runter> <drehung>. runter: Ausschnitt um diesen Anteil der Figurhöhe nach unten
+## schieben (Gesicht sitzt tief, z. B. Nebelgeist); drehung: Figur um so viele Grad zur Seite drehen (z. B. Schnecke)
 
 var _frames := 0
 var _out := ""
@@ -15,6 +17,8 @@ func _initialize() -> void:
 	var tint := Color(float(t[0]), float(t[1]), float(t[2]))
 	var frac := float(a[3])
 	var wfrac := float(a[4]) if a.size() > 4 else frac
+	var down := float(a[5]) if a.size() > 5 else 0.0
+	var yaw := float(a[6]) if a.size() > 6 else 0.0
 	root.transparent_bg = true
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
@@ -27,6 +31,7 @@ func _initialize() -> void:
 	root.add_child(sun)
 	var model: Node3D = (load(a[0]) as PackedScene).instantiate()
 	root.add_child(model)
+	model.rotation_degrees.y = yaw
 	var anim: AnimationPlayer = model.find_child("AnimationPlayer", true, false)
 	if anim:
 		var names := anim.get_animation_list()
@@ -39,13 +44,16 @@ func _initialize() -> void:
 	var aabb := AABB()
 	for m in model.find_children("*", "MeshInstance3D", true, false):
 		var b := (m as MeshInstance3D).get_aabb()
+		if yaw != 0.0:
+			# gedrehte Figur: Maße im Raum, damit der Ausschnitt zur Drehung passt (ungedreht bleibt alles wie freigegeben)
+			b = (m as MeshInstance3D).global_transform * b
 		aabb = b if aabb.size == Vector3.ZERO else aabb.merge(b)
 	var h := aabb.size.y * frac
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.size = maxf(h, aabb.size.x * wfrac) * 1.02
 	root.add_child(cam)
-	var c := Vector3(aabb.get_center().x, aabb.end.y - h * 0.5, aabb.get_center().z)
+	var c := Vector3(aabb.get_center().x, aabb.end.y - h * 0.5 - aabb.size.y * down, aabb.get_center().z)
 	cam.look_at_from_position(c + Vector3(0, 0.15 * h, 4.0 * aabb.size.y), c, Vector3.UP)
 
 
