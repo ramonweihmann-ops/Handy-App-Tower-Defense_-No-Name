@@ -101,9 +101,9 @@ Schlangenhöhle schon mit drin“) sind die eigenen Bosse je Welt freigeschaltet
 | 10 Herz des Wurmlochs | Kristallriese (Neuentwurf) | `tools/monster/kristallriese.py` |
 | 15 Rosenkristalle | Juwelenschnecke (Neuentwurf) | `tools/monster/juwelenschnecke.py` |
 | 16 Glitzerschlucht | Edelsteingolem (Neuentwurf) | `tools/monster/edelsteingolem.py` |
-| 17 | Sturmwolke (Neuentwurf) | `tools/monster/sturmwolke.py` |
-| 19 | Schrottkoloss (Neuentwurf) | `tools/monster/schrottkoloss.py` |
-| 20 | Fabrikmutter (Neuentwurf) | `tools/monster/fabrikmutter.py` |
+| 17 Wolkenwirbel | Sturmwolke (Neuentwurf) | `tools/monster/sturmwolke.py` |
+| 19 Schrotthalden | Schrottkoloss (Neuentwurf) | `tools/monster/schrottkoloss.py` |
+| 20 Robo-Fabrik | Fabrikmutter (Neuentwurf) | `tools/monster/fabrikmutter.py` |
 | 24 Sporennebel | Pilzriese (Neuentwurf) | `tools/monster/pilzriese.py` |
 | 31 Schlangennest | Schlangenkönigin | `tools/monster/schlangenkoenigin.py` |
 | 32 Thron der Zauberin | Schlangenzauberin | `tools/monster/schlangenzauberin.py` |
