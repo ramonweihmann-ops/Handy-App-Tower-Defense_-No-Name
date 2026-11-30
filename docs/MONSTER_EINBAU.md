@@ -143,3 +143,27 @@ Leerzeichen um. Prüfbild eines Spielstands: `--menushot=bild.png,kampf,stand:15
 
 **Geprüft:** `scripts/test.sh`, je ein Kampfbild aller 18 Bosse (`--boss-vorschau`) und der sechs Schlangen-Monster
 (`--monster-vorschau`), Menübilder. Auf einem echten Handy noch nicht gemessen; die App wird durch die Modelle größer.
+
+## App-Größe: Texturen und Dreiecke (30.11.2026)
+
+Version 0.10.50 war 243 MB groß (0.10.49: 168 MB). Zwei Ursachen, beide behoben:
+
+1. **Texturen der 3D-Modelle** lagen verlustfrei und in voller Größe in der App (rund 119 MB). Jetzt verlustbehaftet
+   (Qualität 0,85, Normalen 0,9) und höchstens 1024 Pixel Kantenlänge. Die Regeln stehen in `tools/app_groesse.py`
+   (`setzen` schreibt sie in die `.import`-Dateien, `bericht` zeigt die Größe der importierten Dateien nach Gruppen).
+   Neue Modelltexturen bekommen die Regel erst nach `python3 tools/app_groesse.py setzen`.
+2. **Dreiecke:** Die Boss- und Monster-Skripte bauen für Nahaufnahmen (Magma-Golem 121 000, Schleimmutter mit Krone
+   114 000, Schlangen-Monster bis 34 000). `tools/modelle_verkleinern.py` bringt ein fertiges GLB auf ein Budget und
+   behält Skelett, Gewichte, Abwicklung, Materialien, Bewegungen und den Schusspunkt.
+
+| Modelle | Budget |
+|---|---|
+| Bosse | 14 000 (Schleimmutter mit Krone 22 000, Schrottkoloss 20 000 mit dem Zusatz `kleinteile`) |
+| Schlangen-Monster leicht / mittel / stark | 5 000 / 7 000 / 9 000 |
+| Nerd, Biker, Lilli | 16 000 (die übrigen Helden haben rund 13 000) |
+
+**Nach jedem Neubau** eines Bosses, Monsters oder Premium-Helden: das GLB mit `modelle_verkleinern.py` auf sein Budget
+bringen, bevor es nach `game/models/` kommt. Die großen Fassungen sind für Mockup-Seiten gedacht, nicht fürs Spiel.
+
+Ergebnis: importierte Dateien 225 MB → 104 MB, die App damit etwa 130 MB (gemessen wird beim nächsten Bau).
+Geprüft: jedes der 27 Modelle vorher und nachher von vorn gerendert, Kampfbilder vorher/nachher, `scripts/test.sh`.

@@ -2,7 +2,8 @@
 # Die Boss- und Monster-Skripte bauen für Nahaufnahmen (50 000 bis 120 000 Dreiecke); im Kampf sind die Figuren klein.
 # Vorgabe aus docs/MONSTER_EINBAU.md: leicht ≤ 3 000, mittel ≤ 5 000, stark ≤ 7 000, Boss ≤ 12 000 Dreiecke.
 #
-# Aufruf: blender -b -P tools/modelle_verkleinern.py -- <quelle.glb> <ziel.glb> <dreiecke>
+# Aufruf: blender -b -P tools/modelle_verkleinern.py -- <quelle.glb> <ziel.glb> <dreiecke> [kleinteile]
+# „kleinteile“ als viertes Wort: Kleinteile bleiben auf jeden Fall ganz (Schrottkoloss: sonst fällt der Ofenbauch auseinander)
 # Liest das GLB, verringert jedes Netz im selben Verhältnis (kleine Teile unter 200 Dreiecken bleiben, damit Augen,
 # Zähne und Nieten nicht zerfallen), behält Skelett, Gewichte, Abwicklung, Materialien, Bewegungen und Hilfsknoten
 # (Muzzle) und schreibt es wieder als GLB. Liegt das Modell schon unter dem Budget, wird es unverändert kopiert.
@@ -10,6 +11,7 @@ import bpy, sys, shutil
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 SRC, DST, TARGET = argv[0], argv[1], int(argv[2])
+KEEP_SMALL = len(argv) > 3 and argv[3] == "kleinteile"
 KEEP_BELOW = 200
 
 
@@ -28,7 +30,7 @@ if total <= TARGET:
 else:
     big = [o for o in meshes if tris(o) >= KEEP_BELOW]
     small = total - sum(tris(o) for o in big)
-    if small > 0.3 * TARGET:
+    if small > 0.3 * TARGET and not KEEP_SMALL:
         # sehr viele Kleinteile (z. B. Schrottkoloss): dann alle Teile ab 24 Dreiecken im selben Verhältnis verringern,
         # sonst blieben die Kleinteile voll erhalten und die großen Flächen müssten fast ganz verschwinden
         big = [o for o in meshes if tris(o) >= 24]
