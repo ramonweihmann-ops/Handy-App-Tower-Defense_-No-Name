@@ -1,4 +1,4 @@
-# Fähigkeiten-Logos der Fee, Fassung 1 (30.11.2026)
+# Fähigkeiten-Logos der Fee, Fassung 2 (30.11.2026)
 
 Vier Motive für die Fee, dieses Mal von Claude selbst entworfen (Wunsch vom 30.11.), nach den Fähigkeiten aus dem
 Mockup „Heldenaufstellung“ und im Stil der vorhandenen Motive (`game/ui/karten`, `Faehigkeiten_Nerd_Biker_v1`):
@@ -14,8 +14,11 @@ Die Motive sind gezeichnet, nicht generiert: `logos_bauen.py` schreibt die SVG-D
 die PNGs gerendert. Änderungen (Farbe, Form, Anordnung) gehen also gezielt und verlustfrei.
 `uebersicht_56px.png`: alle vier in Kartengröße auf #28203F über vier vorhandenen Motiven.
 
-Unterschied zu den bisherigen Motiven: Die Flächen sind glatter und weniger gemalt als bei den von ChatGPT
-erzeugten Bildern. In Kartengröße fällt das kaum auf, groß im Fähigkeiten-Fenster sieht man es.
+Fassung 2 (Wunsch vom 30.11.: mehr Details wie bei den anderen Logos): drei Tonstufen je Fläche mit weichen Schatten,
+Glanzlichter als Fleck und Punkt, rosa Gegenlicht am Schattenrand, Blattadern, facettierte Goldfunken, zweifarbige
+Schweife mit Glanzstrich, Wirbeltrichter mit gedrehten Bändern und dunklem Inneren, Schleim mit Lidern, Brauen, Wangen
+und Goldstaub am Körper, Blüten mit Falten, Staubgefäßen und gewölbtem Stein. Kein Leuchten nach außen.
+Gezeichnet bleibt gezeichnet: Ganz so malerisch wie die von ChatGPT erzeugten Motive sind sie nicht.
 
 Einbau: auf 320 × 320 verkleinern und als `game/ui/karten/<Name>.webp` ablegen, sobald die Fee im Spiel ist.
 Noch nicht im Spiel.

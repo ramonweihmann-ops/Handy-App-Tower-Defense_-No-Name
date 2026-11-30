@@ -7,10 +7,10 @@
   "modus": "RGBA",
   "ecke_alpha": 0,
   "rand_px": [
-   58,
-   70,
+   77,
+   69,
    59,
-   68
+   77
   ]
  },
  "petal_ult": {
@@ -21,10 +21,10 @@
   "modus": "RGBA",
   "ecke_alpha": 0,
   "rand_px": [
-   62,
-   38,
-   54,
-   48
+   52,
+   45,
+   44,
+   46
   ]
  },
  "petal_skill1": {
