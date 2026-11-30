@@ -216,7 +216,7 @@ Dreizehnte Heldin, freigegeben am 30.11.2026 (Name, Angriff, Fähigkeiten, Preis
 
 | Was | Wo | Inhalt |
 |---|---|---|
-| Daten | `GameData.HEROES["lilli"]` | Blütenfee, Waffe „Blütenwirbel“, Familie `petal`, 3 × 13 Schaden, Abstand 0,6 s, Magazin 6, Nachladen 1,5 s |
+| Daten | `GameData.HEROES["lilli"]` | Blütenfee, Waffe „Blütenwirbel“, Familie `petal`, 3 × 17 Schaden, Abstand 0,6 s, Magazin 6, Nachladen 1,5 s |
 | Typ | `GameData.HERO_TYPE` = `hybrid` | zählt als Start-Heldin (`is_starter`) und bekommt dazugerufen den Verstärkungs-Bonus (`is_reinforcer`: +30 % Schaden, Team +6 %) |
 | Preis | `MetaData.HERO_PREMIUM` | 550 Edelsteine (Paket 4,99 €), kein Level schaltet sie frei (`Save.hero_unlocked`); Preis je Held über `MetaData.hero_gems()` |
 | Modell | `models/heroes_v2/lilli.glb` | gebaut mit `tools/heroes/fee_premium.py`, 22 600 Dreiecke, Bewegungen Idle (Schweben mit Flügelschlag), Pose, Shoot (Wurf), Victory; im Kampf mit `tint` abgedunkelt, weil ihr Weiß im Spiellicht überstrahlt |
@@ -239,8 +239,21 @@ Würfen läuft „Idle“ weiter, Lilli schwebt also sichtbar (Eintrag `idle` in
 Der Goldstaub ist auch ohne Talente zu sehen; die beiden Talente geben ihm erst eine Wirkung. Die „Doppelblüte“ wirkt
 dadurch auch allein.
 
-**Stärke:** 46 Schaden pro Sekunde auf einen Gegner, so viel wie Fünkchen als Premium-Held bekommen soll und knapp über
-dem stärksten Gratis-Helden (Dusty Jo, 44), dafür auf drei Gegner verteilt. Dazugerufen +30 %.
+**Stärke:** 3 × 17 Schaden je Wurf, auf dem Papier 60 Schaden pro Sekunde (Dusty Jo als stärkster Gratis-Held: 44).
+Die Zahl täuscht, weil sich der Schaden auf drei Gegner verteilt: Der vorderste Gegner fällt langsamer als bei einem
+Helden, der alles auf ein Ziel legt. Dazugerufen +30 %.
+
+Stichprobe vom 30.11.2026 (Level 33, 35 und 38, je 6 Kämpfe, Profil „durchschnitt“, Lilli als Start-Heldin):
+
+| Start | Siege | Schild am Ende (Level 33 / 35 / 38) |
+|---|---|---|
+| Dusty Jo | 18 von 18 | 99 % / 93 % / 82 % |
+| Fünkchen | 17 von 18 | 85 % / 97 % / 79 % |
+| Lilli mit 3 × 13 (erste Fassung) | 15 von 18 | 67 % / 52 % / 72 % |
+| Lilli mit 3 × 17, Blätter fliegen 30 statt 24 | 17 von 18 | 95 % / 82 % / 86 % |
+
+Mit 3 × 17 liegt sie als Start gleichauf mit Dusty Jo und Fünkchen, nicht darüber. Die Stichprobe ist klein (6 Kämpfe je
+Level); den Vorsprung der Premium-Helden legt erst das Balance-Labor fest, zusammen mit Nerd, Biker und Fünkchen.
 
 **Nebenwirkung:** Die Champion-Gebäude im Basislager zählen freigeschaltete Helden. Wer Lilli kauft, hat einen Helden
 mehr und bekommt das nächste Champion-Gebäude entsprechend früher.

@@ -175,7 +175,7 @@ const HEROES := {
 		"family": "petal",
 		"color": Color(0.8, 0.72, 1.0),
 		"skin": Color(1.0, 0.84, 0.74),
-		"damage": 13.0, "interval": 0.6, "mag": 6, "reload": 1.5, "cost": 4, "pellets": 3,
+		"damage": 17.0, "interval": 0.6, "mag": 6, "reload": 1.5, "cost": 4, "pellets": 3,
 	},
 }
 

@@ -6,7 +6,7 @@ extends Node3D
 
 const TEX := "res://fx/lilli_blatt.png"
 const GOLD := Color(1.0, 0.82, 0.3)
-const SPEED := 24.0
+const SPEED := 30.0
 const SIZE := 0.62
 
 var battle: Battle
