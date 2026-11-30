@@ -39,6 +39,10 @@ const SKILLS := {
 		["Zeitdehnung", "Gegner im Schwerkraftfeld sind %d %% langsamer."]],
 	"petal": [["Goldstaub", "Wo ein Blatt zerplatzt, bleibt 2 Sekunden Goldstaub liegen: Gegner darin sind %d %% langsamer."],
 		["Doppelblüte", "Blätter treffen Gegner im Goldstaub doppelt: +%d %% Schaden."]],
+	"code": [["Hack", "Jeder %d. Treffer hackt den Gegner: Er läuft 2 Sekunden lang rückwärts."],
+		["Copy & Paste", "Jeder %d. Schuss wird kopiert und trifft zusätzlich den nächsten Gegner."]],
+	"chain": [["Festgezurrt", "Jeder 3. Hieb wickelt die Kette um den Gegner: Er steht %s Sekunden still."],
+		["Schwungmasse", "Jeder weitere Hieb auf denselben Gegner +%d %% Schaden (höchstens fünfmal)."]],
 }
 
 
@@ -80,6 +84,10 @@ func _after_flight(target: Enemy, from: Vector3, speed: float, fn: Callable) -> 
 ## Nur für Tests (--faehigkeiten=N): alle Kampfkarten der Champions gleich auf Stufe N; note() zählt, wie oft
 ## jede Fähigkeit gewirkt hat (Ausgabe am Ende des Tests)
 static var test_skills := 0
+## Nur für Tests (--spezial=N): Spezialfähigkeit aller Champions gleich auf Stufe N
+static var test_special := 0
+## Nur für Tests (--super=N): Superfähigkeit aller Champions gleich auf Stufe N
+static var test_ult := 0
 static var skill_count := {}
 
 
@@ -129,6 +137,10 @@ static func skill_value(fam: String, n: int, lvl: int):
 		["gravity", 2]: return 15 + 5 * lvl       # 20/25/30 % langsamer
 		["petal", 1]: return 20 + 5 * lvl         # 25/30/35 % langsamer
 		["petal", 2]: return 35 + 15 * lvl        # +50/65/80 % Schaden
+		["code", 1]: return 7 - lvl               # jeder 6./5./4. Treffer
+		["code", 2]: return 6 - lvl               # jeder 5./4./3. Schuss
+		["chain", 1]: return ["1,5", "2", "2,5"][lvl - 1]
+		["chain", 2]: return 5 + 5 * lvl          # +10/15/20 % je Hieb, bis +50/75/100 %
 	return 0
 
 var magazine: Array[String] = []
@@ -168,6 +180,8 @@ const ULTS := {
 	"cannon": ["Dampfwalze", "Schleudert alle Gegner vor der Mauer weit zurück.", 0.0],
 	"gravity": ["Schwarzes Loch", "Zieht alle Gegner zu einem Punkt und bremst sie stark.", 0.0],
 	"petal": ["Blütensturm", "Ein Wirbel aus Blütenblättern fegt über das Feld, trifft alle Gegner und bremst sie.", 0.0],
+	"code": ["Systemabsturz", "Grüner Code-Regen fällt über das ganze Feld: alle Gegner nehmen Schaden und laufen 40 % langsamer.", 0.0],
+	"chain": ["Vollgas", "Die Kette glüht: dreifach schnelle Hiebe, jeder Getroffene fliegt zurück.", 6.0],
 }
 const ULT_CD := 30.0
 const ULT_MAX := 3
@@ -198,7 +212,16 @@ func ult_charge() -> float:
 		return 0.0
 	if _ult_t > 0.0:
 		return 1.0
-	return clampf(1.0 - _ult_cd / maxf(1.0, ULT_CD - 4.0 * (lvl - 1)), 0.0, 1.0)
+	return clampf(1.0 - _ult_cd / maxf(1.0, ult_cooldown()), 0.0, 1.0)
+
+
+## Ladezeit der Superfähigkeit: je Stufe 4 Sekunden kürzer; bei Premium-Helden lädt sie 20 % schneller
+## (Vorsprung der Bezahl-Helden, Mockup „Heldenaufstellung“)
+const PREMIUM_ULT_RATE := 0.8
+
+
+func ult_cooldown() -> float:
+	return (ULT_CD - 4.0 * (ult_level() - 1)) * (PREMIUM_ULT_RATE if MetaData.is_premium(id) else 1.0)
 
 
 ## Superfähigkeit auslösen (Antippen des Helden). Gibt false zurück, wenn sie nicht bereit ist.
@@ -207,7 +230,7 @@ func activate_ult() -> bool:
 		return false
 	var lvl := ult_level()
 	var power := 1.0 + 0.5 * (lvl - 1)
-	_ult_cd = ULT_CD - 4.0 * (lvl - 1)
+	_ult_cd = ult_cooldown()
 	var dur: float = ULTS[family()][2]
 	if dur > 0.0:
 		_ult_t = dur + 1.0 * (lvl - 1)
@@ -256,6 +279,11 @@ func activate_ult() -> bool:
 		"petal":
 			# Blütensturm: 6 Sekunden (je Stufe +1), alle Gegner nehmen in Abständen Schaden und sind danach 2 s 30 % langsamer
 			battle.petal_storm(dmg * 0.35, 6.0 + 1.0 * (lvl - 1), 0.3, 2.0)
+		"code":
+			# Systemabsturz: 5 Sekunden (je Stufe +1) Code-Regen, alle Gegner nehmen in Abständen Schaden und sind 40 % langsamer
+			battle.code_rain(dmg * 0.5, 5.0 + 1.0 * (lvl - 1), 0.4)
+		"chain":
+			pass   # Vollgas läuft über die Dauer: dreifach schnelle Hiebe (siehe _process), Rückstoß in _whip
 		"sniper":
 			var strong: Array = battle.enemies.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.alive)
 			strong.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.hp > b.hp)
@@ -346,7 +374,8 @@ const FACE_CAMERA := false
 ## Ton beim Schuss je Waffenfamilie.
 const SHOT_SOUND := {"revolver": "shot", "mg": "shot_light", "rocket": "launch", "tesla": "zap",
 	"cryo": "frost", "shotgun": "shot_heavy", "sniper": "shot_heavy", "flamer": "flame",
-	"beam": "zap", "drone": "shot_light", "cannon": "shot_heavy", "gravity": "whoosh", "petal": "whoosh"}
+	"beam": "zap", "drone": "shot_light", "cannon": "shot_heavy", "gravity": "whoosh", "petal": "whoosh",
+	"code": "zap", "chain": "whoosh"}
 
 
 func setup(id_: String, battle_: Battle) -> void:
@@ -683,6 +712,27 @@ func _fire(target: Enemy) -> void:
 				n_petals += 1 + sp()
 				note("Blütenregen")
 			_throw_petals(target, n_petals, dmg, crit, ammo_type)
+		"code":
+			# Bitstrom: je Schuss eine „1“ und eine „0“, jede durchschlägt einen Gegner.
+			# Spezial „Überlauf“: jeder 4. Schuss ist eine große „1“, die beim Treffer in Nullen zerfällt.
+			if sp() > 0 and _shot_n % 4 == 0:
+				note("Überlauf")
+				_shoot_overflow(from, target, dmg, crit, ammo_type)
+			else:
+				_shoot_bits(from, target, dmg, crit, ammo_type)
+			# Copy & Paste: der Schuss wird kopiert und trifft zusätzlich den nächsten Gegner
+			if skill(2) > 0 and _shot_n % int(skill_value("code", 2, skill(2))) == 0:
+				note("Copy & Paste")
+				for other in battle.spread_targets(1, target):
+					_shoot_bits(from, other, dmg, false, ammo_type)
+		"chain":
+			# Kettenhieb: trifft das Ziel und streift den nächsten Gegner daneben.
+			# Spezial „Rundumschlag“: jeder 4. Hieb zieht einen Halbkreis und trifft alle Gegner vor ihm.
+			if sp() > 0 and _shot_n % 4 == 0:
+				note("Rundumschlag")
+				_chain_sweep(dmg, ammo_type)
+			else:
+				_whip(target, dmg, crit, ammo_type)
 	# Meisterfähigkeit „Doppelschuss“: jeder 3. Schuss trifft zusätzlich einen zweiten Gegner
 	if meister("rate") and _shot_n % 3 == 0 and not ult_active():
 		for other in battle.spread_targets(1, target):
@@ -691,10 +741,16 @@ func _fire(target: Enemy) -> void:
 			if family() == "petal":
 				_throw_petals(other, 1, maxf(dmg, damage()) * 0.8, false, ammo_type)
 				continue
+			if family() == "code":
+				_shoot_bits(from, other, maxf(dmg, damage()) * 0.8, false, ammo_type)
+				continue
+			if family() == "chain":
+				_whip(other, maxf(dmg, damage()) * 0.8, false, ammo_type)
+				continue
 			battle.fire_bullet(from, other, maxf(dmg, damage()) * 0.8, false, ammo_type, 0, 34.0, 0.8)
 	battle.shot_style = ""
 	_recoil = 1.0
-	_flash_t = 0.0 if FxSprite.has(style + "_muendung") or family() == "petal" else 0.06
+	_flash_t = 0.0 if FxSprite.has(style + "_muendung") or family() in ["petal", "code", "chain"] else 0.06
 	_shot_anim()
 
 
@@ -724,6 +780,149 @@ func _throw_petals(main: Enemy, n: int, dmg: float, crit: bool, ammo_type: Strin
 			p.dust_slow = slow
 			p.dust_bonus = bonus
 			p.launch(battle, from, e, dmg, crit and i == 0, ammo_type, (i - (ids.size() - 1) * 0.5) * 0.9))
+
+
+# --- Nerd: Bitstrom ---------------------------------------------------------
+
+## Zähler der Treffer für „Hack“
+var _code_hits := 0
+
+
+## Wirkung jedes Ziffern-Treffers: „Hack“ lässt jeden 6. (5., 4.) getroffenen Gegner rückwärts laufen
+func _code_hit(e: Enemy) -> void:
+	if skill(1) <= 0 or not is_instance_valid(e) or not e.alive:
+		return
+	_code_hits += 1
+	if _code_hits % int(skill_value("code", 1, skill(1))) == 0:
+		note("Hack")
+		e.hack(2.0)
+		if battle:
+			CodeShot.pixels(battle, e.aim_point(), 14, 4.0)
+
+
+## Ein Schuss des Bitstroms: eine „1“ und eine „0“ nebeneinander aus dem Zeichen auf dem Laptopdeckel
+func _shoot_bits(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type: String) -> void:
+	var side := (target.aim_point() - from).cross(Vector3.UP).normalized() * 0.2
+	var n := int(data.get("pellets", 2))
+	for i in n:
+		var c := CodeShot.new()
+		battle.add_child(c)
+		c.pierce = int(data.get("pierce", 1))
+		c.on_hit = _code_hit
+		c.launch(battle, from, target, dmg, crit and i == 0, ammo_type, "1" if i % 2 == 0 else "0", CodeShot.SIZE,
+			side * (float(i) - float(n - 1) * 0.5) * 2.0)
+
+
+## Überlauf: eine große „1“ mit dem Schaden beider Ziffern; beim Treffer platzen 3 (4, 5) Nullen heraus und treffen
+## die nächsten Gegner dahinter
+func _shoot_overflow(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type: String) -> void:
+	var zeros := 2 + mini(sp(), 3) + (1 if sp() > 3 else 0)
+	var c := CodeShot.new()
+	battle.add_child(c)
+	c.pierce = 0
+	c.on_hit = func(e: Enemy) -> void:
+		_code_hit(e)
+		if battle == null:
+			return
+		var at := e.aim_point()
+		for other in battle.spread_targets(zeros, e):
+			if other == e and battle.enemies.size() > 1:
+				continue
+			var z := CodeShot.new()
+			battle.add_child(z)
+			z.pierce = 0
+			z.on_hit = _code_hit
+			z.launch(battle, at, other, dmg, false, ammo_type, "0", CodeShot.SIZE * 0.9)
+	c.launch(battle, from, target, dmg * float(data.get("pellets", 2)), crit, ammo_type, "1", CodeShot.SIZE * 1.9)
+
+
+# --- Biker: Stahlkette ------------------------------------------------------
+
+## Der Hieb beginnt mit dem Ausholen; die Kette schnellt los, wenn die Faust nach vorn kommt
+const WHIP_RELEASE := 0.1
+## Anteil des Schadens am zweiten Gegner, den die Kette streift, und Reichweite dafür
+const WHIP_GRAZE := 0.6
+const WHIP_GRAZE_REACH := 2.4
+var _swing_id := 0
+var _swing_n := 0
+var _whip_n := 0
+
+
+## Schwungmasse: jeder Hieb auf denselben Gegner macht mehr Schaden (bis zum Fünffachen des Zuwachses)
+func _swing_bonus(e: Enemy) -> float:
+	if skill(2) <= 0:
+		return 1.0
+	var eid := e.get_instance_id()
+	if eid != _swing_id:
+		_swing_id = eid
+		_swing_n = 0
+	var bonus := 1.0 + float(skill_value("chain", 2, skill(2))) / 100.0 * float(_swing_n)
+	if _swing_n > 0:
+		note("Schwungmasse")
+	_swing_n = mini(_swing_n + 1, 5)
+	return bonus
+
+
+func _whip(main: Enemy, dmg: float, crit: bool, ammo_type: String) -> void:
+	var eid := main.get_instance_id()
+	var hot := ult_active()
+	_whip_n += 1
+	var wrap := skill(1) > 0 and _whip_n % 3 == 0
+	var hold_t := float(str(skill_value("chain", 1, skill(1))).replace(",", ".")) if wrap else 0.0
+	get_tree().create_timer(WHIP_RELEASE, false).timeout.connect(func() -> void:
+		if battle == null or not is_instance_valid(_muzzle):
+			return
+		var e := instance_from_id(eid) as Enemy
+		if e == null or not is_instance_valid(e) or not e.alive:
+			e = battle.pick_target()
+		if e == null:
+			return
+		var tid := e.get_instance_id()
+		var w := ChainWhip.new()
+		battle.add_child(w)
+		w.on_hit = func() -> void:
+			var t := instance_from_id(tid) as Enemy
+			if battle == null or t == null or not is_instance_valid(t) or not t.alive:
+				return
+			var at := t.global_position
+			# erst den Nachbarn suchen (der Getroffene kann gleich besiegt sein)
+			var exclude: Array[Enemy] = [t]
+			var next := battle._nearest_enemy(at, WHIP_GRAZE_REACH + t.radius(), exclude)
+			battle.apply_hit(t, dmg * _swing_bonus(t), crit, ammo_type)
+			if is_instance_valid(t) and t.alive:
+				if hot:
+					t.knockback(1.3 * battle.z_scale)   # Vollgas: jeder Getroffene fliegt zurück
+				if wrap:
+					note("Festgezurrt")
+					t.hold(hold_t)
+			if next:
+				battle.apply_hit(next, dmg * WHIP_GRAZE, false, ammo_type)
+				Fx.burst(battle, next.aim_point(), Color(1.0, 0.8, 0.35), 5, 3.0, 0.05, 0.25)
+				if hot and is_instance_valid(next) and next.alive:
+					next.knockback(0.8 * battle.z_scale)
+		w.strike(battle, _muzzle, e, hot))
+
+
+## Rundumschlag: Halbkreis vor dem Biker, trifft alle Gegner in Reichweite (je Stufe weiter)
+func _chain_sweep(dmg: float, ammo_type: String) -> void:
+	var hot := ult_active()
+	var reach := (8.0 + 2.0 * float(mini(sp(), 5))) * battle.z_scale
+	get_tree().create_timer(WHIP_RELEASE, false).timeout.connect(func() -> void:
+		if battle == null or not is_instance_valid(_muzzle):
+			return
+		var w := ChainWhip.new()
+		battle.add_child(w)
+		w.on_hit = func() -> void:
+			if battle == null:
+				return
+			for e in battle.enemies.duplicate():
+				if is_instance_valid(e) and e.alive and e.ready_as_target() and e.position.z > Battle.FENCE_Z - reach:
+					battle.apply_hit(e, dmg, false, ammo_type)
+					Fx.burst(battle, e.aim_point(), Color(0.86, 0.78, 1.0), 4, 2.6, 0.05, 0.25)
+					if hot and is_instance_valid(e) and e.alive:
+						e.knockback(1.3 * battle.z_scale)
+			battle.add_shake(0.12)
+		w.sweep(battle, _muzzle, minf(reach, 7.0), rotation.y, hot))
 
 
 ## Bildfolgen je Held (Präfix in game/fx): Mündung, Geschoss, Einschlag
@@ -958,6 +1157,14 @@ func _build_visual() -> void:
 		"petal":
 			# Fee: keine Waffe, die Blätter kommen aus der rechten Hand (Mündung des Modells)
 			_weapon_base = Vector3(-0.25, 1.05, -0.3)
+			_muzzle.position = Vector3(0, 0, -0.1)
+		"code":
+			# Nerd: die Ziffern kommen aus dem Zeichen auf dem Laptopdeckel (Mündung des Modells)
+			_weapon_base = Vector3(0.0, 1.0, -0.4)
+			_muzzle.position = Vector3(0, 0, -0.1)
+		"chain":
+			# Biker: die Kette schnellt aus der rechten Faust (Mündung des Modells)
+			_weapon_base = Vector3(-0.3, 0.95, -0.35)
 			_muzzle.position = Vector3(0, 0, -0.1)
 		"gravity":
 			_weapon_base = Vector3(0.22, 0.9, -0.36)

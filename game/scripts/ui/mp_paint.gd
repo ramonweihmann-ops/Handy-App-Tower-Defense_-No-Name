@@ -11,6 +11,7 @@ const HERO_BG := {
 	"fuenkchen": [Color("#c8a0ff"), Color("#6a3fd8")], "pip": [Color("#8fe8e8"), Color("#1f8f9a")],
 	"rollo": [Color("#ffc070"), Color("#d8661a")], "nova": [Color("#d0a8ff"), Color("#5a2a9a")],
 	"lilli": [Color("#e6d8ff"), Color("#8a66e0")],
+	"nerd": [Color("#9dffb0"), Color("#1f9a4a")], "biker": [Color("#d8d4f0"), Color("#5a4a8a")],
 }
 
 static var _tex := {}

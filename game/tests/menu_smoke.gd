@@ -147,6 +147,17 @@ func _run() -> bool:
 			print("SMOKE lilli: gesperrt ohne edelsteine ", lilli_zu, " kauf für 550 ", lilli_kauf, " hybrid ", hybrid)
 			if not (lilli_zu and lilli_kauf and hybrid):
 				print("SMOKE FEHLER: Lilli")
+			# Premium-Helden Nerd und Biker: nur mit 1.200 Edelsteinen; Nerd ist Verstärkung, Biker Start-Held
+			for pid in ["nerd", "biker"]:
+				var zu: bool = not save.hero_unlocked(pid) and not save.unlock_with_gems(pid) and save.gems() == g0
+				save.data["gems"] = g0 + 1250
+				var kauf: bool = save.unlock_with_gems(pid) and save.gems() == g0 + 50 and save.hero_unlocked(pid)
+				save.data["unlocked"].erase(pid)
+				save.data["gems"] = g0
+				var typ: bool = GameData.is_reinforcer(pid) and not GameData.is_starter(pid) if pid == "nerd" else GameData.is_starter(pid) and not GameData.is_reinforcer(pid)
+				print("SMOKE ", pid, ": gesperrt ohne edelsteine ", zu, " kauf für 1200 ", kauf, " typ ", typ)
+				if not (zu and kauf and typ):
+					print("SMOKE FEHLER: ", pid)
 			print("SMOKE aufstellung ändern: '", save.toggle_squad("iska"), "' jetzt ", save.squad())
 			print("SMOKE boni: ", save.battle_bonus())
 			print("SMOKE booster: ", save.booster_slots(), " aufwerten ", save.upgrade_booster("medipack"), " tauschen '", save.toggle_booster("zeitlupe"), "'")

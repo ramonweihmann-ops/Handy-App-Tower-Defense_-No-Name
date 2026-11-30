@@ -4,7 +4,7 @@ extends RefCounted
 ## Namen und Werte sind Arbeitsstände und werden beim Balancing angepasst.
 
 const HERO_IDS := ["dusty", "iska", "brocken", "volta", "kalle", "margot", "lynx", "fritzi",
-	"fuenkchen", "pip", "rollo", "nova", "lilli"]
+	"fuenkchen", "pip", "rollo", "nova", "lilli", "nerd", "biker"]
 
 ## Heldentyp: Start-Helden tragen den Anfang eines Kampfes. Verstärkungs-Helden sind als erster
 ## Held schwächer, werden aber stark, wenn sie im Kampf per Karte dazugerufen werden:
@@ -13,7 +13,9 @@ const HERO_TYPE := {"dusty": "start", "iska": "start", "brocken": "start", "kall
 	"volta": "verstaerkung", "margot": "verstaerkung", "lynx": "verstaerkung",
 	"fuenkchen": "start", "rollo": "start", "pip": "verstaerkung", "nova": "verstaerkung",
 	# Hybrid (Lilli, entschieden 30.11.2026): zählt als Start-Heldin und bekommt den Verstärkungs-Bonus, wenn sie dazugerufen wird
-	"lilli": "hybrid"}
+	"lilli": "hybrid",
+	# Premium-Helden vom 30.11.2026: der Nerd verstärkt, der Biker trägt den Anfang
+	"nerd": "verstaerkung", "biker": "start"}
 const REINFORCE_DAMAGE := 0.3
 const TEAM_AURA := 0.06
 
@@ -176,6 +178,30 @@ const HEROES := {
 		"color": Color(0.8, 0.72, 1.0),
 		"skin": Color(1.0, 0.84, 0.74),
 		"damage": 17.0, "interval": 0.6, "mag": 6, "reload": 1.5, "cost": 4, "pellets": 3,
+		"heldin": true,
+	},
+	# Premium-Helden (30.11.2026, 1.200 Edelsteine): Werte aus dem Mockup „Heldenaufstellung“.
+	# Nerd: Modell tools/heroes/nerd_premium.py, Angriff battle/code_shot.gd. Je Schuss zwei Ziffern, jede durchschlägt einen Gegner.
+	"nerd": {
+		"name": "Nerd",
+		"role": "Code-Hacker",
+		"weapon": "Bitstrom",
+		"blurb": "Einsen und Nullen aus dem Laptop, und die Gegner laufen plötzlich rückwärts.",
+		"family": "code",
+		"color": Color(0.2, 0.9, 0.4),
+		"skin": Color(1.0, 0.82, 0.7),
+		"damage": 15.0, "interval": 0.4, "mag": 10, "reload": 1.4, "cost": 4, "pellets": 2, "pierce": 1,
+	},
+	# Biker: Modell tools/heroes/biker_premium.py, Angriff battle/chain_whip.gd. Die Kette trifft das Ziel und streift den Gegner daneben.
+	"biker": {
+		"name": "Biker",
+		"role": "Straßenrocker",
+		"weapon": "Stahlkette",
+		"blurb": "Eine schwere Kette, ein weiter Schwung, und wer getroffen wird, bleibt erst mal stehen.",
+		"family": "chain",
+		"color": Color(0.78, 0.76, 0.9),
+		"skin": Color(0.95, 0.76, 0.62),
+		"damage": 60.0, "interval": 0.75, "mag": 4, "reload": 1.5, "cost": 4,
 	},
 }
 

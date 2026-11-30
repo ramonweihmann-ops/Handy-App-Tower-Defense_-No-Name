@@ -355,6 +355,10 @@ func _parse_args() -> void:
 			_talent_override = arg.get_slice("=", 1)
 		elif arg.begins_with("--faehigkeiten="):
 			Hero.test_skills = int(arg.get_slice("=", 1))   # alle Kampfkarten der Champions auf diese Stufe (Test)
+		elif arg.begins_with("--super="):
+			Hero.test_ult = int(arg.get_slice("=", 1))   # Superfähigkeit aller Champions auf diese Stufe (Test, löst im Autotest gleich aus)
+		elif arg.begins_with("--spezial="):
+			Hero.test_special = int(arg.get_slice("=", 1))   # Spezialfähigkeit aller Champions auf diese Stufe (Test)
 		elif arg == "--boss-vorschau":
 			GameData.test_boss_looks = true   # Boss je Welt gleich nah an der Mauer (Prüfbilder)
 			Battle.test_boss_preview = true
@@ -1349,6 +1353,8 @@ func _hero_cards(h: Hero) -> Array:
 		"cannon": ["Mehr Wucht", "Stößt 25 % weiter zurück", 3],
 		"gravity": ["Größeres Feld", "Schwerkraftfeld +20 %", 3],
 		"petal": ["Blütenregen", "Jeder 4. Wurf hat 2 Blütenblätter mehr (je Stufe 1 weiteres)", 3],
+		"code": ["Überlauf", "Jeder 4. Schuss ist eine große „1“, die in 3 Nullen zerfällt (je Stufe 1 weitere)", 3],
+		"chain": ["Rundumschlag", "Jeder 4. Hieb trifft alle Gegner vor ihm (je Stufe weiter)", 3],
 	}
 	var sp: Array = special[h.family()]
 	stats.append(["special", sp[0], sp[1], sp[2]])

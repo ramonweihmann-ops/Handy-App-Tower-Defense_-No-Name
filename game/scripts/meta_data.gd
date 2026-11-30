@@ -12,13 +12,14 @@ const HERO_MAX_LEVEL := 60
 
 ## Welches Level gewonnen sein muss, damit ein Held freigeschaltet ist (0 = von Anfang an).
 const HERO_UNLOCK := {"dusty": 0, "iska": 0, "brocken": 1, "kalle": 2, "volta": 2, "margot": 3, "lynx": 4, "fritzi": 5,
-	"fuenkchen": 7, "rollo": 10, "pip": 13, "nova": 16, "lilli": 9999}   # 9999 = PREMIUM_ONLY (kein Level schaltet frei)
+	"fuenkchen": 7, "rollo": 10, "pip": 13, "nova": 16, "lilli": 9999, "nerd": 9999, "biker": 9999}   # 9999 = PREMIUM_ONLY (kein Level schaltet frei)
 ## Alternativ sofort freischalten mit Edelsteinen
 const HERO_UNLOCK_GEMS := 150
 ## Premium-Helden: kein Level schaltet sie frei, nur Edelsteine (Preis je Held). Lilli kostet so viel wie Fünkchen als
 ## Premium-Held kosten soll (550 = Paket für 4,99 €, entschieden 30.11.2026).
 const PREMIUM_ONLY := 9999
-const HERO_PREMIUM := {"lilli": 550}
+## Nerd und Biker: 1.200 Edelsteine (Paket für 9,99 €), Werte aus dem Mockup „Heldenaufstellung“.
+const HERO_PREMIUM := {"lilli": 550, "nerd": 1200, "biker": 1200}
 
 
 static func is_premium(id: String) -> bool:
@@ -28,6 +29,11 @@ static func is_premium(id: String) -> bool:
 ## Edelsteine, um den Helden sofort freizuschalten
 static func hero_gems(id: String) -> int:
 	return int(HERO_PREMIUM.get(id, HERO_UNLOCK_GEMS))
+
+
+## „Premium-Heldin“ (Lilli) oder „Premium-Held“
+static func premium_word(id: String) -> String:
+	return "Premium-Heldin" if bool(GameData.HEROES.get(id, {}).get("heldin", false)) else "Premium-Held"
 
 
 ## Bedingung auf der Heldenkarte: „Level 5 gewinnen“ oder „Premium-Heldin“

@@ -41,6 +41,12 @@ static func svg(family: String) -> String:
 		"petal":
 			# Blüte mit fünf Blättern und goldener Mitte (Lilli wirft Blütenblätter, keine Waffe)
 			body = "<g fill=\"#f3ecff\" stroke=\"#3a2470\" stroke-width=\"1.1\"><ellipse cx=\"11\" cy=\"4.3\" rx=\"3\" ry=\"3.4\"/><ellipse cx=\"15.6\" cy=\"7.6\" rx=\"3\" ry=\"3.4\" transform=\"rotate(72 15.6 7.6)\"/><ellipse cx=\"13.8\" cy=\"13\" rx=\"3\" ry=\"3.4\" transform=\"rotate(144 13.8 13)\"/><ellipse cx=\"8.2\" cy=\"13\" rx=\"3\" ry=\"3.4\" transform=\"rotate(216 8.2 13)\"/><ellipse cx=\"6.4\" cy=\"7.6\" rx=\"3\" ry=\"3.4\" transform=\"rotate(288 6.4 7.6)\"/></g><circle cx=\"11\" cy=\"9\" r=\"2.6\" fill=\"#ffd24a\" stroke=\"#8a5a00\" stroke-width=\"1.1\"/>"
+		"code":
+			# Laptop mit grüner „1“ und „0“ auf dem Bildschirm
+			body = "<rect x=\"4\" y=\"2.5\" width=\"14\" height=\"9.5\" rx=\"1.6\" fill=\"#2a2148\" stroke=\"#3a2470\" stroke-width=\"1.2\"/><path d=\"M8 5v4.5M7 6l1-1\" fill=\"none\" stroke=\"#3dff6a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><ellipse cx=\"13\" cy=\"7.2\" rx=\"1.7\" ry=\"2.2\" fill=\"none\" stroke=\"#3dff6a\" stroke-width=\"1.5\"/><path d=\"M2 13.2h18l-1.4 2.3H3.4z\" fill=\"%s\" %s/>" % [METAL, STROKE]
+		"chain":
+			# drei Kettenglieder, abwechselnd gedreht
+			body = "<g fill=\"none\" stroke=\"#3a2470\" stroke-width=\"3.6\"><ellipse cx=\"5.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/><ellipse cx=\"16.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/></g><g fill=\"none\" stroke=\"%s\" stroke-width=\"1.7\"><ellipse cx=\"5.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/><ellipse cx=\"16.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/></g><rect x=\"7.6\" y=\"7.6\" width=\"6.8\" height=\"2.8\" rx=\"1.4\" fill=\"%s\" %s/>" % [METAL, METAL, STROKE]
 		_:
 			return ""
 	return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"22\" height=\"18\" viewBox=\"0 0 22 18\">%s</svg>" % body

@@ -640,7 +640,7 @@ def build(out):
     g.parent = arm; md = g.modifiers.new("Armature", 'ARMATURE'); md.object = arm
     reset_pose(arm)
     animate(arm)
-    add_muzzle(arm, "Chest", V((0, -0.45, 1.05)))
+    add_muzzle(arm, "Hand.R", chain_start())                                         # Schusspunkt an der rechten Faust, dort wo die Kette herauskommt: im Spiel schnellt die lange Kette von hier zum Gegner
     co = np.array([tuple(v.co) for v in g.data.vertices])
     print("MASSE x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f" % (co[:, 0].min(), co[:, 0].max(), co[:, 1].min(), co[:, 1].max(), co[:, 2].min(), co[:, 2].max()))
     print("DREIECKE", sum(len(p.vertices) - 2 for p in g.data.polygons), "AKTIONEN", [(a_.name, int(a_.frame_range[1])) for a_ in bpy.data.actions])

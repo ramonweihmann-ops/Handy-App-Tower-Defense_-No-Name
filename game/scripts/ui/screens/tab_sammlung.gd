@@ -36,7 +36,7 @@ const BOTTOM_PAD := 24.0
 const BG := {
 	"lynx": "violett", "dusty": "gold", "iska": "cyan", "margot": "rosa", "brocken": "cyan", "kalle": "cyan",
 	"fritzi": "gold", "volta": "cyan", "nova": "violett", "pip": "cyan", "rollo": "gold", "fuenkchen": "rosa",
-	"lilli": "violett",
+	"lilli": "violett", "nerd": "cyan", "biker": "violett",
 }
 
 var _open: Array[String] = []
@@ -297,7 +297,7 @@ func _draw_locked_card(ci: CanvasItem, id: String) -> void:
 	_part(ci, "plus", Rect2(pr.end.x - 19.0, pr.position.y + 3.0, 16, 16))
 	var name := _short_name(id)
 	_text(ci, name, Rect2(p.x, p.y + 110.0, c.size.x, 20), "Fredoka", 700, 12.0 if name.length() > 10 else 15.0, "rgb(255, 226, 122)", "rgb(58, 26, 128) 0px 2px 0px")
-	_text(ci, "Premium-Heldin" if MetaData.is_premium(id) else MetaData.hero_unlock_text(id), Rect2(p.x + 6.0, p.y + 132.0, c.size.x - 12.0, 14), "Nunito", 800, 10.5, "rgb(255, 211, 77)")
+	_text(ci, MetaData.premium_word(id) if MetaData.is_premium(id) else MetaData.hero_unlock_text(id), Rect2(p.x + 6.0, p.y + 132.0, c.size.x - 12.0, 14), "Nunito", 800, 10.5, "rgb(255, 211, 77)")
 	var have := Save.hero_cards(id)
 	var need := MetaData.hero_cards_needed(1)
 	var br := Rect2(p.x + 10.0, p.y + 156.0, c.size.x - 20.0, 15.0)

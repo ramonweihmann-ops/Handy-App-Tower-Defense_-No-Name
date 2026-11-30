@@ -150,6 +150,50 @@ func pull_to(c: Vector3, f: float) -> void:
 	position.z = nz
 
 
+## Hack (Nerd): läuft eine Weile rückwärts. Festgezurrt (Biker): steht still und greift nicht an.
+## Starke Gegner und Bosse schütteln beides schneller ab (wie beim Zurückstoßen).
+var _reverse_t := 0.0
+var _hold_t := 0.0
+var _hold_ring: Node3D
+
+
+func _resist() -> float:
+	return 0.3 if is_boss() else (0.6 if data["tier"] == "stark" else 1.0)
+
+
+func hack(duration: float) -> void:
+	if not alive:
+		return
+	_reverse_t = maxf(_reverse_t, duration * _resist())
+	attacking = false
+
+
+func is_hacked() -> bool:
+	return _reverse_t > 0.0
+
+
+func hold(duration: float) -> void:
+	if not alive:
+		return
+	_hold_t = maxf(_hold_t, duration * _resist())
+	if not is_instance_valid(_hold_ring):
+		# zwei Kettenringe um den Körper, solange er festgezurrt ist
+		_hold_ring = Node3D.new()
+		var m := Fx.mat(Color(0.82, 0.84, 0.92), 0.15, 0.85, 0.3)
+		for k in 2:
+			# Maße in der eigenen Größe des Gegners (der Knoten ist schon mit VIS_SCALE vergrößert)
+			var ring := Fx.torus(size * 0.5, size * 0.6, m)
+			ring.position.y = size * (0.35 + 0.3 * k)
+			ring.rotation.z = 0.18 * (1.0 if k == 0 else -1.0)
+			_hold_ring.add_child(ring)
+		add_child(_hold_ring)
+	_hold_ring.visible = true
+
+
+func is_held() -> bool:
+	return _hold_t > 0.0
+
+
 func is_slowed() -> bool:
 	return _slow_t > 0.0 and _slow > 0.0
 
@@ -173,6 +217,22 @@ func _process(delta: float) -> void:
 	if not alive:
 		return
 	var spd := speed * (1.0 - _slow) * (1.0 - battle.enemy_slow)
+	if _hold_t > 0.0:
+		# festgezurrt: steht still und greift die Mauer nicht an
+		_hold_t -= delta
+		if _hold_t <= 0.0 and is_instance_valid(_hold_ring):
+			_hold_ring.visible = false
+		_animate(delta, false)
+		return
+	if _reverse_t > 0.0:
+		# gehackt: läuft rückwärts, höchstens bis zum Eingang
+		_reverse_t -= delta
+		position.z = maxf(battle.spawn_z(), position.z - speed * 0.9 * delta)
+		attacking = false
+		if fmod(_t, 0.25) < delta:
+			Fx.burst(battle, aim_point(), Color(0.2, 1.0, 0.35), 3, 1.6, 0.05, 0.3)
+		_animate(delta, true)
+		return
 	if not attacking:
 		position.z += spd * delta
 		if data["tier"] == "leicht" or data["tier"] == "mittel":

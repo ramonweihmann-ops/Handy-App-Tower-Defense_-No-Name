@@ -263,13 +263,17 @@ func clear() -> void:
 			h.queue_free()
 	heroes.clear()
 	for c in get_children():
-		if c is Projectile or c is PetalShot or c is CPUParticles3D:
+		if c is Projectile or c is PetalShot or c is CodeShot or c is ChainWhip or c is CPUParticles3D:
 			c.queue_free()
 	_dust.clear()
 	_storm_left = 0.0
 	if is_instance_valid(_storm):
 		_storm.queue_free()
 	_storm = null
+	_rain_left = 0.0
+	if is_instance_valid(_rain):
+		_rain.queue_free()
+	_rain = null
 	_spawn_queue.clear()
 
 
@@ -308,6 +312,10 @@ func add_hero(id: String, joined := false) -> Hero:
 	if Hero.test_skills > 0:
 		h.mods["skill1"] = Hero.test_skills
 		h.mods["skill2"] = Hero.test_skills
+	if Hero.test_special > 0:
+		h.mods["special"] = Hero.test_special
+	if Hero.test_ult > 0:
+		h.mods["ult"] = Hero.test_ult
 	heroes.append(h)
 	_layout_heroes(true)
 	Fx.flash(self, h.global_position + Vector3(0, 0.8, 0), Color(0.3, 0.9, 1.0), 1.4, 0.35)
@@ -1024,9 +1032,75 @@ func _update_storm(delta: float) -> void:
 				e.apply_slow(_storm_slow, _storm_slow_t)
 
 
+## Systemabsturz (Superfähigkeit des Nerds): grüner Code-Regen fällt über das ganze Feld. Solange er läuft, nehmen
+## alle Gegner in Abständen Schaden und laufen langsamer.
+var _rain: Node3D
+var _rain_left := 0.0
+var _rain_tick := 0.0
+var _rain_dmg := 0.0
+var _rain_slow := 0.0
+var _rain_drops: Array = []
+const RAIN_TICK := 0.5
+const RAIN_COLUMNS := 26
+const RAIN_PER_COLUMN := 5
+const RAIN_TOP := 6.5
+
+
+func code_rain(tick_dmg: float, duration: float, slow: float) -> void:
+	_rain_left = duration
+	_rain_tick = 0.0
+	_rain_dmg = tick_dmg
+	_rain_slow = slow
+	if is_instance_valid(_rain):
+		_rain.queue_free()
+	_rain = Node3D.new()
+	add_child(_rain)
+	_rain_drops.clear()
+	# Spalten aus fallenden Ziffern, über die Bahn verteilt; der Kopf jeder Spalte ist hell, die folgenden blasser
+	for c in RAIN_COLUMNS:
+		var x := Fx.vis_rng.randf_range(-3.9, 3.9)
+		var z := lerpf(-1.5, spawn_z() * 0.9, (float(c) + Fx.vis_rng.randf()) / float(RAIN_COLUMNS))
+		var speed := Fx.vis_rng.randf_range(5.0, 8.5)
+		var y0 := Fx.vis_rng.randf_range(0.0, RAIN_TOP)
+		for k in RAIN_PER_COLUMN:
+			var q := CodeShot.make_quad("1" if Fx.vis_rng.randf() < 0.5 else "0", 0.95 - 0.08 * k, [1.0, 0.8, 0.6, 0.4, 0.25][k])
+			_rain.add_child(q)
+			_rain_drops.append([q, x, z, y0 + 0.9 * k, speed])
+	Fx.over_wall(_rain)
+	Fx.flash(self, Vector3(0, 1.5, -6.0 * z_scale), Color(0.3, 1.0, 0.45), 9.0, 0.5)
+
+
+func _update_rain(delta: float) -> void:
+	if _rain_left <= 0.0:
+		return
+	_rain_left -= delta
+	if _rain_left <= 0.0 or not is_instance_valid(_rain):
+		if is_instance_valid(_rain):
+			_rain.queue_free()
+		_rain = null
+		_rain_left = 0.0
+		return
+	for d in _rain_drops:
+		var q: MeshInstance3D = d[0]
+		d[3] = float(d[3]) - float(d[4]) * delta
+		if float(d[3]) < 0.0:
+			d[3] = float(d[3]) + RAIN_TOP
+		q.position = Vector3(float(d[1]), float(d[3]), float(d[2]))
+	_rain_tick -= delta
+	if _rain_tick <= 0.0:
+		_rain_tick = RAIN_TICK
+		for e in enemies.duplicate():
+			if is_instance_valid(e) and e.alive and e.ready_as_target():
+				apply_hit(e, _rain_dmg, false, "normal")
+				e.apply_slow(_rain_slow, RAIN_TICK + 0.3)
+				if is_instance_valid(e) and e.alive:
+					Fx.burst(self, e.aim_point(), CodeShot.GREEN, 3, 2.0, 0.05, 0.3)
+
+
 func _update_patches(delta: float) -> void:
 	_update_dust(delta)
 	_update_storm(delta)
+	_update_rain(delta)
 	if _patches.is_empty():
 		return
 	for p in _patches:

@@ -76,6 +76,8 @@ const MEISTER_SPECIAL := {
 	"cannon": "stößt noch einmal 50 % weiter zurück.",
 	"gravity": "noch einmal +40 % Schwerkraftfeld.",
 	"petal": "jeder 4. Wurf hat noch einmal 2 Blütenblätter mehr.",
+	"code": "der Überlauf zerfällt in noch einmal 1 Null mehr.",
+	"chain": "der Rundumschlag reicht noch einmal ein Stück weiter.",
 }
 
 

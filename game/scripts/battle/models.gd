@@ -23,6 +23,9 @@ const HEROES := {
 	# idle: zwischen den Würfen läuft „Idle“ weiter (Lilli schwebt mit Flügelschlag); gebaut mit tools/heroes/fee_premium.py
 	# tint: Farbe, mit der das Modell im Kampf abgedunkelt wird (Lillis Weiß überstrahlt sonst im Spiellicht)
 	"lilli": {"file": "heroes_v2/lilli", "gun": "", "v2": true, "size": 0.95, "idle": true, "tint": Color(0.72, 0.69, 0.82)},
+	# Premium-Helden vom 30.11.2026: tools/heroes/nerd_premium.py (Laptop in der linken Hand) und biker_premium.py (Kette in der rechten Faust)
+	"nerd": {"file": "heroes_v2/nerd", "gun": "", "v2": true, "tint": Color(0.7, 0.67, 0.74)},   # heller Hoodie und Haare überstrahlen sonst im Spiellicht
+	"biker": {"file": "heroes_v2/biker", "gun": "", "v2": true},
 }
 
 

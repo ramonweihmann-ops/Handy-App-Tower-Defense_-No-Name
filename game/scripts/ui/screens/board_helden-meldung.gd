@@ -24,6 +24,8 @@ const STRENGTH := {
 	"cannon": "Stößt Gegner zurück",
 	"gravity": "Zieht zusammen · bremst",
 	"petal": "Drei Blätter · drei Gegner",
+	"code": "Durchschlägt · hackt Gegner",
+	"chain": "Trifft zwei · hält fest",
 }
 ## Werte rechtsbündig in den Zeilen (rechter Innenrand) und Zeilenmitten (Mockup-Punkte)
 const VALUE_RIGHT := 338.0
@@ -152,7 +154,7 @@ class Layer:
 		# Bedingung mit Schloss
 		var need := int(MetaData.HERO_UNLOCK.get(b.hero, 0))
 		var premium := MetaData.is_premium(b.hero)
-		var hint := "Premium-Heldin · nur mit Edelsteinen" if premium else "Kommt mit Level %d · du bist auf Level %d" % [need, Save.max_level()]
+		var hint := "%s · nur mit Edelsteinen" % MetaData.premium_word(b.hero) if premium else "Kommt mit Level %d · du bist auf Level %d" % [need, Save.max_level()]
 		var fs := 12.0
 		var tw := b.text_width(hint, "Nunito", 800, fs)
 		var icon := 16.0
@@ -164,7 +166,7 @@ class Layer:
 		# Beschreibung, umbrochen und mittig
 		var text := "%s Gewinne Level %d, dann ist %s dabei – oder schalte %s gleich frei." % [d["blurb"], need, d["name"], d["name"]]
 		if premium:
-			text = "%s %s schreibt nur mit, wenn du sie mit Edelsteinen ins Team holst." % [d["blurb"], d["name"]]
+			text = "%s %s kämpft nur mit, wenn du %s mit Edelsteinen ins Team holst." % [d["blurb"], d["name"], "sie" if bool(d.get("heldin", false)) else "ihn"]
 		# höchstens zwei Zeilen (sonst reicht der Text an den Knopf): bei langen Namen etwas kleiner
 		var size_pt := 12.0
 		var lines := b.wrap(text, "Nunito", 700, size_pt, DESC.size.x)

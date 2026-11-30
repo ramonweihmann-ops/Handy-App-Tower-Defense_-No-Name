@@ -36,6 +36,8 @@ const ULT_TEXT := {
 	"rollo": ["Schleudert ", "alle", " Gegner vor der Mauer weit zurück.", "Mit dem 3. Stern rollt die Walze zweimal"],
 	"nova": ["Zieht ", "alle", " Gegner zu einem Punkt und bremst sie stark.", "Mit dem 3. Stern hält das Loch 2 Sekunden länger"],
 	"lilli": ["Ein Wirbel aus Blütenblättern fegt ", "6 Sekunden", " über das Feld, trifft alle Gegner und bremst sie.", "Mit dem 3. Stern fegt der Sturm 8 Sekunden"],
+	"nerd": ["Grüner Code-Regen fällt ", "5 Sekunden", " über das ganze Feld: alle Gegner nehmen Schaden und laufen 40 % langsamer.", "Mit dem 3. Stern regnet es 7 Sekunden"],
+	"biker": ["Die Kette glüht ", "6 Sekunden", " lang: dreifach schnelle Hiebe, jeder Getroffene fliegt zurück.", "Mit dem 3. Stern glüht sie 8 Sekunden"],
 }
 ## Zwei Kampfkarten je Held: Name, Text vor, hervorgehoben, nach (aus dem Mockup)
 const CARDS := {
@@ -53,6 +55,8 @@ const CARDS := {
 	"rollo": [["Panzerplatte", "Die Mauer nimmt ", "10 %", " weniger Schaden."], ["Doppelwumms", "Jeder ", "4.", " Schuss stößt zweimal zurück."]],
 	"nova": [["Mini-Loch", "Getroffene Gegner werden kurz ", "zusammengezogen", "."], ["Zeitdehnung", "Gegner im Schwerkraftfeld sind ", "20 %", " langsamer."]],
 	"lilli": [["Goldstaub", "Wo ein Blatt zerplatzt, bleibt Goldstaub liegen: Gegner darin sind ", "25 %", " langsamer."], ["Doppelblüte", "Blätter treffen Gegner im Goldstaub doppelt: ", "+50 %", " Schaden."]],
+	"nerd": [["Hack", "Jeder ", "6.", " Treffer hackt den Gegner: Er läuft 2 Sekunden rückwärts."], ["Copy & Paste", "Jeder ", "5.", " Schuss wird kopiert und trifft den nächsten Gegner."]],
+	"biker": [["Festgezurrt", "Jeder 3. Hieb wickelt die Kette um den Gegner: Er steht ", "1,5 Sekunden", " still."], ["Schwungmasse", "Jeder weitere Hieb auf denselben Gegner ", "+10 %", " Schaden."]],
 }
 const TEXT_SHADOW := "rgb(29, 107, 42) 0px 2px 0px"
 ## Fähigkeiten-Fenster und Symbolfeld darüber (Mockup-Punkte)
