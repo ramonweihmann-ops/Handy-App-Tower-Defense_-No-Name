@@ -840,8 +840,8 @@ func _shoot_overflow(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_
 
 ## Der Hieb beginnt mit dem Ausholen; die Kette schnellt los, wenn die Faust nach vorn kommt
 const WHIP_RELEASE := 0.1
-## Anteil des Schadens am zweiten Gegner, den die Kette streift, und Reichweite dafür
-const WHIP_GRAZE := 0.6
+## Anteil des Schadens am zweiten Gegner, den die Kette trifft (voll, seit der Stichprobe vom 30.11.), und Reichweite dafür
+const WHIP_GRAZE := 1.0
 const WHIP_GRAZE_REACH := 2.4
 var _swing_id := 0
 var _swing_n := 0

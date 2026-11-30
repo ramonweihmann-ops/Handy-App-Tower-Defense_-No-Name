@@ -280,48 +280,48 @@ const ENEMIES := {
 ## Figuren aus dem Katalog ausgewählt sind. „prefix“ steht vor dem Gegnernamen, „tint“ färbt ein.
 const WORLDS := [
 	{"name": "Schleim-Welt", "kinds": ["schleimling", "tentakler", "panzerkaefer", "schleimmutter"],
-		"boss_looks": {"schleimmutter": "schleimmutter_krone"},
+		"boss_looks": {"schleimmutter": "schleimmutter_krone"}, "boss_name": ["Schleimmutter", "Schleimmütter"],
 		"c1": Color(0.62, 0.22, 1.0), "c2": Color(0.1, 0.9, 0.85), "rim": Color(0.7, 0.35, 1.0)},
 	{"name": "Zombie-Kolonie", "kinds": ["krabbler", "zombie", "brecher", "koloss"],
-		"boss_looks": {"koloss": "zombie_koloss"},
+		"boss_looks": {"koloss": "zombie_koloss"}, "boss_name": ["Zombie-Koloss", "Zombie-Kolosse"],
 		"c1": Color(0.35, 0.85, 0.2), "c2": Color(0.95, 0.85, 0.2), "rim": Color(0.5, 1.0, 0.3)},
 	{"name": "Frostmond", "kinds": ["schleimling", "tentakler", "panzerkaefer", "schleimmutter"],
-		"prefix": "Frost-", "tint": Color(0.6, 0.85, 1.25), "boss_looks": {"schleimmutter": "frost_yeti"},
+		"prefix": "Frost-", "tint": Color(0.6, 0.85, 1.25), "boss_looks": {"schleimmutter": "frost_yeti"}, "boss_name": ["Frost-Yeti", "Frost-Yetis"],
 		"monster_looks": {"schleimling": "frost_schleimling", "tentakler": "frost_tentakler", "panzerkaefer": "frost_panzerkaefer"},
 		"monster_names": {"schleimling": ["Frostknäuel", "Frostknäuel"], "tentakler": ["Eisschwinge", "Eisschwingen"], "panzerkaefer": ["Gletscherpanzer", "Gletscherpanzer"]},
 		"c1": Color(0.3, 0.6, 1.0), "c2": Color(0.85, 0.95, 1.0), "rim": Color(0.6, 0.85, 1.0)},
 	{"name": "Lava-Kolonie", "kinds": ["krabbler", "zombie", "brecher", "koloss"],
-		"prefix": "Lava-", "tint": Color(1.3, 0.65, 0.45), "boss_looks": {"koloss": "magma_golem"},
+		"prefix": "Lava-", "tint": Color(1.3, 0.65, 0.45), "boss_looks": {"koloss": "magma_golem"}, "boss_name": ["Magma-Golem", "Magma-Golems"],
 		"monster_looks": {"krabbler": "lava_krabbler", "zombie": "lava_zombie", "brecher": "lava_brecher"},
 		"monster_names": {"krabbler": ["Glutwicht", "Glutwichte"], "zombie": ["Schlackenwandler", "Schlackenwandler"], "brecher": ["Magmabrecher", "Magmabrecher"]},
 		"c1": Color(1.0, 0.35, 0.1), "c2": Color(1.0, 0.8, 0.2), "rim": Color(1.0, 0.5, 0.2)},
 	{"name": "Giftsumpf", "kinds": ["schleimling", "zombie", "panzerkaefer", "schleimmutter"],
-		"prefix": "Gift-", "tint": Color(0.75, 1.25, 0.5), "boss_looks": {"schleimmutter": "gift_kroete"},
+		"prefix": "Gift-", "tint": Color(0.75, 1.25, 0.5), "boss_looks": {"schleimmutter": "gift_kroete"}, "boss_name": ["Giftkröte", "Giftkröten"],
 		"monster_looks": {"schleimling": "gift_schleimling", "zombie": "gift_zombie", "panzerkaefer": "gift_panzerkaefer"},
 		"monster_names": {"schleimling": ["Giftkaulquappe", "Giftkaulquappen"], "zombie": ["Moorschlurfer", "Moorschlurfer"], "panzerkaefer": ["Pilzpanzer", "Pilzpanzer"]},
 		"c1": Color(0.4, 0.9, 0.2), "c2": Color(0.8, 0.3, 0.9), "rim": Color(0.6, 1.0, 0.3)},
 	{"name": "Kristallhöhlen", "kinds": ["krabbler", "tentakler", "brecher", "koloss"],
-		"prefix": "Kristall-", "tint": Color(1.05, 0.8, 1.35), "boss_looks": {"koloss": "kristall_kaefer"},
+		"prefix": "Kristall-", "tint": Color(1.05, 0.8, 1.35), "boss_looks": {"koloss": "kristall_kaefer"}, "boss_name": ["Kristallkäfer", "Kristallkäfer"],
 		"monster_looks": {"krabbler": "kristall_krabbler", "tentakler": "kristall_tentakler", "brecher": "kristall_brecher"},
 		"monster_names": {"krabbler": ["Splitterwicht", "Splitterwichte"], "tentakler": ["Glimmerflügler", "Glimmerflügler"], "brecher": ["Drusenbrecher", "Drusenbrecher"]},
 		"c1": Color(0.95, 0.4, 1.0), "c2": Color(0.4, 1.0, 1.0), "rim": Color(0.9, 0.6, 1.0)},
 	{"name": "Sternenwüste", "kinds": ["krabbler", "zombie", "panzerkaefer", "koloss"],
-		"prefix": "Sand-", "tint": Color(1.25, 1.05, 0.7), "boss_looks": {"koloss": "nashorn_krieger"},
+		"prefix": "Sand-", "tint": Color(1.25, 1.05, 0.7), "boss_looks": {"koloss": "nashorn_krieger"}, "boss_name": ["Nashorn-Krieger", "Nashorn-Krieger"],
 		"monster_looks": {"krabbler": "sand_krabbler", "zombie": "sand_zombie", "panzerkaefer": "sand_panzerkaefer"},
 		"monster_names": {"krabbler": ["Hornling", "Hornlinge"], "zombie": ["Dünenwächter", "Dünenwächter"], "panzerkaefer": ["Nashornkäfer", "Nashornkäfer"]},
 		"c1": Color(1.0, 0.75, 0.3), "c2": Color(0.5, 0.8, 1.0), "rim": Color(1.0, 0.85, 0.5)},
 	{"name": "Nebelfelder", "kinds": ["schleimling", "tentakler", "brecher", "schleimmutter"],
-		"prefix": "Nebel-", "tint": Color(0.8, 0.85, 0.95), "boss_looks": {"schleimmutter": "nebel_geist"},
+		"prefix": "Nebel-", "tint": Color(0.8, 0.85, 0.95), "boss_looks": {"schleimmutter": "nebel_geist"}, "boss_name": ["Nebelgeist", "Nebelgeister"],
 		"monster_looks": {"schleimling": "nebel_schleimling", "tentakler": "nebel_tentakler", "brecher": "nebel_brecher"},
 		"monster_names": {"schleimling": ["Nebelirrlicht", "Nebelirrlichter"], "tentakler": ["Geisterflatterer", "Geisterflatterer"], "brecher": ["Nebelhüne", "Nebelhünen"]},
 		"c1": Color(0.6, 0.65, 0.8), "c2": Color(0.95, 0.95, 1.0), "rim": Color(0.75, 0.8, 1.0)},
 	{"name": "Schattenreich", "kinds": ["krabbler", "zombie", "brecher", "koloss"],
-		"prefix": "Schatten-", "tint": Color(0.7, 0.55, 1.1), "boss_looks": {"koloss": "schatten_wesen"},
+		"prefix": "Schatten-", "tint": Color(0.7, 0.55, 1.1), "boss_looks": {"koloss": "schatten_wesen"}, "boss_name": ["Schattenwesen", "Schattenwesen"],
 		"monster_looks": {"krabbler": "schatten_krabbler", "zombie": "schatten_zombie", "brecher": "schatten_brecher"},
 		"monster_names": {"krabbler": ["Schattenwicht", "Schattenwichte"], "zombie": ["Schattenschleicher", "Schattenschleicher"], "brecher": ["Dornenbrecher", "Dornenbrecher"]},
 		"c1": Color(0.45, 0.2, 0.8), "c2": Color(0.9, 0.3, 0.6), "rim": Color(0.7, 0.4, 1.0)},
 	{"name": "Herz des Wurmlochs", "kinds": ["tentakler", "zombie", "panzerkaefer", "koloss"],
-		"prefix": "Wurmloch-", "tint": Color(1.25, 0.55, 1.2), "boss_looks": {"koloss": "kristall_riese"},
+		"prefix": "Wurmloch-", "tint": Color(1.25, 0.55, 1.2), "boss_looks": {"koloss": "kristall_riese"}, "boss_name": ["Kristallriese", "Kristallriesen"],
 		"monster_looks": {"tentakler": "wurm_tentakler", "zombie": "wurm_zombie", "panzerkaefer": "wurm_panzerkaefer"},
 		"monster_names": {"tentakler": ["Sternenflatterer", "Sternenflatterer"], "zombie": ["Leerenwandler", "Leerenwandler"], "panzerkaefer": ["Sternenpanzer", "Sternenpanzer"]},
 		"c1": Color(1.0, 0.2, 0.6), "c2": Color(0.3, 0.9, 1.0), "rim": Color(1.0, 0.4, 0.9)},
@@ -420,43 +420,58 @@ const WORLDS := [
 	{"name": "Schlund des Schwarzen Lochs", "kinds": ["krabbler", "tentakler", "panzerkaefer", "koloss"],
 		"prefix": "Schlund-", "tint": Color(1.10, 0.60, 1.35),
 		"c1": Color(0.64, 0.07, 0.93), "c2": Color(0.69, 0.92, 0.28), "rim": Color(0.76, 0.34, 0.96)},
+	# Planet Schlangenhöhle (Level 151–160, im Spiel seit 30.11.2026): eigene Monster und Bosse, vom Nutzer freigegeben
+	# (tools/monster/schlangennest.py, zauberthron.py, schlangenkoenigin.py, schlangenzauberin.py). „looks_live“: die
+	# Monster dieser Welt sind schon im Spiel, auch wenn die Monster der übrigen Welten noch nicht freigegeben sind.
+	{"name": "Schlangennest", "kinds": ["schleimling", "tentakler", "panzerkaefer", "schleimmutter"],
+		"prefix": "Nest-", "tint": Color(0.85, 0.60, 1.20), "looks_live": true,
+		"boss_looks": {"schleimmutter": "schlangen_koenigin"}, "monster_looks": {"schleimling": "nest_schleimling", "tentakler": "nest_tentakler", "panzerkaefer": "nest_panzerkaefer"},
+		"monster_names": {"schleimling": ["Schlüpfling", "Schlüpflinge"], "tentakler": ["Haubenflatterer", "Haubenflatterer"], "panzerkaefer": ["Schuppenpanzer", "Schuppenpanzer"], "schleimmutter": ["Schlangenkönigin", "Schlangenköniginnen"]},
+		"c1": Color(0.55, 0.12, 0.85), "c2": Color(0.95, 0.35, 0.85), "rim": Color(0.80, 0.40, 0.96)},
+	{"name": "Thron der Zauberin", "kinds": ["krabbler", "zombie", "brecher", "koloss"],
+		"prefix": "Thron-", "tint": Color(0.80, 0.55, 1.25), "looks_live": true,
+		"boss_looks": {"koloss": "schlangen_zauberin"}, "monster_looks": {"krabbler": "thron_krabbler", "zombie": "thron_zombie", "brecher": "thron_brecher"},
+		"monster_names": {"krabbler": ["Haubenwicht", "Haubenwichte"], "zombie": ["Zirkelzischer", "Zirkelzischer"], "brecher": ["Thronwächter", "Thronwächter"], "koloss": ["Schlangenzauberin", "Schlangenzauberinnen"]},
+		"c1": Color(0.45, 0.10, 0.75), "c2": Color(0.98, 0.78, 0.30), "rim": Color(0.90, 0.45, 0.95)},
 ]
 const LEVELS_PER_WORLD := 5
 ## Namen der Level, je Welt fünf (das fünfte ist der Boss).
 const LEVEL_NAMES := [
 	["Erster Kontakt", "Glibber im Gang", "Tentakel-Alarm", "Panzer im Schleim", "Die Schleimmutter"],
 	["Stille Kolonie", "Schlurfende Schatten", "Krabbelnde Flut", "Die Brecher kommen", "Der Koloss erwacht"],
-	["Eisiger Empfang", "Frostnebel", "Gefrorene Tentakel", "Kristallpanzer", "Die Frostmutter"],
-	["Glühender Boden", "Ascheregen", "Feuerläufer", "Magmabrecher", "Der Lava-Koloss"],
-	["Blubbernde Tümpel", "Sumpfgas", "Moorzombies", "Giftpanzer", "Die Sumpfmutter"],
-	["Funkelnder Eingang", "Spiegelgänge", "Schwebende Tentakel", "Kristallbrecher", "Der Kristallkoloss"],
-	["Sandsturm", "Dünenläufer", "Glühende Mittagssonne", "Panzer im Sand", "Der Wüstenkoloss"],
-	["Dichter Nebel", "Stimmen im Dunst", "Nebeltentakel", "Unsichtbare Brecher", "Mutter des Nebels"],
-	["Lichtloses Tor", "Schattenläufer", "Flüsternde Horde", "Brecher der Dunkelheit", "Der Schattenkoloss"],
+	["Eisiger Empfang", "Frostnebel", "Gefrorene Tentakel", "Kristallpanzer", "Der Frost-Yeti"],
+	["Glühender Boden", "Ascheregen", "Feuerläufer", "Magmabrecher", "Der Magma-Golem"],
+	["Blubbernde Tümpel", "Sumpfgas", "Moorzombies", "Giftpanzer", "Die Giftkröte"],
+	["Funkelnder Eingang", "Spiegelgänge", "Schwebende Tentakel", "Kristallbrecher", "Der Kristallkäfer"],
+	["Sandsturm", "Dünenläufer", "Glühende Mittagssonne", "Panzer im Sand", "Der Nashorn-Krieger"],
+	["Dichter Nebel", "Stimmen im Dunst", "Nebeltentakel", "Unsichtbare Brecher", "Der Nebelgeist"],
+	["Lichtloses Tor", "Schattenläufer", "Flüsternde Horde", "Brecher der Dunkelheit", "Das Schattenwesen"],
 	["Am Ereignishorizont", "Verzerrte Zeit", "Sturm der Tentakel", "Letzte Verteidigung", "Das Herz des Wurmlochs"],
 	["Grünes Dickicht", "Lianenpfad", "Schnappende Blüten", "Panzer im Laub", "Der Urwaldriese"],
 	["Über den Wipfeln", "Duftende Falle", "Blütenschwarm", "Brecher im Geäst", "Der Riese erwacht"],
 	["Brandung", "Korallengärten", "Tentakel im Riff", "Muschelpanzer", "Die Riffmutter"],
 	["Abtauchen", "Leuchtende Tiefe", "Druckwelle", "Brecher der Tiefe", "Der Tiefseekoloss"],
-	["Rosa Funkeln", "Kristallregen", "Gläserne Horde", "Facettenpanzer", "Die Kristallmutter"],
-	["Schluchteingang", "Spiegelwände", "Glitzertentakel", "Splitterbrecher", "Der Glitzerkoloss"],
-	["Aufwind", "Wirbelsturm", "Tentakel im Wind", "Donnerbrecher", "Die Sturmmutter"],
+	["Rosa Funkeln", "Kristallregen", "Gläserne Horde", "Facettenpanzer", "Die Juwelenschnecke"],
+	["Schluchteingang", "Spiegelwände", "Glitzertentakel", "Splitterbrecher", "Der Edelsteingolem"],
+	["Aufwind", "Wirbelsturm", "Tentakel im Wind", "Donnerbrecher", "Die Sturmwolke"],
 	["Erstes Grollen", "Elektrische Luft", "Blitzzombies", "Geladene Panzer", "Der Donnerkoloss"],
 	["Rostige Hügel", "Klappernde Teile", "Schrottzombies", "Brecher aus Blech", "Der Schrottkoloss"],
-	["Fließband", "Dampf und Funken", "Greifarme", "Stahlpanzer", "Die Maschinenmutter"],
+	["Fließband", "Dampf und Funken", "Greifarme", "Stahlpanzer", "Die Fabrikmutter"],
 	["Über den Wolken", "Windige Stege", "Tentakel im Himmel", "Wolkenbrecher", "Der Himmelskoloss"],
 	["Glänzende Kuppeln", "Turmwache", "Goldener Ansturm", "Goldpanzer", "Die Goldmutter"],
 	["Leuchtende Hüte", "Sporenpfad", "Pilztentakel", "Panzer unterm Hut", "Die Pilzmutter"],
-	["Dichte Sporen", "Husten und Niesen", "Sporenzombies", "Moderbrecher", "Der Sporenkoloss"],
+	["Dichte Sporen", "Husten und Niesen", "Sporenzombies", "Moderbrecher", "Der Pilzriese"],
 	["Stille Ruinen", "Mondlicht", "Tentakel im Gemäuer", "Ruinenbrecher", "Der Mondkoloss"],
 	["Knarrende Tore", "Flackernde Lichter", "Geisterzug", "Spukpanzer", "Die Geistermutter"],
 	["Uralte Stufen", "Säulengang", "Tempelwächter", "Steinpanzer", "Der Tempelkoloss"],
 	["Verborgene Kammer", "Goldene Fallen", "Hüter der Tentakel", "Brecher des Heiligtums", "Die Hütermutter"],
 	["Treibende Wracks", "Schwerelos", "Trümmerzombies", "Wrackbrecher", "Der Trümmerkoloss"],
 	["Sog", "Gekrümmtes Licht", "Letzter Ansturm", "Panzer am Abgrund", "Der Schlundkoloss"],
+	["Zerbrochene Schalen", "Zischen im Dunkeln", "Schwarm der Flatterer", "Schuppen aus Stein", "Die Schlangenkönigin"],
+	["Stufen zum Thron", "Wichte im Kristall", "Der Zirkel zischt", "Wächter des Throns", "Die Schlangenzauberin"],
 ]
 ## Anzahl der Level (Welten × 5). Wächst mit jeder neuen Welt.
-const LEVEL_COUNT := 150
+const LEVEL_COUNT := 160
 
 # --- Level-Baukasten -------------------------------------------------------------
 # Jedes Level entsteht aus wenigen Werten: Lebenskurve (level_hp), Wellenzahl und Mischung
@@ -526,8 +541,9 @@ static func world_tint(level: int, kind := "") -> Color:
 
 
 ## Bosse je Welt (Wunsch 22.11.2026): eigene Aufsätze statt nur Färbung, gebaut mit tools/bosse/boss_aufsatz.py.
-## Noch nicht freigegeben: nur mit dem Labor-Schalter --boss-neu (Prüfbilder), danach BOSS_LOOKS_LIVE = true.
-const BOSS_LOOKS_LIVE := false
+## Im Spiel seit dem 30.11.2026 (Wunsch des Nutzers: „die aktualisierten Bosse“). Welten, deren Boss-Modell noch
+## nicht gebaut ist (Donnerriese, Greifenwächter, Wolkeneule, Pilzkönigin), zeigen weiter den eingefärbten Boss.
+const BOSS_LOOKS_LIVE := true
 static var test_boss_looks := false
 
 
@@ -554,6 +570,11 @@ static func monster_looks_on() -> bool:
 	return MONSTER_LOOKS_LIVE or test_monster_looks
 
 
+## Sind die eigenen Monster der Welt dieses Levels im Spiel? (alle freigegeben oder die Welt trägt „looks_live“)
+static func monster_looks_live(level: int) -> bool:
+	return monster_looks_on() or bool(WORLDS[world_of(level)].get("looks_live", false))
+
+
 ## Labor (--monster-aussehen=art:look,…): diese Aussehen statt denen der Welt, auch ohne Weltzuordnung (Prüfbilder)
 static var test_looks := {}
 
@@ -563,7 +584,7 @@ static func enemy_look(level: int, kind: String) -> String:
 	if test_looks.has(kind):
 		return str(test_looks[kind])
 	var b := boss_look(level, kind)
-	if b != "" or not monster_looks_on():
+	if b != "" or not monster_looks_live(level):
 		return b
 	return str(WORLDS[world_of(level)].get("monster_looks", {}).get(kind, ""))
 
@@ -579,10 +600,18 @@ static func world_kinds(level: int) -> Array:
 
 ## Name eines Gegners in der Welt dieses Levels (mit Vorsilbe der Welt).
 static func enemy_name(kind: String, level: int, plural := false) -> String:
-	var own: Array = WORLDS[world_of(level)].get("monster_names", {}).get(kind, []) if monster_looks_on() else []
-	if own.size() == 2 and (ENEMIES[kind]["tier"] != "boss" or BOSS_LOOKS_LIVE or test_boss_looks):
-		return str(own[1] if plural else own[0])
+	var w: Dictionary = WORLDS[world_of(level)]
 	var d: Dictionary = ENEMIES[kind]
+	if d["tier"] == "boss":
+		# Boss mit eigenem Modell: sein eigener Name; fehlt das Modell noch, bleibt der eingefärbte Boss mit Vorsilbe
+		var bl := boss_look(level, kind)
+		var bn: Array = w.get("boss_name", w.get("monster_names", {}).get(kind, []))
+		if bl != "" and Models.has_look(bl) and bn.size() == 2:
+			return str(bn[1] if plural else bn[0])
+	else:
+		var own: Array = w.get("monster_names", {}).get(kind, []) if monster_looks_live(level) else []
+		if own.size() == 2:
+			return str(own[1] if plural else own[0])
 	var n: String = d["plural"] if plural else d["name"]
 	var prefix: String = "" if bool(d.get("own_look", false)) else WORLDS[world_of(level)].get("prefix", "")
 	return prefix + n if prefix == "" else prefix + n.substr(0, 1).to_upper() + n.substr(1)

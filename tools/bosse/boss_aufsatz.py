@@ -2226,8 +2226,8 @@ def kristall_kaefer(arm, body):
              (-0.26, 0.1, 0.08, 0.03), (0.27, 0.1, 0.08, 0.03)]
     for i, (x, y, h, r) in enumerate(spots):
         p, n = surface(body, (x, y, 2.0), (0, 0, -1))
-        if p is None or p.z < 0.2 or math.hypot(x - CROWN_XY[0], y - CROWN_XY[1]) < CROWN_R + 0.07:
-            continue                                  # nicht am Boden und nicht direkt an der Krone
+        if p is None or p.z < 0.2:
+            continue                                  # nicht am Boden
         for j in range(3 if h > 0.1 else 2):
             tilt = (rnd.uniform(-25, 25) + math.degrees(-n.y) * 0.8, rnd.uniform(-25, 25) + math.degrees(n.x) * 0.8, rnd.uniform(0, 60))
             off = Vector((rnd.uniform(-0.025, 0.025), rnd.uniform(-0.025, 0.025), 0))

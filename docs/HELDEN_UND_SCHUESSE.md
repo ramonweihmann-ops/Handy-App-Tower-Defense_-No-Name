@@ -261,3 +261,64 @@ mehr und bekommt das nächste Champion-Gebäude entsprechend früher.
 **Geprüft:** `scripts/test.sh` (im Rundgang die Zeile „SMOKE lilli“: gesperrt ohne Edelsteine, Kauf für 550, Hybrid),
 `--faehigkeiten=1` (Goldstaub und Doppelblüte wirken), `--ultcheck` (Blütensturm löst aus), Bilder aus Kampf und
 Menüs. Auf einem echten Handy noch nicht gemessen.
+
+## Nerd und Biker: Premium-Helden (30.11.2026)
+
+Vierzehnter und fünfzehnter Held, Vorlage `Vorlage_Raw/Nerd_Biker_Premium_v1`, Werte und Fähigkeiten aus dem Mockup
+„Heldenaufstellung“. Beide kosten 1.200 Edelsteine (`MetaData.HERO_PREMIUM`), kein Level schaltet sie frei.
+
+| Was | Nerd | Biker |
+|---|---|---|
+| Daten (`GameData.HEROES`) | Code-Hacker, Waffe „Bitstrom“, Familie `code`, 2 × 15 Schaden, Abstand 0,4 s, Magazin 10, Nachladen 1,4 s | Straßenrocker, Waffe „Stahlkette“, Familie `chain`, 60 Schaden, Abstand 0,75 s, Magazin 4, Nachladen 1,5 s |
+| Typ | Verstärkung | Start-Held |
+| Modell | `models/heroes_v2/nerd.glb` (`tools/heroes/nerd_premium.py`, 31 700 Dreiecke), Schusspunkt am Zeichen auf dem Laptopdeckel; im Kampf mit `tint` abgedunkelt | `models/heroes_v2/biker.glb` (`tools/heroes/biker_premium.py`, 34 800 Dreiecke), Schusspunkt an der rechten Faust, dort wo die Kette herauskommt |
+| Angriff | `battle/code_shot.gd`, `Hero._shoot_bits` | `battle/chain_whip.gd`, `Hero._whip` |
+| Menübilder | gemalte Vorlage aus `Vorlage_Raw/Vorderansicht_freigestellt_v1` (`ui/portraits`, `ui/heroes2d`, `ui/avatars`) | ebenso |
+| Logos | `ui/karten/code_*.webp` aus `Vorlage_Raw/Faehigkeiten_Nerd_Biker_v1` | `ui/karten/chain_*.webp`, ebenso |
+
+**Bitstrom (Nerd):** Je Schuss eine „1“ und eine „0“ in Matrix-Grün (`fx/nerd_eins.png`, `fx/nerd_null.png`), sie fliegen
+nebeneinander geradeaus zum Gegner, lassen eine kurze Spur kleinerer Ziffern stehen und zerspringen in grüne Pixel. Jede
+Ziffer trifft den Gegner und mit 60 % noch einen dahinter (`Battle.pierce_behind`).
+
+| Fähigkeit | Wirkung (Stufe 1 / 2 / 3) |
+|---|---|
+| Spezial „Überlauf“ | jeder 4. Schuss ist eine große „1“ mit dem Schaden beider Ziffern; beim Treffer platzen 3 / 4 / 5 Nullen heraus und treffen die nächsten Gegner |
+| Super „Systemabsturz“ | Code-Regen über dem ganzen Feld für 5 / 6 / 7 s (`Battle.code_rain`): alle 0,5 s nehmen alle Gegner die Hälfte einer Ziffer an Schaden (je Stufe stärker) und laufen 40 % langsamer |
+| Talent „Hack“ | jeder 6. / 5. / 4. Treffer lässt den Gegner 2 s rückwärts laufen (`Enemy.hack`) |
+| Talent „Copy & Paste“ | jeder 5. / 4. / 3. Schuss wird kopiert und trifft zusätzlich den nächsten Gegner |
+
+**Stahlkette (Biker):** Der Hieb beginnt mit dem Ausholen, 0,1 s später schnellt die Kette aus der Faust in einem flachen
+Bogen bis zum Gegner (egal wie weit), klatscht mit Funken auf und reißt zurück. Sie trifft das Ziel und den nächsten
+Gegner im Umkreis von 2,4 m, beide voll (`WHIP_GRAZE` = 1,0; zuerst 0,6, siehe Stichprobe). Die Glieder sind ein `MultiMesh` aus ovalen Ringen,
+abwechselnd um 90 Grad gedreht.
+
+| Fähigkeit | Wirkung (Stufe 1 / 2 / 3) |
+|---|---|
+| Spezial „Rundumschlag“ | jeder 4. Hieb zieht einen Halbkreis und trifft alle Gegner bis 10 / 12 / 14 m vor der Mauer |
+| Super „Vollgas“ | 6 / 7 / 8 s glüht die Kette: dreifach schnelle Hiebe ohne Munition, jeder Getroffene fliegt zurück |
+| Talent „Festgezurrt“ | jeder 3. Hieb: der Gegner steht 1,5 / 2 / 2,5 s still und greift nicht an (`Enemy.hold`, zwei Kettenringe um den Körper) |
+| Talent „Schwungmasse“ | jeder weitere Hieb auf denselben Gegner +10 / 15 / 20 % Schaden, höchstens fünfmal |
+
+Starke Gegner und Bosse schütteln Hack und Festgezurrt schneller ab (60 % bzw. 30 % der Dauer, wie beim Zurückstoßen).
+
+**Vorsprung der Premium-Helden:** Die Superfähigkeit lädt 20 % schneller (`Hero.ult_cooldown`, gilt auch für Lilli).
+
+Stichprobe vom 30.11.2026 (Level 33, 35 und 38, je 6 Kämpfe, Profil „durchschnitt“, der Held als Start):
+
+| Start | Siege | Schild am Ende (Level 33 / 35 / 38) |
+|---|---|---|
+| Dusty Jo (stärkster Gratis-Held) | 18 von 18 | 99 % / 93 % / 82 % |
+| Biker, zweiter Gegner mit 60 % | 17 von 18 | 74 % / 86 % / 99 % |
+| Biker, zweiter Gegner voll | 18 von 18 | 94 % / 95 % / 95 % |
+| Nerd (als Start, obwohl Verstärkung) | 17 von 18 | 86 % / 83 % / 100 % |
+
+Der Biker liegt damit vor Dusty Jo. Der Nerd ist als Start gleichauf und bekommt dazugerufen +30 % Schaden, wofür er
+gedacht ist. Die Stichprobe ist klein (6 Kämpfe je Level); den genauen Vorsprung legt das Balance-Labor fest.
+
+**Testschalter:** `--spezial=N` und `--super=N` setzen Spezial- und Superfähigkeit aller Champions auf Stufe N (wie
+`--faehigkeiten=N` für die Talente); im Autotest löst die Superfähigkeit damit gleich aus.
+
+**Geprüft:** `scripts/test.sh` (Zeilen „SMOKE nerd“ und „SMOKE biker“: gesperrt ohne Edelsteine, Kauf für 1.200, Typ),
+`--ultcheck` (Systemabsturz und Vollgas lösen aus), `--faehigkeiten=1` (Hack, Copy & Paste, Festgezurrt, Schwungmasse
+wirken), Bilder aus Kampf und Menüs. Auf einem echten Handy noch nicht gemessen; beide Modelle haben mehr Dreiecke als
+die bisherigen Helden.

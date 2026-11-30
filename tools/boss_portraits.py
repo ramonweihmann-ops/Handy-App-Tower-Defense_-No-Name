@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Boss-Porträts fürs Portal im Abenteuer-Pfad (game/ui/bosse/welt_NN.webp), freigegeben 20.11.2026.
 
-Je Welt (GameData.WORLDS) der Boss (letzte Gegnerart der Welt) von vorn, in der Färbung der Welt (eigene Gegner wie
-Urwaldriese und Tiefseekrake ungefärbt), gerendert mit game/tests/boss_portrait.gd, dann rund mit violettem Grund wie
-im Mockup „Boss je Welt“: 171 × 171 Pixel (57 Punkte × 3).
+Je Welt (GameData.WORLDS) der Boss von vorn: das eigene Boss-Modell der Welt (game/models/enemies_v2/bosse/<look>.glb,
+seit 30.11.2026 im Spiel) in seinen eigenen Farben; fehlt es noch, der eingefärbte Boss (letzte Gegnerart der Welt,
+eigene Gegner wie Urwaldriese und Tiefseekrake ungefärbt). Gerendert mit game/tests/boss_portrait.gd, dann rund mit
+violettem Grund wie im Mockup „Boss je Welt“: 171 × 171 Pixel (57 Punkte × 3).
 
 Aufruf: GODOT=/pfad/zu/godot python3 tools/boss_portraits.py     (braucht xvfb-run)
 """
@@ -16,6 +17,13 @@ OUT = os.path.join(GAME, 'ui', 'bosse')
 # Ausschnitt je Modell: Anteil der Figurhöhe von oben, Anteil der Breite (wie bei der Freigabe)
 FRAME = {'schleimmutter': (1.0, 0.62), 'koloss': (0.5, 0.5), 'urwaldriese': (0.5, 0.5), 'tiefseekrake': (0.8, 0.62)}
 OWN_LOOK = {'urwaldriese', 'tiefseekrake'}
+# Ausschnitt der eigenen Boss-Modelle (Kopf und Schultern gut erkennbar)
+LOOK_FRAME = {'bosse/schleimmutter_krone': (1.0, 0.62), 'bosse/zombie_koloss': (0.5, 0.5), 'bosse/frost_yeti': (0.55, 0.55),
+              'bosse/magma_golem': (0.6, 0.6), 'bosse/gift_kroete': (1.0, 0.7), 'bosse/kristall_kaefer': (1.0, 0.75),
+              'bosse/nashorn_krieger': (0.5, 0.5), 'bosse/nebel_geist': (0.75, 0.7), 'bosse/schatten_wesen': (0.5, 0.5),
+              'bosse/kristall_riese': (0.65, 0.65), 'bosse/juwelen_schnecke': (1.0, 0.8), 'bosse/edelstein_golem': (0.55, 0.55),
+              'bosse/sturm_wolke': (1.0, 0.75), 'bosse/schrott_koloss': (0.55, 0.55), 'bosse/fabrik_mutter': (1.0, 0.75),
+              'bosse/pilz_riese': (0.5, 0.55), 'bosse/schlangen_koenigin': (0.6, 0.6), 'bosse/schlangen_zauberin': (0.5, 0.5)}
 D = 171
 
 
@@ -25,6 +33,10 @@ def worlds():
     for m in re.finditer(r'\{"name": "([^"]+)", "kinds": \[([^\]]*)\](.*?)(?=\n\t\{"name"|\Z)', t[s:e], re.S):
         boss = [k.strip().strip('"') for k in m.group(2).split(',')][-1]
         tint = re.search(r'"tint": Color\(([^)]*)\)', m.group(3))
+        look = re.search(r'"boss_looks": \{"%s": "([a-z_]+)"\}' % boss, m.group(3))
+        if look and os.path.exists(os.path.join(GAME, 'models', 'enemies_v2', 'bosse', look.group(1) + '.glb')):
+            yield 'bosse/' + look.group(1), '1,1,1'
+            continue
         yield boss, (tint.group(1).replace(' ', '') if tint and boss not in OWN_LOOK else '1,1,1')
 
 
@@ -47,7 +59,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     tmp = tempfile.mkdtemp()
     for i, (boss, tint) in enumerate(worlds(), 1):
-        frac, wfrac = FRAME[boss]
+        frac, wfrac = LOOK_FRAME.get(boss, FRAME.get(boss, (0.6, 0.6)))
         png = os.path.join(tmp, 'w%02d.png' % i)
         subprocess.run(['xvfb-run', '-a', '-s', '-screen 0 1280x1800x24', godot, '--path', GAME, '--resolution', '512x512',
                         '-s', 'tests/boss_portrait.gd', '--', 'res://models/enemies_v2/%s.glb' % boss, png, tint, str(frac), str(wfrac)],
