@@ -207,6 +207,69 @@ def mirror_x(o, name=None):
 
 # ---------------------------------------------------------------- Farben je Ecke
 
+# Licht im Kampf: Flächen erscheinen dort deutlich heller als ihre Grundfarbe und leicht ins Violette verschoben
+# (01.12.2026 mit Würfeln in zwei Welten gemessen: Grundfarbe 0,40/0,58/0,60 kommt als 0,65/0,85/0,94 an, das sind
+# linear die Faktoren 2,85 / 2,35 / 2,7 für Rot, Grün, Blau). Helle, wenig gesättigte Steintöne bleichen dadurch zu
+# Weiß aus. Damit die Figuren im Kampf so aussehen wie in der Vorlage, werden alle Grundfarben (Farbe je Ecke, feste
+# Materialfarben, bemalte Haut) um diese Faktoren dunkler abgelegt. Leuchten bleibt, wie es ist.
+GAME_LIGHT = np.asarray((2.85, 2.35, 2.7), np.float32)
+
+def _enc(c):
+    c = np.clip(np.asarray(c, np.float32), 0, 1)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+
+def _dec(c):
+    c = np.clip(np.asarray(c, np.float32), 0, 1)
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+def game_color(c):
+    """Farbe (sRGB, so wie sie im Kampf aussehen soll) -> abzulegender sRGB-Wert"""
+    return _enc(_dec(c) / GAME_LIGHT)
+
+
+def fit_game_light():
+    """feste Materialfarben und bemalte Hautbilder auf das Licht im Kampf abstimmen (einmal am Ende des Baus)"""
+    done = set()
+    for o in bpy.data.objects:
+        if o.type != 'MESH':
+            continue
+        for slot in o.material_slots:
+            m = slot.material
+            if m is None or m.name in done or not m.use_nodes or m.name.startswith("Kantig_stein") or m.name.startswith("Kantig_metall") \
+                    or m.name.startswith("Kantig_haut") or m.name.startswith("Kantig_glanz"):
+                continue
+            done.add(m.name)
+            p = m.node_tree.nodes.get("Principled BSDF")
+            if p is None:
+                continue
+            inp = p.inputs["Base Color"]
+            if inp.is_linked:
+                node = inp.links[0].from_node
+                img = getattr(node, "image", None)
+                if img is not None and img.name not in done:
+                    done.add(img.name)
+                    n = img.size[0] * img.size[1]
+                    px = np.zeros(n * 4, np.float32); img.pixels.foreach_get(px); px = px.reshape(-1, 4)
+                    px[:, :3] = game_color(px[:, :3])
+                    img.pixels.foreach_set(px.ravel()); img.update()
+            else:
+                c = inp.default_value
+                inp.default_value = (c[0] / GAME_LIGHT[0], c[1] / GAME_LIGHT[1], c[2] / GAME_LIGHT[2], c[3])
+
+
+_variante_roh = variante
+
+def variante(name, basis):
+    """wie in boss_aufsatz, aber am Ende des Baus werden die Farben auf das Licht im Kampf abgestimmt"""
+    def deco(f):
+        def build(arm, body):
+            f(arm, body)
+            fit_game_light()
+        build.__doc__ = f.__doc__
+        return _variante_roh(name, basis)(build)
+    return deco
+
+
 TONES = {}
 
 def tone(name, color, kind="stein", var=0.05, edge=0.14, ao=0.55, shade=None):
@@ -288,9 +351,8 @@ def bake_tones(o, light_top=0.10, seed=3, ao_dist=0.12, extra=None):
             if extra is not None:
                 col = extra(v.co, n, col, slot_names[pl.material_index][4:])
             # Werte als sRGB ablegen: Godot (Compatibility-Renderer) behandelt die Farbe je Ecke wie eine sRGB-Farbe
-            # und rechnet sie selbst nach linear um (01.12.2026 mit zwei Würfeln gleicher Farbe gemessen; linear
-            # abgelegt kam die Farbe zu dunkel und zu satt an). In Blender wirken die Farben dadurch zu hell.
-            layer.data[li].color = (*np.clip(col, 0, 1), 1.0)
+            # und rechnet sie selbst nach linear um (01.12.2026 mit Würfeln gemessen); dazu das Licht im Kampf.
+            layer.data[li].color = (*game_color(np.clip(col, 0, 1)), 1.0)
     me.color_attributes.active_color = layer
     me.color_attributes.render_color_index = me.color_attributes.find("Farbe")
     # Ton-Materialien durch je ein Material je Art ersetzen
