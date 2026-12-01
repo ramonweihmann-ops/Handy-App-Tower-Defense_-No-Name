@@ -328,5 +328,125 @@ def leerenfluegler(arm, body):
     print("LEERENFLUEGLER", len(g.data.loop_triangles), "Dreiecke")
 
 
+def star_solid(name, Ro, Ri, peak, droop, depth, phase=90.0, n=5, bevel=0.008):
+    """liegender Stern: Zacken mit Grat von der erhöhten Mitte zu den Spitzen, unten flach. phase: Richtung der ersten Zacke"""
+    vs = [Vector((0, 0, peak))]
+    for k in range(2 * n):
+        a = RAD(phase + k * 180.0 / n); r = Ro if k % 2 == 0 else Ri
+        vs.append(Vector((r * math.cos(a), r * math.sin(a), -droop if k % 2 == 0 else 0.0)))
+    m = len(vs)
+    vs.append(Vector((0, 0, -depth)))
+    faces = [[0, 1 + k, 1 + (k + 1) % (2 * n)] for k in range(2 * n)] + [[m, 1 + (k + 1) % (2 * n), 1 + k] for k in range(2 * n)]
+    return from_faces(name, vs, faces, thick=0.0, bevel=bevel, segs=1)
+
+
+@variante("schlund_panzer", "panzerkaefer")
+def sternenpanzer(arm, body):
+    """Sternenpanzer: dunkler Leib auf sechs dicken, gegliederten Beinen mit goldenen Krallen; darauf ein großer
+    Stern aus Panzerplatten mit goldenem Stern in der Mitte und cyan leuchtendem Rand, seitlich je eine spitze
+    Schulterplatte; vorn der Kopf mit Fächerhelm, V-Visier, Augen, Wangenfugen und Kinnschnabel."""
+    remove_body(body)
+    M = schlund_tones()
+    K = 0.00083
+    L = px_map(630, 920, K)                       # Bildpunkte der Vorlage (Ausschnitt 1320 × 990) -> Modell
+    xz = lambda px, py: (L(px, py).x, L(px, py).z)
+    mx = lambda pts: [(-x, z) for x, z in reversed(pts)]
+    stone, plain = [], []
+    def add(o, tn, bone):
+        tag(o, lambda co: {bone: 1.0})
+        (plain if tn in ("glow", "eye", "iris", "pupil", "shine") else stone).append(give(o, M[tn]) if tn in M and not o.data.materials else o)
+        return o
+
+    # --- Leib: dunkler kantiger Kern
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * 0.36, v.co.y * 0.33, v.co.z * 0.19)) + Vector((0, 0.03, 0.33))
+    add(give(harden(finish("Leib", bm, smooth=False), 0.008, 1, angle=10), M["core"]), "core", "Body")
+
+    # --- Stern auf dem Rücken (nach vorn geneigt, damit man ihn von vorn oben sieht), darunter der leuchtende Rand
+    tilt = 43.0; SC = Vector((0, 0.04, 0.575))
+    star = star_solid("Stern", 0.3, 0.125, 0.05, 0.02, 0.06)
+    add(give(place(star, loc=SC, rot=(tilt, 0, 0)), M["plate"]), "plate", "Body")
+    glow = star_solid("Sternlicht", 0.325, 0.155, 0.02, 0.02, 0.03, bevel=0.0)
+    add(give(place(glow, loc=SC + Vector((0, 0.012, -0.03)), rot=(tilt, 0, 0)), M["glow"]), "glow", "Body")
+    gs = star_solid("Goldstern", 0.092, 0.04, 0.04, 0.0, 0.02, bevel=0.004)
+    add(give(place(gs, loc=SC + Vector((0, -0.04, 0.04)), rot=(tilt + 6, 0, 0)), M["gold"]), "gold", "Body")
+
+    # --- Schulterplatten: je eine große spitze Platte mit Grat und eine kleinere davor
+    def P(px, py, y):
+        v = L(px, py); return (v.x, y, v.z)
+    nrm = Vector((-0.25, -0.62, 0.74)).normalized()                         # die Platten liegen schräg: oben hinten, unten vorn
+    def lens(nm, outline, ridge_pt, rise, under):
+        c = Vector(ridge_pt)
+        return hull(nm, [Vector(q) for q in outline] + [c + nrm * rise, c - nrm * under], bevel=0.009)
+    big = lens("Schulter_L", [P(45, 415, 0.04), P(245, 226, 0.14), P(425, 285, 0.06), P(440, 425, -0.08), P(295, 488, -0.1)], P(250, 350, 0.02), 0.045, 0.035)
+    small = lens("Schulter_vorn_L", [P(272, 388, -0.12), P(382, 318, -0.06), P(445, 420, -0.14), P(402, 522, -0.2), P(300, 482, -0.19)], P(362, 425, -0.15), 0.035, 0.03)
+    for o, tn in ((big, "plate2"), (small, "plate")):
+        add(give(o, M[tn]), tn, "Body"); add(give(mirror_x(o, o.name[:-1] + "R"), M[tn]), tn, "Body")
+    for s_ in (-1, 1):                                                      # cyan Fuge unter den Schulterplatten
+        o = hull("Schulterlicht%d" % s_, [(s_ * x, y, z) for x, y, z in (P(815, 300, -0.06), P(1010, 420, -0.02), P(1150, 440, 0.06), P(1000, 455, -0.02), P(830, 440, -0.1))] + [(s_ * 0.2, 0.05, 0.36)], bevel=0.0)
+        add(give(o, M["glow"]), "glow", "Body")
+
+    # --- Kopf: Fächerhelm aus fünf Platten, V-Visier, Augen, Wangenfugen, Kinnschnabel
+    HC = Vector((0.0, -0.2, L(0, 590).z)); HR = 0.185
+    fan = [(xz(630, 335), xz(548, 372), xz(590, 560), xz(630, 598), xz(670, 560), xz(712, 372)),
+           (xz(712, 372), xz(670, 560), xz(700, 555), xz(790, 470), xz(775, 420)),
+           (xz(775, 420), xz(790, 470), xz(848, 492), xz(820, 452))]
+    add(give(sphere_plate("Helm_Mitte", list(fan[0]), HC, HR + 0.03, 0.04, ridge=(xz(630, 335), xz(630, 598)), peak=0.015, width=0.05, cuts=1), M["plate"]), "plate", "Head")
+    for k, pts in enumerate(fan[1:]):
+        tn = "plate2" if k == 0 else "plate"
+        add(give(sphere_plate("Helm_R%d" % k, list(pts), HC, HR + 0.02 - 0.006 * k, 0.04, cuts=1), M[tn]), tn, "Head")
+        add(give(sphere_plate("Helm_L%d" % k, mx(list(pts)), HC, HR + 0.02 - 0.006 * k, 0.04, cuts=1), M[tn]), tn, "Head")
+    brow = [xz(632, 598), xz(700, 556), xz(850, 492), xz(858, 520), xz(725, 600), xz(645, 632)]
+    for nm, pts in (("Visier_R", brow), ("Visier_L", mx(brow))):
+        add(give(sphere_plate(nm, pts, HC, HR + 0.036, 0.04, cuts=1), M["plate"]), "plate", "Head")
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=HR - 0.01)
+    for v in bm.verts:
+        v.co += HC
+    add(give(harden(finish("Kopfkern", bm, smooth=False), 0.005, 1, angle=10), M["core"]), "core", "Head")
+    for o in schlund_eyes(HC, HR - 0.012, abs(L(558, 0).x), L(0, 612).z, 0.036, M, look_in=0.25):
+        tag(o, lambda co: {"Head": 1.0}); plain.append(o)
+    slot = [xz(790, 572), xz(815, 590), xz(775, 668), xz(752, 650)]
+    for nm, pts in (("R", slot), ("L", mx(slot))):
+        add(give(sphere_plate("Wangenlicht_" + nm, pts, HC, HR + 0.004, 0.015, cuts=1, bevel=0.0), M["glow"]), "glow", "Head")
+    chin = [xz(630, 660), xz(565, 668), xz(540, 690), xz(575, 745), xz(630, 765), xz(685, 745), xz(720, 690), xz(695, 668)]
+    add(give(sphere_plate("Kinn", chin, HC, HR + 0.02, 0.04, ridge=(xz(630, 660), xz(630, 765)), peak=0.012, width=0.04, cuts=1), M["chin"]), "chin", "Head")
+
+    # --- sechs Beine: dunkles Gelenk, violette Glieder, goldene Kralle
+    B = lambda n, tail=False: arm.matrix_world @ (arm.data.bones[n].tail_local if tail else arm.data.bones[n].head_local)
+    for leg in ("LegFL", "LegFR", "LegML", "LegMR", "LegBL", "LegBR"):
+        hip, knee0, foot = B(leg + "_Up"), B(leg + "_Up", True), B(leg + "_Lo", True)
+        out = Vector((foot.x - hip.x, foot.y - hip.y, 0)).normalized()
+        big_ = 1.0 if leg[3] != "B" else 0.85
+        knee = knee0 + out * 0.05 + Vector((0, 0, 0.2))
+        foot = Vector((foot.x, foot.y, 0.0)) + out * 0.1
+        hip = hip - out * 0.05 + Vector((0, 0, 0.06))
+        add(give(limb(leg + "_Gelenk", [hip, hip.lerp(knee, 0.5) + Vector((0, 0, 0.02)), knee], [0.07 * big_, 0.072 * big_, 0.066 * big_], segs=6, bevel=0.006), M["core"]), "core", leg + "_Up")
+        top = hip.lerp(knee, 0.55) + Vector((0, 0, 0.045))
+        side = out.cross(Vector((0, 0, 1)))
+        add(give(hull(leg + "_Oberplatte", [hip.lerp(knee, 0.15) + Vector((0, 0, 0.06)) + side * 0.055, hip.lerp(knee, 0.15) + Vector((0, 0, 0.06)) - side * 0.055,
+                                           knee + Vector((0, 0, 0.065)) + side * 0.06, knee + Vector((0, 0, 0.065)) - side * 0.06, top + Vector((0, 0, 0.04)),
+                                           knee + out * 0.07 + Vector((0, 0, 0.01)), hip.lerp(knee, 0.3), knee - Vector((0, 0, 0.01))], bevel=0.008), M["plate2"]), "plate2", leg + "_Up")
+        ankle = Vector((foot.x, foot.y, 0.095))
+        pts = [knee + out * 0.03 + Vector((0, 0, 0.01)), knee.lerp(ankle, 0.34) + out * 0.085, knee.lerp(ankle, 0.67) + out * 0.07, ankle]
+        rad = [0.078 * big_, 0.074 * big_, 0.066 * big_, 0.058 * big_]
+        for k in range(3):                                                  # drei Glieder mit Fugen
+            a, b = pts[k], pts[k + 1]; d = (b - a).normalized() * 0.006
+            add(give(limb("%s_Glied%d" % (leg, k), [a + d, b - d], [rad[k], rad[k + 1]], segs=6, roll=0, bevel=0.008), M["plate" if k != 1 else "plate2"]), "plate", leg + "_Lo")
+        r = 0.052 * big_
+        add(give(hull(leg + "_Kralle", [ankle + side * r + Vector((0, 0, 0.012)), ankle - side * r + Vector((0, 0, 0.012)), ankle - out * r + Vector((0, 0, 0.012)), ankle + out * r + Vector((0, 0, 0.012)),
+                                        foot + out * 0.03 + side * r * 0.6, foot + out * 0.03 - side * r * 0.6, foot - out * 0.025 + side * r * 0.7, foot - out * 0.025 - side * r * 0.7], bevel=0.008), M["gold"]), "gold", leg + "_Lo")
+
+    g = join_parts(stone, "Sternenpanzer")
+    bake_tones(g, light_top=0.12, seed=41, ao_dist=0.1)
+    g = join_final(g, plain, "Sternenpanzer")
+    flat_normals(g)
+    bind_tagged(g, arm, "Body")
+    g.data.calc_loop_triangles()
+    print("STERNENPANZER", len(g.data.loop_triangles), "Dreiecke")
+
+
 if __name__ == "__main__":
     run(VAR, OUT)
