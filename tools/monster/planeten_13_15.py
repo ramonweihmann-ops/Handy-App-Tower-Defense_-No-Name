@@ -28,10 +28,20 @@ def body_masks(T):
 
 
 def keep_wings(body, x_min=0.5):
-    """vom Tentakler nur die Flügel behalten: alle Flächen, deren Mitte weiter als x_min seitlich liegt"""
+    """vom Tentakler nur die Flügel behalten: Flächen weiter als x_min seitlich, ohne die roten Greifzangen (die
+    Farbe wird am Original geprüft, bevor die Haut neu bemalt ist: deshalb vor commit() aufrufen)"""
     mw = body.matrix_world
+    m, tex, img, px = body_texture(body)
+    h, w = px.shape[:2]
+    red = np.maximum(hue_mask(px, 0.02, 0.06, 0.35), hue_mask(px, 0.97, 0.05, 0.3))
+    uvl = body.data.uv_layers.active.data
     bm = bmesh.new(); bm.from_mesh(body.data); bm.faces.ensure_lookup_table()
-    kill = [f for f in bm.faces if abs((mw @ f.calc_center_median()).x) < x_min]
+    kill = []
+    for f, poly in zip(bm.faces, body.data.polygons):
+        u = sum(uvl[li].uv.x for li in poly.loop_indices) / len(poly.loop_indices)
+        v = sum(uvl[li].uv.y for li in poly.loop_indices) / len(poly.loop_indices)
+        if abs((mw @ f.calc_center_median()).x) < x_min or red[min(h - 1, int(v * h)), min(w - 1, int(u * w))] > 0.5:
+            kill.append(f)
     bmesh.ops.delete(bm, geom=kill, context='FACES')
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bm.to_mesh(body.data); bm.free(); body.data.update()
@@ -241,12 +251,11 @@ def laternenflatterer(arm, body):
     leuchtendem Fenster, in dem die Augen unter strengen Brauen sitzen, Silberkappen oben und unten mit Amethyst,
     steinerne Fledermausflügel. Vom Tentakler bleiben nur die Flügel, die Laterne ersetzt den Körper."""
     M = mond_mats()
+    keep_wings(body, 0.45)
     T = texels(body); K = body_masks(T)
     paint(T, K["teal"], gradient((0.24, 0.34, 0.36), (0.42, 0.55, 0.56), fbm3(T["P"], 4.0, 262, 3)), keep_shading=0.45)
-    commit(T, strength=1.0)
     paint(T, K["beige"], (0.8, 0.83, 0.88), keep_shading=0.5)
     commit(T, strength=1.0)
-    keep_wings(body, 0.45)
     c = bone_pt(arm, "Bone_001", 0.5)
     parts = []
     R_, H_ = 0.5, 0.42
@@ -397,6 +406,7 @@ def maskenflieger(arm, body):
     """Tempelplanet, mittel: Maskenflieger – fliegende Tempelmaske aus Sandstein mit goldenem Rahmen, türkiser Stirnbahn,
     strengen indigoblauen Brauen und breiten Flügeln in Türkis mit Goldkante. Vom Tentakler bleiben nur die Flügel."""
     M = tempel_mats()
+    keep_wings(body, 0.45)
     T = texels(body); K = body_masks(T)
     P = T["P"]
     bands = np.clip(1 - np.abs(((np.abs(P[..., 0]) * 5.0) % 1.0) - 0.5) / 0.08, 0, 1)
@@ -406,7 +416,6 @@ def maskenflieger(arm, body):
     paint(T, K["teal"] * edge, (1.0, 0.74, 0.22), keep_shading=0.4)
     paint(T, K["beige"], (1.0, 0.74, 0.22), keep_shading=0.45)
     commit(T, strength=1.0)
-    keep_wings(body, 0.45)
     c = bone_pt(arm, "Bone_001", 0.5)
     k_ = 1.35
     parts = [plate("Maskenrahmen", c + Vector((0, 0.02, 0.05)) * 1.0, (0.42 * k_, 0.2 * k_, 0.52 * k_), M["gold"])]
