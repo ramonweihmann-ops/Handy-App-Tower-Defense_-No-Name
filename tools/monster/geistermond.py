@@ -12,17 +12,17 @@ from kantig import _ang_u
 
 def mond_tones():
     return {
-        "hood": tone("Haube", (0.46, 0.66, 0.68), var=0.05, edge=0.14, ao=0.26, shade=(0.24, 0.40, 0.46)),
-        "scarf": tone("Schal", (0.40, 0.60, 0.63), var=0.05, edge=0.16, ao=0.26, shade=(0.22, 0.37, 0.44)),
-        "body": tone("Leib", (0.42, 0.62, 0.64), var=0.05, edge=0.14, ao=0.26, shade=(0.22, 0.37, 0.44)),
-        "face": tone("Gesicht", (0.66, 0.97, 0.80), kind="haut", var=0.0, edge=0.04, ao=0.22, shade=(0.40, 0.76, 0.63)),
-        "ear": tone("Ohr", (0.62, 0.95, 0.78), kind="haut", var=0.09, edge=0.10, ao=0.3, shade=(0.34, 0.68, 0.56)),
-        "silver": tone("Silber", (0.67, 0.70, 0.77), kind="metall", var=0.05, edge=0.24, ao=0.34, shade=(0.40, 0.44, 0.55)),
+        "hood": tone("Haube", (0.40, 0.58, 0.60), var=0.05, edge=0.14, ao=0.26, shade=(0.20, 0.33, 0.38)),
+        "scarf": tone("Schal", (0.33, 0.50, 0.53), var=0.05, edge=0.16, ao=0.26, shade=(0.17, 0.29, 0.34)),
+        "body": tone("Leib", (0.36, 0.54, 0.56), var=0.05, edge=0.14, ao=0.26, shade=(0.18, 0.30, 0.35)),
+        "face": tone("Gesicht", (0.63, 0.95, 0.78), kind="haut", var=0.0, edge=0.04, ao=0.22, shade=(0.36, 0.72, 0.58)),
+        "ear": tone("Ohr", (0.60, 0.93, 0.76), kind="haut", var=0.09, edge=0.10, ao=0.3, shade=(0.33, 0.66, 0.54)),
+        "silver": tone("Silber", (0.70, 0.73, 0.79), kind="metall", var=0.05, edge=0.24, ao=0.34, shade=(0.40, 0.44, 0.54)),
         "nick": tone("Kerbe", (0.56, 0.59, 0.67), kind="metall", var=0.02, edge=0.0, ao=0.1),
-        "brow": tone("Braue", (0.47, 0.28, 0.72), var=0.03, edge=0.2, ao=0.2, shade=(0.28, 0.15, 0.48)),
-        "membrane": tone("Flughaut", (0.32, 0.49, 0.53), var=0.05, edge=0.14, ao=0.22, shade=(0.18, 0.30, 0.36)),
-        "frame": tone("Rahmen", (0.27, 0.40, 0.45), var=0.04, edge=0.18, ao=0.22, shade=(0.14, 0.22, 0.28)),
-        "roof": tone("Dach", (0.47, 0.51, 0.69), var=0.04, edge=0.16, ao=0.22, shade=(0.27, 0.30, 0.48)),
+        "brow": tone("Braue", (0.43, 0.25, 0.66), var=0.03, edge=0.2, ao=0.2, shade=(0.25, 0.13, 0.44)),
+        "membrane": tone("Flughaut", (0.29, 0.44, 0.48), var=0.05, edge=0.14, ao=0.22, shade=(0.16, 0.27, 0.32)),
+        "frame": tone("Rahmen", (0.24, 0.35, 0.39), var=0.04, edge=0.18, ao=0.22, shade=(0.12, 0.19, 0.24)),
+        "roof": tone("Dach", (0.47, 0.51, 0.68), var=0.04, edge=0.16, ao=0.22, shade=(0.27, 0.30, 0.47)),
         "gem": look("Amethyst", (0.62, 0.40, 0.88), rough=0.16, emit=(0.45, 0.2, 0.8), strength=0.3),
         "eye": look("Augenweiss", (0.82, 0.90, 0.80), rough=0.3),
         "pupil": look("Pupille", (0.10, 0.14, 0.24), rough=0.15),
@@ -157,9 +157,15 @@ def geisterlein(arm, body):
     # --- Leib: kantige Schale unter dem Schal; Schweif als große gebogene Flosse mit Grat, Spitze am Boden
     stone.append(give(limb("Leib", [(0, 0, 0.30), (-0.008, 0, 0.215), (-0.02, 0, 0.14), (-0.028, 0, 0.094)],
                            [(0.185, 0.178), (0.176, 0.166), (0.125, 0.116), 0.0], segs=10, roll=18, bevel=0.006), M["body"]))
-    stone.append(give(hull("Schweif", [(-0.168, 0.0, 0.222), (-0.222, 0.0, 0.118), (-0.128, 0.0, 0.003), (-0.07, 0.0, 0.1),
-                                       (-0.165, -0.056, 0.17), (-0.145, -0.04, 0.06), (-0.165, 0.056, 0.17), (-0.145, 0.04, 0.06),
-                                       (-0.1, -0.06, 0.2), (-0.1, 0.06, 0.2), (-0.05, 0.0, 0.14)], bevel=0.007), M["body"]))
+    # Schweif: geschwungen wie ein Komma (Umriss aus der Vorlage), mit Grat vorn und hinten, Spitze am Boden
+    tx = lambda px: (px - 525) * 0.000843 / 0.97; tz = lambda py: (1000 - py) * 0.000843
+    chain = [((360, 735), (470, 845), 0.06), ((345, 757), (435, 862), 0.056), ((305, 812), (408, 878), 0.05), ((292, 870), (386, 908), 0.04),
+             ((312, 932), (379, 950), 0.028), ((352, 977), (383, 975), 0.014), ((386, 997), (386, 997), 0.0)]
+    frames = []
+    for (ox, oy), (ix, iy), t in chain:
+        o = Vector((tx(ox), 0, tz(oy))); n_ = Vector((tx(ix), 0, tz(iy))); m = (o + n_) / 2
+        frames.append([o, m + Vector((0, -t, 0)), n_, m + Vector((0, t, 0))])
+    stone.append(give(sweep("Schweif", frames, bevel=0.006), M["body"]))
 
     g = join_parts(stone, "Geisterlein")
     bake_tones(g, light_top=0.12, seed=13)

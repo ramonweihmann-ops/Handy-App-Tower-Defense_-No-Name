@@ -287,7 +287,10 @@ def bake_tones(o, light_top=0.10, seed=3, ao_dist=0.12, extra=None):
             col = col * (1 - k) + shade * k
             if extra is not None:
                 col = extra(v.co, n, col, slot_names[pl.material_index][4:])
-            layer.data[li].color = (*lin(np.clip(col, 0, 1)), 1.0)
+            # Werte als sRGB ablegen: Godot (Compatibility-Renderer) behandelt die Farbe je Ecke wie eine sRGB-Farbe
+            # und rechnet sie selbst nach linear um (01.12.2026 mit zwei Würfeln gleicher Farbe gemessen; linear
+            # abgelegt kam die Farbe zu dunkel und zu satt an). In Blender wirken die Farben dadurch zu hell.
+            layer.data[li].color = (*np.clip(col, 0, 1), 1.0)
     me.color_attributes.active_color = layer
     me.color_attributes.render_color_index = me.color_attributes.find("Farbe")
     # Ton-Materialien durch je ein Material je Art ersetzen

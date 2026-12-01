@@ -12,11 +12,11 @@ from kantig import *
 
 def schlund_tones():
     return {
-        "plate": tone("Platte", (0.68, 0.47, 0.90), var=0.06, edge=0.26, ao=0.3, shade=(0.34, 0.20, 0.60)),
-        "plate2": tone("Platte_dunkel", (0.52, 0.34, 0.80), var=0.06, edge=0.26, ao=0.3, shade=(0.26, 0.15, 0.50)),
-        "chin": tone("Kinn", (0.58, 0.38, 0.84), var=0.05, edge=0.3, ao=0.3, shade=(0.28, 0.16, 0.52)),
-        "core": tone("Kern", (0.17, 0.12, 0.44), var=0.10, edge=0.22, ao=0.35, shade=(0.07, 0.04, 0.22)),
-        "arm": tone("Fluegelarm", (0.27, 0.20, 0.64), var=0.08, edge=0.3, ao=0.3, shade=(0.12, 0.08, 0.36)),
+        "plate": tone("Platte", (0.62, 0.43, 0.87), var=0.06, edge=0.26, ao=0.3, shade=(0.32, 0.19, 0.57)),
+        "plate2": tone("Platte_dunkel", (0.47, 0.31, 0.75), var=0.06, edge=0.26, ao=0.3, shade=(0.24, 0.14, 0.47)),
+        "chin": tone("Kinn", (0.52, 0.34, 0.80), var=0.05, edge=0.3, ao=0.3, shade=(0.26, 0.15, 0.50)),
+        "core": tone("Kern", (0.15, 0.10, 0.40), var=0.10, edge=0.22, ao=0.35, shade=(0.06, 0.04, 0.20)),
+        "arm": tone("Fluegelarm", (0.22, 0.16, 0.56), var=0.08, edge=0.3, ao=0.3, shade=(0.10, 0.07, 0.32)),
         "gold": tone("Gold", (0.96, 0.66, 0.20), kind="metall", var=0.08, edge=0.22, ao=0.3, shade=(0.62, 0.32, 0.10)),
         "glow": look("Fugenlicht", (0.10, 0.80, 0.95), rough=0.3, emit=(0.05, 0.8, 1.0), strength=0.9),
         "eye": look("Augenweiss", (0.93, 0.95, 1.0), rough=0.3),
