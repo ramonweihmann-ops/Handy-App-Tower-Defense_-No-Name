@@ -674,7 +674,8 @@ static func wave_pause(before_final := false) -> float:
 ## bleibt danach dabei. Nur im Abenteuer (easy = true), der Multiplayer hat seine eigene Abstimmung. Labor: --haerter=x
 const HARDEN_FROM := 36
 const HARDEN_RAMP := 10
-static var HARDEN := 1.0
+## 1,5 seit 01.12.2026: Siegquote „durchschnitt“ Level 40–150 von etwa 95 % auf etwa 74 % (2,0 wären etwa 46 %)
+static var HARDEN := 1.5
 
 
 static func harden(level: int) -> float:
