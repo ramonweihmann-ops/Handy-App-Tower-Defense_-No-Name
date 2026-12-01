@@ -172,3 +172,39 @@ bringen, bevor es nach `game/models/` kommt. Die großen Fassungen sind für Moc
 
 Ergebnis: importierte Dateien 225 MB → 104 MB, die App damit etwa 130 MB (gemessen wird beim nächsten Bau).
 Geprüft: jedes der 27 Modelle vorher und nachher von vorn gerendert, Kampfbilder vorher/nachher, `scripts/test.sh`.
+
+## Planeten 13–15: kantige Steinfiguren (01.12.2026, in Abstimmung)
+
+Die Welten 25–30 (Geistermond, Tempelplanet, Schwarzes Loch) bekommen je vier eigene Figuren nach den Entwürfen vom
+09.11. (`Vorlage_Raw/Gegner_51_150_v1/Freigabe_v3_2026_11_09/planet_13…15_uebersicht.png`). Der erste Nachbau
+(`tools/monster/planeten_13_15.py`, Aufsätze auf den Grundmodellen) fiel im Mockup durch: „komplett überarbeiten,
+alle Komponenten haben nur geringe Ähnlichkeit mit der Vorlage, die Detailtiefe ist nicht ausreichend“. Seitdem wird
+jede Figur aus klar geschnittenen Teilen gebaut, mit Maßen, die aus der Vorlage abgegriffen sind.
+
+| Datei | Figuren |
+|---|---|
+| `tools/monster/kantig.py` | Baukasten: `hull`, `slab_xz`, `from_faces`, `sweep`, `arc_slab`, `limb`, `ngon_ring`, `frustum`, `chain_blocks`, `ridge_plate`, `pyramid_gem`, `open_shell`, `tone`/`bake_tones`, `tag`/`bind_tagged`, `guard_first`, `join_final` |
+| `tools/monster/geistermond.py` | Geisterlein (Schleimling-Skelett), Laternenflatterer (Tentakler-Skelett) |
+| `tools/monster/geistermond_ritter.py` | Steinritter (Brecher), Mondgeist (Koloss, ohne Beine: Schildleib) |
+| `tools/monster/tempelplanet.py` | Skarabäus-Krabbler (Panzerkäfer), Maskenflieger (Tentakler), Steinwächter (Brecher), Tempelkoloss (Koloss) |
+| `tools/monster/schlund.py` | Schattenkugel (Schleimling), Leerenflügler (Tentakler), Sternenpanzer (Panzerkäfer); Platten auf der Kugel mit `sphere_plate` |
+
+Regeln, die sich dabei ergeben haben:
+
+- **Maße aus der Vorlage:** Ausschnitt der Figur vergrößern, mit `px_map` Bildpunkte in Modellmaße umrechnen. Ist die
+  Figur im Entwurf leicht gedreht (Geisterlein: 14°), die Drehung herausrechnen und im selben Winkel vergleichen.
+- **Farbe je Ecke statt Textur:** `tone()` gibt jedem Teil einen Ton, `bake_tones()` malt ihn je Ecke ins Netz (ruhige
+  Maserung, Ecken dunkler, gebrochene Kanten heller). Scharf in jeder Größe, keine Bilddateien.
+- **Godot und die Farbe je Ecke (geprüft 01.12.2026):** Godot behandelt die Werte wie sRGB und rechnet sie selbst nach
+  linear um; `bake_tones()` legt sie deshalb als sRGB ab. Und: Für das erste Material eines Netzes setzt Godot die
+  Farbe je Ecke nicht. `join_final()` stellt deshalb ein Teil mit fester Farbe nach vorn, `guard_first()` setzt bei
+  Netzen ohne solches Teil ein winziges verstecktes Dreieck davor.
+- **Eingezogene Umrisse:** vor `bmesh.ops.triangulate` die Flächenrichtung berechnen (`face.normal_update()`), sonst
+  zerlegt Blender sie falsch.
+- **Flügel und Beine:** Gewichte schon am Einzelteil setzen (`tag`), am Ende `bind_tagged`. Flügel nach Abstand von
+  der Mitte auf die fünf Flügelknochen verteilt, Beine starr je Knochen.
+- **Prüfen:** Vergleich deckungsgleich zur Vorlage (Blender), dazu ein Bild aus Godot (`game/tests/boss_portrait.gd`)
+  und Kampfbilder mit `--monster-aussehen=` / `--boss-aussehen=`. Für Farben gilt das Godot-Bild.
+
+Noch offen: Freigabe der Figuren im Mockup, danach Zuordnung zu den Welten 25–30 (`GameData.WORLDS`, `Models.LOOK_DATA`),
+Portal-Bilder, Tests.
