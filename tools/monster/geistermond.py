@@ -20,15 +20,15 @@ def mond_tones():
         "silver": tone("Silber", (0.74, 0.77, 0.83), kind="metall", var=0.04, edge=0.2, ao=0.32, shade=(0.44, 0.48, 0.58)),
         "nick": tone("Kerbe", (0.56, 0.59, 0.67), kind="metall", var=0.02, edge=0.0, ao=0.1),
         "brow": tone("Braue", (0.47, 0.28, 0.72), var=0.03, edge=0.2, ao=0.2, shade=(0.28, 0.15, 0.48)),
-        "membrane": tone("Flughaut", (0.30, 0.46, 0.50), var=0.05, edge=0.12, ao=0.38),
-        "frame": tone("Rahmen", (0.25, 0.37, 0.41), var=0.05, edge=0.16, ao=0.38),
-        "roof": tone("Dach", (0.46, 0.50, 0.67), var=0.05, edge=0.16, ao=0.38),
+        "membrane": tone("Flughaut", (0.32, 0.49, 0.53), var=0.05, edge=0.14, ao=0.22, shade=(0.18, 0.30, 0.36)),
+        "frame": tone("Rahmen", (0.27, 0.40, 0.45), var=0.04, edge=0.18, ao=0.22, shade=(0.14, 0.22, 0.28)),
+        "roof": tone("Dach", (0.47, 0.51, 0.69), var=0.04, edge=0.16, ao=0.22, shade=(0.27, 0.30, 0.48)),
         "gem": look("Amethyst", (0.62, 0.40, 0.88), rough=0.16, emit=(0.45, 0.2, 0.8), strength=0.3),
         "eye": look("Augenweiss", (0.82, 0.90, 0.80), rough=0.3),
         "pupil": look("Pupille", (0.10, 0.14, 0.24), rough=0.15),
         "shine": look("Glanzpunkt", (1, 1, 1), rough=0.2, emit=(1, 1, 1), strength=1.5),
         "mouth": look("Mund", (0.20, 0.42, 0.38), rough=0.6),
-        "glass": look("Laternenlicht", (0.64, 0.96, 0.79), rough=0.35, emit=(0.45, 0.95, 0.7), strength=0.55),
+        "glass": look("Laternenlicht", (0.62, 0.95, 0.77), rough=0.35, emit=(0.35, 0.9, 0.62), strength=0.08),
     }
 
 
@@ -169,6 +169,116 @@ def geisterlein(arm, body):
     dampen_scale(arm, ("Body", "Top"), 0.5)
     g.data.calc_loop_triangles()
     print("GEISTERLEIN", len(g.data.loop_triangles), "Dreiecke")
+
+
+@variante("mond_flatterer", "tentakler")
+def laternenflatterer(arm, body):
+    """Laternenflatterer: Steinlaterne mit mint leuchtenden Scheiben, auf der Frontscheibe das Gesicht (Augen unter
+    dicken violetten Brauen), breite Silberringe oben und unten, Dach mit Amethyst und Silberknauf, unten ein
+    violetter Sockel mit Silberspitze; große Steinflügel: Silberbogen aus einzelnen Blöcken, Flughaut mit Falten."""
+    remove_body(body)
+    M = mond_tones()
+    K = 0.00257
+    L = px_map(680, 460 + 1.05 / K, K)                 # Bildpunkte der Vorlage (Ausschnitt 1350 × 900) -> Modell
+    zt = lambda py: L(0, py).z
+    xz = lambda px, py: (L(px, py).x, L(px, py).z)
+    hw, hd, c = 0.475, 0.40, 0.11
+    OCT = [(hw - c, -hd), (hw, -hd + c), (hw, hd - c), (hw - c, hd), (-hw + c, hd), (-hw, hd - c), (-hw, -hd + c), (-hw + c, -hd)]
+    stone, plain = [], []
+
+    # --- Scheiben (leuchten) und Rahmenstäbe an den acht Kanten
+    z0, z1 = zt(640), zt(355)
+    plain.append(give(hull("Scheiben", [(x * 0.975, y * 0.975, z) for x, y in OCT for z in (z0, z1)], bevel=0.0), M["glass"]))
+    for i, (x, y) in enumerate(OCT):
+        P = Vector((x, y)); pts = []
+        for Q in (Vector(OCT[i - 1]), Vector(OCT[(i + 1) % 8])):
+            e = Q - P
+            pts.append(P + e.normalized() * (0.045 if e.length < 0.2 else 0.115))
+        ring = [P * 1.035, pts[0] * 1.03, pts[1] * 1.03, P * 0.86]
+        stone.append(give(hull("Stab%d" % i, [(q.x, q.y, z) for q in ring for z in (z0, z1)], bevel=0.006), M["frame"]))
+
+    # --- Silberringe oben und unten (breiter als die Laterne, Kanten abgeschrägt)
+    for name, a, b in (("Ring_oben", zt(366), zt(287)), ("Ring_unten", zt(706), zt(627))):
+        stone.append(give(ngon_ring(name, OCT, [(0.8, a), (1.05, a), (1.2, a + 0.05), (1.2, b - 0.05), (1.05, b), (0.8, b)], bevel=0.008, segs=2), M["silver"]))
+
+    # --- Dach mit Rippen, vorn der Amethyst; Hals und Knauf mit zwei kleinen Kristallen
+    zr0, zr1 = zt(290), zt(186)
+    stone.append(give(frustum("Dach", OCT, 1.02, zr0, 0.3, zr1, bevel=0.005), M["roof"]))
+    for i, (x, y) in enumerate(OCT):
+        P = Vector((x, y, 0)); t = Vector((-y, x, 0)).normalized() * 0.03
+        lo, hi = P * 1.05 + Vector((0, 0, zr0)), P * 0.32 + Vector((0, 0, zr1))
+        up = Vector((0, 0, 0.03)) + P.normalized() * 0.012
+        stone.append(give(hull("Rippe%d" % i, [lo + t, lo - t, lo + up, hi + t * 0.5, hi - t * 0.5, hi + up, lo * 0.9 + Vector((0, 0, zr0 * 0.1)), hi * 0.9 + Vector((0, 0, zr1 * 0.1))], bevel=0.004), M["frame"]))
+    slope = math.degrees(math.atan2(hd * (1.02 - 0.3), zr1 - zr0))
+    kk = 1.0 / math.cos(RAD(slope))
+    gz0 = zt(286); gh = (zt(196) - gz0) * kk
+    gem = pyramid_gem("Dachstein", [(0, 0, gz0 + gh), (-0.16, 0, gz0 + gh * 0.5), (0, 0, gz0), (0.16, 0, gz0 + gh * 0.5)], (0, -0.055, gz0 + gh * 0.5), 0.04)
+    place(gem, loc=(0, -hd * 1.02 - 0.012, 0), rot=(-slope, 0, 0), pivot=(0, 0, gz0))
+    plain.append(give(gem, M["gem"]))
+    stone.append(give(frustum("Hals", OCT, 0.3, zr1 - 0.01, 0.24, zt(150), bevel=0.004), M["frame"]))
+    ring6 = lambda r, z, ph=0.0: [(r * math.cos(ph + k * math.pi / 3), r * math.sin(ph + k * math.pi / 3), z) for k in range(6)]
+    stone.append(give(hull("Knauf", ring6(0.12, zt(152)) + ring6(0.185, zt(108), 0.3) + ring6(0.12, zt(66)) + [(0, 0, zt(55))], bevel=0.007), M["silver"]))
+    for s_ in (-1, 1):
+        stone.append(give(hull("Knaufkristall%d" % s_, [(s_ * 0.07, -0.05, zt(172)), (s_ * 0.07, 0.05, zt(172)), (s_ * 0.215, -0.06, zt(150)), (s_ * 0.215, 0.06, zt(150)),
+                                                         (s_ * 0.235, 0.0, zt(118)), (s_ * 0.12, -0.05, zt(112)), (s_ * 0.12, 0.05, zt(112))], bevel=0.006), M["silver"]))
+
+    # --- Sockel: violette Felder zwischen Rippen, unten die Silberspitze
+    zb0, zb1 = zt(704), zt(800)
+    stone.append(give(frustum("Sockel", OCT, 0.9, zb0, 0.33, zb1, bevel=0.005), M["brow"]))
+    for i, (x, y) in enumerate(OCT):
+        P = Vector((x, y, 0)); t = Vector((-y, x, 0)).normalized() * 0.028
+        hi, lo = P * 0.93 + Vector((0, 0, zb0)), P * 0.35 + Vector((0, 0, zb1))
+        dn = Vector((0, 0, -0.028)) + P.normalized() * 0.012
+        stone.append(give(hull("Sockelrippe%d" % i, [hi + t, hi - t, hi + dn, lo + t * 0.5, lo - t * 0.5, lo + dn, hi * 0.9 + Vector((0, 0, zb0 * 0.1)), lo * 0.9 + Vector((0, 0, zb1 * 0.1))], bevel=0.004), M["frame"]))
+    stone.append(give(hull("Spitze", [(0.165 * math.cos(k * math.pi / 4 + 0.39), 0.15 * math.sin(k * math.pi / 4 + 0.39), zt(795)) for k in range(8)] + [(0, 0, zt(865)), (0, 0, zt(770))], bevel=0.007), M["silver"]))
+
+    # --- Gesicht auf der Frontscheibe: dicke violette Brauen (außen hoch), darunter die Augen
+    yf = -hd * 0.975
+    brow = slab_xz("Braue_L", [xz(680 + 14, 505), xz(680 + 30, 455), xz(680 + 142, 413), xz(680 + 128, 472)], yf - 0.09, yf + 0.02, bevel=0.009)
+    stone += [give(brow, M["brow"]), give(mirror_x(brow, "Braue_R"), M["brow"])]
+    for s_ in (-1, 1):
+        plain += eye("Auge%d" % s_, Vector((s_ * 0.15, yf, zt(520))), (0, -1, 0), 0.112, M, look_in=0.22, look_down=0.0, squash=0.4, iris=0.66)
+
+    # --- Flügel (rechts gebaut, links gespiegelt): Silberbogen aus Blöcken, Flughaut mit zwei Falten
+    WING = ("Bone_001", "Bone_031", "Bone_030", "Bone_029", "Bone_028", "Bone_027")
+    NODES = (0.5, 0.62, 0.84, 1.2, 1.47, 1.6)
+    def wing_w(co, names):
+        ax = abs(co.x)
+        if ax <= NODES[0]:
+            return {names[0]: 1.0}
+        for i in range(len(NODES) - 1):
+            if ax <= NODES[i + 1]:
+                t = (ax - NODES[i]) / (NODES[i + 1] - NODES[i])
+                return {names[i]: 1 - t, names[i + 1]: t}
+        return {names[-1]: 1.0}
+    yw = 0.2
+    wing = [(o, "silver") for o in chain_blocks("Fluegelarm", [xz(878, 400), xz(925, 330), xz(965, 272)], [0.046, 0.05, 0.056], yw - 0.065, yw + 0.065)]
+    wing.append((slab_xz("Fluegelgelenk", [xz(930, 264), xz(950, 205), xz(1076, 196), xz(1090, 238), xz(1036, 294), xz(960, 302)], yw - 0.085, yw + 0.085, bevel=0.009), "silver"))
+    wing += [(o, "silver") for o in chain_blocks("Fluegelbogen", [xz(1082, 222), xz(1178, 268), xz(1252, 345), xz(1296, 440), xz(1310, 527)],
+                                                 [0.062, 0.064, 0.06, 0.05, 0.005], yw - 0.07, yw + 0.07)]
+    # Flughaut: Fächer vom Gelenk aus; unten drei Zipfel mit eingezogenen Bögen dazwischen, Falten als Grate nach vorn
+    rim = [(885, 412, 0.0), (890, 548, 0.02), (940, 588, 0.012), (985, 626, -0.015), (1020, 648, -0.04), (1052, 610, -0.01), (1090, 586, 0.02),
+           (1128, 580, 0.03), (1176, 612, 0.015), (1216, 656, -0.015), (1255, 702, -0.04), (1273, 640, -0.012), (1289, 580, 0.0), (1306, 522, 0.0),
+           (1290, 435, 0.0), (1245, 345, 0.0), (1170, 278, 0.0), (1070, 255, 0.0)]
+    hub = L(1000, 292) + Vector((0, yw, 0))
+    mv = [hub] + [L(px, py) + Vector((0, yw + r, 0)) for px, py, r in rim]
+    mid = [hub.lerp(v, 0.55) for v in mv[1:]]                                   # Zwischenring: Falten laufen bis zum Gelenk aus
+    nr = len(rim)
+    faces = [[0, 1 + nr + k, 1 + nr + k + 1] for k in range(nr - 1)] + [[1 + nr + k, 1 + k, 1 + k + 1, 1 + nr + k + 1] for k in range(nr - 1)]
+    mem = from_faces("Flughaut", mv + mid, faces, thick=0.035, bevel=0.005, segs=1, out=(0, -1, 0))
+    wing.append((mem, "membrane"))
+    for o, tn in wing:
+        o2 = mirror_x(o, o.name + "_L")
+        tag(o, lambda co: wing_w(co, WING)); tag(o2, lambda co: wing_w(co, ("Bone_001", "Bone_026", "Bone_025", "Bone_024", "Bone_023", "Bone_022")))
+        stone += [give(o, M[tn]), give(o2, M[tn])]
+
+    g = join_parts(stone, "Laternenflatterer")
+    bake_tones(g, light_top=0.08, seed=17, ao_dist=0.2)
+    g = join_final(g, plain, "Laternenflatterer")
+    flat_normals(g)
+    bind_tagged(g, arm, "Bone_001")
+    g.data.calc_loop_triangles()
+    print("LATERNENFLATTERER", len(g.data.loop_triangles), "Dreiecke")
 
 
 if __name__ == "__main__":

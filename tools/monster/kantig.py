@@ -374,3 +374,56 @@ def join_final(painted, plain, name):
     me.color_attributes.active_color = me.color_attributes["Farbe"]
     me.color_attributes.render_color_index = me.color_attributes.find("Farbe")
     return o
+
+
+def slab_xz(name, pts, y0, y1, bevel=0.006, segs=1):
+    """Block mit Umriss in der Ansicht von vorn (x, z), Tiefe von y0 bis y1 (Umriss ohne Einbuchtung)"""
+    return hull(name, [(x, y0, z) for x, z in pts] + [(x, y1, z) for x, z in pts], bevel, segs)
+
+
+def ngon_ring(name, outline, profile, bevel=0.006, segs=1):
+    """Ring über einem Vieleck: outline = Ecken (x, y), profile = geschlossener Querschnitt als (Faktor, z)"""
+    frames = [[Vector((x * s_, y * s_, z)) for s_, z in profile] for x, y in outline]
+    return sweep(name, frames, closed=True, bevel=bevel, segs=segs)
+
+
+def frustum(name, outline, s0, z0, s1, z1, bevel=0.006, segs=1):
+    """Kegelstumpf über einem Vieleck (Dach, Sockel)"""
+    return hull(name, [(x * s0, y * s0, z0) for x, y in outline] + [(x * s1, y * s1, z1) for x, y in outline], bevel, segs)
+
+
+def chain_blocks(name, pts, widths, y0, y1, gap=0.012, bevel=0.007):
+    """Kette aus Steinblöcken entlang einer Linie in der Ansicht von vorn: pts (x, z), widths halbe Breite je Punkt"""
+    out = []
+    P = [Vector((x, z)) for x, z in pts]
+    nrm = []
+    for i in range(len(P)):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        nrm.append(Vector((-t.y, t.x)))
+    for i in range(len(P) - 1):
+        d = (P[i + 1] - P[i]).normalized() * gap / 2
+        a, b = P[i] + d, P[i + 1] - d
+        q = [a + nrm[i] * widths[i], a - nrm[i] * widths[i], b - nrm[i + 1] * max(widths[i + 1], 0.004), b + nrm[i + 1] * max(widths[i + 1], 0.004)]
+        out.append(slab_xz("%s%d" % (name, i), [(v.x, v.y) for v in q], y0, y1, bevel))
+    return out
+
+
+def tag(o, weights):
+    """Gewichte fürs Skelett schon am Einzelteil setzen (bleiben beim Verbinden erhalten): weights(co) -> {Knochen: w}"""
+    groups = {}
+    for v in o.data.vertices:
+        for bone, w in weights(v.co).items():
+            if w > 0:
+                if bone not in groups:
+                    groups[bone] = o.vertex_groups.get(bone) or o.vertex_groups.new(name=bone)
+                groups[bone].add([v.index], w, 'REPLACE')
+    return o
+
+
+def bind_tagged(o, arm, rest_bone):
+    """ans Skelett binden; Punkte ohne Gewicht hängen ganz an rest_bone"""
+    o.parent = arm; o.matrix_parent_inverse = arm.matrix_world.inverted()
+    md = o.modifiers.new("Skelett", 'ARMATURE'); md.object = arm
+    g = o.vertex_groups.get(rest_bone) or o.vertex_groups.new(name=rest_bone)
+    g.add([v.index for v in o.data.vertices if not v.groups], 1.0, 'REPLACE')
+    return o
