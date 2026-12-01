@@ -5,8 +5,8 @@ extends SceneTree
 ## anteil: wie viel der Figurhöhe von oben ins Bild kommt (Schleim 1.0, Zweibeiner etwa 0.55)
 ## Danach wahlweise: <breitenanteil> <runter> <drehung>. runter: Ausschnitt um diesen Anteil der Figurhöhe nach unten
 ## schieben (Gesicht sitzt tief, z. B. Nebelgeist); drehung: Figur um so viele Grad zur Seite drehen (z. B. Schnecke)
-## Zuletzt wahlweise <licht>: Helligkeit von Sonne und Umgebungslicht (1 = wie bisher; etwa 2 entspricht dem Licht im
-## Kampf, für Figuren, deren Farben auf das Kampflicht abgestimmt sind – Planeten 13–15)
+## Zuletzt wahlweise <licht>: Helligkeit von Sonne und Umgebungslicht (1 = wie bisher) oder das Wort „kampf“: Licht
+## wie im Kampf (für Figuren, deren Farben auf das Kampflicht abgestimmt sind – Planeten 13–15)
 
 var _frames := 0
 var _out := ""
@@ -21,7 +21,8 @@ func _initialize() -> void:
 	var wfrac := float(a[4]) if a.size() > 4 else frac
 	var down := float(a[5]) if a.size() > 5 else 0.0
 	var yaw := float(a[6]) if a.size() > 6 else 0.0
-	var boost := float(a[7]) if a.size() > 7 else 1.0
+	var battle := a.size() > 7 and a[7] == "kampf"
+	var boost := float(a[7]) if a.size() > 7 and not battle else 1.0
 	root.transparent_bg = true
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
@@ -33,6 +34,20 @@ func _initialize() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-35, -25, 0)
 	sun.light_energy = boost
+	if battle:
+		# Licht wie im Kampf (battle.gd): Umgebung, Sonne, violettes Randlicht, filmische Tonwerte
+		env.environment.ambient_light_color = Color(0.55, 0.6, 0.85)
+		env.environment.ambient_light_energy = 0.75
+		env.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		sun.rotation_degrees = Vector3(-58, -35, 0)
+		sun.light_energy = 1.15
+		sun.light_color = Color(1.0, 0.95, 0.9)
+		var rim := OmniLight3D.new()
+		rim.position = Vector3(0, 4, -15)
+		rim.light_color = Color(0.7, 0.35, 1.0)
+		rim.light_energy = 2.5
+		rim.omni_range = 22.0
+		root.add_child(rim)
 	root.add_child(sun)
 	var model: Node3D = (load(a[0]) as PackedScene).instantiate()
 	root.add_child(model)
