@@ -42,7 +42,7 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
 | M31 | Schlangenhöhle, Welt 31 „Schlangennest“: drei Monster (leicht, mittel, stark) | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, M31 | keine | **geliefert und freigegeben 27.11.2026, im Spiel seit 30.11.2026** |
 | M32 | Schlangenhöhle, Welt 32 „Thron der Zauberin“: drei Monster (leicht, mittel, stark) | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, M32 | keine | **geliefert 27.11.2026, im Spiel seit 30.11.2026** |
 
-| P13–15 | Planeten Geistermond, Tempelplanet, Schwarzes Loch (Welten 25–30): Turnaround je Monster und Boss nach den Entwürfen vom 09.11. | `PLANETEN_13_15_FUER_CHATGPT.md` | keine | bereit zum Abschicken (01.12.2026); erster Rohbau von Claude in `tools/monster/planeten_13_15.py`, noch nicht im Spiel |
+| P13–15 | Planeten Geistermond, Tempelplanet, Schwarzes Loch (Welten 25–30): Turnaround je Monster und Boss nach den Entwürfen vom 09.11. | `PLANETEN_13_15_FUER_CHATGPT.md` | keine | nur noch bei Bedarf: Claude hat alle zwölf Figuren am 01.12.2026 direkt nach den Entwürfen neu gebaut (`tools/monster/geistermond*.py`, `tempelplanet.py`, `schlund*.py`), Abstimmung im Mockup läuft; noch nicht im Spiel |
 
 ## Gemerkt für später (noch kein Auftrag)
 

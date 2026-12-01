@@ -177,7 +177,7 @@ Geprüft: jedes der 27 Modelle vorher und nachher von vorn gerendert, Kampfbilde
 
 Die Welten 25–30 (Geistermond, Tempelplanet, Schwarzes Loch) bekommen je vier eigene Figuren nach den Entwürfen vom
 09.11. (`Vorlage_Raw/Gegner_51_150_v1/Freigabe_v3_2026_11_09/planet_13…15_uebersicht.png`). Der erste Nachbau
-(`tools/monster/planeten_13_15.py`, Aufsätze auf den Grundmodellen) fiel im Mockup durch: „komplett überarbeiten,
+(Aufsätze auf den Grundmodellen, `tools/monster/planeten_13_15.py`, inzwischen entfernt) fiel im Mockup durch: „komplett überarbeiten,
 alle Komponenten haben nur geringe Ähnlichkeit mit der Vorlage, die Detailtiefe ist nicht ausreichend“. Seitdem wird
 jede Figur aus klar geschnittenen Teilen gebaut, mit Maßen, die aus der Vorlage abgegriffen sind.
 
@@ -188,6 +188,7 @@ jede Figur aus klar geschnittenen Teilen gebaut, mit Maßen, die aus der Vorlage
 | `tools/monster/geistermond_ritter.py` | Steinritter (Brecher), Mondgeist (Koloss, ohne Beine: Schildleib) |
 | `tools/monster/tempelplanet.py` | Skarabäus-Krabbler (Panzerkäfer), Maskenflieger (Tentakler), Steinwächter (Brecher), Tempelkoloss (Koloss) |
 | `tools/monster/schlund.py` | Schattenkugel (Schleimling), Leerenflügler (Tentakler), Sternenpanzer (Panzerkäfer); Platten auf der Kugel mit `sphere_plate` |
+| `tools/monster/schlund_waechter.py` | Schlundwächter (Koloss); braucht `schlund.py` und Helfer aus `geistermond_ritter.py` |
 
 Regeln, die sich dabei ergeben haben:
 
@@ -199,12 +200,18 @@ Regeln, die sich dabei ergeben haben:
   linear um; `bake_tones()` legt sie deshalb als sRGB ab. Und: Für das erste Material eines Netzes setzt Godot die
   Farbe je Ecke nicht. `join_final()` stellt deshalb ein Teil mit fester Farbe nach vorn, `guard_first()` setzt bei
   Netzen ohne solches Teil ein winziges verstecktes Dreieck davor.
+- **Licht im Kampf (gemessen 01.12.2026 mit Würfeln in zwei Welten):** Flächen erscheinen im Kampf etwa 2,85- /
+  2,35- / 2,7-mal (Rot / Grün / Blau, linear) so hell wie ihre Grundfarbe. Helle Steintöne bleichen dadurch zu Weiß
+  aus. `kantig.py` legt deshalb alle Grundfarben entsprechend dunkler ab (`GAME_LIGHT`, `game_color`,
+  `fit_game_light` am Ende jedes Baus: Farbe je Ecke, feste Materialfarben, bemalte Haut). Die Töne in `tone()` sind
+  die Farben, die man im Kampf sehen soll. Zum Prüfen: `game/tests/boss_portrait.gd` mit Helligkeit 2,5 als letztem
+  Wert (entspricht etwa dem Kampf) und Kampfbilder.
 - **Eingezogene Umrisse:** vor `bmesh.ops.triangulate` die Flächenrichtung berechnen (`face.normal_update()`), sonst
   zerlegt Blender sie falsch.
 - **Flügel und Beine:** Gewichte schon am Einzelteil setzen (`tag`), am Ende `bind_tagged`. Flügel nach Abstand von
   der Mitte auf die fünf Flügelknochen verteilt, Beine starr je Knochen.
 - **Prüfen:** Vergleich deckungsgleich zur Vorlage (Blender), dazu ein Bild aus Godot (`game/tests/boss_portrait.gd`)
-  und Kampfbilder mit `--monster-aussehen=` / `--boss-aussehen=`. Für Farben gilt das Godot-Bild.
+  und Kampfbilder mit `--monster-aussehen=` / `--boss-aussehen=`. Für Farben gilt das Kampfbild.
 
 Noch offen: Freigabe der Figuren im Mockup, danach Zuordnung zu den Welten 25–30 (`GameData.WORLDS`, `Models.LOOK_DATA`),
 Portal-Bilder, Tests.
