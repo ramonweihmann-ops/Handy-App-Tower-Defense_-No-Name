@@ -1,0 +1,227 @@
+# Planet 15 „Schwarzes Loch“ (Welten 29 und 30), Neubau nach den Kommentaren vom 01.12.2026 zu den Planeten 13–15
+# („komplett überarbeiten … die Detailtiefe ist nicht ausreichend“; alle Figuren näher an die Vorlage).
+# Vorlage: Vorlage_Raw/Gegner_51_150_v1/Freigabe_v3_2026_11_09/planet_15_uebersicht.png (Effektfassung; gebaut werden
+# die Körper, die Auren bleiben weg). Gemeinsame Formensprache der Welt: dunkler indigoblauer Kern, darauf violette
+# Panzerplatten mit hellen Kanten, cyan leuchtende Fugen und Risse, Gold als Akzent; das Gesicht sitzt dunkel unter
+# einem V-förmigen Visier, weiße Augen mit cyanfarbener Iris, vor dem Kinn eine Platte wie ein Schnabel.
+# Aufruf: blender -b -P tools/monster/schlund.py -- <variante> <ziel.glb>
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kantig import *
+
+
+def schlund_tones():
+    return {
+        "plate": tone("Platte", (0.68, 0.47, 0.90), var=0.06, edge=0.26, ao=0.3, shade=(0.34, 0.20, 0.60)),
+        "plate2": tone("Platte_dunkel", (0.52, 0.34, 0.80), var=0.06, edge=0.26, ao=0.3, shade=(0.26, 0.15, 0.50)),
+        "chin": tone("Kinn", (0.58, 0.38, 0.84), var=0.05, edge=0.3, ao=0.3, shade=(0.28, 0.16, 0.52)),
+        "core": tone("Kern", (0.17, 0.12, 0.44), var=0.10, edge=0.22, ao=0.35, shade=(0.07, 0.04, 0.22)),
+        "gold": tone("Gold", (0.96, 0.66, 0.20), kind="metall", var=0.08, edge=0.22, ao=0.3, shade=(0.62, 0.32, 0.10)),
+        "glow": look("Fugenlicht", (0.10, 0.80, 0.95), rough=0.3, emit=(0.05, 0.8, 1.0), strength=0.9),
+        "eye": look("Augenweiss", (0.93, 0.95, 1.0), rough=0.3),
+        "iris": look("Iris", (0.10, 0.72, 0.92), rough=0.25, emit=(0.05, 0.7, 0.95), strength=0.5),
+        "pupil": look("Pupille", (0.03, 0.03, 0.10), rough=0.15),
+        "shine": look("Glanzpunkt", (1, 1, 1), rough=0.2, emit=(1, 1, 1), strength=1.5),
+    }
+
+
+def sphere_plate(name, outline, c, R, thick=0.045, ridge=None, peak=0.02, width=0.07, cuts=2, bevel=0.007, back=False, lift=None):
+    """Panzerplatte, die auf einer Kugel liegt. outline: Umriss in der Ansicht von vorn als (x, z) (Modellmaße);
+    jeder Punkt wird nach vorn auf die Kugel um c mit Radius R gelegt, die Platte bekommt Wandstärke nach innen.
+    ridge: ((x0, z0), (x1, z1)) – entlang dieser Linie steht die Platte als Grat um peak weiter heraus.
+    back: dieselbe Platte auf der Rückseite (um die Hochachse gedreht). lift(x, z) -> zusätzlicher Abstand."""
+    c = Vector(c)
+    bm0 = bmesh.new()
+    f = bm0.faces.new([bm0.verts.new((x, 0.0, z)) for x, z in outline])
+    f.normal_update()                                  # ohne Flächenrichtung zerlegt Blender eingezogene Umrisse falsch
+    bmesh.ops.triangulate(bm0, faces=[f])
+    pts = [v.co.copy() for v in bm0.verts]; tris = [[v.index for v in fc.verts] for fc in bm0.faces]
+    bm0.free()
+    for _ in range(cuts):                              # jedes Dreieck in vier teilen (gemeinsame Kantenmitten, keine Löcher)
+        mids = {}; new = []
+        def mid(i, j):
+            key = (min(i, j), max(i, j))
+            if key not in mids:
+                pts.append((pts[i] + pts[j]) / 2); mids[key] = len(pts) - 1
+            return mids[key]
+        for a_, b_, c_ in tris:
+            ab_, bc_, ca_ = mid(a_, b_), mid(b_, c_), mid(c_, a_)
+            new += [[a_, ab_, ca_], [ab_, b_, bc_], [ca_, bc_, c_], [ab_, bc_, ca_]]
+        tris = new
+    bm = bmesh.new()
+    bv = [bm.verts.new(q) for q in pts]
+    for t in tris:
+        bm.faces.new([bv[i] for i in t])
+    if ridge is not None:
+        a = Vector((ridge[0][0], ridge[0][1])); b = Vector((ridge[1][0], ridge[1][1])); ab = b - a
+    for v in bm.verts:
+        dx, dz = v.co.x - c.x, v.co.z - c.z
+        r = R
+        if ridge is not None:
+            p = Vector((v.co.x, v.co.z)); t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+            d = (p - (a + ab * t)).length
+            r += peak * max(0.0, 1.0 - d / width)
+        if lift is not None:
+            r += lift(v.co.x, v.co.z)
+        rr = math.hypot(dx, dz)
+        if rr > r * 0.995:
+            dx *= r * 0.995 / rr; dz *= r * 0.995 / rr
+        y = -math.sqrt(max(r * r - dx * dx - dz * dz, 1e-8))
+        v.co = Vector((c.x + dx, c.y + (-y if back else y), c.z + dz))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if sum(fc.normal.dot(fc.calc_center_median() - c) for fc in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = link(bpy.data.objects.new(name, me))
+    md = o.modifiers.new("Stärke", 'SOLIDIFY'); md.thickness = thick; md.offset = -1.0; apply_mod(o, md)
+    return harden(o, bevel, 1, angle=40)
+
+
+def ridge_lift(ridge, peak=0.02, width=0.07):
+    """Zusatzhöhe entlang einer Gratlinie (dieselbe Formel wie in sphere_plate), z. B. für Risse auf der Platte"""
+    a = Vector(ridge[0]); b = Vector(ridge[1]); ab = b - a
+    def f(x, z):
+        p = Vector((x, z)); t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+        return peak * max(0.0, 1.0 - (p - (a + ab * t)).length / width)
+    return f
+
+
+def crack(name, pts, c, R, w=0.007, mat=None, lift=None):
+    """leuchtender Riss: schmales Band entlang einer Linie (x, z von vorn), liegt knapp über der Kugel mit Radius R
+    (lift(x, z): Zusatzhöhe, damit der Riss einem Grat folgt)"""
+    c = Vector(c)
+    def on(x, z, r):
+        if lift is not None:
+            r += lift(x, z)
+        dx, dz = x - c.x, z - c.z
+        return Vector((x, c.y - math.sqrt(max(r * r - dx * dx - dz * dz, 1e-8)), z))
+    frames = []
+    for i, (x, z) in enumerate(pts):
+        a = Vector(pts[max(i - 1, 0)]); b = Vector(pts[min(i + 1, len(pts) - 1)])
+        t = (b - a).normalized(); n = Vector((-t.y, t.x))
+        k = w * (0.35 if i in (0, len(pts) - 1) else 1.0)
+        p0 = on(x + n.x * k, z + n.y * k, R); p1 = on(x - n.x * k, z - n.y * k, R)
+        q0 = on(x + n.x * k, z + n.y * k, R - 0.012); q1 = on(x - n.x * k, z - n.y * k, R - 0.012)
+        frames.append([p0, p1, q1, q0])
+    o = sweep(name, frames, bevel=0.0)
+    return give(o, mat) if mat else o
+
+
+def cap_on(name, c, R, center_xz, radius, grow, mat, rings=4, segs=18, ell=(1.0, 1.0)):
+    """runde (oder ovale) Scheibe auf der Kugel um c: Auge, Iris, Pupille; grow = Abstand über der Kugel"""
+    c = Vector(c)
+    bm = bmesh.new()
+    def on(x, z):
+        dx, dz = x - c.x, z - c.z
+        return Vector((x, c.y - math.sqrt(max((R + grow) ** 2 - dx * dx - dz * dz, 1e-8)), z))
+    mid = bm.verts.new(on(*center_xz)); prev = None
+    for i in range(1, rings + 1):
+        r = radius * i / rings
+        ring = [bm.verts.new(on(center_xz[0] + r * ell[0] * math.cos(t), center_xz[1] + r * ell[1] * math.sin(t))) for t in [k * 2 * math.pi / segs for k in range(segs)]]
+        for k in range(segs):
+            j = (k + 1) % segs
+            if prev is None:
+                bm.faces.new([mid, ring[k], ring[j]])
+            else:
+                bm.faces.new([prev[k], ring[k], ring[j], prev[j]])
+        prev = ring
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if sum(f.normal.dot(f.calc_center_median() - c) for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = link(bpy.data.objects.new(name, me))
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return give(o, mat)
+
+
+def schlund_eyes(c, R, ex, ez, r, M, look_in=0.3):
+    """weiße Augen mit cyanfarbener Iris und dunkler Pupille, flach auf dem dunklen Gesicht"""
+    parts = []
+    for s_ in (-1, 1):
+        x = s_ * ex
+        parts.append(cap_on("Auge%d" % s_, c, R, (x, ez), r, 0.004, M["eye"], ell=(1.15, 0.9)))
+        ix = x - s_ * r * look_in
+        parts.append(cap_on("Iris%d" % s_, c, R, (ix, ez - r * 0.05), r * 0.62, 0.007, M["iris"]))
+        parts.append(cap_on("Pupille%d" % s_, c, R, (ix, ez - r * 0.05), r * 0.33, 0.010, M["pupil"], rings=2, segs=12))
+        parts.append(cap_on("Glanz%d" % s_, c, R, (ix + r * 0.22, ez + r * 0.2), r * 0.13, 0.013, M["shine"], rings=1, segs=8))
+    return parts
+
+
+@variante("schlund_kugel", "schleimling")
+def schattenkugel(arm, body):
+    """Schattenkugel: dunkler, kantiger Kern; oben ein Helm aus drei Platten mit Mittelgrat, darunter das V-förmige
+    Visier über den Augen, goldene Ecken, cyan leuchtende Wangenfugen mit Platten davor, vor dem Kinn der Schnabel;
+    leuchtende Risse in den Platten. Hinten Platten wie vorn (rundum gepanzert)."""
+    remove_body(body)
+    M = schlund_tones()
+    K = 0.001
+    L = px_map(540, 945, K)                      # Bildpunkte der Vorlage (Ausschnitt 1050 × 1050) -> Modell
+    xz = lambda px, py: (L(px, py).x, L(px, py).z)
+    mx = lambda pts: [(-x, z) for x, z in reversed(pts)]
+    C = Vector((0.0, 0.0, 0.41)); R = 0.40
+    stone, plain = [], []
+
+    # --- Kern: kantige dunkle Kugel
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=R - 0.02)
+    for v in bm.verts:
+        v.co += C
+    core = finish("Kern", bm, smooth=False)
+    stone.append(give(harden(core, 0.006, 1, angle=10), M["core"]))
+
+    # --- Helm: Mittelplatte mit Grat, zwei Seitenplatten, goldene Ecken; hinten dasselbe
+    helm_mid = [xz(545, 122), xz(425, 195), xz(452, 470), xz(548, 592), xz(642, 470), xz(668, 195)]
+    helm_side = [xz(668, 195), xz(642, 470), xz(600, 525), xz(800, 392), xz(770, 240)]
+    gold = [xz(770, 240), xz(800, 392), xz(868, 335), xz(835, 262)]
+    for back in (False, True):
+        sfx = "_hinten" if back else ""
+        stone.append(give(sphere_plate("Helm_Mitte" + sfx, helm_mid, C, R + 0.03, 0.05, ridge=(xz(545, 122), xz(548, 592)), peak=0.022, back=back), M["plate"]))
+        for nm, pts in (("Helm_R", helm_side), ("Helm_L", mx(helm_side))):
+            stone.append(give(sphere_plate(nm + sfx, pts, C, R + 0.012, 0.045, back=back), M["plate2"]))
+        for nm, pts in (("Gold_R", gold), ("Gold_L", mx(gold))):
+            stone.append(give(sphere_plate(nm + sfx, pts, C, R + 0.03, 0.06, cuts=1, bevel=0.009, back=back), M["gold"]))
+
+    # --- Visier: zwei Brauenplatten, die sich über der Nase zum V treffen und über den Augen vorstehen
+    brow = [xz(548, 578), xz(800, 388), xz(858, 428), xz(842, 478), xz(562, 628)]
+    for nm, pts in (("Visier_R", brow), ("Visier_L", mx(brow))):
+        stone.append(give(sphere_plate(nm, pts, C, R + 0.04, 0.05, cuts=2, bevel=0.008), M["plate"]))
+
+    # --- Augen im dunklen Gesicht, kleiner Mund
+    plain += schlund_eyes(C, R - 0.022, 0.108, L(0, 603).z, 0.062, M)
+    mouth = [xz(505, 688), xz(525, 676), xz(545, 684), xz(565, 676), xz(585, 688)]
+    plain.append(crack("Mund", mouth, C, R - 0.012, w=0.006, mat=M["pupil"]))
+
+    # --- Wangen: cyan leuchtende Fuge, davor eine Platte; Kinnschnabel mit Grat
+    slot = [xz(860, 522), xz(895, 560), xz(850, 700), xz(790, 665), xz(800, 570)]
+    cheek = [xz(900, 585), xz(950, 598), xz(912, 722), xz(800, 856), xz(738, 806), xz(765, 712), xz(838, 690)]
+    for nm, a, b in (("R", slot, cheek), ("L", mx(slot), mx(cheek))):
+        plain.append(give(sphere_plate("Wangenlicht_" + nm, a, C, R + 0.004, 0.02, cuts=1, bevel=0.0), M["glow"]))
+        stone.append(give(sphere_plate("Wange_" + nm, b, C, R + 0.04, 0.055, cuts=1, bevel=0.008), M["plate2"]))
+    chin = [xz(545, 690), xz(455, 705), xz(385, 742), xz(432, 862), xz(545, 945), xz(660, 862), xz(705, 742), xz(640, 705)]
+    stone.append(give(sphere_plate("Kinn", chin, C, R + 0.03, 0.05, ridge=(xz(545, 690), xz(545, 945)), peak=0.022, bevel=0.008), M["chin"]))
+    low = [xz(545, 945), xz(432, 862), xz(385, 742), xz(300, 800), xz(400, 905)]
+    for back in (False, True):
+        for nm, pts in (("Unten_L", low), ("Unten_R", mx(low))):
+            stone.append(give(sphere_plate(nm + ("_hinten" if back else ""), pts, C, R + 0.008, 0.04, cuts=1, back=back), M["plate2"]))
+    chin_back = [(x, z) for x, z in chin]
+    stone.append(give(sphere_plate("Kinn_hinten", chin_back, C, R + 0.02, 0.05, back=True), M["chin"]))
+
+    # --- leuchtende Risse in Helm und Kinn
+    for i, pts in enumerate(([xz(440, 300), xz(462, 372), xz(450, 420), xz(480, 500)], [xz(662, 255), xz(640, 330), xz(652, 392), xz(610, 470)],
+                             [xz(630, 745), xz(640, 800), xz(622, 850)], [xz(455, 760), xz(470, 800)])):
+        ridge = (xz(545, 122), xz(548, 592)) if i < 2 else (xz(545, 690), xz(545, 945))
+        plain.append(crack("Riss%d" % i, pts, C, R + 0.034, w=0.006, mat=M["glow"], lift=ridge_lift(ridge, 0.022)))
+
+    g = join_parts(stone, "Schattenkugel")
+    bake_tones(g, light_top=0.14, seed=31)
+    g = join_final(g, plain, "Schattenkugel")
+    flat_normals(g)
+    skin_to(g, arm, lambda c: {"Top": smooth01((c.z - 0.2) / 0.3), "Body": 1 - smooth01((c.z - 0.2) / 0.3)})
+    dampen_scale(arm, ("Body", "Top"), 0.5)
+    g.data.calc_loop_triangles()
+    print("SCHATTENKUGEL", len(g.data.loop_triangles), "Dreiecke")
+
+
+if __name__ == "__main__":
+    run(VAR, OUT)
