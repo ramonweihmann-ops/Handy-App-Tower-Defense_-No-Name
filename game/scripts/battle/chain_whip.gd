@@ -7,7 +7,8 @@ extends Node3D
 const SILVER := Color(0.82, 0.84, 0.92)
 const HOT := Color(1.0, 0.55, 0.12)
 ## Abstand der Glieder und Zeiten: hinaus, kurz stehen, zurück
-const PITCH := 0.46
+## etwa 15 % kleiner als zuerst (Glieder 0,23, Abstand 0,46), Wunsch des Nutzers vom 01.12.2026
+const PITCH := 0.39
 const T_OUT := 0.11
 const T_HOLD := 0.04
 const T_BACK := 0.16
@@ -38,8 +39,8 @@ static func _link_mesh() -> Mesh:
 	if _mesh == null:
 		var t := TorusMesh.new()
 		# groß genug, dass man die Glieder auch am fernen Ende der Bahn als Kette erkennt
-		t.inner_radius = 0.1
-		t.outer_radius = 0.23
+		t.inner_radius = 0.085
+		t.outer_radius = 0.195
 		t.rings = 12
 		t.ring_segments = 6
 		_mesh = t

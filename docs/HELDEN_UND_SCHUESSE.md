@@ -294,7 +294,8 @@ der runden Comic-Ziffern mit Glanzkante. Gezeichnet mit `tools/fx/nerd_ziffern.j
 
 **Stahlkette (Biker):** Der Hieb beginnt mit dem Ausholen, 0,1 s später schnellt die Kette aus der Faust in einem flachen
 Bogen bis zum Gegner (egal wie weit), klatscht mit Funken auf und reißt zurück. Sie trifft das Ziel und den nächsten
-Gegner im Umkreis von 2,4 m, beide voll (`WHIP_GRAZE` = 1,0; zuerst 0,6, siehe Stichprobe). Die Glieder sind ein `MultiMesh` aus ovalen Ringen,
+Gegner im Umkreis von 2,4 m, beide voll (`WHIP_GRAZE` = 1,0; zuerst 0,6, siehe Stichprobe). Seit 01.12.2026 sind die Glieder
+etwa 15 % kleiner (Ring 0,195 statt 0,23, Abstand 0,39 statt 0,46; Wunsch des Nutzers: „ganz klein wenig kleiner“). Die Glieder sind ein `MultiMesh` aus ovalen Ringen,
 abwechselnd um 90 Grad gedreht.
 
 | Fähigkeit | Wirkung (Stufe 1 / 2 / 3) |
