@@ -361,6 +361,27 @@ def cap_sphere(name, center, r, squash=(1, 1, 1), segs=(24, 14), keep=lambda c: 
     return o
 
 
+def guard_first(o):
+    """Godot setzt beim Einlesen für das erste Material eines Netzes die Farbe je Ecke nicht (geprüft 01.12.2026).
+    Beginnt ein Netz mit einem bemalten Material, kommt ein winziges, im Teil verstecktes Dreieck mit eigenem
+    Material nach vorn. Vor dem Anhängen ans Skelett aufrufen; liefert das (neue) Objekt."""
+    me = o.data
+    if not me.materials or not me.materials[0].name.startswith("Kantig_"):
+        return o
+    m = bpy.data.materials.get("Kantig_Schutz") or look("Kantig_Schutz", (0.5, 0.5, 0.5))
+    c = sum((o.matrix_world @ v.co for v in me.vertices), Vector()) / max(len(me.vertices), 1)
+    tm = bpy.data.meshes.new("Schutz"); tm.from_pydata([tuple(c), tuple(c + Vector((0.002, 0, 0))), tuple(c + Vector((0, 0, 0.002)))], [], [(0, 1, 2)]); tm.update()
+    t = link(bpy.data.objects.new("Schutz", tm)); give(t, m)
+    layer = tm.color_attributes.new("Farbe", 'FLOAT_COLOR', 'CORNER')
+    for d in layer.data:
+        d.color = (1, 1, 1, 1)
+    name = o.name
+    g = join_parts([t, o], name)
+    g.data.color_attributes.active_color = g.data.color_attributes["Farbe"]
+    g.data.color_attributes.render_color_index = g.data.color_attributes.find("Farbe")
+    return g
+
+
 def join_final(painted, plain, name):
     """bemalten Körper und die Teile mit festen Farben verbinden. Ein Teil mit fester Farbe kommt nach vorn: Godot
     setzt beim Einlesen für das erste Material eines Netzes die Farbe je Ecke nicht (geprüft 01.12.2026)."""
@@ -369,6 +390,8 @@ def join_final(painted, plain, name):
             layer = q.data.color_attributes.new("Farbe", 'FLOAT_COLOR', 'CORNER')
             for d in layer.data:
                 d.color = (1, 1, 1, 1)
+    if not plain:
+        return guard_first(painted)
     o = join_parts(list(plain) + [painted], name)
     me = o.data
     me.color_attributes.active_color = me.color_attributes["Farbe"]
