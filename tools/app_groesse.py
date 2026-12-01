@@ -16,6 +16,7 @@ import glob, os, re, sys, collections
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game')
 # Reihenfolge zählt: die erste passende Regel gilt
 RULES = [
+    ('models/enemies_v2/monster/*', 1, 0.85, 512),  # Monster je Welt: im Kampf klein, viele gleichzeitig (seit 01.12.2026)
     ('models/**/*_normal*.png', 1, 0.9, 1024),      # Normalen-Texturen: etwas höhere Qualität, sonst Stufen im Glanz
     ('models/**/*', 1, 0.85, 1024),                 # Farbe, Leuchten, Rauheit der Helden, Gegner und Bosse
 ]

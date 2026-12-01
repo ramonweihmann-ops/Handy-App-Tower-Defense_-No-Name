@@ -108,17 +108,22 @@ Schlangenhöhle schon mit drin“) sind die eigenen Bosse je Welt freigeschaltet
 | 31 Schlangennest | Schlangenkönigin | `tools/monster/schlangenkoenigin.py` |
 | 32 Thron der Zauberin | Schlangenzauberin | `tools/monster/schlangenzauberin.py` |
 
-Die Modelle liegen unter `game/models/enemies_v2/bosse/<look>.glb` (zusammen 51 MB). Noch ohne eigenes Modell und deshalb
-weiter als eingefärbter Boss: Donnerriese (Welt 18), Greifenwächter (21), Wolkeneule (22), Pilzkönigin (23) sowie die
-Welten 25–30. Welten 11–14 haben schon länger eigene Bosse (Urwaldriese, Tiefseekrake).
+Die Modelle liegen unter `game/models/enemies_v2/bosse/<look>.glb`. Welten 11–14 haben schon länger eigene Bosse
+(Urwaldriese, Tiefseekrake). Nachtrag 01.12.2026: Donnerriese (Welt 18), Greifenwächter (21), Wolkeneule (22) und
+Pilzkönigin (23) waren am 30.11. versehentlich nicht gebaut worden (sie stehen in `tools/monster/monster_aufsatz.py`,
+nicht in den Boss-Skripten) und sind jetzt ebenfalls im Spiel. Ohne eigenen Boss sind nur noch die Welten 25–30
+(Planeten Geistermond, Tempelplanet, Schwarzes Loch): Für sie gibt es Entwürfe von ChatGPT (`Vorlage_Raw/Gegner_51_150_v1`,
+je Planet drei Monster und ein Boss), aber noch kein 3D-Modell.
 
 - **Namen:** Ein Boss mit eigenem Modell trägt seinen eigenen Namen (`boss_name` bzw. `monster_names` der Welt in
   `GameData.WORLDS`, `GameData.enemy_name`); die Namen der Boss-Level in `LEVEL_NAMES` sind angepasst
   („Der Frost-Yeti“ statt „Die Frostmutter“ und so weiter).
 - **Boss-Bilder im Portal (Reiter „Kampf“):** `game/ui/bosse/welt_01…32.webp`, neu erzeugt mit `tools/boss_portraits.py`.
   Das Skript nimmt jetzt das eigene Boss-Modell der Welt, wenn es eines gibt (Ausschnitt je Boss in `LOOK_FRAME`).
-- **Monster je Welt** (leicht, mittel, stark) bleiben für die Welten 3–24 aus (`MONSTER_LOOKS_LIVE = false`): Diese
-  Modelle sind nicht im Spielordner. Die Schlangenhöhle trägt `looks_live` und zeigt ihre eigenen Monster schon.
+- **Monster je Welt** (leicht, mittel, stark) für die Welten 3–24 sind seit 01.12.2026 im Spiel
+  (`MONSTER_LOOKS_LIVE = true`): 56 Modelle aus `tools/monster/monster_aufsatz.py` (Glitzerling aus `glitzerling.py`),
+  mit `tools/modelle_verkleinern.py` auf 5 000 / 7 000 / 9 000 Dreiecke, Texturen höchstens 512 Pixel
+  (`tools/app_groesse.py`). Jedes Modell vorher und nachher gerendert, je Welt ein Kampfbild (`--monster-vorschau`).
 - **Fehler behoben:** `boss_aufsatz.py kristall_kaefer` brach mit einer aus der Schleimmutter übernommenen
   Kronen-Prüfung ab und baut wieder.
 

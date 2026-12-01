@@ -456,12 +456,12 @@ const LEVEL_NAMES := [
 	["Rosa Funkeln", "Kristallregen", "Gläserne Horde", "Facettenpanzer", "Die Juwelenschnecke"],
 	["Schluchteingang", "Spiegelwände", "Glitzertentakel", "Splitterbrecher", "Der Edelsteingolem"],
 	["Aufwind", "Wirbelsturm", "Tentakel im Wind", "Donnerbrecher", "Die Sturmwolke"],
-	["Erstes Grollen", "Elektrische Luft", "Blitzzombies", "Geladene Panzer", "Der Donnerkoloss"],
+	["Erstes Grollen", "Elektrische Luft", "Blitzzombies", "Geladene Panzer", "Der Donnerriese"],
 	["Rostige Hügel", "Klappernde Teile", "Schrottzombies", "Brecher aus Blech", "Der Schrottkoloss"],
 	["Fließband", "Dampf und Funken", "Greifarme", "Stahlpanzer", "Die Fabrikmutter"],
-	["Über den Wolken", "Windige Stege", "Tentakel im Himmel", "Wolkenbrecher", "Der Himmelskoloss"],
-	["Glänzende Kuppeln", "Turmwache", "Goldener Ansturm", "Goldpanzer", "Die Goldmutter"],
-	["Leuchtende Hüte", "Sporenpfad", "Pilztentakel", "Panzer unterm Hut", "Die Pilzmutter"],
+	["Über den Wolken", "Windige Stege", "Tentakel im Himmel", "Wolkenbrecher", "Der Greifenwächter"],
+	["Glänzende Kuppeln", "Turmwache", "Goldener Ansturm", "Goldpanzer", "Die Wolkeneule"],
+	["Leuchtende Hüte", "Sporenpfad", "Pilztentakel", "Panzer unterm Hut", "Die Pilzkönigin"],
 	["Dichte Sporen", "Husten und Niesen", "Sporenzombies", "Moderbrecher", "Der Pilzriese"],
 	["Stille Ruinen", "Mondlicht", "Tentakel im Gemäuer", "Ruinenbrecher", "Der Mondkoloss"],
 	["Knarrende Tore", "Flackernde Lichter", "Geisterzug", "Spukpanzer", "Die Geistermutter"],
@@ -563,8 +563,10 @@ static func boss_look(level: int, kind: String) -> String:
 
 ## Monster je Welt (Wunsch 25.11.2026): eigene leichte, mittlere und starke Monster im Stil des Bosses der Welt statt
 ## eingefärbter Kopien (tools/monster/monster_aufsatz.py, Modelle in enemies_v2/monster/). Werte bleiben die der
-## Grundart. Noch nicht freigegeben: nur mit dem Labor-Schalter --monster-neu, danach MONSTER_LOOKS_LIVE = true.
-const MONSTER_LOOKS_LIVE := false
+## Grundart. Im Spiel seit 01.12.2026 (vom Nutzer in den Mockups „Monster je Welt“ verglichen und kommentiert, alle
+## Kommentare umgesetzt); Modelle unter models/enemies_v2/monster/, mit tools/modelle_verkleinern.py auf 5 000 / 7 000 /
+## 9 000 Dreiecke (leicht / mittel / stark) gebracht.
+const MONSTER_LOOKS_LIVE := true
 static var test_monster_looks := false
 
 
