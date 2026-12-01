@@ -17,7 +17,7 @@ def mond_tones():
         "body": tone("Leib", (0.42, 0.62, 0.64), var=0.05, edge=0.14, ao=0.26, shade=(0.22, 0.37, 0.44)),
         "face": tone("Gesicht", (0.66, 0.97, 0.80), kind="haut", var=0.0, edge=0.04, ao=0.22, shade=(0.40, 0.76, 0.63)),
         "ear": tone("Ohr", (0.62, 0.95, 0.78), kind="haut", var=0.09, edge=0.10, ao=0.3, shade=(0.34, 0.68, 0.56)),
-        "silver": tone("Silber", (0.74, 0.77, 0.83), kind="metall", var=0.04, edge=0.2, ao=0.32, shade=(0.44, 0.48, 0.58)),
+        "silver": tone("Silber", (0.67, 0.70, 0.77), kind="metall", var=0.05, edge=0.24, ao=0.34, shade=(0.40, 0.44, 0.55)),
         "nick": tone("Kerbe", (0.56, 0.59, 0.67), kind="metall", var=0.02, edge=0.0, ao=0.1),
         "brow": tone("Braue", (0.47, 0.28, 0.72), var=0.03, edge=0.2, ao=0.2, shade=(0.28, 0.15, 0.48)),
         "membrane": tone("Flughaut", (0.32, 0.49, 0.53), var=0.05, edge=0.14, ao=0.22, shade=(0.18, 0.30, 0.36)),
@@ -59,7 +59,7 @@ def eye_cap(name, r, squash, d, half_angle, grow, mat, rings=5, segs=20):
     return give(o, mat)
 
 
-def eye(name, c, n, r, M, look_in=0.36, look_down=0.1, squash=0.5, iris=0.62):
+def eye(name, c, n, r, M, look_in=0.4, look_down=0.06, squash=0.5, iris=0.68):
     """großes rundes Auge auf der Haut: heller Augapfel, große dunkle Pupille (blickt nach innen), Glanzpunkt"""
     n = Vector(n).normalized()
     q = (-n).to_track_quat('Y', 'Z')
@@ -117,8 +117,8 @@ def geisterlein(arm, body):
                           (50, (0.5, 0.008)), (90, (0.53, 0.047)), (125, (0.5, 0.0)), (180, (0.5, 0.0))]), M["silver"]))
     k = 1.0 / math.cos(RAD(27))
     zc = lambda z: 0.5 + (z - 0.5) * k
-    crest = ridge_plate("Helmkamm", [(0, 0, zc(0.749)), (-0.092, 0, zc(0.692)), (-0.08, 0, zc(0.585)), (0, 0, 0.5),
-                                     (0.08, 0, zc(0.585)), (0.092, 0, zc(0.692))], (0, 3), 0.04, 0.035, bevel=0.007)
+    crest = ridge_plate("Helmkamm", [(0, 0, zc(0.742)), (-0.09, 0, zc(0.688)), (-0.078, 0, zc(0.585)), (0, 0, 0.5),
+                                     (0.078, 0, zc(0.585)), (0.09, 0, zc(0.688))], (0, 3), 0.04, 0.035, bevel=0.007)
     place(crest, loc=(0, -0.222, 0), rot=(-27, 0, 0), pivot=(0, 0, 0.5))
     stone.append(give(crest, M["silver"]))
     k2 = 1.0 / math.cos(RAD(18))
@@ -234,10 +234,10 @@ def laternenflatterer(arm, body):
 
     # --- Gesicht auf der Frontscheibe: dicke violette Brauen (außen hoch), darunter die Augen
     yf = -hd * 0.975
-    brow = slab_xz("Braue_L", [xz(680 + 14, 505), xz(680 + 30, 455), xz(680 + 142, 413), xz(680 + 128, 472)], yf - 0.09, yf + 0.02, bevel=0.009)
+    brow = slab_xz("Braue_L", [xz(680 + 14, 508), xz(680 + 30, 455), xz(680 + 142, 413), xz(680 + 128, 476)], yf - 0.09, yf + 0.02, bevel=0.009)
     stone += [give(brow, M["brow"]), give(mirror_x(brow, "Braue_R"), M["brow"])]
     for s_ in (-1, 1):
-        plain += eye("Auge%d" % s_, Vector((s_ * 0.15, yf, zt(520))), (0, -1, 0), 0.112, M, look_in=0.22, look_down=0.0, squash=0.4, iris=0.66)
+        plain += eye("Auge%d" % s_, Vector((s_ * 0.15, yf, zt(506))), (0, -1, 0), 0.11, M, look_in=0.22, look_down=0.12, squash=0.4, iris=0.66)
 
     # --- Flügel (rechts gebaut, links gespiegelt): Silberbogen aus Blöcken, Flughaut mit zwei Falten
     WING = ("Bone_001", "Bone_031", "Bone_030", "Bone_029", "Bone_028", "Bone_027")
