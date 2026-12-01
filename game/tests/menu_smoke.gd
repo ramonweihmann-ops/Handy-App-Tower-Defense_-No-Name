@@ -163,6 +163,31 @@ func _run() -> bool:
 			print("SMOKE fuenkchen: premium gesperrt ", fk_zu, " alter stand behält ihn ", fk_alt)
 			if not (fk_zu and fk_alt):
 				print("SMOKE FEHLER: fuenkchen")
+			# Modus-Helden: Pip nach 10 Mehrspieler-Kämpfen, Nova mit 400 Pokalen (Silber-Liga); ein alter Spielstand, der
+			# Level 13 gewonnen hat, behält Pip. Danach alles wie vorher.
+			var mp0: Dictionary = save.mp().duplicate(true)
+			var tr0: int = save.trophies()
+			save.data["unlocked"].erase("pip")
+			save.data["unlocked"].erase("nova")
+			save.data["won_levels"] = ["N1", "N13", "N16"]
+			save.mp()["games"] = 3
+			save.mp()["best_trophies"] = 0
+			save.data["trophies"] = 0
+			var pip_zu: bool = not save.hero_unlocked("pip") and not save.hero_unlocked("nova")
+			save.mp()["games"] = 10
+			save.mp()["best_trophies"] = 420
+			var mode_frei: bool = save.hero_unlocked("pip") and save.hero_unlocked("nova")
+			save.mp()["games"] = 0
+			save.mp()["best_trophies"] = 0
+			save.keep_old_heroes()
+			var alt_frei: bool = save.hero_unlocked("pip") and save.hero_unlocked("nova")
+			save.data["won_levels"] = won0
+			save.data["unlocked"] = unl0
+			save.data["mp"] = mp0
+			save.data["trophies"] = tr0
+			print("SMOKE modus-helden: gesperrt ", pip_zu, " freigespielt ", mode_frei, " alter stand behält sie ", alt_frei)
+			if not (pip_zu and mode_frei and alt_frei):
+				print("SMOKE FEHLER: modus-helden")
 			# Premium-Helden Nerd und Biker: nur mit 1.200 Edelsteinen; Nerd ist Verstärkung, Biker Start-Held
 			for pid in ["nerd", "biker"]:
 				var zu: bool = not save.hero_unlocked(pid) and not save.unlock_with_gems(pid) and save.gems() == g0

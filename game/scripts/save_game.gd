@@ -59,6 +59,8 @@ func default_data() -> Dictionary:
 		# Geführter Einstieg (scripts/ui/tutorial.gd): erledigte Schritte; leer = startet von vorn
 		"tut": {},
 		"unlocked": [],
+		# Pip und Nova kommen seit 0.10.56 aus dem Mehrspieler; neue Spielstände tragen das Zeichen gleich
+		"modus_helden": true,
 		# Fünkchen ist Premium: neue Spielstände tragen das Zeichen gleich (ältere bekommen ihn beim Laden einmal gutgeschrieben)
 		"fk_premium": true,
 		"squad": [],
@@ -94,6 +96,9 @@ func load_game() -> void:
 			# Fünkchen ist seit 0.10.52 Premium: wer ihn schon erspielt hatte (Level 7 gewonnen), behält ihn
 			if not stored.has("fk_premium"):
 				keep_old_fuenkchen()
+			# Pip und Nova kommen seit 0.10.56 aus dem Mehrspieler: wer ihr früheres Level gewonnen hat, behält sie
+			if not stored.has("modus_helden"):
+				keep_old_heroes()
 			# Konto „alles frei“: später dazugekommene Talente (z. B. die der vier neueren Champions) gleich voll
 			if account == "voll":
 				for id in MetaData.TALENTS.keys():
@@ -111,6 +116,29 @@ func keep_old_fuenkchen() -> void:
 	if (data["won_levels"].has(old) or data["won_levels"].has(old_s)) and not data["unlocked"].has("fuenkchen"):
 		data["unlocked"].append("fuenkchen")
 	data["fk_premium"] = true
+
+
+## Spielstand aus der Zeit, als Pip (Level 13) und Nova (Level 16) über Level kamen: wer das Level gewonnen hat, behält sie
+func keep_old_heroes() -> void:
+	for id in MetaData.HERO_MODE_UNLOCK.keys():
+		var lv := int(MetaData.HERO_MODE_UNLOCK[id]["old_level"])
+		if (data["won_levels"].has("N%d" % lv) or data["won_levels"].has("S%d" % lv)) and not data["unlocked"].has(id):
+			data["unlocked"].append(id)
+	data["modus_helden"] = true
+
+
+## Fortschritt zur Freischaltung eines Modus-Helden: [erreicht, nötig]
+func mode_progress(id: String) -> Array:
+	var u: Dictionary = MetaData.HERO_MODE_UNLOCK.get(id, {})
+	if u.is_empty():
+		return [0, 0]
+	var have := 0
+	match str(u["kind"]):
+		"mp_games":
+			have = int(mp()["games"])
+		"trophies":
+			have = maxi(trophies(), int(mp().get("best_trophies", 0)))
+	return [have, int(u["need"])]
 
 
 func _section() -> String:
@@ -384,6 +412,9 @@ func hero_unlocked(id: String) -> bool:
 		return true
 	if MetaData.is_premium(id):
 		return false   # Premium-Helden gibt es nur für Edelsteine
+	if MetaData.is_mode_hero(id):
+		var pr := mode_progress(id)
+		return int(pr[0]) >= int(pr[1])   # Modus-Helden: Leistung im Mehrspieler (zählt nur hoch, bleibt also frei)
 	return data["won_levels"].has("N" + str(need)) or data["won_levels"].has("S" + str(need))
 
 
@@ -1143,6 +1174,7 @@ func mp_record(place: int, standings: Array) -> int:
 	var d := MpData.trophy_delta(before, place)
 	if not test_mode:
 		data["trophies"] = before + d
+		m["best_trophies"] = maxi(int(m.get("best_trophies", 0)), before + d)
 		m["games"] = int(m["games"]) + 1
 		m["season_games"] = int(m.get("season_games", 0)) + 1
 		if place == 1:

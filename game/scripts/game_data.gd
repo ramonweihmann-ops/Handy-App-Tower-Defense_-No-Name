@@ -669,9 +669,26 @@ static func wave_pause(before_final := false) -> float:
 	return 10.0 if before_final or not short_waves else SW_PAUSE
 
 
+## Etwas schwerer ab Level 36 (Wunsch des Nutzers vom 01.12.2026: Balance-Lauf zeigte ab Level 40 fast nur Siege des
+## Profils „durchschnitt“). Gegnerleben im Abenteuer steigt von Level 36 bis 45 gleichmäßig auf das HARDEN-fache und
+## bleibt danach dabei. Nur im Abenteuer (easy = true), der Multiplayer hat seine eigene Abstimmung. Labor: --haerter=x
+const HARDEN_FROM := 36
+const HARDEN_RAMP := 10
+static var HARDEN := 1.0
+
+
+static func harden(level: int) -> float:
+	var t := clampf(float(level - HARDEN_FROM + 1) / float(HARDEN_RAMP), 0.0, 1.0)
+	return 1.0 + (HARDEN - 1.0) * t
+
+
 ## Grundleben der Gegner in diesem Level (1 = Level 1). easy = false: ohne die entspannten Level 21–30
 ## (der Multiplayer ist auf die bisherige Kurve abgestimmt, mp_data.gd).
 static func level_hp(level: int, easy := true) -> float:
+	return _level_hp(level, easy) * (harden(level) if easy else 1.0)
+
+
+static func _level_hp(level: int, easy := true) -> float:
 	if level <= 10:
 		return 1.0 + 0.2 * (level - 1)
 	if level < PHASE2_FROM:

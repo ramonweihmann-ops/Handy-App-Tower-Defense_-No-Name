@@ -1115,7 +1115,7 @@ func _hero_card(id: String) -> Control:
 			txt += " · bereit!"
 		fl = UiKit.label(txt, 18, UiKit.C_GOLD if Save.can_level_hero(id) else Color(1, 1, 1))
 	else:
-		fl = UiKit.label("Level %d gewinnen" % int(MetaData.HERO_UNLOCK[id]), 15, UiKit.C_MUTED)
+		fl = UiKit.label(MetaData.hero_unlock_text(id), 15, UiKit.C_MUTED)
 	foot.add_child(fl)
 	v.add_child(foot)
 	if unlocked and Save.hero_level(id) < MetaData.HERO_MAX_LEVEL:
@@ -1156,14 +1156,14 @@ func _open_hero(id: String) -> void:
 	v.add_child(UiKit.wrap_label(String(d["blurb"]), 21))
 	v.add_child(UiKit.wrap_label(GameData.hero_type_text(id), 19, UiKit.C_GOLD))
 	if not unlocked:
-		v.add_child(UiKit.wrap_label("Freischaltung: Gewinne Level %d – oder sofort für %d Edelsteine." % [int(MetaData.HERO_UNLOCK[id]), MetaData.HERO_UNLOCK_GEMS], 20, UiKit.C_MUTED))
-		var buy := UiKit.button("Freischalten · %d Edelsteine" % MetaData.HERO_UNLOCK_GEMS, func() -> void:
+		v.add_child(UiKit.wrap_label("Freischaltung: %s – oder sofort für %d Edelsteine." % [MetaData.hero_unlock_sentence(id), MetaData.hero_gems(id)], 20, UiKit.C_MUTED))
+		var buy := UiKit.button("Freischalten · %d Edelsteine" % MetaData.hero_gems(id), func() -> void:
 			if Save.unlock_with_gems(id):
 				toast("%s ist jetzt im Team!" % d["name"])
 			_close_modal()
 			show_tab("sammlung")
 		, 460)
-		buy.disabled = Save.gems() < MetaData.HERO_UNLOCK_GEMS
+		buy.disabled = Save.gems() < MetaData.hero_gems(id)
 		v.add_child(buy)
 		v.add_child(UiKit.secondary(UiKit.button("Schließen", _close_modal, 460)))
 		return
@@ -1234,7 +1234,7 @@ func _hero_row(id: String) -> Control:
 	h.add_child(info)
 	info.add_child(UiKit.label("%s · %s" % [d["name"], d["weapon"]], 24, UiKit.C_GOLD if unlocked else UiKit.C_MUTED, HORIZONTAL_ALIGNMENT_LEFT))
 	if not unlocked:
-		info.add_child(_wrap_left("Freischaltung: Gewinne Level %d." % int(MetaData.HERO_UNLOCK[id]), 19, UiKit.C_MUTED))
+		info.add_child(_wrap_left("Freischaltung: %s." % MetaData.hero_unlock_sentence(id), 19, UiKit.C_MUTED))
 		h.add_child(Icon.make("lock", 48))
 		return p
 	var lvl := Save.hero_level(id)

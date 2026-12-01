@@ -12,7 +12,7 @@ const HERO_MAX_LEVEL := 60
 
 ## Welches Level gewonnen sein muss, damit ein Held freigeschaltet ist (0 = von Anfang an).
 const HERO_UNLOCK := {"dusty": 0, "iska": 0, "brocken": 1, "kalle": 2, "volta": 2, "margot": 3, "lynx": 4, "fritzi": 5,
-	"fuenkchen": 9999, "rollo": 10, "pip": 13, "nova": 16, "lilli": 9999, "nerd": 9999, "biker": 9999}   # 9999 = PREMIUM_ONLY (kein Level schaltet frei)
+	"fuenkchen": 9999, "rollo": 10, "pip": 9000, "nova": 9000, "lilli": 9999, "nerd": 9999, "biker": 9999}   # 9999 = PREMIUM_ONLY (kein Level schaltet frei)
 ## Alternativ sofort freischalten mit Edelsteinen
 const HERO_UNLOCK_GEMS := 150
 ## Premium-Helden: kein Level schaltet sie frei, nur Edelsteine (Preis je Held). Lilli kostet so viel wie Fünkchen als
@@ -39,11 +39,37 @@ static func premium_word(id: String) -> String:
 	return "Premium-Heldin" if bool(GameData.HEROES.get(id, {}).get("heldin", false)) else "Premium-Held"
 
 
-## Bedingung auf der Heldenkarte: „Level 5 gewinnen“ oder „Premium-Heldin“
+## Helden aus den Spielmodi (Wunsch des Nutzers vom 01.12.2026, bindet Spieler an die Modi): kein Level schaltet sie
+## frei, sondern eine Leistung im Modus; sofort freischalten mit Edelsteinen bleibt möglich. Spielstände, die das frühere
+## Level schon gewonnen hatten, behalten den Helden (Save.keep_old_heroes). 9000 in HERO_UNLOCK = MODE_ONLY.
+## kind „mp_games“: so viele Mehrspieler-Kämpfe gespielt; „trophies“: so viele Pokale einmal erreicht (400 = Silber-Liga).
+const MODE_ONLY := 9000
+const HERO_MODE_UNLOCK := {
+	"pip": {"kind": "mp_games", "need": 10, "old_level": 13, "short": "10× Mehrspieler", "hint": "Mehrspieler-Kämpfe",
+		"long": "Spiele 10 Mehrspieler-Kämpfe"},
+	"nova": {"kind": "trophies", "need": 400, "old_level": 16, "short": "Silber-Liga erreichen", "hint": "Silber-Liga",
+		"long": "Erreiche im Mehrspieler die Silber-Liga"},
+}
+
+
+static func is_mode_hero(id: String) -> bool:
+	return HERO_MODE_UNLOCK.has(id)
+
+
+## Bedingung auf der Heldenkarte: „Level 5 gewinnen“, „10 Mehrspieler-Kämpfe“ oder „Premium-Heldin“
 static func hero_unlock_text(id: String) -> String:
 	if is_premium(id):
 		return "Premium · nur mit Edelsteinen"
+	if is_mode_hero(id):
+		return str(HERO_MODE_UNLOCK[id]["short"])
 	return "Level %d gewinnen" % int(HERO_UNLOCK.get(id, 0))
+
+
+## Bedingung als ganzer Satz (Menüs): „Gewinne Level 5“ oder „Spiele 10 Mehrspieler-Kämpfe“
+static func hero_unlock_sentence(id: String) -> String:
+	if is_mode_hero(id):
+		return str(HERO_MODE_UNLOCK[id]["long"])
+	return "Gewinne Level %d" % int(HERO_UNLOCK.get(id, 0))
 ## Höchstzahl der Helden in der Aufstellung (aus ihnen werden die Karten im Kampf gezogen)
 const SQUAD_MAX := 10
 

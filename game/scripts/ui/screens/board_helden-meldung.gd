@@ -155,6 +155,12 @@ class Layer:
 		var need := int(MetaData.HERO_UNLOCK.get(b.hero, 0))
 		var premium := MetaData.is_premium(b.hero)
 		var hint := "%s · nur mit Edelsteinen" % MetaData.premium_word(b.hero) if premium else "Kommt mit Level %d · du bist auf Level %d" % [need, Save.max_level()]
+		var mode := MetaData.is_mode_hero(b.hero)
+		if mode:
+			var pr := Save.mode_progress(b.hero)
+			hint = "%s · %d/%d" % [MetaData.HERO_MODE_UNLOCK[b.hero]["hint"], mini(int(pr[0]), int(pr[1])), int(pr[1])]
+			if str(MetaData.HERO_MODE_UNLOCK[b.hero]["kind"]) == "trophies":
+				hint = "%s · %d/%d Pokale" % [MetaData.HERO_MODE_UNLOCK[b.hero]["hint"], mini(int(pr[0]), int(pr[1])), int(pr[1])]
 		var fs := 12.0
 		var tw := b.text_width(hint, "Nunito", 800, fs)
 		var icon := 16.0
@@ -165,6 +171,8 @@ class Layer:
 		b.label(self, hint, Vector2(x0 + icon + 6.0, cy), "Nunito", 800, fs, Color("#ffe27a"), -1)
 		# Beschreibung, umbrochen und mittig
 		var text := "%s Gewinne Level %d, dann ist %s dabei – oder schalte %s gleich frei." % [d["blurb"], need, d["name"], d["name"]]
+		if mode:
+			text = "%s %s, dann ist %s dabei – oder schalte %s gleich frei." % [d["blurb"], MetaData.hero_unlock_sentence(b.hero), d["name"], d["name"]]
 		if premium:
 			text = "%s %s kämpft nur mit, wenn du %s mit Edelsteinen ins Team holst." % [d["blurb"], d["name"], "sie" if bool(d.get("heldin", false)) else "ihn"]
 		# höchstens zwei Zeilen (sonst reicht der Text an den Knopf): bei langen Namen etwas kleiner

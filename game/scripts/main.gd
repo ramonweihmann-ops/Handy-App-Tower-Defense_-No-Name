@@ -391,6 +391,8 @@ func _parse_args() -> void:
 			GameData.WAVE_GROWTH_EASY = float(arg.get_slice("=", 1))   # Labor: Zuwachs je Welle Level 21–30
 		elif arg.begins_with("--boss30="):
 			GameData.BOSS_TUNE_EASY[30] = float(arg.get_slice("=", 1))   # Labor: Boss-Level 30
+		elif arg.begins_with("--haerter="):
+			GameData.HARDEN = float(arg.get_slice("=", 1))   # Labor: Gegnerleben ab Level 36 (GameData.harden)
 		elif arg.begins_with("--hpg="):
 			GameData.HP_GROWTH = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--dpsg="):
@@ -1740,7 +1742,12 @@ func _finish_mp(out: bool) -> void:
 		get_tree().quit()
 		return
 	state = "result"
+	var locked_before: Array = MetaData.HERO_MODE_UNLOCK.keys().filter(func(id: String) -> bool: return not Save.hero_unlocked(id))
 	var delta := Save.mp_record(place, standings)
+	# Modus-Helden (Pip, Nova): nach diesem Kampf frei? Dann sagen wir es gleich
+	for id in locked_before:
+		if Save.hero_unlocked(id):
+			menu.toast("%s ist jetzt im Team! Freigespielt im Mehrspieler." % GameData.HEROES[id]["name"])
 	var rewards := _grant_mp_rewards(place)
 	rewards["delta"] = delta
 	rewards["place"] = place

@@ -362,3 +362,18 @@ die Testkämpfe dazuziehen. Fünkchen liegt in beiden Vergleichen klar vorn.
 
 **Geprüft:** `scripts/test.sh` (Zeile „SMOKE fuenkchen“: gesperrt ohne Edelsteine, alter Spielstand behält ihn), Bilder
 aus Kampf, „Held aufleveln“, Heldenliste und Belohnungsmeldung.
+
+## Helden aus den Spielmodi (01.12.2026)
+
+Wunsch des Nutzers: Manche Helden sollen sich über die Spielmodi freispielen lassen, damit Spieler die Modi spielen.
+
+| Held | bisher | jetzt |
+|---|---|---|
+| Pip | Level 13 gewinnen | 10 Mehrspieler-Kämpfe gespielt |
+| Nova | Level 16 gewinnen | im Mehrspieler die Silber-Liga erreicht (400 Pokale, einmal erreicht zählt) |
+
+Sofort freischalten für 150 Edelsteine bleibt. `MetaData.HERO_MODE_UNLOCK` (Bedingung und Texte),
+`Save.mode_progress` (Fortschritt), `Save.hero_unlocked`; die beste Pokalzahl steht in `mp.best_trophies`. Wer das
+frühere Level schon gewonnen hatte, behält den Helden (`Save.keep_old_heroes`, Zeichen `modus_helden`). Nach dem
+Mehrspieler-Kampf, der einen Helden freispielt, kommt ein Hinweis. Ein Held für die Universumsode (eine bestimmte Zeit
+durchhalten) folgt, wenn es den Modus gibt. Geprüft: Zeile „SMOKE modus-helden“ in `scripts/test.sh`.
