@@ -16,6 +16,7 @@ def schlund_tones():
         "plate2": tone("Platte_dunkel", (0.52, 0.34, 0.80), var=0.06, edge=0.26, ao=0.3, shade=(0.26, 0.15, 0.50)),
         "chin": tone("Kinn", (0.58, 0.38, 0.84), var=0.05, edge=0.3, ao=0.3, shade=(0.28, 0.16, 0.52)),
         "core": tone("Kern", (0.17, 0.12, 0.44), var=0.10, edge=0.22, ao=0.35, shade=(0.07, 0.04, 0.22)),
+        "arm": tone("Fluegelarm", (0.27, 0.20, 0.64), var=0.08, edge=0.3, ao=0.3, shade=(0.12, 0.08, 0.36)),
         "gold": tone("Gold", (0.96, 0.66, 0.20), kind="metall", var=0.08, edge=0.22, ao=0.3, shade=(0.62, 0.32, 0.10)),
         "glow": look("Fugenlicht", (0.10, 0.80, 0.95), rough=0.3, emit=(0.05, 0.8, 1.0), strength=0.9),
         "eye": look("Augenweiss", (0.93, 0.95, 1.0), rough=0.3),
@@ -140,7 +141,7 @@ def schlund_eyes(c, R, ex, ez, r, M, look_in=0.3):
     parts = []
     for s_ in (-1, 1):
         x = s_ * ex
-        parts.append(cap_on("Auge%d" % s_, c, R, (x, ez), r, 0.004, M["eye"], ell=(1.15, 0.9)))
+        parts.append(cap_on("Auge%d" % s_, c, R, (x, ez), r, 0.004, M["eye"], ell=(1.15, 0.82)))
         ix = x - s_ * r * look_in
         parts.append(cap_on("Iris%d" % s_, c, R, (ix, ez - r * 0.05), r * 0.62, 0.007, M["iris"]))
         parts.append(cap_on("Pupille%d" % s_, c, R, (ix, ez - r * 0.05), r * 0.33, 0.010, M["pupil"], rings=2, segs=12))
@@ -221,6 +222,110 @@ def schattenkugel(arm, body):
     dampen_scale(arm, ("Body", "Top"), 0.5)
     g.data.calc_loop_triangles()
     print("SCHATTENKUGEL", len(g.data.loop_triangles), "Dreiecke")
+
+
+WING_NODES = (0.5, 0.62, 0.84, 1.2, 1.47, 1.6)
+
+def wing_weights(co, names):
+    """Gewichte entlang des Flügels (nach Abstand von der Mitte) auf Körper und die fünf Flügelknochen"""
+    ax = abs(co.x)
+    if ax <= WING_NODES[0]:
+        return {names[0]: 1.0}
+    for i in range(len(WING_NODES) - 1):
+        if ax <= WING_NODES[i + 1]:
+            t = (ax - WING_NODES[i]) / (WING_NODES[i + 1] - WING_NODES[i])
+            return {names[i]: 1 - t, names[i + 1]: t}
+    return {names[-1]: 1.0}
+
+
+def shrink(pts, d):
+    """Umriss um d nach innen ziehen (zur Mitte hin), damit zwischen Platten eine Fuge bleibt"""
+    cx = sum(p[0] for p in pts) / len(pts); cz = sum(p[1] for p in pts) / len(pts)
+    out = []
+    for x, z in pts:
+        v = Vector((cx - x, cz - z)); l = v.length
+        out.append((x + v.x / l * d, z + v.y / l * d) if l > d else (x, z))
+    return out
+
+
+@variante("schlund_fluegler", "tentakler")
+def leerenfluegler(arm, body):
+    """Leerenflügler: Kopf wie ein Helm (Mittelplatte mit goldenem Kamm, V-Visier über den Augen, Kinnschnabel, cyan
+    leuchtende Wangenfugen), daran zwei breite Klingenflügel: dunkler Arm mit goldenen Blöcken an der Oberkante,
+    darunter vier violette Federplatten mit Fugen, unten eine cyan leuchtende Schneide. Keine Beine, keine Arme."""
+    remove_body(body)
+    M = schlund_tones()
+    K = 0.002867
+    L = px_map(600, 360 + 1.0 / K, K)             # Bildpunkte der Vorlage (Ausschnitt 1200 × 720) -> Modell
+    C = Vector((0.0, 0.0, L(0, 335).z)); R = 0.6
+    TALL = 1.15                                   # der Kopf ist höher als breit: Teile auf der Kugel bauen, dann strecken
+    wxz = lambda px, py: (L(px, py).x, L(px, py).z)                                  # Maße für die Flügel
+    xz = lambda px, py: (L(px, py).x, C.z + (L(px, py).z - C.z) / TALL)              # Maße für den Kopf (vor dem Strecken)
+    mx = lambda pts: [(-x, z) for x, z in reversed(pts)]
+    stone, plain = [], []
+
+    # --- Kopf: dunkler kantiger Kern, Helmplatten, goldener Kamm
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=R - 0.03)
+    for v in bm.verts:
+        v.co = Vector((v.co.x, v.co.y * 0.92, v.co.z)) + C
+    stone.append(give(harden(finish("Kern", bm, smooth=False), 0.008, 1, angle=10), M["core"]))
+    mid = [xz(600, 62), xz(468, 128), xz(470, 192), xz(600, 302), xz(730, 192), xz(732, 128)]
+    brow = [xz(600, 300), xz(730, 190), xz(808, 178), xz(814, 250), xz(735, 302), xz(602, 356)]
+    crest = [xz(600, 46), xz(540, 85), xz(550, 180), xz(600, 216), xz(650, 180), xz(660, 85)]
+    for back in (False, True):
+        sfx = "_hinten" if back else ""
+        stone.append(give(sphere_plate("Helm_Mitte" + sfx, mid, C, R + 0.045, 0.06, ridge=(xz(600, 62), xz(600, 302)), peak=0.03, width=0.12, back=back, bevel=0.01), M["plate"]))
+        for nm, pts in (("Visier_R", brow), ("Visier_L", mx(brow))):
+            stone.append(give(sphere_plate(nm + sfx, pts, C, R + 0.02, 0.06, back=back, bevel=0.01), M["plate2" if back else "plate"]))
+    stone.append(give(sphere_plate("Kamm", crest, C, R + 0.1, 0.07, ridge=(xz(600, 46), xz(600, 216)), peak=0.035, width=0.1, cuts=1, bevel=0.012), M["gold"]))
+
+    # --- Gesicht: Augen, Wangenfugen, Kinnschnabel
+    plain += schlund_eyes(C, R - 0.034, abs(L(538, 0).x), xz(0, 350)[1], 0.092, M, look_in=0.28)
+    slot = [xz(802, 318), xz(760, 330), xz(730, 432), xz(752, 442), xz(800, 362)]
+    for nm, pts in (("R", slot), ("L", mx(slot))):
+        plain.append(give(sphere_plate("Wangenlicht_" + nm, pts, C, R - 0.012, 0.02, cuts=1, bevel=0.0), M["glow"]))
+    chin = [xz(600, 405), xz(540, 415), xz(505, 442), xz(545, 522), xz(600, 555), xz(655, 522), xz(695, 442), xz(660, 415)]
+    stone.append(give(sphere_plate("Kinn", chin, C, R + 0.03, 0.06, ridge=(xz(600, 405), xz(600, 555)), peak=0.03, width=0.1, bevel=0.01), M["chin"]))
+    mouth = [xz(572, 402), xz(586, 394), xz(600, 400), xz(614, 394), xz(628, 402)]
+    plain.append(crack("Mund", mouth, C, R - 0.02, w=0.008, mat=M["pupil"]))
+
+    for o in stone + plain:                        # Kopf in die Höhe strecken
+        place(o, scale=(1, 1, TALL), pivot=C)
+
+    # --- Flügel (links aus der Vorlage abgegriffen, rechts gespiegelt)
+    xz = wxz
+    yw = 0.16
+    wing = []
+    arm_pts = [xz(420, 200), xz(340, 205), xz(105, 335), xz(30, 512), xz(84, 496), xz(200, 402), xz(285, 372), xz(352, 382), xz(425, 450)]
+    wing.append((from_faces("Fluegelarm", [(x, yw - 0.05, z) for x, z in arm_pts], [list(range(len(arm_pts)))], thick=0.1, bevel=0.012, segs=1, out=(0, -1, 0)), "arm"))
+    for i, pts in enumerate(([xz(338, 200), xz(232, 246), xz(226, 292), xz(336, 240)], [xz(224, 250), xz(122, 298), xz(100, 338), xz(112, 362), xz(222, 296)])):
+        wing.append((slab_xz("Fluegelgold%d" % i, pts, yw - 0.085, yw + 0.06, bevel=0.012), "gold"))
+    U = [xz(80, 478), xz(200, 385), xz(285, 352), xz(352, 362), xz(420, 432)]
+    A = [xz(34, 510), xz(170, 478), xz(275, 492), xz(385, 540), xz(518, 630)]
+    for i in range(4):                                                     # vier Federplatten mit Fugen
+        quad = shrink([U[i], A[i], A[i + 1], U[i + 1]], 0.012)
+        wing.append((slab_xz("Feder%d" % i, quad, yw - 0.03 - 0.008 * i, yw + 0.045, bevel=0.01), "plate" if i % 2 == 0 else "plate2"))
+    for i in range(4):                                                     # leuchtende Schneide unter den Federn
+        a, b = Vector(A[i]), Vector(A[i + 1]); d = Vector((0.0, -0.048))
+        wing.append((slab_xz("Schneide%d" % i, [tuple(a), tuple(b), tuple(b + d * 0.6), tuple(a + d * (1.0 if i else 0.3))], yw - 0.02, yw + 0.03, bevel=0.0), "glow"))
+    slot_w = [xz(245, 345), xz(300, 318), xz(345, 340), xz(350, 385), xz(290, 375)]
+    wing.append((slab_xz("Fluegellicht", slot_w, yw - 0.06, yw, bevel=0.0), "glow"))
+    LEFT = ("Bone_001", "Bone_026", "Bone_025", "Bone_024", "Bone_023", "Bone_022")
+    RIGHT = ("Bone_001", "Bone_031", "Bone_030", "Bone_029", "Bone_028", "Bone_027")
+    for o, tn in wing:
+        o2 = mirror_x(o, o.name + "_R")
+        tag(o, lambda co: wing_weights(co, LEFT)); tag(o2, lambda co: wing_weights(co, RIGHT))
+        for q in (o, o2):
+            (plain if tn == "glow" else stone).append(give(q, M[tn]))
+
+    g = join_parts(stone, "Leerenfluegler")
+    bake_tones(g, light_top=0.1, seed=37, ao_dist=0.25)
+    g = join_final(g, plain, "Leerenfluegler")
+    flat_normals(g)
+    bind_tagged(g, arm, "Bone_001")
+    g.data.calc_loop_triangles()
+    print("LEERENFLUEGLER", len(g.data.loop_triangles), "Dreiecke")
 
 
 if __name__ == "__main__":
