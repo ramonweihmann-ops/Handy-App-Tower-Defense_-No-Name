@@ -1063,9 +1063,9 @@ func code_rain(tick_dmg: float, duration: float, slow: float) -> void:
 		var speed := Fx.vis_rng.randf_range(5.0, 8.5)
 		var y0 := Fx.vis_rng.randf_range(0.0, RAIN_TOP)
 		for k in RAIN_PER_COLUMN:
-			var q := CodeShot.make_quad("1" if Fx.vis_rng.randf() < 0.5 else "0", 0.95 - 0.08 * k, [1.0, 0.8, 0.6, 0.4, 0.25][k])
+			var q := CodeShot.make_quad("1" if Fx.vis_rng.randf() < 0.5 else "0", 0.75 - 0.07 * k, [1.0, 0.8, 0.6, 0.4, 0.25][k])
 			_rain.add_child(q)
-			_rain_drops.append([q, x, z, y0 + 0.9 * k, speed])
+			_rain_drops.append([q, x, z, y0 + 0.72 * k, speed])
 	Fx.over_wall(_rain)
 	Fx.flash(self, Vector3(0, 1.5, -6.0 * z_scale), Color(0.3, 1.0, 0.45), 9.0, 0.5)
 

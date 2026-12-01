@@ -280,6 +280,11 @@ Vierzehnter und fünfzehnter Held, Vorlage `Vorlage_Raw/Nerd_Biker_Premium_v1`, 
 nebeneinander geradeaus zum Gegner, lassen eine kurze Spur kleinerer Ziffern stehen und zerspringen in grüne Pixel. Jede
 Ziffer trifft den Gegner und mit 60 % noch einen dahinter (`Battle.pierce_behind`).
 
+Aussehen seit 01.12.2026 (Wunsch des Nutzers: „zu süß“, Variante „Glitch“ gewählt, Ziffern etwas kleiner): kantige
+Terminal-Ziffern (JetBrains Mono) mit grünem Leuchten, Magenta- und Cyan-Versatz und einem verrutschten Streifen statt
+der runden Comic-Ziffern mit Glanzkante. Gezeichnet mit `tools/fx/nerd_ziffern.js`; Größe `CodeShot.SIZE` 0,7 (vorher
+0,9), die Ziffern im Code-Regen des Systemabsturzes ebenso kleiner.
+
 | Fähigkeit | Wirkung (Stufe 1 / 2 / 3) |
 |---|---|
 | Spezial „Überlauf“ | jeder 4. Schuss ist eine große „1“ mit dem Schaden beider Ziffern; beim Treffer platzen 3 / 4 / 5 Nullen heraus und treffen die nächsten Gegner |

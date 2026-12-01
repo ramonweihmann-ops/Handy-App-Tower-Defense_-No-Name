@@ -3,11 +3,14 @@ extends Node3D
 ## Eine Ziffer aus dem Bitstrom des Nerds: fliegt in Matrix-Grün geradeaus zum Gegner, zieht eine kurze Spur aus
 ## kleineren, verblassenden Ziffern hinter sich her und zerspringt beim Treffer in grüne Pixel. Die Ziffer fliegt durch
 ## den ersten Gegner hindurch und trifft noch einen dahinter. Die große „1“ des Überlaufs zerfällt beim Treffer in Nullen.
+## Aussehen „Glitch“ (freigegeben 01.12.2026): kantige Terminal-Ziffern mit Leuchten, Magenta- und Cyan-Versatz und einem
+## verrutschten Streifen (fx/nerd_eins.png, fx/nerd_null.png, gezeichnet mit tools/fx/nerd_ziffern.js).
 
 const TEX := {"1": "res://fx/nerd_eins.png", "0": "res://fx/nerd_null.png"}
 const GREEN := Color(0.0, 1.0, 0.25)
 const SPEED := 34.0
-const SIZE := 0.9
+## kleiner als zuerst (0,9), Wunsch des Nutzers vom 01.12.2026
+const SIZE := 0.7
 ## Schaden am Gegner dahinter (Anteil), wie bei allen durchschlagenden Schüssen
 const PIERCE_SHARE := 0.6
 
