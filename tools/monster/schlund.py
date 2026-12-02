@@ -263,7 +263,7 @@ def shrink(pts, d):
     return out
 
 
-def schlund_head(M, lines=False, eyes="rund"):
+def schlund_head(M, lines=False, eyes="rund", helm_cuts=2, helm_peak=0.03, helm_bevel=0.01):
     """Kopf der Schlund-Figuren (Leerenflügler, Schlundwächter): dunkler kantiger Kern, Helm aus Mittelplatte und zwei
     Visierplatten, die sich über den Augen zum V treffen, goldener Kamm, weiße Augen mit cyan Iris, cyan Wangenfugen,
     Kinnschnabel; zwischen den Helmplatten leuchtet es von innen. Gebaut in den Maßen des Leerenflüglers (Breite etwa
@@ -289,9 +289,9 @@ def schlund_head(M, lines=False, eyes="rund"):
     crest = [xz(600, 46), xz(540, 85), xz(550, 180), xz(600, 216), xz(650, 180), xz(660, 85)]
     for back in (False, True):
         sfx = "_hinten" if back else ""
-        stone.append(give(sphere_plate("Helm_Mitte" + sfx, shrink(mid, 0.005), C, R + 0.045, 0.06, ridge=(xz(600, 62), xz(600, 302)), peak=0.03, width=0.12, back=back, bevel=0.01), M["plate"]))
+        stone.append(give(sphere_plate("Helm_Mitte" + sfx, shrink(mid, 0.005), C, R + 0.045, 0.06, ridge=(xz(600, 62), xz(600, 302)), peak=helm_peak, width=0.12, back=back, bevel=helm_bevel, cuts=helm_cuts), M["plate"]))
         for nm, pts in (("Visier_R", brow), ("Visier_L", mx(brow))):
-            stone.append(give(sphere_plate(nm + sfx, shrink(pts, 0.005), C, R + 0.02, 0.06, back=back, bevel=0.01), M["plate2" if back else "plate"]))
+            stone.append(give(sphere_plate(nm + sfx, shrink(pts, 0.005), C, R + 0.02, 0.06, back=back, bevel=helm_bevel, cuts=helm_cuts), M["plate2" if back else "plate"]))
         # leuchtende Lage unter dem Helm: das Licht kommt aus den Fugen zwischen den Platten (Kommentar 02.12.2026)
         under = [xz(600, 62), xz(468, 128), xz(392, 178), xz(388, 250), xz(602, 356), xz(812, 250), xz(808, 178), xz(732, 128)]
         plain.append(give(sphere_plate("Helmlicht" + sfx, shrink(under, 0.012), C, R + 0.004, 0.02, cuts=2, bevel=0.0, back=back), M["glow"]))
@@ -318,7 +318,7 @@ def schlund_head(M, lines=False, eyes="rund"):
         # (Kommentar 02.12.2026: mehr Kanten und dunkle Linien, damit die Kopfform plastisch wirkt – gravierte Linien
         # auf Helmplatte, Visier und Kinn, wie die Fugen der Vorlage)
         both_ = lambda pts: (pts, [(-x, z) for x, z in pts])
-        mid_l = ridge_lift((xz(600, 62), xz(600, 302)), 0.03, 0.12)
+        mid_l = ridge_lift((xz(600, 62), xz(600, 302)), helm_peak, 0.12)
         chin_l = ridge_lift((xz(600, 405), xz(600, 555)), 0.03, 0.1)
         n = 0
         for raw, Rr, lf in (([xz(652, 150), xz(700, 138), xz(728, 130)], R + 0.045, mid_l), ([xz(648, 188), xz(700, 190), xz(727, 190)], R + 0.045, mid_l),

@@ -9,7 +9,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from schlund import *                                        # Töne, Augen (schlund_eyes, cap_on), Baukasten
-from geistermond_ritter import stone_skin, block_xz, prism_between, ring_pts, fix, front_y, COUNT
+from geistermond_ritter import stone_skin, block_xz, prism_between, ring_pts, fix, front_y, COUNT, engrave
 
 
 def slim_lower_legs(body, k=0.72):
@@ -168,9 +168,23 @@ def schlundwaechter(arm, body):
     M["face"] = tone("Gesicht", (0.24, 0.17, 0.60), var=0.05, edge=0.2, ao=0.3, shade=(0.10, 0.06, 0.32))
     # Plattentöne wie in der Vorlage gemessen (die großen Flächen des Wächters wirken mit den helleren Tönen der
     # kleinen Figuren im Spiel-Renderer zu blass)
-    M["plate"] = tone("Waechterplatte", (0.57, 0.37, 0.81), var=0.06, edge=0.3, ao=0.3, shade=(0.28, 0.16, 0.52))
-    M["plate2"] = tone("Waechterplatte_dunkel", (0.45, 0.29, 0.71), var=0.06, edge=0.3, ao=0.3, shade=(0.22, 0.12, 0.44))
-    M["chin"] = tone("Waechterschurz", (0.52, 0.35, 0.76), var=0.05, edge=0.3, ao=0.3, shade=(0.26, 0.15, 0.48))
+    # (Kommentar 02.12.2026, sechster: Lichteffekte und Glanz kräftiger, überall etwas Randschärfe – hellere Kanten
+    # an allen Platten, kräftigeres Fugenlicht, dazu feine dunkle Linien und helle Glanzkanten auf den Platten)
+    M["plate"] = tone("Waechterplatte", (0.57, 0.37, 0.81), var=0.06, edge=0.58, ao=0.36, shade=(0.26, 0.15, 0.5))
+    M["plate2"] = tone("Waechterplatte_dunkel", (0.45, 0.29, 0.71), var=0.06, edge=0.58, ao=0.36, shade=(0.2, 0.11, 0.42))
+    M["chin"] = tone("Waechterschurz", (0.52, 0.35, 0.76), var=0.05, edge=0.58, ao=0.36, shade=(0.24, 0.14, 0.46))
+    M["glow"] = look("Fugenlicht_hell", (0.4, 0.96, 1.0), rough=0.25, emit=(0.12, 0.88, 1.0), strength=3.6)
+    M["sheen"] = look("Glanzkante", (0.9, 0.82, 1.0), rough=0.2, emit=(0.85, 0.72, 1.0), strength=1.5)
+    def deco(lst_dark, lst_light, target, dark=(), light=(), w=0.0035):
+        """feine dunkle Linien und helle Glanzkanten auf eine Platte legen (folgen der Oberfläche)"""
+        for i, q in enumerate(dark):
+            o = engrave("%s_Linie%d" % (target.name, i), target, q, w, M["line"])
+            if o is not None:
+                lst_dark.append(o)
+        for i, q in enumerate(light):
+            o = engrave("%s_Glanz%d" % (target.name, i), target, q, w * 1.3, M["sheen"])
+            if o is not None:
+                lst_light.append(o)
     reshape_arms(arm, body)
     fix_elbows(arm)
     cut_hands(body)
@@ -181,7 +195,7 @@ def schlundwaechter(arm, body):
 
     # --- Kopf (Kommentar 02.12.2026: „zu süß“, Mund und Leuchtfugen wie in der Vorlage): derselbe Helmkopf wie beim
     #     Leerenflügler – V-Visier tief über den Augen, Kinnschnabel vor dem Mund, schmale Leuchtfugen zwischen den Platten
-    hs, hp, HC = schlund_head(M, lines=True, eyes="schlitz")              # (Kommentar 02.12.2026: aggressiver, nicht süß – Leuchtschlitze statt runder Augen)
+    hs, hp, HC = schlund_head(M, lines=True, eyes="schlitz", helm_cuts=1, helm_peak=0.055, helm_bevel=0.004)   # Helm kantiger: flache Facetten, scharfer Grat              # (Kommentar 02.12.2026: aggressiver, nicht süß – Leuchtschlitze statt runder Augen)
     kh = 0.225 / 0.6
     for o in hs + hp:
         place(o, loc=Vector((0.0, -0.03, 1.475)) - HC, pivot=HC, scale=(kh, kh, kh))
@@ -197,6 +211,9 @@ def schlundwaechter(arm, body):
         st.append(give(block_xz("Schulter_mitte" + side, X([(0.31, 1.215), (0.62, 1.25), (0.715, 1.215), (0.65, 1.11), (0.34, 1.1)]), -0.3, 0.32, taper=0.22, bevel=0.024, segs=3), M["plate2"]))
         st.append(give(block_xz("Schulter_unten" + side, X([(0.35, 1.115), (0.63, 1.125), (0.585, 1.02), (0.4, 1.01)]), -0.26, 0.28, taper=0.22, bevel=0.022, segs=3), M["plate"]))
         pl.append(glow_bar("Schulterlicht" + side, (s_ * 0.44, 1.165), (s_ * 0.6, 1.19), 0.02, -0.3 + 0.045, M["glow"]))
+        top_ = next(o for o in st if o.name.startswith("Schulter_oben")); low_ = next(o for o in st if o.name.startswith("Schulter_unten"))
+        deco(pl, pl, top_, dark=[X([(0.36, 1.27), (0.5, 1.3), (0.72, 1.295)])], light=[X([(0.455, 1.396), (0.565, 1.372)])])
+        deco(pl, pl, low_, dark=[X([(0.41, 1.07), (0.58, 1.08)])])
         fix(st, pl, "Schulterplatte" + side, arm, "mixamorig:%sShoulder" % side, seed=7, ao_dist=0.2)
 
     # --- Brust: Platten, Goldring mit dem Schwarzen Loch, schräger Bahnring, cyan Leuchtfugen
@@ -214,6 +231,7 @@ def schlundwaechter(arm, body):
         # und an einem Stück am selben Knochen)
         st.append(give(block_xz("Brustplatte%d" % s_, [(s_ * 0.02, 1.36), (s_ * 0.3, 1.33), (s_ * 0.37, 1.18), (s_ * 0.335, 1.0), (s_ * 0.02, 0.87)], yf, yf + 0.14, taper=0.12, bevel=0.03, segs=3), M["plate"]))
         pl.append(glow_bar("Brustfuge%d" % s_, (s_ * 0.335, 0.972), (0.0, 0.834), 0.02, yf + 0.03, M["glow"]))
+        deco(pl, pl, st[-1], dark=[[(s_ * 0.285, 1.285), (s_ * 0.33, 1.18), (s_ * 0.3, 1.04)]], light=[[(s_ * 0.09, 1.31), (s_ * 0.25, 1.292)]])
         st.append(give(block_xz("Guertel%d" % s_, [(0.0, 0.812), (s_ * 0.335, 0.95), (s_ * 0.32, 0.87), (0.0, 0.735)], yf, yf + 0.17, taper=0.1, bevel=0.024, segs=3), M["plate2"]))
     st.append(give(ring_front("Goldring", hc, RH, RH + 0.058, yb - 0.035, 0.06), M["gold"]))
     for k in range(12):                                                     # Fugen im Goldring wie in der Vorlage (zwölf Segmente)
@@ -302,7 +320,10 @@ def schlundwaechter(arm, body):
         cx = (t0.x + t1.x) / 2 + s_ * 0.04
         st = [give(ridge_plate("Schenkelplatte" + side, [(cx, yt, 0.66), (cx - 0.135, yt, 0.61), (cx - 0.12, yt, 0.49), (cx, yt, 0.385), (cx + 0.12, yt, 0.49), (cx + 0.135, yt, 0.61)],
                                (0, 3), 0.045, 0.08, bevel=0.02, segs=3), M["plate"])]
-        fix(st, [], "Schenkelplatte" + side, arm, "mixamorig:%sUpLeg" % side, seed=16, ao_dist=0.2)
+        pl = []
+        deco(pl, pl, st[0], dark=[[(cx - 0.09, 0.598), (cx - 0.08, 0.5), (cx - 0.012, 0.43)], [(cx + 0.09, 0.598), (cx + 0.08, 0.5), (cx + 0.012, 0.43)]],
+             light=[[(cx - s_ * 0.1, 0.6), (cx - s_ * 0.03, 0.638)]])
+        fix(st, pl, "Schenkelplatte" + side, arm, "mixamorig:%sUpLeg" % side, seed=16, ao_dist=0.2)
         # Schienbein ganz gepanzert (dunkler Ton), läuft in die Stiefelplatte: kein dunkles „Loch“ am Stiefel
         # (Kommentar 02.12.2026, dritter: Unterkörper von der Hüfte abwärts neu – der Fuß war zu groß und lag schief zum
         # Bein, die Zehennägel steckten halb im Fuß, der Knöchel war zu dick. Die Unterschenkel des Grundkörpers sind
@@ -314,7 +335,10 @@ def schlundwaechter(arm, body):
         f = Vector((toe.x - ank.x, toe.y - ank.y, 0.0)).normalized()        # Fußrichtung am Boden
         sd = Vector((-f.y, f.x, 0.0))
         Pt = lambda u, v, z: Vector((lcx, lcy, 0.0)) + f * u + sd * v + Vector((0, 0, z))
-        fix([give(prism_between("Schienbein" + side, (lcx, lcy, 0.43), (lcx, lcy, 0.15), 0.142, 0.146, n=8, roll=22.5, bevel=0.024, segs=3), M["plate2"])], [],
+        shin = give(prism_between("Schienbein" + side, (lcx, lcy, 0.43), (lcx, lcy, 0.15), 0.142, 0.146, n=8, roll=22.5, bevel=0.024, segs=3), M["plate2"])
+        pl = []
+        deco(pl, pl, shin, dark=[[(lcx - 0.11, 0.335), (lcx, 0.31), (lcx + 0.11, 0.335)]])
+        fix([shin], pl,
             "Schienbein" + side, arm, "mixamorig:%sLeg" % side, seed=17, ao_dist=0.05)     # Rüstungsfarbe durchgehend, kein dunkler Fleck am Knie (Kommentar 02.12.2026)
         # (Kommentar 02.12.2026, vierter: Füße eine Spur breiter; das Gold geht weich in den Stiefel über – die Kappe
         # ist niedriger, folgt der Stiefelform und hat rund gebrochene Kanten statt harter Ecken)
@@ -326,7 +350,13 @@ def schlundwaechter(arm, body):
                Pt(0.328, -0.1, 0.055), Pt(0.328, 0.1, 0.055), Pt(0.35, 0.0, 0.07)]
         st = [give(hull("Stiefel" + side, boot, bevel=0.012, segs=2), M["plate"]),
               give(hull("Zehenkappe" + side, cap, bevel=0.014, segs=3), M["gold"])]
-        fix(st, [], "Stiefel" + side, arm, "mixamorig:%sFoot" % side, seed=19, ao_dist=0.2)
+        # Fußrüstung mit Detailkanten: leuchtende Fuge zwischen Stiefel und Zehenkappe, dunkle Linie über dem Spann
+        seam = [Pt(0.222, -0.15, 0.0), Pt(0.222, 0.15, 0.0), Pt(0.222, -0.13, 0.106), Pt(0.222, 0.13, 0.106), Pt(0.218, 0.0, 0.154),
+                Pt(0.238, -0.15, 0.0), Pt(0.238, 0.15, 0.0), Pt(0.238, -0.13, 0.106), Pt(0.238, 0.13, 0.106), Pt(0.236, 0.0, 0.154)]
+        pl = [give(hull("Stiefelfuge" + side, seam, bevel=0.0), M["glow"])]
+        xzp = lambda q: (q.x, q.z)
+        deco(pl, pl, st[0], dark=[[xzp(Pt(0.1, -0.12, 0.175)), xzp(Pt(0.13, 0.0, 0.232)), xzp(Pt(0.1, 0.12, 0.175))]])
+        fix(st, pl, "Stiefel" + side, arm, "mixamorig:%sFoot" % side, seed=19, ao_dist=0.2)
     body.data.calc_loop_triangles()
     print("SCHLUNDWAECHTER", COUNT[0] + len(body.data.loop_triangles), "Dreiecke, davon Grundkörper", len(body.data.loop_triangles))
 

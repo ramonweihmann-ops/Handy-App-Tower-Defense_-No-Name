@@ -228,8 +228,9 @@ def steinritter(arm, body):
         fix(st, pl, "Armschiene" + side, arm, "mixamorig:%sForeArm" % side, seed=13)
         h = B(side + "Hand")
         side_v, fwd, inner_sign = fist_frame(ax, s_)                              # Daumen vorn, Handfläche zum Körper
-        fist = soft_fist("Faust" + side, h + ax * 0.02, ax, side_v, fwd, inner_sign, 0.158, M["stone"])
-        fix([fist], [], "Faust" + side, arm, "mixamorig:%sHand" % side, seed=15)
+        # (Kommentar 02.12.2026: dieselbe Handform, aber steinig wie beim Mondgeist – kantige Faust aus Steinblöcken)
+        fix(stone_fist_parts("Faust" + side, h + ax * 0.02, ax, side_v, fwd, inner_sign, 0.158, M["stone"], M["stone_l"]), [],
+            "Faust" + side, arm, "mixamorig:%sHand" % side, seed=15)
 
     # --- Beine: Oberschenkel- und Schienbeinblöcke
     for s_, side in ((1, "Left"), (-1, "Right")):

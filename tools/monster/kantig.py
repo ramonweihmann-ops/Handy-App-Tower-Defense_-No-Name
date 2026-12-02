@@ -702,10 +702,10 @@ def stone_fist_parts(name, origin, ax, side_v, fwd, inner_sign, size, mat, mat_f
         parts.append(box("%s_Grund%d" % (name, i), x - 0.034, x + 0.034, 0.215 + d, 0.305 + d, -0.1, 0.118, mat_fingers))
         parts.append(box("%s_Mittel%d" % (name, i), x - 0.033, x + 0.033, 0.085, 0.235 + d, 0.045, 0.132, mat_fingers, taper=1.0))
     t = inner_sign
-    x0, x1 = sorted((t * 0.115, t * 0.2))
-    parts.append(box(name + "_Daumen1", x0, x1, 0.04, 0.175, -0.04, 0.105, mat_fingers))
-    x0, x1 = sorted((t * -0.01, t * 0.19))
-    parts.append(box(name + "_Daumen2", x0, x1, 0.06, 0.165, 0.095, 0.17, mat_fingers, taper=0.9))
+    x0, x1 = sorted((t * 0.128, t * 0.186))                            # Daumen: schlankes Grundglied an der Seite, Endglied flach über den Fingern
+    parts.append(box(name + "_Daumen1", x0, x1, 0.03, 0.165, -0.035, 0.092, mat_fingers, taper=0.92))
+    x0, x1 = sorted((t * 0.0, t * 0.178))
+    parts.append(box(name + "_Daumen2", x0, x1, 0.075, 0.155, 0.1, 0.156, mat_fingers, taper=0.88))
     return parts
 
 

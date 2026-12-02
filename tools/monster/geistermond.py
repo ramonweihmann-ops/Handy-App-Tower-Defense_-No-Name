@@ -17,7 +17,7 @@ def mond_tones():
         "body": tone("Leib", (0.36, 0.54, 0.56), var=0.05, edge=0.14, ao=0.26, shade=(0.18, 0.30, 0.35)),
         "face": tone("Gesicht", (0.63, 0.95, 0.78), kind="haut", var=0.0, edge=0.04, ao=0.22, shade=(0.36, 0.72, 0.58)),
         "ear": tone("Ohr", (0.60, 0.93, 0.76), kind="haut", var=0.09, edge=0.10, ao=0.3, shade=(0.33, 0.66, 0.54)),
-        "silver": tone("Silber", (0.70, 0.73, 0.79), kind="metall", var=0.05, edge=0.24, ao=0.34, shade=(0.40, 0.44, 0.54)),
+        "silver": tone("Silber", (0.70, 0.73, 0.79), kind="metall", var=0.05, edge=0.4, ao=0.38, shade=(0.38, 0.42, 0.52)),
         "nick": tone("Kerbe", (0.56, 0.59, 0.67), kind="metall", var=0.02, edge=0.0, ao=0.1),
         "brow": tone("Braue", (0.43, 0.25, 0.66), var=0.03, edge=0.2, ao=0.2, shade=(0.25, 0.13, 0.44)),
         "membrane": tone("Flughaut", (0.29, 0.44, 0.48), var=0.05, edge=0.14, ao=0.22, shade=(0.16, 0.27, 0.32)),
@@ -197,21 +197,31 @@ def laternenflatterer(arm, body):
     # --- Scheiben (leuchten) und Rahmenstäbe an den acht Kanten
     z0, z1 = zt(640), zt(355)
     plain.append(give(hull("Scheiben", [(x * 0.975, y * 0.975, z) for x, y in OCT for z in (z0, z1)], bevel=0.0), M["glass"]))
-    for i, (x, y) in enumerate(OCT):
-        P = Vector((x, y)); pts = []
-        for Q in (Vector(OCT[i - 1]), Vector(OCT[(i + 1) % 8])):
-            e = Q - P
-            pts.append(P + e.normalized() * (0.045 if e.length < 0.2 else 0.115))
-        ring = [P * 1.035, pts[0] * 1.03, pts[1] * 1.03, P * 0.86]
-        stone.append(give(hull("Stab%d" % i, [(q.x, q.y, z) for q in ring for z in (z0, z1)], bevel=0.006), M["frame"]))
+    # (Kommentar 02.12.2026: das Grün der Laterne mit einem kleinen Effekt hinterlegen – auf den vier großen Scheiben
+    # liegt ein heller Lichtschein, in der Mitte am hellsten, wie das Licht einer Flamme hinter Glas)
+    GL = [look("Laternenschein%d" % i_, c_, rough=0.3, emit=e_, strength=st_) for i_, (c_, e_, st_) in enumerate((
+        ((0.69, 0.97, 0.81), (0.42, 0.95, 0.68), 0.22), ((0.76, 0.99, 0.86), (0.5, 0.98, 0.74), 0.36), ((0.84, 1.0, 0.9), (0.6, 1.0, 0.8), 0.5)))]
+    zm = (z0 + z1) / 2; zh = (z1 - z0) / 2
+    sgn = lambda v: (1.0 if v >= 0 else -1.0)
+    for nx, ny, half in ((0, -1, hw - c), (0, 1, hw - c), (1, 0, hd - c), (-1, 0, hd - c)):
+        base = Vector((nx * hw * 0.975, ny * hd * 0.975, 0.0)); side_ = Vector((-ny, nx, 0.0)); out_ = Vector((nx, ny, 0.0))
+        for k_, (fw_, fz_) in enumerate(((0.88, 0.9), (0.68, 0.72), (0.46, 0.5))):     # drei sanfte Stufen, abgerundetes Rechteck wie die Scheibe
+            pts = []
+            for t_ in range(24):
+                ct, st_ = math.cos(t_ * math.pi / 12), math.sin(t_ * math.pi / 12)
+                p_ = base + side_ * (half * fw_ * sgn(ct) * abs(ct) ** 0.45) + Vector((0, 0, zm + zh * fz_ * sgn(st_) * abs(st_) ** 0.45))
+                pts += [p_ + out_ * (0.003 * (k_ + 1)), p_ - out_ * 0.01]
+            plain.append(give(hull("Schein%d_%d%d" % (k_, nx, ny), pts, bevel=0.0), GL[k_]))
 
     # --- Silberringe oben und unten (breiter als die Laterne, Kanten abgeschrägt)
     for name, a, b in (("Ring_oben", zt(366), zt(287)), ("Ring_unten", zt(706), zt(627))):
-        stone.append(give(ngon_ring(name, OCT, [(0.8, a), (1.05, a), (1.2, a + 0.05), (1.2, b - 0.05), (1.05, b), (0.8, b)], bevel=0.008, segs=2), M["silver"]))
+        stone.append(give(ngon_ring(name, OCT, [(0.8, a), (1.05, a), (1.2, a + 0.05), (1.2, b - 0.05), (1.05, b), (0.8, b)], bevel=0.016, segs=3), M["silver"]))
+        m_ = (a + b) / 2                                                   # umlaufende Nut als Detailkante im Silber
+        stone.append(give(ngon_ring(name + "_Nut", OCT, [(1.1, m_ - 0.008), (1.208, m_ - 0.008), (1.208, m_ + 0.008), (1.1, m_ + 0.008)], bevel=0.0, segs=1), M["nick"]))
 
     # --- Dach mit Rippen, vorn der Amethyst; Hals und Knauf mit zwei kleinen Kristallen
     zr0, zr1 = zt(290), zt(186)
-    stone.append(give(frustum("Dach", OCT, 1.02, zr0, 0.3, zr1, bevel=0.005), M["roof"]))
+    stone.append(give(frustum("Dach", OCT, 1.02, zr0, 0.3, zr1, bevel=0.012), M["roof"]))
     for i, (x, y) in enumerate(OCT):
         P = Vector((x, y, 0)); t = Vector((-y, x, 0)).normalized() * 0.03
         lo, hi = P * 1.05 + Vector((0, 0, zr0)), P * 0.32 + Vector((0, 0, zr1))
@@ -232,13 +242,18 @@ def laternenflatterer(arm, body):
 
     # --- Sockel: violette Felder zwischen Rippen, unten die Silberspitze
     zb0, zb1 = zt(704), zt(800)
-    stone.append(give(frustum("Sockel", OCT, 0.9, zb0, 0.33, zb1, bevel=0.005), M["brow"]))
+    # (Kommentar 02.12.2026: unterer Rahmen detailreicher und fließender – Silberkranz als Übergang vom unteren Ring
+    # zum Sockel, weich gebrochene Kanten, ein Silberbund über der Spitze)
+    stone.append(give(frustum("Sockel", OCT, 0.9, zb0, 0.33, zb1, bevel=0.014), M["brow"]))
+    stone.append(give(ngon_ring("Sockelkranz", OCT, [(0.8, zb0 + 0.012), (0.98, zb0 + 0.012), (1.02, zb0 - 0.012), (0.95, zb0 - 0.04), (0.8, zb0 - 0.04)], bevel=0.01, segs=2), M["silver"]))
+    stone.append(give(hull("Spitzenbund", [(r_ * math.cos(k * math.pi / 4 + 0.39), r_ * 0.92 * math.sin(k * math.pi / 4 + 0.39), z_) for k in range(8)
+                                           for r_, z_ in ((0.2, zt(776)), (0.215, zt(788)), (0.19, zt(802)))], bevel=0.008), M["silver"]))
     for i, (x, y) in enumerate(OCT):
         P = Vector((x, y, 0)); t = Vector((-y, x, 0)).normalized() * 0.028
         hi, lo = P * 0.93 + Vector((0, 0, zb0)), P * 0.35 + Vector((0, 0, zb1))
         dn = Vector((0, 0, -0.028)) + P.normalized() * 0.012
         stone.append(give(hull("Sockelrippe%d" % i, [hi + t, hi - t, hi + dn, lo + t * 0.5, lo - t * 0.5, lo + dn, hi * 0.9 + Vector((0, 0, zb0 * 0.1)), lo * 0.9 + Vector((0, 0, zb1 * 0.1))], bevel=0.004), M["frame"]))
-    stone.append(give(hull("Spitze", [(0.165 * math.cos(k * math.pi / 4 + 0.39), 0.15 * math.sin(k * math.pi / 4 + 0.39), zt(795)) for k in range(8)] + [(0, 0, zt(865)), (0, 0, zt(770))], bevel=0.007), M["silver"]))
+    stone.append(give(hull("Spitze", [(0.165 * math.cos(k * math.pi / 4 + 0.39), 0.15 * math.sin(k * math.pi / 4 + 0.39), zt(795)) for k in range(8)] + [(0, 0, zt(865)), (0, 0, zt(770))], bevel=0.012), M["silver"]))
 
     # --- Gesicht auf der Frontscheibe: dicke violette Brauen (außen hoch), darunter die Augen
     yf = -hd * 0.975
@@ -281,7 +296,16 @@ def laternenflatterer(arm, body):
     top = [V2(px, py) for px, py in ((1296, 438), (1252, 343), (1178, 266), (1082, 222), (1004, 240), (962, 276), (925, 332), (858, 412))]
     rim = [tuple(v) for v in edge] + [tuple(v) for v in top] + [tuple(edge[0])]
     rel += [0.0] * len(top) + [rel[0]]
-    wing.append((soft_fan("Flughaut", xz(1004, 300), rim, rel, yw + 0.01, rings=5, thick=0.035, bevel=0.012), "membrane"))
+    haut = soft_fan("Flughaut", xz(1004, 300), rim, rel, yw + 0.01, rings=5, thick=0.035, bevel=0.012)
+    wing.append((haut, "membrane"))
+    # (Kommentar 02.12.2026: etwas Kanten an den Flügeln – feine dunkle Faltenlinien vom Gelenk zu den Zipfeln und
+    # eine Linie entlang des Bogens)
+    from geistermond_ritter import engrave
+    for i_, q_ in enumerate(([xz(1004, 318), xz(1012, 480), xz(1020, 632)], [xz(1020, 316), xz(1140, 500), xz(1248, 686)],
+                             [xz(900, 430), xz(960, 330), xz(1010, 290), xz(1090, 276), xz(1170, 312), xz(1238, 380), xz(1280, 470)])):
+        ln = engrave("Fluegellinie%d" % i_, haut, q_, 0.004, M["frame"], n=6, rise=0.003)
+        if ln is not None:
+            wing.append((ln, "frame"))
     for o, tn in wing:
         o2 = mirror_x(o, o.name + "_L")
         tag(o, lambda co: wing_w(co, WING)); tag(o2, lambda co: wing_w(co, ("Bone_001", "Bone_026", "Bone_025", "Bone_024", "Bone_023", "Bone_022")))
