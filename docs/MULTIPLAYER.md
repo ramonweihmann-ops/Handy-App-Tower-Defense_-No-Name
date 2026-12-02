@@ -123,7 +123,7 @@ https://claude.ai/artifact/Ty9zFL7SUdZUJSW1GS22TM
 |---|---|
 | E1 Name | Kampfzellen (mintgrüne Energiezelle mit Blitz) |
 | E2 Bezahlweg | mit Edelsteinen, nicht direkt mit Euro |
-| E3 Pakete | 5 Zellen = 25, 15 Zellen = 60, 50 Zellen = 180 Edelsteine |
+| E3 Pakete | **entschieden 02.12.2026:** 5 Zellen = 40, 15 Zellen = 90, 50 Zellen = 270 Edelsteine (Kommentar des Nutzers: erster Vorschlag 25 / 60 / 180 um 50 % angehoben) |
 | E4 Obergrenze | höchstens 10 gekaufte Kämpfe am Tag; Vorrat gekaufter Zellen höchstens 100 |
 | E5 Pip | von 10 auf 9 Mehrspieler-Kämpfe (frei nach 3 Tagen); Nova bleibt |
 | E6 Überleben | nach den 2 freien Läufen 5 Kampfzellen statt Energie |

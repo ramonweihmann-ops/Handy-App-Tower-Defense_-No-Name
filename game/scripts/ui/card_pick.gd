@@ -328,7 +328,7 @@ func _draw_panel(c: Dictionary) -> void:
 			var mw := _symbol_label_width("MEISTER", sf, 11) + 16
 			var mr := Rect2(sx + 6, row_y - 0.5, mw, 18)
 			_round_border(mr, 8, 1.5, GOLD)
-			_label_with_symbol("MEISTER", "star", mr.get_center(), 11, 0.0, GOLD, false)
+			_label_with_symbol("MEISTER", "meister", mr.get_center(), 11, 0.0, GOLD, false)
 	if hero_name != "":
 		var cf := _font("Nunito", 800, 12, 0.04)
 		var champ: Array = CATS["champion"]
@@ -520,6 +520,14 @@ func _label_with_symbol(label: String, sym: String, center: Vector2, size_pt: fl
 ## Symbole als Flächen: Blitz, Funkel-Stern, Stern, Krone, Schild
 func _symbol(kind: String, c: Vector2, sz: float, col: Color) -> void:
 	var pts: Array = []
+	if kind == "meister":
+		# gemaltes Meister-Abzeichen (Kartenmotive_v5, 02.12.2026); fehlt das Bild, bleibt der gezeichnete Stern
+		var badge := _load(_first([KARTEN_DIR + "meister_abzeichen.webp"]))
+		if badge != null:
+			var bs := Vector2(sz, sz) * 1.5
+			draw_texture_rect(badge, _r(Rect2(c - bs * 0.5, bs)), false)
+			return
+		kind = "star"
 	match kind:
 		"bolt":
 			pts = [[0.12, -0.5], [-0.3, 0.06], [-0.02, 0.06], [-0.12, 0.5], [0.3, -0.08], [0.02, -0.08]]
