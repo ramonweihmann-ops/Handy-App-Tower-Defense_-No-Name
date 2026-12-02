@@ -116,6 +116,24 @@ Stand heute zum Vergleich: Ein Mehrspieler-Kampf kostet 5 der gemeinsamen Energi
 einen Punkt nach, `MetaData.ENERGY_MAX`, `ENERGY_COST`, `ENERGY_REGEN`). Damit sind heute weit mehr als 3 Kämpfe am
 Tag kostenlos möglich.
 
+**Vorschlag von Claude (02.12.2026, noch nicht entschieden)** – Konzeptseite mit Mockup:
+https://claude.ai/artifact/Ty9zFL7SUdZUJSW1GS22TM
+
+| Punkt | Vorschlag |
+|---|---|
+| E1 Name | Kampfzellen (mintgrüne Energiezelle mit Blitz) |
+| E2 Bezahlweg | mit Edelsteinen, nicht direkt mit Euro |
+| E3 Pakete | 5 Zellen = 25, 15 Zellen = 60, 50 Zellen = 180 Edelsteine |
+| E4 Obergrenze | höchstens 10 gekaufte Kämpfe am Tag; Vorrat gekaufter Zellen höchstens 100 |
+| E5 Pip | von 10 auf 9 Mehrspieler-Kämpfe (frei nach 3 Tagen); Nova bleibt |
+| E6 Überleben | nach den 2 freien Läufen 5 Kampfzellen statt Energie |
+| E7 Belohnung | 5 je Tagesmission, 15 beim Liga-Aufstieg, 15 / 30 in der silbernen / goldenen Saisontruhe |
+| E8 Start | einmalig 30 Kampfzellen für vorhandene Spieler; Computergegner im Pilot kosten dasselbe |
+
+Geschenkte Zellen kommen um Mitternacht (wie die Gratis-Pakete im Shop) und verfallen, gekaufte nicht. Die Energie
+bleibt allein für das Abenteuer. Fahrplan danach: A Kampfzellen und Ligen mit Stufen, B Überleben, C Gegnersuche
+nach Kampfkraft und Kontoname (alles ohne Server), D echte Spieler (Server, laufende Kosten, eigene Freigabe).
+
 Beim Ausarbeiten zu klären:
 
 - Name und Symbol der Währung (Arbeitsname „Ausdauer“).
