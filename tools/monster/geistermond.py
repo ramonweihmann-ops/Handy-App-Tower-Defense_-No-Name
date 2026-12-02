@@ -110,11 +110,11 @@ def geisterlein(arm, body):
     for name, a, b in (("Helmschirm_Mitte", -37.6, 37.6), ("Helmschirm_R", 38.4, 127.6), ("Helmschirm_L", -127.6, -38.4),
                        ("Helmband_R", 128.4, 179.6), ("Helmband_L", -179.6, -128.4)):          # aus Steinstücken gefügt, mit Fugen
         stone.append(give(arc_slab(name, cut(v_top, a, b), cut(v_bot, a, b),
-                     [(-180, 0.232), (-120, 0.234), (-90, 0.239), (-25, 0.246), (0, 0.264), (25, 0.246), (90, 0.239), (120, 0.234), (180, 0.232)],
+                     [(-180, 0.232), (-120, 0.24), (-90, 0.253), (-25, 0.262), (0, 0.278), (25, 0.262), (90, 0.253), (120, 0.24), (180, 0.232)],
                      0.036, step=10, bevel=0.007,
                      lean=[(-180, 0.0), (-120, -0.005), (-90, -0.024), (0, 0.01), (90, -0.024), (120, -0.005), (180, 0.0)],
-                     mid=[(-180, (0.5, 0.0)), (-125, (0.5, 0.0)), (-90, (0.53, 0.047)), (-50, (0.5, 0.008)), (0, (0.5, 0.0)),
-                          (50, (0.5, 0.008)), (90, (0.53, 0.047)), (125, (0.5, 0.0)), (180, (0.5, 0.0))]), M["silver"]))
+                     mid=[(-180, (0.5, 0.0)), (-125, (0.5, 0.0)), (-90, (0.53, 0.036)), (-50, (0.5, 0.006)), (0, (0.5, 0.0)),
+                          (50, (0.5, 0.006)), (90, (0.53, 0.036)), (125, (0.5, 0.0)), (180, (0.5, 0.0))]), M["silver"]))
     k = 1.0 / math.cos(RAD(27))
     zc = lambda z: 0.5 + (z - 0.5) * k
     crest = ridge_plate("Helmkamm", [(0, 0, zc(0.742)), (-0.09, 0, zc(0.688)), (-0.078, 0, zc(0.585)), (0, 0, 0.5),
@@ -124,17 +124,19 @@ def geisterlein(arm, body):
     k2 = 1.0 / math.cos(RAD(18))
     zg = lambda z: 0.5 + (z - 0.5) * k2
     gem = pyramid_gem("Helmstein", [(0, 0, zg(0.664)), (-0.072, 0, zg(0.592)), (0, 0, 0.497), (0.072, 0, zg(0.592))], (0, -0.045, zg(0.6)), 0.05)
-    place(gem, loc=(0, -0.272, 0), rot=(-18, 0, 0), pivot=(0, 0, 0.5))
+    place(gem, loc=(0, -0.286, 0), rot=(-18, 0, 0), pivot=(0, 0, 0.5))
     plain.append(give(gem, M["gem"]))
 
     # --- Brauen: dicke violette Balken, innen tief, außen hoch, unter dem Schirm
-    brow = arc_slab("Braue_L", [(5, 0.444), (53, 0.522)], [(5, 0.4), (53, 0.472)], 0.24, 0.054, center=(0, -0.008), step=8, bevel=0.007)
+    # (Kommentar 02.12.2026: mehr unter die Krone, nicht schneiden – die Brauen liegen ganz innerhalb des Schirms und
+    # laufen unter seiner Unterkante vorbei: von vorn verdeckt der Schirm nur ihren oberen Rand)
+    brow = arc_slab("Braue_L", [(5, 0.452), (53, 0.501)], [(5, 0.405), (53, 0.455)], 0.212, 0.042, center=(0, -0.008), step=8, bevel=0.007)
     stone += [give(brow, M["brow"]), give(mirror_x(brow, "Braue_R"), M["brow"])]
 
     # --- Augen, Mund
     for s in (-1, 1):
         p, n = on_face(s * 0.091, 0.403)
-        plain += eye("Auge%d" % s, p, n, 0.056, M)
+        plain += eye("Auge%d" % s, p, n, 0.056, M, squash=0.22)
     mp = [on_face(x, z, 0.002)[0] for x, z in ((-0.024, 0.332), (-0.012, 0.339), (0.0, 0.341), (0.012, 0.339), (0.024, 0.332))]
     plain.append(give(tube("Mund", [tuple(q) for q in mp], [0.0, 0.0055, 0.006, 0.0055, 0.0], segs=8), M["mouth"]))
 
