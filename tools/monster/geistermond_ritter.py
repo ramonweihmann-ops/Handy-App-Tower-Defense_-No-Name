@@ -227,12 +227,8 @@ def steinritter(arm, body):
         st.append(give(prism_between("Schiene_unten" + side, a + ax * 0.22, a + ax * 0.315, 0.208, 0.19, bevel=0.011), M["silver"]))
         fix(st, pl, "Armschiene" + side, arm, "mixamorig:%sForeArm" % side, seed=13)
         h = B(side + "Hand")
-        side_v = ax.cross(Vector((0, -1, 0))).normalized()
-        fwd = side_v.cross(ax).normalized()
-        if fwd.y > 0:                                                             # Fingerseite nach vorn
-            fwd = -fwd
-        inner_sign = 1.0 if side_v.x * s_ < 0 else -1.0                           # Daumen zur Körpermitte
-        fist = soft_fist("Faust" + side, h + ax * 0.02 + Vector((0, -0.02, 0)), ax, side_v, fwd, inner_sign, 0.158, M["stone"])
+        side_v, fwd, inner_sign = fist_frame(ax, s_)                              # Daumen vorn, Handfläche zum Körper
+        fist = soft_fist("Faust" + side, h + ax * 0.02, ax, side_v, fwd, inner_sign, 0.158, M["stone"])
         fix([fist], [], "Faust" + side, arm, "mixamorig:%sHand" % side, seed=15)
 
     # --- Beine: Oberschenkel- und Schienbeinblöcke
@@ -443,11 +439,7 @@ def mondgeist(arm, body):
         pt = lambda t, sx, out_: a + ax * (L * t) + sv0 * sx + fw0 * out_
         st.append(give(hull("Schienenplatte" + side, [pt(0.8, -0.15, 0.2), pt(0.8, 0.15, 0.2), pt(0.42, -0.13, 0.215), pt(0.42, 0.13, 0.215), pt(0.06, 0.0, 0.2),
                                                       pt(0.8, -0.13, 0.1), pt(0.8, 0.13, 0.1), pt(0.3, 0.0, 0.1), pt(0.5, 0.0, 0.245)], bevel=0.014), M["silver"]))
-        side_v = ax.cross(Vector((0, 0, 1))).normalized()
-        fwd = side_v.cross(ax).normalized()
-        if fwd.z < 0:                       # Fingerseite: bei hängendem Arm (Laufen) nach vorn
-            fwd = -fwd
-        inner_sign = 1.0 if side_v.x * s_ < 0 else -1.0                           # Daumen zur Körpermitte
+        side_v, fwd, inner_sign = fist_frame(ax, s_, front=(0, 0, 1))             # Unterarm zeigt in Ruhe nach vorn: „vorn“ beim Hängen ist hier oben
         st.append(soft_fist("Faust" + side, b - ax * 0.01, ax, side_v, fwd, inner_sign, 0.178, M["stone"], tris=1500))   # plastische Faust (Kommentar 02.12.2026)
         fix(st, [], "Unterarm" + side, arm, "mixamorig:%sForeArm" % side, seed=13, ao_dist=0.2)
     body.data.calc_loop_triangles()

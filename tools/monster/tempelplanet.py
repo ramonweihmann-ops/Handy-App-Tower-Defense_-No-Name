@@ -332,10 +332,9 @@ def skarabaeus(arm, body):
     # (Kommentar 02.12.2026: der Mundzug deutlicher, mit Rändern wie eine Steinrüstung im Gesicht – Kieferplatte vor
     # einem breiteren Rahmen, darüber der Mund als dunkler Strich mit nach unten gezogenen Winkeln)
     head.append(give(tslab("Kieferrahmen", [(-0.088, 0.108), (0.088, 0.108), (0.112, 0.056), (0.076, -0.006), (-0.076, -0.006), (-0.112, 0.056)], HY - 0.016, HY + 0.06, 0.95, bevel=0.01, segs=2, lift={3: 0.02, 4: 0.02}), M["sand_hi"]))
-    head.append(give(tslab("Kieferplatte", [(-0.066, 0.086), (0.066, 0.086), (0.088, 0.052), (0.06, 0.008), (-0.06, 0.008), (-0.088, 0.052)], HY - 0.042, HY + 0.06, 0.95, bevel=0.012, segs=2, lift={3: 0.02, 4: 0.02}), M["sand_lo"]))
-    head.append(give(tslab("Mund", [(-0.06, 0.1), (0.06, 0.1), (0.06, 0.091), (-0.06, 0.091)], HY - 0.034, HY + 0.02, 1.0, bevel=0.002), M["joint"]))
-    for s_ in (-1, 1):
-        head.append(give(tslab("Mundwinkel%d" % s_, [(s_ * 0.06, 0.1), (s_ * 0.096, 0.064), (s_ * 0.089, 0.058), (s_ * 0.06, 0.091)], HY - 0.032, HY + 0.02, 1.0, bevel=0.002), M["joint"]))
+    head.append(give(tslab("Kieferplatte", [(-0.066, 0.086), (0.066, 0.086), (0.088, 0.052), (0.06, 0.008), (-0.06, 0.008), (-0.088, 0.052)], HY - 0.05, HY + 0.06, 0.95, bevel=0.008, segs=2, lift={3: 0.02, 4: 0.02}), M["sand"]))
+    # (Kommentar 02.12.2026, dritter: keine gezogene graue Linie, die wie ein Bart wirkt – der Mund ist nur die Kante,
+    # an der die vorstehende Kieferplatte oben endet)
     bpy.context.view_layer.update()
     bvh = BVHTree.FromObject(kopf, bpy.context.evaluated_depsgraph_get())
     def on_head(x, z, last=[HY]):
@@ -349,14 +348,14 @@ def skarabaeus(arm, body):
     for s_ in (-1, 1):
         head.append(give(tslab("Braue%d" % s_, [(s_ * 0.022, 0.238), (s_ * 0.205, 0.312), (s_ * 0.228, 0.262), (s_ * 0.034, 0.19)], yb_ - 0.05, yb_ + 0.05, 1.0, bevel=0.006), M["brow"]))
         head.append(give(tslab("Brauenhaken%d" % s_, [(s_ * 0.166, 0.268), (s_ * 0.23, 0.258), (s_ * 0.216, 0.356), (s_ * 0.172, 0.342)], yb_ - 0.046, yb_ + 0.05, 1.0, bevel=0.006), M["brow"]))
-        # (Kommentar 02.12.2026: Augen wirkten zu süß – sie sitzen jetzt direkt unter den Brauen, sind flacher und nach
-        # außen oben länger gezogen; die Braue schneidet sie oben an)
-        ec = Vector((s_ * 0.106, on_head(s_ * 0.106, 0.176) + 0.012, 0.176))
-        eyes = eye("Auge%d" % s_, tuple(ec), (0, -1, 0), 0.056, M, look_in=0.3, look_down=0.1, squash=0.4, iris=0.66, segs=(16, 9))
+        # (Kommentar 02.12.2026: nicht menschlich starrend, sondern Comic – große dunkle Pupille, die fast das ganze
+        # Auge füllt, Blick zur Nase, die Braue schneidet das Auge oben schräg an; nur leicht in die Breite gezogen)
+        ec = Vector((s_ * 0.104, on_head(s_ * 0.104, 0.182) + 0.012, 0.182))
+        eyes = eye("Auge%d" % s_, tuple(ec), (0, -1, 0), 0.058, M, look_in=0.42, look_down=0.02, squash=0.4, iris=0.86, segs=(16, 9))
         bpy.context.view_layer.update()
         for o in eyes:
             o.data.transform(o.matrix_world); o.matrix_world = Matrix()
-            place(o, rot=(0, -s_ * 16, 0), pivot=tuple(ec), scale=(1.34, 1.0, 0.74))
+            place(o, rot=(0, -s_ * 8, 0), pivot=tuple(ec), scale=(1.14, 1.0, 0.94))
         plain += rigid(eyes, "Head")
     stone += rigid(head, "Head")
 
@@ -440,14 +439,7 @@ def block_fist(name, wrist, d, M, size=0.2):
     """Faust (Kommentar 02.12.2026: plastisch statt Block): gewölbter Handrücken, runde Fingerglieder mit Knöcheln,
     Daumen zur Körpermitte; d = Richtung der Hand, size = Breite über die Knöchel"""
     ax = Vector(d).normalized()
-    side_v = ax.cross(Vector((0, -1, 0)))
-    if side_v.length < 0.2:
-        side_v = Vector((1, 0, 0))
-    side_v.normalize()
-    fwd = side_v.cross(ax).normalized()
-    if fwd.y > 0:
-        fwd = -fwd
-    inner_sign = 1.0 if side_v.x * (-wrist.x) > 0 else -1.0
+    side_v, fwd, inner_sign = fist_frame(ax, 1.0 if wrist.x > 0 else -1.0)   # Daumen vorn, Handfläche zum Körper
     return [soft_fist(name, wrist - ax * size * 0.1, ax, side_v, fwd, inner_sign, size * 0.56, M["sand"])]
 
 
@@ -487,7 +479,9 @@ def steinwaechter(arm, body):
     # (Kommentar 02.12.2026: Mund nicht rund wie bei einem Affen, sondern Steinform mit Ecken – flache Oberlippe und
     # ein kantiger Kieferblock wie in der Vorlage, ohne Wölbung, Kanten nur knapp gebrochen)
     head.append(give(tslab("Oberlippe", [(-0.048, 1.452), (0.048, 1.452), (0.07, 1.412), (-0.07, 1.412)], HF - 0.04, HF + 0.03, 0.97, bevel=0.004), M["sand"]))
-    head.append(give(tslab("Kiefer", [(-0.064, 1.414), (0.064, 1.414), (0.102, 1.38), (0.072, 1.312), (-0.072, 1.312), (-0.102, 1.38)], HF - 0.066, HF + 0.03, 0.96, bevel=0.003,
+    # (Kommentar 02.12.2026, dritter: keine gezogene Linie – der Mund ist die Kante, an der der vorstehende Kiefer oben
+    # endet: in der Mitte waagerecht, zu den Seiten kantig nach unten)
+    head.append(give(tslab("Kiefer", [(-0.05, 1.404), (0.05, 1.404), (0.1, 1.364), (0.072, 1.312), (-0.072, 1.312), (-0.1, 1.364)], HF - 0.07, HF + 0.03, 0.96, bevel=0.003,
                            lift={3: 0.022, 4: 0.022}), M["sand_hi"]))
     head.append(give(tslab("Nasenruecken", [(-0.026, 1.505), (0.026, 1.505), (0.042, 1.452), (-0.042, 1.452)], HF - 0.09, HF + 0.02, 0.95, bevel=0.008, lift={0: 0.03, 1: 0.03}), M["sand_hi"]))
     for o in both(tslab("Wangenkante_R", [(0.05, 1.45), (0.168, 1.462), (0.16, 1.408), (0.1, 1.4)], HF - 0.03, HF + 0.04, 0.97, bevel=0.008)):
@@ -501,9 +495,6 @@ def steinwaechter(arm, body):
     head.append(give(hull("Helmkamm", crest, bevel=0.012), M["gold"]))
     for o in both(tslab("Braue_R", [(0.02, 1.512), (0.036, 1.468), (0.18, 1.535), (0.168, 1.585)], HF - 0.055, HF + 0.03, 1.0, bevel=0.007)):
         head.append(give(o, M["brow"]))
-    head.append(give(tslab("Mund", [(-0.046, 1.396), (0.046, 1.396), (0.046, 1.385), (-0.046, 1.385)], HF - 0.078, HF - 0.03, 1.0, bevel=0.002), M["joint"]))
-    for o in both(tslab("Mundwinkel_R", [(0.046, 1.396), (0.086, 1.362), (0.078, 1.355), (0.046, 1.385)], HF - 0.076, HF - 0.03, 1.0, bevel=0.002)):
-        head.append(give(o, M["joint"]))
     for s_ in (-1, 1):
         head += eye("Auge%d" % s_, (s_ * 0.09, HF + 0.004, 1.468), (0, -1, 0), 0.043, M, look_in=0.3, look_down=0.05, squash=0.4, iris=0.66, segs=(14, 8))
     bpy.context.view_layer.update()
@@ -659,10 +650,10 @@ def tempelkoloss(arm, body):
                   tslab("Brauenwulst", [(-0.19, 1.555), (0.19, 1.555), (0.17, 1.5), (0.0, 1.47), (-0.17, 1.5)], HF - 0.03, HF + 0.06, 0.96, bevel=0.012)]
     face_parts += both(tslab("Wange_R", [(0.118, 1.49), (0.225, 1.475), (0.22, 1.385), (0.13, 1.395)], HF - 0.035, HF + 0.08, 0.97, bevel=0.01))
     head.append(soft_merge("Gesicht", face_parts, M["sand"], voxel=0.012, smooth=5, tris=2000))
-    # (Kommentar 02.12.2026: Mund aggressiver – ein dunkler Strich, dessen Winkel kantig nach unten ziehen)
-    head.append(give(tslab("Mund", [(-0.05, 1.398), (0.05, 1.398), (0.05, 1.384), (-0.05, 1.384)], HF - 0.072, HF, 1.0, bevel=0.003), M["joint"]))
-    for o in both(tslab("Mundwinkel_R", [(0.05, 1.398), (0.094, 1.352), (0.084, 1.344), (0.05, 1.384)], HF - 0.07, HF, 1.0, bevel=0.003)):
-        head.append(give(o, M["joint"]))
+    # (Kommentar 02.12.2026: Mund nicht als gezogene Linie, sondern als Kante im Stein – der Kieferblock steht vor,
+    # seine Oberkante ist in der Mitte waagerecht und zieht zu den Seiten kantig nach unten)
+    head.append(give(tslab("Kiefer", [(-0.05, 1.398), (0.05, 1.398), (0.096, 1.356), (0.074, 1.326), (-0.074, 1.326), (-0.096, 1.356)], HF - 0.082, HF, 0.96, bevel=0.004,
+                           lift={3: 0.02, 4: 0.02}), M["sand"]))
     for o in both(tslab("Braue_R", [(0.012, 1.508), (0.03, 1.47), (0.175, 1.522), (0.165, 1.565)], HF - 0.055, HF + 0.03, 1.0, bevel=0.009)):
         head.append(give(o, M["brow"]))
     head.append(give(tslab("Kronenbalken", [(-0.335, 1.66), (0.335, 1.66), (0.345, 1.61), (0.255, 1.535), (-0.255, 1.535), (-0.345, 1.61)], HF - 0.04, 0.3, 0.94, bevel=0.016, segs=2), M["gold"]))
@@ -719,9 +710,10 @@ def tempelkoloss(arm, body):
         e, w = B(side + "ForeArm"), B(side + "ForeArm", 1.0)
         # (Kommentar 02.12.2026: nicht rund, sondern Steinblöcke wie in der Vorlage – der Unterarm ist ein kantiger
         # Block, der zum Handgelenk breiter wird; darum liegen ein goldenes und ein türkises Band als Stulpe)
-        fa = [give(box_along("Armschiene_Stein" + side, e.lerp(w, -0.12), e.lerp(w, 0.56), 0.33, 0.33, taper=1.3, bevel=0.022, segs=2), M["sand"]),
-              give(box_along("Armschiene_Gold" + side, e.lerp(w, 0.48), e.lerp(w, 0.76), 0.49, 0.49, taper=1.0, bevel=0.024, segs=2), M["gold"]),
-              give(box_along("Armschiene_Tuerkis" + side, e.lerp(w, 0.73), e.lerp(w, 1.02), 0.465, 0.465, taper=0.95, bevel=0.024, segs=2), M["teal"])]
+        # (Kommentar 02.12.2026: Armschienen kleiner – die Bänder sind nur wenig breiter als die Faust und überragen sie nicht)
+        fa = [give(box_along("Armschiene_Stein" + side, e.lerp(w, -0.12), e.lerp(w, 0.6), 0.3, 0.3, taper=1.22, bevel=0.022, segs=2), M["sand"]),
+              give(box_along("Armschiene_Gold" + side, e.lerp(w, 0.56), e.lerp(w, 0.8), 0.405, 0.405, taper=1.0, bevel=0.022, segs=2), M["gold"]),
+              give(box_along("Armschiene_Tuerkis" + side, e.lerp(w, 0.78), e.lerp(w, 1.0), 0.385, 0.385, taper=0.96, bevel=0.022, segs=2), M["teal"])]
         stone_ += rigid(fa, "mixamorig:%sForeArm" % side)
         hd = (w - e).normalized()
         stone_ += rigid(stone_fist("Faust" + side, w + hd * 0.03, hd, M, size=0.36), "mixamorig:%sHand" % side)

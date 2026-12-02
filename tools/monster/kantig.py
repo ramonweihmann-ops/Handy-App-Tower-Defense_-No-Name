@@ -640,6 +640,19 @@ def roll(name, p0, p1, r, squash=(1, 1, 1)):
     return [tube(name, [tuple(p0), tuple(p1)], [r, r], segs=12), sphere(name + "a", tuple(p0), r, segs=(12, 8)), sphere(name + "b", tuple(p1), r, segs=(12, 8))]
 
 
+def fist_frame(ax, s_, front=(0, -1, 0)):
+    """Achsen für soft_fist, so wie eine Faust am hängenden Arm wirklich sitzt (Kommentar 02.12.2026: die Fäuste saßen
+    um eine Vierteldrehung falsch, der Daumen lag verkehrt): die Knöchelreihe läuft von vorn nach hinten, die
+    Handfläche mit den eingerollten Fingern zeigt zum Körper, der Handrücken nach außen, der Daumen liegt vorn.
+    ax = Richtung des Unterarms, s_ = +1 linke / −1 rechte Körperseite, front = wohin „vorn“ zeigt, wenn der Arm hängt
+    (bei Figuren, deren Unterarm in der Ruhehaltung nach vorn zeigt, ist das in der Ruhehaltung oben).
+    Liefert (side_v, fwd, inner_sign)."""
+    ax = Vector(ax).normalized()
+    side_v = Vector(front) - ax * Vector(front).dot(ax); side_v.normalize()
+    inner = Vector((-s_, 0.0, 0.0)); inner -= ax * inner.dot(ax); inner -= side_v * inner.dot(side_v); inner.normalize()
+    return side_v, inner, 1.0
+
+
 def soft_fist(name, origin, ax, side_v, fwd, inner_sign, size, mat, tris=1300):
     """plastische, geschlossene Faust. Eigener Rahmen: x quer über die Knöchel (side_v), y entlang des Arms vom
     Handgelenk weg (ax), z zur Fingerseite (fwd; bei hängendem Arm nach vorn). Gewölbter Handrücken, vier einzelne

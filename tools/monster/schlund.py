@@ -263,7 +263,7 @@ def shrink(pts, d):
     return out
 
 
-def schlund_head(M, lines=False):
+def schlund_head(M, lines=False, eyes="rund"):
     """Kopf der Schlund-Figuren (Leerenflügler, Schlundwächter): dunkler kantiger Kern, Helm aus Mittelplatte und zwei
     Visierplatten, die sich über den Augen zum V treffen, goldener Kamm, weiße Augen mit cyan Iris, cyan Wangenfugen,
     Kinnschnabel; zwischen den Helmplatten leuchtet es von innen. Gebaut in den Maßen des Leerenflüglers (Breite etwa
@@ -299,7 +299,13 @@ def schlund_head(M, lines=False):
     plain.append(give(sphere_plate("Kamm", crest, C, R + 0.1, 0.07, ridge=(xz(600, 46), xz(600, 216)), peak=0.05, width=0.09, cuts=1, bevel=0.01), M["goldglow"]))
 
     # --- Gesicht: Augen, Wangenfugen, Kinnschnabel
-    plain += schlund_eyes(C, R - 0.034, abs(L(538, 0).x), xz(0, 350)[1], 0.092, M, look_in=0.28)
+    if eyes == "schlitz":
+        # schmale, schräg gestellte Leuchtaugen (innen tief, außen hoch) direkt unter dem Visier: böser Blick
+        slit = [xz(616, 354), xz(676, 322), xz(690, 343), xz(642, 371)]
+        for nm, pts in (("R", slit), ("L", mx(slit))):
+            plain.append(give(sphere_plate("Augenschlitz_" + nm, pts, C, R - 0.018, 0.02, cuts=1, bevel=0.0), M["glow"]))
+    else:
+        plain += schlund_eyes(C, R - 0.034, abs(L(538, 0).x), xz(0, 350)[1], 0.092, M, look_in=0.28)
     slot = [xz(802, 318), xz(760, 330), xz(730, 432), xz(752, 442), xz(800, 362)]
     for nm, pts in (("R", slot), ("L", mx(slot))):
         plain.append(give(sphere_plate("Wangenlicht_" + nm, pts, C, R - 0.012, 0.02, cuts=1, bevel=0.0), M["glow"]))
