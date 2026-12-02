@@ -9,7 +9,7 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
 | 1 | Ranglisten, Ligen, Spielerrahmen, Überleben, Gegnersuche (31 Bilder) | `RANGLISTEN_FUER_CHATGPT.md` | keine | **geliefert und geprüft 16.11.2026** (`Ranglisten_v1`), in den Wettbewerb-Mockups eingesetzt |
 | 1c | Arenen neu: Bahn flach auf dem Arenaboden, Tribünen ringsum, Tunnel für die Gegner | `ARENEN_V2_FUER_CHATGPT.md` | keine | **geliefert (Arena_Karten_v2), im Spiel seit 0.10.7** |
 | 2 | Brücken der Planeten 06–15 neu gestalten (bisher überall dieselbe schlichte Brücke) | `BRUECKEN_06_15_FUER_CHATGPT.md` | keine | **geliefert 17.11.2026, im Spiel seit 0.10.11** (Dschungelmond, Kristallplanet, Ozeanwelt nachgebessert in v2, im Spiel seit 0.10.12) |
-| 3 | Quallenflieger: fehlerhaftes Modell mit acht Armen nachreichen | `Monster_Roh/QUALLE_FEHLMODELL_FUER_CHATGPT.md` | keine | **geliefert** (`Monster_Roh/Modelltests_v6/quallenflieger_statisch_roh_8arme.glb`, geprüft 02.12.2026); offen ist nur noch Claudes Teil: vier Arme zurückziehen, Skelett, Bewegung, Prüfbild – in der Ozeanwelt läuft bis dahin der eingefärbte Tentakler |
+| 3 | Quallenflieger: fehlerhaftes Modell mit acht Armen nachreichen | `Monster_Roh/QUALLE_FEHLMODELL_FUER_CHATGPT.md` | keine | **geliefert und eingebaut 02.12.2026** (`Monster_Roh/Modelltests_v6/quallenflieger_statisch_roh_8arme.glb`; vier der acht Arme entfernt, Skelett, Schweben und Angriff: `tools/monsters/build_qualle.py`), läuft in beiden Welten der Ozeanwelt als mittlerer Gegner |
 | 4 | Kartenmotive für die sieben Symbiosen und das Meister-Abzeichen (acht Bilder) | `SYMBIOSE_MEISTER_MOTIVE_FUER_CHATGPT.md` | keine | **geliefert am 02.12.2026** (`Kartenmotive_v5`, acht Motive, geprüft: 512 × 512, durchsichtiger Grund, in 70 Punkten lesbar) und eingebaut: `game/ui/karten/sym_<id>.webp` und `meister_abzeichen.webp` (320 × 320) |
 | 4b | Fähigkeiten der Champions (19) und fehlende Kartenlogos (4) im neuen Stil | `TALENTE_LOGOS_FUER_CHATGPT.md` | keine | **geliefert** (`Kartenmotive_v4`, 23 Motive), im Spiel unter `game/ui/karten/` |
 | 5 | 3D-Modelle der Gegner für die Planeten 08–15 (Level 71–150), Planet für Planet | `Monster_Roh/PLANETEN_08_15_MESHY_FUER_CHATGPT.md` | je Planet etwa 60 Meshy-Credits, zusammen etwa 480 | eigene Freigabe je Planet |
@@ -48,7 +48,7 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
 
 - Spiel: Fähigkeiten von Fünkchen, Pip, Rollo und Nova einbauen (Tabelle in `TALENTE_LOGOS_FUER_CHATGPT.md`), dazu Entwürfe „Held aufleveln“ für diese vier
 
-- Borkenkäfer (zweiter Versuch, `Monster_Roh/Modelltests_v5`): liegt vor, Claude baut ihn ein und schickt ein Prüfbild
+- Borkenkäfer (zweiter Versuch, `Monster_Roh/Modelltests_v5`): eingebaut am 02.12.2026 (`tools/monsters/build_borkenkaefer.py`), starker Gegner im Dschungelmond
 - Booster-Teile: Symbole liegen vor (`Booster_Teile_v1`), Einbau durch Claude
 - Kampfeffekte (`Effekte_ChatGPT_v2`): Vergleich im Kampf durch Claude, danach Entscheidung des Nutzers
 - Boss-Symbol: Mockup wartet auf Ansicht des Nutzers

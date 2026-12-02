@@ -329,22 +329,28 @@ const WORLDS := [
 		"c1": Color(1.0, 0.2, 0.6), "c2": Color(0.3, 0.9, 1.0), "rim": Color(1.0, 0.4, 0.9)},
 	# --- Level 51–150 (Schritt 2): je Planet zwei Welten, vorerst mit eingefärbten Gegnern ---
 	# Planet Dschungelmond (Level 51–60)
+	# Starker Gegner seit 02.12.2026 der Borkenkäfer aus dem Entwurf (Meshy-Modell, tools/monsters/build_borkenkaefer.py)
 	{"name": "Rankendickicht", "kinds": ["rankling", "bluetenschnapper", "panzerkaefer", "urwaldriese"],
 		"prefix": "Ranken-", "tint": Color(0.70, 1.20, 0.60),
+		"monster_looks": {"panzerkaefer": "borkenkaefer"},
+		"monster_names": {"panzerkaefer": ["Borkenkäfer", "Borkenkäfer"]},
 		"c1": Color(0.22, 0.93, 0.07), "c2": Color(0.62, 0.28, 0.92), "rim": Color(0.44, 0.96, 0.34)},
 	{"name": "Blütenwipfel", "kinds": ["rankling", "bluetenschnapper", "brecher", "urwaldriese"],
 		"prefix": "Blüten-", "tint": Color(1.25, 0.80, 1.00),
+		"monster_looks": {"brecher": "borkenkaefer"},
+		"monster_names": {"brecher": ["Borkenkäfer", "Borkenkäfer"]},
 		"c1": Color(0.93, 0.07, 0.45), "c2": Color(0.28, 0.92, 0.44), "rim": Color(0.96, 0.34, 0.61)},
-	# Planet Ozeanwelt (Level 61–70)
+	# Planet Ozeanwelt (Level 61–70). Mittlerer Gegner seit 02.12.2026 der Quallenflieger aus dem Entwurf (Meshy-Modell,
+	# tools/monsters/build_qualle.py); bis dahin lief dort der Rochenflieger (ozean_tentakler, Modell bleibt liegen).
 	{"name": "Korallenriff", "kinds": ["blubberfisch", "tentakler", "krabbenpanzer", "tiefseekrake"],
 		"prefix": "Riff-", "tint": Color(0.60, 1.15, 1.25),
-		"monster_looks": {"tentakler": "ozean_tentakler"},
-		"monster_names": {"tentakler": ["Rochenflieger", "Rochenflieger"]},
+		"monster_looks": {"tentakler": "quallenflieger"},
+		"monster_names": {"tentakler": ["Quallenflieger", "Quallenflieger"]},
 		"c1": Color(0.07, 0.79, 0.93), "c2": Color(0.92, 0.28, 0.37), "rim": Color(0.34, 0.87, 0.96)},
 	{"name": "Tiefseegraben", "kinds": ["blubberfisch", "tentakler", "brecher", "tiefseekrake"],
 		"prefix": "Tiefsee-", "tint": Color(0.50, 0.75, 1.30),
-		"monster_looks": {"tentakler": "ozean_tentakler", "brecher": "ozean_brecher"},
-		"monster_names": {"tentakler": ["Rochenflieger", "Rochenflieger"], "brecher": ["Krakenschläger", "Krakenschläger"]},
+		"monster_looks": {"tentakler": "quallenflieger", "brecher": "ozean_brecher"},
+		"monster_names": {"tentakler": ["Quallenflieger", "Quallenflieger"], "brecher": ["Krakenschläger", "Krakenschläger"]},
 		"c1": Color(0.07, 0.34, 0.93), "c2": Color(0.92, 0.53, 0.28), "rim": Color(0.34, 0.53, 0.96)},
 	# Planet Kristallplanet (Level 71–80)
 	{"name": "Rosenkristalle", "kinds": ["schleimling", "zombie", "panzerkaefer", "schleimmutter"],

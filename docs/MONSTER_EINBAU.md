@@ -70,6 +70,22 @@ Blütenschnapper (mittel, neues `build_flieger.py`), Urwaldriese (Boss, `build_z
 beauftragt (`BORKENKAEFER_NEU_FUER_CHATGPT.md`, etwa 15 Credits, freigegeben); bis dahin eingefärbter Panzerkäfer
 bzw. Brecher. Nahaufnahmen eines Modells in Bewegung: `game/tests/model_frames.gd`.
 
+**Stand 02.12.2026:** Borkenkäfer und Quallenflieger sind im Spiel.
+
+- **Borkenkäfer** (starker Gegner im Dschungelmond, beide Welten; `tools/monsters/build_borkenkaefer.py`,
+  Rohmodell `Modelltests_v5`): Das Rohmodell ist aus der Draufsicht entstanden, der Körper um 48° nach vorn gekippt,
+  die Beine stehen steif ab. Das Skript richtet den Körper auf (14° Neigung bleiben, damit man von schräg oben das
+  Gesicht sieht), stellt jedes Bein neu (Knick am Knie, Füße auf dem Boden) und vergrößert die Beine um 28 %, weil
+  der Bauch sonst tiefer hängt, als sie reichen. 9.000 Dreiecke, Dreifuß-Gang und Aufbäumen als Angriff.
+- **Quallenflieger** (mittlerer Gegner der Ozeanwelt, beide Welten; `tools/monsters/build_qualle.py`, Rohmodell
+  `Modelltests_v6`, der Fehlversuch mit acht Armen): Jeder zweite Arm ist entfernt; die Arme sind im Rohmodell eigene
+  Netzteile, es entsteht kein Loch. Von vorn stehen die vier Arme wie in der Vorlage in vier Spalten. 7.000 Dreiecke,
+  Schweben mit pulsierendem Schirm, Angriff mit peitschenden Armen. Er ersetzt den Rochenflieger
+  (`ozean_tentakler`), dessen Modell noch im Projekt liegt.
+- Beide laufen als Aussehen (`monster_looks`) auf den bisherigen Gegnerarten der Welten, die Kampfwerte bleiben.
+- Gelernt: Beim Verkleinern die Nähte der Abwicklung schonen (Punkte mit mehreren Texturkoordinaten), sonst
+  entstehen dunkle Splitter. Die Skripte laufen mit `blender -b -P <skript> -- …` und brauchen kein scipy.
+
 
 ## Boss im Portal (Abenteuer-Pfad, seit 0.10.39)
 

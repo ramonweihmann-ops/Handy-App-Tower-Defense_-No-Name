@@ -131,6 +131,8 @@ const LOOK_DATA := {
 	"wurm_zombie": {"height": 1.8},
 	"wurm_panzerkaefer": {"height": 0.85},
 	"ozean_tentakler": {"height": 1.2},
+	"quallenflieger": {"height": 1.15, "walk": "Fly", "lift": 0.45},
+	"borkenkaefer": {"height": 1.05, "walk": "Walk", "stride": 0.2},
 	"ozean_brecher": {"height": 2.16},
 	"rosen_schleimling": {"height": 0.6, "lift": 0.15},
 	"rosen_zombie": {"height": 1.75},
