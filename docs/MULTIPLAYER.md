@@ -162,7 +162,6 @@ nach Kampfkraft und Kontoname (alles ohne Server), D echte Spieler (Server, lauf
 
 Noch offen:
 
-- Bestätigung durch den Nutzer: die Mengen der Saisontruhen (liegen ihm seit 02.12.2026 zur Abstimmung vor).
 - E6 Überleben (5 Kampfzellen nach den 2 freien Läufen) kommt mit dem Überleben-Modus (Stufe B).
 - Ligen mit Stufen (zweiter Teil von Stufe A) sind seit 02.12.2026 gebaut, siehe `docs/WETTBEWERB.md`, Abschnitt 2;
   dabei wird auch die Saisontruhe erstmals ausgelöst.

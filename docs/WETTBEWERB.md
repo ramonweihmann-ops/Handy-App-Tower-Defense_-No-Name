@@ -72,7 +72,7 @@ Zeit). Gegnerleben richtet sich nach der Kampfkraft der Gruppe, nicht nach der d
 - Aufstieg: Über dem Ergebnis fliegt das Abzeichen ein (`scripts/ui/league_up.gd`). Kampfzellen gibt es dafür nicht
   (Entscheidung des Nutzers vom 02.12.2026).
 - Saison: `Save.mp_season_check()` läuft beim Öffnen des Menüs. Es gibt die Truhe der höchsten Liga der Saison
-  (`MetaData.MP_SEASON_CHEST`: Edelsteine, Gold, Heldenkarten – keine Kampfzellen; Mengen sind ein Vorschlag, noch nicht bestätigt), danach sinken Pokale über 1.000 um
+  (`MetaData.MP_SEASON_CHEST`: Edelsteine, Gold, Heldenkarten – keine Kampfzellen; Mengen vom Nutzer am 02.12.2026 bestätigt), danach sinken Pokale über 1.000 um
   ein Viertel des Überschusses. Bisher wurde die Saisontruhe nie ausgelöst (der Aufruf fehlte).
 - Prüfung: `godot --headless --path game -- --ligacheck` (`game/tests/league_check.gd`, in `scripts/test.sh`);
   Prüfbilder: `--menushot=bild.png,kampf,liga:<pokale>[:suche|:ergebnis|:aufstieg|:neu]`.

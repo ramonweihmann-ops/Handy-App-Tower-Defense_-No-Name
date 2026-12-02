@@ -422,8 +422,8 @@ const DAILY_REWARDS := [
 ## Treue-Truhe alle 7 Tage am Stück (zusammen mit Tag 7: 70 Edelsteine je Woche wie bisher)
 const LOYALTY_CHEST := [{"type": "gems", "amount": 20}, {"type": "cards", "amount": 8}]
 ## Saisontruhe nach der höchsten Liga der Saison (docs/WETTBEWERB.md: Bronze klein … Legende groß), eine Zeile je Liga
-## in der Reihenfolge von MpData.LEAGUES. Die Mengen sind ein Vorschlag vom 02.12.2026, noch nicht bestätigt: Silber
-## und Diamant entsprechen der früheren silbernen und goldenen Truhe. Keine Kampfzellen (E7, siehe CELL_MISSION_*).
+## in der Reihenfolge von MpData.LEAGUES. Mengen vom Nutzer am 02.12.2026 bestätigt: Silber und Diamant entsprechen
+## der früheren silbernen und goldenen Truhe. Keine Kampfzellen (E7, siehe CELL_MISSION_*).
 const MP_SEASON_CHEST := [
 	[{"type": "gems", "amount": 10}, {"type": "gold", "amount": 400}, {"type": "cards", "amount": 3}],
 	[{"type": "gems", "amount": 15}, {"type": "gold", "amount": 600}, {"type": "cards", "amount": 5}],
