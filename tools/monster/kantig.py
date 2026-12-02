@@ -39,13 +39,18 @@ def _select(o):
 # Comic-Grafik“. Alle gebrochenen Kanten sind deshalb breiter und runder (mindestens zwei Stufen).
 SOFT = 1.7
 
+# Sparfassung fürs Spiel: KANTEN_SEGS=1 bricht jede Kante mit einer Fläche statt mit zwei oder drei. Die Form bleibt,
+# die Dreiecke halbieren sich etwa (02.12.2026, für Figuren, die sonst weit über dem Budget liegen).
+SEGS_MAX = int(os.environ.get("KANTEN_SEGS", "9"))
+
+
 def harden(o, bevel=0.006, segs=2, angle=28.0):
     """Kanten weich brechen; glatt schattiert, damit die gebrochene Kante als heller Streifen wirkt"""
     bm = bmesh.new(); bm.from_mesh(o.data)                 # geschlossene Teile: Flächen sicher nach außen
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(o.data); bm.free(); o.data.update()
     if bevel > 0:
-        md = o.modifiers.new("Fase", 'BEVEL'); md.width = bevel * SOFT; md.segments = max(segs, 2)
+        md = o.modifiers.new("Fase", 'BEVEL'); md.width = bevel * SOFT; md.segments = min(max(segs, 2), SEGS_MAX)
         md.limit_method = 'ANGLE'; md.angle_limit = RAD(angle); md.miter_outer = 'MITER_ARC'
         apply_mod(o, md)
     for p in o.data.polygons:

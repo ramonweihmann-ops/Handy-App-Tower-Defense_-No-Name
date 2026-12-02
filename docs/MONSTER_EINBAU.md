@@ -12,7 +12,7 @@ Godot-Test → **Prüfbild für die Freigabe** → erst dann im Spiel aktiv.
 | Bewegungen | `walk` (Schleife) und `attack` (Schleife an der Mauer), `models.gd` | `Walk` oder `Fly` (auf der Stelle, Schleife), `Attack` (0,6–1,2 s, Schleife). `Hit` und `Death` vorerst nicht nötig: Treffer blinken, besiegte Gegner zerplatzen mit Effekt |
 | Größe | `height` je Gegner (Schleimling 0,95 … Koloss 3,0) | Modell auf 1 Einheit normieren, das Spiel skaliert je Gegnertyp |
 | Ausrichtung | Blick zu den Helden | Blick +Z (glTF), Ursprung zwischen den Füßen, Flieger mit fester Schwebehöhe (`lift`) |
-| Leistung | bis über 20 Gegner gleichzeitig auf älteren Handys | **leicht ≤ 3.000, mittel ≤ 5.000, stark ≤ 7.000, Boss ≤ 12.000 Dreiecke** (Rohmodelle haben ~10.000 → verkleinern) |
+| Leistung | bis über 20 Gegner gleichzeitig auf älteren Handys | **leicht ≤ 5.000, mittel ≤ 7.000, stark ≤ 9.000, Boss ≤ 14.000 Dreiecke** (Stand 30.11.2026, siehe „App-Größe“ unten; verkleinern mit `tools/modelle_verkleinern.py`) |
 | Textur | – | eine Textur, höchstens 1024 × 1024 (heute 2048) |
 
 ## Ablauf
@@ -111,9 +111,8 @@ Schlangenhöhle schon mit drin“) sind die eigenen Bosse je Welt freigeschaltet
 Die Modelle liegen unter `game/models/enemies_v2/bosse/<look>.glb`. Welten 11–14 haben schon länger eigene Bosse
 (Urwaldriese, Tiefseekrake). Nachtrag 01.12.2026: Donnerriese (Welt 18), Greifenwächter (21), Wolkeneule (22) und
 Pilzkönigin (23) waren am 30.11. versehentlich nicht gebaut worden (sie stehen in `tools/monster/monster_aufsatz.py`,
-nicht in den Boss-Skripten) und sind jetzt ebenfalls im Spiel. Ohne eigenen Boss sind nur noch die Welten 25–30
-(Planeten Geistermond, Tempelplanet, Schwarzes Loch): Für sie gibt es Entwürfe von ChatGPT (`Vorlage_Raw/Gegner_51_150_v1`,
-je Planet drei Monster und ein Boss), aber noch kein 3D-Modell.
+nicht in den Boss-Skripten) und sind jetzt ebenfalls im Spiel. Die Welten 25–30 (Planeten Geistermond, Tempelplanet,
+Schwarzes Loch) haben seit 02.12.2026 eigene Figuren, siehe „Planeten 13–15“ unten.
 
 - **Namen:** Ein Boss mit eigenem Modell trägt seinen eigenen Namen (`boss_name` bzw. `monster_names` der Welt in
   `GameData.WORLDS`, `GameData.enemy_name`); die Namen der Boss-Level in `LEVEL_NAMES` sind angepasst
@@ -164,8 +163,21 @@ Version 0.10.50 war 243 MB groß (0.10.49: 168 MB). Zwei Ursachen, beide behoben
 | Modelle | Budget |
 |---|---|
 | Bosse | 14 000 (Schleimmutter mit Krone 22 000, Schrottkoloss 20 000 mit dem Zusatz `kleinteile`) |
-| Schlangen-Monster leicht / mittel / stark | 5 000 / 7 000 / 9 000 |
+| Monster leicht / mittel / stark (Schlangenhöhle, Planeten 13–15) | 5 000 / 7 000 / 9 000 |
 | Nerd, Biker, Lilli | 16 000 (die übrigen Helden haben rund 13 000) |
+
+So verkleinert das Werkzeug (seit 02.12.2026): Es verbindet zuerst die Flächen wieder (im GLB hängt jede Fläche mit
+eigener Farbe oder harter Kante einzeln – verkleinert man so, reißen die Kanten auf, beim Tempelkoloss war das Gesicht
+zerfranst). Dann schont es Kleinteile (Augen, Brauen, Zähne; unter 200 Dreiecken), Stellen, an denen ein anderes Teil
+dicht aufliegt (eingelegte Linien, Fugen, Nähte), und aufgemalte Muster auf glatten Flächen (Schwarzes Loch des
+Schlundwächters). Gespart wird an den freien großen Flächen und am Grundkörper unter der Rüstung.
+
+Reicht das nicht (Figur liegt mehr als etwa das Doppelte über dem Budget und besteht fast nur aus Details): die Figur
+mit `KANTEN_SEGS=1` neu bauen (jede Kante mit einer statt zwei oder drei Flächen gebrochen, `tools/monster/kantig.py`),
+dann verkleinern. So gebaut: Skarabäus (10 900 → 6 400 → 5 000) und Laternenflatterer (15 400 → 10 200 → 7 000).
+
+**Immer vorher/nachher ansehen**, von vorn und nah am Gesicht (`game/tests/boss_portrait.gd`, letzter Wert `kampf`),
+nicht nur im Kampfbild: Dort sind die Figuren so klein, dass Schäden nicht auffallen.
 
 **Nach jedem Neubau** eines Bosses, Monsters oder Premium-Helden: das GLB mit `modelle_verkleinern.py` auf sein Budget
 bringen, bevor es nach `game/models/` kommt. Die großen Fassungen sind für Mockup-Seiten gedacht, nicht fürs Spiel.
@@ -173,7 +185,7 @@ bringen, bevor es nach `game/models/` kommt. Die großen Fassungen sind für Moc
 Ergebnis: importierte Dateien 225 MB → 104 MB, die App damit etwa 130 MB (gemessen wird beim nächsten Bau).
 Geprüft: jedes der 27 Modelle vorher und nachher von vorn gerendert, Kampfbilder vorher/nachher, `scripts/test.sh`.
 
-## Planeten 13–15: kantige Steinfiguren (01.12.2026, in Abstimmung)
+## Planeten 13–15: kantige Steinfiguren (01.12.2026, im Spiel seit 02.12.2026)
 
 Die Welten 25–30 (Geistermond, Tempelplanet, Schwarzes Loch) bekommen je vier eigene Figuren nach den Entwürfen vom
 09.11. (`Vorlage_Raw/Gegner_51_150_v1/Freigabe_v3_2026_11_09/planet_13…15_uebersicht.png`). Der erste Nachbau
@@ -213,5 +225,17 @@ Regeln, die sich dabei ergeben haben:
 - **Prüfen:** Vergleich deckungsgleich zur Vorlage (Blender), dazu ein Bild aus Godot (`game/tests/boss_portrait.gd`)
   und Kampfbilder mit `--monster-aussehen=` / `--boss-aussehen=`. Für Farben gilt das Kampfbild.
 
-Noch offen: Freigabe der Figuren im Mockup, danach Zuordnung zu den Welten 25–30 (`GameData.WORLDS`, `Models.LOOK_DATA`),
-Portal-Bilder, Tests.
+**Im Spiel (02.12.2026):** Nach neun Abstimmungsrunden im Mockup sind alle zwölf Figuren den Welten zugeordnet
+(`GameData.WORLDS`: `boss_looks`, `monster_looks`, `monster_names`; `Models.LOOK_DATA`). Die zwei Welten eines Planeten
+teilen sich die Figuren, sie sitzen aber je Welt auf anderen Gegnerarten:
+
+| Planet | Welten | leicht | mittel | stark | Boss |
+|---|---|---|---|---|---|
+| Geistermond | 25, 26 | Geisterlein | Laternenflatterer | Steinritter | Mondgeist |
+| Tempelplanet | 27, 28 | Skarabäus | Maskenflieger | Steinwächter | Tempelkoloss |
+| Schwarzes Loch | 29, 30 | Schattenkugel | Leerenflügler | Sternenpanzer | Schlundwächter |
+
+Modelle unter `game/models/enemies_v2/monster/` und `…/bosse/` (`mond_*`, `tempel_*`, `schlund_*`), auf Budget
+verkleinert (5 000 / 7 000 / 9 000 / Boss 14 000; Maskenflieger liegt mit 5 600 schon darunter). Portal-Bilder
+`game/ui/bosse/welt_25…30.webp` mit Kampflicht (`tools/boss_portraits.py`, `LOOK_FRAME`). Geprüft: jede Figur
+vorher/nachher von vorn, Kampfbilder aller sechs Welten (Monster- und Boss-Level), `scripts/test.sh`.
