@@ -200,8 +200,8 @@ def maskenflieger(arm, body):
         stone.append(give(o, M["sand_hi"]))
     for o in both(tslab("Wangenflaeche_R", P([(700, 566), (736, 574), (732, 700), (716, 704)]), -0.33, -0.2, 0.98, bevel=0.01)):
         stone.append(give(o, M["sand"]))
-    stone.append(give(tslab("Mund", P([(596, 630), (684, 630), (684, 643), (596, 643)]), -0.374, -0.3, 1.0, bevel=0.003), M["joint"]))
-    for o in both(tslab("Mundwinkel_R", P([(684, 630), (714, 664), (704, 673), (684, 643)]), -0.368, -0.3, 1.0, bevel=0.003)):
+    stone.append(give(tslab("Mund", P([(598, 634), (682, 634), (682, 639), (598, 639)]), -0.372, -0.3, 1.0, bevel=0.0015), M["joint"]))      # (Kommentar 02.12.2026: viel dünner)
+    for o in both(tslab("Mundwinkel_R", P([(682, 634), (711, 663), (707, 667), (682, 639)]), -0.366, -0.3, 1.0, bevel=0.0015)):
         stone.append(give(o, M["joint"]))
     stone.append(give(tslab("Kinn", P([(600, 650), (680, 650), (716, 712), (698, 768), (582, 768), (564, 712)]), -0.41, -0.05, 0.9, dome=0.022, bevel=0.016), M["sand"]))
     # --- Wangen: Goldrahmen mit türkisem Feld, als schräge Flächen am Gesicht
@@ -329,7 +329,13 @@ def skarabaeus(arm, body):
     head.append(give(kopf, M["sand"]))
     head.append(give(tslab("Nacken", [(-0.2, 0.31), (0.2, 0.31), (0.23, 0.2), (0.17, 0.06), (-0.17, 0.06), (-0.23, 0.2)], -0.3, -0.12, 1.0, bevel=0.03, segs=2), M["sand_lo"]))
     head.append(give(tslab("Nasenruecken", [(-0.034, 0.2), (0.034, 0.2), (0.05, 0.098), (-0.05, 0.098)], HY - 0.03, HY + 0.05, 1.0, bevel=0.016, segs=2, lift={0: 0.022, 1: 0.022}), M["sand_hi"]))
-    head.append(give(tslab("Kieferplatte", [(-0.07, 0.094), (0.07, 0.094), (0.09, 0.054), (0.062, 0.006), (-0.062, 0.006), (-0.09, 0.054)], HY - 0.026, HY + 0.06, 0.95, bevel=0.02, segs=2, lift={3: 0.02, 4: 0.02}, dome=0.01), M["sand_lo"]))
+    # (Kommentar 02.12.2026: der Mundzug deutlicher, mit Rändern wie eine Steinrüstung im Gesicht – Kieferplatte vor
+    # einem breiteren Rahmen, darüber der Mund als dunkler Strich mit nach unten gezogenen Winkeln)
+    head.append(give(tslab("Kieferrahmen", [(-0.088, 0.108), (0.088, 0.108), (0.112, 0.056), (0.076, -0.006), (-0.076, -0.006), (-0.112, 0.056)], HY - 0.016, HY + 0.06, 0.95, bevel=0.01, segs=2, lift={3: 0.02, 4: 0.02}), M["sand_hi"]))
+    head.append(give(tslab("Kieferplatte", [(-0.066, 0.086), (0.066, 0.086), (0.088, 0.052), (0.06, 0.008), (-0.06, 0.008), (-0.088, 0.052)], HY - 0.042, HY + 0.06, 0.95, bevel=0.012, segs=2, lift={3: 0.02, 4: 0.02}), M["sand_lo"]))
+    head.append(give(tslab("Mund", [(-0.06, 0.1), (0.06, 0.1), (0.06, 0.091), (-0.06, 0.091)], HY - 0.034, HY + 0.02, 1.0, bevel=0.002), M["joint"]))
+    for s_ in (-1, 1):
+        head.append(give(tslab("Mundwinkel%d" % s_, [(s_ * 0.06, 0.1), (s_ * 0.096, 0.064), (s_ * 0.089, 0.058), (s_ * 0.06, 0.091)], HY - 0.032, HY + 0.02, 1.0, bevel=0.002), M["joint"]))
     bpy.context.view_layer.update()
     bvh = BVHTree.FromObject(kopf, bpy.context.evaluated_depsgraph_get())
     def on_head(x, z, last=[HY]):
@@ -343,7 +349,14 @@ def skarabaeus(arm, body):
     for s_ in (-1, 1):
         head.append(give(tslab("Braue%d" % s_, [(s_ * 0.022, 0.238), (s_ * 0.205, 0.312), (s_ * 0.228, 0.262), (s_ * 0.034, 0.19)], yb_ - 0.05, yb_ + 0.05, 1.0, bevel=0.006), M["brow"]))
         head.append(give(tslab("Brauenhaken%d" % s_, [(s_ * 0.166, 0.268), (s_ * 0.23, 0.258), (s_ * 0.216, 0.356), (s_ * 0.172, 0.342)], yb_ - 0.046, yb_ + 0.05, 1.0, bevel=0.006), M["brow"]))
-        eyes = eye("Auge%d" % s_, (s_ * 0.098, on_head(s_ * 0.098, 0.146) + 0.012, 0.146), (0, -1, 0), 0.056, M, look_in=0.3, look_down=0.1, squash=0.4, iris=0.66, segs=(16, 9))
+        # (Kommentar 02.12.2026: Augen wirkten zu süß – sie sitzen jetzt direkt unter den Brauen, sind flacher und nach
+        # außen oben länger gezogen; die Braue schneidet sie oben an)
+        ec = Vector((s_ * 0.106, on_head(s_ * 0.106, 0.176) + 0.012, 0.176))
+        eyes = eye("Auge%d" % s_, tuple(ec), (0, -1, 0), 0.056, M, look_in=0.3, look_down=0.1, squash=0.4, iris=0.66, segs=(16, 9))
+        bpy.context.view_layer.update()
+        for o in eyes:
+            o.data.transform(o.matrix_world); o.matrix_world = Matrix()
+            place(o, rot=(0, -s_ * 16, 0), pivot=tuple(ec), scale=(1.34, 1.0, 0.74))
         plain += rigid(eyes, "Head")
     stone += rigid(head, "Head")
 
@@ -471,8 +484,11 @@ def steinwaechter(arm, body):
     head = []
     HF = -0.25
     head.append(give(tslab("Gesicht", [(-0.15, 1.58), (0.15, 1.58), (0.175, 1.47), (0.14, 1.39), (-0.14, 1.39), (-0.175, 1.47)], HF, 0.2, 0.9, bevel=0.012, lift={0: 0.04, 1: 0.04}), M["sand"]))
-    head.append(give(tslab("Schnauze", [(-0.05, 1.47), (0.05, 1.47), (0.1, 1.415), (0.1, 1.37), (0.075, 1.318), (-0.075, 1.318), (-0.1, 1.37), (-0.1, 1.415)], HF - 0.07, HF + 0.05, 0.95, bevel=0.01, dome=0.012), M["sand_hi"]))
-    head.append(give(tslab("Kinn", [(-0.082, 1.384), (0.082, 1.384), (0.092, 1.362), (0.068, 1.31), (-0.068, 1.31), (-0.092, 1.362)], HF - 0.088, HF + 0.02, 0.95, bevel=0.009, dome=0.008), M["sand"]))
+    # (Kommentar 02.12.2026: Mund nicht rund wie bei einem Affen, sondern Steinform mit Ecken – flache Oberlippe und
+    # ein kantiger Kieferblock wie in der Vorlage, ohne Wölbung, Kanten nur knapp gebrochen)
+    head.append(give(tslab("Oberlippe", [(-0.048, 1.452), (0.048, 1.452), (0.07, 1.412), (-0.07, 1.412)], HF - 0.04, HF + 0.03, 0.97, bevel=0.004), M["sand"]))
+    head.append(give(tslab("Kiefer", [(-0.064, 1.414), (0.064, 1.414), (0.102, 1.38), (0.072, 1.312), (-0.072, 1.312), (-0.102, 1.38)], HF - 0.066, HF + 0.03, 0.96, bevel=0.003,
+                           lift={3: 0.022, 4: 0.022}), M["sand_hi"]))
     head.append(give(tslab("Nasenruecken", [(-0.026, 1.505), (0.026, 1.505), (0.042, 1.452), (-0.042, 1.452)], HF - 0.09, HF + 0.02, 0.95, bevel=0.008, lift={0: 0.03, 1: 0.03}), M["sand_hi"]))
     for o in both(tslab("Wangenkante_R", [(0.05, 1.45), (0.168, 1.462), (0.16, 1.408), (0.1, 1.4)], HF - 0.03, HF + 0.04, 0.97, bevel=0.008)):
         head.append(give(o, M["sand_hi"]))
@@ -485,8 +501,8 @@ def steinwaechter(arm, body):
     head.append(give(hull("Helmkamm", crest, bevel=0.012), M["gold"]))
     for o in both(tslab("Braue_R", [(0.02, 1.512), (0.036, 1.468), (0.18, 1.535), (0.168, 1.585)], HF - 0.055, HF + 0.03, 1.0, bevel=0.007)):
         head.append(give(o, M["brow"]))
-    head.append(give(tslab("Mund", [(-0.052, 1.404), (0.052, 1.404), (0.052, 1.392), (-0.052, 1.392)], HF - 0.096, HF - 0.04, 1.0, bevel=0.003), M["joint"]))
-    for o in both(tslab("Mundwinkel_R", [(0.052, 1.404), (0.092, 1.37), (0.084, 1.362), (0.052, 1.392)], HF - 0.093, HF - 0.04, 1.0, bevel=0.003)):
+    head.append(give(tslab("Mund", [(-0.046, 1.396), (0.046, 1.396), (0.046, 1.385), (-0.046, 1.385)], HF - 0.078, HF - 0.03, 1.0, bevel=0.002), M["joint"]))
+    for o in both(tslab("Mundwinkel_R", [(0.046, 1.396), (0.086, 1.362), (0.078, 1.355), (0.046, 1.385)], HF - 0.076, HF - 0.03, 1.0, bevel=0.002)):
         head.append(give(o, M["joint"]))
     for s_ in (-1, 1):
         head += eye("Auge%d" % s_, (s_ * 0.09, HF + 0.004, 1.468), (0, -1, 0), 0.043, M, look_in=0.3, look_down=0.05, squash=0.4, iris=0.66, segs=(14, 8))

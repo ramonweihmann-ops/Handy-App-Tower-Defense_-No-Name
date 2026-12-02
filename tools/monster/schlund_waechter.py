@@ -12,6 +12,32 @@ from schlund import *                                        # Töne, Augen (sch
 from geistermond_ritter import stone_skin, block_xz, prism_between, ring_pts, fix, front_y, COUNT
 
 
+def slim_lower_legs(body, k=0.72):
+    """Unterschenkel des Grundkörpers schlanker machen (um ihre Mitte, quer zur Hochachse) und die alten Füße
+    entfernen; liefert je Seite die Mitte des Unterschenkels (x, y)"""
+    gn = {g.index: g.name for g in body.vertex_groups}
+    mw = body.matrix_world; inv = mw.inverted()
+    centers = {}
+    for side in ("Left", "Right"):
+        wl = lambda v: sum(g.weight for g in v.groups if gn[g.group] == "mixamorig:%sLeg" % side)
+        sel = [mw @ v.co for v in body.data.vertices if wl(v) > 0.5]
+        cx = (min(q.x for q in sel) + max(q.x for q in sel)) / 2; cy = (min(q.y for q in sel) + max(q.y for q in sel)) / 2
+        for v in body.data.vertices:
+            w = wl(v)
+            if w > 0:
+                q = mw @ v.co; f = 1.0 - (1.0 - k) * w
+                q.x = cx + (q.x - cx) * f; q.y = cy + (q.y - cy) * f
+                v.co = inv @ q
+        centers[side] = (cx, cy)
+    body.data.update()
+    kill = [v.index for v in body.data.vertices
+            if sum(g.weight for g in v.groups if any(t in gn[g.group] for t in ("Foot", "Toe")) or gn[g.group] in ("Bone_005", "Bone_011")) > 0.5]
+    bm = bmesh.new(); bm.from_mesh(body.data); bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in kill], context='VERTS')
+    bm.to_mesh(body.data); bm.free(); body.data.update()
+    return centers
+
+
 def box_seg(name, a, b, w, h, up, taper=1.0, bevel=0.01):
     """kantiges Glied von a nach b: Breite w quer, Stärke h entlang up; am Ende um taper verjüngt"""
     a, b = Vector(a), Vector(b)
@@ -101,6 +127,7 @@ def schlundwaechter(arm, body):
     cut_hands(body)
     cut_head(body)
     stone_skin(body, (0.17, 0.12, 0.46), 301, freq=3.0, line=(0.30, 0.22, 0.68), var=0.22, width=0.004)
+    leg_c = slim_lower_legs(body, 0.72)
     B = lambda n, t=0.0: bone_pt(arm, "mixamorig:" + n, t)
 
     # --- Kopf (Kommentar 02.12.2026: „zu süß“, Mund und Leuchtfugen wie in der Vorlage): derselbe Helmkopf wie beim
@@ -202,25 +229,29 @@ def schlundwaechter(arm, body):
         k0, k1 = B(side + "Leg"), B(side + "Leg", 1.0)
         yt = front_y(body, (0.55, 0.45, 0.38), x=s_ * 0.22, default=-0.15) - 0.01
         cx = (t0.x + t1.x) / 2 + s_ * 0.04
-        st = [give(ridge_plate("Schenkelplatte" + side, [(cx, yt, 0.66), (cx - 0.14, yt, 0.6), (cx - 0.125, yt, 0.44), (cx, yt, 0.31), (cx + 0.125, yt, 0.44), (cx + 0.14, yt, 0.6)],
+        st = [give(ridge_plate("Schenkelplatte" + side, [(cx, yt, 0.66), (cx - 0.135, yt, 0.61), (cx - 0.12, yt, 0.49), (cx, yt, 0.385), (cx + 0.12, yt, 0.49), (cx + 0.135, yt, 0.61)],
                                (0, 3), 0.045, 0.08, bevel=0.011), M["plate"])]
         fix(st, [], "Schenkelplatte" + side, arm, "mixamorig:%sUpLeg" % side, seed=16, ao_dist=0.2)
         # Schienbein ganz gepanzert (dunkler Ton), läuft in die Stiefelplatte: kein dunkles „Loch“ am Stiefel
-        fix([give(prism_between("Schienbein" + side, k0.lerp(k1, 0.3), k0.lerp(k1, 1.04), 0.17, 0.2, n=6, roll=0, bevel=0.013), M["plate2"]),
-             give(prism_between("Knieband" + side, k0.lerp(k1, 0.22), k0.lerp(k1, 0.5), 0.19, 0.195, n=6, roll=0, bevel=0.012), M["plate"])], [],
+        # (Kommentar 02.12.2026, dritter: Unterkörper von der Hüfte abwärts neu – der Fuß war zu groß und lag schief zum
+        # Bein, die Zehennägel steckten halb im Fuß, der Knöchel war zu dick. Die Unterschenkel des Grundkörpers sind
+        # schlanker, die alten Füße entfernt. Neu: schlankes dunkles Schienbein, die Schenkelplatte endet am Knie, ein
+        # kleinerer heller Stiefel mit Spitze über dem Spann, in der Richtung des Fußes gebaut, und vorn eine goldene
+        # Zehenkappe, die die Stiefelspitze ganz umschließt.)
+        lcx, lcy = leg_c[side]
+        ank = B(side + "Foot"); toe = B(side + "ToeBase", 1.0)
+        f = Vector((toe.x - ank.x, toe.y - ank.y, 0.0)).normalized()        # Fußrichtung am Boden
+        sd = Vector((-f.y, f.x, 0.0))
+        Pt = lambda u, v, z: Vector((lcx, lcy, 0.0)) + f * u + sd * v + Vector((0, 0, z))
+        fix([give(prism_between("Schienbein" + side, (lcx, lcy, 0.42), (lcx, lcy, 0.15), 0.142, 0.146, n=6, roll=0, bevel=0.012), M["arm"])], [],
             "Schienbein" + side, arm, "mixamorig:%sLeg" % side, seed=17, ao_dist=0.2)
-        f = B(side + "Foot", 1.0); fx = (B(side + "Foot").x + f.x) / 2
-        # (Kommentar 02.12.2026: ein gerader, glatter Fuß nach vorn in einem Ton mit dem Schienbein – kein Knick, keine
-        # runden Zehen; vorn zwei kantige goldene Zehennägel wie in der Vorlage. Schmal und etwas außen: keine X-Beine)
-        fc = fx + s_ * 0.05
-        st = [give(hull("Stiefel" + side, [(fc - 0.15, -0.44, 0.0), (fc + 0.15, -0.44, 0.0), (fc - 0.16, 0.27, 0.0), (fc + 0.16, 0.27, 0.0),
-                                           (fc - 0.13, -0.43, 0.085), (fc + 0.13, -0.43, 0.085), (fc - 0.14, 0.0, 0.25), (fc + 0.14, 0.0, 0.25),
-                                           (fc - 0.14, 0.25, 0.26), (fc + 0.14, 0.25, 0.26), (fc, -0.42, 0.115), (fc, -0.02, 0.29)], bevel=0.014, segs=2), M["plate2"])]
-        for i in (-1, 1):
-            x0 = fc + i * 0.075
-            st.append(give(hull("Zehennagel%s%d" % (side, i), [(x0 - 0.062, -0.33, 0.0), (x0 + 0.062, -0.33, 0.0), (x0 - 0.056, -0.33, 0.125), (x0 + 0.056, -0.33, 0.125), (x0, -0.32, 0.15),
-                                                               (x0 - 0.045, -0.5, 0.0), (x0 + 0.045, -0.5, 0.0), (x0, -0.53, 0.0), (x0 - 0.03, -0.49, 0.05), (x0 + 0.03, -0.49, 0.05), (x0, -0.5, 0.07)],
-                                bevel=0.005, segs=1), M["gold"]))
+        boot = [Pt(-0.15, -0.125, 0.0), Pt(-0.15, 0.125, 0.0), Pt(0.1, -0.145, 0.0), Pt(0.1, 0.145, 0.0), Pt(0.31, -0.11, 0.0), Pt(0.31, 0.11, 0.0),
+                Pt(-0.13, -0.12, 0.19), Pt(-0.13, 0.12, 0.19), Pt(0.13, -0.125, 0.2), Pt(0.13, 0.125, 0.2), Pt(0.15, 0.0, 0.26),
+                Pt(0.24, 0.0, 0.13), Pt(0.29, -0.09, 0.05), Pt(0.29, 0.09, 0.05)]
+        cap = [Pt(0.2, -0.134, 0.0), Pt(0.2, 0.134, 0.0), Pt(0.2, -0.116, 0.1), Pt(0.2, 0.116, 0.1), Pt(0.195, 0.0, 0.158),
+               Pt(0.35, -0.092, 0.0), Pt(0.35, 0.092, 0.0), Pt(0.376, 0.0, 0.0), Pt(0.34, -0.076, 0.05), Pt(0.34, 0.076, 0.05), Pt(0.362, 0.0, 0.068)]
+        st = [give(hull("Stiefel" + side, boot, bevel=0.012, segs=2), M["plate"]),
+              give(hull("Zehenkappe" + side, cap, bevel=0.006, segs=1), M["gold"])]
         fix(st, [], "Stiefel" + side, arm, "mixamorig:%sFoot" % side, seed=19, ao_dist=0.2)
     body.data.calc_loop_triangles()
     print("SCHLUNDWAECHTER", COUNT[0] + len(body.data.loop_triangles), "Dreiecke, davon Grundkörper", len(body.data.loop_triangles))

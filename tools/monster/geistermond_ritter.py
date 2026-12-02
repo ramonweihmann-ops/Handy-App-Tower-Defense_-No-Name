@@ -112,6 +112,26 @@ def fix(stone, plain, name, arm, bone, seed=3, ao_dist=0.12):
     return attach(g, arm, bone)
 
 
+def engrave(name, target, pts, w, mat, n=5, rise=0.003):
+    """feine Linie auf einer Fläche (Steinfuge, Detail): Punkte (x, z) in der Ansicht von vorn; die Linie folgt der
+    Oberfläche von target und steht nur um rise hervor – wirkt als sanfte Kante, nicht als Balken"""
+    P = [Vector(q) for q in pts]
+    path = [a.lerp(b, i / n) for a, b in zip(P[:-1], P[1:]) for i in range(n)] + [P[-1]]
+    pos = []
+    for q in path:
+        hit, nrm = surface(target, (q.x, -3.0, q.y), (0, 1, 0))
+        if hit is not None:
+            pos.append(Vector((q.x, hit.y, q.y)))
+    parts = []
+    for i in range(len(pos) - 1):
+        a, b = pos[i], pos[i + 1]
+        t = Vector((b.x - a.x, 0.0, b.z - a.z)).normalized(); sv = Vector((-t.z, 0.0, t.x)) * w
+        parts.append(hull("%s_%d" % (name, i), [q + sv * k + Vector((0, dy, 0)) for q in (a - t * w * 0.5, b + t * w * 0.5) for k in (-1, 1) for dy in (-rise, 0.012)], bevel=0.0))
+    if not parts:
+        return None
+    return give(join_parts(parts, name) if len(parts) > 1 else parts[0], mat)
+
+
 def glow_eye(name, c, w, h, y, s_, slant, M, depth=0.02):
     """schmales, schräg gestelltes Leuchtauge (innen tief, außen hoch) in dunkler Höhle; c = (x, z) Mitte"""
     x, z = c
@@ -307,7 +327,7 @@ def mondgeist(arm, body):
     cut_head(body)
     YC = 0.05
     taper_below(body, 0.98, 0.45, 0.5, YC)
-    stone_skin(body, (0.33, 0.48, 0.52), 281, freq=2.8, line=(0.23, 0.36, 0.41))
+    stone_skin(body, (0.33, 0.48, 0.52), 281, freq=3.6, line=(0.25, 0.38, 0.43))
     B = lambda n, t=0.0: bone_pt(arm, "mixamorig:" + n, t)
 
     # --- Kopf
@@ -322,7 +342,12 @@ def mondgeist(arm, body):
         block_xz("Kinn", [(-0.1, 1.325), (0.1, 1.325), (0.112, 1.28), (0.072, 1.212), (-0.072, 1.212), (-0.112, 1.28)], yf - 0.03, yf + 0.06, taper=0.12, bevel=0.009)]
     for s_ in (-1, 1):
         face_parts.append(block_xz("Wange%d" % s_, [(s_ * 0.118, 1.47), (s_ * 0.208, 1.475), (s_ * 0.196, 1.345), (s_ * 0.14, 1.27), (s_ * 0.108, 1.345)], yf - 0.006, yf + 0.07, taper=0.1, bevel=0.008))
-    st.append(soft_merge("Gesicht", face_parts, M["face"], voxel=0.012, smooth=5, tris=2200))
+    face = soft_merge("Gesicht", face_parts, M["face"], voxel=0.012, smooth=5, tris=2200)
+    st.append(face)
+    # (Kommentar 02.12.2026: überall ein paar sanfte Steinlinien als Detail – feine Fugen, die der Fläche folgen)
+    lines = lambda nm, target, sets, mat, w=0.0035: [o for o in (engrave("%s%d" % (nm, i), target, q, w, mat) for i, q in enumerate(sets)) if o is not None]
+    sym = lambda sets: [q for l_ in sets for q in (l_, [(-x, z) for x, z in l_])]
+    st += lines("Gesichtslinie", face, sym([[(0.105, 1.445), (0.15, 1.432), (0.192, 1.438)], [(0.118, 1.36), (0.15, 1.335), (0.165, 1.3)]]), M["face_d"])
     # (Kommentar 02.12.2026: der Mund ist geschlossen wie in der Vorlage – nur eine schmale, nach unten gezogene Fuge)
     pl.append(give(slab_xz("Mund", [(-0.074, 1.334), (0.0, 1.354), (0.074, 1.334), (0.072, 1.3275), (0.0, 1.3475), (-0.072, 1.3275)], yf - 0.012, yf + 0.03, bevel=0.0), M["mouth"]))
     st.append(give(hull("Hinterkopf", [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in (
@@ -342,6 +367,10 @@ def mondgeist(arm, body):
     # Oberkopf, die Sichel steht frei und ganz sichtbar über dem Kopf)
     moon = crescent_xz("Mondsichel", (0.0, 2.085), 0.437, 0.355, (0.1155, 0.1155), 0.15, y=0.03, n=32, bevel=0.03, segs=2)
     st.append(give(moon, M["mint"]))
+    # (Kommentar 02.12.2026: der Kopf sitzt etwas höher auf einem kurzen Hals – Abstand zwischen Brustrüstung und Kopf)
+    for o in st + pl:
+        place(o, loc=(0, 0, 0.055))
+    st.append(give(hull("Hals", [(sx * 0.115, y, z) for sx in (-1, 1) for y in (-0.2, 0.22) for z in (1.1, 1.3)] + [(0, -0.24, 1.12), (0, -0.24, 1.3)], bevel=0.012), M["stone_d"]))
     fix(st, pl, "Geistkopf", arm, "mixamorig:Head", seed=5, ao_dist=0.2)
 
     # --- Schulterplatten: violette Platte, Silberrand unten, innen die Silberklaue zur Brust, außen der mintgrüne Dorn
@@ -354,7 +383,9 @@ def mondgeist(arm, body):
         # (Kommentar 02.12.2026, zweiter: die Silberplatten zwischen Schulter und Brust an die geschichtete Form anpassen –
         # statt eines Fünfecks ein Silberband, das der Unterkante der violetten Platte folgt und als Rand vorsteht, innen
         # eine Klaue, die zum Brustschild greift)
-        st.append(give(block_xz("Schulter_Silber" + side, X([(0.3, 1.24), (0.5, 1.21), (0.72, 1.215), (0.8, 1.16), (0.7, 1.085), (0.46, 1.075), (0.28, 1.11)]), -0.35, 0.35, taper=0.22, bevel=0.014, segs=2), M["silver"]))
+        sil = give(block_xz("Schulter_Silber" + side, X([(0.3, 1.24), (0.5, 1.21), (0.72, 1.215), (0.8, 1.16), (0.7, 1.085), (0.46, 1.075), (0.28, 1.11)]), -0.35, 0.35, taper=0.22, bevel=0.014, segs=2), M["silver"])
+        st.append(sil)
+        st += lines("Schulterlinie" + side, sil, [X([(0.4, 1.14), (0.55, 1.125), (0.68, 1.135)])], M["silver_d"])
         st.append(give(block_xz("Schulter_Klaue" + side, X([(0.135, 1.1), (0.185, 1.275), (0.3, 1.31), (0.35, 1.2), (0.3, 1.07), (0.2, 1.035)]), -0.37, -0.05, taper=0.3, bevel=0.012, segs=2), M["silver"]))
         st.append(give(block_xz("Schulter_Violett" + side, X([(0.26, 1.285), (0.43, 1.385), (0.64, 1.345), (0.735, 1.225), (0.62, 1.165), (0.36, 1.2)]), -0.3, 0.31, taper=0.32, bevel=0.022, segs=2), M["violet"]))
         # breite Klinge: sitzt mit breitem Fuß auf dem äußeren Drittel der Schulter und läuft kurz und kräftig in die Spitze
@@ -367,9 +398,10 @@ def mondgeist(arm, body):
     # --- Brust: Silberschild (breit oben, als Keil nach unten) mit Amethyst
     yb = front_y(body, (1.2, 1.1, 1.0, 0.9, 0.8, 0.7)) - 0.015
     st, pl = [], []
-    shield = ridge_plate("Brustschild", [(0, yb, 1.235), (-0.135, yb, 1.14), (-0.245, yb, 1.045), (-0.115, yb, 0.93), (0, yb, 0.63), (0.115, yb, 0.93), (0.245, yb, 1.045), (0.135, yb, 1.14)],
+    shield = ridge_plate("Brustschild", [(0, yb, 1.235), (-0.135, yb, 1.14), (-0.245, yb, 1.045), (-0.115, yb, 0.93), (0, yb, 0.56), (0.115, yb, 0.93), (0.245, yb, 1.045), (0.135, yb, 1.14)],
                          (0, 4), 0.045, 0.07, bevel=0.011)
     st.append(give(shield, M["silver"]))
+    st += lines("Schildlinie", shield, sym([[(0.055, 1.085), (0.1, 1.11), (0.14, 1.1)], [(0.06, 0.93), (0.1, 0.945)], [(0.03, 0.78), (0.06, 0.74)]]), M["silver_d"])
     pl.append(give(pyramid_gem("Bruststein", [(0, yb - 0.05, 1.125), (-0.085, yb - 0.03, 0.995), (0, yb - 0.05, 0.825), (0.085, yb - 0.03, 0.995)], (0, yb - 0.1, 0.99), 0.05), M["gem"]))
     fix(st, pl, "Brustschild", arm, "mixamorig:Spine", seed=9, ao_dist=0.2)       # unterer Rücken: bleibt in der Bewegung über dem Schildleib
 
@@ -379,14 +411,16 @@ def mondgeist(arm, body):
     ring = lambda z, hw: [(-hw, YC, z), (hw, YC, z), (-hw * 0.6, yl + (YC - yl) * (1 - z / 0.86), z), (hw * 0.6, yl + (YC - yl) * (1 - z / 0.86), z),
                           (-hw * 0.6, ybk + (YC - ybk) * (1 - z / 0.86), z), (hw * 0.6, ybk + (YC - ybk) * (1 - z / 0.86), z)]
     st, pl = [], []
-    st.append(give(hull("Schildleib", ring(0.86, 0.41) + ring(0.80, 0.42) + [(0, YC, 0.0)], bevel=0.016), M["stone"]))
+    leib = give(hull("Schildleib", ring(0.86, 0.41) + ring(0.80, 0.42) + [(0, YC, 0.0)], bevel=0.016), M["stone"])
+    st.append(leib)
+    st += lines("Leiblinie", leib, sym([[(0.33, 0.8), (0.3, 0.7), (0.32, 0.62)], [(0.2, 0.47), (0.17, 0.38), (0.19, 0.3)]]) + [[(-0.05, 0.16), (0.0, 0.11), (0.04, 0.15)]], M["stone_d"], w=0.004)
     lean = math.degrees(math.atan2(YC - yl, 0.86))
     kk = 1.0 / math.cos(RAD(lean))
-    plate = ridge_plate("Schildplatte", [(0, 0, 0.66 * kk), (-0.2, 0, 0.555 * kk), (-0.095, 0, 0.39 * kk), (0, 0, 0.2 * kk), (0.095, 0, 0.39 * kk), (0.2, 0, 0.555 * kk)], (0, 3), 0.04, 0.05, bevel=0.01)
+    plate = ridge_plate("Schildplatte", [(0, 0, 0.74 * kk), (-0.2, 0, 0.6 * kk), (-0.095, 0, 0.39 * kk), (0, 0, 0.2 * kk), (0.095, 0, 0.39 * kk), (0.2, 0, 0.6 * kk)], (0, 3), 0.04, 0.05, bevel=0.01)
     place(plate, loc=(0, YC - 0.012, 0), rot=(lean, 0, 0), pivot=(0, 0, 0))
     st.append(give(plate, M["silver"]))
     for s_ in (-1, 1):
-        cm = crescent_xz("Schildmond%d" % s_, (s_ * 0.225, 0.73 * kk), 0.108, 0.09, (-s_ * 0.058, 0.0), 0.03, y=0.0, n=16)
+        cm = crescent_xz("Schildmond%d" % s_, (s_ * 0.262, 0.72 * kk), 0.104, 0.086, (-s_ * 0.056, 0.0), 0.03, y=0.0, n=16)      # weiter außen: flankiert die verbundene Rüstung
         place(cm, loc=(0, YC - 0.014, 0), rot=(lean, 0, 0), pivot=(0, 0, 0))
         pl.append(give(cm, M["glow"]))
     fix(st, pl, "Schildleib", arm, "mixamorig:Hips", seed=11, ao_dist=0.25)
