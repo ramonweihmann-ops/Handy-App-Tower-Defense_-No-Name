@@ -681,6 +681,34 @@ def soft_fist(name, origin, ax, side_v, fwd, inner_sign, size, mat, tris=1300):
     return give(g, mat)
 
 
+def stone_fist_parts(name, origin, ax, side_v, fwd, inner_sign, size, mat, mat_fingers=None, bevel=0.007):
+    """kantige Steinfaust aus Blöcken (für Steinfiguren, deren Hände nicht menschlich wirken sollen) im selben Rahmen
+    wie soft_fist: Handblock, vier eingeklappte Fingerblöcke mit Fugen (Grundglied an der Stirnseite, Mittelglied
+    auf der Handfläche), Daumen aus zwei Blöcken quer über Zeige- und Mittelfinger. Liefert die Teile als Liste."""
+    k = size / 0.15
+    M4 = Matrix((side_v, ax, fwd)).transposed().to_4x4(); M4.translation = origin
+    flip = M4.to_3x3().determinant() < 0
+    mat_fingers = mat_fingers or mat
+    def box(nm, x0, x1, y0, y1, z0, z1, m, taper=1.0, bv=bevel):
+        cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+        pts = [Vector((cx + (x - cx) * t, y, cz + (z - cz) * t)) * k for y, t in ((y0, 1.0), (y1, taper)) for x in (x0, x1) for z in (z0, z1)]
+        o = hull(nm, [M4 @ q for q in pts], bv * max(k, 1.0))
+        if flip:
+            o.data.flip_normals(); o.data.update()
+        return give(o, m)
+    parts = [box(name + "_Hand", -0.15, 0.15, -0.02, 0.25, -0.105, 0.035, mat, taper=1.05, bv=bevel * 1.6)]
+    for i, x in enumerate((-0.111, -0.037, 0.037, 0.111)):
+        d = 0.0 if i in (1, 2) else -0.014                            # Zeige- und kleiner Finger etwas kürzer
+        parts.append(box("%s_Grund%d" % (name, i), x - 0.034, x + 0.034, 0.215 + d, 0.305 + d, -0.1, 0.118, mat_fingers))
+        parts.append(box("%s_Mittel%d" % (name, i), x - 0.033, x + 0.033, 0.085, 0.235 + d, 0.045, 0.132, mat_fingers, taper=1.0))
+    t = inner_sign
+    x0, x1 = sorted((t * 0.115, t * 0.2))
+    parts.append(box(name + "_Daumen1", x0, x1, 0.04, 0.175, -0.04, 0.105, mat_fingers))
+    x0, x1 = sorted((t * -0.01, t * 0.19))
+    parts.append(box(name + "_Daumen2", x0, x1, 0.06, 0.165, 0.095, 0.17, mat_fingers, taper=0.9))
+    return parts
+
+
 def soft_foot(name, fx, mat, tris=900):
     """abgerundete Fußkappe mit drei gewölbten Zehen (Sohle eben am Boden), Mitte der Kappe bei x = fx"""
     parts = [sphere(name + "_Kappe", (fx, -0.115, 0.07), 1.0, (0.19, 0.2, 0.125), segs=(20, 12)),

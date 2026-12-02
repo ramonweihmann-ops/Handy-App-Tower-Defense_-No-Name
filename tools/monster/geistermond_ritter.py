@@ -329,6 +329,9 @@ def mondgeist(arm, body):
     # --- Kopf
     st, pl = [], []
     yf = -0.3
+    ME = dict(M)
+    ME["glow"] = look("Augenlicht", (0.72, 1.0, 0.86), rough=0.25, emit=(0.45, 1.0, 0.72), strength=2.6)
+    ME["core"] = look("Augenkern", (0.95, 1.0, 0.97), rough=0.2, emit=(0.9, 1.0, 0.95), strength=3.2)
     # (Kommentar 02.12.2026: die Elemente sollen sanfter ineinander übergehen – Schädel, Nase, Kinn und Wangen sind zu
     # einer weich geformten Fläche verschmolzen)
     face_parts = [hull("Schaedel", [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in (
@@ -344,13 +347,15 @@ def mondgeist(arm, body):
     lines = lambda nm, target, sets, mat, w=0.0035: [o for o in (engrave("%s%d" % (nm, i), target, q, w, mat) for i, q in enumerate(sets)) if o is not None]
     sym = lambda sets: [q for l_ in sets for q in (l_, [(-x, z) for x, z in l_])]
     st += lines("Gesichtslinie", face, sym([[(0.105, 1.445), (0.15, 1.432), (0.192, 1.438)], [(0.118, 1.36), (0.15, 1.335), (0.165, 1.3)]]), M["face_d"])
-    # (Kommentar 02.12.2026: der Mund ist geschlossen wie in der Vorlage – nur eine schmale, nach unten gezogene Fuge)
-    pl.append(give(slab_xz("Mund", [(-0.074, 1.334), (0.0, 1.354), (0.074, 1.334), (0.072, 1.3275), (0.0, 1.3475), (-0.072, 1.3275)], yf - 0.012, yf + 0.03, bevel=0.0), M["mouth"]))
+    # (Kommentar 02.12.2026: der Mund ist geschlossen wie in der Vorlage – keine gezeichnete Linie, sondern eine Kante:
+    # der Kieferblock steht vor, seine Oberkante zieht zu den Seiten nach unten)
+    st.append(give(block_xz("Kiefer", [(-0.046, 1.35), (0.046, 1.35), (0.092, 1.318), (0.074, 1.222), (-0.074, 1.222), (-0.092, 1.318)], yf - 0.052, yf + 0.03, taper=0.06, bevel=0.004), M["face"]))
     st.append(give(hull("Hinterkopf", [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in (
         (0.213, -0.06, 1.27), (0.218, -0.06, 1.64), (0.15, -0.12, 1.735), (0.215, 0.3, 1.25), (0.222, 0.32, 1.61), (0.15, 0.26, 1.735))], bevel=0.016), M["stone"]))
     st.append(give(block_xz("Stirnband_Mitte", [(-0.2, 1.648), (0.0, 1.612), (0.2, 1.648), (0.2, 1.718), (0.0, 1.735), (-0.2, 1.718)], yf - 0.03, yf + 0.14, taper=0.08, bevel=0.01), M["silver_d"]))
     for s_ in (-1, 1):
-        eye, sock = glow_eye("Auge%d" % s_, (s_ * 0.098, 1.5), 0.09, 0.04, yf + 0.012, s_, 0.008, M)
+        eye, sock = glow_eye("Auge%d" % s_, (s_ * 0.098, 1.5), 0.094, 0.044, yf + 0.012, s_, 0.008, ME)       # (Kommentar 02.12.2026: Lichteffekt der Augen kräftiger)
+        pl.append(give(slab_xz("Augenkern%d" % s_, [(s_ * 0.07, 1.494), (s_ * 0.1, 1.512), (s_ * 0.128, 1.508), (s_ * 0.1, 1.49)], yf - 0.012, yf + 0.01, bevel=0.0), ME["core"]))
         pl.append(eye); st.append(sock)
         st.append(give(slab_xz("Braue%d" % s_, [(s_ * 0.022, 1.515), (s_ * 0.03, 1.562), (s_ * 0.212, 1.64), (s_ * 0.22, 1.578)], yf - 0.06, yf + 0.03, bevel=0.009), M["violet"]))
         st.append(give(block_xz("Stirnband%d" % s_, [(s_ * 0.2, 1.648), (s_ * 0.275, 1.628), (s_ * 0.29, 1.7), (s_ * 0.2, 1.718)], yf - 0.02, yf + 0.16, taper=0.1, bevel=0.01), M["silver_d"]))
@@ -440,7 +445,8 @@ def mondgeist(arm, body):
         st.append(give(hull("Schienenplatte" + side, [pt(0.8, -0.15, 0.2), pt(0.8, 0.15, 0.2), pt(0.42, -0.13, 0.215), pt(0.42, 0.13, 0.215), pt(0.06, 0.0, 0.2),
                                                       pt(0.8, -0.13, 0.1), pt(0.8, 0.13, 0.1), pt(0.3, 0.0, 0.1), pt(0.5, 0.0, 0.245)], bevel=0.014), M["silver"]))
         side_v, fwd, inner_sign = fist_frame(ax, s_, front=(0, 0, 1))             # Unterarm zeigt in Ruhe nach vorn: „vorn“ beim Hängen ist hier oben
-        st.append(soft_fist("Faust" + side, b - ax * 0.01, ax, side_v, fwd, inner_sign, 0.178, M["stone"], tris=1500))   # plastische Faust (Kommentar 02.12.2026)
+        # (Kommentar 02.12.2026: Hände steiniger, nicht menschlich – kantige Faust aus Steinblöcken wie in der Vorlage)
+        st += stone_fist_parts("Faust" + side, b - ax * 0.01, ax, side_v, fwd, inner_sign, 0.178, M["stone"], M["stone_l"])
         fix(st, [], "Unterarm" + side, arm, "mixamorig:%sForeArm" % side, seed=13, ao_dist=0.2)
     body.data.calc_loop_triangles()
     print("MONDGEIST", COUNT[0] + len(body.data.loop_triangles), "Dreiecke, davon Grundkörper", len(body.data.loop_triangles))

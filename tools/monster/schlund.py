@@ -322,8 +322,7 @@ def schlund_head(M, lines=False, eyes="rund"):
         chin_l = ridge_lift((xz(600, 405), xz(600, 555)), 0.03, 0.1)
         n = 0
         for raw, Rr, lf in (([xz(652, 150), xz(700, 138), xz(728, 130)], R + 0.045, mid_l), ([xz(648, 188), xz(700, 190), xz(727, 190)], R + 0.045, mid_l),
-                            ([xz(626, 334), xz(736, 284), xz(802, 242)], R + 0.02, None), ([xz(762, 204), xz(768, 262)], R + 0.02, None),
-                            ([xz(614, 468), xz(672, 452)], R + 0.03, chin_l), ([xz(612, 506), xz(652, 512)], R + 0.03, chin_l)):
+                            ([xz(626, 334), xz(736, 284), xz(802, 242)], R + 0.02, None), ([xz(762, 204), xz(768, 262)], R + 0.02, None)):   # (Kinn ohne Linien, Kommentar 02.12.2026)
             for pts in both_(raw):
                 n += 1
                 plain.append(crack("Linie%d" % n, pts, C, Rr + 0.006, w=0.0055, mat=M["line"], lift=lf))

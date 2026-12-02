@@ -345,17 +345,22 @@ def skarabaeus(arm, body):
     # (Kommentar 02.12.2026: Wangen glatt und gleichmäßig – die kleinen Wangenstücke sind weg; Brauen höher, damit die
     # Augen ganz zu sehen sind, und kantig wie aus Stein gehauen: ein schräger Balken, außen ein Haken nach oben)
     yb_ = on_head(0.1, 0.24)
+    SK = {"socket": look("Augenhoehle", (0.1, 0.07, 0.17), rough=0.6),
+          "eyeglow": look("Augenglut", (0.72, 0.46, 1.0), rough=0.25, emit=(0.6, 0.3, 1.0), strength=2.6),
+          "eyecore": look("Augenkern", (0.97, 0.9, 1.0), rough=0.2, emit=(0.95, 0.85, 1.0), strength=3.2)}
     for s_ in (-1, 1):
         head.append(give(tslab("Braue%d" % s_, [(s_ * 0.022, 0.238), (s_ * 0.205, 0.312), (s_ * 0.228, 0.262), (s_ * 0.034, 0.19)], yb_ - 0.05, yb_ + 0.05, 1.0, bevel=0.006), M["brow"]))
         head.append(give(tslab("Brauenhaken%d" % s_, [(s_ * 0.166, 0.268), (s_ * 0.23, 0.258), (s_ * 0.216, 0.356), (s_ * 0.172, 0.342)], yb_ - 0.046, yb_ + 0.05, 1.0, bevel=0.006), M["brow"]))
-        # (Kommentar 02.12.2026: nicht menschlich starrend, sondern Comic – große dunkle Pupille, die fast das ganze
-        # Auge füllt, Blick zur Nase, die Braue schneidet das Auge oben schräg an; nur leicht in die Breite gezogen)
-        ec = Vector((s_ * 0.104, on_head(s_ * 0.104, 0.182) + 0.012, 0.182))
-        eyes = eye("Auge%d" % s_, tuple(ec), (0, -1, 0), 0.058, M, look_in=0.42, look_down=0.02, squash=0.4, iris=0.86, segs=(16, 9))
-        bpy.context.view_layer.update()
-        for o in eyes:
-            o.data.transform(o.matrix_world); o.matrix_world = Matrix()
-            place(o, rot=(0, -s_ * 8, 0), pivot=tuple(ec), scale=(1.14, 1.0, 0.94))
+        # (Kommentar 02.12.2026, vierter: die Augen wirkten immer noch menschlich – jetzt Steinwesen-Augen: dunkle,
+        # kantige Höhle mit violett leuchtendem Stein und hellem Kern; unter der Braue liegt ein violetter Schein)
+        ey = on_head(s_ * 0.105, 0.176) - 0.008
+        loz = [(s_ * 0.046, 0.164), (s_ * 0.104, 0.208), (s_ * 0.168, 0.202), (s_ * 0.118, 0.138)]
+        ecx = sum(q[0] for q in loz) / 4; ecz = sum(q[1] for q in loz) / 4
+        inner = lambda k: [(ecx + (x - ecx) * k, ecz + (z - ecz) * k) for x, z in loz]
+        eyes = [give(tslab("Augenhoehle%d" % s_, loz, ey, ey + 0.06, 1.0, bevel=0.004), SK["socket"]),
+                give(tslab("Augenstein%d" % s_, inner(0.7), ey - 0.008, ey + 0.03, 1.0, bevel=0.003, dome=0.006), SK["eyeglow"]),
+                give(tslab("Augenkern%d" % s_, [(x - s_ * 0.012, z) for x, z in inner(0.26)], ey - 0.017, ey + 0.01, 1.0, bevel=0.0), SK["eyecore"]),
+                give(tslab("Brauenschein%d" % s_, [(s_ * 0.03, 0.2), (s_ * 0.222, 0.272), (s_ * 0.226, 0.256), (s_ * 0.036, 0.183)], yb_ - 0.034, yb_ + 0.03, 1.0, bevel=0.0), SK["eyeglow"])]
         plain += rigid(eyes, "Head")
     stone += rigid(head, "Head")
 
@@ -440,7 +445,8 @@ def block_fist(name, wrist, d, M, size=0.2):
     Daumen zur Körpermitte; d = Richtung der Hand, size = Breite über die Knöchel"""
     ax = Vector(d).normalized()
     side_v, fwd, inner_sign = fist_frame(ax, 1.0 if wrist.x > 0 else -1.0)   # Daumen vorn, Handfläche zum Körper
-    return [soft_fist(name, wrist - ax * size * 0.1, ax, side_v, fwd, inner_sign, size * 0.56, M["sand"])]
+    # (Kommentar 02.12.2026: kleiner und kantig wie in der Vorlage, nicht menschlich – Steinfaust aus Blöcken)
+    return stone_fist_parts(name, wrist - ax * size * 0.1, ax, side_v, fwd, inner_sign, size * 0.56, M["sand"], M["sand_hi"])
 
 
 def block_boot(name, lo, hi, M, grow=0.02):
@@ -550,7 +556,7 @@ def steinwaechter(arm, body):
               give(ring_along("Ellbogen" + side, e.lerp(w, -0.12), e.lerp(w, 0.08), 0.13, 0.15, bevel=0.01), M["joint"])]
         stone_ += rigid(fa, "mixamorig:%sForeArm" % side)
         hd = B(side + "HandMiddle1") - w
-        stone_ += rigid(block_fist("Faust" + side, w + hd.normalized() * 0.03, hd, M, size=0.36), "mixamorig:%sHand" % side)
+        stone_ += rigid(block_fist("Faust" + side, w + hd.normalized() * 0.03, hd, M, size=0.3), "mixamorig:%sHand" % side)
         stone_ += rigid(block_boot("Fuss" + side, foot_box[side][0], foot_box[side][1], M), "mixamorig:%sFoot" % side)
         k, a = B(side + "Leg"), B(side + "Leg", 1.0)
         lg = [give(ring_along("Schienbein_Tuerkis" + side, k.lerp(a, 0.1), k.lerp(a, 0.62), 0.165, 0.175, bevel=0.012), M["teal"]),
@@ -716,7 +722,9 @@ def tempelkoloss(arm, body):
               give(box_along("Armschiene_Tuerkis" + side, e.lerp(w, 0.78), e.lerp(w, 1.0), 0.385, 0.385, taper=0.96, bevel=0.022, segs=2), M["teal"])]
         stone_ += rigid(fa, "mixamorig:%sForeArm" % side)
         hd = (w - e).normalized()
-        stone_ += rigid(stone_fist("Faust" + side, w + hd * 0.03, hd, M, size=0.36), "mixamorig:%sHand" % side)
+        # (Kommentar 02.12.2026: nicht nur Blöcke, sondern eine Steinfaust – Handblock, vier eingeklappte Fingerblöcke, Daumen)
+        fsv, ffw, fin = fist_frame(hd, 1.0 if side == "Left" else -1.0, front=(0, 0, 1))
+        stone_ += rigid(stone_fist_parts("Faust" + side, w + hd * 0.02, hd, fsv, ffw, fin, 0.19, M["sand"], M["sand_hi"]), "mixamorig:%sHand" % side)
         # Beine: Schienbeinblock (unten breiter), Knieblock obenauf, türkises Band unten herum, großer Blockfuß mit Schräge
         sx = 1.0 if side == "Left" else -1.0
         Q = lambda pts: [(sx * x, y, z) for x, y, z in pts]
