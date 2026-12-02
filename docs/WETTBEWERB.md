@@ -151,6 +151,22 @@ Abenteuer (5 Energie); Energie lädt wie immer nach oder wird gekauft.
 
 **Geld (Entscheidung 16.11.2026):** Sternensplitter sind **nicht kaufbar**, damit die Rangliste glaubwürdig bleibt.
 
+**Mockups (02.12.2026):** https://claude.ai/artifact/MagRtGpRa2Senu6WSCg6Qc – fünf Bildschirme (Start, Kampf mit
+Stufenanzeige, Ergebnis mit Medaille, Werkstatt, Rangliste Woche/Bestzeit) mit den gelieferten Bildern aus
+`Vorlage_Raw/Ranglisten_v1`. Kosten je Lauf seit 02.12.2026: 2 Läufe frei, danach 5 Kampfzellen (E6 in
+`docs/MULTIPLAYER.md`, statt Energie). Dem Nutzer zur Entscheidung vorgelegt (U1–U8, noch offen):
+
+| Punkt | Vorschlag |
+|---|---|
+| U1 Name | „Überleben“; die Kachel „Universumsode“ in den Spielmodi wird umbenannt und zeigt die Bestzeit |
+| U2 Freischaltung | ab Abenteuer-Level 10 |
+| U3 Sternensplitter | 10 je überlebter Minute, 25 je Boss, Medaillen 20 / 40 / 60 / 90 / 120 / 200 (in jedem Lauf, in dem man sie erreicht) |
+| U4 Werkstatt | Schild 100 … 550 (+50 je Stufe), Plasma 80 … 440 (+40), Karten 200 / 350 / 500 / 700 / 900, Zweiter Atem 800 / 1.800 / 3.200, Startkarte 1.000 / 2.200 / 3.800, Bossjäger 250 / 400 / 600 / 850 / 1.100; zusammen 24.500 |
+| U5 Kosten | entschieden (E6); die 10 geschenkten Kampfzellen am Tag teilen sich Mehrspieler und Überleben |
+| U6 Wochenbelohnung | nach Platz in der 50er-Gruppe: 1 → 60 Edelsteine, 15 Karten, 500 Splitter; 2–3 → 40 / 10 / 350; 4–10 → 25 / 6 / 200; 11–25 → 10 / 3 / 100; 26–50 → 50 Splitter; keine Kampfzellen |
+| U7 Held aus dem Modus | erst festlegen, wenn der Modus läuft |
+| U8 Symbol Sternensplitter | gemaltes Symbol bei ChatGPT bestellen; bis dahin der gezeichnete Stern |
+
 ## 5. Server und Kosten
 
 **Was der Server tut** (schlank, das Spiel rechnet jeder auf seinem Handy):
