@@ -163,7 +163,7 @@ func _run() -> bool:
 			print("SMOKE fuenkchen: premium gesperrt ", fk_zu, " alter stand behält ihn ", fk_alt)
 			if not (fk_zu and fk_alt):
 				print("SMOKE FEHLER: fuenkchen")
-			# Modus-Helden: Pip nach 9 Mehrspieler-Kämpfen, Nova mit 400 Pokalen (Silber-Liga); ein alter Spielstand, der
+			# Modus-Helden: Pip nach 10 Mehrspieler-Kämpfen, Nova mit 400 Pokalen (Silber-Liga); ein alter Spielstand, der
 			# Level 13 gewonnen hat, behält Pip. Danach alles wie vorher.
 			var mp0: Dictionary = save.mp().duplicate(true)
 			var tr0: int = save.trophies()

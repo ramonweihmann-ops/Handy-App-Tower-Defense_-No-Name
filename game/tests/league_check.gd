@@ -63,7 +63,7 @@ func _run() -> void:
 	_check(int(Save.mp()["rank_up"]) == 0, "Aufstieg gemeldet, obwohl die Stufe gleich blieb")
 	Save.data["trophies"] = 380
 	Save.mp_record(1, [])
-	_check(Save.mp_league() == 1 and int(Save.mp()["rank_up"]) == 2 and int(Save.mp()["league_up"]) == MetaData.CELL_LEAGUE_UP, "Aufstieg in eine Liga nicht erkannt")
+	_check(Save.mp_league() == 1 and int(Save.mp()["rank_up"]) == 2, "Aufstieg in eine Liga nicht erkannt")
 	# Verlieren knapp unter die Grenze: Liga bleibt, darunter nicht mehr
 	Save.data["trophies"] = 405
 	Save.mp_record(4, [])
@@ -94,7 +94,7 @@ func _run() -> void:
 	var got := Save.mp_season_check(now)
 	var chest: Array = MetaData.MP_SEASON_CHEST[4]
 	_check(got.size() == chest.size() and Save.gems() == gems + int(chest[0]["amount"]), "Saisontruhe der Kristall-Liga nicht ausgezahlt")
-	_check(Save.cells_stock() == int(chest[3]["amount"]), "Kampfzellen aus der Saisontruhe fehlen")
+	_check(Save.cells_stock() == 0, "Saisontruhe bringt Kampfzellen")
 	_check(Save.trophies() == 2500 and Save.mp_league() == 3, "Pokale oder Liga nach dem Saisonwechsel falsch")
 	_check(Save.mp_season_check(now).is_empty(), "Saisontruhe gibt es zweimal")
 	# Wer in der Saison nicht gespielt hat, bekommt keine Truhe

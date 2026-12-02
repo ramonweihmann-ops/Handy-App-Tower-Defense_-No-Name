@@ -844,6 +844,11 @@ func _process(delta: float) -> void:
 					menu.show_tab(parts[1])
 					if parts[2].get_slice_count(":") > 2:
 						show_planet(lv, func() -> void: pass)
+				elif parts.size() > 2 and parts[2] == "mission-zelle":
+					# Tagesmissionen mit Glückstag fürs Bild: die zweite Mission trägt eine Kampfzelle
+					menu.show_tab(parts[1])
+					Save.missions()["cell"] = Save.missions()["ids"][1]
+					menu.open_board("Missionen.dc.html")
 				elif parts.size() > 2 and parts[2].begins_with("zellen"):
 					# Fenster „Kampfzellen“ fürs Bild, z. B. --menushot=bild.png,kampf,zellen[:leer|:hinweis];
 					# „leer“: Zellen aufgebraucht, „hinweis“: die einmalige Erklärung (nur für Prüfbilder: ändert den Spielstand)
@@ -879,7 +884,7 @@ func _process(delta: float) -> void:
 						return
 					menu.open_board("MP-Gegnersuche.dc.html" if what == "suche" else "Rangliste.dc.html")
 					if what == "aufstieg" or what == "neu":
-						menu.add_child(LeagueUp.make(Save.mp_league(), Save.mp_rank_name(), what == "neu", MetaData.CELL_LEAGUE_UP if what == "neu" else 0))
+						menu.add_child(LeagueUp.make(Save.mp_league(), Save.mp_rank_name(), what == "neu"))
 				elif parts.size() > 2 and parts[2].begins_with("scroll:"):
 					# Liste eines Reiters verschieben fürs Bild, z. B. --menushot=bild.png,sammlung,scroll:400
 					menu.show_tab(parts[1])
@@ -1819,7 +1824,7 @@ func _finish_mp(out: bool) -> void:
 	# Aufstieg in eine höhere Stufe oder Liga: Feier über dem Ergebnis
 	var up := int(Save.mp().get("rank_up", 0))
 	if up > 0:
-		r.add_child(LeagueUp.make(Save.mp_league(), Save.mp_rank_name(), up == 2, int(Save.mp().get("league_up", 0))))
+		r.add_child(LeagueUp.make(Save.mp_league(), Save.mp_rank_name(), up == 2))
 
 
 ## Belohnung nach Platz (MpData): Gold, Heldenkarten für die Helden im Kampf, Pass-Punkte

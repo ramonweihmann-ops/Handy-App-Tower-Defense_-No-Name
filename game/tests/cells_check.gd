@@ -2,7 +2,8 @@ extends Node
 ## Prüft die Regeln der Kampfzellen (Ausdauer des Mehrspielers, MetaData.CELL_*, Save.cells_*):
 ##   godot --headless --path game -- --zellencheck
 ## Geschenkte Zellen je Tag (verfallen), Kosten je Kampf, Vorrat, Tagesgrenze für den Vorrat, Pakete gegen Edelsteine,
-## Gewinn beim ersten Aufstieg in eine Liga. Der echte Spielstand bleibt unberührt (eigene Daten, Schreiben aus).
+## Zellen als Belohnung nur über eine Tagesmission per Zufall (nicht beim Aufstieg, nicht in der Saisontruhe).
+## Der echte Spielstand bleibt unberührt (eigene Daten, Schreiben aus).
 ## Ausgabe „ZELLENCHECK ok“ oder „ZELLENCHECK FEHLER …“.
 
 var failed := false
@@ -73,19 +74,42 @@ func _run() -> void:
 	_check(Save.cells_pack_block(0) == "" and Save.cells_buy(0), "Kauf bis zur Obergrenze abgelehnt")
 	Save.add("cells", 30)
 	_check(Save.cells_stock() == MetaData.CELL_STOCK_MAX - 10 + int(MetaData.CELL_PACKS[0]["cells"]) + 30, "gewonnene Zellen gehen nicht in den Vorrat")
-	# Aufstieg in eine Liga: einmal Zellen, beim zweiten Mal nicht
+	# Aufstieg in eine Liga bringt keine Zellen, die Saisontruhen enthalten keine (Entscheidung vom 02.12.2026)
 	var silver: int = MpData.LEAGUES[1]["from"]
 	Save.data["cells"]["stock"] = 0
 	Save.data["trophies"] = silver - 10
 	Save.mp_record(1, [])
-	_check(Save.trophies() >= silver and Save.cells_stock() == MetaData.CELL_LEAGUE_UP, "Aufstieg bringt keine Kampfzellen")
-	Save.data["trophies"] = silver - 10
-	Save.mp_record(1, [])
-	_check(Save.cells_stock() == MetaData.CELL_LEAGUE_UP and int(Save.mp()["league_up"]) == 0, "zweiter Aufstieg in dieselbe Liga bringt noch einmal Zellen")
+	_check(Save.trophies() >= silver and Save.cells_stock() == 0, "Aufstieg in eine Liga bringt Kampfzellen")
+	for chest in MetaData.MP_SEASON_CHEST:
+		for r in chest:
+			_check(str(r["type"]) != "cells", "Saisontruhe enthält Kampfzellen")
+	# Tagesmission: nur die ausgeloste Mission bringt Zellen, und nur beim Abholen
+	var ms := Save.missions()
+	var ids: Array = ms["ids"]
+	ms["cell"] = ids[1]
+	_check(Save.mission_cells(str(ids[1])) == MetaData.CELL_MISSION_AMOUNT and Save.mission_cells(str(ids[0])) == 0, "falsche Mission trägt die Kampfzellen")
+	for id in ids:
+		ms["progress"][id] = int(Save.mission_def(id)["goal"])
+	_check(Save.claim_mission(str(ids[0])) and Save.cells_stock() == 0, "Mission ohne Zellen bringt welche")
+	_check(Save.claim_mission(str(ids[1])) and Save.cells_stock() == MetaData.CELL_MISSION_AMOUNT, "ausgeloste Mission bringt keine Kampfzellen")
+	_check(not Save.claim_mission(str(ids[1])) and Save.cells_stock() == MetaData.CELL_MISSION_AMOUNT, "Mission lässt sich zweimal abholen")
+	ms["cell"] = ""
+	_check(Save.claim_mission(str(ids[2])) and Save.cells_stock() == MetaData.CELL_MISSION_AMOUNT, "ohne Glückstag gibt es trotzdem Zellen")
+	# Wie oft es einen Glückstag gibt: über viele Tage etwa der eingestellte Anteil
+	var lucky := 0
+	for day in 400:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("2027-%03d" % day)
+		for i in range(MetaData.MISSIONS.size() - 1, 0, -1):
+			rng.randi_range(0, i)
+		rng.randi_range(0, MetaData.MISSIONS_PER_DAY - 1)
+		if rng.randf() < MetaData.CELL_MISSION_CHANCE:
+			lucky += 1
+	_check(absf(lucky / 400.0 - MetaData.CELL_MISSION_CHANCE) < 0.1, "Glückstage weichen stark vom eingestellten Anteil ab (%d von 400)" % lucky)
 	# Im automatischen Test kostet nichts
 	Save.data["cells"] = {"date": Save.today(), "free": 0, "stock": 0, "used": 0}
 	Save.test_mode = true
 	_check(Save.use_cells() and Save.cells_can_pay(), "im Test kostet ein Kampf Zellen")
 	Save.test_mode = false
-	# Pip: mit den freien Kämpfen nach drei Tagen im Team
-	_check(int(MetaData.HERO_MODE_UNLOCK["pip"]["need"]) == 3 * daily / cost, "Pip ist mit den freien Kämpfen nicht nach drei Tagen frei")
+	# Pip soll etwas dauern: mit den freien Kämpfen frühestens am vierten Tag
+	_check(int(MetaData.HERO_MODE_UNLOCK["pip"]["need"]) > 3 * daily / cost, "Pip ist mit den freien Kämpfen schon nach drei Tagen frei")

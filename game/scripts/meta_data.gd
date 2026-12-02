@@ -16,15 +16,19 @@ const CELL_DAILY := 15
 const CELL_COST := 5
 ## Pakete im Tausch gegen Edelsteine (vom Nutzer am 02.12.2026 entschieden: 40 / 90 / 270)
 const CELL_PACKS := [{"cells": 5, "gems": 40}, {"cells": 15, "gems": 90}, {"cells": 50, "gems": 270}]
-## Vorschläge von Claude, vom Nutzer noch nicht bestätigt (E4, E7, E8 in docs/MULTIPLAYER.md) – hier an einer Stelle:
+## Vom Nutzer am 02.12.2026 bestätigt (E4, E8 in docs/MULTIPLAYER.md):
 ## aus dem Vorrat höchstens so viele Zellen am Tag einsetzen (50 = 10 Kämpfe zusätzlich zu den 3 freien)
 const CELL_STOCK_DAY := 50
 ## mehr als so viele Zellen lassen sich nicht auf Vorrat kaufen (Gewinne dürfen darüber hinausgehen)
 const CELL_STOCK_MAX := 100
 ## einmaliges Geschenk für Spielstände, die es vor den Kampfzellen schon gab
 const CELL_START_GIFT := 30
-## Gewinn beim ersten Aufstieg in eine Liga
-const CELL_LEAGUE_UP := 15
+## Kampfzellen als Belohnung (E7, Entscheidung des Nutzers vom 02.12.2026): nur über die Tagesmissionen und nur per
+## Zufall – keine beim Aufstieg, keine in der Saisontruhe; sonst gibt es Zellen nur geschenkt (täglich) oder gekauft.
+## An so vielen Tagen (Anteil) trägt eine der drei Tagesmissionen zusätzlich Kampfzellen, und zwar so viele.
+## Anteil und Menge sind von Claude gewählt (der Nutzer schrieb „können in Zufall eine bereitstellen“).
+const CELL_MISSION_CHANCE := 0.5
+const CELL_MISSION_AMOUNT := 1
 ## Seit Schritt 2 (Level 51–150) bis 60; die Kommandozentrale gibt die Grenze vor (hero_cap)
 const HERO_MAX_LEVEL := 60
 
@@ -63,9 +67,10 @@ static func premium_word(id: String) -> String:
 ## kind „mp_games“: so viele Mehrspieler-Kämpfe gespielt; „trophies“: so viele Pokale einmal erreicht (400 = Silber-Liga).
 const MODE_ONLY := 9000
 const HERO_MODE_UNLOCK := {
-	# 9 statt 10 Kämpfe (Vorschlag E5, 02.12.2026): mit 3 freien Kämpfen am Tag ist Pip nach genau 3 Tagen im Team
-	"pip": {"kind": "mp_games", "need": 9, "old_level": 13, "short": "9× Mehrspieler", "hint": "Mehrspieler-Kämpfe",
-		"long": "Spiele 9 Mehrspieler-Kämpfe"},
+	# bleibt bei 10 Kämpfen (E5, Entscheidung des Nutzers vom 02.12.2026: Pip soll etwas dauern – mit 3 freien
+	# Kämpfen am Tag frühestens am vierten Tag)
+	"pip": {"kind": "mp_games", "need": 10, "old_level": 13, "short": "10× Mehrspieler", "hint": "Mehrspieler-Kämpfe",
+		"long": "Spiele 10 Mehrspieler-Kämpfe"},
 	"nova": {"kind": "trophies", "need": 400, "old_level": 16, "short": "Silber-Liga erreichen", "hint": "Silber-Liga",
 		"long": "Erreiche im Mehrspieler die Silber-Liga"},
 }
@@ -75,7 +80,7 @@ static func is_mode_hero(id: String) -> bool:
 	return HERO_MODE_UNLOCK.has(id)
 
 
-## Bedingung auf der Heldenkarte: „Level 5 gewinnen“, „9× Mehrspieler“ oder „Premium-Heldin“
+## Bedingung auf der Heldenkarte: „Level 5 gewinnen“, „10× Mehrspieler“ oder „Premium-Heldin“
 static func hero_unlock_text(id: String) -> String:
 	if is_premium(id):
 		return "Premium · nur mit Edelsteinen"
@@ -84,7 +89,7 @@ static func hero_unlock_text(id: String) -> String:
 	return "Level %d gewinnen" % int(HERO_UNLOCK.get(id, 0))
 
 
-## Bedingung als ganzer Satz (Menüs): „Gewinne Level 5“ oder „Spiele 9 Mehrspieler-Kämpfe“
+## Bedingung als ganzer Satz (Menüs): „Gewinne Level 5“ oder „Spiele 10 Mehrspieler-Kämpfe“
 static func hero_unlock_sentence(id: String) -> String:
 	if is_mode_hero(id):
 		return str(HERO_MODE_UNLOCK[id]["long"])
@@ -416,15 +421,15 @@ const DAILY_REWARDS := [
 const LOYALTY_CHEST := [{"type": "gems", "amount": 20}, {"type": "cards", "amount": 8}]
 ## Saisontruhe nach der höchsten Liga der Saison (docs/WETTBEWERB.md: Bronze klein … Legende groß), eine Zeile je Liga
 ## in der Reihenfolge von MpData.LEAGUES. Die Mengen sind ein Vorschlag vom 02.12.2026, noch nicht bestätigt: Silber
-## und Diamant entsprechen der früheren silbernen und goldenen Truhe; die Kampfzellen darin sind Vorschlag E7.
+## und Diamant entsprechen der früheren silbernen und goldenen Truhe. Keine Kampfzellen (E7, siehe CELL_MISSION_*).
 const MP_SEASON_CHEST := [
-	[{"type": "gems", "amount": 10}, {"type": "gold", "amount": 400}, {"type": "cards", "amount": 3}, {"type": "cells", "amount": 10}],
-	[{"type": "gems", "amount": 15}, {"type": "gold", "amount": 600}, {"type": "cards", "amount": 5}, {"type": "cells", "amount": 15}],
-	[{"type": "gems", "amount": 25}, {"type": "gold", "amount": 1000}, {"type": "cards", "amount": 8}, {"type": "cells", "amount": 20}],
-	[{"type": "gems", "amount": 40}, {"type": "gold", "amount": 1500}, {"type": "cards", "amount": 12}, {"type": "cells", "amount": 30}],
-	[{"type": "gems", "amount": 55}, {"type": "gold", "amount": 2200}, {"type": "cards", "amount": 16}, {"type": "cells", "amount": 35}],
-	[{"type": "gems", "amount": 70}, {"type": "gold", "amount": 3000}, {"type": "cards", "amount": 20}, {"type": "cells", "amount": 40}],
-	[{"type": "gems", "amount": 100}, {"type": "gold", "amount": 4500}, {"type": "cards", "amount": 28}, {"type": "cells", "amount": 50}],
+	[{"type": "gems", "amount": 10}, {"type": "gold", "amount": 400}, {"type": "cards", "amount": 3}],
+	[{"type": "gems", "amount": 15}, {"type": "gold", "amount": 600}, {"type": "cards", "amount": 5}],
+	[{"type": "gems", "amount": 25}, {"type": "gold", "amount": 1000}, {"type": "cards", "amount": 8}],
+	[{"type": "gems", "amount": 40}, {"type": "gold", "amount": 1500}, {"type": "cards", "amount": 12}],
+	[{"type": "gems", "amount": 55}, {"type": "gold", "amount": 2200}, {"type": "cards", "amount": 16}],
+	[{"type": "gems", "amount": 70}, {"type": "gold", "amount": 3000}, {"type": "cards", "amount": 20}],
+	[{"type": "gems", "amount": 100}, {"type": "gold", "amount": 4500}, {"type": "cards", "amount": 28}],
 ]
 
 const REWARD_NAMES := {

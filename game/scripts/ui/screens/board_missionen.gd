@@ -35,6 +35,7 @@ var pressed := -1      # gedrückter Zeilen-Knopf
 var _layer: Control
 var _popup: Control
 var _tex := {}
+var _cell_tex: Texture2D   # Kampfzelle für den Glückstag (vorab geladen wie die übrigen Bilder)
 var _row_btn: Array[Dictionary] = []   # Knopf-Daten aus dem Export: [grün „Holen“, blau „Los“]
 
 
@@ -67,6 +68,7 @@ func _ready() -> void:
 	for k in ICONS:
 		tex(ICONS[k][1], ICONS[k][0])
 	tex("arrow", "chest")
+	_cell_tex = load(CELL_ICON)
 	for bi in _row_btn:
 		load("res://ui_mock/missionen/" + str(bi["img"]))
 	var ov: Dictionary = layout_of("missionen").get("overlays", {}).get("chest", {})
@@ -91,7 +93,7 @@ func bind() -> void:
 		var text := str(d["text"])
 		var kind: Dictionary = ROW_TALL if _wrap(text, goal).size() > 1 else ROW_SHORT
 		rows.append({"id": id, "text": text, "goal": goal, "prog": mini(int(m["progress"].get(id, 0)), goal),
-			"claimed": m["claimed"].has(id), "points": int(d["points"]), "y": y, "kind": kind})
+			"claimed": m["claimed"].has(id), "points": int(d["points"]), "y": y, "kind": kind, "cells": Save.mission_cells(id)})
 		y += float(kind["h"]) + ROW_GAP
 	if _layer:
 		_layer.queue_redraw()
@@ -136,7 +138,10 @@ func row_pressed(i: int) -> void:
 	Sfx.play("click")
 	if int(r["prog"]) >= int(r["goal"]):
 		if Save.claim_mission(str(r["id"])):
-			menu.reward_success([{"type": "pass", "amount": int(r["points"])}], "Tägliche Mission")
+			var got: Array = [{"type": "pass", "amount": int(r["points"])}]
+			if int(r.get("cells", 0)) > 0:
+				got.append({"type": "cells", "amount": int(r["cells"])})
+			menu.reward_success(got, "Tägliche Mission")
 		refresh()
 	else:
 		menu.close_board(self)
@@ -283,6 +288,9 @@ func draw_rows(ci: CanvasItem) -> void:
 		# Belohnung (Battle-Pass-Punkte) auf dem Symbol
 		label(ci, "+%d" % int(r["points"]), Rect2(42, y + float(k["pts"]), 48, 14), "Fredoka", 800, 14, "rgb(255, 226, 122)",
 			"center", "rgb(90, 42, 0) 0px 1px 0px, rgba(255, 200, 80, 0.3) 0px 0px 7px")
+		# Glückstag: Diese Mission bringt zusätzlich Kampfzellen (Zelle an der Ecke des Belohnungsfelds)
+		if int(r.get("cells", 0)) > 0:
+			ci.draw_texture_rect(_cell_tex, Rect2(Vector2(78, y + 1) * s, Vector2(22, 22) * s), false, Color(1, 1, 1, 0.45 if bool(r["claimed"]) else 1.0))
 		# Text mit roter Zahl
 		var ly := y + float(k["text"])
 		for line in _wrap(str(r["text"]), int(r["goal"])):

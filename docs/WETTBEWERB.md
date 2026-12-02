@@ -69,10 +69,10 @@ Zeit). Gegnerleben richtet sich nach der Kampfkraft der Gruppe, nicht nach der d
 - Anzeige: Rangliste mit Abzeichen und „Liga + Stufe“ auf dem Schild, Gruppe aus 30 Kommandanten derselben Stufe;
   Spielerrahmen der Liga um die Rundbilder in Rangliste, Gegnersuche und Ergebnis (`MpPaint.badge`, `MpPaint.frame`,
   Bilder in `game/ui/liga/` aus `Vorlage_Raw/Ranglisten_v1`).
-- Aufstieg: Über dem Ergebnis fliegt das Abzeichen ein (`scripts/ui/league_up.gd`), bei einer neuen Liga mit den
-  gewonnenen Kampfzellen.
+- Aufstieg: Über dem Ergebnis fliegt das Abzeichen ein (`scripts/ui/league_up.gd`). Kampfzellen gibt es dafür nicht
+  (Entscheidung des Nutzers vom 02.12.2026).
 - Saison: `Save.mp_season_check()` läuft beim Öffnen des Menüs. Es gibt die Truhe der höchsten Liga der Saison
-  (`MetaData.MP_SEASON_CHEST`, Mengen sind ein Vorschlag, noch nicht bestätigt), danach sinken Pokale über 1.000 um
+  (`MetaData.MP_SEASON_CHEST`: Edelsteine, Gold, Heldenkarten – keine Kampfzellen; Mengen sind ein Vorschlag, noch nicht bestätigt), danach sinken Pokale über 1.000 um
   ein Viertel des Überschusses. Bisher wurde die Saisontruhe nie ausgelöst (der Aufruf fehlte).
 - Prüfung: `godot --headless --path game -- --ligacheck` (`game/tests/league_check.gd`, in `scripts/test.sh`);
   Prüfbilder: `--menushot=bild.png,kampf,liga:<pokale>[:suche|:ergebnis|:aufstieg|:neu]`.

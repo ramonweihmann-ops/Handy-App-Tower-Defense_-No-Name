@@ -1058,9 +1058,16 @@ func missions() -> Dictionary:
 		var ids: Array = []
 		for i in MetaData.MISSIONS_PER_DAY:
 			ids.append(MetaData.MISSIONS[idx[i]]["id"])
-		data["missions"] = {"date": today(), "ids": ids, "progress": {}, "claimed": {}}
+		# an manchen Tagen trägt eine der drei Missionen zusätzlich Kampfzellen (MetaData.CELL_MISSION_*)
+		var cell := str(ids[rng.randi_range(0, ids.size() - 1)]) if rng.randf() < MetaData.CELL_MISSION_CHANCE else ""
+		data["missions"] = {"date": today(), "ids": ids, "progress": {}, "claimed": {}, "cell": cell}
 		m = data["missions"]
 	return m
+
+
+## Kampfzellen, die diese Tagesmission heute zusätzlich bringt (meist 0)
+func mission_cells(id: String) -> int:
+	return MetaData.CELL_MISSION_AMOUNT if id != "" and str(missions().get("cell", "")) == id else 0
 
 
 func mission_def(id: String) -> Dictionary:
@@ -1086,6 +1093,8 @@ func claim_mission(id: String) -> bool:
 		return false
 	m["claimed"][id] = true
 	event_add(int(MetaData.EVENT_POINTS["mission"]))   # Wöchentliches Event: +30 je Mission
+	if mission_cells(id) > 0:
+		add("cells", mission_cells(id))
 	add_pass_points(int(d["points"]))
 	return true
 
@@ -1292,8 +1301,7 @@ func mp_rank_name() -> String:
 
 
 ## Ergebnis eines Kampfes speichern: Pokale, Liga und Stufe, Verlauf (die letzten 10). Gibt die Pokal-Änderung zurück.
-## Danach steht in mp(): „rank_up“ (0 = kein Aufstieg, 1 = höhere Stufe, 2 = höhere Liga) und „league_up“
-## (Kampfzellen für den ersten Aufstieg in eine Liga, sonst 0).
+## Danach steht in mp(): „rank_up“ (0 = kein Aufstieg, 1 = höhere Stufe, 2 = höhere Liga).
 func mp_record(place: int, standings: Array) -> int:
 	var m := mp()
 	var before := trophies()
@@ -1306,11 +1314,7 @@ func mp_record(place: int, standings: Array) -> int:
 		var league_after := mp_league()
 		m["rank_up"] = 2 if league_after > league_before else (1 if MpData.rank_step(before + d, league_after) > step_before else 0)
 		m["season_best"] = maxi(int(m.get("season_best", 0)), league_after)
-		# erster Aufstieg in eine Liga: Kampfzellen als Gewinn (einmal je Liga, deshalb der Vergleich mit dem Bestwert)
-		m["league_up"] = 0
-		if league_after > best_league:
-			add("cells", MetaData.CELL_LEAGUE_UP)
-			m["league_up"] = MetaData.CELL_LEAGUE_UP
+		m.erase("league_up")      # früher: Kampfzellen beim ersten Aufstieg (02.12.2026 gestrichen)
 		m["best_league"] = maxi(best_league, league_after)
 		m["best_trophies"] = maxi(int(m.get("best_trophies", 0)), before + d)
 		m["games"] = int(m["games"]) + 1

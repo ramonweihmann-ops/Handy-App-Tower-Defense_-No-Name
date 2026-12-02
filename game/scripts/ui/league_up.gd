@@ -1,24 +1,21 @@
 class_name LeagueUp
 extends Control
-## Feier beim Aufstieg im Mehrspieler: Das Abzeichen der Liga fliegt ein, darunter stehen der neue Rang
-## („Silber-Liga II“) und – beim ersten Aufstieg in eine Liga – die gewonnenen Kampfzellen.
-## Liegt über dem Ergebnis des Kampfes; Antippen schließt.
+## Feier beim Aufstieg im Mehrspieler: Das Abzeichen der Liga fliegt ein, darunter steht der neue Rang
+## („Silber-Liga II“). Liegt über dem Ergebnis des Kampfes; Antippen schließt.
 
 var league := 0
 var rank := ""
 var new_league := false
-var cells := 0
 var _t := 0.0
 var _closing := -1.0
 var _badge: Texture2D
 
 
-static func make(league_: int, rank_: String, new_league_: bool, cells_ := 0) -> LeagueUp:
+static func make(league_: int, rank_: String, new_league_: bool) -> LeagueUp:
 	var l := LeagueUp.new()
 	l.league = clampi(league_, 0, MpData.LEAGUES.size() - 1)
 	l.rank = rank_
 	l.new_league = new_league_
-	l.cells = cells_
 	return l
 
 
@@ -87,7 +84,5 @@ func _draw() -> void:
 	var y := c.y + 150.0 * u
 	_line(bold, "NEUE LIGA!" if new_league else "AUFSTIEG!", y, 38.0 * u, Color(1.0, 0.83, 0.3, ta))
 	_line(bold, rank, y + 40.0 * u, 27.0 * u, Color(1.0, 0.97, 0.92, ta))
-	if cells > 0:
-		_line(bold, "+%d Kampfzellen" % cells, y + 76.0 * u, 20.0 * u, Color(0.49, 0.95, 0.76, ta))
 	var ha := clampf((_t - 1.3) / 0.4, 0.0, 1.0) * fade * (0.6 + 0.25 * sin(_t * 3.0))
 	_line(MockFonts.font("Nunito", 800), "Tippen zum Weiterspielen", size.y - 70.0 * u, 15.0 * u, Color(1.0, 0.97, 0.92, ha), Color(0, 0, 0, 0))
