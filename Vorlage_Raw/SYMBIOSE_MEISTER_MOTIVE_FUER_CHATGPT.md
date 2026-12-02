@@ -1,10 +1,13 @@
-# Kartenmotive für Symbiosen und Meisterfähigkeit – Auftrag für ChatGPT (Stand 16.11.2026)
+# Kartenmotive für Symbiosen und Meisterfähigkeit – Auftrag für ChatGPT (Stand 02.12.2026)
 
-**Reihenfolge:** Auftrag 4 von 5 (Übersicht in `Vorlage_Raw/AUFTRAEGE_REIHENFOLGE.md`).
 **Kosten: keine** (eingebaute Bildgenerierung im Konto).
 
-**Erst abschicken, wenn der Nutzer die Mockups „Karten-Meister“ und „Karten-Symbiose“ freigegeben hat** und die
-Liste der Symbiosen feststeht (`docs/KARTENSYSTEM.md`). Ändert sich dort etwas, diese Liste vorher anpassen.
+**Kann abgeschickt werden.** Beide Mockups („Karten-Meister“, „Karten-Symbiose“) sind seit 20.11.2026 freigegeben,
+die sieben Symbiosen sind seit 0.10.37 im Spiel und stimmen mit dieser Liste überein (`CardRules.SYMBIOSES`,
+`docs/KARTENSYSTEM.md`; geprüft am 02.12.2026). Bis die Motive da sind, zeigt die Symbiose-Karte die beiden
+Spezialmotive der Champions nebeneinander.
+
+**Zum Kopieren:** alles ab der Zeile „Bitte für mein Handyspiel …“ bis zum Ende der Datei.
 
 ---
 
@@ -12,9 +15,10 @@ Bitte für mein Handyspiel (Tower Defense, Comic-Stil) acht neue Kartenmotive er
 Karten, die man nach jeder Welle wählt: klein auf dem Kärtchen (70 × 70 Punkte) und groß im Detailfeld
 (104 × 104 Punkte).
 
-STILVORLAGE: genau wie die 31 vorhandenen Motive im Repository Handy-App-Tower-Defense_-No-Name, Branch
+STILVORLAGE: genau wie die vorhandenen Motive im Repository Handy-App-Tower-Defense_-No-Name, Branch
 claude/amazing-hypatia-yl59v4, Ordner Vorlage_Raw/Kartenmotive_v2/ (zum Beispiel tesla_special.png,
-rocket_special.png, cryo_special.png; Fritzis Flammenmotiv liegt im Spiel unter game/ui/karten/flamer_special.webp). Kräftige Comic-Umrisse, satte Farben, leichte Glanzlichter, ein Gegenstand
+rocket_special.png, cryo_special.png) und Vorlage_Raw/Kartenmotive_v4/ (zum Beispiel
+talent_volta_ueberspannung.png); Fritzis Flammenmotiv liegt im Spiel unter game/ui/karten/flamer_special.webp. Kräftige Comic-Umrisse, satte Farben, leichte Glanzlichter, ein Gegenstand
 oder Effekt groß in der Mitte.
 
 NEU: SYMBIOSEN. Zwei Champions verbinden ihre Spezialfähigkeiten zu einer neuen Wirkung. Jedes Symbiose-Motiv
@@ -53,7 +57,7 @@ Meisterfähigkeit (erscheint klein neben jeder Waffenfähigkeit, die Stufe 3 err
 ZUSÄTZLICH
 - uebersicht_70px.png: alle acht Motive verkleinert auf 70 Punkte nebeneinander, zur Kontrolle der Lesbarkeit
 
-BITTE LIEFERN in Vorlage_Raw/Kartenmotive_v3/ auf GitHub (Branch claude/amazing-hypatia-yl59v4):
+BITTE LIEFERN in Vorlage_Raw/Kartenmotive_v5/ auf GitHub (Branch claude/amazing-hypatia-yl59v4):
 1. die acht PNG-Dateien
 2. uebersicht_70px.png
 3. LIESMICH_CLAUDE.md: je Datei Motiv und Größe
