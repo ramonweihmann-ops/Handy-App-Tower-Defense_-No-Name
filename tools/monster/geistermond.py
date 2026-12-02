@@ -205,13 +205,22 @@ def laternenflatterer(arm, body):
     sgn = lambda v: (1.0 if v >= 0 else -1.0)
     for nx, ny, half in ((0, -1, hw - c), (0, 1, hw - c), (1, 0, hd - c), (-1, 0, hd - c)):
         base = Vector((nx * hw * 0.975, ny * hd * 0.975, 0.0)); side_ = Vector((-ny, nx, 0.0)); out_ = Vector((nx, ny, 0.0))
-        for k_, (fw_, fz_) in enumerate(((0.88, 0.9), (0.68, 0.72), (0.46, 0.5))):     # drei sanfte Stufen, abgerundetes Rechteck wie die Scheibe
+        for k_, (fw_, fz_) in enumerate(((0.7, 0.86), (0.54, 0.68), (0.36, 0.48))):     # drei sanfte Stufen, abgerundetes Rechteck; schmal genug, dass die Stangen frei bleiben
             pts = []
             for t_ in range(24):
                 ct, st_ = math.cos(t_ * math.pi / 12), math.sin(t_ * math.pi / 12)
                 p_ = base + side_ * (half * fw_ * sgn(ct) * abs(ct) ** 0.45) + Vector((0, 0, zm + zh * fz_ * sgn(st_) * abs(st_) ** 0.45))
                 pts += [p_ + out_ * (0.003 * (k_ + 1)), p_ - out_ * 0.01]
             plain.append(give(hull("Schein%d_%d%d" % (k_, nx, ny), pts, bevel=0.0), GL[k_]))
+    # Rahmenstäbe an den acht Kanten: die dunkelgrünen Stangen zwischen den Scheiben, wie in der Vorlage (waren beim
+    # Einbau des Lichtscheins versehentlich entfallen; Kommentar 02.12.2026) – sie stehen deutlich vor dem Glas
+    for i, (x, y) in enumerate(OCT):
+        P = Vector((x, y)); pts = []
+        for Q in (Vector(OCT[i - 1]), Vector(OCT[(i + 1) % 8])):
+            e = Q - P
+            pts.append(P + e.normalized() * (0.045 if e.length < 0.2 else 0.09))
+        ring = [P * 1.06, pts[0] * 1.05, pts[1] * 1.05, P * 0.86]
+        stone.append(give(hull("Stab%d" % i, [(q.x, q.y, z) for q in ring for z in (z0, z1)], bevel=0.012, segs=3), M["frame"]))
 
     # --- Silberringe oben und unten (breiter als die Laterne, Kanten abgeschrägt)
     for name, a, b in (("Ring_oben", zt(366), zt(287)), ("Ring_unten", zt(706), zt(627))):
