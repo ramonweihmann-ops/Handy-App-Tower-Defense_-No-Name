@@ -125,6 +125,20 @@ ohne Ende. Man spielt, bis die Station fällt. Gewertet wird die **Zeit**.
 
 Kurz vor jeder Stufe eine Ansage („In 10 Sekunden: Stufe 4!“). Zeitmedaillen bei 3, 6, 9, 12, 15 und 20 Minuten.
 
+**Geändert am 02.12.2026 (Kommentar des Nutzers am Mockup): „18 Minuten ist zu lang. Die maximale Dauer ist 12
+Minuten und dann nur Extreme mit perfekter Auswahl, die länger schaffen.“** Die Tabelle oben ist damit überholt.
+Neuer Stand (Prozentwerte beim Bauen mit Probeläufen nachmessen, bis ein guter Lauf zwischen 9 und 12 Minuten endet):
+
+| Zeit | Stufe | Was sich ändert |
+|---|---|---|
+| 0–3 min | 1 | Gegner des eigenen Fortschritts, ruhiger Einstieg |
+| 3 min | 2 | Gegnerleben +40 %, mehr Gegner gleichzeitig |
+| 6 min | 3 | +40 %, erster Boss |
+| 9 min | 4 | +40 %, Gegner 10 % schneller, zwei Bosse |
+| ab 12 min | Endphase | Gegner aller Welten gemischt; jede Minute ein Boss und +25 % Gegnerleben |
+
+Die Medaillen für 15 und 20 Minuten bleiben als Ziel für perfekte Läufe.
+
 **Wege, sich zu verbessern** (damit man immer weiterkommen kann und die Rangliste spannend bleibt):
 1. **Im Lauf:** Kartenwahl nach jeder Minute (wie nach jeder Welle), Champions kommen dazu (ab der 3. Minute,
    passend zu „Held ab Welle 5“), Meisterfähigkeiten und Symbiosen zählen hier besonders.
