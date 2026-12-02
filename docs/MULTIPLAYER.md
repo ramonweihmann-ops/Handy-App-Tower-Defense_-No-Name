@@ -100,3 +100,29 @@ ausgegeben. Deshalb wird das ganze Konzept als Nächstes überarbeitet, erst als
   (3 min, 6 min …) zieht die Schwierigkeit an. Es muss immer Wege geben, sich zu verbessern und weiterzukommen, damit
   die Rangliste spannend bleibt.
 - Leitlinie Balancing: Bis Level 30 spielen die Spieler ganz entspannt (erst binden), danach darf es anziehen.
+
+### Eigene Ausdauer für den Mehrspieler (Idee des Nutzers, 02.12.2026 – notiert, noch nicht gebaut)
+
+Der Mehrspieler bekommt eine eigene Ausdauer-Währung, getrennt von der Energie des Abenteuers:
+
+| | Wert |
+|---|---|
+| Kostenlose Aufladungen | 15 am Tag |
+| Kosten je Mehrspieler-Kampf | 5 |
+| Kostenlose Kämpfe | höchstens 3 am Tag |
+| Mehr Kämpfe | Ausdauer nachkaufen (gegen Geld) |
+
+Stand heute zum Vergleich: Ein Mehrspieler-Kampf kostet 5 der gemeinsamen Energie (höchstens 30, lädt alle 4 Minuten
+einen Punkt nach, `MetaData.ENERGY_MAX`, `ENERGY_COST`, `ENERGY_REGEN`). Damit sind heute weit mehr als 3 Kämpfe am
+Tag kostenlos möglich.
+
+Beim Ausarbeiten zu klären:
+
+- Name und Symbol der Währung (Arbeitsname „Ausdauer“).
+- Wann die 15 Aufladungen kommen (feste Uhrzeit oder 24 Stunden nach dem Verbrauch) und ob nicht genutzte verfallen.
+- Nachkaufen: direkt gegen Echtgeld oder über Edelsteine, Preis und Paketgrößen, Obergrenze je Tag ja oder nein.
+- Ob Ausdauer auch als Belohnung vorkommt (Truhen, Liga, Ereignisse).
+- Wirkung auf die Helden über Modi: Pip braucht 10 Mehrspieler-Kämpfe (kostenlos frühestens am 4. Tag), Nova die
+  Silber-Liga (`MetaData.HERO_MODE_UNLOCK`).
+- Verhältnis zum Wettbewerb (`docs/WETTBEWERB.md`: 2 Läufe am Tag frei, danach Energie) und zum Überleben-Modus.
+- Ob Kämpfe gegen Computergegner im Pilot dieselbe Ausdauer kosten.
