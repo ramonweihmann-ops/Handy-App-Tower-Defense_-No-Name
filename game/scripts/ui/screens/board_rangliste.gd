@@ -5,6 +5,7 @@ extends MockScreen
 
 var rows: Array = []
 var _layer: Control
+var _plate_moved := false
 
 
 func _init(m: MainMenu) -> void:
@@ -27,7 +28,12 @@ func bind() -> void:
 	rows = Save.leaderboard()
 	var t := Save.trophies()
 	set_text("1.228", MockScreen.num(t))
-	set_text("BRONZE-LIGA", MpData.league_name(t).to_upper())
+	set_text("BRONZE-LIGA", Save.mp_rank_name().to_upper())
+	# Name mit Stufe ist länger als im Mockup: neben dem Abzeichen beginnen und in das Schild einpassen
+	if not _plate_moved:
+		_plate_moved = true
+		shift_text("BRONZE-LIGA", 6.0)
+	fit_text("BRONZE-LIGA", 158.0)
 	set_text("Saison endet in 3 Tagen 7 Std.", MpData.season_left_text(int(Time.get_unix_time_from_system())))
 	# Mehrspieler kostet Kampfzellen statt Energie: Kopfleiste und Kosten am Knopf umstellen
 	use_cells_top()
@@ -66,7 +72,7 @@ func handle(b: Dictionary) -> bool:
 			menu.close_board(self)
 			return true
 		"So funktioniert die Liga":
-			menu.info("Die Liga", "Im Multiplayer kämpfst du mit drei anderen Kommandanten um Pokale: Platz 1 und 2 bringen Pokale, auf den hinteren Plätzen können welche verloren gehen. Mit genug Pokalen steigst du in die nächste Liga auf. Am Ende jeder Saison (alle zwei Wochen) gibt es eine Truhe: eine goldene bis Platz %d, sonst eine silberne.\n\nJeder Kampf kostet %d Kampfzellen. Jeden Tag bekommst du %d geschenkt." % [MpData.GOLD_CHEST_RANKS, MetaData.CELL_COST, MetaData.CELL_DAILY])
+			menu.info("Die Liga", "Im Multiplayer kämpfst du mit drei anderen Kommandanten um Pokale: Platz 1 und 2 bringen Pokale, auf den hinteren Plätzen können welche verloren gehen. Mit genug Pokalen steigst du auf: Jede Liga hat drei Stufen (III, II, I), danach kommt die nächste Liga. Aus einer Liga fällst du erst, wenn du %d Pokale unter ihre Grenze rutschst.\n\nAm Ende jeder Saison (alle zwei Wochen) gibt es eine Truhe – je höher deine Liga, desto größer. Pokale über %s werden dann ein Stück zurückgesetzt.\n\nJeder Kampf kostet %d Kampfzellen. Jeden Tag bekommst du %d geschenkt." % [MpData.LEAGUE_GUARD, MockScreen.num(MpData.SEASON_KEEP_FROM), MetaData.CELL_COST, MetaData.CELL_DAILY])
 			return true
 		"Letzte Kämpfe":
 			menu.info("Letzte Kämpfe", _history_text())
@@ -93,6 +99,8 @@ func _history_text() -> String:
 class Layer:
 	extends Control
 	var board: MockScreen
+	## Lage des Liga-Abzeichens auf dem Schild (Mockup-Punkte)
+	const BADGE := Rect2(104, 66, 40, 40)
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -103,6 +111,9 @@ class Layer:
 		var rows: Array = bd.rows
 		if rows.size() < 7:
 			return
+		# Abzeichen der Liga auf dem Schild oben (über dem Schild-Symbol aus dem Mockup)
+		var league: int = Save.mp_league()
+		MpPaint.badge(self, Rect2(BADGE.position * s, BADGE.size * s), league)
 		# Treppchen: Rundbilder (Reihenfolge im Mockup: Platz 2, 1, 3)
 		var pod := [[1, "av"], [0, "av_1"], [2, "av_2"]]
 		for p in pod:
@@ -116,6 +127,7 @@ class Layer:
 			MockPaint.text(board, self, str(e["rank"]), Rect2(28, top + 10, 26, 22), "Fredoka", 700, 17, "rgb(255, 247, 234)")
 			var av := board.live_rect("av_%d" % (3 + i))
 			MpPaint.avatar(self, av.get_center() * s, av.size.x * s, str(e["hero"]), Color("#ffd34d"), 2 * s)
+			MpPaint.frame(self, av.get_center() * s, av.size.x * s, league)
 			var name := "DU" if e["me"] else str(e["name"])
 			_left(name, Vector2(104, top + 12), 15, "rgb(255, 247, 234)")
 			_trophies(int(e["trophies"]), 358.0, top + 12, 15, 16)
@@ -126,6 +138,7 @@ class Layer:
 		MockPaint.text(board, self, str(me.get("rank", 30)), Rect2(18, mt + 17, 30, 26), "Fredoka", 700, 20, "rgb(255, 247, 234)", "0px 2px 0px #14408a")
 		var mav := board.live_rect("av_7")
 		MpPaint.avatar(self, mav.get_center() * s, mav.size.x * s, str(me.get("hero", "dusty")), Color.WHITE, 2 * s)
+		MpPaint.frame(self, mav.get_center() * s, mav.size.x * s, league)
 		_left("DU", Vector2(104, mt + 18), 17, "rgb(255, 247, 234)", "0px 2px 0px #14408a")
 		_trophies(int(me.get("trophies", 0)), 368.0, mt + 18, 17, 18, "0px 2px 0px #14408a")
 

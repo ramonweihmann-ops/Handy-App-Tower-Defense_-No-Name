@@ -24,6 +24,33 @@ static func avatar_tex(id: String) -> Texture2D:
 	return _tex[id]
 
 
+static var _liga := {}
+
+
+## Bild aus ui/liga: „liga_<id>“ (Abzeichen), „rahmen_<id>“ (Spielerrahmen) oder „saison_truhe“
+static func liga_tex(name: String) -> Texture2D:
+	if not _liga.has(name):
+		var path := "res://ui/liga/%s.webp" % name
+		_liga[name] = load(path) if ResourceLoader.exists(path) else null
+	return _liga[name]
+
+
+## Abzeichen der Liga (Nummer wie in MpData.LEAGUES) in ein Quadrat zeichnen
+static func badge(ci: CanvasItem, r: Rect2, league: int) -> void:
+	var tex := liga_tex("liga_" + str(MpData.LEAGUES[clampi(league, 0, MpData.LEAGUES.size() - 1)]["id"]))
+	if tex:
+		ci.draw_texture_rect(tex, r, false)
+
+
+## Spielerrahmen der Liga um ein Rundbild (Mittelpunkt c, Durchmesser d des Bildes). Die Öffnung des Rahmens misst 316
+## von 512 Bildpunkten; der Schmuck liegt außen über dem Bild, der Ring überlappt den Bildrand ein wenig.
+static func frame(ci: CanvasItem, c: Vector2, d: float, league: int) -> void:
+	var tex := liga_tex("rahmen_" + str(MpData.LEAGUES[clampi(league, 0, MpData.LEAGUES.size() - 1)]["id"]))
+	if tex:
+		var side := d * 512.0 / 326.0
+		ci.draw_texture_rect(tex, Rect2(c - Vector2(side, side) * 0.5, Vector2(side, side)), false)
+
+
 ## Rundbild: Mittelpunkt c, Durchmesser d, Ring in ring (Breite rw); dim = ausgegraut (ausgeschieden)
 static func avatar(ci: CanvasItem, c: Vector2, d: float, id: String, ring := Color.WHITE, rw := 2.0, dim := false) -> void:
 	var r := d * 0.5

@@ -414,10 +414,18 @@ const DAILY_REWARDS := [
 ]
 ## Treue-Truhe alle 7 Tage am Stück (zusammen mit Tag 7: 70 Edelsteine je Woche wie bisher)
 const LOYALTY_CHEST := [{"type": "gems", "amount": 20}, {"type": "cards", "amount": 8}]
-## Saison-Truhen der Multiplayer-Liga (goldene für die ersten Plätze, sonst silberne)
-## (Kampfzellen darin: Vorschlag E7, noch nicht bestätigt)
-const MP_CHEST_GOLD := [{"type": "gems", "amount": 40}, {"type": "gold", "amount": 1500}, {"type": "cards", "amount": 12}, {"type": "cells", "amount": 30}]
-const MP_CHEST_SILVER := [{"type": "gems", "amount": 15}, {"type": "gold", "amount": 600}, {"type": "cards", "amount": 5}, {"type": "cells", "amount": 15}]
+## Saisontruhe nach der höchsten Liga der Saison (docs/WETTBEWERB.md: Bronze klein … Legende groß), eine Zeile je Liga
+## in der Reihenfolge von MpData.LEAGUES. Die Mengen sind ein Vorschlag vom 02.12.2026, noch nicht bestätigt: Silber
+## und Diamant entsprechen der früheren silbernen und goldenen Truhe; die Kampfzellen darin sind Vorschlag E7.
+const MP_SEASON_CHEST := [
+	[{"type": "gems", "amount": 10}, {"type": "gold", "amount": 400}, {"type": "cards", "amount": 3}, {"type": "cells", "amount": 10}],
+	[{"type": "gems", "amount": 15}, {"type": "gold", "amount": 600}, {"type": "cards", "amount": 5}, {"type": "cells", "amount": 15}],
+	[{"type": "gems", "amount": 25}, {"type": "gold", "amount": 1000}, {"type": "cards", "amount": 8}, {"type": "cells", "amount": 20}],
+	[{"type": "gems", "amount": 40}, {"type": "gold", "amount": 1500}, {"type": "cards", "amount": 12}, {"type": "cells", "amount": 30}],
+	[{"type": "gems", "amount": 55}, {"type": "gold", "amount": 2200}, {"type": "cards", "amount": 16}, {"type": "cells", "amount": 35}],
+	[{"type": "gems", "amount": 70}, {"type": "gold", "amount": 3000}, {"type": "cards", "amount": 20}, {"type": "cells", "amount": 40}],
+	[{"type": "gems", "amount": 100}, {"type": "gold", "amount": 4500}, {"type": "cards", "amount": 28}, {"type": "cells", "amount": 50}],
+]
 
 const REWARD_NAMES := {
 	"gold": "Gold", "gems": "Edelsteine", "cards": "Heldenkarten", "stars": "Sterne", "energy": "Energie",

@@ -59,6 +59,26 @@ Zeit). Gegnerleben richtet sich nach der Kampfkraft der Gruppe, nicht nach der d
 - **Saisonbelohnung** nach der höchsten erreichten Liga: Truhe in der Farbe der Liga (Bronze klein … Legende groß).
   Dazu für Legende: Platz 1 / Top 10 / Top 100 je ein Spielerrahmen für die nächste Saison.
 
+**Im Spiel seit 02.12.2026 (ohne Server, gegen Computergegner):**
+
+- Daten: `MpData.LEAGUES` (sieben Ligen, `tiers` = Beginn der Stufen III · II · I), `league_held` (Abstiegsschutz,
+  `LEAGUE_GUARD` = 50), `tier_index`, `rank_name` („Silber-Liga II“), `tier_range`, `season_reset`; Pokale je Platz
+  in `TROPHIES` (letzte Zeile = Legende).
+- Spielstand: `mp.league` (gehaltene Liga), `mp.best_league`, `mp.season_best`; `Save.mp_league()`,
+  `Save.mp_rank_name()`. `Save.mp_record()` meldet in `mp.rank_up` einen Aufstieg (1 = Stufe, 2 = Liga).
+- Anzeige: Rangliste mit Abzeichen und „Liga + Stufe“ auf dem Schild, Gruppe aus 30 Kommandanten derselben Stufe;
+  Spielerrahmen der Liga um die Rundbilder in Rangliste, Gegnersuche und Ergebnis (`MpPaint.badge`, `MpPaint.frame`,
+  Bilder in `game/ui/liga/` aus `Vorlage_Raw/Ranglisten_v1`).
+- Aufstieg: Über dem Ergebnis fliegt das Abzeichen ein (`scripts/ui/league_up.gd`), bei einer neuen Liga mit den
+  gewonnenen Kampfzellen.
+- Saison: `Save.mp_season_check()` läuft beim Öffnen des Menüs. Es gibt die Truhe der höchsten Liga der Saison
+  (`MetaData.MP_SEASON_CHEST`, Mengen sind ein Vorschlag, noch nicht bestätigt), danach sinken Pokale über 1.000 um
+  ein Viertel des Überschusses. Bisher wurde die Saisontruhe nie ausgelöst (der Aufruf fehlte).
+- Prüfung: `godot --headless --path game -- --ligacheck` (`game/tests/league_check.gd`, in `scripts/test.sh`);
+  Prüfbilder: `--menushot=bild.png,kampf,liga:<pokale>[:suche|:ergebnis|:aufstieg|:neu]`.
+- Noch nicht gebaut: Weltrangliste der Legende, Rahmen für Platz 1 / Top 10 / Top 100, Truhenbild in der Farbe der
+  Liga, die Linie „Aufstiegszone“ in der Rangliste ist noch das Bild aus dem Mockup.
+
 ## 3. Ranglisten
 
 | Liste | Wer steht drin | Sortiert nach |

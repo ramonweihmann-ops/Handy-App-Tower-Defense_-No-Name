@@ -140,6 +140,7 @@ func refresh() -> void:
 	if updater:
 		updater.check()
 	show_cells_notice.call_deferred()
+	_season_check.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -1636,6 +1637,14 @@ func show_cells_notice() -> void:
 		return
 	Save.cells_notice_done()
 	_info("Neu: Kampfzellen", "Der Mehrspieler hat jetzt seine eigene Ausdauer: Kampfzellen. Deine Energie gehört damit ganz dem Abenteuer.\n\nJeden Tag bekommst du %d Kampfzellen geschenkt, ein Kampf kostet %d. Zum Start liegen %d Kampfzellen extra in deinem Vorrat – viel Erfolg in der Liga, Kommandant!" % [MetaData.CELL_DAILY, MetaData.CELL_COST, MetaData.CELL_START_GIFT])
+
+
+## Saisonwechsel im Mehrspieler: Truhe der höchsten Liga der letzten Saison als Erfolgsmeldung
+func _season_check() -> void:
+	var got := Save.mp_season_check()
+	if not got.is_empty():
+		reward_success(got, "Saison-Truhe")
+		_refresh_top()
 
 
 ## Offene Fenster neu anzeigen (z. B. nach dem Nachladen von Kampfzellen)

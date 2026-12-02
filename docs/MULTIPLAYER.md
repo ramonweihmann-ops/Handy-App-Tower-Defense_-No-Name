@@ -162,7 +162,7 @@ Noch offen:
 
 - Bestätigung der Vorschlagswerte E1, E2, E4–E8 durch den Nutzer.
 - E6 Überleben (5 Kampfzellen nach den 2 freien Läufen) kommt mit dem Überleben-Modus (Stufe B).
-- Die Saisontruhe wird noch nirgends ausgelöst (`Save.mp_season_check()` hat keinen Aufrufer) – gehört zu „Ligen mit
-  Stufen“ (Rest von Stufe A).
+- Ligen mit Stufen (zweiter Teil von Stufe A) sind seit 02.12.2026 gebaut, siehe `docs/WETTBEWERB.md`, Abschnitt 2;
+  dabei wird auch die Saisontruhe erstmals ausgelöst.
 - Die Kopfleiste des Hauptbildschirms zeigt weiter nur die Energie; die Kampfzellen stehen in den
   Mehrspieler-Bildschirmen.

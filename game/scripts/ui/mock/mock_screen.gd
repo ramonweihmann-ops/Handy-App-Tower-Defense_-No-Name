@@ -188,7 +188,11 @@ static func cells_text() -> String:
 ## für Zeile mit der Farbe links daneben übermalt (Chip oder Knopf), dann kommt die Zelle an seine Stelle.
 ## bolt: Rechteck des Blitzes im Knopfbild (Bildpunkte des Bildes, nicht Mockup-Punkte)
 func cells_on_button(key: String, bolt: Rect2i) -> void:
-	var b := button(key)
+	MockScreen.cells_on(button(key), bolt)
+
+
+## Dasselbe für einen Knopf eines beliebigen Mockup-Bildschirms (z. B. „Nochmal“ im Ergebnis des Mehrspielers)
+static func cells_on(b: MockView.MockButton, bolt: Rect2i) -> void:
 	if b == null or b.texture == null or b.has_meta("zellen"):
 		return
 	var img := b.texture.get_image()

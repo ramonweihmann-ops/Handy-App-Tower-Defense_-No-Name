@@ -1278,19 +1278,40 @@ func mp() -> Dictionary:
 	return data["mp"]
 
 
-## Ergebnis eines Kampfes speichern: Pokale, Verlauf (die letzten 10). Gibt die Pokal-Änderung zurück.
+## Liga, in der der Spieler steht (mit Abstiegsschutz: MpData.league_held); wird im Spielstand mitgeführt
+func mp_league() -> int:
+	var m := mp()
+	var held := MpData.league_held(trophies(), int(m.get("league", MpData.league_index(trophies()))))
+	m["league"] = held
+	return held
+
+
+## Liga und Stufe als Name, z. B. „Silber-Liga II“
+func mp_rank_name() -> String:
+	return MpData.rank_name(trophies(), mp_league())
+
+
+## Ergebnis eines Kampfes speichern: Pokale, Liga und Stufe, Verlauf (die letzten 10). Gibt die Pokal-Änderung zurück.
+## Danach steht in mp(): „rank_up“ (0 = kein Aufstieg, 1 = höhere Stufe, 2 = höhere Liga) und „league_up“
+## (Kampfzellen für den ersten Aufstieg in eine Liga, sonst 0).
 func mp_record(place: int, standings: Array) -> int:
 	var m := mp()
 	var before := trophies()
-	var d := MpData.trophy_delta(before, place)
+	var league_before := mp_league()
+	var d := MpData.trophy_delta(before, place, league_before)
 	if not test_mode:
+		var step_before := MpData.rank_step(before, league_before)
+		var best_league := maxi(int(m.get("best_league", 0)), MpData.league_index(maxi(int(m.get("best_trophies", 0)), before)))
+		data["trophies"] = before + d
+		var league_after := mp_league()
+		m["rank_up"] = 2 if league_after > league_before else (1 if MpData.rank_step(before + d, league_after) > step_before else 0)
+		m["season_best"] = maxi(int(m.get("season_best", 0)), league_after)
 		# erster Aufstieg in eine Liga: Kampfzellen als Gewinn (einmal je Liga, deshalb der Vergleich mit dem Bestwert)
-		var best_before := maxi(int(m.get("best_trophies", 0)), before)
 		m["league_up"] = 0
-		if MpData.league_index(before + d) > MpData.league_index(best_before):
+		if league_after > best_league:
 			add("cells", MetaData.CELL_LEAGUE_UP)
 			m["league_up"] = MetaData.CELL_LEAGUE_UP
-		data["trophies"] = before + d
+		m["best_league"] = maxi(best_league, league_after)
 		m["best_trophies"] = maxi(int(m.get("best_trophies", 0)), before + d)
 		m["games"] = int(m["games"]) + 1
 		m["season_games"] = int(m.get("season_games", 0)) + 1
@@ -1308,18 +1329,19 @@ func mp_record(place: int, standings: Array) -> int:
 	return d
 
 
-## Liga-Rangliste der laufenden Saison: 30 Kommandanten derselben Liga (inkl. Spieler), absteigend.
+## Liga-Rangliste der laufenden Saison: 30 Kommandanten derselben Stufe (inkl. Spieler), absteigend.
 ## Die anderen sind im Pilot Computergegner; ihre Pokale wachsen über die Saison langsam an.
 func leaderboard(now := -1) -> Array:
 	if now < 0:
 		now = _now()
 	var season := MpData.season(now)
 	var mine := trophies()
-	var league := MpData.league_index(mine)
-	var lo: int = MpData.LEAGUES[league]["from"]
-	var hi: int = MpData.LEAGUES[league + 1]["from"] if league + 1 < MpData.LEAGUES.size() else lo + 2000
+	var league := mp_league()
+	var span: Array = MpData.tier_range(mine, league)
+	var lo: int = span[0]
+	var hi: int = span[1]
 	var rng := RandomNumberGenerator.new()
-	rng.seed = season * 101 + league * 7 + 3
+	rng.seed = season * 101 + MpData.rank_step(mine, league) * 7 + 3
 	var names: Array = MpData.NAMES.duplicate()
 	var progress := 1.0 - float(MpData.season_left(now)) / float(MpData.SEASON_DAYS * 86400)
 	var rows: Array = []
@@ -1347,30 +1369,30 @@ func leaderboard_rank() -> int:
 	return 30
 
 
-## Saisonwechsel: Wer in der letzten Saison gespielt hat, bekommt eine Truhe nach seinem Platz
-## (goldene Truhe für die ersten Plätze, sonst silberne). Gibt die Gewinne zurück (leer = nichts).
-func mp_season_check() -> Array:
+## Saisonwechsel (alle zwei Wochen): Wer in der letzten Saison gespielt hat, bekommt die Truhe der höchsten Liga, die
+## er in ihr erreicht hat (MetaData.MP_SEASON_CHEST). Danach sinken Pokale über 1.000 um ein Viertel des Überschusses
+## (MpData.season_reset), die Liga richtet sich neu nach den Pokalen. Gibt die Gewinne zurück (leer = nichts).
+func mp_season_check(now := -1) -> Array:
 	var m := mp()
-	var now := _now()
+	if now < 0:
+		now = _now()
 	var cur := MpData.season(now)
 	var last := int(m.get("season", -1))
 	if last == cur:
 		return []
 	var got: Array = []
-	if last >= 0 and int(m.get("season_games", 0)) > 0:
-		# Platz zum Ende der letzten Saison (die Rangliste dieses Zeitpunkts nachbilden)
-		var end_time := (last + 1) * MpData.SEASON_DAYS * 86400 - 1
-		var rank := 30
-		for r in leaderboard(end_time):
-			if r["me"]:
-				rank = int(r["rank"])
-		var chest: Array = MetaData.MP_CHEST_GOLD if rank <= MpData.GOLD_CHEST_RANKS else MetaData.MP_CHEST_SILVER
-		for r in chest:
-			var g := grant(r)
-			g["source"] = "Saison-Truhe · Platz %d" % rank
-			got.append(g)
+	if last >= 0:
+		if int(m.get("season_games", 0)) > 0:
+			var best := clampi(maxi(int(m.get("season_best", 0)), mp_league()), 0, MetaData.MP_SEASON_CHEST.size() - 1)
+			for r in MetaData.MP_SEASON_CHEST[best]:
+				var g := grant(r)
+				g["source"] = "Saison-Truhe · %s" % MpData.LEAGUES[best]["name"]
+				got.append(g)
+		data["trophies"] = MpData.season_reset(trophies())
+		m["league"] = MpData.league_index(trophies())
 	m["season"] = cur
 	m["season_games"] = 0
+	m["season_best"] = mp_league()
 	save_game()
 	return got
 

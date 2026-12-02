@@ -27,7 +27,7 @@ func _ready() -> void:
 	place_at(_layer, Rect2(0, 0, W, H))
 	_next = randf_range(0.7, 1.3)
 	var t := Save.trophies()
-	set_text("Bronze-Liga · Station 4", "%s · Station %d" % [MpData.league_name(t), _station])
+	set_text("Bronze-Liga · Station 4", "%s · Station %d" % [Save.mp_rank_name(), _station])
 	set_text("1.228 · Stufe 9", "%s · Stufe %d" % [MockScreen.num(t), Save.hero_level(_hero())])
 	for i in 3:
 		set_text(NAME_KEYS[i][0], "?")
@@ -77,11 +77,13 @@ class Layer:
 		var s := board.s
 		var me := board.live_rect("av")
 		MpPaint.avatar(self, me.get_center() * s, me.size.x * s, bd._hero(), Color.WHITE, 3 * s)
+		MpPaint.frame(self, me.get_center() * s, me.size.x * s, Save.mp_league())
 		for i in 3:
 			var r := board.live_rect("av_%d" % (i + 1))
 			var c := r.get_center() * s
 			if i < int(bd.found):
 				MpPaint.avatar(self, c, r.size.x * s, str(bd.game.bots[i]["hero"]), Color("#ffd0d6"), 3 * s)
+				MpPaint.frame(self, c, r.size.x * s, MpData.league_index(int(bd.game.bots[i]["trophies"])))
 			else:
 				# Suche läuft: pulsierendes Fragezeichen
 				var p := 0.5 + 0.5 * sin(float(bd._t) * 6.0 + i)

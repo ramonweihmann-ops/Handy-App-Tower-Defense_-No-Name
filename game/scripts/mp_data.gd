@@ -22,19 +22,28 @@ static var BOSS_HP := 0.55
 ## Gegnerleben wächst je Welle um diesen Faktor (viel schneller als im Abenteuer: kurz und heftig)
 static var HP_WAVE := 1.22
 
-## Ligen nach Pokalen. Aufstieg und Abstieg ergeben sich aus den Pokalen.
+## Sieben Ligen nach Pokalen (docs/WETTBEWERB.md, bestätigt 16.11.2026), jede bis auf die Legende mit drei Stufen
+## III · II · I. „tiers“: ab so vielen Pokalen beginnt die Stufe; „from“ = Beginn der Liga. „id“ = Bildname in ui/liga.
 const LEAGUES := [
-	{"name": "Bronze-Liga", "from": 0, "c1": Color("#e8964a"), "c2": Color("#a8561a")},
-	{"name": "Silber-Liga", "from": 400, "c1": Color("#e6eaee"), "c2": Color("#8d949c")},
-	{"name": "Gold-Liga", "from": 1000, "c1": Color("#ffe27a"), "c2": Color("#c8901a")},
-	{"name": "Kristall-Liga", "from": 1800, "c1": Color("#b48cff"), "c2": Color("#5a3fd8")},
-	{"name": "Sternen-Liga", "from": 2800, "c1": Color("#8fe8ff"), "c2": Color("#2a8ad8")},
-	{"name": "Galaxie-Liga", "from": 4000, "c1": Color("#ff9fe0"), "c2": Color("#c2508f")},
+	{"id": "bronze", "name": "Bronze-Liga", "from": 0, "tiers": [0, 130, 260], "c1": Color("#e8964a"), "c2": Color("#a8561a")},
+	{"id": "silber", "name": "Silber-Liga", "from": 400, "tiers": [400, 600, 800], "c1": Color("#e6eaee"), "c2": Color("#8d949c")},
+	{"id": "gold", "name": "Gold-Liga", "from": 1000, "tiers": [1000, 1270, 1540], "c1": Color("#ffe27a"), "c2": Color("#c8901a")},
+	{"id": "diamant", "name": "Diamant-Liga", "from": 1800, "tiers": [1800, 2130, 2460], "c1": Color("#8fe8ff"), "c2": Color("#2a8ad8")},
+	{"id": "kristall", "name": "Kristall-Liga", "from": 2800, "tiers": [2800, 3200, 3600], "c1": Color("#b48cff"), "c2": Color("#5a3fd8")},
+	{"id": "galaxie", "name": "Galaxie-Liga", "from": 4000, "tiers": [4000, 4500, 5000], "c1": Color("#ff9fe0"), "c2": Color("#c2508f")},
+	{"id": "legende", "name": "Legende", "from": 5500, "tiers": [5500], "c1": Color("#fff0a0"), "c2": Color("#e0a020")},
 ]
-## Pokale je Platz 1–4, je Liga (in den unteren Ligen geht es schneller aufwärts).
-const TROPHIES := [[30, 15, 5, -5], [30, 12, 0, -10], [30, 10, -5, -15], [30, 8, -10, -20]]
+const TIER_NAMES := ["III", "II", "I"]
+## Aus einer Liga fällt man erst, wenn man so viele Pokale unter ihre Grenze rutscht (Schutz gegen Hin und Her)
+const LEAGUE_GUARD := 50
+## Pokale je Platz 1–4: Bronze, Silber, Gold, ab Diamant; die letzte Zeile gilt in der Legende
+## (in den unteren Ligen geht es schneller aufwärts).
+const TROPHIES := [[30, 15, 5, -5], [30, 12, 0, -10], [30, 10, -5, -15], [30, 8, -10, -20], [25, 5, -10, -25]]
 ## Stärke der Computergegner je Liga (1.0 = ein typischer Spieler auf demselben Stand).
-const BOT_SKILL := [1.0, 1.04, 1.08, 1.12, 1.16, 1.2]
+const BOT_SKILL := [1.0, 1.04, 1.08, 1.12, 1.16, 1.2, 1.24]
+## Saisonende: Pokale über dieser Marke sinken um diesen Anteil des Überschusses (aus 3.000 werden 2.500)
+const SEASON_KEEP_FROM := 1000
+const SEASON_CUT := 0.25
 const BOT_SKILL_SPREAD := 0.1
 ## Belohnung je Platz: Anteil am Siegesgold eines Levels, Heldenkarten-Faktor, Pass-Punkte
 const GOLD_SHARE := [1.0, 0.75, 0.55, 0.4]
@@ -42,7 +51,8 @@ const CARD_SHARE := [1.5, 1.25, 1.0, 0.8]
 const PASS_POINTS := [30, 20, 15, 10]
 ## Eine Saison dauert zwei Wochen.
 const SEASON_DAYS := 14
-## Plätze in der Liga-Rangliste mit goldener Truhe (darüber steht im Mockup „Aufstiegszone“).
+## Plätze der Liga-Rangliste über der Linie „Aufstiegszone“ im Mockup (nur Anzeige; die Saisontruhe richtet sich
+## seit 02.12.2026 nach der höchsten Liga der Saison, MetaData.MP_SEASON_CHEST)
 const GOLD_CHEST_RANKS := 5
 
 ## Namen der anderen Kommandanten (Pilot: Computergegner, wirken wie echte Spieler)
@@ -109,8 +119,68 @@ static func league_name(trophies: int) -> String:
 	return LEAGUES[league_index(trophies)]["name"]
 
 
-static func trophy_delta(trophies: int, place: int) -> int:
-	var row: Array = TROPHIES[mini(league_index(trophies), TROPHIES.size() - 1)]
+## Liga mit Abstiegsschutz: held = die Liga, in der man bisher steht. Aufwärts geht es sofort, abwärts erst
+## LEAGUE_GUARD Pokale unter der Grenze der Liga.
+static func league_held(trophies: int, held: int) -> int:
+	var now := league_index(trophies)
+	if now >= held:
+		return now
+	held = clampi(held, 0, LEAGUES.size() - 1)
+	if trophies >= int(LEAGUES[held]["from"]) - LEAGUE_GUARD:
+		return held
+	return league_held(trophies, held - 1)
+
+
+## Stufe in der Liga: 0 = III, 1 = II, 2 = I (wer im Schutzbereich unter der Grenze steht, ist in Stufe III).
+## Die Legende hat keine Stufen (immer 0).
+static func tier_index(trophies: int, league: int) -> int:
+	var t := 0
+	var tiers: Array = LEAGUES[league]["tiers"]
+	for i in tiers.size():
+		if trophies >= int(tiers[i]):
+			t = i
+	return t
+
+
+## Name mit Stufe: „Silber-Liga II“; die Legende ohne Stufe
+static func rank_name(trophies: int, league: int) -> String:
+	var l: Dictionary = LEAGUES[league]
+	if (l["tiers"] as Array).size() < 2:
+		return str(l["name"])
+	return "%s %s" % [l["name"], TIER_NAMES[tier_index(trophies, league)]]
+
+
+## Eine Zahl für den Rang (Liga und Stufe) zum Vergleichen: höher = besser
+static func rank_step(trophies: int, league: int) -> int:
+	return league * 3 + tier_index(trophies, league)
+
+
+## Pokalbereich der Stufe [ab, bis): die Gruppe der Rangliste besteht aus Kommandanten derselben Stufe
+static func tier_range(trophies: int, league: int) -> Array:
+	var tiers: Array = LEAGUES[league]["tiers"]
+	var t := tier_index(trophies, league)
+	var lo := int(tiers[t])
+	var hi := lo + 2000
+	if t + 1 < tiers.size():
+		hi = int(tiers[t + 1])
+	elif league + 1 < LEAGUES.size():
+		hi = int(LEAGUES[league + 1]["from"])
+	if trophies < lo:
+		lo = maxi(0, lo - LEAGUE_GUARD)
+	return [lo, hi]
+
+
+## Pokale nach dem Saisonende: der Überschuss über SEASON_KEEP_FROM sinkt um ein Viertel
+static func season_reset(trophies: int) -> int:
+	if trophies <= SEASON_KEEP_FROM:
+		return trophies
+	return trophies - int(round((trophies - SEASON_KEEP_FROM) * SEASON_CUT))
+
+
+## league: die Liga, in der man steht (mit Abstiegsschutz); -1 = aus den Pokalen
+static func trophy_delta(trophies: int, place: int, league := -1) -> int:
+	var idx := league if league >= 0 else league_index(trophies)
+	var row: Array = TROPHIES[TROPHIES.size() - 1] if idx >= LEAGUES.size() - 1 else TROPHIES[mini(idx, TROPHIES.size() - 2)]
 	var d: int = row[clampi(place, 1, 4) - 1]
 	# Nie unter null
 	return maxi(d, -trophies)

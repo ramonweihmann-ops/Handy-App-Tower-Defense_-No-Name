@@ -285,6 +285,9 @@ func _parse_args() -> void:
 			var ec: Node = load("res://tests/event_check.gd").new()
 			ec.set("main", self)
 			add_child.call_deferred(ec)
+		elif arg == "--ligacheck":
+			var lc: Node = load("res://tests/league_check.gd").new()
+			add_child.call_deferred(lc)
 		elif arg == "--zellencheck":
 			var zc: Node = load("res://tests/cells_check.gd").new()
 			add_child.call_deferred(zc)
@@ -854,6 +857,29 @@ func _process(delta: float) -> void:
 						if how == "leer":
 							Save.data["cells"] = {"date": Save.today(), "free": 0, "stock": 0, "used": 0}
 						menu.open_cells()
+				elif parts.size() > 2 and parts[2].begins_with("liga:"):
+					# Liga fürs Bild: so viele Pokale, z. B. --menushot=bild.png,kampf,liga:650[:suche|:aufstieg|:neu]
+					# (Rangliste, Gegnersuche, Feier beim Aufstieg in eine Stufe bzw. in eine neue Liga; ändert den Spielstand)
+					Save.data["trophies"] = int(parts[2].get_slice(":", 1))
+					Save.mp()["league"] = MpData.league_index(Save.trophies())
+					menu.show_tab(parts[1])
+					var what := parts[2].get_slice(":", 2) if parts[2].get_slice_count(":") > 2 else ""
+					if what == "ergebnis":
+						# Ergebnis eines Kampfes mit erfundenen Werten (Platz 1)
+						var tr := Save.trophies()
+						var rows: Array = [
+							{"name": "DU", "hero": "dusty", "kills": 212, "bosses": 1, "secs": 300.0, "me": true, "trophies": tr},
+							{"name": "Nebula_Nia", "hero": "nova", "kills": 187, "bosses": 1, "secs": 300.0, "trophies": tr + 20},
+							{"name": "Kosmo_K", "hero": "pip", "kills": 141, "bosses": 0, "secs": 244.0, "trophies": tr - 15},
+							{"name": "Orion_X", "hero": "iska", "kills": 96, "bosses": 0, "secs": 171.0, "trophies": tr + 5}]
+						menu.visible = false
+						_column.visible = true
+						_set_screen(MpResultScreen.new({"place": 1, "standings": MpData.rank(rows), "delta": 30, "gold": 850, "pass": 30,
+							"trophies": tr, "rank": Save.mp_rank_name()}))
+						return
+					menu.open_board("MP-Gegnersuche.dc.html" if what == "suche" else "Rangliste.dc.html")
+					if what == "aufstieg" or what == "neu":
+						menu.add_child(LeagueUp.make(Save.mp_league(), Save.mp_rank_name(), what == "neu", MetaData.CELL_LEAGUE_UP if what == "neu" else 0))
 				elif parts.size() > 2 and parts[2].begins_with("scroll:"):
 					# Liste eines Reiters verschieben fürs Bild, z. B. --menushot=bild.png,sammlung,scroll:400
 					menu.show_tab(parts[1])
@@ -1766,13 +1792,13 @@ func _finish_mp(out: bool) -> void:
 	for id in locked_before:
 		if Save.hero_unlocked(id):
 			menu.toast("%s ist jetzt im Team! Freigespielt im Mehrspieler." % GameData.HEROES[id]["name"])
-	if int(Save.mp().get("league_up", 0)) > 0:
-		menu.toast("Aufstieg in die %s! +%d Kampfzellen" % [MpData.league_name(Save.trophies()), int(Save.mp()["league_up"])])
+
 	var rewards := _grant_mp_rewards(place)
 	rewards["delta"] = delta
 	rewards["place"] = place
 	rewards["standings"] = standings
 	rewards["trophies"] = Save.trophies()
+	rewards["rank"] = Save.mp_rank_name()
 	mp = false
 	_apply_speed(1)
 	Sfx.play("win" if place <= 2 else "lose", 0.0)
@@ -1790,6 +1816,10 @@ func _finish_mp(out: bool) -> void:
 		menu.open_board("Rangliste.dc.html"))
 	r.menu_pressed.connect(show_menu)
 	_set_screen(r)
+	# Aufstieg in eine höhere Stufe oder Liga: Feier über dem Ergebnis
+	var up := int(Save.mp().get("rank_up", 0))
+	if up > 0:
+		r.add_child(LeagueUp.make(Save.mp_league(), Save.mp_rank_name(), up == 2, int(Save.mp().get("league_up", 0))))
 
 
 ## Belohnung nach Platz (MpData): Gold, Heldenkarten für die Helden im Kampf, Pass-Punkte

@@ -37,7 +37,7 @@ func _ready() -> void:
 		_live_layer.move_child(_rays, 0)
 	var place := int(info.get("place", 4))
 	set_text("1. PLATZ!", "%d. PLATZ!" % place if place == 1 else "%d. PLATZ" % place)
-	set_text("Bronze-Liga · Multiplayer", "%s · Multiplayer" % MpData.league_name(int(info.get("trophies", 0)) - int(info.get("delta", 0))))
+	set_text("Bronze-Liga · Multiplayer", "%s · Multiplayer" % str(info.get("rank", MpData.league_name(int(info.get("trophies", 0))))))
 	var d := int(info.get("delta", 0))
 	set_text("+32", ("+%d" % d) if d >= 0 else "−%d" % absi(d))
 	set_text("×850", "×" + MockScreen.num(int(info.get("gold", 0))))
@@ -46,6 +46,9 @@ func _ready() -> void:
 	_layer.view = self
 	place_at(_layer, Rect2(0, 0, W, H))
 	_crown = live_image("crown", true)
+	# „Nochmal“ kostet Kampfzellen statt Energie
+	MockScreen.cells_on(button("MP-Gegnersuche.dc.html"), Rect2i(631, 102, 34, 43))
+	set_text("5", str(MetaData.CELL_COST))
 	button_pressed.connect(func(b: Dictionary) -> void:
 		Sfx.play("click")
 		var href := str(b.get("href", ""))
@@ -102,6 +105,8 @@ class Rows:
 			MockPaint.text(view, self, str(e["place"]), Rect2(22, top + 14, 26, 36), "Fredoka", 700, 28, RANK_COLORS[i], "0px 2px 0px #1a0f3a")
 			var av := view.live_rect("av" if i == 0 else "av_%d" % i)
 			MpPaint.avatar(self, av.get_center() * s, av.size.x * s, str(e["hero"]), Color.WHITE, 2 * s)
+			# Spielerrahmen der Liga (eigene Liga mit Abstiegsschutz, die anderen nach ihren Pokalen)
+			MpPaint.frame(self, av.get_center() * s, av.size.x * s, Save.mp_league() if me else MpData.league_index(int(e.get("trophies", 0))))
 			_left(str(e["name"]), Vector2(112, top + 9), 17, "Fredoka", 700, "rgb(255, 247, 234)", "0px 2px 0px #1a0f3a")
 			# besiegte Gegner · Zeit
 			var x := 112.0
