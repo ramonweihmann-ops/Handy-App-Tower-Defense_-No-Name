@@ -111,5 +111,7 @@ func _run() -> void:
 	Save.test_mode = true
 	_check(Save.use_cells() and Save.cells_can_pay(), "im Test kostet ein Kampf Zellen")
 	Save.test_mode = false
+	# Höchstens 10 kostenlose Zellen am Tag: das tägliche Geschenk, dazu höchstens eine Mission mit Zellen
+	_check(daily + (MetaData.CELL_MISSION_AMOUNT if MetaData.CELL_MISSION_CHANCE > 0.0 else 0) <= 10, "mehr als 10 kostenlose Kampfzellen am Tag möglich")
 	# Pip soll etwas dauern: mit den freien Kämpfen frühestens am vierten Tag
 	_check(int(MetaData.HERO_MODE_UNLOCK["pip"]["need"]) > 3 * daily / cost, "Pip ist mit den freien Kämpfen schon nach drei Tagen frei")

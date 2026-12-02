@@ -11,13 +11,14 @@ const ENERGY_REGEN := 240
 # --- Kampfzellen: eigene Ausdauer nur für den Mehrspieler (Idee des Nutzers vom 02.12.2026, docs/MULTIPLAYER.md) ---
 # Die Energie bleibt allein für das Abenteuer. Jeden Tag gibt es geschenkte Zellen (verfallen um Mitternacht),
 # dazu einen Vorrat aus gekauften und gewonnenen Zellen (verfällt nicht).
-## Geschenkte Kampfzellen je Tag und Kosten je Mehrspieler-Kampf (Wunsch des Nutzers: 15 und 5 = 3 freie Kämpfe)
-const CELL_DAILY := 15
+## Geschenkte Kampfzellen je Tag und Kosten je Mehrspieler-Kampf. Zuerst 15 (3 freie Kämpfe); am 02.12.2026 vom
+## Nutzer auf höchstens 10 kostenlose Zellen am Tag gesenkt (2 freie Kämpfe), „sonst wird die Fightquote zu hoch“.
+const CELL_DAILY := 10
 const CELL_COST := 5
 ## Pakete im Tausch gegen Edelsteine (vom Nutzer am 02.12.2026 entschieden: 40 / 90 / 270)
 const CELL_PACKS := [{"cells": 5, "gems": 40}, {"cells": 15, "gems": 90}, {"cells": 50, "gems": 270}]
 ## Vom Nutzer am 02.12.2026 bestätigt (E4, E8 in docs/MULTIPLAYER.md):
-## aus dem Vorrat höchstens so viele Zellen am Tag einsetzen (50 = 10 Kämpfe zusätzlich zu den 3 freien)
+## aus dem Vorrat höchstens so viele Zellen am Tag einsetzen (50 = 10 Kämpfe zusätzlich zu den freien)
 const CELL_STOCK_DAY := 50
 ## mehr als so viele Zellen lassen sich nicht auf Vorrat kaufen (Gewinne dürfen darüber hinausgehen)
 const CELL_STOCK_MAX := 100
@@ -26,8 +27,9 @@ const CELL_START_GIFT := 30
 ## Kampfzellen als Belohnung (E7, Entscheidung des Nutzers vom 02.12.2026): nur über die Tagesmissionen und nur per
 ## Zufall – keine beim Aufstieg, keine in der Saisontruhe; sonst gibt es Zellen nur geschenkt (täglich) oder gekauft.
 ## An so vielen Tagen (Anteil) trägt eine der drei Tagesmissionen zusätzlich Kampfzellen, und zwar so viele.
-## Anteil und Menge sind von Claude gewählt (der Nutzer schrieb „können in Zufall eine bereitstellen“).
-const CELL_MISSION_CHANCE := 0.5
+## Stand 02.12.2026 abends: ausgeschaltet (Anteil 0). Der Nutzer will höchstens 10 kostenlose Zellen am Tag, und die
+## kommen schon als tägliches Geschenk; die Mechanik bleibt für später (Anteil > 0 schaltet sie wieder ein).
+const CELL_MISSION_CHANCE := 0.0
 const CELL_MISSION_AMOUNT := 1
 ## Seit Schritt 2 (Level 51–150) bis 60; die Kommandozentrale gibt die Grenze vor (hero_cap)
 const HERO_MAX_LEVEL := 60
@@ -67,8 +69,8 @@ static func premium_word(id: String) -> String:
 ## kind „mp_games“: so viele Mehrspieler-Kämpfe gespielt; „trophies“: so viele Pokale einmal erreicht (400 = Silber-Liga).
 const MODE_ONLY := 9000
 const HERO_MODE_UNLOCK := {
-	# bleibt bei 10 Kämpfen (E5, Entscheidung des Nutzers vom 02.12.2026: Pip soll etwas dauern – mit 3 freien
-	# Kämpfen am Tag frühestens am vierten Tag)
+	# bleibt bei 10 Kämpfen (E5, Entscheidung des Nutzers vom 02.12.2026: Pip soll etwas dauern – mit 2 freien
+	# Kämpfen am Tag frühestens am fünften Tag)
 	"pip": {"kind": "mp_games", "need": 10, "old_level": 13, "short": "10× Mehrspieler", "hint": "Mehrspieler-Kämpfe",
 		"long": "Spiele 10 Mehrspieler-Kämpfe"},
 	"nova": {"kind": "trophies", "need": 400, "old_level": 16, "short": "Silber-Liga erreichen", "hint": "Silber-Liga",

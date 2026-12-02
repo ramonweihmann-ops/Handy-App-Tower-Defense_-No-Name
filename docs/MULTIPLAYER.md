@@ -130,6 +130,7 @@ https://claude.ai/artifact/Ty9zFL7SUdZUJSW1GS22TM
 | E4 Obergrenze | höchstens 10 gekaufte Kämpfe am Tag; Vorrat gekaufter Zellen höchstens 100 |
 | E5 Pip | **bleibt bei 10** Mehrspieler-Kämpfen (Vorschlag 9 abgelehnt: „Pip soll etwas dauern, bis man ihn bekommt“); Nova bleibt |
 | E6 Überleben | nach den 2 freien Läufen 5 Kampfzellen statt Energie (kommt mit Stufe B) |
+| Nachtrag | **Am 02.12.2026 abends gesenkt: höchstens 10 kostenlose Kampfzellen am Tag** (2 freie Kämpfe statt 3, „sonst wird die Fightquote zu hoch“). `CELL_DAILY = 10`; die Kampfzelle aus der Tagesmission ist deshalb ausgeschaltet (`CELL_MISSION_CHANCE = 0`), die Mechanik bleibt im Code |
 | E7 Belohnung | **Vorschlag abgelehnt („zu viele Kampfzellen“):** keine Zellen beim Aufstieg, keine in der Saisontruhe. Nur die Tagesmissionen können per Zufall eine bereitstellen, sonst gibt es Zellen nur geschenkt (täglich) oder gekauft. Gebaut: An der Hälfte der Tage trägt eine der drei Tagesmissionen 1 Kampfzelle (Anteil und Menge von Claude gewählt, `CELL_MISSION_CHANCE`, `CELL_MISSION_AMOUNT`); die Mission zeigt dann die Zelle an ihrem Belohnungsfeld |
 | E8 Start | einmalig 30 Kampfzellen für vorhandene Spieler; Computergegner im Pilot kosten dasselbe |
 
@@ -153,7 +154,7 @@ nach Kampfkraft und Kontoname (alles ohne Server), D echte Spieler (Server, lauf
 - Symbol: `game/ui/icons/cells.webp`, gerendert mit `tools/icons/kampfzelle.py` (mintgrüne Zelle, gelber Blitz).
 - Spielstände von vor den Kampfzellen bekommen einmal 30 Zellen in den Vorrat und beim nächsten Öffnen des Menüs eine
   kurze Erklärung (`cells_notice`).
-- Pip bleibt bei 10 Mehrspieler-Kämpfen (`HERO_MODE_UNLOCK`), mit den freien Kämpfen also frühestens am vierten Tag.
+- Pip bleibt bei 10 Mehrspieler-Kämpfen (`HERO_MODE_UNLOCK`), mit 2 freien Kämpfen am Tag also frühestens am fünften Tag.
 - Tagesmission mit Kampfzelle: `Save.missions()` lost sie mit dem Tag aus (`cell`), `Save.mission_cells()`,
   Anzeige in `board_missionen.gd`; Prüfbild `--menushot=bild.png,kampf,mission-zelle`.
 - Prüfung: `godot --headless --path game -- --zellencheck` (`game/tests/cells_check.gd`, läuft in `scripts/test.sh`);
@@ -161,8 +162,7 @@ nach Kampfkraft und Kontoname (alles ohne Server), D echte Spieler (Server, lauf
 
 Noch offen:
 
-- Bestätigung durch den Nutzer: Anteil und Menge der Kampfzelle aus der Tagesmission (heute: jeder zweite Tag, 1
-  Zelle) und die Mengen der Saisontruhen.
+- Bestätigung durch den Nutzer: die Mengen der Saisontruhen (liegen ihm seit 02.12.2026 zur Abstimmung vor).
 - E6 Überleben (5 Kampfzellen nach den 2 freien Läufen) kommt mit dem Überleben-Modus (Stufe B).
 - Ligen mit Stufen (zweiter Teil von Stufe A) sind seit 02.12.2026 gebaut, siehe `docs/WETTBEWERB.md`, Abschnitt 2;
   dabei wird auch die Saisontruhe erstmals ausgelöst.
