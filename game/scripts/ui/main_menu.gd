@@ -139,6 +139,7 @@ func refresh() -> void:
 	show_tab(current_tab)
 	if updater:
 		updater.check()
+	show_cells_notice.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -530,6 +531,10 @@ func open_energy() -> void:
 	_open_energy()
 
 
+func open_cells() -> void:
+	_open_cells()
+
+
 func open_settings() -> void:
 	_open_settings()
 
@@ -715,7 +720,7 @@ func _next_success() -> void:
 
 ## Passendes Symbol zu einer Belohnung ({type, amount}).
 static func reward_icon(r: Dictionary) -> String:
-	return {"gold": "gold", "gems": "gem", "stars": "star", "energy": "energy"}.get(r.get("type", ""), "cards")
+	return {"gold": "gold", "gems": "gem", "stars": "star", "energy": "energy", "cells": "cells"}.get(r.get("type", ""), "cards")
 
 
 func toast(text: String) -> void:
@@ -1582,6 +1587,66 @@ func _open_energy() -> void:
 	v.add_child(UiKit.secondary(UiKit.button("Schließen", _close_modal, 400)))
 
 
+## Kampfzellen (Ausdauer des Mehrspielers): Stand, Regeln und Nachladen gegen Edelsteine
+func _open_cells() -> void:
+	var v := _modal_box("Kampfzellen")
+	var free := Save.cells_free()
+	var stock := Save.cells_stock()
+	var txt := "Jeder Mehrspieler-Kampf kostet %d Kampfzellen. Jeden Tag um Mitternacht bekommst du %d geschenkt. Was davon übrig bleibt, verfällt. Gekaufte und gewonnene Zellen bleiben in deinem Vorrat." % [MetaData.CELL_COST, MetaData.CELL_DAILY]
+	txt += "\n\nHeute geschenkt: %d  ·  Vorrat: %d" % [free, stock]
+	var block := Save.cells_block()
+	if block == "limit":
+		txt += "\n\nFür heute hast du alle %d Kämpfe aus dem Vorrat gespielt. Morgen geht es weiter!" % (MetaData.CELL_STOCK_DAY / MetaData.CELL_COST)
+	elif block == "leer":
+		txt += "\n\nFür heute sind deine Kampfzellen aufgebraucht. Morgen bekommst du wieder %d – oder du lädst jetzt nach:" % MetaData.CELL_DAILY
+	else:
+		txt += "\n\nDas reicht heute noch für %d %s." % [Save.cells_fights(), "Kampf" if Save.cells_fights() == 1 else "Kämpfe"]
+	v.add_child(_wrap_left(txt, 22))
+	var full := false
+	for k in MetaData.CELL_PACKS.size():
+		var p: Dictionary = MetaData.CELL_PACKS[k]
+		var fights := int(p["cells"]) / MetaData.CELL_COST
+		var buy := UiKit.button("%d Zellen · %d %s · %d Edelsteine" % [int(p["cells"]), fights, "Kampf" if fights == 1 else "Kämpfe", int(p["gems"])], func() -> void:
+			_close_modal()
+			if Save.cells_buy(k):
+				celebrate("cells", "+%d Kampfzellen" % int(MetaData.CELL_PACKS[k]["cells"]), Color(0.45, 0.95, 0.75))
+			_refresh_boards()
+		, 400)
+		var why := Save.cells_pack_block(k)
+		buy.disabled = why != ""
+		full = full or why == "voll"
+		v.add_child(buy)
+	if full:
+		v.add_child(_wrap_left("Mehr als %d Zellen passen nicht in den Vorrat." % MetaData.CELL_STOCK_MAX, 19, UiKit.C_MUTED))
+	v.add_child(UiKit.secondary(UiKit.button("Testphase: kostenlos auffüllen", func() -> void:
+		var c := Save.cells()
+		c["free"] = MetaData.CELL_DAILY
+		c["used"] = 0
+		Save.save_game()
+		_close_modal()
+		toast("Kampfzellen aufgefüllt (Testphase)")
+		_refresh_boards()
+	, 400)))
+	v.add_child(UiKit.secondary(UiKit.button("Schließen", _close_modal, 400)))
+
+
+## Einmalige Erklärung für Spielstände von vor den Kampfzellen (mit dem geschenkten Vorrat)
+func show_cells_notice() -> void:
+	if not Save.cells_notice() or _modal != null:
+		return
+	Save.cells_notice_done()
+	_info("Neu: Kampfzellen", "Der Mehrspieler hat jetzt seine eigene Ausdauer: Kampfzellen. Deine Energie gehört damit ganz dem Abenteuer.\n\nJeden Tag bekommst du %d Kampfzellen geschenkt, ein Kampf kostet %d. Zum Start liegen %d Kampfzellen extra in deinem Vorrat – viel Erfolg in der Liga, Kommandant!" % [MetaData.CELL_DAILY, MetaData.CELL_COST, MetaData.CELL_START_GIFT])
+
+
+## Offene Fenster neu anzeigen (z. B. nach dem Nachladen von Kampfzellen)
+func _refresh_boards() -> void:
+	for b in _boards:
+		if is_instance_valid(b) and b is MockScreen:
+			(b as MockScreen).refresh()
+	if is_instance_valid(_mock):
+		_mock.refresh()
+
+
 func _open_bestiary() -> void:
 	var lines := []
 	for wi in GameData.WORLDS.size():
@@ -1675,7 +1740,7 @@ func show_rewards(title: String, text: String, rewards: Array) -> void:
 	var gold := false
 	for r in rewards:
 		var row := HBoxContainer.new()
-		var icon_kind: String = {"gold": "gold", "gems": "gem", "stars": "star", "pass": "pass"}.get(r["type"], "cards")
+		var icon_kind: String = {"gold": "gold", "gems": "gem", "stars": "star", "pass": "pass", "cells": "cells"}.get(r["type"], "cards")
 		gold = gold or r["type"] == "gold"
 		row.add_child(Icon.make(icon_kind, 36))
 		row.add_child(UiKit.label(str(r["text"]), 21, UiKit.C_TEXT, HORIZONTAL_ALIGNMENT_LEFT))

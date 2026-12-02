@@ -7,6 +7,24 @@ const ENERGY_MAX := 30
 const ENERGY_COST := 5
 ## Sekunden pro Energiepunkt
 const ENERGY_REGEN := 240
+
+# --- Kampfzellen: eigene Ausdauer nur für den Mehrspieler (Idee des Nutzers vom 02.12.2026, docs/MULTIPLAYER.md) ---
+# Die Energie bleibt allein für das Abenteuer. Jeden Tag gibt es geschenkte Zellen (verfallen um Mitternacht),
+# dazu einen Vorrat aus gekauften und gewonnenen Zellen (verfällt nicht).
+## Geschenkte Kampfzellen je Tag und Kosten je Mehrspieler-Kampf (Wunsch des Nutzers: 15 und 5 = 3 freie Kämpfe)
+const CELL_DAILY := 15
+const CELL_COST := 5
+## Pakete im Tausch gegen Edelsteine (vom Nutzer am 02.12.2026 entschieden: 40 / 90 / 270)
+const CELL_PACKS := [{"cells": 5, "gems": 40}, {"cells": 15, "gems": 90}, {"cells": 50, "gems": 270}]
+## Vorschläge von Claude, vom Nutzer noch nicht bestätigt (E4, E7, E8 in docs/MULTIPLAYER.md) – hier an einer Stelle:
+## aus dem Vorrat höchstens so viele Zellen am Tag einsetzen (50 = 10 Kämpfe zusätzlich zu den 3 freien)
+const CELL_STOCK_DAY := 50
+## mehr als so viele Zellen lassen sich nicht auf Vorrat kaufen (Gewinne dürfen darüber hinausgehen)
+const CELL_STOCK_MAX := 100
+## einmaliges Geschenk für Spielstände, die es vor den Kampfzellen schon gab
+const CELL_START_GIFT := 30
+## Gewinn beim ersten Aufstieg in eine Liga
+const CELL_LEAGUE_UP := 15
 ## Seit Schritt 2 (Level 51–150) bis 60; die Kommandozentrale gibt die Grenze vor (hero_cap)
 const HERO_MAX_LEVEL := 60
 
@@ -45,8 +63,9 @@ static func premium_word(id: String) -> String:
 ## kind „mp_games“: so viele Mehrspieler-Kämpfe gespielt; „trophies“: so viele Pokale einmal erreicht (400 = Silber-Liga).
 const MODE_ONLY := 9000
 const HERO_MODE_UNLOCK := {
-	"pip": {"kind": "mp_games", "need": 10, "old_level": 13, "short": "10× Mehrspieler", "hint": "Mehrspieler-Kämpfe",
-		"long": "Spiele 10 Mehrspieler-Kämpfe"},
+	# 9 statt 10 Kämpfe (Vorschlag E5, 02.12.2026): mit 3 freien Kämpfen am Tag ist Pip nach genau 3 Tagen im Team
+	"pip": {"kind": "mp_games", "need": 9, "old_level": 13, "short": "9× Mehrspieler", "hint": "Mehrspieler-Kämpfe",
+		"long": "Spiele 9 Mehrspieler-Kämpfe"},
 	"nova": {"kind": "trophies", "need": 400, "old_level": 16, "short": "Silber-Liga erreichen", "hint": "Silber-Liga",
 		"long": "Erreiche im Mehrspieler die Silber-Liga"},
 }
@@ -56,7 +75,7 @@ static func is_mode_hero(id: String) -> bool:
 	return HERO_MODE_UNLOCK.has(id)
 
 
-## Bedingung auf der Heldenkarte: „Level 5 gewinnen“, „10 Mehrspieler-Kämpfe“ oder „Premium-Heldin“
+## Bedingung auf der Heldenkarte: „Level 5 gewinnen“, „9× Mehrspieler“ oder „Premium-Heldin“
 static func hero_unlock_text(id: String) -> String:
 	if is_premium(id):
 		return "Premium · nur mit Edelsteinen"
@@ -65,7 +84,7 @@ static func hero_unlock_text(id: String) -> String:
 	return "Level %d gewinnen" % int(HERO_UNLOCK.get(id, 0))
 
 
-## Bedingung als ganzer Satz (Menüs): „Gewinne Level 5“ oder „Spiele 10 Mehrspieler-Kämpfe“
+## Bedingung als ganzer Satz (Menüs): „Gewinne Level 5“ oder „Spiele 9 Mehrspieler-Kämpfe“
 static func hero_unlock_sentence(id: String) -> String:
 	if is_mode_hero(id):
 		return str(HERO_MODE_UNLOCK[id]["long"])
@@ -396,9 +415,11 @@ const DAILY_REWARDS := [
 ## Treue-Truhe alle 7 Tage am Stück (zusammen mit Tag 7: 70 Edelsteine je Woche wie bisher)
 const LOYALTY_CHEST := [{"type": "gems", "amount": 20}, {"type": "cards", "amount": 8}]
 ## Saison-Truhen der Multiplayer-Liga (goldene für die ersten Plätze, sonst silberne)
-const MP_CHEST_GOLD := [{"type": "gems", "amount": 40}, {"type": "gold", "amount": 1500}, {"type": "cards", "amount": 12}]
-const MP_CHEST_SILVER := [{"type": "gems", "amount": 15}, {"type": "gold", "amount": 600}, {"type": "cards", "amount": 5}]
+## (Kampfzellen darin: Vorschlag E7, noch nicht bestätigt)
+const MP_CHEST_GOLD := [{"type": "gems", "amount": 40}, {"type": "gold", "amount": 1500}, {"type": "cards", "amount": 12}, {"type": "cells", "amount": 30}]
+const MP_CHEST_SILVER := [{"type": "gems", "amount": 15}, {"type": "gold", "amount": 600}, {"type": "cards", "amount": 5}, {"type": "cells", "amount": 15}]
 
 const REWARD_NAMES := {
 	"gold": "Gold", "gems": "Edelsteine", "cards": "Heldenkarten", "stars": "Sterne", "energy": "Energie",
+	"cells": "Kampfzellen",
 }

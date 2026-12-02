@@ -41,6 +41,13 @@ func _draw() -> void:
 			var pts := PackedVector2Array([c + Vector2(r * 0.15, -r * 0.9), c + Vector2(-r * 0.55, r * 0.1), c + Vector2(-r * 0.05, r * 0.1),
 				c + Vector2(-r * 0.2, r * 0.9), c + Vector2(r * 0.55, -r * 0.15), c + Vector2(r * 0.05, -r * 0.15)])
 			draw_colored_polygon(pts, Color(0.45, 1.0, 0.4))
+		"cells":
+			# Kampfzelle: mintgrüne Energiezelle mit dunklen Ringen, Kappe und gelbem Blitz
+			draw_rect(Rect2(c + Vector2(-r * 0.2, -r * 0.98), Vector2(r * 0.4, r * 0.2)), Color(0.7, 0.9, 0.9))
+			draw_rect(Rect2(c + Vector2(-r * 0.55, -r * 0.82), Vector2(r * 1.1, r * 1.72)), Color(0.05, 0.3, 0.36))
+			draw_rect(Rect2(c + Vector2(-r * 0.5, -r * 0.6), Vector2(r * 1.0, r * 1.28)), Color(0.3, 0.9, 0.65))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(r * 0.1, -r * 0.45), c + Vector2(-r * 0.3, r * 0.08), c + Vector2(-r * 0.03, r * 0.08),
+				c + Vector2(-r * 0.12, r * 0.5), c + Vector2(r * 0.3, -r * 0.08), c + Vector2(r * 0.03, -r * 0.08)]), Color(1.0, 0.86, 0.2))
 		"star":
 			_star(c, r * 0.9, Color(1.0, 0.82, 0.25))
 		"cards":

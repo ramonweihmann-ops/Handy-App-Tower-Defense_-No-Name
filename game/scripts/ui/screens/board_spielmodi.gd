@@ -13,6 +13,10 @@ func _init(m: MainMenu) -> void:
 
 func bind() -> void:
 	set_text("1.228", MockScreen.num(Save.trophies()))
+	# Mehrspieler kostet Kampfzellen statt Energie: Kopfleiste und Kosten am Knopf umstellen
+	use_cells_top()
+	cells_on_button("MP-Gegnersuche.dc.html", Rect2i(428, 91, 26, 35))
+	set_text("5", str(MetaData.CELL_COST))
 	if _test_btn == null:
 		_test_btn = Button.new()
 		_test_btn.text = "TESTKARTE"
@@ -32,8 +36,8 @@ func handle(b: Dictionary) -> bool:
 		menu.close_board(self)
 		return true
 	if href == "MP-Gegnersuche.dc.html":
-		if Save.energy() < MetaData.ENERGY_COST:
-			menu.open_energy()
+		if not Save.cells_can_pay():
+			menu.open_cells()
 			return true
 		menu.close_board(self)
 		menu.open_mp_search()

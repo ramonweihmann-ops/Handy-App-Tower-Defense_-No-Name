@@ -29,6 +29,10 @@ func bind() -> void:
 	set_text("1.228", MockScreen.num(t))
 	set_text("BRONZE-LIGA", MpData.league_name(t).to_upper())
 	set_text("Saison endet in 3 Tagen 7 Std.", MpData.season_left_text(int(Time.get_unix_time_from_system())))
+	# Mehrspieler kostet Kampfzellen statt Energie: Kopfleiste und Kosten am Knopf umstellen
+	use_cells_top()
+	cells_on_button("MP-Gegnersuche.dc.html", Rect2i(459, 106, 30, 40))
+	set_text("5", str(MetaData.CELL_COST))
 	if rows.size() >= 3:
 		set_text("Orion_X", str(rows[0]["name"]))
 		set_text("3.306", MockScreen.num(int(rows[0]["trophies"])))
@@ -51,8 +55,8 @@ func handle(b: Dictionary) -> bool:
 	var href := str(b.get("href", ""))
 	var label := str(b.get("label", ""))
 	if href == "MP-Gegnersuche.dc.html":
-		if Save.energy() < MetaData.ENERGY_COST:
-			menu.open_energy()
+		if not Save.cells_can_pay():
+			menu.open_cells()
 			return true
 		menu.close_board(self)
 		menu.open_mp_search()
@@ -62,7 +66,7 @@ func handle(b: Dictionary) -> bool:
 			menu.close_board(self)
 			return true
 		"So funktioniert die Liga":
-			menu.info("Die Liga", "Im Multiplayer kämpfst du mit drei anderen Kommandanten um Pokale: Platz 1 und 2 bringen Pokale, auf den hinteren Plätzen können welche verloren gehen. Mit genug Pokalen steigst du in die nächste Liga auf. Am Ende jeder Saison (alle zwei Wochen) gibt es eine Truhe: eine goldene bis Platz %d, sonst eine silberne." % MpData.GOLD_CHEST_RANKS)
+			menu.info("Die Liga", "Im Multiplayer kämpfst du mit drei anderen Kommandanten um Pokale: Platz 1 und 2 bringen Pokale, auf den hinteren Plätzen können welche verloren gehen. Mit genug Pokalen steigst du in die nächste Liga auf. Am Ende jeder Saison (alle zwei Wochen) gibt es eine Truhe: eine goldene bis Platz %d, sonst eine silberne.\n\nJeder Kampf kostet %d Kampfzellen. Jeden Tag bekommst du %d geschenkt." % [MpData.GOLD_CHEST_RANKS, MetaData.CELL_COST, MetaData.CELL_DAILY])
 			return true
 		"Letzte Kämpfe":
 			menu.info("Letzte Kämpfe", _history_text())

@@ -285,6 +285,9 @@ func _parse_args() -> void:
 			var ec: Node = load("res://tests/event_check.gd").new()
 			ec.set("main", self)
 			add_child.call_deferred(ec)
+		elif arg == "--zellencheck":
+			var zc: Node = load("res://tests/cells_check.gd").new()
+			add_child.call_deferred(zc)
 		elif arg == "--ultcheck":
 			var uc: Node = load("res://tests/ult_check.gd").new()
 			uc.set("main", self)
@@ -838,6 +841,19 @@ func _process(delta: float) -> void:
 					menu.show_tab(parts[1])
 					if parts[2].get_slice_count(":") > 2:
 						show_planet(lv, func() -> void: pass)
+				elif parts.size() > 2 and parts[2].begins_with("zellen"):
+					# Fenster „Kampfzellen“ fürs Bild, z. B. --menushot=bild.png,kampf,zellen[:leer|:hinweis];
+					# „leer“: Zellen aufgebraucht, „hinweis“: die einmalige Erklärung (nur für Prüfbilder: ändert den Spielstand)
+					menu.show_tab(parts[1])
+					menu.open_board("Spielmodi.dc.html")
+					var how := parts[2].get_slice(":", 1) if parts[2].get_slice_count(":") > 1 else ""
+					if how == "hinweis":
+						Save.data["cells_notice"] = true
+						menu.show_cells_notice()
+					else:
+						if how == "leer":
+							Save.data["cells"] = {"date": Save.today(), "free": 0, "stock": 0, "used": 0}
+						menu.open_cells()
 				elif parts.size() > 2 and parts[2].begins_with("scroll:"):
 					# Liste eines Reiters verschieben fürs Bild, z. B. --menushot=bild.png,sammlung,scroll:400
 					menu.show_tab(parts[1])
@@ -996,9 +1012,11 @@ func show_planet(n: int, then: Callable) -> void:
 func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null) -> void:
 	if multi:
 		test_run = {}
-	if test_run.is_empty() and not _autotest and not Save.use_energy(MetaData.ENERGY_COST):
-		show_menu()
-		return
+	# Abenteuer kostet Energie, der Mehrspieler Kampfzellen (eigene Ausdauer, seit Dezember 2026)
+	if test_run.is_empty() and not _autotest:
+		if not (Save.use_cells() if multi else Save.use_energy(MetaData.ENERGY_COST)):
+			show_menu()
+			return
 	mp = multi
 	mp_match = found
 	level = n
@@ -1748,6 +1766,8 @@ func _finish_mp(out: bool) -> void:
 	for id in locked_before:
 		if Save.hero_unlocked(id):
 			menu.toast("%s ist jetzt im Team! Freigespielt im Mehrspieler." % GameData.HEROES[id]["name"])
+	if int(Save.mp().get("league_up", 0)) > 0:
+		menu.toast("Aufstieg in die %s! +%d Kampfzellen" % [MpData.league_name(Save.trophies()), int(Save.mp()["league_up"])])
 	var rewards := _grant_mp_rewards(place)
 	rewards["delta"] = delta
 	rewards["place"] = place
@@ -1758,7 +1778,13 @@ func _finish_mp(out: bool) -> void:
 	Sfx.play("win" if place <= 2 else "lose", 0.0)
 	hud.visible = false
 	var r := MpResultScreen.new(rewards)
-	r.again_pressed.connect(func() -> void: menu.open_mp_search())
+	r.again_pressed.connect(func() -> void:
+		# ohne Kampfzellen zurück ins Menü und dort das Nachladen anbieten
+		if Save.cells_can_pay():
+			menu.open_mp_search()
+		else:
+			show_menu()
+			menu.open_cells())
 	r.ranking_pressed.connect(func() -> void:
 		show_menu()
 		menu.open_board("Rangliste.dc.html"))

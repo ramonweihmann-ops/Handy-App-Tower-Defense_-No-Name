@@ -101,7 +101,7 @@ ausgegeben. Deshalb wird das ganze Konzept als Nächstes überarbeitet, erst als
   die Rangliste spannend bleibt.
 - Leitlinie Balancing: Bis Level 30 spielen die Spieler ganz entspannt (erst binden), danach darf es anziehen.
 
-### Eigene Ausdauer für den Mehrspieler (Idee des Nutzers, 02.12.2026 – notiert, noch nicht gebaut)
+### Eigene Ausdauer für den Mehrspieler: Kampfzellen (Idee des Nutzers, 02.12.2026 – gebaut am 02.12.2026)
 
 Der Mehrspieler bekommt eine eigene Ausdauer-Währung, getrennt von der Energie des Abenteuers:
 
@@ -116,8 +116,12 @@ Stand heute zum Vergleich: Ein Mehrspieler-Kampf kostet 5 der gemeinsamen Energi
 einen Punkt nach, `MetaData.ENERGY_MAX`, `ENERGY_COST`, `ENERGY_REGEN`). Damit sind heute weit mehr als 3 Kämpfe am
 Tag kostenlos möglich.
 
-**Vorschlag von Claude (02.12.2026, noch nicht entschieden)** – Konzeptseite mit Mockup:
+**Vorschlag von Claude (02.12.2026)** – Konzeptseite mit Mockup:
 https://claude.ai/artifact/Ty9zFL7SUdZUJSW1GS22TM
+
+Vom Nutzer entschieden sind die Grundregel (15 geschenkt, 5 je Kampf) und die Preise (E3). Die übrigen Punkte sind
+mit den Vorschlagswerten gebaut, damit der Mehrspieler damit erprobt werden kann; jeder ist eine Zeile in
+`MetaData` (`CELL_*`, `HERO_MODE_UNLOCK`, `MP_CHEST_*`) und lässt sich ohne Umbau ändern.
 
 | Punkt | Vorschlag |
 |---|---|
@@ -127,20 +131,38 @@ https://claude.ai/artifact/Ty9zFL7SUdZUJSW1GS22TM
 | E4 Obergrenze | höchstens 10 gekaufte Kämpfe am Tag; Vorrat gekaufter Zellen höchstens 100 |
 | E5 Pip | von 10 auf 9 Mehrspieler-Kämpfe (frei nach 3 Tagen); Nova bleibt |
 | E6 Überleben | nach den 2 freien Läufen 5 Kampfzellen statt Energie |
-| E7 Belohnung | 5 je Tagesmission, 15 beim Liga-Aufstieg, 15 / 30 in der silbernen / goldenen Saisontruhe |
+| E7 Belohnung | 15 beim ersten Aufstieg in eine Liga, 15 / 30 in der silbernen / goldenen Saisontruhe. **Nicht gebaut:** 5 je Tagesmission – das wären 3 weitere freie Kämpfe am Tag und widerspräche dem Wunsch „höchstens 3 freie Kämpfe“ |
 | E8 Start | einmalig 30 Kampfzellen für vorhandene Spieler; Computergegner im Pilot kosten dasselbe |
 
 Geschenkte Zellen kommen um Mitternacht (wie die Gratis-Pakete im Shop) und verfallen, gekaufte nicht. Die Energie
 bleibt allein für das Abenteuer. Fahrplan danach: A Kampfzellen und Ligen mit Stufen, B Überleben, C Gegnersuche
 nach Kampfkraft und Kontoname (alles ohne Server), D echte Spieler (Server, laufende Kosten, eigene Freigabe).
 
-Beim Ausarbeiten zu klären:
+**So ist es gebaut (02.12.2026):**
 
-- Name und Symbol der Währung (Arbeitsname „Ausdauer“).
-- Wann die 15 Aufladungen kommen (feste Uhrzeit oder 24 Stunden nach dem Verbrauch) und ob nicht genutzte verfallen.
-- Nachkaufen: direkt gegen Echtgeld oder über Edelsteine, Preis und Paketgrößen, Obergrenze je Tag ja oder nein.
-- Ob Ausdauer auch als Belohnung vorkommt (Truhen, Liga, Ereignisse).
-- Wirkung auf die Helden über Modi: Pip braucht 10 Mehrspieler-Kämpfe (kostenlos frühestens am 4. Tag), Nova die
-  Silber-Liga (`MetaData.HERO_MODE_UNLOCK`).
-- Verhältnis zum Wettbewerb (`docs/WETTBEWERB.md`: 2 Läufe am Tag frei, danach Energie) und zum Überleben-Modus.
-- Ob Kämpfe gegen Computergegner im Pilot dieselbe Ausdauer kosten.
+- Regeln: `MetaData.CELL_*`; Stand im Spielstand unter `cells` (`date`, `free`, `stock`, `used`), Logik in
+  `save_game.gd` (`cells()`, `use_cells()`, `cells_buy()`, `cells_block()` …). Mit einem neuen Tag (Datum des Geräts)
+  gibt es die geschenkten Zellen neu, nicht genutzte verfallen. Verbraucht werden zuerst die geschenkten, dann der
+  Vorrat. Aus dem Vorrat gehen höchstens 50 Zellen am Tag (10 Kämpfe), kaufen lässt sich bis 100 Zellen Vorrat;
+  gewonnene Zellen dürfen darüber hinausgehen.
+- Der Mehrspieler zieht Kampfzellen ab, das Abenteuer weiter Energie (`main.gd`, `_start`).
+- Anzeige: In „Spielmodi“ und „Rangliste“ steht in der Kopfleiste statt der Energie die Kampfzelle mit
+  „geschenkt+Vorrat“ (z. B. „15+30“), am Knopf die Kosten mit Zelle. Der Blitz gehört in den Mockups zum Bild und wird
+  zur Laufzeit ersetzt (`MockScreen.use_cells_top`, `cells_on_button`). Antippen der Kopfleiste oder ein Start ohne
+  Zellen öffnet das Fenster „Kampfzellen“ (`MainMenu._open_cells`): Stand, Regeln, drei Pakete, in der Testphase
+  zusätzlich „kostenlos auffüllen“.
+- Symbol: `game/ui/icons/cells.webp`, gerendert mit `tools/icons/kampfzelle.py` (mintgrüne Zelle, gelber Blitz).
+- Spielstände von vor den Kampfzellen bekommen einmal 30 Zellen in den Vorrat und beim nächsten Öffnen des Menüs eine
+  kurze Erklärung (`cells_notice`).
+- Pip: 9 statt 10 Mehrspieler-Kämpfe (`HERO_MODE_UNLOCK`), mit den freien Kämpfen also nach drei Tagen.
+- Prüfung: `godot --headless --path game -- --zellencheck` (`game/tests/cells_check.gd`, läuft in `scripts/test.sh`);
+  Prüfbilder: `--menushot=bild.png,kampf,zellen[:leer|:hinweis]`.
+
+Noch offen:
+
+- Bestätigung der Vorschlagswerte E1, E2, E4–E8 durch den Nutzer.
+- E6 Überleben (5 Kampfzellen nach den 2 freien Läufen) kommt mit dem Überleben-Modus (Stufe B).
+- Die Saisontruhe wird noch nirgends ausgelöst (`Save.mp_season_check()` hat keinen Aufrufer) – gehört zu „Ligen mit
+  Stufen“ (Rest von Stufe A).
+- Die Kopfleiste des Hauptbildschirms zeigt weiter nur die Energie; die Kampfzellen stehen in den
+  Mehrspieler-Bildschirmen.

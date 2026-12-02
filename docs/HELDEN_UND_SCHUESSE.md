@@ -369,7 +369,7 @@ Wunsch des Nutzers: Manche Helden sollen sich über die Spielmodi freispielen la
 
 | Held | bisher | jetzt |
 |---|---|---|
-| Pip | Level 13 gewinnen | 10 Mehrspieler-Kämpfe gespielt |
+| Pip | Level 13 gewinnen | 9 Mehrspieler-Kämpfe gespielt (bis 02.12.2026: 10; mit 3 freien Kämpfen am Tag nach drei Tagen) |
 | Nova | Level 16 gewinnen | im Mehrspieler die Silber-Liga erreicht (400 Pokale, einmal erreicht zählt) |
 
 Sofort freischalten für 150 Edelsteine bleibt. `MetaData.HERO_MODE_UNLOCK` (Bedingung und Texte),

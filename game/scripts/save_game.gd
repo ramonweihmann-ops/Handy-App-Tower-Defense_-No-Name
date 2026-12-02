@@ -10,6 +10,8 @@ signal changed
 const PATH := "user://spielstand.cfg"
 
 var test_mode := false
+## Nur für Prüfungen (tests/cells_check.gd): Regeln laufen wie im echten Spiel, aber nichts wird auf die Platte geschrieben
+var no_write := false
 ## Balance-Labor: Im Test wird ein Spielerprofil (Stufen, Upgrades, Helden) nachgestellt.
 ## Dann gelten die Werte aus data statt der neutralen Testwerte; gespeichert wird trotzdem nichts.
 var sim := false
@@ -74,6 +76,8 @@ func default_data() -> Dictionary:
 		"pass_premium": false,
 		"trophies": 0,
 		"mp": {"games": 0, "wins": 0, "history": [], "season": -1, "season_games": 0},
+		# Kampfzellen (Ausdauer des Mehrspielers): geschenkte des Tages, Vorrat, heute aus dem Vorrat eingesetzt
+		"cells": {"date": "", "free": 0, "stock": 0, "used": 0},
 	}
 
 
@@ -99,6 +103,11 @@ func load_game() -> void:
 			# Pip und Nova kommen seit 0.10.56 aus dem Mehrspieler: wer ihr früheres Level gewonnen hat, behält sie
 			if not stored.has("modus_helden"):
 				keep_old_heroes()
+			# Kampfzellen gibt es seit Dezember 2026: wer schon gespielt hat, bekommt einmal einen Vorrat geschenkt
+			# und beim nächsten Öffnen des Menüs eine kurze Erklärung
+			if not stored.has("cells"):
+				data["cells"] = {"date": "", "free": 0, "stock": MetaData.CELL_START_GIFT, "used": 0}
+				data["cells_notice"] = true
 			# Konto „alles frei“: später dazugekommene Talente (z. B. die der vier neueren Champions) gleich voll
 			if account == "voll":
 				for id in MetaData.TALENTS.keys():
@@ -212,7 +221,7 @@ func _neutral() -> bool:
 
 
 func save_game() -> void:
-	if test_mode:
+	if test_mode or no_write:
 		return
 	var cfg := ConfigFile.new()
 	cfg.load(PATH)  # das andere Testkonto nicht überschreiben
@@ -262,6 +271,10 @@ func add(type: String, amount: int) -> void:
 		"energy":
 			_update_energy()
 			data["energy"] = int(data["energy"]) + amount
+		"cells":
+			# gewonnene Kampfzellen gehen in den Vorrat (verfallen nicht)
+			var c := cells()
+			c["stock"] = int(c["stock"]) + amount
 		"cards":
 			# Karten für zufällige freigeschaltete Helden
 			var ids := unlocked_heroes()
@@ -375,6 +388,104 @@ func use_energy(amount: int) -> bool:
 	data["energy"] = int(data["energy"]) - amount
 	save_game()
 	return true
+
+
+# --- Kampfzellen: Ausdauer des Mehrspielers (MetaData.CELL_*) -------------------
+
+## Stand der Kampfzellen: {date, free, stock, used}. Mit einem neuen Tag gibt es die geschenkten Zellen neu
+## (nicht genutzte verfallen) und der Tageszähler für den Vorrat beginnt von vorn.
+func cells() -> Dictionary:
+	var c = data.get("cells")
+	if not c is Dictionary:
+		c = {"date": "", "free": 0, "stock": 0, "used": 0}
+		data["cells"] = c
+	if str(c.get("date", "")) != today():
+		c["date"] = today()
+		c["free"] = MetaData.CELL_DAILY
+		c["used"] = 0
+	return c
+
+
+func cells_free() -> int:
+	return int(cells()["free"])
+
+
+func cells_stock() -> int:
+	return int(cells()["stock"])
+
+
+## Zellen, die heute noch aus dem Vorrat eingesetzt werden dürfen
+func cells_stock_today() -> int:
+	var c := cells()
+	return clampi(MetaData.CELL_STOCK_DAY - int(c["used"]), 0, int(c["stock"]))
+
+
+## So viele Mehrspieler-Kämpfe gehen heute noch (geschenkte Zellen zuerst, dann Vorrat bis zur Tagesgrenze)
+func cells_fights() -> int:
+	return (cells_free() + cells_stock_today()) / MetaData.CELL_COST
+
+
+func cells_can_pay(amount := MetaData.CELL_COST) -> bool:
+	return test_mode or cells_free() + cells_stock_today() >= amount
+
+
+## Warum gerade kein Kampf geht: "" (geht), "limit" (Tagesgrenze für den Vorrat erreicht) oder "leer"
+func cells_block() -> String:
+	if cells_can_pay():
+		return ""
+	var c := cells()
+	if int(c["free"]) + int(c["stock"]) >= MetaData.CELL_COST and int(c["used"]) + MetaData.CELL_COST > MetaData.CELL_STOCK_DAY:
+		return "limit"
+	return "leer"
+
+
+## Kampfzellen für einen Kampf abziehen: erst die geschenkten, den Rest aus dem Vorrat
+func use_cells(amount := MetaData.CELL_COST) -> bool:
+	if test_mode:
+		return true
+	if not cells_can_pay(amount):
+		return false
+	var c := cells()
+	var from_free := mini(int(c["free"]), amount)
+	c["free"] = int(c["free"]) - from_free
+	var rest := amount - from_free
+	c["stock"] = int(c["stock"]) - rest
+	c["used"] = int(c["used"]) + rest
+	save_game()
+	return true
+
+
+## Darf dieses Paket gekauft werden? "" (ja), "gems" (zu wenig Edelsteine) oder "voll" (Vorrat wäre über der Grenze)
+func cells_pack_block(k: int) -> String:
+	var p: Dictionary = MetaData.CELL_PACKS[k]
+	if cells_stock() + int(p["cells"]) > MetaData.CELL_STOCK_MAX:
+		return "voll"
+	if gems() < int(p["gems"]):
+		return "gems"
+	return ""
+
+
+## Paket k kaufen (Edelsteine gegen Kampfzellen im Vorrat)
+func cells_buy(k: int) -> bool:
+	if cells_pack_block(k) != "":
+		return false
+	var p: Dictionary = MetaData.CELL_PACKS[k]
+	if not spend("gems", int(p["gems"])):
+		return false
+	var c := cells()
+	c["stock"] = int(c["stock"]) + int(p["cells"])
+	save_game()
+	return true
+
+
+## Einmalige Erklärung für Spielstände von vor den Kampfzellen: true, solange sie noch nicht gezeigt wurde
+func cells_notice() -> bool:
+	return bool(data.get("cells_notice", false))
+
+
+func cells_notice_done() -> void:
+	data.erase("cells_notice")
+	save_game()
 
 
 # --- Level -------------------------------------------------------------------
@@ -1173,6 +1284,12 @@ func mp_record(place: int, standings: Array) -> int:
 	var before := trophies()
 	var d := MpData.trophy_delta(before, place)
 	if not test_mode:
+		# erster Aufstieg in eine Liga: Kampfzellen als Gewinn (einmal je Liga, deshalb der Vergleich mit dem Bestwert)
+		var best_before := maxi(int(m.get("best_trophies", 0)), before)
+		m["league_up"] = 0
+		if MpData.league_index(before + d) > MpData.league_index(best_before):
+			add("cells", MetaData.CELL_LEAGUE_UP)
+			m["league_up"] = MetaData.CELL_LEAGUE_UP
 		data["trophies"] = before + d
 		m["best_trophies"] = maxi(int(m.get("best_trophies", 0)), before + d)
 		m["games"] = int(m["games"]) + 1

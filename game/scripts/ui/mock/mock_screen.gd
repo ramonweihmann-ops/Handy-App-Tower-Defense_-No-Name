@@ -22,6 +22,15 @@ var _nav_bar: NavBar
 var top_texts := {}
 var _tick := 0.0
 
+## Kampfzellen statt Energie (Bildschirme des Mehrspielers, seit Dezember 2026). Der Blitz gehört im Mockup zum Bild
+## und wird deshalb überdeckt bzw. im Knopfbild übermalt.
+const CELL_ICON := "res://ui/icons/cells.webp"
+## Blitz der Kopfleiste und die ganze Energie-Pille (Mockup-Punkte; in allen Bildschirmen an derselben Stelle)
+const TOP_BOLT := Rect2(76, 20, 18, 22)
+const TOP_PILL := Rect2(68, 12, 84, 37)
+const TOP_PILL_COLOR := Color8(12, 8, 32)
+var _cells_top := false
+
 
 func _init(screen_name: String, m: MainMenu, top := {}) -> void:
 	super(screen_name)
@@ -141,9 +150,74 @@ func handle(_b: Dictionary) -> bool:
 	return false
 
 
+## Kopfleiste auf Kampfzellen umstellen: Zelle über dem Blitz, Wert „geschenkt+Vorrat“; Antippen öffnet das Nachladen
+func use_cells_top() -> void:
+	if _cells_top or not top_texts.has("energy"):
+		return
+	_cells_top = true
+	var cover := ColorRect.new()
+	cover.color = TOP_PILL_COLOR
+	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place_at(cover, TOP_BOLT)
+	var ic := TextureRect.new()
+	ic.texture = load(CELL_ICON)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place_at(ic, Rect2(73, 19, 24, 24))
+	var tap := Button.new()
+	tap.flat = true
+	tap.focus_mode = Control.FOCUS_NONE
+	tap.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	tap.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+	tap.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+	tap.pressed.connect(func() -> void:
+		Sfx.play("click")
+		menu.open_cells())
+	place_at(tap, TOP_PILL, true)
+	refresh_top()
+
+
+## Anzeige der Kampfzellen: geschenkte des Tages, dahinter der Vorrat (nur wenn es einen gibt)
+static func cells_text() -> String:
+	var stock := Save.cells_stock()
+	return "%d+%d" % [Save.cells_free(), stock] if stock > 0 else str(Save.cells_free())
+
+
+## Kosten-Chip eines Knopfes von Energie auf Kampfzellen umstellen. Der Blitz ist Teil des Knopfbildes: Er wird Zeile
+## für Zeile mit der Farbe links daneben übermalt (Chip oder Knopf), dann kommt die Zelle an seine Stelle.
+## bolt: Rechteck des Blitzes im Knopfbild (Bildpunkte des Bildes, nicht Mockup-Punkte)
+func cells_on_button(key: String, bolt: Rect2i) -> void:
+	var b := button(key)
+	if b == null or b.texture == null or b.has_meta("zellen"):
+		return
+	var img := b.texture.get_image()
+	if img == null:
+		return
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var r := bolt.grow(3).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	for y in range(r.position.y, r.end.y):
+		var c := img.get_pixel(maxi(0, r.position.x - 1), y)
+		for x in range(r.position.x, r.end.x):
+			img.set_pixel(x, y, c)
+	var icon := (load(CELL_ICON) as Texture2D).get_image()
+	if icon.is_compressed():
+		icon.decompress()
+	icon.convert(Image.FORMAT_RGBA8)
+	var side := bolt.size.y + 4
+	icon.resize(side, side, Image.INTERPOLATE_LANCZOS)
+	var at := bolt.position + (bolt.size - Vector2i(side, side)) / 2
+	img.blend_rect(icon, Rect2i(0, 0, side, side), at)
+	b.texture = ImageTexture.create_from_image(img)
+	b.set_meta("zellen", true)
+	b.queue_redraw()
+
+
 func refresh_top() -> void:
 	if top_texts.has("energy"):
-		set_text(top_texts["energy"], "%d/%d" % [Save.energy(), Save.energy_max()])
+		set_text(top_texts["energy"], cells_text() if _cells_top else "%d/%d" % [Save.energy(), Save.energy_max()])
 	if top_texts.has("gold"):
 		set_text(top_texts["gold"], num_short(Save.gold()))
 	if top_texts.has("gems"):
