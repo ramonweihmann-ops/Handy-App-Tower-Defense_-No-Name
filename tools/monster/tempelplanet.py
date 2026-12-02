@@ -170,7 +170,7 @@ def maskenflieger(arm, body):
 
     # --- Kern: Oberkopf und Untergesicht
     stone.append(give(tslab("Oberkopf", P([(500, 205), (780, 205), (842, 272), (842, 402), (438, 402), (438, 272)]), YF, 0.24, 0.88, dome_back=0.04, bevel=0.016), M["sand_lo"]))
-    low_parts = [tslab("Untergesicht", P([(436, 398), (844, 398), (836, 660), (742, 718), (538, 718), (444, 660)]), YF, 0.22, 0.85, dome=0.02, dome_back=0.04, bevel=0.016)]
+    stone.append(give(tslab("Untergesicht", P([(436, 398), (844, 398), (836, 660), (742, 718), (538, 718), (444, 660)]), YF, 0.22, 0.85, dome=0.02, dome_back=0.04, bevel=0.016), M["sand"]))
     # --- Stirnband: zwei Schenkel, außen hoch und breit, zur Mitte vorgezogen
     r = [(825, 262), (897, 385), (862, 457), (640, 472), (640, 328)]
     pts = []
@@ -188,21 +188,25 @@ def maskenflieger(arm, body):
     for s_ in (-1, 1):
         c = L(640 + s_ * 102, 481); c.y = YF
         plain += eye("Auge%d" % s_, c, (0, -1, 0), 0.12, M, look_in=0.28, look_down=0.12, squash=0.36, iris=0.68)
-    # --- Nase, Oberlippe, Kinn
-    n_ = P([(600, 468), (680, 468), (697, 582), (583, 582)])
-    nose = hull("Nase", [(x, -0.3, z) for x, z in n_] + [(x, -0.2, z) for x, z in n_] + [(0.0, -0.37, n_[0][1]), (0.0, -0.44, n_[2][1])], bevel=0.011)
-    low_parts.append(nose)
-    low_parts.append(tslab("Oberlippe", P([(585, 588), (695, 588), (700, 642), (580, 642)]), -0.36, -0.2, 1.0, bevel=0.011))
-    low_parts.append(tslab("Kinn", P([(588, 642), (692, 642), (724, 716), (702, 768), (578, 768), (556, 716)]), -0.4, -0.05, 0.9, dome=0.02, bevel=0.016))
-    # (Kommentar 02.12.2026: runder, und die Backen sollen wirklich Backen sein – runde Wangen, alles zu einer weich
-    # geformten Fläche verschmolzen; Goldrahmen und türkises Feld liegen gewölbt darauf)
-    for s_ in (-1, 1):
-        cc = L(640 + s_ * 150, 610)
-        low_parts.append(sphere("Backe%d" % s_, (cc.x, -0.2, cc.z), 1.0, (0.2, 0.15, 0.2), segs=(16, 10)))
-    stone.append(soft_merge("Untergesicht", low_parts, M["sand"], voxel=0.016, smooth=7, tris=2600))
-    # --- Wangen: Goldrahmen mit türkisem Feld
-    ch = tslab("Wangenrahmen_R", P([(842, 526), (738, 574), (738, 718), (835, 658)]), -0.365, -0.2, 1.0, dome=0.02, bevel=0.011)
-    ci = tslab("Wangenfeld_R", P([(818, 557), (756, 588), (756, 672), (818, 640)]), -0.4, -0.3, 1.0, dome=0.015, bevel=0.007)
+    # --- Gesichtsmitte (Kommentar 02.12.2026: Mund nicht aus Blöcken, sondern flüssig wie in der Vorlage – ein Streifen
+    #     läuft von der Nasenwurzel über Nase und Oberlippe bis zum Kinn; kleiner Abstand unter der Nase, der Mund ist
+    #     ein Strich mit nach unten gezogenen Winkeln, darunter ein eigenes Kinn; unter den Augen liegen Lidkanten)
+    n_ = P([(612, 462), (668, 462), (696, 584), (584, 584)])
+    nose = hull("Nase", [(x, -0.3, z) for x, z in n_] + [(x, -0.2, z) for x, z in n_] + [(0.0, -0.36, n_[0][1]), (-0.07, -0.43, n_[2][1] + 0.03), (0.07, -0.43, n_[2][1] + 0.03),
+                         (-0.1, -0.4, n_[2][1]), (0.1, -0.4, n_[2][1])], bevel=0.012)
+    stone.append(give(nose, M["sand_hi"]))
+    stone.append(give(tslab("Mittelstreifen", P([(588, 580), (692, 580), (716, 704), (564, 704)]), -0.345, -0.2, 0.97, dome=0.012, bevel=0.012), M["sand_hi"]))
+    for o in both(tslab("Lidkante_R", P([(690, 506), (812, 530), (808, 556), (700, 566)]), -0.335, -0.22, 0.98, bevel=0.01)):
+        stone.append(give(o, M["sand_hi"]))
+    for o in both(tslab("Wangenflaeche_R", P([(700, 566), (736, 574), (732, 700), (716, 704)]), -0.33, -0.2, 0.98, bevel=0.01)):
+        stone.append(give(o, M["sand"]))
+    stone.append(give(tslab("Mund", P([(596, 630), (684, 630), (684, 643), (596, 643)]), -0.374, -0.3, 1.0, bevel=0.003), M["joint"]))
+    for o in both(tslab("Mundwinkel_R", P([(684, 630), (714, 664), (704, 673), (684, 643)]), -0.368, -0.3, 1.0, bevel=0.003)):
+        stone.append(give(o, M["joint"]))
+    stone.append(give(tslab("Kinn", P([(600, 650), (680, 650), (716, 712), (698, 768), (582, 768), (564, 712)]), -0.41, -0.05, 0.9, dome=0.022, bevel=0.016), M["sand"]))
+    # --- Wangen: Goldrahmen mit türkisem Feld, als schräge Flächen am Gesicht
+    ch = tslab("Wangenrahmen_R", P([(840, 530), (734, 578), (730, 716), (835, 658)]), -0.355, -0.2, 1.0, dome=0.012, bevel=0.011)
+    ci = tslab("Wangenfeld_R", P([(818, 560), (754, 590), (752, 674), (818, 640)]), -0.385, -0.3, 1.0, dome=0.01, bevel=0.007)
     stone += [give(o, M["gold"]) for o in both(ch, "Wangenrahmen_L")] + [give(o, M["teal"]) for o in both(ci, "Wangenfeld_L")]
 
     # --- Rückseite: Goldrahmen mit türkisem Feld (damit die Maske auch von hinten gearbeitet ist)
@@ -326,8 +330,6 @@ def skarabaeus(arm, body):
     head.append(give(tslab("Nacken", [(-0.2, 0.31), (0.2, 0.31), (0.23, 0.2), (0.17, 0.06), (-0.17, 0.06), (-0.23, 0.2)], -0.3, -0.12, 1.0, bevel=0.03, segs=2), M["sand_lo"]))
     head.append(give(tslab("Nasenruecken", [(-0.034, 0.2), (0.034, 0.2), (0.05, 0.098), (-0.05, 0.098)], HY - 0.03, HY + 0.05, 1.0, bevel=0.016, segs=2, lift={0: 0.022, 1: 0.022}), M["sand_hi"]))
     head.append(give(tslab("Kieferplatte", [(-0.07, 0.094), (0.07, 0.094), (0.09, 0.054), (0.062, 0.006), (-0.062, 0.006), (-0.09, 0.054)], HY - 0.026, HY + 0.06, 0.95, bevel=0.02, segs=2, lift={3: 0.02, 4: 0.02}, dome=0.01), M["sand_lo"]))
-    for s_ in (-1, 1):
-        head.append(give(tslab("Wange%d" % s_, [(s_ * 0.1, 0.112), (s_ * 0.19, 0.162), (s_ * 0.165, 0.078), (s_ * 0.1, 0.044)], HY - 0.006, HY + 0.05, 1.0, bevel=0.018, segs=2, dome=0.01), M["sand_hi"]))
     bpy.context.view_layer.update()
     bvh = BVHTree.FromObject(kopf, bpy.context.evaluated_depsgraph_get())
     def on_head(x, z, last=[HY]):
@@ -335,12 +337,12 @@ def skarabaeus(arm, body):
         if hit is not None:
             last[0] = hit.y
         return last[0]
-    # Braue: ein geschwungener Strang, innen tief und schmal, außen hoch, Ende nach oben innen eingerollt; halb im Kopf eingelassen
-    path = [(0.02, 0.152, 0.016, 0.02), (0.07, 0.168, 0.03, 0.03), (0.13, 0.198, 0.037, 0.034), (0.186, 0.234, 0.033, 0.032),
-            (0.214, 0.266, 0.02, 0.024), (0.208, 0.288, 0.008, 0.012)]
+    # (Kommentar 02.12.2026: Wangen glatt und gleichmäßig – die kleinen Wangenstücke sind weg; Brauen höher, damit die
+    # Augen ganz zu sehen sind, und kantig wie aus Stein gehauen: ein schräger Balken, außen ein Haken nach oben)
+    yb_ = on_head(0.1, 0.24)
     for s_ in (-1, 1):
-        ctrl = [(s_ * x, on_head(s_ * x, z) - 0.004, z, r, d) for x, z, r, d in path]
-        head.append(give(soft_strand("Braue%d" % s_, ctrl, segs=8, n=4), M["brow"]))
+        head.append(give(tslab("Braue%d" % s_, [(s_ * 0.022, 0.238), (s_ * 0.205, 0.312), (s_ * 0.228, 0.262), (s_ * 0.034, 0.19)], yb_ - 0.05, yb_ + 0.05, 1.0, bevel=0.006), M["brow"]))
+        head.append(give(tslab("Brauenhaken%d" % s_, [(s_ * 0.166, 0.268), (s_ * 0.23, 0.258), (s_ * 0.216, 0.356), (s_ * 0.172, 0.342)], yb_ - 0.046, yb_ + 0.05, 1.0, bevel=0.006), M["brow"]))
         eyes = eye("Auge%d" % s_, (s_ * 0.098, on_head(s_ * 0.098, 0.146) + 0.012, 0.146), (0, -1, 0), 0.056, M, look_in=0.3, look_down=0.1, squash=0.4, iris=0.66, segs=(16, 9))
         plain += rigid(eyes, "Head")
     stone += rigid(head, "Head")
@@ -453,6 +455,7 @@ def steinwaechter(arm, body):
     sand_body(T, R, 321)
     commit(T, strength=1.0)
     cut_head(body)
+    fix_elbows(arm, extra=22.0, lo=38.0, hi=88.0, inward=38.0)             # Arme beim Laufen nach vorn innen statt nach außen (Kommentar 02.12.2026)
     foot_box = {side: part_bbox(body, ("mixamorig:%sFoot" % side, "mixamorig:%sToe" % side)) for side in ("Left", "Right")}
     cut_hands(body)
     cut_part(body, ("mixamorig:LeftFoot", "mixamorig:LeftToe", "mixamorig:RightFoot", "mixamorig:RightToe"))
@@ -462,26 +465,38 @@ def steinwaechter(arm, body):
     B = lambda n, t=0.0: arm.matrix_world @ (arm.data.bones["mixamorig:" + n].head_local.lerp(arm.data.bones["mixamorig:" + n].tail_local, t))
     stone_, plain = [], []
 
-    # --- Kopf
+    # --- Kopf (Kommentar 02.12.2026: der Kopf sitzt auf einem kleinen Hals und kommt nach vorn heraus; Steinform mit
+    #     klaren Kanten: Gesichtsblock, Wangenkanten, Nasenrücken, Schnauze mit Kinn; Mund als Strich mit nach unten
+    #     gezogenen Winkeln; Helmseiten straff am Kopf)
     head = []
     HF = -0.25
-    # (Kommentar 02.12.2026: der Kopf wirkte hart aus Blöcken – die Helmseiten gehen jetzt weich in das Gesicht über)
-    helm_sides = both(tslab("Helmseite_R", [(0.13, 1.63), (0.235, 1.6), (0.27, 1.5), (0.235, 1.4), (0.15, 1.42)], HF + 0.05, 0.22, 0.92, bevel=0.012))
-    face_parts = [tslab("Gesicht", [(-0.15, 1.58), (0.15, 1.58), (0.175, 1.47), (0.13, 1.345), (-0.13, 1.345), (-0.175, 1.47)], HF, 0.2, 0.9, bevel=0.012, lift={0: 0.04, 1: 0.04}),
-                  tslab("Schnauze", [(-0.045, 1.468), (0.045, 1.468), (0.095, 1.41), (0.082, 1.33), (-0.082, 1.33), (-0.095, 1.41)], HF - 0.06, HF + 0.05, 0.95, bevel=0.01, lift={0: 0.025, 1: 0.025})]
-    head.append(soft_merge("Gesicht", face_parts + helm_sides, M["sand"], voxel=0.011, smooth=6, tris=1900))   # Gesicht aus einem Guss
+    head.append(give(tslab("Gesicht", [(-0.15, 1.58), (0.15, 1.58), (0.175, 1.47), (0.14, 1.39), (-0.14, 1.39), (-0.175, 1.47)], HF, 0.2, 0.9, bevel=0.012, lift={0: 0.04, 1: 0.04}), M["sand"]))
+    head.append(give(tslab("Schnauze", [(-0.05, 1.47), (0.05, 1.47), (0.1, 1.415), (0.1, 1.37), (0.075, 1.318), (-0.075, 1.318), (-0.1, 1.37), (-0.1, 1.415)], HF - 0.07, HF + 0.05, 0.95, bevel=0.01, dome=0.012), M["sand_hi"]))
+    head.append(give(tslab("Kinn", [(-0.082, 1.384), (0.082, 1.384), (0.092, 1.362), (0.068, 1.31), (-0.068, 1.31), (-0.092, 1.362)], HF - 0.088, HF + 0.02, 0.95, bevel=0.009, dome=0.008), M["sand"]))
+    head.append(give(tslab("Nasenruecken", [(-0.026, 1.505), (0.026, 1.505), (0.042, 1.452), (-0.042, 1.452)], HF - 0.09, HF + 0.02, 0.95, bevel=0.008, lift={0: 0.03, 1: 0.03}), M["sand_hi"]))
+    for o in both(tslab("Wangenkante_R", [(0.05, 1.45), (0.168, 1.462), (0.16, 1.408), (0.1, 1.4)], HF - 0.03, HF + 0.04, 0.97, bevel=0.008)):
+        head.append(give(o, M["sand_hi"]))
+    for o in both(tslab("Helmseite_R", [(0.135, 1.625), (0.225, 1.6), (0.255, 1.51), (0.225, 1.43), (0.15, 1.45)], HF + 0.04, 0.22, 0.92, bevel=0.008)):
+        head.append(give(o, M["sand_hi"]))
     for o in both(hull("Helmfeld_R", [(0.065, HF + 0.02, 1.6), (0.19, HF + 0.07, 1.585), (0.215, 0.16, 1.6), (0.065, 0.2, 1.62), (0.065, HF + 0.04, 1.685), (0.15, HF + 0.09, 1.665), (0.16, 0.15, 1.68), (0.065, 0.18, 1.71)], bevel=0.01)):
         head.append(give(o, M["teal"]))
     crest = [(-0.09, HF - 0.03, 1.775), (0.09, HF - 0.03, 1.775), (0.056, HF - 0.045, 1.5), (-0.056, HF - 0.045, 1.5), (0, HF - 0.075, 1.79), (0, HF - 0.08, 1.49),
              (-0.075, 0.22, 1.74), (0.075, 0.22, 1.74), (-0.05, 0.24, 1.5), (0.05, 0.24, 1.5), (0, 0.0, 1.81)]
     head.append(give(hull("Helmkamm", crest, bevel=0.012), M["gold"]))
-    for o in both(tslab("Braue_R", [(0.02, 1.512), (0.036, 1.468), (0.18, 1.535), (0.168, 1.585)], HF - 0.055, HF + 0.03, 1.0, bevel=0.009)):
+    for o in both(tslab("Braue_R", [(0.02, 1.512), (0.036, 1.468), (0.18, 1.535), (0.168, 1.585)], HF - 0.055, HF + 0.03, 1.0, bevel=0.007)):
         head.append(give(o, M["brow"]))
-    head.append(give(tslab("Mundspalt", [(-0.06, 1.392), (0.06, 1.392), (0.072, 1.372), (-0.072, 1.372)], HF - 0.064, HF, 1.0, bevel=0.003), M["sand_lo"]))
-    head.append(give(tslab("Hals", [(-0.13, 1.36), (0.13, 1.36), (0.15, 1.24), (-0.15, 1.24)], -0.14, 0.2, 1.0, bevel=0.01), M["joint"]))
+    head.append(give(tslab("Mund", [(-0.052, 1.404), (0.052, 1.404), (0.052, 1.392), (-0.052, 1.392)], HF - 0.096, HF - 0.04, 1.0, bevel=0.003), M["joint"]))
+    for o in both(tslab("Mundwinkel_R", [(0.052, 1.404), (0.092, 1.37), (0.084, 1.362), (0.052, 1.392)], HF - 0.093, HF - 0.04, 1.0, bevel=0.003)):
+        head.append(give(o, M["joint"]))
     for s_ in (-1, 1):
-        plain += rigid(eye("Auge%d" % s_, (s_ * 0.09, HF + 0.004, 1.468), (0, -1, 0), 0.043, M, look_in=0.3, look_down=0.05, squash=0.4, iris=0.66, segs=(14, 8)), "mixamorig:Head")
-    stone_ += rigid(head, "mixamorig:Head")
+        head += eye("Auge%d" % s_, (s_ * 0.09, HF + 0.004, 1.468), (0, -1, 0), 0.043, M, look_in=0.3, look_down=0.05, squash=0.4, iris=0.66, segs=(14, 8))
+    bpy.context.view_layer.update()
+    for o in head:                                                         # Kopf nach vorn und oben: Kinn vor dem Kragen, darunter der Hals
+        o.data.transform(o.matrix_world); o.matrix_world = Matrix()
+        place(o, loc=(0, -0.095, 0.055), pivot=(0, 0.0, 1.3), scale=(1.0, 1.0, 1.0))
+    head.append(give(tslab("Hals", [(-0.125, 1.47), (0.125, 1.47), (0.15, 1.24), (-0.15, 1.24)], -0.25, 0.2, 1.0, bevel=0.012), M["joint"]))
+    plain += rigid([o for o in head if not o.data.materials[0].name.startswith("Ton_")], "mixamorig:Head")
+    stone_ += rigid([o for o in head if o.data.materials[0].name.startswith("Ton_")], "mixamorig:Head")
 
     # --- Schulterplatten: Goldblock, darauf und außen der türkise Block, unten und innen goldene Bänder
     yc = B("LeftArm").y
@@ -628,7 +643,10 @@ def tempelkoloss(arm, body):
                   tslab("Brauenwulst", [(-0.19, 1.555), (0.19, 1.555), (0.17, 1.5), (0.0, 1.47), (-0.17, 1.5)], HF - 0.03, HF + 0.06, 0.96, bevel=0.012)]
     face_parts += both(tslab("Wange_R", [(0.118, 1.49), (0.225, 1.475), (0.22, 1.385), (0.13, 1.395)], HF - 0.035, HF + 0.08, 0.97, bevel=0.01))
     head.append(soft_merge("Gesicht", face_parts, M["sand"], voxel=0.012, smooth=5, tris=2000))
-    head.append(give(tslab("Mundspalt", [(-0.06, 1.392), (0.06, 1.392), (0.07, 1.372), (-0.07, 1.372)], HF - 0.069, HF, 1.0, bevel=0.003), M["sand_lo"]))
+    # (Kommentar 02.12.2026: Mund aggressiver – ein dunkler Strich, dessen Winkel kantig nach unten ziehen)
+    head.append(give(tslab("Mund", [(-0.05, 1.398), (0.05, 1.398), (0.05, 1.384), (-0.05, 1.384)], HF - 0.072, HF, 1.0, bevel=0.003), M["joint"]))
+    for o in both(tslab("Mundwinkel_R", [(0.05, 1.398), (0.094, 1.352), (0.084, 1.344), (0.05, 1.384)], HF - 0.07, HF, 1.0, bevel=0.003)):
+        head.append(give(o, M["joint"]))
     for o in both(tslab("Braue_R", [(0.012, 1.508), (0.03, 1.47), (0.175, 1.522), (0.165, 1.565)], HF - 0.055, HF + 0.03, 1.0, bevel=0.009)):
         head.append(give(o, M["brow"]))
     head.append(give(tslab("Kronenbalken", [(-0.335, 1.66), (0.335, 1.66), (0.345, 1.61), (0.255, 1.535), (-0.255, 1.535), (-0.345, 1.61)], HF - 0.04, 0.3, 0.94, bevel=0.016, segs=2), M["gold"]))
@@ -714,6 +732,15 @@ def tempelkoloss(arm, body):
         ft = [give(hull("Fuss" + side, Q([(0.1, -0.58, 0.0), (0.62, -0.58, 0.0), (0.1, 0.27, 0.0), (0.62, 0.27, 0.0),
                                           (0.14, -0.56, 0.1), (0.58, -0.56, 0.1), (0.16, -0.2, 0.215), (0.56, -0.2, 0.215),
                                           (0.16, 0.23, 0.215), (0.56, 0.23, 0.215)]), bevel=0.022, segs=2), M["sand_hi"])]
+        # (Kommentar 02.12.2026: kleine Stufen am Fuß – Zehenstufe vorn, Sockelstufe innen und an der Ferse, Spannplatte)
+        ft += [give(hull("Zehenstufe" + side, Q([(0.085, -0.64, 0.0), (0.635, -0.64, 0.0), (0.085, -0.4, 0.0), (0.635, -0.4, 0.0),
+                                                 (0.1, -0.63, 0.06), (0.62, -0.63, 0.06), (0.1, -0.4, 0.075), (0.62, -0.4, 0.075)]), bevel=0.014, segs=2), M["sand"]),
+               give(hull("Sockelstufe" + side, Q([(0.045, -0.36, 0.0), (0.2, -0.36, 0.0), (0.045, 0.32, 0.0), (0.2, 0.32, 0.0),
+                                                  (0.06, -0.34, 0.11), (0.2, -0.34, 0.11), (0.06, 0.3, 0.11), (0.2, 0.3, 0.11)]), bevel=0.014, segs=2), M["sand"]),
+               give(hull("Fersenstufe" + side, Q([(0.14, 0.2, 0.0), (0.58, 0.2, 0.0), (0.14, 0.33, 0.0), (0.58, 0.33, 0.0),
+                                                  (0.16, 0.2, 0.13), (0.56, 0.2, 0.13), (0.16, 0.31, 0.13), (0.56, 0.31, 0.13)]), bevel=0.014, segs=2), M["sand"]),
+               give(hull("Spannplatte" + side, Q([(0.21, -0.5, 0.115), (0.51, -0.5, 0.115), (0.23, -0.24, 0.205), (0.49, -0.24, 0.205),
+                                                  (0.22, -0.5, 0.15), (0.5, -0.5, 0.15), (0.24, -0.26, 0.245), (0.48, -0.26, 0.245)]), bevel=0.012, segs=2), M["sand"])]
         stone_ += rigid(ft, "mixamorig:%sFoot" % side)
     pose_hands(arm)
 

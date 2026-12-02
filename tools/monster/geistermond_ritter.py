@@ -135,6 +135,9 @@ def steinritter(arm, body):
     stone_skin(body, (0.34, 0.50, 0.54), 271)
     cut_head(body)
     cut_hands(body)
+    # (Kommentar 02.12.2026: die Arme standen beim Laufen nach außen – Unterarme in allen Bewegungen nach vorn und
+    # zur Körpermitte beugen, die Fäuste kommen vor den Körper)
+    fix_elbows(arm, extra=22.0, lo=38.0, hi=88.0, inward=38.0)
     B = lambda n, t=0.0: bone_pt(arm, "mixamorig:" + n, t)
 
     # --- Kopf: Steinblock mit Schnauze und Wangenplatten, Augen in dunklen Höhlen, Brauen, Helm
@@ -330,8 +333,9 @@ def mondgeist(arm, body):
         pl.append(eye); st.append(sock)
         st.append(give(slab_xz("Braue%d" % s_, [(s_ * 0.022, 1.515), (s_ * 0.03, 1.562), (s_ * 0.212, 1.64), (s_ * 0.22, 1.578)], yf - 0.06, yf + 0.03, bevel=0.009), M["violet"]))
         st.append(give(block_xz("Stirnband%d" % s_, [(s_ * 0.2, 1.648), (s_ * 0.275, 1.628), (s_ * 0.29, 1.7), (s_ * 0.2, 1.718)], yf - 0.02, yf + 0.16, taper=0.1, bevel=0.01), M["silver_d"]))
-        st.append(give(hull("Ohr%d" % s_, [(s_ * 0.51, -0.06, 1.73), (s_ * 0.3, -0.13, 1.705), (s_ * 0.255, -0.15, 1.45), (s_ * 0.36, -0.11, 1.505),
-                                          (s_ * 0.3, -0.25, 1.585), (s_ * 0.3, 0.02, 1.585), (s_ * 0.19, -0.1, 1.56)], bevel=0.01), M["face"]))
+        # (Kommentar 02.12.2026: Ohren spitzer und kantiger, „steiniger“ – längere Klinge mit scharfem Grat, Kanten kaum gebrochen)
+        st.append(give(hull("Ohr%d" % s_, [(s_ * 0.6, -0.07, 1.83), (s_ * 0.3, -0.13, 1.72), (s_ * 0.245, -0.15, 1.46), (s_ * 0.39, -0.11, 1.5),
+                                          (s_ * 0.33, -0.23, 1.6), (s_ * 0.3, 0.0, 1.6), (s_ * 0.19, -0.1, 1.56)], bevel=0.003, segs=1), M["face"]))
     pl.append(give(pyramid_gem("Stirnstein", [(0, yf - 0.035, 1.785), (-0.105, yf - 0.035, 1.71), (-0.066, yf - 0.035, 1.612), (0, yf - 0.035, 1.562), (0.066, yf - 0.035, 1.612), (0.105, yf - 0.035, 1.71)],
                                (0, yf - 0.095, 1.675), 0.06), M["gem"]))
     # (Kommentar 02.12.2026: „der Mond sitzt nicht sauber“ – mittig über der Stirn, der dicke Teil sitzt tief im
@@ -347,7 +351,11 @@ def mondgeist(arm, body):
         # (Kommentar 02.12.2026: nicht drei Blöcke nebeneinander – geschichtet wie in der Vorlage: unten die Silberplatte,
         # die bis an den Brustschild reicht, darüber die violette Platte, darauf das mintgrüne Horn, das nach außen
         # schwingt und in einer Spitze nach oben ausläuft)
-        st.append(give(block_xz("Schulter_Silber" + side, X([(0.17, 1.2), (0.33, 1.285), (0.55, 1.22), (0.66, 1.11), (0.47, 1.03), (0.22, 1.05)]), -0.33, 0.33, taper=0.25, bevel=0.016, segs=2), M["silver"]))
+        # (Kommentar 02.12.2026, zweiter: die Silberplatten zwischen Schulter und Brust an die geschichtete Form anpassen –
+        # statt eines Fünfecks ein Silberband, das der Unterkante der violetten Platte folgt und als Rand vorsteht, innen
+        # eine Klaue, die zum Brustschild greift)
+        st.append(give(block_xz("Schulter_Silber" + side, X([(0.3, 1.24), (0.5, 1.21), (0.72, 1.215), (0.8, 1.16), (0.7, 1.085), (0.46, 1.075), (0.28, 1.11)]), -0.35, 0.35, taper=0.22, bevel=0.014, segs=2), M["silver"]))
+        st.append(give(block_xz("Schulter_Klaue" + side, X([(0.135, 1.1), (0.185, 1.275), (0.3, 1.31), (0.35, 1.2), (0.3, 1.07), (0.2, 1.035)]), -0.37, -0.05, taper=0.3, bevel=0.012, segs=2), M["silver"]))
         st.append(give(block_xz("Schulter_Violett" + side, X([(0.26, 1.285), (0.43, 1.385), (0.64, 1.345), (0.735, 1.225), (0.62, 1.165), (0.36, 1.2)]), -0.3, 0.31, taper=0.32, bevel=0.022, segs=2), M["violet"]))
         # breite Klinge: sitzt mit breitem Fuß auf dem äußeren Drittel der Schulter und läuft kurz und kräftig in die Spitze
         horn = [Vector((s_ * x, 0.0, z)) for x, z in ((0.44, 1.3), (0.56, 1.345), (0.67, 1.375), (0.765, 1.43), (0.83, 1.51), (0.86, 1.6))]

@@ -263,7 +263,7 @@ def shrink(pts, d):
     return out
 
 
-def schlund_head(M):
+def schlund_head(M, lines=False):
     """Kopf der Schlund-Figuren (Leerenflügler, Schlundwächter): dunkler kantiger Kern, Helm aus Mittelplatte und zwei
     Visierplatten, die sich über den Augen zum V treffen, goldener Kamm, weiße Augen mit cyan Iris, cyan Wangenfugen,
     Kinnschnabel; zwischen den Helmplatten leuchtet es von innen. Gebaut in den Maßen des Leerenflüglers (Breite etwa
@@ -308,6 +308,19 @@ def schlund_head(M):
     mouth = [xz(572, 402), xz(586, 394), xz(600, 400), xz(614, 394), xz(628, 402)]
     plain.append(crack("Mund", mouth, C, R - 0.02, w=0.008, mat=M["pupil"]))
 
+    if lines:
+        # (Kommentar 02.12.2026: mehr Kanten und dunkle Linien, damit die Kopfform plastisch wirkt – gravierte Linien
+        # auf Helmplatte, Visier und Kinn, wie die Fugen der Vorlage)
+        both_ = lambda pts: (pts, [(-x, z) for x, z in pts])
+        mid_l = ridge_lift((xz(600, 62), xz(600, 302)), 0.03, 0.12)
+        chin_l = ridge_lift((xz(600, 405), xz(600, 555)), 0.03, 0.1)
+        n = 0
+        for raw, Rr, lf in (([xz(652, 150), xz(700, 138), xz(728, 130)], R + 0.045, mid_l), ([xz(648, 188), xz(700, 190), xz(727, 190)], R + 0.045, mid_l),
+                            ([xz(626, 334), xz(736, 284), xz(802, 242)], R + 0.02, None), ([xz(762, 204), xz(768, 262)], R + 0.02, None),
+                            ([xz(614, 468), xz(672, 452)], R + 0.03, chin_l), ([xz(612, 506), xz(652, 512)], R + 0.03, chin_l)):
+            for pts in both_(raw):
+                n += 1
+                plain.append(crack("Linie%d" % n, pts, C, Rr + 0.006, w=0.0055, mat=M["line"], lift=lf))
     for o in stone + plain:                        # Kopf in die Höhe strecken
         place(o, scale=(1, 1, TALL), pivot=C)
     return stone, plain, C
@@ -322,7 +335,14 @@ def leerenfluegler(arm, body):
     M = schlund_tones()
     K = 0.002867
     L = px_map(600, 360 + 1.0 / K, K)             # Bildpunkte der Vorlage (Ausschnitt 1200 × 720) -> Modell
-    hs, hp, C = schlund_head(M)
+    # (Kommentar 02.12.2026: mehr Kanten, Schraffuren und dunkle Linien an Kopf und Flügeln – kräftigere helle Kanten
+    # und dunklere Ecken in der Bemalung, dazu gravierte dunkle Linien)
+    M["plate"] = tone("Fluegler_Platte", (0.62, 0.43, 0.87), var=0.07, edge=0.5, ao=0.5, shade=(0.26, 0.15, 0.5))
+    M["plate2"] = tone("Fluegler_Platte_dunkel", (0.47, 0.31, 0.75), var=0.07, edge=0.5, ao=0.5, shade=(0.2, 0.11, 0.42))
+    M["chin"] = tone("Fluegler_Kinn", (0.52, 0.34, 0.80), var=0.06, edge=0.5, ao=0.5, shade=(0.22, 0.12, 0.44))
+    M["arm"] = tone("Fluegler_Arm", (0.22, 0.16, 0.56), var=0.08, edge=0.48, ao=0.4, shade=(0.09, 0.06, 0.28))
+    M["line"] = look("Linie", (0.07, 0.04, 0.2), rough=0.6)
+    hs, hp, C = schlund_head(M, lines=True)
     stone, plain = list(hs), list(hp)
     wxz = lambda px, py: (L(px, py).x, L(px, py).z)                                  # Maße für die Flügel
 
@@ -348,6 +368,17 @@ def leerenfluegler(arm, body):
     for i in range(4):                                                     # leuchtende Schneide unter den Federn
         a, b = Vector(A[i]), Vector(A[i + 1]); d = Vector((0.0, -0.048))
         wing.append((slab_xz("Schneide%d" % i, [tuple(a), tuple(b), tuple(b + d * 0.6), tuple(a + d * (1.0 if i else 0.3))], yw - 0.02, yw + 0.03, bevel=0.0), "glow"))
+    # dunkle Linien: Kiel auf jeder Federplatte, Kerben quer über den Flügelarm; helle Kante an der Armoberseite
+    def bar(nm, p0, p1, w, y0, y1, tn):
+        a_, b_ = Vector(p0), Vector(p1); nn = (b_ - a_).normalized(); nn = Vector((-nn.y, nn.x)) * w
+        wing.append((slab_xz(nm, [tuple(a_ + nn), tuple(a_ - nn), tuple(b_ - nn), tuple(b_ + nn)], y0, y1, bevel=0.0), tn))
+    for i in range(4):
+        m0 = (Vector(U[i]) + Vector(U[i + 1])) / 2; m1 = (Vector(A[i]) + Vector(A[i + 1])) / 2; yf_ = yw - 0.03 - 0.008 * i
+        bar("Federkiel%d" % i, m0.lerp(m1, 0.16), m0.lerp(m1, 0.86), 0.006, yf_ - 0.038, yf_, "line")
+    for i, (p0, p1) in enumerate(((xz(352, 372), xz(338, 246)), (xz(285, 362), xz(240, 292)), (xz(200, 395), xz(152, 325)), (xz(122, 462), xz(80, 400)))):
+        bar("Armkerbe%d" % i, p0, p1, 0.006, yw - 0.058, yw - 0.03, "line")
+    for i, (p0, p1) in enumerate(((xz(338, 214), xz(110, 342)), (xz(108, 346), xz(42, 500)))):
+        bar("Armkante%d" % i, p0, p1, 0.007, yw - 0.062, yw - 0.03, "plate")
     slot_w = [xz(245, 345), xz(300, 318), xz(345, 340), xz(350, 385), xz(290, 375)]
     wing.append((slab_xz("Fluegellicht", slot_w, yw - 0.06, yw, bevel=0.0), "glow"))
     LEFT = ("Bone_001", "Bone_026", "Bone_025", "Bone_024", "Bone_023", "Bone_022")
@@ -364,7 +395,7 @@ def leerenfluegler(arm, body):
         o2 = mirror_x(o, o.name + "_R")
         tag(o, lambda co: wing_weights(co, LEFT)); tag(o2, lambda co: wing_weights(co, RIGHT))
         for q in (o, o2):
-            (plain if tn in ("glow", "goldglow") else stone).append(give(q, M[tn]))
+            (plain if tn in ("glow", "goldglow", "line") else stone).append(give(q, M[tn]))
 
     g = join_parts(stone, "Leerenfluegler")
     bake_tones(g, light_top=0.1, seed=37, ao_dist=0.25)

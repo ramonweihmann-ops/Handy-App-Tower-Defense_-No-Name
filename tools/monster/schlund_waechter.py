@@ -12,6 +12,34 @@ from schlund import *                                        # Töne, Augen (sch
 from geistermond_ritter import stone_skin, block_xz, prism_between, ring_pts, fix, front_y, COUNT
 
 
+def box_seg(name, a, b, w, h, up, taper=1.0, bevel=0.01):
+    """kantiges Glied von a nach b: Breite w quer, Stärke h entlang up; am Ende um taper verjüngt"""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    side = d.cross(Vector(up)).normalized(); upv = side.cross(d).normalized()
+    pts = [p + side * (sx * w / 2 * k) + upv * (sz * h / 2 * k) for p, k in ((a, 1.0), (b, taper)) for sx in (-1, 1) for sz in (-1, 1)]
+    return hull(name, pts, bevel, 2)
+
+
+def claw_hand(name, wrist, ax, inner, M, k=1.0):
+    """halb geöffnete Hand wie in der Vorlage: Handballen, drei kantige Finger, die sich zur Körpermitte hin krümmen,
+    und der Daumen, der ihnen von innen gegenübersteht (von vorn gesehen ein offenes C). ax = Richtung des Unterarms,
+    inner = zur Körpermitte"""
+    ax = Vector(ax).normalized()
+    inner = Vector(inner); inner = (inner - ax * inner.dot(ax)).normalized()
+    fw = ax.cross(inner).normalized()
+    Pt = lambda x, y, z: wrist + inner * (x * k) + ax * (y * k) + fw * (z * k)
+    st = [give(box_seg(name + "_Ballen", Pt(0.0, -0.03, 0), Pt(0.0, 0.2, 0), 0.32 * k, 0.23 * k, inner, taper=0.94, bevel=0.016), M["arm"])]
+    for i in (-1, 0, 1):
+        z = i * 0.105
+        st.append(give(box_seg("%s_Finger%d_a" % (name, i), Pt(-0.055, 0.16, z), Pt(-0.1, 0.33, z), 0.092 * k, 0.1 * k, inner, bevel=0.01), M["plate2"]))
+        st.append(give(box_seg("%s_Finger%d_b" % (name, i), Pt(-0.105, 0.315, z), Pt(0.03, 0.43, z), 0.09 * k, 0.092 * k, ax, bevel=0.01), M["plate"]))
+        st.append(give(box_seg("%s_Finger%d_c" % (name, i), Pt(0.02, 0.432, z), Pt(0.105, 0.365, z), 0.086 * k, 0.082 * k, ax, taper=0.78, bevel=0.009), M["plate"]))
+    st.append(give(box_seg(name + "_Daumen_a", Pt(0.075, 0.1, 0.09), Pt(0.165, 0.215, 0.07), 0.1 * k, 0.1 * k, fw, bevel=0.01), M["plate2"]))
+    st.append(give(box_seg(name + "_Daumen_b", Pt(0.165, 0.2, 0.07), Pt(0.15, 0.31, 0.045), 0.094 * k, 0.09 * k, fw, taper=0.75, bevel=0.009), M["plate"]))
+    return st
+
+
 def glow_bar(name, p0, p1, w, y, mat, depth=0.02):
     """leuchtender Streifen zwischen zwei Punkten (x, z) der Vorderansicht, liegt bei y auf"""
     a, b = Vector(p0), Vector(p1)
@@ -150,7 +178,7 @@ def schlundwaechter(arm, body):
         st.append(give(prism_between("Schiene_oben" + side, a + ax * (L * 0.08), a + ax * (L * 0.5), 0.19, 0.215, bevel=0.013, segs=2), M["plate"]))
         st.append(give(prism_between("Schiene_unten" + side, a + ax * (L * 0.56), a + ax * (L * 1.0), 0.225, 0.2, bevel=0.013, segs=2), M["plate2"]))
         pl.append(give(prism_between("Schienenring_a" + side, a + ax * (L * 0.49), a + ax * (L * 0.57), 0.2, 0.2, n=12, roll=0, bevel=0.0), M["glow"]))
-        pl.append(give(prism_between("Schienenring_b" + side, a + ax * (L * 1.0), a + ax * (L * 1.0 + 0.03), 0.185, 0.185, n=12, roll=0, bevel=0.0), M["glow"]))
+        pl.append(give(prism_between("Schienenring_b" + side, a + ax * (L * 0.97), a + ax * (L * 1.0 + 0.035), 0.212, 0.212, n=12, roll=0, bevel=0.0), M["glow"]))
         c = b + ax * 0.165
         side_v = ax.cross(Vector((0, 0, 1))).normalized()
         fwd = side_v.cross(ax).normalized()
@@ -163,7 +191,9 @@ def schlundwaechter(arm, body):
         st.append(give(hull("Goldfinne" + side, [fa + fwd * 0.07, fa - fwd * 0.07, fa + outer * 0.07 - ax * 0.05, fb + fwd * 0.08, fb - fwd * 0.08, fb + outer * 0.075,
                                                  fa - outer * 0.03, fb - outer * 0.03], bevel=0.01), M["gold"]))
         inner_sign = 1.0 if side_v.x * s_ < 0 else -1.0                           # Daumen zur Körpermitte
-        st.append(soft_fist("Faust" + side, b - ax * 0.01, ax, side_v, fwd, inner_sign, 0.178, M["plate2"], tris=1500))   # plastische Faust (Kommentar 02.12.2026)
+        # (Kommentar 02.12.2026: Daumen saßen falsch – statt der Faust die halb geöffnete Hand der Vorlage: Finger
+        # krümmen sich zur Körpermitte, der Daumen steht ihnen innen gegenüber)
+        st += claw_hand("Hand" + side, b - ax * 0.005, ax, Vector((-s_, 0.0, 0.0)), M, k=1.12)
         fix(st, pl, "Unterarm" + side, arm, "mixamorig:%sForeArm" % side, seed=13, ao_dist=0.2)
 
     # --- Beine: Oberschenkelplatte (Keil mit Grat), Knieblock, Stiefelplatte mit drei goldenen Zehen
@@ -176,17 +206,21 @@ def schlundwaechter(arm, body):
                                (0, 3), 0.045, 0.08, bevel=0.011), M["plate"])]
         fix(st, [], "Schenkelplatte" + side, arm, "mixamorig:%sUpLeg" % side, seed=16, ao_dist=0.2)
         # Schienbein ganz gepanzert (dunkler Ton), läuft in die Stiefelplatte: kein dunkles „Loch“ am Stiefel
-        fix([give(prism_between("Schienbein" + side, k0.lerp(k1, 0.3), k0.lerp(k1, 1.04), 0.17, 0.2, n=6, roll=0, bevel=0.013), M["arm"]),
-             give(prism_between("Knieband" + side, k0.lerp(k1, 0.22), k0.lerp(k1, 0.5), 0.19, 0.195, n=6, roll=0, bevel=0.012), M["plate2"])], [],
+        fix([give(prism_between("Schienbein" + side, k0.lerp(k1, 0.3), k0.lerp(k1, 1.04), 0.17, 0.2, n=6, roll=0, bevel=0.013), M["plate2"]),
+             give(prism_between("Knieband" + side, k0.lerp(k1, 0.22), k0.lerp(k1, 0.5), 0.19, 0.195, n=6, roll=0, bevel=0.012), M["plate"])], [],
             "Schienbein" + side, arm, "mixamorig:%sLeg" % side, seed=17, ao_dist=0.2)
         f = B(side + "Foot", 1.0); fx = (B(side + "Foot").x + f.x) / 2
-        # plastischer Fuß mit drei gewölbten Zehen, die Zehenkuppen golden (Kommentar 02.12.2026)
-        # (Kommentar 02.12.2026: keine X-Beine – die Stiefel sind schmaler und sitzen weiter außen, so kreuzen sich die
-        # Füße beim Laufen nicht mehr; Farbe wie das Schienbein statt des hellen Plattentons)
+        # (Kommentar 02.12.2026: ein gerader, glatter Fuß nach vorn in einem Ton mit dem Schienbein – kein Knick, keine
+        # runden Zehen; vorn zwei kantige goldene Zehennägel wie in der Vorlage. Schmal und etwas außen: keine X-Beine)
         fc = fx + s_ * 0.05
-        st = [soft_boot("Stiefel" + side, (fc - 0.165, -0.43, 0.0), (fc + 0.165, 0.32, 0.27), M["arm"], tris=1100)]
-        for i in range(3):
-            st.append(give(sphere("Zehe%s%d" % (side, i), (fc + (i - 1) * 0.1, -0.385, 0.06), 1.0, (0.052, 0.07, 0.056), segs=(12, 8)), M["gold"]))
+        st = [give(hull("Stiefel" + side, [(fc - 0.15, -0.44, 0.0), (fc + 0.15, -0.44, 0.0), (fc - 0.16, 0.27, 0.0), (fc + 0.16, 0.27, 0.0),
+                                           (fc - 0.13, -0.43, 0.085), (fc + 0.13, -0.43, 0.085), (fc - 0.14, 0.0, 0.25), (fc + 0.14, 0.0, 0.25),
+                                           (fc - 0.14, 0.25, 0.26), (fc + 0.14, 0.25, 0.26), (fc, -0.42, 0.115), (fc, -0.02, 0.29)], bevel=0.014, segs=2), M["plate2"])]
+        for i in (-1, 1):
+            x0 = fc + i * 0.075
+            st.append(give(hull("Zehennagel%s%d" % (side, i), [(x0 - 0.062, -0.33, 0.0), (x0 + 0.062, -0.33, 0.0), (x0 - 0.056, -0.33, 0.125), (x0 + 0.056, -0.33, 0.125), (x0, -0.32, 0.15),
+                                                               (x0 - 0.045, -0.5, 0.0), (x0 + 0.045, -0.5, 0.0), (x0, -0.53, 0.0), (x0 - 0.03, -0.49, 0.05), (x0 + 0.03, -0.49, 0.05), (x0, -0.5, 0.07)],
+                                bevel=0.005, segs=1), M["gold"]))
         fix(st, [], "Stiefel" + side, arm, "mixamorig:%sFoot" % side, seed=19, ao_dist=0.2)
     body.data.calc_loop_triangles()
     print("SCHLUNDWAECHTER", COUNT[0] + len(body.data.loop_triangles), "Dreiecke, davon Grundkörper", len(body.data.loop_triangles))
