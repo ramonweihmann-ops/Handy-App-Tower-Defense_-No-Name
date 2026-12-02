@@ -35,13 +35,17 @@ def _select(o):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
 
 
+# Kommentare 02.12.2026 zu fast allen Figuren: „Kanten sanfter“, „nicht wie zusammengesetzte Blöcke“, „mehr wie unsere
+# Comic-Grafik“. Alle gebrochenen Kanten sind deshalb breiter und runder (mindestens zwei Stufen).
+SOFT = 1.7
+
 def harden(o, bevel=0.006, segs=2, angle=28.0):
     """Kanten weich brechen; glatt schattiert, damit die gebrochene Kante als heller Streifen wirkt"""
     bm = bmesh.new(); bm.from_mesh(o.data)                 # geschlossene Teile: Flächen sicher nach außen
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(o.data); bm.free(); o.data.update()
     if bevel > 0:
-        md = o.modifiers.new("Fase", 'BEVEL'); md.width = bevel; md.segments = segs
+        md = o.modifiers.new("Fase", 'BEVEL'); md.width = bevel * SOFT; md.segments = max(segs, 2)
         md.limit_method = 'ANGLE'; md.angle_limit = RAD(angle); md.miter_outer = 'MITER_ARC'
         apply_mod(o, md)
     for p in o.data.polygons:
@@ -515,3 +519,183 @@ def bind_tagged(o, arm, rest_bone):
     g = o.vertex_groups.get(rest_bone) or o.vertex_groups.new(name=rest_bone)
     g.add([v.index for v in o.data.vertices if not v.groups], 1.0, 'REPLACE')
     return o
+
+
+# ---------------------------------------------------------------- weiche, durchgehende Formen (Kommentare 02.12.2026:
+# „zu viele Lücken und Abstände … Kanten sanfter“, „als wäre es eine Grafik in unserem Comic-Stil, lückenlos“)
+
+def catmull(pts, n=6, closed=False):
+    """weiche Kurve durch die Punkte (Catmull-Rom), n Zwischenschritte je Abschnitt; pts als Vector oder Tupel"""
+    P = [Vector(p) for p in pts]
+    out = []
+    m = len(P)
+    last = m if closed else m - 1
+    for i in range(last):
+        p0 = P[(i - 1) % m] if (closed or i > 0) else P[0]
+        p1, p2 = P[i % m], P[(i + 1) % m]
+        p3 = P[(i + 2) % m] if (closed or i + 2 < m) else P[-1]
+        for k in range(n):
+            t = k / n
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    if not closed:
+        out.append(P[-1].copy())
+    return out
+
+
+def quad_bezier(a, c, b, n=8, end=False):
+    """Bogen von a nach b mit Zugpunkt c (für eingezogene Kanten); ohne Endpunkt, damit Bögen aneinanderpassen"""
+    a, c, b = Vector(a), Vector(c), Vector(b)
+    ts = [k / n for k in range(n + (1 if end else 0))]
+    return [(1 - t) ** 2 * a + 2 * (1 - t) * t * c + t * t * b for t in ts]
+
+
+def soft_band(name, line, widths, depth, y, seams=(), n=5, round_=0.55, groove=0.86):
+    """durchgehender, runder Strang in der Ansicht von vorn (Flügelbogen, Rahmen): line = Punkte (x, z), widths = halbe
+    Breite je Punkt, depth = halbe Tiefe, y = Lage. Keine Lücken: Fugen (seams: Stellen 0..1 entlang der Linie) sind
+    nur flache Rillen. Letzte Breite nahe 0 = Spitze."""
+    C = catmull([Vector((x, z, 0)) for x, z in line], n)
+    W = catmull([Vector((w, 0, 0)) for w in widths], n)
+    L_ = [0.0]
+    for a, b in zip(C, C[1:]):
+        L_.append(L_[-1] + (b - a).length)
+    frames = []
+    for i, c in enumerate(C):
+        t = (C[min(i + 1, len(C) - 1)] - C[max(i - 1, 0)]).normalized()
+        nrm = Vector((-t.y, t.x, 0))
+        w = max(W[i].x, 0.003); d = depth * min(1.0, w / max(widths[0], 1e-6) + 0.35)
+        u = L_[i] / L_[-1]
+        g = 1.0
+        for s_ in seams:                                   # Rille: Querschnitt kurz etwas einziehen
+            g = min(g, groove + (1 - groove) * min(1.0, abs(u - s_) / 0.012))
+        fr = []
+        for k in range(8):
+            a = 2 * math.pi * (k + 0.5) / 8
+            ca, sa = math.cos(a), math.sin(a)
+            fr.append(Vector((c.x + nrm.x * w * g * math.copysign(abs(ca) ** round_, ca), y + d * g * math.copysign(abs(sa) ** round_, sa),
+                              c.y + nrm.y * w * g * math.copysign(abs(ca) ** round_, ca))))
+        frames.append(fr)
+    o = sweep(name, frames, bevel=0.0)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
+def soft_fan(name, hub, rim, relief, y, rings=5, thick=0.03, bevel=0.012, power=1.3):
+    """weiche Fläche als Fächer (Flughaut): hub = Mittelpunkt (x, z), rim = Randpunkte (x, z) der Reihe nach,
+    relief = Auslenkung nach vorn (−) oder hinten (+) je Randpunkt; sie wächst vom Mittelpunkt zum Rand an.
+    Wandstärke nach hinten, Kanten rund gebrochen, glatt schattiert."""
+    H = Vector((hub[0], y, hub[1]))
+    vs = [H]; faces = []
+    nr = len(rim)
+    for r in range(1, rings + 1):
+        t = r / rings
+        for (x, z), rel in zip(rim, relief):
+            vs.append(Vector((hub[0] + (x - hub[0]) * t, y + rel * t ** power, hub[1] + (z - hub[1]) * t)))
+    idx = lambda r, k: 1 + (r - 1) * nr + k
+    for k in range(nr - 1):
+        faces.append([0, idx(1, k), idx(1, k + 1)])
+        for r in range(1, rings):
+            faces.append([idx(r, k), idx(r + 1, k), idx(r + 1, k + 1), idx(r, k + 1)])
+    bm = bmesh.new()
+    bv = [bm.verts.new(v) for v in vs]
+    for f in faces:
+        bm.faces.new([bv[i] for i in f])
+    _outward(bm, (0, -1, 0))
+    o = finish(name, bm, smooth=True)
+    md = o.modifiers.new("Stärke", 'SOLIDIFY'); md.thickness = thick; md.offset = -1.0; apply_mod(o, md)
+    md = o.modifiers.new("Fase", 'BEVEL'); md.width = bevel; md.segments = 2; md.limit_method = 'ANGLE'; md.angle_limit = RAD(50)
+    apply_mod(o, md)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
+# ---------------------------------------------------------------- plastische Hände und Füße (Kommentare 02.12.2026:
+# „Hände, Füße und Zehen mehr 3D, sie wirken sehr eckig und kantig“, „nicht so komische Blöcke“)
+
+def soft_union(name, objs, voxel=0.011, smooth=4, tris=1300, floor=None):
+    """mehrere runde Teile zu einer Form verschmelzen (neu vernetzen, glätten, ausdünnen): plastische Hände und Füße
+    statt Quadern (Kommentar 02.12.2026: „Hände, Füße und Zehen mehr 3D, sie wirken sehr eckig und kantig“)"""
+    g = join_parts(objs, name)
+    rot = Euler((0.31, 0.42, 0.23)).to_matrix().to_4x4()          # schräges Raster: keine Treppenstufen an geraden Flächen
+    g.data.transform(rot); g.data.update()
+    remesh(g, voxel)
+    g.data.transform(rot.inverted()); g.data.update()
+    md = g.modifiers.new("Glatt", 'SMOOTH'); md.factor = 0.5; md.iterations = smooth; apply_mod(g, md)
+    if floor is not None:
+        for v in g.data.vertices:
+            v.co.z = max(v.co.z, floor)
+    g.data.calc_loop_triangles()
+    n = len(g.data.loop_triangles)
+    if n > tris:
+        md = g.modifiers.new("Weniger", 'DECIMATE'); md.ratio = tris / n; apply_mod(g, md)
+    for pl in g.data.polygons:
+        pl.use_smooth = True
+    g.data.materials.clear()
+    return g
+
+
+def roll(name, p0, p1, r, squash=(1, 1, 1)):
+    """rundes Glied zwischen zwei Punkten (Röhre mit Kugelenden)"""
+    return [tube(name, [tuple(p0), tuple(p1)], [r, r], segs=12), sphere(name + "a", tuple(p0), r, segs=(12, 8)), sphere(name + "b", tuple(p1), r, segs=(12, 8))]
+
+
+def soft_fist(name, origin, ax, side_v, fwd, inner_sign, size, mat, tris=1300):
+    """plastische, geschlossene Faust. Eigener Rahmen: x quer über die Knöchel (side_v), y entlang des Arms vom
+    Handgelenk weg (ax), z zur Fingerseite (fwd; bei hängendem Arm nach vorn). Gewölbter Handrücken, vier einzelne
+    runde Fingerglieder mit Knöcheln, Daumen quer über Zeige- und Mittelfinger. size = halbe Breite über die Knöchel."""
+    k = size / 0.15
+    V = lambda x, y, z: Vector((x * k, y * k, z * k))
+    parts = [sphere(name + "_Hand", tuple(V(0, 0.15, -0.012)), 0.15 * k, (1.0, 0.86, 0.74), segs=(20, 12)),          # Handrücken und Ballen
+             sphere(name + "_Gelenk", tuple(V(0, 0.03, -0.01)), 0.105 * k, (1.0, 0.9, 0.9), segs=(14, 10))]
+    for i, x in enumerate((-0.108, -0.036, 0.036, 0.108)):
+        r = (0.037 if i in (1, 2) else 0.034) * k
+        drop = 0.0 if i in (1, 2) else -0.012                    # Zeige- und kleiner Finger etwas kürzer
+        parts += roll("%s_Finger%d" % (name, i), V(x, 0.115, 0.098), V(x, 0.232 + drop, 0.102), r)                    # Mittelglied vorn
+        parts += roll("%s_Grund%d" % (name, i), V(x, 0.258 + drop, 0.082), V(x, 0.262 + drop, -0.03), r * 1.03)       # Grundglied unten
+        parts.append(sphere("%s_Knoechel%d" % (name, i), tuple(V(x, 0.262 + drop, -0.062)), r * 1.12, segs=(12, 8)))   # Knöchel
+        parts.append(sphere("%s_Kuppe%d" % (name, i), tuple(V(x, 0.105, 0.07)), r * 0.95, segs=(12, 8)))               # Fingerkuppe liegt im Ballen
+    t = inner_sign
+    parts.append(sphere(name + "_Daumenballen", tuple(V(t * 0.135, 0.135, 0.015)), 0.058 * k, segs=(14, 10)))
+    parts += roll(name + "_Daumen1", V(t * 0.15, 0.12, 0.03), V(t * 0.118, 0.085, 0.108), 0.043 * k)
+    parts += roll(name + "_Daumen2", V(t * 0.118, 0.085, 0.108), V(t * 0.005, 0.1, 0.142), 0.037 * k)
+    g = soft_union(name, parts, voxel=0.0105 * max(k, 1.0), smooth=3, tris=tris)
+    M4 = Matrix((side_v, ax, fwd)).transposed().to_4x4(); M4.translation = origin
+    g.data.transform(M4)
+    if M4.to_3x3().determinant() < 0:
+        g.data.flip_normals()
+    g.data.update()
+    return give(g, mat)
+
+
+def soft_foot(name, fx, mat, tris=900):
+    """abgerundete Fußkappe mit drei gewölbten Zehen (Sohle eben am Boden), Mitte der Kappe bei x = fx"""
+    parts = [sphere(name + "_Kappe", (fx, -0.115, 0.07), 1.0, (0.19, 0.2, 0.125), segs=(20, 12)),
+             sphere(name + "_Ferse", (fx, 0.02, 0.09), 1.0, (0.165, 0.13, 0.13), segs=(16, 10))]
+    for i in range(3):
+        x0 = fx + (i - 1) * 0.118
+        parts.append(sphere("%s_Zehe%d" % (name, i), (x0, -0.292, 0.048), 1.0, (0.062, 0.1, 0.064), segs=(14, 10)))
+        parts.append(sphere("%s_Zehenkuppe%d" % (name, i), (x0, -0.35, 0.036), 1.0, (0.05, 0.045, 0.048), segs=(12, 8)))
+    g = soft_union(name, parts, voxel=0.0105, smooth=3, tris=tris, floor=0.0)
+    return give(g, mat)
+
+
+def soft_boot(name, lo, hi, mat, tris=900):
+    """abgerundeter Fuß mit drei gewölbten Zehen, eingepasst in den Kasten lo..hi (Ausdehnung des alten Fußes):
+    Zehen zeigen nach vorn (−y), Sohle eben am Boden"""
+    g = soft_foot(name, 0.0, mat, tris=tris)
+    cs = [v.co for v in g.data.vertices]
+    a = Vector((min(c.x for c in cs), min(c.y for c in cs), 0.0)); b = Vector((max(c.x for c in cs), max(c.y for c in cs), max(c.z for c in cs)))
+    lo, hi = Vector(lo), Vector(hi)
+    sc = Vector(((hi.x - lo.x) / (b.x - a.x), (hi.y - lo.y) / (b.y - a.y), max(hi.z, 0.12) / b.z))
+    for v in g.data.vertices:
+        v.co = Vector((lo.x + (v.co.x - a.x) * sc.x, lo.y + (v.co.y - a.y) * sc.y, v.co.z * sc.z))
+    g.data.update()
+    return g
+
+
+def soft_merge(name, parts, mat, voxel=0.012, smooth=5, tris=1800):
+    """mehrere Blöcke zu einer weich geformten Fläche verschmelzen (Gesicht: Wangen, Schnauze, Stirn gehen ineinander
+    über, statt wie zusammengesetzte Blöcke zu wirken)"""
+    g = soft_union(name, parts, voxel=voxel, smooth=smooth, tris=tris)
+    return give(g, mat)

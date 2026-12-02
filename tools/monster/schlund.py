@@ -18,9 +18,10 @@ def schlund_tones():
         "core": tone("Kern", (0.15, 0.10, 0.40), var=0.10, edge=0.22, ao=0.35, shade=(0.06, 0.04, 0.20)),
         "arm": tone("Fluegelarm", (0.22, 0.16, 0.56), var=0.08, edge=0.3, ao=0.3, shade=(0.10, 0.07, 0.32)),
         "gold": tone("Gold", (0.96, 0.66, 0.20), kind="metall", var=0.08, edge=0.22, ao=0.3, shade=(0.62, 0.32, 0.10)),
-        "glow": look("Fugenlicht", (0.10, 0.80, 0.95), rough=0.3, emit=(0.05, 0.8, 1.0), strength=0.9),
+        "glow": look("Fugenlicht", (0.25, 0.90, 1.0), rough=0.3, emit=(0.05, 0.8, 1.0), strength=2.6),
         "eye": look("Augenweiss", (0.93, 0.95, 1.0), rough=0.3),
-        "iris": look("Iris", (0.10, 0.72, 0.92), rough=0.25, emit=(0.05, 0.7, 0.95), strength=0.5),
+        "iris": look("Iris", (0.10, 0.72, 0.92), rough=0.25, emit=(0.05, 0.7, 0.95), strength=1.2),
+        "goldglow": look("Goldglut", (1.0, 0.72, 0.22), rough=0.2, metal=0.5, emit=(1.0, 0.55, 0.1), strength=0.55),
         "pupil": look("Pupille", (0.03, 0.03, 0.10), rough=0.15),
         "shine": look("Glanzpunkt", (1, 1, 1), rough=0.2, emit=(1, 1, 1), strength=1.5),
     }
@@ -175,13 +176,26 @@ def schattenkugel(arm, body):
     helm_mid = [xz(545, 122), xz(425, 195), xz(452, 470), xz(548, 592), xz(642, 470), xz(668, 195)]
     helm_side = [xz(668, 195), xz(642, 470), xz(600, 525), xz(800, 392), xz(770, 240)]
     gold = [xz(770, 240), xz(800, 392), xz(868, 335), xz(835, 262)]
+    # (Kommentar 02.12.2026: die Blitze sollen nicht aufliegen, sondern in den Rillen sitzen – die Mittelplatte ist
+    # entlang der zwei Risse in drei Stücke geteilt, darunter liegt eine leuchtende Lage: das Licht kommt aus den Fugen)
+    ck1 = [xz(478, 163), xz(468, 300), xz(486, 372), xz(472, 420), xz(498, 500), xz(506, 539)]
+    ck2 = [xz(612, 163), xz(630, 255), xz(610, 330), xz(622, 392), xz(596, 470), xz(590, 538)]
+    mid_parts = ([xz(425, 195), xz(452, 470)] + list(reversed(ck1)),
+                 [xz(545, 122)] + ck1 + [xz(548, 592)] + list(reversed(ck2)),
+                 [xz(668, 195)] + ck2 + [xz(642, 470)])
+    mid_ridge = (xz(545, 122), xz(548, 592))
     for back in (False, True):
         sfx = "_hinten" if back else ""
-        stone.append(give(sphere_plate("Helm_Mitte" + sfx, helm_mid, C, R + 0.03, 0.05, ridge=(xz(545, 122), xz(548, 592)), peak=0.022, back=back), M["plate"]))
         for nm, pts in (("Helm_R", helm_side), ("Helm_L", mx(helm_side))):
-            stone.append(give(sphere_plate(nm + sfx, pts, C, R + 0.012, 0.045, back=back), M["plate2"]))
+            stone.append(give(sphere_plate(nm + sfx, pts, C, R + 0.012, 0.045, cuts=1, back=back), M["plate2"]))
         for nm, pts in (("Gold_R", gold), ("Gold_L", mx(gold))):
             stone.append(give(sphere_plate(nm + sfx, pts, C, R + 0.03, 0.06, cuts=1, bevel=0.009, back=back), M["gold"]))
+        if back:                                           # hinten eine ganze Platte (spart Dreiecke, man sieht sie kaum)
+            stone.append(give(sphere_plate("Helm_Mitte" + sfx, helm_mid, C, R + 0.03, 0.05, ridge=mid_ridge, peak=0.022, cuts=1, back=True), M["plate"]))
+            continue
+        for k, pts in enumerate(mid_parts):
+            stone.append(give(sphere_plate("Helm_Mitte%d" % k, shrink(pts, 0.011), C, R + 0.03, 0.05, ridge=mid_ridge, peak=0.022, cuts=1, bevel=0.005), M["plate"]))
+        plain.append(give(sphere_plate("Helmlicht", shrink(helm_mid, 0.014), C, R + 0.02, 0.02, cuts=2, bevel=0.0, lift=ridge_lift(mid_ridge, 0.022)), M["glow"]))
 
     # --- Visier: zwei Brauenplatten, die sich über der Nase zum V treffen und über den Augen vorstehen
     brow = [xz(548, 578), xz(800, 388), xz(858, 428), xz(842, 478), xz(562, 628)]
@@ -200,19 +214,20 @@ def schattenkugel(arm, body):
         plain.append(give(sphere_plate("Wangenlicht_" + nm, a, C, R + 0.004, 0.02, cuts=1, bevel=0.0), M["glow"]))
         stone.append(give(sphere_plate("Wange_" + nm, b, C, R + 0.04, 0.055, cuts=1, bevel=0.008), M["plate2"]))
     chin = [xz(545, 690), xz(455, 705), xz(385, 742), xz(432, 862), xz(545, 945), xz(660, 862), xz(705, 742), xz(640, 705)]
-    stone.append(give(sphere_plate("Kinn", chin, C, R + 0.03, 0.05, ridge=(xz(545, 690), xz(545, 945)), peak=0.022, bevel=0.008), M["chin"]))
+    kk1 = [xz(420, 724), xz(455, 765), xz(470, 812), xz(452, 880)]
+    kk2 = [xz(672, 724), xz(630, 760), xz(642, 806), xz(622, 850), xz(602, 903)]
+    chin_parts = ([xz(385, 742), xz(432, 862)] + list(reversed(kk1)),
+                  [xz(545, 690), xz(455, 705)] + kk1 + [xz(545, 945)] + list(reversed(kk2)) + [xz(640, 705)],
+                  [xz(705, 742)] + kk2 + [xz(660, 862)])
+    for k, pts in enumerate(chin_parts):
+        stone.append(give(sphere_plate("Kinn%d" % k, shrink(pts, 0.011), C, R + 0.03, 0.05, ridge=(xz(545, 690), xz(545, 945)), peak=0.022, cuts=1, bevel=0.005), M["chin"]))
+    plain.append(give(sphere_plate("Kinnlicht", shrink(chin, 0.014), C, R + 0.02, 0.02, cuts=2, bevel=0.0, lift=ridge_lift((xz(545, 690), xz(545, 945)), 0.022)), M["glow"]))
     low = [xz(545, 945), xz(432, 862), xz(385, 742), xz(300, 800), xz(400, 905)]
     for back in (False, True):
         for nm, pts in (("Unten_L", low), ("Unten_R", mx(low))):
             stone.append(give(sphere_plate(nm + ("_hinten" if back else ""), pts, C, R + 0.008, 0.04, cuts=1, back=back), M["plate2"]))
     chin_back = [(x, z) for x, z in chin]
-    stone.append(give(sphere_plate("Kinn_hinten", chin_back, C, R + 0.02, 0.05, back=True), M["chin"]))
-
-    # --- leuchtende Risse in Helm und Kinn
-    for i, pts in enumerate(([xz(440, 300), xz(462, 372), xz(450, 420), xz(480, 500)], [xz(662, 255), xz(640, 330), xz(652, 392), xz(610, 470)],
-                             [xz(630, 745), xz(640, 800), xz(622, 850)], [xz(455, 760), xz(470, 800)])):
-        ridge = (xz(545, 122), xz(548, 592)) if i < 2 else (xz(545, 690), xz(545, 945))
-        plain.append(crack("Riss%d" % i, pts, C, R + 0.034, w=0.006, mat=M["glow"], lift=ridge_lift(ridge, 0.022)))
+    stone.append(give(sphere_plate("Kinn_hinten", chin_back, C, R + 0.02, 0.05, cuts=1, back=True), M["chin"]))
 
     g = join_parts(stone, "Schattenkugel")
     bake_tones(g, light_top=0.14, seed=31)
@@ -275,10 +290,14 @@ def leerenfluegler(arm, body):
     crest = [xz(600, 46), xz(540, 85), xz(550, 180), xz(600, 216), xz(650, 180), xz(660, 85)]
     for back in (False, True):
         sfx = "_hinten" if back else ""
-        stone.append(give(sphere_plate("Helm_Mitte" + sfx, mid, C, R + 0.045, 0.06, ridge=(xz(600, 62), xz(600, 302)), peak=0.03, width=0.12, back=back, bevel=0.01), M["plate"]))
+        stone.append(give(sphere_plate("Helm_Mitte" + sfx, shrink(mid, 0.005), C, R + 0.045, 0.06, ridge=(xz(600, 62), xz(600, 302)), peak=0.03, width=0.12, back=back, bevel=0.01), M["plate"]))
         for nm, pts in (("Visier_R", brow), ("Visier_L", mx(brow))):
-            stone.append(give(sphere_plate(nm + sfx, pts, C, R + 0.02, 0.06, back=back, bevel=0.01), M["plate2" if back else "plate"]))
-    stone.append(give(sphere_plate("Kamm", crest, C, R + 0.1, 0.07, ridge=(xz(600, 46), xz(600, 216)), peak=0.035, width=0.1, cuts=1, bevel=0.012), M["gold"]))
+            stone.append(give(sphere_plate(nm + sfx, shrink(pts, 0.005), C, R + 0.02, 0.06, back=back, bevel=0.01), M["plate2" if back else "plate"]))
+        # leuchtende Lage unter dem Helm: das Licht kommt aus den Fugen zwischen den Platten (Kommentar 02.12.2026)
+        under = [xz(600, 62), xz(468, 128), xz(392, 178), xz(388, 250), xz(602, 356), xz(812, 250), xz(808, 178), xz(732, 128)]
+        plain.append(give(sphere_plate("Helmlicht" + sfx, shrink(under, 0.012), C, R + 0.004, 0.02, cuts=2, bevel=0.0, back=back), M["glow"]))
+    # goldener Kamm: geschliffen, glänzt und glüht leicht
+    plain.append(give(sphere_plate("Kamm", crest, C, R + 0.1, 0.07, ridge=(xz(600, 46), xz(600, 216)), peak=0.05, width=0.09, cuts=1, bevel=0.01), M["goldglow"]))
 
     # --- Gesicht: Augen, Wangenfugen, Kinnschnabel
     plain += schlund_eyes(C, R - 0.034, abs(L(538, 0).x), xz(0, 350)[1], 0.092, M, look_in=0.28)
@@ -300,12 +319,18 @@ def leerenfluegler(arm, body):
     arm_pts = [xz(420, 200), xz(340, 205), xz(105, 335), xz(30, 512), xz(84, 496), xz(200, 402), xz(285, 372), xz(352, 382), xz(425, 450)]
     wing.append((from_faces("Fluegelarm", [(x, yw - 0.05, z) for x, z in arm_pts], [list(range(len(arm_pts)))], thick=0.1, bevel=0.012, segs=1, out=(0, -1, 0)), "arm"))
     for i, pts in enumerate(([xz(338, 200), xz(232, 246), xz(226, 292), xz(336, 240)], [xz(224, 250), xz(122, 298), xz(100, 338), xz(112, 362), xz(222, 296)])):
-        wing.append((slab_xz("Fluegelgold%d" % i, pts, yw - 0.085, yw + 0.06, bevel=0.012), "gold"))
+        cx_ = sum(q[0] for q in pts) / len(pts); cz_ = sum(q[1] for q in pts) / len(pts)          # geschliffener Stein: Grat in der Mitte
+        wing.append((hull("Fluegelgold%d" % i, [(x, yw - 0.07, z) for x, z in pts] + [(x, yw + 0.06, z) for x, z in pts] + [(cx_, yw - 0.115, cz_)], bevel=0.008), "goldglow"))
     U = [xz(80, 478), xz(200, 385), xz(285, 352), xz(352, 362), xz(420, 432)]
     A = [xz(34, 510), xz(170, 478), xz(275, 492), xz(385, 540), xz(518, 630)]
     for i in range(4):                                                     # vier Federplatten mit Fugen
-        quad = shrink([U[i], A[i], A[i + 1], U[i + 1]], 0.012)
-        wing.append((slab_xz("Feder%d" % i, quad, yw - 0.03 - 0.008 * i, yw + 0.045, bevel=0.01), "plate" if i % 2 == 0 else "plate2"))
+        quad = shrink([U[i], A[i], A[i + 1], U[i + 1]], 0.011)
+        qx = sum(q[0] for q in quad) / 4; qz = sum(q[1] for q in quad) / 4; yf_ = yw - 0.03 - 0.008 * i                 # gewölbte Federplatte
+        wing.append((hull("Feder%d" % i, [(x, yf_, z) for x, z in quad] + [(x, yw + 0.045, z) for x, z in quad] + [(qx, yf_ - 0.03, qz)]
+                          + [(qx + (x - qx) * 0.55, yf_ - 0.02, qz + (z - qz) * 0.55) for x, z in quad], bevel=0.012), "plate" if i % 2 == 0 else "plate2"))
+    # leuchtende Lage unter den Federn: die Linien zwischen den Platten glühen von innen
+    lay = [U[0], A[0], A[1], A[2], A[3], A[4], U[4], U[3], U[2], U[1]]
+    wing.append((from_faces("Federlicht", [(x, yw - 0.008, z) for x, z in shrink(lay, 0.014)], [list(range(len(lay)))], thick=0.03, bevel=0.0, out=(0, -1, 0)), "glow"))
     for i in range(4):                                                     # leuchtende Schneide unter den Federn
         a, b = Vector(A[i]), Vector(A[i + 1]); d = Vector((0.0, -0.048))
         wing.append((slab_xz("Schneide%d" % i, [tuple(a), tuple(b), tuple(b + d * 0.6), tuple(a + d * (1.0 if i else 0.3))], yw - 0.02, yw + 0.03, bevel=0.0), "glow"))
@@ -317,7 +342,7 @@ def leerenfluegler(arm, body):
         o2 = mirror_x(o, o.name + "_R")
         tag(o, lambda co: wing_weights(co, LEFT)); tag(o2, lambda co: wing_weights(co, RIGHT))
         for q in (o, o2):
-            (plain if tn == "glow" else stone).append(give(q, M[tn]))
+            (plain if tn in ("glow", "goldglow") else stone).append(give(q, M[tn]))
 
     g = join_parts(stone, "Leerenfluegler")
     bake_tones(g, light_top=0.1, seed=37, ao_dist=0.25)
@@ -368,7 +393,7 @@ def sternenpanzer(arm, body):
     tilt = 43.0; SC = Vector((0, 0.04, 0.575))
     star = star_solid("Stern", 0.3, 0.125, 0.05, 0.02, 0.06)
     add(give(place(star, loc=SC, rot=(tilt, 0, 0)), M["plate"]), "plate", "Body")
-    glow = star_solid("Sternlicht", 0.325, 0.155, 0.02, 0.02, 0.03, bevel=0.0)
+    glow = star_solid("Sternlicht", 0.345, 0.165, 0.02, 0.02, 0.03, bevel=0.0)
     add(give(place(glow, loc=SC + Vector((0, 0.012, -0.03)), rot=(tilt, 0, 0)), M["glow"]), "glow", "Body")
     gs = star_solid("Goldstern", 0.092, 0.04, 0.04, 0.0, 0.02, bevel=0.004)
     add(give(place(gs, loc=SC + Vector((0, -0.04, 0.04)), rot=(tilt + 6, 0, 0)), M["gold"]), "gold", "Body")
@@ -423,7 +448,7 @@ def sternenpanzer(arm, body):
         knee = knee0 + out * 0.05 + Vector((0, 0, 0.2))
         foot = Vector((foot.x, foot.y, 0.0)) + out * 0.1
         hip = hip - out * 0.05 + Vector((0, 0, 0.06))
-        add(give(limb(leg + "_Gelenk", [hip, hip.lerp(knee, 0.5) + Vector((0, 0, 0.02)), knee], [0.07 * big_, 0.072 * big_, 0.066 * big_], segs=6, bevel=0.006), M["core"]), "core", leg + "_Up")
+        add(give(limb(leg + "_Gelenk", [hip, hip.lerp(knee, 0.5) + Vector((0, 0, 0.02)), knee], [0.07 * big_, 0.072 * big_, 0.066 * big_], segs=8, bevel=0.0), M["core"]), "core", leg + "_Up")
         top = hip.lerp(knee, 0.55) + Vector((0, 0, 0.045))
         side = out.cross(Vector((0, 0, 1)))
         add(give(hull(leg + "_Oberplatte", [hip.lerp(knee, 0.15) + Vector((0, 0, 0.06)) + side * 0.055, hip.lerp(knee, 0.15) + Vector((0, 0, 0.06)) - side * 0.055,
@@ -433,8 +458,10 @@ def sternenpanzer(arm, body):
         pts = [knee + out * 0.03 + Vector((0, 0, 0.01)), knee.lerp(ankle, 0.34) + out * 0.085, knee.lerp(ankle, 0.67) + out * 0.07, ankle]
         rad = [0.078 * big_, 0.074 * big_, 0.066 * big_, 0.058 * big_]
         for k in range(3):                                                  # drei Glieder mit Fugen
-            a, b = pts[k], pts[k + 1]; d = (b - a).normalized() * 0.006
-            add(give(limb("%s_Glied%d" % (leg, k), [a + d, b - d], [rad[k], rad[k + 1]], segs=6, roll=0, bevel=0.008), M["plate" if k != 1 else "plate2"]), "plate", leg + "_Lo")
+            a, b = pts[k], pts[k + 1]; d = (b - a).normalized() * 0.011
+            mid_r = (rad[k] + rad[k + 1]) / 2 * 1.06                                # bauchige, runde Glieder statt Stapel aus Scheiben
+            add(give(limb("%s_Glied%d" % (leg, k), [a + d, a.lerp(b, 0.5), b - d], [rad[k] * 0.9, mid_r, rad[k + 1] * 0.9], segs=8, roll=0, bevel=0.012), M["plate" if k != 1 else "plate2"]), "plate", leg + "_Lo")
+        add(give(limb(leg + "_Licht", [pts[0], pts[1], pts[2], pts[3]], [rad[0] * 0.78, rad[1] * 0.78, rad[2] * 0.78, rad[3] * 0.78], segs=8, roll=0, bevel=0.0), M["glow"]), "glow", leg + "_Lo")
         r = 0.052 * big_
         add(give(hull(leg + "_Kralle", [ankle + side * r + Vector((0, 0, 0.012)), ankle - side * r + Vector((0, 0, 0.012)), ankle - out * r + Vector((0, 0, 0.012)), ankle + out * r + Vector((0, 0, 0.012)),
                                         foot + out * 0.03 + side * r * 0.6, foot + out * 0.03 - side * r * 0.6, foot - out * 0.025 + side * r * 0.7, foot - out * 0.025 - side * r * 0.7], bevel=0.008), M["gold"]), "gold", leg + "_Lo")

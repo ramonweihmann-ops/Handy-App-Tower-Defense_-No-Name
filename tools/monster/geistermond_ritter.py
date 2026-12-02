@@ -202,19 +202,13 @@ def steinritter(arm, body):
         st.append(give(prism_between("Schiene_unten" + side, a + ax * 0.22, a + ax * 0.315, 0.208, 0.19, bevel=0.011), M["silver"]))
         fix(st, pl, "Armschiene" + side, arm, "mixamorig:%sForeArm" % side, seed=13)
         h = B(side + "Hand")
-        c = h + ax * 0.15 + Vector((0, -0.03, 0))
         side_v = ax.cross(Vector((0, -1, 0))).normalized()
         fwd = side_v.cross(ax).normalized()
-        st, pl = [], []
-        box = lambda ctr, hx, hy, hz: [ctr + side_v * (sx * hx) + fwd * (sy * hy) + ax * (sz * hz) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
-        st.append(give(hull("Faust" + side, box(c, 0.15, 0.14, 0.14) + box(c, 0.168, 0.1, 0.095) + box(c, 0.11, 0.158, 0.095), bevel=0.016, segs=1), M["stone"]))
-        for i in range(4):                                                       # eingerollte Finger: kurze Blöcke unten vorn
-            fc = c + side_v * ((i - 1.5) * 0.076) + fwd * 0.1 + ax * 0.085
-            st.append(give(hull("Finger%s%d" % (side, i), box(fc, 0.034, 0.075, 0.066), bevel=0.012, segs=1), M["stone"]))
-        inner = -side_v if side_v.x * s_ > 0 else side_v                            # Daumen liegt quer vor den Fingern, zur Körpermitte hin
-        tc = c + inner * 0.05 + fwd * 0.165 - ax * 0.02
-        st.append(give(hull("Daumen" + side, box(tc, 0.1, 0.04, 0.048), bevel=0.012, segs=1), M["stone"]))
-        fix(st, pl, "Faust" + side, arm, "mixamorig:%sHand" % side, seed=15)
+        if fwd.y > 0:                                                             # Fingerseite nach vorn
+            fwd = -fwd
+        inner_sign = 1.0 if side_v.x * s_ < 0 else -1.0                           # Daumen zur Körpermitte
+        fist = soft_fist("Faust" + side, h + ax * 0.02 + Vector((0, -0.02, 0)), ax, side_v, fwd, inner_sign, 0.158, M["stone"])
+        fix([fist], [], "Faust" + side, arm, "mixamorig:%sHand" % side, seed=15)
 
     # --- Beine: Oberschenkel- und Schienbeinblöcke
     for s_, side in ((1, "Left"), (-1, "Right")):
@@ -234,12 +228,7 @@ def steinritter(arm, body):
                             yk - 0.045, yk + 0.06, taper=0.15, bevel=0.009), M["stone_l"])]
         fix(st, [], "Knieplatte" + side, arm, "mixamorig:%sLeg" % side, seed=17)
         f = B(side + "Foot", 1.0)
-        st = []
-        for i in range(3):
-            x0 = f.x + (i - 1) * 0.118
-            st.append(give(hull("Zehe%s%d" % (side, i), [(x0 - 0.055, -0.34, 0.0), (x0 + 0.055, -0.34, 0.0), (x0 - 0.048, -0.32, 0.07), (x0 + 0.048, -0.32, 0.07),
-                                                         (x0 - 0.058, 0.0, 0.0), (x0 + 0.058, 0.0, 0.0), (x0 - 0.055, -0.02, 0.17), (x0 + 0.055, -0.02, 0.17),
-                                                         (x0 - 0.055, -0.19, 0.15), (x0 + 0.055, -0.19, 0.15)], bevel=0.009, segs=1), M["silver"]))
+        st = [soft_foot("Fuss" + side, f.x, M["silver"])]
         fix(st, [], "Fusskappe" + side, arm, "mixamorig:%sFoot" % side, seed=19)
     body.data.calc_loop_triangles()
     print("STEINRITTER", COUNT[0] + len(body.data.loop_triangles), "Dreiecke, davon Grundkörper", len(body.data.loop_triangles))
@@ -312,17 +301,21 @@ def mondgeist(arm, body):
     # --- Kopf
     st, pl = [], []
     yf = -0.3
-    st.append(give(hull("Schaedel", [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in (
+    # (Kommentar 02.12.2026: die Elemente sollen sanfter ineinander übergehen – Schädel, Nase, Kinn und Wangen sind zu
+    # einer weich geformten Fläche verschmolzen)
+    face_parts = [hull("Schaedel", [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in (
         (0.07, yf + 0.01, 1.215), (0.155, yf + 0.03, 1.31), (0.205, yf + 0.02, 1.48), (0.2, yf + 0.03, 1.63), (0.16, -0.08, 1.72),
-        (0.2, 0.26, 1.28), (0.21, 0.28, 1.6), (0.15, 0.22, 1.72), (0.12, 0.05, 1.18))], bevel=0.014), M["face"]))
-    st.append(give(block_xz("Nase", [(-0.03, 1.535), (0.03, 1.535), (0.05, 1.42), (0.035, 1.395), (-0.035, 1.395), (-0.05, 1.42)], yf - 0.05, yf + 0.05, taper=0.2, bevel=0.008), M["face"]))
-    st.append(give(block_xz("Kinn", [(-0.1, 1.325), (0.1, 1.325), (0.112, 1.28), (0.072, 1.212), (-0.072, 1.212), (-0.112, 1.28)], yf - 0.03, yf + 0.06, taper=0.12, bevel=0.009), M["face"]))
+        (0.2, 0.26, 1.28), (0.21, 0.28, 1.6), (0.15, 0.22, 1.72), (0.12, 0.05, 1.18))], bevel=0.014),
+        block_xz("Nase", [(-0.03, 1.535), (0.03, 1.535), (0.05, 1.42), (0.035, 1.395), (-0.035, 1.395), (-0.05, 1.42)], yf - 0.05, yf + 0.05, taper=0.2, bevel=0.008),
+        block_xz("Kinn", [(-0.1, 1.325), (0.1, 1.325), (0.112, 1.28), (0.072, 1.212), (-0.072, 1.212), (-0.112, 1.28)], yf - 0.03, yf + 0.06, taper=0.12, bevel=0.009)]
+    for s_ in (-1, 1):
+        face_parts.append(block_xz("Wange%d" % s_, [(s_ * 0.118, 1.47), (s_ * 0.208, 1.475), (s_ * 0.196, 1.345), (s_ * 0.14, 1.27), (s_ * 0.108, 1.345)], yf - 0.006, yf + 0.07, taper=0.1, bevel=0.008))
+    st.append(soft_merge("Gesicht", face_parts, M["face"], voxel=0.012, smooth=5, tris=2200))
     pl.append(give(slab_xz("Mund", [(-0.105, 1.338), (0.0, 1.366), (0.105, 1.338), (0.1, 1.324), (0.0, 1.352), (-0.1, 1.324)], yf - 0.022, yf + 0.03, bevel=0.0), M["mouth"]))
     st.append(give(hull("Hinterkopf", [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in (
         (0.213, -0.06, 1.27), (0.218, -0.06, 1.64), (0.15, -0.12, 1.735), (0.215, 0.3, 1.25), (0.222, 0.32, 1.61), (0.15, 0.26, 1.735))], bevel=0.016), M["stone"]))
     st.append(give(block_xz("Stirnband_Mitte", [(-0.2, 1.648), (0.0, 1.612), (0.2, 1.648), (0.2, 1.718), (0.0, 1.735), (-0.2, 1.718)], yf - 0.03, yf + 0.14, taper=0.08, bevel=0.01), M["silver_d"]))
     for s_ in (-1, 1):
-        st.append(give(block_xz("Wange%d" % s_, [(s_ * 0.118, 1.47), (s_ * 0.208, 1.475), (s_ * 0.196, 1.345), (s_ * 0.14, 1.27), (s_ * 0.108, 1.345)], yf - 0.006, yf + 0.07, taper=0.1, bevel=0.008), M["face_d"]))
         eye, sock = glow_eye("Auge%d" % s_, (s_ * 0.098, 1.5), 0.09, 0.04, yf + 0.012, s_, 0.008, M)
         pl.append(eye); st.append(sock)
         st.append(give(slab_xz("Braue%d" % s_, [(s_ * 0.022, 1.515), (s_ * 0.03, 1.562), (s_ * 0.212, 1.64), (s_ * 0.22, 1.578)], yf - 0.06, yf + 0.03, bevel=0.009), M["violet"]))
@@ -331,7 +324,9 @@ def mondgeist(arm, body):
                                           (s_ * 0.3, -0.25, 1.585), (s_ * 0.3, 0.02, 1.585), (s_ * 0.19, -0.1, 1.56)], bevel=0.01), M["face"]))
     pl.append(give(pyramid_gem("Stirnstein", [(0, yf - 0.035, 1.785), (-0.105, yf - 0.035, 1.71), (-0.066, yf - 0.035, 1.612), (0, yf - 0.035, 1.562), (0.066, yf - 0.035, 1.612), (0.105, yf - 0.035, 1.71)],
                                (0, yf - 0.095, 1.675), 0.06), M["gem"]))
-    moon = crescent_xz("Mondsichel", (-0.008, 1.89), 0.437, 0.355, (0.1155, 0.1155), 0.14, y=-0.04, n=32, bevel=0.018, segs=2)
+    # (Kommentar 02.12.2026: „der Mond sitzt nicht sauber“ – mittig über der Stirn, der dicke Teil sitzt tief im
+    # Oberkopf, die Sichel steht frei und ganz sichtbar über dem Kopf)
+    moon = crescent_xz("Mondsichel", (0.0, 2.085), 0.437, 0.355, (0.1155, 0.1155), 0.15, y=0.03, n=32, bevel=0.03, segs=2)
     st.append(give(moon, M["mint"]))
     fix(st, pl, "Geistkopf", arm, "mixamorig:Head", seed=5, ao_dist=0.2)
 
@@ -352,7 +347,7 @@ def mondgeist(arm, body):
                          (0, 4), 0.045, 0.07, bevel=0.011)
     st.append(give(shield, M["silver"]))
     pl.append(give(pyramid_gem("Bruststein", [(0, yb - 0.05, 1.125), (-0.085, yb - 0.03, 0.995), (0, yb - 0.05, 0.825), (0.085, yb - 0.03, 0.995)], (0, yb - 0.1, 0.99), 0.05), M["gem"]))
-    fix(st, pl, "Brustschild", arm, "mixamorig:Spine1", seed=9, ao_dist=0.2)
+    fix(st, pl, "Brustschild", arm, "mixamorig:Spine", seed=9, ao_dist=0.2)       # unterer Rücken: bleibt in der Bewegung über dem Schildleib
 
     # --- Schildleib statt der Beine: Steinkeil bis zur Spitze am Boden, vorn zwei Mondsicheln und die Silberplatte
     yl = front_y(body, (0.8, 0.7, 0.6, 0.5)) - 0.005
@@ -382,18 +377,12 @@ def mondgeist(arm, body):
         st = []
         st.append(give(prism_between("Schiene" + side, a + ax * (L * 0.12), a + ax * (L * 0.62), 0.175, 0.19, bevel=0.012), M["silver"]))
         st.append(give(prism_between("Handband" + side, a + ax * (L * 0.6), a + ax * (L * 1.0), 0.2, 0.19, bevel=0.012), M["violet"]))
-        c = b + ax * 0.155
         side_v = ax.cross(Vector((0, 0, 1))).normalized()
         fwd = side_v.cross(ax).normalized()
         if fwd.z < 0:                       # Fingerseite: bei hängendem Arm (Laufen) nach vorn
             fwd = -fwd
-        box = lambda ctr, hx, hy, hz: [ctr + side_v * (sx * hx) + fwd * (sy * hy) + ax * (sz * hz) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
-        st.append(give(hull("Faust" + side, box(c, 0.165, 0.155, 0.155) + box(c, 0.185, 0.115, 0.11) + box(c, 0.12, 0.178, 0.11), bevel=0.02, segs=2), M["stone"]))
-        for i in range(4):                                                       # Fingerglieder auf der Vorderseite der Faust
-            fc = c + side_v * ((i - 1.5) * 0.082) + fwd * 0.135 + ax * 0.05
-            st.append(give(hull("Finger%s%d" % (side, i), box(fc, 0.037, 0.05, 0.1), bevel=0.014, segs=1), M["stone"]))
-        inner = -side_v if side_v.x * s_ > 0 else side_v
-        st.append(give(hull("Daumen" + side, box(c + inner * 0.07 + fwd * 0.15 - ax * 0.09, 0.105, 0.05, 0.05), bevel=0.014, segs=1), M["stone"]))
+        inner_sign = 1.0 if side_v.x * s_ < 0 else -1.0                           # Daumen zur Körpermitte
+        st.append(soft_fist("Faust" + side, b - ax * 0.01, ax, side_v, fwd, inner_sign, 0.178, M["stone"], tris=1500))   # plastische Faust (Kommentar 02.12.2026)
         fix(st, [], "Unterarm" + side, arm, "mixamorig:%sForeArm" % side, seed=13, ao_dist=0.2)
     body.data.calc_loop_triangles()
     print("MONDGEIST", COUNT[0] + len(body.data.loop_triangles), "Dreiecke, davon Grundkörper", len(body.data.loop_triangles))

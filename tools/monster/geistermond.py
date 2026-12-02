@@ -260,21 +260,28 @@ def laternenflatterer(arm, body):
                 return {names[i]: 1 - t, names[i + 1]: t}
         return {names[-1]: 1.0}
     yw = 0.2
-    wing = [(o, "silver") for o in chain_blocks("Fluegelarm", [xz(878, 400), xz(925, 330), xz(965, 272)], [0.046, 0.05, 0.056], yw - 0.065, yw + 0.065)]
-    wing.append((slab_xz("Fluegelgelenk", [xz(930, 264), xz(950, 205), xz(1076, 196), xz(1090, 238), xz(1036, 294), xz(960, 302)], yw - 0.085, yw + 0.085, bevel=0.009), "silver"))
-    wing += [(o, "silver") for o in chain_blocks("Fluegelbogen", [xz(1082, 222), xz(1178, 268), xz(1252, 345), xz(1296, 440), xz(1310, 527)],
-                                                 [0.062, 0.064, 0.06, 0.05, 0.005], yw - 0.07, yw + 0.07)]
-    # Flughaut: Fächer vom Gelenk aus; unten drei Zipfel mit eingezogenen Bögen dazwischen, Falten als Grate nach vorn
-    rim = [(885, 412, 0.0), (890, 548, 0.02), (940, 588, 0.012), (985, 626, -0.015), (1020, 648, -0.04), (1052, 610, -0.01), (1090, 586, 0.02),
-           (1128, 580, 0.03), (1176, 612, 0.015), (1216, 656, -0.015), (1255, 702, -0.04), (1273, 640, -0.012), (1289, 580, 0.0), (1306, 522, 0.0),
-           (1290, 435, 0.0), (1245, 345, 0.0), (1170, 278, 0.0), (1070, 255, 0.0)]
-    hub = L(1000, 292) + Vector((0, yw, 0))
-    mv = [hub] + [L(px, py) + Vector((0, yw + r, 0)) for px, py, r in rim]
-    mid = [hub.lerp(v, 0.55) for v in mv[1:]]                                   # Zwischenring: Falten laufen bis zum Gelenk aus
-    nr = len(rim)
-    faces = [[0, 1 + nr + k, 1 + nr + k + 1] for k in range(nr - 1)] + [[1 + nr + k, 1 + k, 1 + k + 1, 1 + nr + k + 1] for k in range(nr - 1)]
-    mem = from_faces("Flughaut", mv + mid, faces, thick=0.035, bevel=0.005, segs=1, out=(0, -1, 0))
-    wing.append((mem, "membrane"))
+    # (Kommentar 02.12.2026: „zu viele Lücken und Abstände, Schwünge nicht ausreichend, 3D-Effekt falsch, Flügel und
+    # Kanten sanfter“ – der Bogen ist jetzt ein durchgehender runder Strang mit Fugen als Rillen, die Flughaut eine
+    # weiche Fläche mit sanften Wellen: Grate zu den Zipfeln, dazwischen leicht eingezogen)
+    arm_line = [xz(852, 420), xz(925, 330), xz(962, 272), xz(1004, 236), xz(1082, 220), xz(1178, 266), xz(1252, 343), xz(1296, 438), xz(1311, 530)]
+    arm_w = [0.058, 0.062, 0.074, 0.112, 0.082, 0.078, 0.072, 0.058, 0.008]
+    wing = [(soft_band("Fluegelbogen", arm_line, arm_w, 0.085, yw, seams=(0.13, 0.25, 0.44, 0.57, 0.7, 0.83, 0.93), groove=0.78), "silver")]
+    V2 = lambda px, py: Vector(xz(px, py))
+    edge = quad_bezier(V2(858, 548), V2(935, 566), V2(1020, 650)) + quad_bezier(V2(1020, 650), V2(1118, 548), V2(1255, 704)) \
+        + quad_bezier(V2(1255, 704), V2(1268, 600), V2(1308, 524), end=True)
+    rel_keys = [(0, 0.012), (8, -0.024), (12, 0.0), (16, -0.024), (20, 0.0), (24, 0.0)]          # Grate an den Zipfeln, Mulde im Bogen
+    rel = []
+    for k in range(len(edge)):
+        a = max(q for q in rel_keys if q[0] <= k); b = min(q for q in rel_keys if q[0] >= k)
+        t = 0.0 if a[0] == b[0] else (k - a[0]) / (b[0] - a[0])
+        t = t * t * (3 - 2 * t)
+        rel.append(a[1] + (b[1] - a[1]) * t)
+    for k in (9, 10, 11):                                                                          # Mulde zwischen den Zipfeln
+        rel[k] += 0.018
+    top = [V2(px, py) for px, py in ((1296, 438), (1252, 343), (1178, 266), (1082, 222), (1004, 240), (962, 276), (925, 332), (858, 412))]
+    rim = [tuple(v) for v in edge] + [tuple(v) for v in top] + [tuple(edge[0])]
+    rel += [0.0] * len(top) + [rel[0]]
+    wing.append((soft_fan("Flughaut", xz(1004, 300), rim, rel, yw + 0.01, rings=5, thick=0.035, bevel=0.012), "membrane"))
     for o, tn in wing:
         o2 = mirror_x(o, o.name + "_L")
         tag(o, lambda co: wing_w(co, WING)); tag(o2, lambda co: wing_w(co, ("Bone_001", "Bone_026", "Bone_025", "Bone_024", "Bone_023", "Bone_022")))
