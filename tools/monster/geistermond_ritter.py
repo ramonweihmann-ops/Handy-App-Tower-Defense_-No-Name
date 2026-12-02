@@ -147,9 +147,11 @@ def steinritter(arm, body):
     pl.append(give(slab_xz("Mund", [(-0.062, 1.292), (0.0, 1.306), (0.062, 1.292), (0.058, 1.283), (0.0, 1.297), (-0.058, 1.283)], yf - 0.04, yf, bevel=0.0), M["mouth"]))
     for s_ in (-1, 1):
         st.append(give(block_xz("Wange%d" % s_, [(s_ * 0.108, 1.37), (s_ * 0.205, 1.385), (s_ * 0.2, 1.3), (s_ * 0.14, 1.232), (s_ * 0.1, 1.24)], yf - 0.012, yf + 0.06, taper=0.1), M["stone"]))
-        eye, sock = glow_eye("Auge%d" % s_, (s_ * 0.1, 1.418), 0.082, 0.036, yf + 0.012, s_, 0.008, M)
+        # (Kommentar 02.12.2026: böser Blick wie in der Vorlage – dicke Brauen, steil zur Nase hin abfallend, sie
+        # schneiden die Augen oben an; die Augen sitzen tief und nah an der Nase in dunklen Höhlen)
+        eye, sock = glow_eye("Auge%d" % s_, (s_ * 0.094, 1.408), 0.074, 0.05, yf + 0.012, s_, 0.013, M)
         pl.append(eye); st.append(sock)
-        st.append(give(slab_xz("Braue%d" % s_, [(s_ * 0.028, 1.438), (s_ * 0.035, 1.476), (s_ * 0.205, 1.552), (s_ * 0.213, 1.492)], yf - 0.055, yf + 0.03, bevel=0.008), M["violet"]))
+        st.append(give(slab_xz("Braue%d" % s_, [(s_ * 0.018, 1.39), (s_ * 0.028, 1.456), (s_ * 0.205, 1.568), (s_ * 0.226, 1.5)], yf - 0.075, yf + 0.03, bevel=0.01), M["violet"]))
         # Seitenflügel des Helms: von der Schläfe nach oben außen
         st.append(give(block_xz("Helmfluegel%d" % s_, [(s_ * 0.285, 1.605), (s_ * 0.205, 1.64), (s_ * 0.118, 1.535), (s_ * 0.075, 1.455), (s_ * 0.2, 1.47), (s_ * 0.27, 1.53)],
                                 yf - 0.04, yf + 0.2, taper=0.16, bevel=0.009), M["silver"]))
@@ -228,7 +230,14 @@ def steinritter(arm, body):
                             yk - 0.045, yk + 0.06, taper=0.15, bevel=0.009), M["stone_l"])]
         fix(st, [], "Knieplatte" + side, arm, "mixamorig:%sLeg" % side, seed=17)
         f = B(side + "Foot", 1.0)
-        st = [soft_foot("Fuss" + side, f.x, M["silver"])]
+        # (Kommentar 02.12.2026: der Fuß ist aus dem Stein des Körpers, nur die Zehenspitzen sind aus Silber)
+        st = [soft_foot("Fuss" + side, f.x, M["stone"])]
+        for i in range(3):
+            x0 = f.x + (i - 1) * 0.118
+            # kantige Kappe mit Grat, vorn schmal und flach (wie die Zehenplatten der Vorlage)
+            st.append(give(hull("Zehenkappe%s%d" % (side, i), [(x0 - 0.056, -0.2, 0.0), (x0 + 0.056, -0.2, 0.0), (x0 - 0.05, -0.2, 0.125), (x0 + 0.05, -0.2, 0.125), (x0, -0.21, 0.158),
+                                                              (x0 - 0.046, -0.425, 0.0), (x0 + 0.046, -0.425, 0.0), (x0 - 0.034, -0.42, 0.05), (x0 + 0.034, -0.42, 0.05), (x0, -0.415, 0.072)],
+                                bevel=0.005, segs=1), M["silver_d"]))
         fix(st, [], "Fusskappe" + side, arm, "mixamorig:%sFoot" % side, seed=19)
     body.data.calc_loop_triangles()
     print("STEINRITTER", COUNT[0] + len(body.data.loop_triangles), "Dreiecke, davon Grundkörper", len(body.data.loop_triangles))
@@ -311,7 +320,8 @@ def mondgeist(arm, body):
     for s_ in (-1, 1):
         face_parts.append(block_xz("Wange%d" % s_, [(s_ * 0.118, 1.47), (s_ * 0.208, 1.475), (s_ * 0.196, 1.345), (s_ * 0.14, 1.27), (s_ * 0.108, 1.345)], yf - 0.006, yf + 0.07, taper=0.1, bevel=0.008))
     st.append(soft_merge("Gesicht", face_parts, M["face"], voxel=0.012, smooth=5, tris=2200))
-    pl.append(give(slab_xz("Mund", [(-0.105, 1.338), (0.0, 1.366), (0.105, 1.338), (0.1, 1.324), (0.0, 1.352), (-0.1, 1.324)], yf - 0.022, yf + 0.03, bevel=0.0), M["mouth"]))
+    # (Kommentar 02.12.2026: der Mund ist geschlossen wie in der Vorlage – nur eine schmale, nach unten gezogene Fuge)
+    pl.append(give(slab_xz("Mund", [(-0.074, 1.334), (0.0, 1.354), (0.074, 1.334), (0.072, 1.3275), (0.0, 1.3475), (-0.072, 1.3275)], yf - 0.012, yf + 0.03, bevel=0.0), M["mouth"]))
     st.append(give(hull("Hinterkopf", [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in (
         (0.213, -0.06, 1.27), (0.218, -0.06, 1.64), (0.15, -0.12, 1.735), (0.215, 0.3, 1.25), (0.222, 0.32, 1.61), (0.15, 0.26, 1.735))], bevel=0.016), M["stone"]))
     st.append(give(block_xz("Stirnband_Mitte", [(-0.2, 1.648), (0.0, 1.612), (0.2, 1.648), (0.2, 1.718), (0.0, 1.735), (-0.2, 1.718)], yf - 0.03, yf + 0.14, taper=0.08, bevel=0.01), M["silver_d"]))
@@ -334,10 +344,16 @@ def mondgeist(arm, body):
     for s_, side in ((1, "Left"), (-1, "Right")):
         st = []
         X = lambda pts: [(s_ * x, z) for x, z in pts]
-        st.append(give(block_xz("Schulter" + side, X([(0.27, 1.21), (0.46, 1.35), (0.6, 1.335), (0.69, 1.21), (0.6, 1.12), (0.3, 1.12)]), -0.3, 0.32, taper=0.3, bevel=0.014, segs=2), M["violet"]))
-        st.append(give(block_xz("Schulterdorn" + side, X([(0.83, 1.15), (0.845, 1.27), (0.665, 1.53), (0.58, 1.36), (0.63, 1.2), (0.68, 1.15)]), -0.24, 0.24, taper=0.55, bevel=0.012, segs=2), M["mint"]))
-        st.append(give(block_xz("Schulterrand" + side, X([(0.42, 1.13), (0.66, 1.14), (0.835, 1.175), (0.85, 1.105), (0.6, 1.05), (0.42, 1.065)]), -0.32, 0.34, taper=0.18, bevel=0.012), M["silver"]))
-        st.append(give(block_xz("Schulterklaue" + side, X([(0.19, 1.045), (0.225, 1.2), (0.3, 1.235), (0.44, 1.2), (0.42, 1.09), (0.3, 1.03)]), -0.34, 0.1, taper=0.2, bevel=0.012), M["silver"]))
+        # (Kommentar 02.12.2026: nicht drei Blöcke nebeneinander – geschichtet wie in der Vorlage: unten die Silberplatte,
+        # die bis an den Brustschild reicht, darüber die violette Platte, darauf das mintgrüne Horn, das nach außen
+        # schwingt und in einer Spitze nach oben ausläuft)
+        st.append(give(block_xz("Schulter_Silber" + side, X([(0.17, 1.2), (0.33, 1.285), (0.55, 1.22), (0.66, 1.11), (0.47, 1.03), (0.22, 1.05)]), -0.33, 0.33, taper=0.25, bevel=0.016, segs=2), M["silver"]))
+        st.append(give(block_xz("Schulter_Violett" + side, X([(0.26, 1.285), (0.43, 1.385), (0.64, 1.345), (0.735, 1.225), (0.62, 1.165), (0.36, 1.2)]), -0.3, 0.31, taper=0.32, bevel=0.022, segs=2), M["violet"]))
+        # breite Klinge: sitzt mit breitem Fuß auf dem äußeren Drittel der Schulter und läuft kurz und kräftig in die Spitze
+        horn = [Vector((s_ * x, 0.0, z)) for x, z in ((0.44, 1.3), (0.56, 1.345), (0.67, 1.375), (0.765, 1.43), (0.83, 1.51), (0.86, 1.6))]
+        hr = [(0.11, 0.2), (0.115, 0.21), (0.105, 0.18), (0.08, 0.13), (0.045, 0.07), (0.0, 0.0)]
+        hp = catmull(horn, 3); hq = catmull([Vector((a_, b_, 0)) for a_, b_ in hr], 3)
+        st.append(give(limb("Schulterhorn" + side, [tuple(q) for q in hp], [(max(q.x, 0.0), max(q.y, 0.0)) for q in hq], segs=6, roll=0, bevel=0.0), M["mint"]))
         fix(st, [], "Schulterplatte" + side, arm, "mixamorig:%sShoulder" % side, seed=7, ao_dist=0.2)
 
     # --- Brust: Silberschild (breit oben, als Keil nach unten) mit Amethyst
@@ -375,8 +391,16 @@ def mondgeist(arm, body):
         a, b = B(side + "ForeArm"), B(side + "ForeArm", 1.0)
         ax = (b - a).normalized(); L = (b - a).length
         st = []
-        st.append(give(prism_between("Schiene" + side, a + ax * (L * 0.12), a + ax * (L * 0.62), 0.175, 0.19, bevel=0.012), M["silver"]))
-        st.append(give(prism_between("Handband" + side, a + ax * (L * 0.6), a + ax * (L * 1.0), 0.2, 0.19, bevel=0.012), M["violet"]))
+        # (Kommentar 02.12.2026: nicht nur ein Silberring – geschichtet wie in der Vorlage: violettes Band am
+        # Handgelenk, darunter eine Silberlage, darüber eine Silberplatte, die spitz zum Ellbogen zeigt)
+        st.append(give(prism_between("Schiene" + side, a + ax * (L * 0.3), a + ax * (L * 0.68), 0.175, 0.195, bevel=0.016), M["silver_d"]))
+        st.append(give(prism_between("Handband" + side, a + ax * (L * 0.62), a + ax * (L * 1.0), 0.215, 0.2, bevel=0.018), M["violet"]))
+        sv0 = ax.cross(Vector((0, 0, 1))).normalized(); fw0 = sv0.cross(ax).normalized()
+        if fw0.z < 0:
+            fw0 = -fw0
+        pt = lambda t, sx, out_: a + ax * (L * t) + sv0 * sx + fw0 * out_
+        st.append(give(hull("Schienenplatte" + side, [pt(0.8, -0.15, 0.2), pt(0.8, 0.15, 0.2), pt(0.42, -0.13, 0.215), pt(0.42, 0.13, 0.215), pt(0.06, 0.0, 0.2),
+                                                      pt(0.8, -0.13, 0.1), pt(0.8, 0.13, 0.1), pt(0.3, 0.0, 0.1), pt(0.5, 0.0, 0.245)], bevel=0.014), M["silver"]))
         side_v = ax.cross(Vector((0, 0, 1))).normalized()
         fwd = side_v.cross(ax).normalized()
         if fwd.z < 0:                       # Fingerseite: bei hängendem Arm (Laufen) nach vorn

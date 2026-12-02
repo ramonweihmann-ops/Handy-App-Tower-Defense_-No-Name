@@ -75,29 +75,13 @@ def schlundwaechter(arm, body):
     stone_skin(body, (0.17, 0.12, 0.46), 301, freq=3.0, line=(0.30, 0.22, 0.68), var=0.22, width=0.004)
     B = lambda n, t=0.0: bone_pt(arm, "mixamorig:" + n, t)
 
-    # --- Kopf: dunkles Gesicht im Helm
-    st, pl = [], []
-    yf = -0.3
-    st.append(give(hull("Gesicht", [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in (
-        (0.075, yf + 0.01, 1.25), (0.15, yf + 0.02, 1.33), (0.165, yf + 0.02, 1.47), (0.15, yf + 0.04, 1.57),
-        (0.16, 0.1, 1.28), (0.16, 0.1, 1.55), (0.1, 0.0, 1.2))], bevel=0.012), M["face"]))
-    st.append(give(hull("Helmschale", [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in (
-        (0.195, -0.2, 1.4), (0.2, -0.2, 1.56), (0.165, -0.24, 1.63), (0.1, -0.26, 1.685), (0.21, 0.27, 1.27), (0.215, 0.29, 1.57), (0.12, 0.24, 1.7), (0.17, 0.0, 1.69))],
-                        bevel=0.016, segs=2), M["plate2"]))
-    for s_ in (-1, 1):
-        # Helmrand über den Augen (innen tief, außen hoch), Scheitelplatten neben dem Kamm, Wangenschutz mit Leuchtstreifen
-        st.append(give(slab_xz("Helmrand%d" % s_, [(s_ * 0.006, 1.482), (s_ * 0.02, 1.548), (s_ * 0.2, 1.652), (s_ * 0.215, 1.562)], yf - 0.06, yf + 0.12, bevel=0.01), M["plate"]))
-        st.append(give(block_xz("Scheitel%d" % s_, [(s_ * 0.035, 1.72), (s_ * 0.15, 1.685), (s_ * 0.205, 1.61), (s_ * 0.03, 1.54)], yf - 0.02, yf + 0.3, taper=0.12, bevel=0.011), M["plate"]))
-        st.append(give(block_xz("Wangenschutz%d" % s_, [(s_ * 0.15, 1.565), (s_ * 0.215, 1.585), (s_ * 0.225, 1.4), (s_ * 0.17, 1.3), (s_ * 0.14, 1.36)], yf - 0.01, yf + 0.2, taper=0.12, bevel=0.01), M["plate2"]))
-        pl.append(glow_bar("Wangenlicht%d" % s_, (s_ * 0.19, 1.545), (s_ * 0.195, 1.41), 0.014, yf - 0.012, M["glow"]))
-    st.append(give(block_xz("Kinnschutz", [(-0.085, 1.345), (0.085, 1.345), (0.1, 1.3), (0.06, 1.24), (-0.06, 1.24), (-0.1, 1.3)], yf - 0.035, yf + 0.06, taper=0.12, bevel=0.009), M["chin"]))
-    pl.append(give(slab_xz("Mund", [(-0.045, 1.392), (0.0, 1.404), (0.045, 1.392), (0.042, 1.383), (0.0, 1.395), (-0.042, 1.383)], yf - 0.006, yf + 0.03, bevel=0.0), M["mouth"]))
-    RE = 2.0
-    pl += schlund_eyes(Vector((0, yf + 0.018 + RE, 1.47)), RE, 0.06, 1.492, 0.04, M, look_in=0.32)
-    crest = ridge_plate("Helmkamm", [(0, 0, 1.775), (-0.062, 0, 1.715), (-0.052, 0, 1.615), (0, 0, 1.545), (0.052, 0, 1.615), (0.062, 0, 1.715)], (0, 3), 0.04, 0.08, bevel=0.008)
-    place(crest, loc=(0, yf - 0.05, 0), rot=(-10, 0, 0), pivot=(0, 0, 1.545))
-    st.append(give(crest, M["gold"]))
-    fix(st, pl, "Waechterkopf", arm, "mixamorig:Head", seed=5, ao_dist=0.2)
+    # --- Kopf (Kommentar 02.12.2026: „zu süß“, Mund und Leuchtfugen wie in der Vorlage): derselbe Helmkopf wie beim
+    #     Leerenflügler – V-Visier tief über den Augen, Kinnschnabel vor dem Mund, schmale Leuchtfugen zwischen den Platten
+    hs, hp, HC = schlund_head(M)
+    kh = 0.225 / 0.6
+    for o in hs + hp:
+        place(o, loc=Vector((0.0, -0.03, 1.475)) - HC, pivot=HC, scale=(kh, kh, kh))
+    fix(hs, hp, "Waechterkopf", arm, "mixamorig:Head", seed=5, ao_dist=0.2)
 
     # --- Schulterplatten in drei Lagen: oben die große Platte mit Dorn nach innen oben und Spitze nach außen,
     #     darunter eine Lage mit Leuchtschlitz, darunter eine kleine
@@ -113,13 +97,20 @@ def schlundwaechter(arm, body):
 
     # --- Brust: Platten, Goldring mit dem Schwarzen Loch, schräger Bahnring, cyan Leuchtfugen
     yb = front_y(body, (1.25, 1.15, 1.05, 0.95)) - 0.01
+    ys = front_y(body, (0.85, 0.75, 0.65, 0.58)) - 0.012
+    yf = min(yb - 0.03, ys - 0.065)                                         # gemeinsame Vorderseite von Brustplatten und Gürtel
+    print("BRUST yb %.3f ys %.3f yf %.3f" % (yb, ys, yf))
     hc = (0.0, 1.11); RH = 0.172
     st, pl = [], []
     for s_ in (-1, 1):
         # (Kommentar 02.12.2026: Brustrüstung und Gürtel sollen eine Linie werden – die Brustplatten laufen unten genau
         # auf die Breite des Schurzes zu, darüber liegt der Gürtel)
-        st.append(give(block_xz("Brustplatte%d" % s_, [(s_ * 0.04, 1.36), (s_ * 0.3, 1.33), (s_ * 0.37, 1.18), (s_ * 0.32, 0.99), (s_ * 0.165, 0.9), (s_ * 0.03, 0.9)], yb - 0.03, yb + 0.1, taper=0.12, bevel=0.016), M["plate"]))
-        pl.append(glow_bar("Brustfuge%d" % s_, (s_ * 0.27, 0.955), (s_ * 0.055, 0.84), 0.012, yb - 0.022, M["glow"]))
+        # (Kommentar 02.12.2026, zweiter: Leuchtlinien an Brust und Bauch lagen kreuz und quer – jetzt ein sauberer
+        # Winkel: Unterkante der Brustplatten, darunter die Leuchtfuge, darunter der Gürtel, alle drei gleichlaufend
+        # und an einem Stück am selben Knochen)
+        st.append(give(block_xz("Brustplatte%d" % s_, [(s_ * 0.02, 1.36), (s_ * 0.3, 1.33), (s_ * 0.37, 1.18), (s_ * 0.335, 1.0), (s_ * 0.02, 0.87)], yf, yf + 0.14, taper=0.12, bevel=0.016), M["plate"]))
+        pl.append(glow_bar("Brustfuge%d" % s_, (s_ * 0.335, 0.972), (0.0, 0.834), 0.02, yf + 0.03, M["glow"]))
+        st.append(give(block_xz("Guertel%d" % s_, [(0.0, 0.812), (s_ * 0.335, 0.95), (s_ * 0.32, 0.87), (0.0, 0.735)], yf, yf + 0.17, taper=0.1, bevel=0.014), M["plate2"]))
     st.append(give(ring_front("Goldring", hc, RH, RH + 0.058, yb - 0.035, 0.06), M["gold"]))
     pl += black_hole(hc, RH + 0.005, yb - 0.055, M)
     # Bahnring: vordere Hälfte einer schrägen Ellipse, Enden liegen auf den Brustplatten auf
@@ -128,7 +119,7 @@ def schlundwaechter(arm, body):
     orbit = lambda A, By, Bz, k=26: [tuple(C + u * (A * math.cos(math.pi * i / k)) + Vector((0, -By, 0)) * math.sin(math.pi * i / k) + w * (Bz * math.sin(math.pi * i / k))) for i in range(k + 1)]
     st.append(give(tube("Bahnring", orbit(0.35, 0.12, 0.05), [0.008] + [0.02] * 25 + [0.008], segs=8), M["gold"]))
     pl.append(give(tube("Bahnlicht", orbit(0.305, 0.094, 0.04), [0.004] + [0.01] * 25 + [0.004], segs=6), M["glow"]))
-    fix(st, pl, "Brust", arm, "mixamorig:Spine2", seed=9, ao_dist=0.2)
+    fix(st, pl, "Brust", arm, "mixamorig:Spine", seed=9, ao_dist=0.2)      # unterer Rücken: Brust, Gürtel und Schurz bleiben in der Bewegung übereinander
 
     # --- Rückenplatten (von hinten sonst nur dunkler Kern)
     ybk = []
@@ -146,10 +137,7 @@ def schlundwaechter(arm, body):
     st = [give(ridge_plate("Schurz", [(0, ys, 0.9), (-0.155, ys, 0.885), (-0.135, ys, 0.775), (0, ys, 0.575), (0.135, ys, 0.775), (0.155, ys, 0.885)], (0, 3), 0.04, 0.07, bevel=0.01), M["chin"])]
     for s_ in (-1, 1):
         st.append(give(block_xz("Hueftplatte%d" % s_, [(s_ * 0.165, 0.86), (s_ * 0.3, 0.83), (s_ * 0.285, 0.71), (s_ * 0.17, 0.725)], ys - 0.01, ys + 0.1, taper=0.15, bevel=0.01), M["plate"]))
-    # Gürtel: verbindet Brustplatten und Schurz zu einer Linie, darin ein cyan Lichtband
-    st.append(give(block_xz("Guertel", [(-0.33, 0.945), (0.33, 0.945), (0.315, 0.865), (0.0, 0.84), (-0.315, 0.865)], ys - 0.035, ys + 0.14, taper=0.1, bevel=0.014), M["plate2"]))
-    belt_pl = [glow_bar("Guertellicht%d" % s_, (s_ * 0.3, 0.905), (s_ * 0.03, 0.895), 0.012, ys - 0.03, M["glow"]) for s_ in (-1, 1)]
-    fix(st, belt_pl, "Schurz", arm, "mixamorig:Hips", seed=11, ao_dist=0.2)
+    fix(st, [], "Schurz", arm, "mixamorig:Hips", seed=11, ao_dist=0.2)
 
     # --- Arme: Oberarmblock, große Armschiene mit Goldfinne und cyan Ringen, Plattenfaust (starr am Unterarm)
     for s_, side in ((1, "Left"), (-1, "Right")):
@@ -193,9 +181,12 @@ def schlundwaechter(arm, body):
             "Schienbein" + side, arm, "mixamorig:%sLeg" % side, seed=17, ao_dist=0.2)
         f = B(side + "Foot", 1.0); fx = (B(side + "Foot").x + f.x) / 2
         # plastischer Fuß mit drei gewölbten Zehen, die Zehenkuppen golden (Kommentar 02.12.2026)
-        st = [soft_boot("Stiefel" + side, (fx - 0.21, -0.43, 0.0), (fx + 0.21, 0.32, 0.27), M["plate"], tris=1100)]
+        # (Kommentar 02.12.2026: keine X-Beine – die Stiefel sind schmaler und sitzen weiter außen, so kreuzen sich die
+        # Füße beim Laufen nicht mehr; Farbe wie das Schienbein statt des hellen Plattentons)
+        fc = fx + s_ * 0.05
+        st = [soft_boot("Stiefel" + side, (fc - 0.165, -0.43, 0.0), (fc + 0.165, 0.32, 0.27), M["arm"], tris=1100)]
         for i in range(3):
-            st.append(give(sphere("Zehe%s%d" % (side, i), (fx + (i - 1) * 0.13, -0.385, 0.062), 1.0, (0.064, 0.075, 0.06), segs=(12, 8)), M["gold"]))
+            st.append(give(sphere("Zehe%s%d" % (side, i), (fc + (i - 1) * 0.1, -0.385, 0.06), 1.0, (0.052, 0.07, 0.056), segs=(12, 8)), M["gold"]))
         fix(st, [], "Stiefel" + side, arm, "mixamorig:%sFoot" % side, seed=19, ao_dist=0.2)
     body.data.calc_loop_triangles()
     print("SCHLUNDWAECHTER", COUNT[0] + len(body.data.loop_triangles), "Dreiecke, davon Grundkörper", len(body.data.loop_triangles))

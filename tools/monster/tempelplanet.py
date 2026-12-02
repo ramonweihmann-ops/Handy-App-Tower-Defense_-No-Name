@@ -170,7 +170,7 @@ def maskenflieger(arm, body):
 
     # --- Kern: Oberkopf und Untergesicht
     stone.append(give(tslab("Oberkopf", P([(500, 205), (780, 205), (842, 272), (842, 402), (438, 402), (438, 272)]), YF, 0.24, 0.88, dome_back=0.04, bevel=0.016), M["sand_lo"]))
-    stone.append(give(tslab("Untergesicht", P([(436, 398), (844, 398), (836, 660), (742, 718), (538, 718), (444, 660)]), YF, 0.22, 0.85, dome=0.02, dome_back=0.04, bevel=0.016), M["sand"]))
+    low_parts = [tslab("Untergesicht", P([(436, 398), (844, 398), (836, 660), (742, 718), (538, 718), (444, 660)]), YF, 0.22, 0.85, dome=0.02, dome_back=0.04, bevel=0.016)]
     # --- Stirnband: zwei Schenkel, außen hoch und breit, zur Mitte vorgezogen
     r = [(825, 262), (897, 385), (862, 457), (640, 472), (640, 328)]
     pts = []
@@ -191,12 +191,18 @@ def maskenflieger(arm, body):
     # --- Nase, Oberlippe, Kinn
     n_ = P([(600, 468), (680, 468), (697, 582), (583, 582)])
     nose = hull("Nase", [(x, -0.3, z) for x, z in n_] + [(x, -0.2, z) for x, z in n_] + [(0.0, -0.37, n_[0][1]), (0.0, -0.44, n_[2][1])], bevel=0.011)
-    stone.append(give(nose, M["sand_hi"]))
-    stone.append(give(tslab("Oberlippe", P([(585, 588), (695, 588), (700, 642), (580, 642)]), -0.36, -0.2, 1.0, bevel=0.011), M["sand"]))
-    stone.append(give(tslab("Kinn", P([(588, 642), (692, 642), (724, 716), (702, 768), (578, 768), (556, 716)]), -0.4, -0.05, 0.9, dome=0.02, bevel=0.016), M["sand_hi"]))
+    low_parts.append(nose)
+    low_parts.append(tslab("Oberlippe", P([(585, 588), (695, 588), (700, 642), (580, 642)]), -0.36, -0.2, 1.0, bevel=0.011))
+    low_parts.append(tslab("Kinn", P([(588, 642), (692, 642), (724, 716), (702, 768), (578, 768), (556, 716)]), -0.4, -0.05, 0.9, dome=0.02, bevel=0.016))
+    # (Kommentar 02.12.2026: runder, und die Backen sollen wirklich Backen sein – runde Wangen, alles zu einer weich
+    # geformten Fläche verschmolzen; Goldrahmen und türkises Feld liegen gewölbt darauf)
+    for s_ in (-1, 1):
+        cc = L(640 + s_ * 150, 610)
+        low_parts.append(sphere("Backe%d" % s_, (cc.x, -0.2, cc.z), 1.0, (0.2, 0.15, 0.2), segs=(16, 10)))
+    stone.append(soft_merge("Untergesicht", low_parts, M["sand"], voxel=0.016, smooth=7, tris=2600))
     # --- Wangen: Goldrahmen mit türkisem Feld
-    ch = tslab("Wangenrahmen_R", P([(842, 526), (738, 574), (738, 718), (835, 658)]), -0.315, -0.2, 1.0, bevel=0.011)
-    ci = tslab("Wangenfeld_R", P([(818, 557), (756, 588), (756, 672), (818, 640)]), -0.335, -0.29, 1.0, bevel=0.007)
+    ch = tslab("Wangenrahmen_R", P([(842, 526), (738, 574), (738, 718), (835, 658)]), -0.365, -0.2, 1.0, dome=0.02, bevel=0.011)
+    ci = tslab("Wangenfeld_R", P([(818, 557), (756, 588), (756, 672), (818, 640)]), -0.4, -0.3, 1.0, dome=0.015, bevel=0.007)
     stone += [give(o, M["gold"]) for o in both(ch, "Wangenrahmen_L")] + [give(o, M["teal"]) for o in both(ci, "Wangenfeld_L")]
 
     # --- Rückseite: Goldrahmen mit türkisem Feld (damit die Maske auch von hinten gearbeitet ist)
@@ -347,13 +353,15 @@ def skarabaeus(arm, body):
         knee2 = knee + out * 0.07 + Vector((0, 0, 0.06))                    # Knie weiter außen und höher: klarer Knick, kräftige Beine
         foot2 = Vector((foot.x, foot.y, 0.0)) + out * 0.1
         d_up = (knee2 - hip).normalized(); d_lo = (foot2 - knee2).normalized()
-        a = [give(box_along("Bein_oben" + leg, hip - d_up * 0.03, knee2 + d_up * 0.03, 0.118, 0.104, taper=0.95, bevel=0.026, segs=2), M["sand"]),
-             give(box_along("Beinplatte" + leg, hip.lerp(knee2, 0.3) + Vector((0, 0, 0.036)), knee2 - d_up * 0.012 + Vector((0, 0, 0.036)), 0.09, 0.04, taper=0.95, bevel=0.014, segs=2), M["teal"]),
-             give(ball("Knie" + leg, knee2, 0.058), M["joint"]),
-             give(ball("Huefte" + leg, hip, 0.062), M["joint"])]
+        # (Kommentar 02.12.2026: kein Braun an den Beinen – das ganze Bein ist golden, darauf die türkise Platte)
+        a = [give(box_along("Bein_oben" + leg, hip - d_up * 0.03, knee2 + d_up * 0.03, 0.118, 0.104, taper=0.95, bevel=0.026, segs=2), M["gold"]),
+             give(box_along("Beinplatte" + leg, hip.lerp(knee2, 0.22) + Vector((0, 0, 0.04)), knee2 - d_up * 0.002 + Vector((0, 0, 0.04)), 0.126, 0.07, taper=0.95, bevel=0.016, segs=2), M["teal"]),
+             give(ball("Knie" + leg, knee2, 0.058), M["gold"]),
+             give(ball("Huefte" + leg, hip, 0.062), M["gold"])]
         stone += rigid(a, up)
         mid = knee2.lerp(foot2, 0.42)
-        b = [give(box_along("Bein_unten" + leg, knee2 - d_lo * 0.02, mid + d_lo * 0.02, 0.104, 0.096, taper=0.94, up=out, bevel=0.024, segs=2), M["sand"]),
+        b = [give(box_along("Bein_unten" + leg, knee2 - d_lo * 0.02, mid + d_lo * 0.02, 0.104, 0.096, taper=0.94, up=out, bevel=0.024, segs=2), M["gold"]),
+             give(box_along("Beinplatte_unten" + leg, knee2 + d_lo * 0.03 + out * 0.034, mid - d_lo * 0.002 + out * 0.034, 0.112, 0.06, taper=0.94, up=out, bevel=0.014, segs=2), M["teal"]),
              give(box_along("Fuss" + leg, mid - d_lo * 0.02, foot2, 0.112, 0.104, taper=0.5, up=out, bevel=0.024, segs=2), M["gold"])]
         stone += rigid(b, lo)
 
@@ -457,11 +465,11 @@ def steinwaechter(arm, body):
     # --- Kopf
     head = []
     HF = -0.25
+    # (Kommentar 02.12.2026: der Kopf wirkte hart aus Blöcken – die Helmseiten gehen jetzt weich in das Gesicht über)
+    helm_sides = both(tslab("Helmseite_R", [(0.13, 1.63), (0.235, 1.6), (0.27, 1.5), (0.235, 1.4), (0.15, 1.42)], HF + 0.05, 0.22, 0.92, bevel=0.012))
     face_parts = [tslab("Gesicht", [(-0.15, 1.58), (0.15, 1.58), (0.175, 1.47), (0.13, 1.345), (-0.13, 1.345), (-0.175, 1.47)], HF, 0.2, 0.9, bevel=0.012, lift={0: 0.04, 1: 0.04}),
                   tslab("Schnauze", [(-0.045, 1.468), (0.045, 1.468), (0.095, 1.41), (0.082, 1.33), (-0.082, 1.33), (-0.095, 1.41)], HF - 0.06, HF + 0.05, 0.95, bevel=0.01, lift={0: 0.025, 1: 0.025})]
-    head.append(soft_merge("Gesicht", face_parts, M["sand"], voxel=0.011, smooth=5, tris=1500))   # Gesicht aus einem Guss
-    for o in both(tslab("Helmseite_R", [(0.13, 1.63), (0.235, 1.6), (0.27, 1.5), (0.235, 1.4), (0.15, 1.42)], HF + 0.05, 0.22, 0.92, bevel=0.012)):
-        head.append(give(o, M["sand_hi"]))
+    head.append(soft_merge("Gesicht", face_parts + helm_sides, M["sand"], voxel=0.011, smooth=6, tris=1900))   # Gesicht aus einem Guss
     for o in both(hull("Helmfeld_R", [(0.065, HF + 0.02, 1.6), (0.19, HF + 0.07, 1.585), (0.215, 0.16, 1.6), (0.065, 0.2, 1.62), (0.065, HF + 0.04, 1.685), (0.15, HF + 0.09, 1.665), (0.16, 0.15, 1.68), (0.065, 0.18, 1.71)], bevel=0.01)):
         head.append(give(o, M["teal"]))
     crest = [(-0.09, HF - 0.03, 1.775), (0.09, HF - 0.03, 1.775), (0.056, HF - 0.045, 1.5), (-0.056, HF - 0.045, 1.5), (0, HF - 0.075, 1.79), (0, HF - 0.08, 1.49),
@@ -512,13 +520,15 @@ def steinwaechter(arm, body):
     # --- Armschienen und Beinschienen
     for side in ("Left", "Right"):
         e, w = B(side + "ForeArm"), B(side + "ForeArm", 1.0)
-        fa = [give(ring_along("Armschiene_Stein" + side, e.lerp(w, 0.05), e.lerp(w, 0.58), 0.18, 0.215, bevel=0.014), M["sand"]),
-              give(ring_along("Armschiene_Tuerkis" + side, e.lerp(w, 0.56), e.lerp(w, 0.82), 0.228, 0.228, bevel=0.014), M["teal"]),
-              give(ring_along("Armschiene_Gold" + side, e.lerp(w, 0.8), e.lerp(w, 1.06), 0.245, 0.235, bevel=0.014), M["gold"]),
+        # (Kommentar 02.12.2026: Armschienen wie in der Vorlage – ein kantiger Steinblock, der zum Handgelenk breiter
+        # wird, davor ein türkises und ein goldenes Band als Stulpe; die Faust ist größer)
+        fa = [give(box_along("Armschiene_Stein" + side, e.lerp(w, -0.04), e.lerp(w, 0.52), 0.25, 0.25, taper=1.22, bevel=0.02, segs=2), M["sand"]),
+              give(box_along("Armschiene_Tuerkis" + side, e.lerp(w, 0.46), e.lerp(w, 0.76), 0.33, 0.33, taper=1.02, bevel=0.022, segs=2), M["teal"]),
+              give(box_along("Armschiene_Gold" + side, e.lerp(w, 0.72), e.lerp(w, 1.04), 0.36, 0.36, taper=0.97, bevel=0.022, segs=2), M["gold"]),
               give(ring_along("Ellbogen" + side, e.lerp(w, -0.12), e.lerp(w, 0.08), 0.13, 0.15, bevel=0.01), M["joint"])]
         stone_ += rigid(fa, "mixamorig:%sForeArm" % side)
         hd = B(side + "HandMiddle1") - w
-        stone_ += rigid(block_fist("Faust" + side, w + hd.normalized() * 0.03, hd, M, size=0.21), "mixamorig:%sHand" % side)
+        stone_ += rigid(block_fist("Faust" + side, w + hd.normalized() * 0.03, hd, M, size=0.36), "mixamorig:%sHand" % side)
         stone_ += rigid(block_boot("Fuss" + side, foot_box[side][0], foot_box[side][1], M), "mixamorig:%sFoot" % side)
         k, a = B(side + "Leg"), B(side + "Leg", 1.0)
         lg = [give(ring_along("Schienbein_Tuerkis" + side, k.lerp(a, 0.1), k.lerp(a, 0.62), 0.165, 0.175, bevel=0.012), M["teal"]),
@@ -529,6 +539,49 @@ def steinwaechter(arm, body):
 
     g = finish_armor(stone_, plain, arm, "Waechter_Ruestung", "mixamorig:Spine2", seed=31, ao_dist=0.15)
     print("STEINWAECHTER Rüstung", len(g.data.loop_triangles), "Dreiecke, Körper", sum(len(p.vertices) - 2 for p in body.data.polygons))
+
+
+def narrow_waist(body, z_lo, z_mid, z_hi, scale, yc=0.1):
+    """Rumpf um die Taille enger machen (dicke Brust, schlankere Hüfte): bei z_mid auf scale der Breite, zu z_lo und
+    z_hi hin weich auslaufend; Arme bleiben, wie sie sind"""
+    keep = {g.index for g in body.vertex_groups if "Arm" in g.name or "Hand" in g.name}
+    mw = body.matrix_world; inv = mw.inverted()
+    for v in body.data.vertices:
+        p = mw @ v.co
+        if not (z_lo < p.z < z_hi):
+            continue
+        w_arm = sum(g.weight for g in v.groups if g.group in keep)
+        t = (p.z - z_lo) / (z_mid - z_lo) if p.z < z_mid else (z_hi - p.z) / (z_hi - z_mid)
+        t = t * t * (3 - 2 * t)
+        f = 1.0 - (1.0 - scale) * t * max(0.0, 1.0 - w_arm)
+        p.x *= f; p.y = yc + (p.y - yc) * f
+        v.co = inv @ p
+    body.data.update()
+
+
+def stone_fist(name, wrist, d, M, size=0.2):
+    """kantige Steinfaust mit weich gebrochenen Kanten (für den Tempelkoloss: Steinblöcke wie in der Vorlage):
+    Handblock, drei Fingerglieder mit Fugen, Daumenblock"""
+    d = Vector(d).normalized()
+    parts = [give(box_along(name + "_Hand", wrist - d * 0.02, wrist + d * size * 0.62, size, size * 0.95, taper=1.05, up=(0, 1, 0), bevel=0.024, segs=2), M["sand"])]
+    for k in range(2):
+        a0 = wrist + d * size * (0.6 + 0.2 * k)
+        parts.append(give(box_along("%s_Finger%d" % (name, k), a0, a0 + d * size * 0.2, size * (1.08 - 0.03 * k), size * (1.03 - 0.05 * k), taper=0.97, up=(0, 1, 0), bevel=0.016, segs=2), M["sand_hi"]))
+    inner = Vector((-1.0 if wrist.x > 0 else 1.0, -0.6, 0.0))              # Daumen innen vorn an der Faust, liegt an
+    inner = (inner - d * inner.dot(d)).normalized()
+    th = wrist + d * size * 0.42 + inner * size * 0.5
+    parts.append(give(box_along(name + "_Daumen", th - d * size * 0.26, th + d * size * 0.42, size * 0.4, size * 0.34, taper=0.85, up=tuple(inner), bevel=0.02, segs=2), M["sand_hi"]))
+    return parts
+
+
+def stone_boot(name, lo, hi, M, grow=0.02):
+    """kantiger Steinfuß mit weich gebrochenen Kanten: hinten hoch, vorn flach abgeschrägt, breite Sohle"""
+    x0, x1 = lo.x - grow, hi.x + grow; y0, y1 = lo.y - grow * 1.5, hi.y + grow
+    zt = min(hi.z, 0.2) + grow; ym = y1 - (y1 - y0) * 0.42
+    pts = [(x0, y0, 0.0), (x1, y0, 0.0), (x0, y1, 0.0), (x1, y1, 0.0), (x0 + 0.02, y1 - 0.01, zt), (x1 - 0.02, y1 - 0.01, zt), (x0 + 0.02, ym, zt), (x1 - 0.02, ym, zt),
+           (x0 + 0.01, y0, zt * 0.4), (x1 - 0.01, y0, zt * 0.4)]
+    sole = [(x, y, z) for x in (x0 - grow, x1 + grow) for y in (y0 - grow, y1 + grow) for z in (0.0, 0.05)]
+    return [give(hull(name, pts, bevel=0.024), M["sand"]), give(hull(name + "_Sohle", sole, bevel=0.016), M["sand_lo"])]
 
 
 @variante("tempel_koloss", "koloss")
@@ -545,6 +598,18 @@ def tempelkoloss(arm, body):
     fix_elbows(arm)
     cut_hands(body)
     cut_head(body)
+    # (Kommentar 02.12.2026: dicke Brust, schlankere Hüfte wie in der Vorlage; Arme, Beine und Armschienen kantig
+    # wie Steinblöcke statt rund; der Gürtel sticht heraus)
+    def waist_size():
+        gn = {g.index: g.name for g in body.vertex_groups}
+        pts = [body.matrix_world @ v.co for v in body.data.vertices
+               if sum(g.weight for g in v.groups if any(k in gn[g.group] for k in ("Arm", "Hand"))) < 0.3]      # (die Schulterknochen halten beim Koloss auch den Rumpf)
+        pts = [q for q in pts if 0.66 < q.z < 1.0]                       # der Rumpf hat wenige, große Flächen
+        return max(abs(q.x) for q in pts), min(q.y for q in pts), max(q.y for q in pts)
+    hx0 = waist_size()[0]
+    narrow_waist(body, 0.5, 0.86, 1.15, min(1.0, 0.27 / hx0))               # Taille auf die Breite der Vorlage
+    hx, wy0, wy1 = waist_size()
+    print("TAILLE vorher %.3f, jetzt %.3f, Tiefe %.3f..%.3f" % (hx0, hx, wy0, wy1))
     foot_box = {"Left": part_bbox(body, ("mixamorig:LeftFoot", "mixamorig:LeftToe", "Bone_005")), "Right": part_bbox(body, ("mixamorig:RightFoot", "mixamorig:RightToe", "Bone_011"))}
     cut_part(body, ("mixamorig:LeftFoot", "mixamorig:LeftToe", "mixamorig:RightFoot", "mixamorig:RightToe", "Bone_005", "Bone_011"))
     W = px_map(740, 1380, 0.0013)                       # Bildpunkte der Vorlage (Ausschnitt 1287 × 1400) -> Modell
@@ -576,7 +641,7 @@ def tempelkoloss(arm, body):
     bpy.context.view_layer.update()
     for o in head:                                                         # Kopf im Ganzen etwas größer und höher (Kinn frei über dem Kragen)
         o.data.transform(o.matrix_world); o.matrix_world = Matrix()
-        place(o, loc=(0, 0, 0.045), pivot=(0, 0.0, 1.3), scale=(1.14, 1.1, 1.14))
+        place(o, loc=(0, 0, 0.015), pivot=(0, 0.0, 1.3), scale=(1.14, 1.1, 1.14))
     plain += rigid([o for o in head if not o.data.materials[0].name.startswith("Ton_")], "mixamorig:Head")
     stone_ += rigid([o for o in head if o.data.materials[0].name.startswith("Ton_")], "mixamorig:Head")
 
@@ -599,37 +664,57 @@ def tempelkoloss(arm, body):
              give(arc_slab("Kragenstein", [(-80, 1.46), (0, 1.4), (80, 1.46)], [(-80, 1.36), (0, 1.29), (80, 1.36)], [(-80, 0.37), (0, 0.46), (80, 0.37)], 0.1,
                            center=(0, cy), step=10, bevel=0.012), M["sand_hi"]),
              give(tslab("Brustblock", P([(664, 378), (812, 378), (808, 548), (668, 548)]), -0.5, -0.2, 0.96, bevel=0.014, segs=2, lift={2: 0.03, 3: 0.03}), M["gold"]),
-             give(tslab("Stegrahmen", P([(618, 548), (866, 548), (822, 772), (662, 772)]), -0.46, -0.1, 0.96, bevel=0.012, lift={2: 0.13, 3: 0.13}), M["sand_hi"]),
-             give(tslab("Steg", P([(684, 558), (800, 558), (786, 770), (698, 770)]), -0.475, -0.2, 0.97, bevel=0.01, lift={2: 0.13, 3: 0.13}), M["teal"]),
+             give(tslab("Stegrahmen", P([(618, 548), (866, 548), (822, 772), (662, 772)]), -0.46, -0.1, 0.96, bevel=0.012, lift={2: 0.2, 3: 0.2}), M["sand_hi"]),
+             give(tslab("Steg", P([(684, 558), (800, 558), (786, 770), (698, 770)]), -0.475, -0.2, 0.97, bevel=0.01, lift={2: 0.2, 3: 0.2}), M["teal"]),
              give(tslab("Ruecken_Rahmen", P([(520, 380), (960, 380), (900, 640), (580, 640)]), 0.5, 0.63, 0.93, bevel=0.014), M["gold"]),
              give(tslab("Ruecken_Feld", P([(570, 420), (910, 420), (860, 600), (620, 600)]), 0.6, 0.655, 0.95, bevel=0.012), M["teal"])]
     stone_ += rigid(chest, "mixamorig:Spine2")
 
     # --- Gürtel mit Schließe und Schurz
-    belt = [give(arc_slab("Guertel", [(-180, 0.9), (180, 0.9)], [(-180, 0.74), (180, 0.74)], [(-180, 0.44), (-90, 0.45), (0, 0.43), (90, 0.45), (180, 0.44)], 0.09,
-                          center=(0, cy), step=22.5, bevel=0.014, straight=False), M["gold"]),
-            give(tslab("Schliesse", P([(634, 762), (846, 762), (850, 836), (800, 868), (680, 868), (630, 836)]), -0.39, -0.22, 0.96, bevel=0.014), M["gold"]),
-            give(tslab("Schurz", P([(642, 830), (838, 830), (792, 1068), (688, 1068)]), -0.36, -0.22, 0.96, bevel=0.014, lift={2: 0.06, 3: 0.06}), M["gold"]),
-            give(tslab("Schurzfeld", P([(690, 866), (790, 866), (766, 1022), (714, 1022)]), -0.378, -0.3, 0.97, bevel=0.008, lift={2: 0.05, 3: 0.05}), M["teal"])]
+    rs, rf, rb = hx + 0.04, (cy - wy0) + 0.04, (wy1 - cy) + 0.04          # Gürtel liegt rundum knapp über der Taille
+    belt = [give(arc_slab("Guertel", [(-180, 0.93), (180, 0.93)], [(-180, 0.76), (180, 0.76)], [(-180, rb), (-90, rs), (0, rf), (90, rs), (180, rb)], 0.1,
+                          center=(0, cy), step=22.5, bevel=0.014, straight=False), M["gold"])]
+    yb = cy - rf - 0.045                                                    # Vorderseite des Gürtels
+    belt += [give(tslab("Schliesse", P([(634, 752), (846, 752), (856, 836), (800, 878), (680, 878), (624, 836)]), yb - 0.05, yb + 0.12, 0.96, bevel=0.014), M["gold"]),
+             give(tslab("Schurz", P([(642, 830), (838, 830), (792, 1068), (688, 1068)]), yb - 0.02, yb + 0.1, 0.96, bevel=0.014, lift={2: 0.06, 3: 0.06}), M["gold"]),
+             give(tslab("Schurzfeld", P([(690, 866), (790, 866), (766, 1022), (714, 1022)]), yb - 0.038, yb + 0.04, 0.97, bevel=0.008, lift={2: 0.05, 3: 0.05}), M["teal"])]
     stone_ += rigid(belt, "mixamorig:Hips")
 
     # --- Armschienen, Blockfäuste, Schienbeinblöcke, Blockfüße
     for side in ("Left", "Right"):
         e, w = B(side + "ForeArm"), B(side + "ForeArm", 1.0)
-        fa = [give(ring_along("Armschiene_Stein" + side, e.lerp(w, 0.0), e.lerp(w, 0.5), 0.2, 0.25, bevel=0.016), M["sand"]),
-              give(ring_along("Armschiene_Gold" + side, e.lerp(w, 0.46), e.lerp(w, 0.78), 0.25, 0.25, bevel=0.022), M["gold"]),
-              give(ring_along("Armschiene_Tuerkis" + side, e.lerp(w, 0.76), e.lerp(w, 1.04), 0.235, 0.225, bevel=0.022), M["teal"]),
-              give(ring_along("Ellbogen" + side, e.lerp(w, -0.14), e.lerp(w, 0.06), 0.17, 0.19, bevel=0.012), M["joint"])]
+        # (Kommentar 02.12.2026: nicht rund, sondern Steinblöcke wie in der Vorlage – der Unterarm ist ein kantiger
+        # Block, der zum Handgelenk breiter wird; darum liegen ein goldenes und ein türkises Band als Stulpe)
+        fa = [give(box_along("Armschiene_Stein" + side, e.lerp(w, -0.12), e.lerp(w, 0.56), 0.33, 0.33, taper=1.3, bevel=0.022, segs=2), M["sand"]),
+              give(box_along("Armschiene_Gold" + side, e.lerp(w, 0.48), e.lerp(w, 0.76), 0.49, 0.49, taper=1.0, bevel=0.024, segs=2), M["gold"]),
+              give(box_along("Armschiene_Tuerkis" + side, e.lerp(w, 0.73), e.lerp(w, 1.02), 0.465, 0.465, taper=0.95, bevel=0.024, segs=2), M["teal"])]
         stone_ += rigid(fa, "mixamorig:%sForeArm" % side)
         hd = (w - e).normalized()
-        stone_ += rigid(block_fist("Faust" + side, w + hd * 0.03, hd, M, size=0.28), "mixamorig:%sHand" % side)
-        k, a = B(side + "Leg"), B(side + "Leg", 1.0)
-        lg = [give(ring_along("Schienbein_Stein" + side, k.lerp(a, -0.15), k.lerp(a, 0.6), 0.2, 0.25, segs=6, roll=30, bevel=0.016), M["sand"]),
-              give(ring_along("Schienbein_Tuerkis" + side, k.lerp(a, 0.55), k.lerp(a, 0.9), 0.265, 0.27, segs=6, roll=30, bevel=0.016), M["teal"]),
-              give(hull("Knieblock" + side, [k + Vector(v) for v in ((-0.12, -0.24, 0.1), (0.12, -0.24, 0.1), (-0.1, -0.26, -0.02), (0.1, -0.26, -0.02),
-                                                                    (-0.13, -0.08, 0.12), (0.13, -0.08, 0.12), (-0.12, -0.08, -0.05), (0.12, -0.08, -0.05))], bevel=0.014), M["sand_hi"])]
+        stone_ += rigid(stone_fist("Faust" + side, w + hd * 0.03, hd, M, size=0.36), "mixamorig:%sHand" % side)
+        # Beine: Schienbeinblock (unten breiter), Knieblock obenauf, türkises Band unten herum, großer Blockfuß mit Schräge
+        sx = 1.0 if side == "Left" else -1.0
+        Q = lambda pts: [(sx * x, y, z) for x, y, z in pts]
+        def frustum_pts(z0, z1, grow=0.0):
+            out = []
+            for z in (z0, z1):
+                t = (0.47 - z) / 0.39
+                xa, xb = 0.1 + (0.085 - 0.1) * t - grow, 0.45 + (0.58 - 0.45) * t + grow
+                ya, yb_ = -0.19 + (-0.27 + 0.19) * t - grow, 0.24 + (0.30 - 0.24) * t + grow
+                out += [(xa, ya, z), (xb, ya, z), (xa, yb_, z), (xb, yb_, z)]
+            return out
+        lg = [give(hull("Schienbein_Stein" + side, Q(frustum_pts(0.47, 0.08)), bevel=0.02, segs=2), M["sand"]),
+              give(hull("Schienbein_Tuerkis" + side, Q(frustum_pts(0.31, 0.17, grow=0.022)), bevel=0.016, segs=2), M["teal"]),
+              give(hull("Knieblock" + side, Q([(0.15, -0.29, 0.35), (0.4, -0.29, 0.35), (0.18, -0.27, 0.56), (0.37, -0.27, 0.56),
+                                               (0.15, -0.02, 0.35), (0.4, -0.02, 0.35), (0.18, -0.04, 0.57), (0.37, -0.04, 0.57)]), bevel=0.02, segs=2), M["sand_hi"])]
         stone_ += rigid(lg, "mixamorig:%sLeg" % side)
-        stone_ += rigid(block_boot("Fuss" + side, foot_box[side][0], foot_box[side][1], M, grow=0.03), "mixamorig:%sFoot" % side)
+        # Oberschenkelblock: kommt schräg unter dem Gürtel hervor und sitzt auf dem Schienbeinblock
+        th_ = [give(hull("Schenkelblock" + side, Q([(0.05, -0.2, 0.66), (0.3, -0.2, 0.66), (0.05, 0.3, 0.66), (0.3, 0.3, 0.66),
+                                                   (0.11, -0.24, 0.42), (0.44, -0.24, 0.42), (0.11, 0.3, 0.42), (0.44, 0.3, 0.42)]), bevel=0.02, segs=2), M["sand"])]
+        stone_ += rigid(th_, "mixamorig:%sUpLeg" % side)
+        ft = [give(hull("Fuss" + side, Q([(0.1, -0.58, 0.0), (0.62, -0.58, 0.0), (0.1, 0.27, 0.0), (0.62, 0.27, 0.0),
+                                          (0.14, -0.56, 0.1), (0.58, -0.56, 0.1), (0.16, -0.2, 0.215), (0.56, -0.2, 0.215),
+                                          (0.16, 0.23, 0.215), (0.56, 0.23, 0.215)]), bevel=0.022, segs=2), M["sand_hi"])]
+        stone_ += rigid(ft, "mixamorig:%sFoot" % side)
     pose_hands(arm)
 
     g = finish_armor(stone_, plain, arm, "Koloss_Ruestung", "mixamorig:Spine2", seed=37, ao_dist=0.2)

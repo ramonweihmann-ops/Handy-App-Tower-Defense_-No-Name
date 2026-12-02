@@ -263,15 +263,14 @@ def shrink(pts, d):
     return out
 
 
-@variante("schlund_fluegler", "tentakler")
-def leerenfluegler(arm, body):
-    """Leerenflügler: Kopf wie ein Helm (Mittelplatte mit goldenem Kamm, V-Visier über den Augen, Kinnschnabel, cyan
-    leuchtende Wangenfugen), daran zwei breite Klingenflügel: dunkler Arm mit goldenen Blöcken an der Oberkante,
-    darunter vier violette Federplatten mit Fugen, unten eine cyan leuchtende Schneide. Keine Beine, keine Arme."""
-    remove_body(body)
-    M = schlund_tones()
+def schlund_head(M):
+    """Kopf der Schlund-Figuren (Leerenflügler, Schlundwächter): dunkler kantiger Kern, Helm aus Mittelplatte und zwei
+    Visierplatten, die sich über den Augen zum V treffen, goldener Kamm, weiße Augen mit cyan Iris, cyan Wangenfugen,
+    Kinnschnabel; zwischen den Helmplatten leuchtet es von innen. Gebaut in den Maßen des Leerenflüglers (Breite etwa
+    1,2); liefert (bemalte Teile, Teile mit fester Farbe, Mitte). Mit place() auf die gewünschte Größe bringen."""
     K = 0.002867
-    L = px_map(600, 360 + 1.0 / K, K)             # Bildpunkte der Vorlage (Ausschnitt 1200 × 720) -> Modell
+    L = px_map(600, 360 + 1.0 / K, K)
+    mx = lambda pts: [(-x, z) for x, z in reversed(pts)]
     C = Vector((0.0, 0.0, L(0, 335).z)); R = 0.6
     TALL = 1.15                                   # der Kopf ist höher als breit: Teile auf der Kugel bauen, dann strecken
     wxz = lambda px, py: (L(px, py).x, L(px, py).z)                                  # Maße für die Flügel
@@ -311,13 +310,28 @@ def leerenfluegler(arm, body):
 
     for o in stone + plain:                        # Kopf in die Höhe strecken
         place(o, scale=(1, 1, TALL), pivot=C)
+    return stone, plain, C
+
+
+@variante("schlund_fluegler", "tentakler")
+def leerenfluegler(arm, body):
+    """Leerenflügler: Kopf wie ein Helm (Mittelplatte mit goldenem Kamm, V-Visier über den Augen, Kinnschnabel, cyan
+    leuchtende Wangenfugen), daran zwei breite Klingenflügel: dunkler Arm mit goldenen Blöcken an der Oberkante,
+    darunter vier violette Federplatten mit Fugen, unten eine cyan leuchtende Schneide. Keine Beine, keine Arme."""
+    remove_body(body)
+    M = schlund_tones()
+    K = 0.002867
+    L = px_map(600, 360 + 1.0 / K, K)             # Bildpunkte der Vorlage (Ausschnitt 1200 × 720) -> Modell
+    hs, hp, C = schlund_head(M)
+    stone, plain = list(hs), list(hp)
+    wxz = lambda px, py: (L(px, py).x, L(px, py).z)                                  # Maße für die Flügel
 
     # --- Flügel (links aus der Vorlage abgegriffen, rechts gespiegelt)
     xz = wxz
     yw = 0.16
     wing = []
     arm_pts = [xz(420, 200), xz(340, 205), xz(105, 335), xz(30, 512), xz(84, 496), xz(200, 402), xz(285, 372), xz(352, 382), xz(425, 450)]
-    wing.append((from_faces("Fluegelarm", [(x, yw - 0.05, z) for x, z in arm_pts], [list(range(len(arm_pts)))], thick=0.1, bevel=0.012, segs=1, out=(0, -1, 0)), "arm"))
+    wing.append((from_faces("Fluegelarm", [(x, yw - 0.05, z) for x, z in arm_pts], [list(range(len(arm_pts)))], thick=0.16, bevel=0.02, segs=1, out=(0, -1, 0)), "arm"))
     for i, pts in enumerate(([xz(338, 200), xz(232, 246), xz(226, 292), xz(336, 240)], [xz(224, 250), xz(122, 298), xz(100, 338), xz(112, 362), xz(222, 296)])):
         cx_ = sum(q[0] for q in pts) / len(pts); cz_ = sum(q[1] for q in pts) / len(pts)          # geschliffener Stein: Grat in der Mitte
         wing.append((hull("Fluegelgold%d" % i, [(x, yw - 0.07, z) for x, z in pts] + [(x, yw + 0.06, z) for x, z in pts] + [(cx_, yw - 0.115, cz_)], bevel=0.008), "goldglow"))
@@ -338,6 +352,14 @@ def leerenfluegler(arm, body):
     wing.append((slab_xz("Fluegellicht", slot_w, yw - 0.06, yw, bevel=0.0), "glow"))
     LEFT = ("Bone_001", "Bone_026", "Bone_025", "Bone_024", "Bone_023", "Bone_022")
     RIGHT = ("Bone_001", "Bone_031", "Bone_030", "Bone_029", "Bone_028", "Bone_027")
+    # (Kommentar 02.12.2026: die Flügel müssen nach hinten gehen, wenn er nach vorn fliegt – die Flügel sind nach
+    # hinten gepfeilt und leicht nach unten gewölbt, die Vorderkante (Arm mit Gold) steht plastisch vor)
+    for o, tn in wing:
+        for v in o.data.vertices:
+            d = max(0.0, abs(v.co.x) - 0.5)
+            v.co.y += 0.42 * d + 0.12 * d * d
+            v.co.z -= 0.06 * d * d
+        o.data.update()
     for o, tn in wing:
         o2 = mirror_x(o, o.name + "_R")
         tag(o, lambda co: wing_weights(co, LEFT)); tag(o2, lambda co: wing_weights(co, RIGHT))
@@ -365,6 +387,28 @@ def star_solid(name, Ro, Ri, peak, droop, depth, phase=90.0, n=5, bevel=0.008):
     return from_faces(name, vs, faces, thick=0.0, bevel=bevel, segs=1)
 
 
+def star_draped(name, Ro, Ri, peak, depth, C, R, lift, center=(0.0, 0.0), phase=90.0, n=5, bevel=0.008, cuts=4):
+    """Stern, der sich über einen gewölbten Leib legt (Mitte C, Halbachsen R): Grat von der Mitte zu den Spitzen, die
+    Zacken folgen der Wölbung nach unten statt gerade abzustehen; lift = Abstand der Unterkante vom Leib"""
+    bm = bmesh.new()
+    top = bm.verts.new((0, 0, peak)); bot = bm.verts.new((0, 0, -depth)); rim = []
+    for k in range(2 * n):
+        a = RAD(phase + k * 180.0 / n); r = Ro if k % 2 == 0 else Ri
+        rim.append(bm.verts.new((r * math.cos(a), r * math.sin(a), 0.0)))
+    for k in range(2 * n):
+        bm.faces.new((top, rim[k], rim[(k + 1) % (2 * n)])); bm.faces.new((bot, rim[(k + 1) % (2 * n)], rim[k]))
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True)
+    q0 = 0.88
+    for v in bm.verts:
+        v.co.x += center[0]; v.co.y += center[1]
+        u = (v.co.x - C[0]) / R[0]; w = (v.co.y - C[1]) / R[1]; q = u * u + w * w
+        s = math.sqrt(1 - q) if q < q0 else math.sqrt(1 - q0) - (math.sqrt(q) - math.sqrt(q0)) * math.sqrt(q0 / (1 - q0))
+        v.co.z += C[2] + R[2] * s + lift
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = finish(name, bm, smooth=False)
+    return harden(o, bevel, 1, angle=24) if bevel else o
+
+
 @variante("schlund_panzer", "panzerkaefer")
 def sternenpanzer(arm, body):
     """Sternenpanzer: dunkler Leib auf sechs dicken, gegliederten Beinen mit goldenen Krallen; darauf ein großer
@@ -390,13 +434,12 @@ def sternenpanzer(arm, body):
     add(give(harden(finish("Leib", bm, smooth=False), 0.008, 1, angle=10), M["core"]), "core", "Body")
 
     # --- Stern auf dem Rücken (nach vorn geneigt, damit man ihn von vorn oben sieht), darunter der leuchtende Rand
-    tilt = 43.0; SC = Vector((0, 0.04, 0.575))
-    star = star_solid("Stern", 0.3, 0.125, 0.05, 0.02, 0.06)
-    add(give(place(star, loc=SC, rot=(tilt, 0, 0)), M["plate"]), "plate", "Body")
-    glow = star_solid("Sternlicht", 0.345, 0.165, 0.02, 0.02, 0.03, bevel=0.0)
-    add(give(place(glow, loc=SC + Vector((0, 0.012, -0.03)), rot=(tilt, 0, 0)), M["glow"]), "glow", "Body")
-    gs = star_solid("Goldstern", 0.092, 0.04, 0.04, 0.0, 0.02, bevel=0.004)
-    add(give(place(gs, loc=SC + Vector((0, -0.04, 0.04)), rot=(tilt + 6, 0, 0)), M["gold"]), "gold", "Body")
+    # (Kommentar 02.12.2026: der Stern soll sich glatter in die Körperform einfügen – flacher geneigt, die Zacken
+    # fallen nach unten ab und legen sich über Leib und Schulterplatten)
+    LC = (0.0, 0.03, 0.33); LR = (0.375, 0.345, 0.2)                          # Wölbung des Leibs (knapp darüber)
+    add(give(star_draped("Stern", 0.34, 0.145, 0.05, 0.05, LC, LR, 0.028, center=(0, 0.0), bevel=0.012), M["plate"]), "plate", "Body")
+    add(give(star_draped("Sternlicht", 0.385, 0.185, 0.02, 0.03, LC, LR, 0.004, center=(0, 0.0), bevel=0.0), M["glow"]), "glow", "Body")
+    add(give(star_draped("Goldstern", 0.098, 0.043, 0.04, 0.02, LC, LR, 0.082, center=(0, -0.01), bevel=0.004, cuts=1), M["gold"]), "gold", "Body")
 
     # --- Schulterplatten: je eine große spitze Platte mit Grat und eine kleinere davor
     def P(px, py, y):
