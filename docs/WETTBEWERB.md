@@ -306,6 +306,44 @@ etwa 10–15 W, also rund 3–4 € im Monat.
 - Auf dem Mini-PC läuft bisher nur ein Worker, belegt sind 10 von 24 GB Arbeitsspeicher. Das Spiel bekommt einen
   eigenen Container daneben; Server und Datenbank brauchen anfangs unter 1 GB.
 
+**So ist es gebaut (Stufe D, Serverprogramm, 03.12.2026):** `server/` (Anleitung für den Mini-PC:
+`server/README.md`). Node.js 22 mit TypeScript, Datenbank SQLite (eingebaut), WebSocket für Suche und Kampf, alles
+in Docker zusammen mit dem Cloudflare Tunnel (`server/docker-compose.yml`).
+
+- **Konto:** anonym; das Spiel bekommt beim Anlegen einen Schlüssel (gespeichert wird nur seine Prüfsumme). Aus dem
+  Spielstand kommen ein gültiger Name, der Held fürs Spielerbild und die Pokale mit, höchstens 1.000
+  (`IMPORT_TROPHIES_MAX`, ❓ zur Entscheidung: so kann niemand mit einem veränderten Spielstand gleich in Legende
+  starten). Löschen auf Wunsch (`DELETE /api/me`).
+- **Namen:** dieselben Regeln wie im Spiel aus einer gemeinsamen Datei (`game/data/namensregeln.json`, mit den
+  Testbeispielen für beide Seiten). Wechsel einmal in 30 Tagen. Melden: Nach Meldungen von 3 verschiedenen Spielern
+  bekommt der Spieler bis zur Prüfung einen Zufallsnamen (und darf sich gleich einen neuen aussuchen); die Prüfung
+  gibt den Namen frei oder sperrt ihn für alle (eigene Sperrliste des Servers, wächst mit).
+- **Gegnersuche** genau nach der Tabelle in Abschnitt 1 (0–5 s ±100 / ±10 %, bis 10 s ±250 / ±15 %, bis 15 s
+  ±500 / ±20 %, danach Computergegner). Wer am längsten wartet, wird zuerst bedient. Die Gegner des letzten Kampfes
+  kommen in den ersten 10 Sekunden nicht noch einmal (danach doch, damit bei wenigen Spielern niemand ewig wartet).
+  Gegnerstufe der Gruppe: der mittlere Stand der echten Spieler (bei zweien der niedrigere).
+- **Kampf:** gleicher Startwert für alle, 3 Sekunden Vorstellung, dann meldet jedes Handy etwa einmal pro Sekunde
+  Zeit, besiegte Gegner und Boss; der Server schickt jede Sekunde die Live-Rangliste. Prüfung: Zeit nicht vor der Uhr
+  des Servers, nicht mehr besiegte Gegner, als auf die Bahn kommen können, Boss erst ab Welle 5. Unplausibles wird
+  gekappt und beim Spieler vermerkt. Wer die Verbindung verliert, kommt mit einer neuen Verbindung in den Kampf
+  zurück. Wertung und Pokale wie im Spiel.
+- **Computergegner** mit demselben Modell wie im Spiel (`MpMatch`), mit Godot nachgemessen: 21 % halten durch,
+  245 besiegte Gegner, 54 % schaffen den Boss (Server 21 % / 248 / 56 %). Ohne Kennzeichnung (Name, Bild und
+  Kennung wie bei echten Spielern).
+- **Ranglisten:** Liga-Gruppe (30 derselben Stufe), Weltrangliste (die besten 100 in Legende, nur echte Spieler),
+  Überleben Woche (Gruppen zu 50 mit ähnlicher Kampfkraft) und Bestzeit (100). Solange es wenige echte Spieler gibt,
+  füllen Computergegner die Listen auf (`BOTS_IN_LISTS`).
+- **Saison- und Wochenwechsel** beim nächsten Besuch: Saisontruhe der besten Liga, Pokale über 1.000 sinken,
+  Wochenbelohnung im Überleben nach Platz; das Spiel holt sie ab (jede genau einmal).
+- **Betrieb:** jede Nacht verschlüsselte Sicherung (AES-256-GCM) in einen Ordner nach Wahl, Wiederherstellen mit
+  einem Befehl, Mengenbegrenzung je Gerät, Protokoll ohne persönliche Daten, Gesundheitsprüfung für Docker.
+- **Prüfung:** 32 Tests (`server/test/`, in `scripts/test.sh`): dieselben Regeln wie im Spiel (liest die
+  GDScript-Dateien), Schnittstelle, Kampf mit echten WebSocket-Verbindungen, Sicherung. Im Docker-Container
+  ausprobiert: Bauen, Start, Sicherung, Einspielen, ganzer Kampf mit Computergegnern.
+- ❓ Für eine feste Adresse braucht der Cloudflare Tunnel eine eigene Domain bei Cloudflare (etwa 10 € im Jahr,
+  falls noch keine da ist).
+- Offen: Das Spiel spricht noch nicht mit dem Server (Online-Modus im Spiel ist der nächste Schritt).
+
 **Rechtliches (vor dem Start mit echten Spielern):** Spielernamen und Ergebnisse sind personenbezogene Daten →
 Datenschutzerklärung ergänzen, Löschung auf Wunsch. Für Kinder: keine freien Texte, kein Chat (siehe oben).
 
@@ -316,4 +354,5 @@ Datenschutzerklärung ergänzen, Löschung auf Wunsch. Für Kinder: keine freien
    Werkstatt, Ergebnis mit Medaille). Bilder kommen aus Auftrag 1 von ChatGPT.
 3. Einbau ohne Server: Ligen mit Stufen, Legende, Rahmen, Überleben mit Werkstatt und Computer-Ranglisten
    (gebaut), Gegnersuche nach Kampfkraft und Kontoname (Stufe C, gebaut am 03.12.2026).
-4. Server auf dem Mini-PC: Konto, Gegnersuche, Live-Punkte, Ranglisten. Test mit wenigen echten Spielern.
+4. Server auf dem Mini-PC: Konto, Gegnersuche, Live-Punkte, Ranglisten (Serverprogramm gebaut am 03.12.2026,
+   `server/`; offen: Einrichten auf dem Mini-PC, Online-Modus im Spiel). Test mit wenigen echten Spielern.

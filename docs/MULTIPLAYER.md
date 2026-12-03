@@ -141,7 +141,8 @@ https://claude.ai/artifact/Ty9zFL7SUdZUJSW1GS22TM
 Geschenkte Zellen kommen um Mitternacht (wie die Gratis-Pakete im Shop) und verfallen, gekaufte nicht. Die Energie
 bleibt allein für das Abenteuer. Fahrplan danach: A Kampfzellen und Ligen mit Stufen, B Überleben, C Gegnersuche
 nach Kampfkraft und Kontoname (alles ohne Server; C gebaut am 03.12.2026, siehe `docs/WETTBEWERB.md`, Abschnitte 1
-und 3), D echte Spieler (Server, laufende Kosten, eigene Freigabe).
+und 3), D echte Spieler (Server, laufende Kosten, eigene Freigabe; Serverprogramm gebaut am 03.12.2026, `server/`,
+`docs/WETTBEWERB.md` Abschnitt 5).
 
 **So ist es gebaut (02.12.2026):**
 

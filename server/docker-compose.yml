@@ -1,0 +1,50 @@
+# Spieleserver auf dem Mini-PC: Server und Cloudflare Tunnel (Anleitung: README.md).
+# Starten:   docker compose up -d --build
+# Geheimnisse stehen nur in der Datei .env daneben (Vorlage: .env.beispiel), nie im Repository.
+name: spieleserver
+
+services:
+  spieleserver:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    environment:
+      TRUST_PROXY: "1"
+      TZ: Europe/Berlin
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      BACKUP_KEY: ${BACKUP_KEY:-}
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      BOTS_IN_LISTS: ${BOTS_IN_LISTS:-1}
+    volumes:
+      - spieldaten:/daten
+      - ${SICHERUNG_ORDNER:-./sicherung}:/sicherung
+    # Nur auf dem Mini-PC selbst erreichbar (zum Prüfen); von außen kommt man nur über den Tunnel
+    ports:
+      - "127.0.0.1:8080:8080"
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      spieleserver:
+        condition: service_healthy
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  spieldaten:
