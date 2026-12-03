@@ -61,7 +61,7 @@ Zeit). Gegnerleben richtet sich nach der Kampfkraft der Gruppe, nicht nach der d
 
   Schwächere Spieler werden nicht mehr in 60 % der Kämpfe Letzter, sondern landen im Mittel auf Platz 2,5. Stärkere
   treffen auf stärkere Gegner, gewinnen aber weiter fast jeden zweiten Kampf (47 % Platz 1): Aufwerten lohnt sich.
-  „Voll“ würde den Vorteil von Käufen im Mehrspieler ganz aufheben. ❓ Zur Entscheidung des Nutzers.
+  „Voll“ würde den Vorteil von Käufen im Mehrspieler ganz aufheben. **Vom Nutzer bestätigt am 03.12.2026.**
 - Gegnerleben richtet sich weiter nach der eigenen Station; mit echten Spielern (Stufe D) nach der Gruppe.
 - Prüfung: `--kkcheck` (`game/tests/power_check.gd`: jede Aufwertung hebt die Kampfkraft, Tabelle passt zur
   Formel, Profile im Ziel) und `tests/mp_fairness.gd` (Plätze je Profil mit Gegnersuche nach Kampfkraft), beide in
@@ -340,8 +340,8 @@ in Docker zusammen mit dem Cloudflare Tunnel (`server/docker-compose.yml`).
 - **Prüfung:** 32 Tests (`server/test/`, in `scripts/test.sh`): dieselben Regeln wie im Spiel (liest die
   GDScript-Dateien), Schnittstelle, Kampf mit echten WebSocket-Verbindungen, Sicherung. Im Docker-Container
   ausprobiert: Bauen, Start, Sicherung, Einspielen, ganzer Kampf mit Computergegnern.
-- ❓ Für eine feste Adresse braucht der Cloudflare Tunnel eine eigene Domain bei Cloudflare (etwa 10 € im Jahr,
-  falls noch keine da ist).
+- **Adresse:** `https://spiel.rwtesting-environment.de` (Domain des Nutzers bei Cloudflare, für den Pilot
+  freigegeben am 03.12.2026; keine zusätzlichen Kosten). Der Tunnel braucht eine eigene Domain für eine feste Adresse.
 - Offen: Das Spiel spricht noch nicht mit dem Server (Online-Modus im Spiel ist der nächste Schritt).
 
 **Rechtliches (vor dem Start mit echten Spielern):** Spielernamen und Ergebnisse sind personenbezogene Daten →

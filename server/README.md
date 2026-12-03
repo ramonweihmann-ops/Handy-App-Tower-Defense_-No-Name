@@ -24,10 +24,11 @@ Schritt (Online-Modus im Spiel).
 |---|---|
 | Docker Desktop | kostenlos für private Nutzung und kleine Firmen (unter 250 Mitarbeitende und unter 10 Mio. $ Umsatz) |
 | Cloudflare Tunnel | kostenlos |
-| Eigene Domain bei Cloudflare | **nötig für eine feste Adresse**, etwa 10 € im Jahr, falls es noch keine gibt (eine vorhandene Domain geht auch, z. B. `spiel.deine-domain.de`) |
+| Eigene Domain bei Cloudflare | vorhanden: `rwtesting-environment.de` (für den Pilot freigegeben am 03.12.2026), keine zusätzlichen Kosten |
 | Strom Mini-PC | etwa 3–4 € im Monat (läuft ohnehin) |
 
-Ohne eigene Domain gibt es bei Cloudflare nur Probe-Adressen, die sich bei jedem Start ändern; für das Spiel taugt
+Adresse des Servers: **`https://spiel.rwtesting-environment.de`**. Ohne eigene Domain gäbe es bei Cloudflare nur
+Probe-Adressen, die sich bei jedem Start ändern; für das Spiel taugt
 das nicht.
 
 ## Einrichten auf dem Mini-PC (Windows)
@@ -58,12 +59,13 @@ cd server
 
 ### 3. Cloudflare Tunnel anlegen
 
-1. Bei Cloudflare anmelden (kostenloses Konto), die Domain muss bei Cloudflare verwaltet sein.
+1. Bei Cloudflare anmelden (das Konto, in dem `rwtesting-environment.de` eingetragen ist).
 2. *Zero Trust → Networks → Tunnels → Create a tunnel* → Art „Cloudflared“ → Name `spieleserver`.
 3. Bei „Install connector“ die Umgebung *Docker* wählen. Angezeigt wird ein Befehl mit `--token eyJ…`: nur den
    langen Teil nach `--token` kopieren (das ist der `TUNNEL_TOKEN` für Schritt 4). Den Befehl selbst nicht ausführen.
-4. Weiter zu *Public Hostname* (heißt je nach Stand auch *Published application routes*): Subdomain `spiel`, die
-   eigene Domain, Typ `HTTP`, Adresse `spieleserver:8080`. Speichern.
+4. Weiter zu *Public Hostname* (heißt je nach Stand auch *Published application routes*): Subdomain `spiel`, Domain
+   `rwtesting-environment.de`, Typ `HTTP`, Adresse `spieleserver:8080`. Speichern. Cloudflare legt den Eintrag
+   `spiel.rwtesting-environment.de` selbst an.
 
 Die Bezeichnungen bei Cloudflare ändern sich gelegentlich ein wenig; gemeint ist immer: Tunnel anlegen, Token
 kopieren, öffentliche Adresse auf `http://spieleserver:8080` zeigen lassen. WebSockets sind bei Cloudflare von
@@ -100,7 +102,7 @@ docker compose up -d --build
 ```powershell
 docker compose ps
 curl.exe http://127.0.0.1:8080/api/status
-curl.exe https://spiel.DEINE-DOMAIN/api/status
+curl.exe https://spiel.rwtesting-environment.de/api/status
 ```
 
 Beide Adressen antworten mit `{"ok":true,…}`. `docker compose ps` zeigt beim Spieleserver „healthy“.
@@ -140,13 +142,13 @@ neueste Sicherung einspielen lässt (zum Beispiel auf einem zweiten Rechner mit 
 Melden drei verschiedene Spieler denselben Namen, bekommt der Spieler bis zur Prüfung einen Zufallsnamen. Liste:
 
 ```powershell
-curl.exe -H "Authorization: Bearer DEIN_ADMIN_TOKEN" https://spiel.DEINE-DOMAIN/api/admin/reviews
+curl.exe -H "Authorization: Bearer DEIN_ADMIN_TOKEN" https://spiel.rwtesting-environment.de/api/admin/reviews
 ```
 
 Entscheiden (`approve` = Name ist in Ordnung und kommt zurück, `block` = Name bleibt gesperrt, auch für alle anderen):
 
 ```powershell
-curl.exe -X POST -H "Authorization: Bearer DEIN_ADMIN_TOKEN" -H "content-type: application/json" -d "{\"decision\":\"block\"}" https://spiel.DEINE-DOMAIN/api/admin/reviews/KENNUNG
+curl.exe -X POST -H "Authorization: Bearer DEIN_ADMIN_TOKEN" -H "content-type: application/json" -d "{\"decision\":\"block\"}" https://spiel.rwtesting-environment.de/api/admin/reviews/KENNUNG
 ```
 
 ## Einstellungen
