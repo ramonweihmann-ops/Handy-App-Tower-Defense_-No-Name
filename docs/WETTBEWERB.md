@@ -178,7 +178,7 @@ Stufenanzeige, Ergebnis mit Medaille, Werkstatt, Rangliste Woche/Bestzeit) mit d
 | U4 Werkstatt | Schild 100 … 550 (+50 je Stufe), Plasma 80 … 440 (+40), Karten 200 / 350 / 500 / 700 / 900, Zweiter Atem 800 / 1.800 / 3.200, Startkarte 1.000 / 2.200 / 3.800, Bossjäger 250 / 400 / 600 / 850 / 1.100; zusammen 24.500 |
 | U5 Kosten | entschieden (E6); die 10 geschenkten Kampfzellen am Tag teilen sich Mehrspieler und Überleben |
 | U6 Wochenbelohnung | nach Platz in der 50er-Gruppe: 1 → 60 Edelsteine, 15 Karten, 500 Splitter; 2–3 → 40 / 10 / 350; 4–10 → 25 / 6 / 200; 11–25 → 10 / 3 / 100; 26–50 → 50 Splitter; keine Kampfzellen |
-| U7 Held aus dem Modus | Zeit erst festlegen, wenn der Modus läuft. **Es soll ein neuer Held sein, keiner der bestehenden** – er muss noch entworfen werden |
+| U7 Held aus dem Modus | **Neue Heldin Jaspa** (Name vom Nutzer gewählt am 03.12.2026): Kristallsucherin, deren Splitter einen Gegner treffen und zum nächsten weiterspringen. Freigespielt mit Sternensplittern (Vorschlag 2.500, noch abzustimmen). Aussehen: Auftrag `Vorlage_Raw/JASPA_FUER_CHATGPT.md` |
 | U8 Symbol Sternensplitter | gemaltes Symbol bei ChatGPT bestellen, zusammen mit sechs Werkstatt-Symbolen (`Vorlage_Raw/UEBERLEBEN_BILDER_FUER_CHATGPT.md`); bis dahin der gezeichnete Stern |
 
 **Im Spiel seit 03.12.2026 (ohne Server, Listen gegen Computergegner):**
@@ -203,7 +203,7 @@ Stufenanzeige, Ergebnis mit Medaille, Werkstatt, Rangliste Woche/Bestzeit) mit d
 - Prüfung: `godot --headless --path game -- --ueberlebencheck` (`game/tests/survival_check.gd`) und ein Lauf
   `--autotest --survival --level=N`, beide in `scripts/test.sh`. Prüfbilder:
   `--menushot=bild.png,kampf,ueberleben:start|werkstatt|rangliste|beste|ergebnis|kachel`.
-- Noch offen: der neue Held, den man hier freispielt (U7).
+- Noch offen: Jaspa, die neue Heldin, die man hier freispielt (U7): Entwurf über ChatGPT, danach Bau in Blender.
 
 ## 5. Server und Kosten
 
