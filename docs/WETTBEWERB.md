@@ -179,7 +179,7 @@ Stufenanzeige, Ergebnis mit Medaille, Werkstatt, Rangliste Woche/Bestzeit) mit d
 | U5 Kosten | entschieden (E6); die 10 geschenkten Kampfzellen am Tag teilen sich Mehrspieler und Überleben |
 | U6 Wochenbelohnung | nach Platz in der 50er-Gruppe: 1 → 60 Edelsteine, 15 Karten, 500 Splitter; 2–3 → 40 / 10 / 350; 4–10 → 25 / 6 / 200; 11–25 → 10 / 3 / 100; 26–50 → 50 Splitter; keine Kampfzellen |
 | U7 Held aus dem Modus | Zeit erst festlegen, wenn der Modus läuft. **Es soll ein neuer Held sein, keiner der bestehenden** – er muss noch entworfen werden |
-| U8 Symbol Sternensplitter | gemaltes Symbol bei ChatGPT bestellen (`Vorlage_Raw/STERNENSPLITTER_FUER_CHATGPT.md`); bis dahin der gezeichnete Stern |
+| U8 Symbol Sternensplitter | gemaltes Symbol bei ChatGPT bestellen, zusammen mit sechs Werkstatt-Symbolen (`Vorlage_Raw/UEBERLEBEN_BILDER_FUER_CHATGPT.md`); bis dahin der gezeichnete Stern |
 
 ## 5. Server und Kosten
 

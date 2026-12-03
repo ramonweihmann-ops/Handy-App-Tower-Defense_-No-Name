@@ -1221,7 +1221,10 @@ func _show_card_shot() -> void:
 		# feste Auswahl über Schlüssel, z. B. gate:ice+plasma:mag+station:repair (Held: :damage für Held 1);
 		# mit @N steht die Fähigkeit vorher schon auf Stufe N, z. B. fritzi:special@2 (Meisterfähigkeit im Bild)
 		var keys: Array = []
-		for k in want.split("+"):
+		for k0 in want.split("+"):
+			# „!“ vorn: Held nur dazuholen bzw. Fähigkeit setzen, ohne seine Karte zu zeigen (z. B. für Symbiosen)
+			var only_setup := k0.begins_with("!")
+			var k := k0.trim_prefix("!")
 			# Heldenkarte eines Helden, der nicht im Kampf ist: Held dazuholen
 			var hid := k.get_slice(":", 0)
 			if GameData.HEROES.has(hid) and not battle.has_hero(hid) and battle.heroes.size() < Battle.MAX_HEROES:
@@ -1230,7 +1233,8 @@ func _show_card_shot() -> void:
 				for h in battle.heroes:
 					if h.id == hid:
 						h.mods[k.get_slice("@", 0).get_slice(":", 1)] = int(k.get_slice("@", 1))
-			keys.append(k.get_slice("@", 0))
+			if not only_setup:
+				keys.append(k.get_slice("@", 0))
 		var pool: Array = _machine_cards() + [_card_repair()]
 		for h in battle.heroes:
 			pool.append_array(_hero_cards(h))

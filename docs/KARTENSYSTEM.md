@@ -27,7 +27,11 @@ Nach jeder geschafften Welle wählt man eine Karte. Vorschlag des Nutzers vom 14
   Mit dem Ausgleich (bis Welle 8: allein −45 %, zu zweit −20 % Gegnerleben, ab Level 21) liegt die Regel gleichauf.
 - Seit 02.12.2026 hat jede Symbiose ein eigenes gemaltes Motiv (`game/ui/karten/sym_<id>.webp`, Lieferung
   `Vorlage_Raw/Kartenmotive_v5`); es ersetzt auf der Karte die beiden Spezialmotive. Die Plakette „MEISTER“ zeigt das
-  gemalte Meister-Abzeichen (`meister_abzeichen.webp`) statt des gezeichneten Sterns.
+  gemalte Meister-Abzeichen (`meister_abzeichen.webp`) statt des gezeichneten Sterns. Am 03.12.2026 durch eine hellere Farbfassung mit
+  korrigierten Formen ersetzt (Brandschrot mit sichtbarer Mündung, Durchschlag-Salve mit Flugspur durch die
+  Scheiben); verlustfrei als WebP 320 × 320, Abzeichen unverändert. Prüfbilder aller sieben Karten:
+  `--cardshot=bild.png,!kalle:special@1+!brocken:special@1+sym:kettenexplosion+sym:frostblitz,0` (mit `--start=volta`;
+  „!“ holt einen Helden nur dazu, ohne seine Karte zu zeigen).
 - Symbiose-Karte wie im Mockup: Kärtchen mit beiden Spezialmotiven, Kurztitel (`CardRules.SYMBIOSE_SHORT`) und beiden
   Namen in Mint; Detailfeld mit beiden Porträts, Plakette „∞ SYMBIOSE“ (Zeichen als Linie gezeichnet) und „EINMALIG“.
   Liegt ein eigenes Motiv `game/ui/karten/sym_<id>.webp` vor (Prompt 4), ersetzt es das Motivpaar.
