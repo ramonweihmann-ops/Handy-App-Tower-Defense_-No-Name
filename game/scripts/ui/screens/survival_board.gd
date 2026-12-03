@@ -5,7 +5,7 @@ extends SurvivalView
 ## Geöffnet über die Kachel in „Spielmodi“ (MainMenu.open_survival).
 
 const CELL_ICON := "res://ui/icons/cells.webp"
-## Bilder der Werkstatt, bis die gemalten Symbole da sind (Auftrag Vorlage_Raw/UEBERLEBEN_BILDER_FUER_CHATGPT.md)
+## Ersatzbilder der Werkstatt, falls ein gemaltes Symbol (ui/ueberleben/werkstatt_<id>.webp) fehlt
 const SHOP_ICON := {
 	"schild": "res://ui/upgrades_v2/symbol_schild.webp", "plasma": "res://ui/icons/energy.webp",
 	"karten": "res://ui/icons/cards.webp", "atem": "res://ui/upgrades_v2/symbol_regeneration.webp",
@@ -128,9 +128,13 @@ func _shop_row(ci: CanvasItem, it: Dictionary, y: float) -> void:
 	var lvl := Save.survival_shop_level(id)
 	var mx := int(it["max"])
 	card(ci, Rect2(16, y, 358, 98))
-	box(ci, Rect2(28, y + 17, 64, 64), 16, Color(SHOP_COLOR[id]))
 	var own := tex("res://ui/ueberleben/werkstatt_%s.webp" % id)
-	image(ci, own if own else tex(SHOP_ICON[id]), Rect2(34, y + 23, 52, 52))
+	if own:
+		# gemaltes Symbol (Lieferung Vorlage_Raw/Ueberleben_Bilder_v1), ohne Farbfläche dahinter
+		image(ci, own, Rect2(22, y + 11, 76, 76), Color.WHITE if lvl < mx else Color(1, 1, 1, 0.9))
+	else:
+		box(ci, Rect2(28, y + 17, 64, 64), 16, Color(SHOP_COLOR[id]))
+		image(ci, tex(SHOP_ICON[id]), Rect2(34, y + 23, 52, 52))
 	label(ci, str(it["name"]), Rect2(104, y + 10, 172, 24), 16, TEXT, "left")
 	if lvl > 0:
 		label(ci, "Jetzt: " + SurvivalData.effect_text(id, lvl), Rect2(104, y + 34, 172, 18), 11, MUTED, "left", "Nunito", 800)

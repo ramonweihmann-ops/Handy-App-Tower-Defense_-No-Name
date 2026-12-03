@@ -42,7 +42,7 @@ func _draw() -> void:
 				c + Vector2(-r * 0.2, r * 0.9), c + Vector2(r * 0.55, -r * 0.15), c + Vector2(r * 0.05, -r * 0.15)])
 			draw_colored_polygon(pts, Color(0.45, 1.0, 0.4))
 		"shards":
-			# Sternensplitter (Platzhalter, bis das gemalte Symbol da ist): kantiger, eisblauer Splitter mit vier Zacken
+			# Sternensplitter (gemalt, Lieferung Vorlage_Raw/Ueberleben_Bilder_v1)
 			var tex: Texture2D = load("res://ui/ueberleben/sternensplitter.webp")
 			draw_texture_rect(tex, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), false)
 		"cells":

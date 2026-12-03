@@ -193,8 +193,9 @@ Stufenanzeige, Ergebnis mit Medaille, Werkstatt, Rangliste Woche/Bestzeit) mit d
   Bossjäger (`Battle.boss_bonus`), Zweiter Atem (`Battle.second_wind`), Startkarten.
 - Bildschirme: Kachel „Überleben“ in „Spielmodi“ (im Mockup noch „Universumsode“), `SurvivalBoard` (Start, Werkstatt,
   Rangliste), `SurvivalResult`, gemeinsame Grundlage `SurvivalView`. Kampfanzeige: Stufe und Zeit statt Welle.
-  Bilder in `game/ui/ueberleben/` (aus `Ranglisten_v1`); das Sternensplitter-Symbol ist ein Platzhalter, die
-  Werkstatt nutzt vorhandene Symbole, bis der Auftrag `Vorlage_Raw/UEBERLEBEN_BILDER_FUER_CHATGPT.md` geliefert ist.
+  Bilder in `game/ui/ueberleben/`: Titel, Modussymbol und Medaillen aus `Ranglisten_v1`, Sternensplitter und die
+  sechs Werkstatt-Symbole aus `Ueberleben_Bilder_v1` (Auftrag `Vorlage_Raw/UEBERLEBEN_BILDER_FUER_CHATGPT.md`,
+  geliefert 03.12.2026, verlustfrei als WebP).
 - **Abstimmung (Probeläufe 03.12.2026, automatischer Spieler):** Endphase steil (×3,4 Gegnerleben je Minute), weil
   starke Spieler mit ×1,35 je Minute 27–30 Minuten durchhielten. Danach: Profil „durchschnitt“ meist 10:10 (die zwei
   Bosse bei 9 Minuten sind die Hürde), im besten Lauf 14:33; „zahlend“ 14:39–16:02; „anfaenger“ etwa 3:30; Station 30
@@ -202,7 +203,7 @@ Stufenanzeige, Ergebnis mit Medaille, Werkstatt, Rangliste Woche/Bestzeit) mit d
 - Prüfung: `godot --headless --path game -- --ueberlebencheck` (`game/tests/survival_check.gd`) und ein Lauf
   `--autotest --survival --level=N`, beide in `scripts/test.sh`. Prüfbilder:
   `--menushot=bild.png,kampf,ueberleben:start|werkstatt|rangliste|beste|ergebnis|kachel`.
-- Noch offen: der neue Held, den man hier freispielt (U7), und die gemalten Symbole.
+- Noch offen: der neue Held, den man hier freispielt (U7).
 
 ## 5. Server und Kosten
 
