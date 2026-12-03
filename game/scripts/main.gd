@@ -65,6 +65,8 @@ var _auto_pull := false
 var _auto_pull_t := 0.0
 ## Balance-Labor: Spielerprofil für den automatischen Test (tests/balance_profiles.gd).
 var _profile := ""
+## Labor (--werkstatt=): Stufe aller Werkstatt-Verbesserungen im Überleben, -1 = wie im Spielstand
+var _test_workshop := -1
 ## Nur für Tests mit Fenster: nach 8 Sekunden Kampf ein Bild speichern und beenden (--shot=pfad.png).
 var _shot_path := ""
 var _boost_override: Array[String] = []
@@ -389,6 +391,10 @@ func _parse_args() -> void:
 			MockView.audit_texts = true
 		elif arg == "--survival":
 			survival = true   # Test: ein Lauf im Modus Überleben auf Station --level (Ausgabe SURVIVAL …)
+		elif arg.begins_with("--werkstatt="):
+			# Labor: Werkstatt im Überleben auf dieser Stufe (Zahl) oder ganz ausgebaut („voll“)
+			var w := arg.get_slice("=", 1)
+			_test_workshop = 99 if w == "voll" else int(w)
 		elif arg.begins_with("--surv-hp="):
 			SurvivalData.HP_TUNE = float(arg.get_slice("=", 1))   # Labor: Gegnerleben im Überleben
 		elif arg == "--pull":
@@ -1165,6 +1171,9 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 		_mp_seed = mp_match.match_seed if mp_match else randi()
 		battle.setup_mp(n, ammo, _mp_seed)
 	elif survival:
+		if _test_workshop >= 0:
+			for it in SurvivalData.WORKSHOP:
+				Save.surv()["shop"][it["id"]] = mini(_test_workshop, int(it["max"]))
 		battle.setup_survival(n, ammo, randi())
 		# Werkstatt (wirkt nur hier): mehr Plasma, frühere Karten, Bossjäger, Zweiter Atem
 		var extra := int(Save.survival_effect("plasma"))
