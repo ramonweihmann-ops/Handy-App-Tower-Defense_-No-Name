@@ -643,6 +643,9 @@ func damage_fence(amount: float) -> void:
 	if plate > 0:
 		Hero.note("Panzerplatte")
 		amount *= 1.0 - float(Hero.skill_value("cannon", 1, plate)) / 100.0
+	# Überleben: in der Endphase schlagen die Gegner jede Minute härter zu (SurvivalData.END_DMG_PER_MIN)
+	if mode == "survival":
+		amount *= SurvivalData.dmg_factor(elapsed)
 	fence_hp -= amount
 	_fence_flash = minf(1.0, _fence_flash + amount * 0.02)
 	if fence_hp <= 0.0 and second_wind > 0.0 and not _wind_used:

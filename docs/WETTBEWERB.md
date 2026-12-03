@@ -135,7 +135,7 @@ Neuer Stand (Prozentwerte beim Bauen mit Probeläufen nachmessen, bis ein guter 
 | 3 min | 2 | Gegnerleben +40 %, mehr Gegner gleichzeitig |
 | 6 min | 3 | +40 %, erster Boss |
 | 9 min | 4 | +40 %, Gegner 10 % schneller, zwei Bosse |
-| ab 12 min | Endphase | Gegner aller Welten gemischt; jede Minute ein Boss und +25 % Gegnerleben |
+| ab 12 min | Endphase | Gegner aller Welten gemischt; jede Minute ein Boss, Gegnerleben ×3,4 und Schaden am Schild ×1,8 je Minute |
 
 Die Medaillen für 15 und 20 Minuten bleiben als Ziel für perfekte Läufe.
 
@@ -147,14 +147,15 @@ Die Medaillen für 15 und 20 Minuten bleiben als Ziel für perfekte Läufe.
 
    | Verbesserung | Stufen | Wirkung je Stufe |
    |---|---|---|
-   | Verstärktes Schild | 10 | Schild +8 % |
-   | Plasma-Vorrat | 10 | Start-Plasma +10 |
-   | Schnellere Karten | 5 | erste Kartenwahl 10 s früher |
-   | Zweiter Atem | 3 | einmal pro Lauf: Schild füllt sich zu 25 / 40 / 60 % wieder auf |
+   | Verstärktes Schild | 10 | Schild +3 % |
+   | Plasma-Vorrat | 10 | Start-Plasma +4 |
+   | Schnellere Karten | 5 | Kartenwahl 5 s früher |
+   | Zweiter Atem | 3 | einmal pro Lauf: Schild füllt sich zu 15 / 25 / 35 % wieder auf |
    | Startkarte | 3 | 1 / 2 / 3 Karten schon zu Beginn |
-   | Bossjäger | 5 | +6 % Schaden gegen Bosse |
+   | Bossjäger | 5 | +4 % Schaden gegen Bosse |
 
-   Preise steigen je Stufe.
+   Preise steigen je Stufe. Abgeschwächt am 03.12.2026 (vorher Schild +8 %, Plasma +10, Karten 10 s, Zweiter Atem
+   25 / 40 / 60 %, Bossjäger +6 %), zusammen mit dem steigenden Schaden in der Endphase (Variante B, siehe unten).
 3. **Allgemein:** Heldenstufen und Upgrades aus dem Abenteuer zählen mit.
 
 **Fairness der Rangliste:** Die Wochenliste vergleicht nur Spieler mit ähnlicher Kampfkraft (Gruppen zu 50). So
@@ -199,7 +200,15 @@ Stufenanzeige, Ergebnis mit Medaille, Werkstatt, Rangliste Woche/Bestzeit) mit d
 - **Abstimmung (Probeläufe 03.12.2026, automatischer Spieler):** Endphase steil (×3,4 Gegnerleben je Minute), weil
   starke Spieler mit ×1,35 je Minute 27–30 Minuten durchhielten. Danach: Profil „durchschnitt“ meist 10:10 (die zwei
   Bosse bei 9 Minuten sind die Hürde), im besten Lauf 14:33; „zahlend“ 14:39–16:02; „anfaenger“ etwa 3:30; Station 30
-  „durchschnitt“ 7:23. Die Werkstatt war dabei leer; mit voller Werkstatt wird es länger (nicht gemessen).
+  „durchschnitt“ 7:23. Die Werkstatt war dabei leer.
+- **Volle Werkstatt (Messung 03.12.2026, Stationen 60 und 100, je 3–4 Läufe):** Mit den alten Werten hielten
+  „durchschnitt“ 16 bis 23 Minuten durch, „zahlend“ oft über 30 Minuten. Grund: In der Endphase wuchs nur das
+  Gegnerleben, nicht der Schaden am Schild; fast unbesiegbare Gegner standen am Schild und machten gleichbleibenden
+  Schaden, die Dauer hing nur noch an Schild, Zweitem Atem und Startkarte (einzeln je 2 bis 3½ Minuten mehr). Nur die
+  Werkstatt abzuschwächen reichte nicht (Ausreißer bis 25 und über 30 Minuten). **Entscheidung des Nutzers: Variante
+  B** = abgeschwächte Werkstatt und Schaden am Schild ×1,8 je Minute Endphase. Gemessen damit: ohne Werkstatt
+  „durchschnitt“ 10:08–13:19, „zahlend“ 13:12–14:23; volle Werkstatt „durchschnitt“ 13:29–13:59, „zahlend“
+  13:52–15:36. Labor: `--werkstatt=N|voll` setzt alle Werkstatt-Stufen für den Lauf.
 - Prüfung: `godot --headless --path game -- --ueberlebencheck` (`game/tests/survival_check.gd`) und ein Lauf
   `--autotest --survival --level=N`, beide in `scripts/test.sh`. Prüfbilder:
   `--menushot=bild.png,kampf,ueberleben:start|werkstatt|rangliste|beste|ergebnis|kachel`.

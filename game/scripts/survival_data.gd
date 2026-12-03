@@ -21,6 +21,12 @@ const END_FROM := 720.0
 ## für sie nach drei bis vier Minuten Endphase Schluss.
 const STAGE_HP := 1.4
 const END_HP_PER_MIN := 3.4
+## In der Endphase schlagen die Gegner auch härter auf das Schild: ×1,8 je Minute (gleitend). Ohne das standen die
+## Gegner irgendwann fast unbesiegbar am Schild und machten dort gleichbleibenden Schaden; wie lange man durchhielt,
+## hing dann nur an der Stärke des Schilds (gemessen 03.12.2026: mit voller Werkstatt 15 bis über 30 Minuten). Mit
+## diesem Anstieg endet jeder Lauf nach 10 bis gut 15 Minuten, mit voller Werkstatt etwa 2 bis 3 Minuten später
+## als ohne (Entscheidung des Nutzers vom 03.12.2026, Variante B).
+const END_DMG_PER_MIN := 1.8
 ## Abstimmung (gemessen mit tests/survival_lab.sh): Gegnerleben gegenüber dem Mehrspieler auf derselben Station
 static var HP_TUNE := 1.0
 ## Leben des Bosses gegenüber dem Boss im Abenteuer
@@ -47,19 +53,21 @@ const SHARDS_PER_MIN := 10
 const SHARDS_PER_BOSS := 25
 
 # --- Werkstatt (U4): wirkt nur im Modus Überleben ------------------------------------
+## Am 03.12.2026 abgeschwächt (Schild 8 → 3 % je Stufe, Plasma 10 → 4, Karten 10 → 5 s, Zweiter Atem 25/40/60 →
+## 15/25/35 %, Bossjäger 6 → 4 %): voll ausgebaut hielten durchschnittliche Spieler sonst 16 bis 23 Minuten durch.
 
 const WORKSHOP := [
-	{"id": "schild", "name": "Verstärktes Schild", "max": 10, "step": 0.08, "unit": "Schild +%d %%",
+	{"id": "schild", "name": "Verstärktes Schild", "max": 10, "step": 0.03, "unit": "Schild +%d %%",
 		"prices": [100, 150, 200, 250, 300, 350, 400, 450, 500, 550]},
-	{"id": "plasma", "name": "Plasma-Vorrat", "max": 10, "step": 10.0, "unit": "Plasma-Vorrat +%d",
+	{"id": "plasma", "name": "Plasma-Vorrat", "max": 10, "step": 4.0, "unit": "Plasma-Vorrat +%d",
 		"prices": [80, 120, 160, 200, 240, 280, 320, 360, 400, 440]},
-	{"id": "karten", "name": "Schnellere Karten", "max": 5, "step": 10.0, "unit": "Kartenwahl %d s früher",
+	{"id": "karten", "name": "Schnellere Karten", "max": 5, "step": 5.0, "unit": "Kartenwahl %d s früher",
 		"prices": [200, 350, 500, 700, 900]},
-	{"id": "atem", "name": "Zweiter Atem", "max": 3, "values": [0.25, 0.4, 0.6], "unit": "Schild einmal zurück auf %d %%",
+	{"id": "atem", "name": "Zweiter Atem", "max": 3, "values": [0.15, 0.25, 0.35], "unit": "Schild einmal zurück auf %d %%",
 		"prices": [800, 1800, 3200]},
 	{"id": "startkarte", "name": "Startkarte", "max": 3, "step": 1.0, "unit": "Karten zu Beginn: %d",
 		"prices": [1000, 2200, 3800]},
-	{"id": "bossjaeger", "name": "Bossjäger", "max": 5, "step": 0.06, "unit": "+%d %% Schaden gegen Bosse",
+	{"id": "bossjaeger", "name": "Bossjäger", "max": 5, "step": 0.04, "unit": "+%d %% Schaden gegen Bosse",
 		"prices": [250, 400, 600, 850, 1100]},
 ]
 
@@ -98,6 +106,13 @@ static func stage_progress(secs: float) -> float:
 	if in_endphase(secs):
 		return fmod(secs - END_FROM, 60.0) / 60.0
 	return fmod(secs, STAGE_TIME) / STAGE_TIME
+
+
+## Faktor auf den Schaden der Gegner am Schild zur Zeit secs (1 bis zur Endphase)
+static func dmg_factor(secs: float) -> float:
+	if in_endphase(secs):
+		return pow(END_DMG_PER_MIN, (secs - END_FROM) / 60.0)
+	return 1.0
 
 
 ## Faktor auf das Gegnerleben zur Zeit secs (ohne Station)

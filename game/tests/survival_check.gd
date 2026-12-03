@@ -45,7 +45,9 @@ func _run() -> void:
 	_check(D.workshop_total() == 24500, "Werkstatt kostet nicht 24.500 Splitter, sondern %d" % D.workshop_total())
 	for it in D.WORKSHOP:
 		_check((it["prices"] as Array).size() == int(it["max"]), "%s: Preise passen nicht zu den Stufen" % it["id"])
-	_check(is_equal_approx(D.effect("schild", 3), 0.24) and is_equal_approx(D.effect("atem", 2), 0.4) and D.effect("karten", 0) == 0.0, "Wirkung der Werkstatt falsch")
+	_check(is_equal_approx(D.effect("schild", 3), 0.09) and is_equal_approx(D.effect("atem", 2), 0.25) and D.effect("karten", 0) == 0.0, "Wirkung der Werkstatt falsch")
+	# Endphase: Schaden am Schild wächst erst ab Minute 12, dann ×1,8 je Minute
+	_check(D.dmg_factor(600.0) == 1.0 and is_equal_approx(D.dmg_factor(780.0), 1.8) and is_equal_approx(D.dmg_factor(840.0), 3.24), "Schaden in der Endphase falsch")
 	Save.surv()["shards"] = 120
 	_check(Save.survival_buy("schild") and Save.survival_shop_level("schild") == 1 and Save.survival_shards() == 20, "Kauf in der Werkstatt falsch verbucht")
 	_check(not Save.survival_buy("schild") and Save.survival_shop_level("schild") == 1, "Kauf ohne genug Splitter möglich")
