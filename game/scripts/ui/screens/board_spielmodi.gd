@@ -21,10 +21,13 @@ func bind() -> void:
 	# Kachel „Überleben“ (im Mockup „Universumsode“ mit Rekord in Wellen): Name, Text, Bestzeit, Werkstatt
 	set_text("UNIVERSUMSODE", "ÜBERLEBEN")
 	var open := Save.survival_unlocked()
+	# zwei Zeilen wie im Mockup (der Text bricht nicht von selbst um)
 	set_text("Endlose Wellen, sie werden immer stärker. Wie lange hält deine Station?",
-		"Gegner ohne Ende, alle 3 Minuten stärker. Wie lange hält deine Station?" if open
-		else "Gegner ohne Ende, alle 3 Minuten stärker. Spielbar, sobald du Level %d gewonnen hast." % SurvivalData.UNLOCK_LEVEL)
+		"Gegner ohne Ende, alle 3 Minuten\nstärker. Wie lange hält deine Station?" if open
+		else "Gegner ohne Ende, alle 3 Minuten\nstärker. Spielbar ab Level %d." % SurvivalData.UNLOCK_LEVEL)
 	set_text("Rekord:", "Bestzeit:")
+	# „Bestzeit:“ ist breiter als „Rekord:“: die Zeit dahinter mit Abstand nach rechts schieben
+	shift_text("Welle 23", MockPaint.text_width("Bestzeit:", "Nunito", 800, 11) - MockPaint.text_width("Rekord:", "Nunito", 800, 11) + 3.0)
 	var best := Save.survival_best()
 	set_text("Welle 23", SurvivalData.time_text(best) if best > 0.0 else "–")
 	set_text("Preis ab Welle 30 ›", "Werkstatt ›" if open else "ab Level %d" % SurvivalData.UNLOCK_LEVEL)
