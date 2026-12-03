@@ -180,12 +180,23 @@ func to_screen(p: Vector2) -> Vector2:
 # --- Texte ---------------------------------------------------------------------------------
 
 ## Texte über die Nummer oder den ursprünglichen Wortlaut finden
+## Prüfung (--texte-pruefen): meldet Texte, die das Spiel ersetzen will, die es im Mockup aber nicht (mehr) gibt.
+## So fiel am 03.12.2026 auf, dass die Erfolgsmeldung nach einem Neuexport immer „×10“ zeigte.
+static var audit_texts := false
+static var _audited := {}
+
+
 func _find_text(key: Variant) -> int:
 	if key is int:
 		return key
 	for t in data.get("texts", []):
 		if str(t["text"]) == str(key):
 			return int(t["i"])
+	if audit_texts and not data.is_empty():
+		var k := "%s/%s/%s: %s" % [screen, state, overlay, str(key)]
+		if not _audited.has(k):
+			_audited[k] = true
+			print("TEXT FEHLT ", k)
 	return -1
 
 

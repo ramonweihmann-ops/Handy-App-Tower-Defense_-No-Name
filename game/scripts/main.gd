@@ -385,6 +385,8 @@ func _parse_args() -> void:
 			Models.test_new = true   # noch nicht freigegebene Gegnermodelle zeigen (Prüfbilder)
 		elif arg == "--mp":
 			mp = true
+		elif arg == "--texte-pruefen":
+			MockView.audit_texts = true
 		elif arg == "--survival":
 			survival = true   # Test: ein Lauf im Modus Überleben auf Station --level (Ausgabe SURVIVAL …)
 		elif arg.begins_with("--surv-hp="):
@@ -557,9 +559,9 @@ func _build_layout() -> void:
 	battle.survival_stage.connect(func(st: int, warning: bool) -> void:
 		var name := "Endphase" if st > SurvivalData.LAST_STAGE else "Stufe %d" % st
 		if warning:
-			hud.show_banner("In 10 Sekunden: %s!" % name)
+			hud.show_banner("In 10 Sekunden: %s!" % name, 3.0)
 		elif st > 1:
-			hud.show_banner("Endphase! Jede Minute ein Boss" if st > SurvivalData.LAST_STAGE else name + "!")
+			hud.show_banner("Endphase! Jede Minute ein Boss" if st > SurvivalData.LAST_STAGE else name + "!", 2.5)
 			Sfx.play("levelup", 0.0))
 	battle.second_wind_used.connect(func() -> void:
 		hud.show_banner("Zweiter Atem!")
@@ -893,6 +895,38 @@ func _process(delta: float) -> void:
 						menu.open_survival("rangliste" if what == "beste" else what)
 						if what == "beste":
 							(menu._boards[-1] as SurvivalBoard).list = "best"
+				elif parts.size() > 2 and parts[2].begins_with("rad:"):
+					# Glücksrad fürs Bild mit festem Gewinn, z. B. --menushot=bild.png,kampf,rad:0[:abholen]
+					# (Eintrag aus MetaData.WHEEL; „abholen“ tippt danach ABHOLEN und zeigt die Erfolgsmeldung)
+					menu.show_tab(parts[1])
+					var wb_script: GDScript = load("res://scripts/ui/screens/board_artboard-zqpq.gd")
+					wb_script.set("test_prize", int(parts[2].get_slice(":", 1)))
+					Save.data["wheel_date"] = ""
+					menu.open_board("Artboard-zqpq.dc.html")
+					var wb: Variant = menu._boards[-1]
+					# rad:-1 zeigt das Rad ungedreht (Felder mit Mengen lesbar)
+					if int(parts[2].get_slice(":", 1)) >= 0:
+						wb._spin()
+						wb._finish()
+					if parts[2].get_slice_count(":") > 2:
+						wb.handle({"href": "Main.dc.html"})
+				elif parts.size() > 2 and parts[2].begins_with("holen:"):
+					# Abholen fürs Bild (Prüfung der Belohnungen): holen:tag:<1..7> tippt in der täglichen Belohnung auf
+					# Abholen, holen:mission:<0..2> holt die Mission dieser Zeile (vorher als geschafft markiert)
+					menu.show_tab(parts[1])
+					var what := parts[2].get_slice(":", 1)
+					var n := int(parts[2].get_slice(":", 2))
+					if what == "tag":
+						Save.data["daily_streak"] = n - 1
+						Save.data["daily_date"] = Save._yesterday() if n > 1 else ""
+						menu.open_daily()
+						menu._boards[-1]._claim()
+					else:
+						var id := str(Save.missions()["ids"][n])
+						Save.missions()["progress"][id] = int(Save.mission_def(id)["goal"])
+						menu.open_board("Missionen.dc.html")
+						menu._boards[-1].refresh()
+						menu._boards[-1].row_pressed(n)
 				elif parts.size() > 2 and parts[2] == "mission-zelle":
 					# Tagesmissionen mit Glückstag fürs Bild: die zweite Mission trägt eine Kampfzelle
 					menu.show_tab(parts[1])

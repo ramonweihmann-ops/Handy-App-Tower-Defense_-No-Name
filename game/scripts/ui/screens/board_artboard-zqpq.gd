@@ -16,6 +16,9 @@ const ROUNDS := 5
 const WIN_BOX_W := 192.0
 const SHORT := {"gold": "Gold", "gems": "Edelsteine", "energy": "Energie", "cards": "Karten", "stars": "Talentstern"}
 
+## Nur für Prüfbilder: dieser Eintrag aus MetaData.WHEEL wird gewonnen (−1 = Zufall)
+static var test_prize := -1
+
 var phase := "idle"
 var angle := 0.0     # Drehung des Rads in Grad (im Uhrzeigersinn)
 var prize: Dictionary = {}
@@ -89,7 +92,7 @@ func _spin() -> void:
 	if not Save.daily_ready("wheel_date"):
 		menu.toast("Heute schon gedreht. Morgen wieder!")
 		return
-	var idx := randi() % MetaData.WHEEL.size()
+	var idx := test_prize if test_prize >= 0 else randi() % MetaData.WHEEL.size()
 	prize = MetaData.WHEEL[idx]
 	var field := FIELD_TO_WHEEL.find(idx)
 	# Gleich gutschreiben: geht nichts verloren, wenn das Spiel während des Drehens endet
@@ -150,7 +153,15 @@ func _show_win() -> void:
 		_win._bg.visible = false
 	# Strahlen hinter das Feld legen
 	_win.move_child(_win._live_layer, _win._bg.get_index())
-	_win.live_image("icon_" + type, true)
+	# Symbol wie auf dem Rad und in der Kopfleiste (die Symbole aus dem Mockup-Export passten nicht alle)
+	var ir := _win.live_rect("icon_" + type)
+	var icon := TextureRect.new()
+	icon.texture = load(WheelLayer.ICON.get(type, "res://ui/icons/gold.webp"))
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var side := maxf(ir.size.x, ir.size.y) * 1.15
+	_win.place_at(icon, Rect2(ir.get_center() - Vector2(side, side) * 0.5, Vector2(side, side)), true)
 	# Feld springt auf
 	var c := _win.to_screen(_win.live_rect("win_rays").get_center())
 	_win.pivot_offset = c
@@ -221,11 +232,66 @@ class WheelLayer:
 		draw_texture_rect(_tex[id], Rect2((ir.position - pivot) * s, ir.size * s), false)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
+	## Farben der Felder wie im Mockup (Feld k: violett, orange, blau, grün, reihum): [Mitte, Rand]
+	const SEG_COLORS := [[Color8(97, 60, 201), Color8(133, 93, 241)], [Color8(224, 100, 41), Color8(247, 139, 67)],
+		[Color8(40, 90, 203), Color8(69, 128, 241)], [Color8(24, 136, 104), Color8(42, 183, 141)]]
+	const ICON := {"gold": "res://ui/icons/gold.webp", "gems": "res://ui/icons/gems.webp", "energy": "res://ui/icons/energy.webp",
+		"cards": "res://ui/icons/cards.webp", "stars": "res://ui/icons/stars.webp"}
+	var _icons := {}
+
+	## Das Rad selbst zeichnen (seit 03.12.2026): Im Bild aus dem Mockup standen keine Mengen auf den Feldern, das
+	## Heldenkarten-Feld war abgeschnitten und der Blitz verzerrt. Jetzt zeigt jedes Feld das Symbol aus Kopfleiste
+	## und Shop und die Menge aus MetaData.WHEEL – genau das, was man gewinnt.
+	func _wheel(center: Vector2, deg: float) -> void:
+		var s := board.s
+		var R := 146.0 * s
+		var c := board.to_screen(center)
+		var font := MockFonts.font("Fredoka", 700)
+		for k in 8:
+			var a0 := deg_to_rad(deg + k * 45.0 - 22.5)
+			var a1 := deg_to_rad(deg + k * 45.0 + 22.5)
+			var cols: Array = SEG_COLORS[k % 4]
+			var pts := PackedVector2Array([c])
+			var vc := PackedColorArray([(cols[0] as Color).darkened(0.15)])
+			for j in 13:
+				var a := lerpf(a0, a1, j / 12.0)
+				pts.append(c + Vector2(sin(a), -cos(a)) * R)
+				vc.append(cols[1])
+			draw_polygon(pts, vc)
+			# heller Schein in der Feldmitte
+			var mid := deg_to_rad(deg + k * 45.0)
+			var glow := c + Vector2(sin(mid), -cos(mid)) * R * 0.6
+			for g in 5:
+				draw_circle(glow, R * (0.26 - g * 0.045), Color(1, 1, 1, 0.05))
+		for k in 8:
+			# Trennlinien und Stifte am Rand
+			var a := deg_to_rad(deg + k * 45.0 - 22.5)
+			var dir := Vector2(sin(a), -cos(a))
+			draw_line(c, c + dir * R, Color8(240, 205, 120), 2.2 * s, true)
+			draw_circle(c + dir * R * 0.93, 6.0 * s, Color8(150, 95, 20))
+			draw_circle(c + dir * R * 0.93, 4.8 * s, Color8(255, 205, 80))
+		var b: Variant = board
+		for k in 8:
+			var prize: Dictionary = MetaData.WHEEL[b.FIELD_TO_WHEEL[k]]
+			var type := str(prize["type"])
+			if not _icons.has(type):
+				_icons[type] = load(ICON[type])
+			draw_set_transform(c, deg_to_rad(deg + k * 45.0), Vector2.ONE)
+			var isz := 44.0 * s
+			draw_texture_rect(_icons[type], Rect2(Vector2(-isz * 0.5, -R * 0.83), Vector2(isz, isz)), false)
+			var txt := MockScreen.num(int(prize["amount"]))
+			var fs := roundi(19.0 * s)
+			var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var p := Vector2(-w * 0.5, -R * 0.36)
+			draw_string_outline(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, roundi(5.0 * s), Color8(40, 20, 70))
+			draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 	func _draw() -> void:
 		if _src.has("wheel"):
 			var b: Variant = board
 			var ang: float = b.angle
-			_part("wheel", (_src["wheel"][0] as Rect2).get_center(), ang)
+			_wheel((_src["wheel"][0] as Rect2).get_center(), ang)
 			_part("hub", (_src["hub"][0] as Rect2).get_center() if _src.has("hub") else Vector2.ZERO, 0.0)
 			if _src.has("pointer"):
 				var pr: Rect2 = _src["pointer"][0]

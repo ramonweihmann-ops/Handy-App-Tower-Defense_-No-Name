@@ -35,6 +35,7 @@ var pressed := -1      # gedrückter Zeilen-Knopf
 var _layer: Control
 var _popup: Control
 var _tex := {}
+var _pass_tex: Texture2D
 var _cell_tex: Texture2D   # Kampfzelle für den Glückstag (vorab geladen wie die übrigen Bilder)
 var _row_btn: Array[Dictionary] = []   # Knopf-Daten aus dem Export: [grün „Holen“, blau „Los“]
 
@@ -285,6 +286,17 @@ func draw_rows(ci: CanvasItem) -> void:
 		var y: float = r["y"]
 		var card_id := str(k["card"])
 		draw_piece(ci, tex(card_id), info(card_id), Rect2(32, y, 326, float(k["h"])))
+		# Belohnung sind Battle-Pass-Punkte: die Medaille aus dem Mockup durch das Pass-Symbol ersetzen (dasselbe wie
+		# bei der täglichen Belohnung, Tag 7), damit Karte und Erfolgsmeldung dasselbe zeigen (Fehlerbericht 03.12.2026)
+		var bx := Rect2(41.7, y + (float(k["h"]) - 48.6) * 0.5, 48.6, 48.6)
+		MockPaint.rrect(ci, Rect2(bx.position * s, bx.size * s), 9 * s, Color8(49, 39, 117), Color8(31, 26, 86))
+		if _pass_tex == null:
+			_pass_tex = load("res://ui_mock/taeglich/main_live_t7icon_4.webp")
+		var ts := _pass_tex.get_size()
+		var tw := 34.0
+		var th := tw * ts.y / ts.x
+		ci.draw_texture_rect(_pass_tex, Rect2(Vector2(bx.get_center().x - tw * 0.5, bx.position.y + 5.0) * s, Vector2(tw, th) * s), false,
+			Color(1, 1, 1, 0.5) if bool(r["claimed"]) else Color.WHITE)
 		# Belohnung (Battle-Pass-Punkte) auf dem Symbol
 		label(ci, "+%d" % int(r["points"]), Rect2(42, y + float(k["pts"]), 48, 14), "Fredoka", 800, 14, "rgb(255, 226, 122)",
 			"center", "rgb(90, 42, 0) 0px 1px 0px, rgba(255, 200, 80, 0.3) 0px 0px 7px")

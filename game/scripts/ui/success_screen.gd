@@ -23,7 +23,7 @@ const GLOW := {
 const LABEL_COLOR := {"gems": "rgb(255, 184, 234)", "gold": "rgb(255, 226, 122)", "energy": "rgb(157, 255, 122)",
 	"hero": "rgb(143, 208, 255)", "cards": "rgb(143, 208, 255)", "stars": "rgb(255, 226, 122)", "pass": "rgb(200, 170, 255)",
 	"cells": "rgb(124, 242, 194)", "shards": "rgb(127, 233, 255)"}
-const NAMES := {"gems": "Edelsteine", "gold": "Gold", "energy": "Energie", "cards": "Heldenkarten", "stars": "Sterne",
+const NAMES := {"gems": "Edelsteine", "gold": "Gold", "energy": "Energie", "cards": "Heldenkarten", "stars": "Talentsterne",
 	"pass": "Pass-Punkte", "cells": "Kampfzellen", "shards": "Sternensplitter"}
 
 var item := {}
@@ -33,7 +33,13 @@ var chip_text := ""
 var _layer: CenterLayer
 var _rays: TextureRect
 var _hero_view: Control   # gemaltes Bild (PaintedHero), 3D nur ohne Bild
-var _icon: Icon
+var _icon: Control
+## Text der Menge im Mockup („×10“; früher „×20“): wird über das „×“ vorn gefunden, nicht über den genauen Text,
+## damit ein Neuexport mit anderem Beispielwert die Anzeige nicht still auf den Beispielwert zurücksetzt
+var _amount_key: Variant = "×10"
+## Symbole als Bilder (gleich wie in Kopfleiste und Shop) statt gezeichneter Formen
+const ICON_TEX := {"cards": "res://ui/icons/cards.webp", "stars": "res://ui/icons/stars.webp",
+	"cells": "res://ui/icons/cells.webp", "shards": "res://ui/ueberleben/sternensplitter.webp"}
 var _t := 0.0
 
 
@@ -58,7 +64,10 @@ func _ready() -> void:
 		_live_layer.move_child(_rays, 0)
 	var kind := _kind()
 	set_text("Tag 3 · Tägliche Belohnung", source)
-	set_text("×20", "×" + MockScreen.num(int(item.get("amount", 1))))
+	for t in data.get("texts", []):
+		if str(t["text"]).begins_with("×"):
+			_amount_key = int(t["i"])
+	set_text(_amount_key, "×" + MockScreen.num(int(item.get("amount", 1))))
 	var label: String = item.get("label", "")
 	if label == "":
 		label = NAMES.get(kind, "")
@@ -68,7 +77,7 @@ func _ready() -> void:
 	_set_text_color("Edelsteine", LABEL_COLOR.get(kind, "rgb(255, 247, 234)"))
 	if kind == "hero":
 		# Held komplett statt Symbol, die Anzahl rückt etwas tiefer
-		_move_text("×20", 8.0)
+		_move_text(_amount_key, 8.0)
 		_move_text("Edelsteine", 8.0)
 	_layer = CenterLayer.new()
 	_layer.view = self
@@ -80,9 +89,16 @@ func _ready() -> void:
 		_hero_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		place_at(_hero_view, Rect2(95, 226, 200, 210))
 	elif not kind in ["gems", "gold", "energy", "pass"]:
-		_icon = Icon.make({"cards": "cards", "stars": "star", "pass": "pass", "cells": "cells", "shards": "shards"}.get(kind, "star"), 84)
+		if ICON_TEX.has(kind):
+			var tr := TextureRect.new()
+			tr.texture = load(ICON_TEX[kind])
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			_icon = tr
+		else:
+			_icon = Icon.make("star", 84)
 		_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		place_at(_icon, Rect2(CENTER.get_center() - Vector2(42, 42), Vector2(84, 84)))
+		place_at(_icon, Rect2(CENTER.get_center() - Vector2(48, 48), Vector2(96, 96)))
 	button_pressed.connect(func(_b: Dictionary) -> void:
 		Sfx.play("click")
 		done.emit())
@@ -110,9 +126,9 @@ func _set_text_color(key: String, css: String) -> void:
 	_redraw_texts()
 
 
-func _move_text(key: String, dy: float) -> void:
+func _move_text(key: Variant, dy: float) -> void:
 	for t in data.get("texts", []):
-		if str(t["text"]) == key:
+		if (key is int and int(t["i"]) == key) or str(t["text"]) == str(key):
 			for l in t["lines"]:
 				var r: Array = l["rect"]
 				r[1] = float(r[1]) + dy
@@ -129,7 +145,7 @@ func _process(delta: float) -> void:
 		# Umdrehen um die senkrechte Achse (gleichmäßig) und leichtes Wippen
 		_icon.pivot_offset = _icon.size * 0.5
 		_icon.scale.x = maxf(0.08, absf(cos(_t * PI / 1.6)))
-		_icon.position.y = to_screen(Vector2(0, CENTER.get_center().y - 42.0 + sin(_t * 3.9) * 3.0)).y
+		_icon.position.y = to_screen(Vector2(0, CENTER.get_center().y - 48.0 + sin(_t * 3.9) * 3.0)).y
 	if _layer:
 		_layer.queue_redraw()
 

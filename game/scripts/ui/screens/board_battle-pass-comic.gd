@@ -118,8 +118,12 @@ func handle(b: Dictionary) -> bool:
 		if k >= 0 and k < ids.size():
 			var id := str(ids[k])
 			var d := Save.mission_def(id)
+			var cells := Save.mission_cells(id)
 			if Save.claim_mission(id):
-				menu.reward_success([{"type": "pass", "amount": int(d["points"])}], "Tägliche Mission")
+				var got: Array = [{"type": "pass", "amount": int(d["points"])}]
+				if cells > 0:
+					got.append({"type": "cells", "amount": cells})
+				menu.reward_success(got, "Tägliche Mission")
 				bind()
 		return true
 	if on == "premium":

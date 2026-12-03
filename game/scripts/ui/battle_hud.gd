@@ -213,9 +213,10 @@ func set_next_wave(_text: String) -> void:
 	pass
 
 
-func show_banner(text: String) -> void:
+## dur: Sekunden, die der Hinweis steht (Ansagen im Modus Überleben länger)
+func show_banner(text: String, dur := 1.6) -> void:
 	_banner = text
-	_banner_t = 1.6
+	_banner_t = dur
 
 
 func add_floater(pos: Vector3, amount: float, crit: bool) -> void:

@@ -228,6 +228,8 @@ func _claim() -> void:
 	var streak := Save.daily_streak()
 	var to_chest := 7 - streak % 7
 	var chip := "Serie: %d %s · noch %d bis zur Treue-Truhe" % [streak, "Tag" if streak == 1 else "Tage", to_chest]
+	if streak % 7 == 0:
+		chip = "Serie: %d Tage · Treue-Truhe geöffnet!" % streak
 	menu.reward_success(items, "Tag %d · Tägliche Belohnung" % day, chip)
 
 
