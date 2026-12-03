@@ -29,6 +29,14 @@ echo "== Kampfzellen (Ausdauer des Mehrspielers) =="
 out=$("$GODOT" --headless --path game -- --zellencheck 2>&1)
 echo "$out" | grep -E "ZELLENCHECK"
 if grep -qE "SCRIPT ERROR|ERROR:|ZELLENCHECK FEHLER" <<< "$out" || ! grep -q "ZELLENCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Kampfkraft (Formel, typischer Spieler) =="
+out=$("$GODOT" --headless --path game -- --kkcheck 2>&1)
+echo "$out" | grep -E "KKCHECK"
+if grep -qE "SCRIPT ERROR|ERROR:|KKCHECK FEHLER" <<< "$out" || ! grep -q "KKCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Kontonamen (Regeln, Zufallsnamen, Wechsel) =="
+out=$("$GODOT" --headless --path game -- --namenscheck 2>&1)
+echo "$out" | grep -E "NAMENSCHECK"
+if grep -qE "SCRIPT ERROR|ERROR:|NAMENSCHECK FEHLER" <<< "$out" || ! grep -q "NAMENSCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
 echo "== Ligen des Mehrspielers =="
 out=$("$GODOT" --headless --path game -- --ligacheck 2>&1)
 echo "$out" | grep -E "LIGACHECK"

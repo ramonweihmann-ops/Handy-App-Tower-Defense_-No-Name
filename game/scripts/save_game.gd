@@ -30,7 +30,8 @@ func default_data() -> Dictionary:
 	for id in GameData.HERO_IDS:
 		heroes[id] = {"level": 1, "cards": 0}
 	return {
-		"name": "Kommandant",
+		# Kontoname (MpNames): zufällig aus den Wortlisten, bis der Spieler selbst einen wählt
+		"name": MpNames.random_name(),
 		"gold": 300,
 		"gems": 100,
 		"stars": 1,
@@ -116,6 +117,7 @@ func load_game() -> void:
 		elif account == "voll":
 			data = full_data()
 	_ensure_heroes()
+	ensure_account_name()
 
 
 ## Spielstand aus der Zeit, als Fünkchen gratis mit Level 7 kam: Wer das Level gewonnen hat, behält ihn als Premium-Held
@@ -1291,6 +1293,97 @@ func mp() -> Dictionary:
 	return data["mp"]
 
 
+# --- Kampfkraft (verdeckt, docs/WETTBEWERB.md 1.) -----------------------------------
+
+## Kampfkraft: eine Zahl für den Stand von Champions und Station (Heldenstufen der stärksten drei in der Aufstellung,
+## Technik, Talente, Plasma-Ausbau, Booster, Basislager; Formel in MpData.power). Im Spiel nicht zu sehen; die
+## Gegnersuche nimmt Kommandanten mit ähnlicher Kampfkraft.
+func power() -> int:
+	var lv: Array = []
+	for id in squad():
+		lv.append(hero_level(id))
+	lv.sort()
+	lv.reverse()
+	var top: Array = lv.slice(0, MpData.POWER_HEROES)
+	var avg := 1.0
+	if not top.is_empty():
+		avg = 0.0
+		for l in top:
+			avg += float(l)
+		avg /= top.size()
+	var slots := booster_slots()
+	var bl := 1.0
+	if not slots.is_empty():
+		bl = 0.0
+		for id in slots:
+			bl += booster_level(id)
+		bl /= slots.size()
+	return MpData.power(avg, battle_bonus(), bl)
+
+
+## Kampfkraft im Verhältnis zu einem typischen Spieler auf derselben Station (1,0 = typisch, 1,3 = deutlich stärker)
+func power_rel() -> float:
+	return MpData.power_rel(power(), MpData.station_level(max_level()))
+
+
+# --- Kontoname (docs/WETTBEWERB.md 3., MpNames) -----------------------------------
+
+func account_name() -> String:
+	return str(data.get("name", ""))
+
+
+## Spielstände von vor den Kontonamen hießen alle „Kommandant“: Sie bekommen einen Zufallsnamen aus den Wortlisten,
+## ebenso ein Name, der die Regeln nicht (mehr) erfüllt. Ein selbst gewählter gültiger Name bleibt.
+func ensure_account_name() -> void:
+	var n := account_name()
+	if MpNames.check(n) != "" or (n == "Kommandant" and int(data.get("name_set", 0)) == 0):
+		data["name"] = MpNames.random_name()
+
+
+## Darf der Name jetzt geändert werden? Der erste eigene Name ist frei, danach höchstens einmal in 30 Tagen.
+## Leer = ja, sonst der Hinweis für die Anzeige.
+func name_change_block(now := -1) -> String:
+	if now < 0:
+		now = _now()
+	if int(data.get("name_set", 0)) == 0:
+		return ""
+	var next := int(data.get("name_time", 0)) + MpNames.CHANGE_DAYS * 86400
+	if now >= next:
+		return ""
+	var d := Time.get_date_dict_from_unix_time(next)
+	return "Deinen Namen kannst du ab dem %02d.%02d.%d wieder ändern." % [d["day"], d["month"], d["year"]]
+
+
+## Neuen Kontonamen setzen. Leer = gespeichert, sonst der Hinweis, warum nicht.
+func set_account_name(name: String, now := -1) -> String:
+	if now < 0:
+		now = _now()
+	var n := MpNames.clean(name)
+	if n == account_name():
+		return "Das ist schon dein Name."
+	var err := MpNames.check(n)
+	if err != "":
+		return err
+	err = name_change_block(now)
+	if err != "":
+		return err
+	data["name"] = n
+	data["name_set"] = int(data.get("name_set", 0)) + 1
+	data["name_time"] = now
+	save_game()
+	return ""
+
+
+## Gegnersuche für diesen Spielstand: Pokale, Kampfkraft, nicht die Gegner des letzten Kampfes (MpMatch)
+func mp_find(level: int, seed: int, hero := "") -> MpMatch:
+	return MpMatch.new(level, trophies(), seed, hero, power_rel(), mp_last_opponents())
+
+
+## Namen der Gegner im letzten Mehrspieler-Kampf (die nächste Suche meidet sie)
+func mp_last_opponents() -> Array:
+	return (mp().get("last_opp", []) as Array).duplicate()
+
+
 ## Liga, in der der Spieler steht (mit Abstiegsschutz: MpData.league_held); wird im Spielstand mitgeführt
 func mp_league() -> int:
 	var m := mp()
@@ -1331,6 +1424,9 @@ func mp_record(place: int, standings: Array) -> int:
 				"points": e["points"], "me": e.get("me", false)})
 		var hist: Array = m["history"]
 		hist.push_front({"date": today(), "place": place, "delta": d, "rows": rows})
+		# Die nächste Gegnersuche nimmt nicht dieselben Gegner noch einmal
+		m["last_opp"] = standings.filter(func(e: Dictionary) -> bool: return not e.get("me", false)).map(
+			func(e: Dictionary) -> String: return str(e["name"]))
 		while hist.size() > 10:
 			hist.pop_back()
 		save_game()
@@ -1350,11 +1446,12 @@ func leaderboard(now := -1) -> Array:
 	var hi: int = span[1]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = season * 101 + MpData.rank_step(mine, league) * 7 + 3
-	var names: Array = MpData.NAMES.duplicate()
+	var used: Array = []
 	var progress := 1.0 - float(MpData.season_left(now)) / float(MpData.SEASON_DAYS * 86400)
 	var rows: Array = []
 	for i in 29:
-		var n: String = names.pop_at(rng.randi_range(0, names.size() - 1)) if not names.is_empty() else "Kommandant_%d" % i
+		var n := MpNames.bot_name(rng, used)
+		used.append(n)
 		var base := rng.randf_range(lo, lo + (hi - lo) * 0.85)
 		var gain := rng.randf_range(0.0, (hi - lo) * 0.25)
 		rows.append({"name": n, "hero": GameData.HERO_IDS[rng.randi_range(0, GameData.HERO_IDS.size() - 1)],
@@ -1528,12 +1625,11 @@ func survival_week_board(now := -1.0) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = wk * 131 + int(center / 30.0) * 17 + 5
 	var progress := clampf((now - (float(wk) * 604800.0 - 3.0 * 86400.0)) / 604800.0, 0.0, 1.0)
-	var names: Array = MpData.NAMES.duplicate()
+	var used: Array = []
 	var rows: Array = []
 	for i in SurvivalData.GROUP - 1:
-		if names.is_empty():
-			names = MpData.NAMES.map(func(x: String) -> String: return "%s_%d" % [x.get_slice("_", 0), rng.randi_range(2, 99)])
-		var n: String = names.pop_at(rng.randi_range(0, names.size() - 1))
+		var n := MpNames.bot_name(rng, used)
+		used.append(n)
 		var full := center * rng.randf_range(0.55, 1.4)
 		var t := full * (0.55 + 0.45 * pow(progress, 0.6)) * rng.randf_range(0.97, 1.0)
 		rows.append({"name": n, "hero": GameData.HERO_IDS[rng.randi_range(0, GameData.HERO_IDS.size() - 1)],
@@ -1561,14 +1657,13 @@ func survival_week_rank(now := -1.0) -> int:
 func survival_best_board() -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 424242
-	var names: Array = MpData.NAMES.duplicate()
+	var used: Array = []
 	var rows: Array = []
 	var t := 1010.0
 	for i in SurvivalData.BEST_LIST:
-		if names.is_empty():
-			names = MpData.NAMES.duplicate()
-		var n: String = names.pop_at(rng.randi_range(0, names.size() - 1))
-		rows.append({"name": n if i < MpData.NAMES.size() else "%s_%d" % [n, i], "hero": GameData.HERO_IDS[rng.randi_range(0, GameData.HERO_IDS.size() - 1)],
+		var n := MpNames.bot_name(rng, used)
+		used.append(n)
+		rows.append({"name": n, "hero": GameData.HERO_IDS[rng.randi_range(0, GameData.HERO_IDS.size() - 1)],
 			"secs": t, "me": false})
 		t -= rng.randf_range(2.0, 6.5) * (1.0 if i < 20 else 0.6)
 	var me_hero: String = squad()[0] if not squad().is_empty() else "dusty"

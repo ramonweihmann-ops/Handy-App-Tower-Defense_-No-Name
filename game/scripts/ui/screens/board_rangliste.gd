@@ -46,6 +46,9 @@ func bind() -> void:
 		set_text("3.183", MockScreen.num(int(rows[1]["trophies"])))
 		set_text("Kosmo_K", str(rows[2]["name"]))
 		set_text("2.196", MockScreen.num(int(rows[2]["trophies"])))
+		# Kontonamen haben bis zu 16 Zeichen: in die Namensschilder einpassen
+		for k in ["Orion_X", "Nebula_Nia", "Kosmo_K"]:
+			fit_text(k, 88.0)
 	if _layer:
 		_layer.queue_redraw()
 

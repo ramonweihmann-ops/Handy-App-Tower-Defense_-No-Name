@@ -37,6 +37,36 @@ Ziel: vier Kommandanten mit ähnlicher Stärke, kurze Wartezeit, keine unfairen 
 **Fairness im Kampf:** Alle vier spielen dieselben Wellen mit demselben Startwert (gleiche Gegner zur gleichen
 Zeit). Gegnerleben richtet sich nach der Kampfkraft der Gruppe, nicht nach der des Einzelnen.
 
+**So ist es gebaut (Stufe C, 03.12.2026, noch ohne Server):**
+
+- **Kampfkraft** (`Save.power`, Formel `MpData.power`): gerechnet in Heldenstufen, weil eine Heldenstufe +7 % Schaden
+  bringt. Dazu zählen die mittlere Stufe der drei stärksten Champions der Aufstellung, Schaden und Volltreffer aus
+  Technik, Talenten und Basislager voll, Feuertempo und Nachladen halb, Schild zu 30 %, Plasma-Ausbau und Booster
+  anteilig. Ein neuer Spielstand hat 100, ein typischer Spieler (Profil „durchschnitt“) auf Station 25 etwa 380, auf
+  Station 100 etwa 3.600 (`MpData.POWER_TYPICAL`). Im Spiel nicht zu sehen.
+- Im Verhältnis zum typischen Spieler derselben Station liegt das Profil „zahlend“ überall bei 1,31–1,34 (passt zur
+  Annahme des Mehrspieler-Labors, 1,3), „anfaenger“ bei 0,95 auf Station 5 und 0,54 auf Station 45.
+- **Gegnersuche:** Die drei Kommandanten haben Pokale ±100 um die eigenen und eine Kampfkraft ±10 % um die eigene
+  (erste Stufe der Tabelle oben; die weiteren Stufen braucht es erst mit echten Spielern). Nicht zweimal hintereinander
+  dieselben Gegner (`mp.last_opp` im Spielstand). Namen wie bei echten Spielern: teils selbst gewählt
+  (`MpData.NAMES`, halten sich an die Namensregeln), teils Zufallsnamen aus den Wortlisten.
+- **Wie stark die Kampfkraft durchschlägt** (`MpData.POWER_PULL`, `POWER_PULL_WEAK`), gemessen mit den echten
+  Läufen aus dem Labor (`game/tests/mp_power_lab.gd`), mittlerer Platz:
+
+  | Einstellung | Anfänger | Durchschnitt | Zahlend |
+  |---|---|---|---|
+  | bisher (Gegner wie ein typischer Spieler) | 3,25 | 2,33 | 1,58 |
+  | voll (gleich starke Gegner für alle) | 1,94 | 2,31 | 2,45 |
+  | **gewählt: Schwächere 0,65, Stärkere 0,5** | **2,51** | **2,31** | **1,99** |
+
+  Schwächere Spieler werden nicht mehr in 60 % der Kämpfe Letzter, sondern landen im Mittel auf Platz 2,5. Stärkere
+  treffen auf stärkere Gegner, gewinnen aber weiter fast jeden zweiten Kampf (47 % Platz 1): Aufwerten lohnt sich.
+  „Voll“ würde den Vorteil von Käufen im Mehrspieler ganz aufheben. ❓ Zur Entscheidung des Nutzers.
+- Gegnerleben richtet sich weiter nach der eigenen Station; mit echten Spielern (Stufe D) nach der Gruppe.
+- Prüfung: `--kkcheck` (`game/tests/power_check.gd`: jede Aufwertung hebt die Kampfkraft, Tabelle passt zur
+  Formel, Profile im Ziel) und `tests/mp_fairness.gd` (Plätze je Profil mit Gegnersuche nach Kampfkraft), beide in
+  `scripts/test.sh`.
+
 ## 2. Ligen und Stufen (bestätigt 16.11.2026, Namen geändert: Diamant als 4., Kristall als 5. Liga)
 
 | Liga | Stufen (III · II · I) ab Pokalen | Farbe |
@@ -105,6 +135,31 @@ Zeit). Gegnerleben richtet sich nach der Kampfkraft der Gruppe, nicht nach der d
   - Melden: Andere Spieler können einen Namen in der Rangliste melden; nach mehreren Meldungen wird er bis zur
     Prüfung durch einen zufälligen Namen ersetzt.
 - **Kein Chat und keine Emotes** (Entscheidung 16.11.2026).
+
+**Kontoname, so ist es gebaut (Stufe C, 03.12.2026):**
+
+- Tippen auf das Spielerbild („Profil“) öffnet das Profil: Name, Liga und Pokale, Mehrspieler-Kämpfe und Siege,
+  Überleben-Bestzeit, „Namen ändern“ und der Weg zu den Einstellungen (`MainMenu.open_profile`). „Namen ändern“ hat ein
+  Eingabefeld, einen Knopf „Zufallsname“ und zeigt beim Tippen gleich, was nicht passt (`open_name_edit`).
+- Regeln in `game/scripts/mp_names.gd` (`MpNames.check`): 3–16 Zeichen; Buchstaben (auch Umlaute und Akzente),
+  Ziffern, Leerzeichen, Bindestrich; Bindestrich und Leerzeichen nur einzeln zwischen Wörtern; mindestens zwei
+  Buchstaben; höchstens vier Ziffern (keine Telefonnummern). Sperrliste deutsch und englisch (Beleidigungen,
+  Erwachsenes, Gewalt, Drogen und Alkohol, Extremismus, Namen wie Spiel oder Mitarbeiter, Kontaktwege wie Instagram
+  oder „www“, Straße mit Hausnummer). Verglichen wird auch mit Ziffern als Buchstaben („H1tler“, „N4zi“) und mit
+  gestreckten Buchstaben („Fuuuck“). Harmlose Wörter, die nur ähnlich aussehen, bleiben erlaubt („Barsch“,
+  „Badminton“, „Heroine“, „Analyse“, „Twix“, „Kilian“, „Pik As“). Abgelehnt mit dem freundlichen Hinweis von oben, bei
+  Formfehlern mit einem genauen Hinweis („Der Name braucht 3 bis 16 Zeichen.“).
+- Zufallsnamen aus Wortlisten mit richtiger Endung („Flinker Komet 27“, „Fröhliche Eule 9“, „Frohes Ufo 12“), immer
+  höchstens 16 Zeichen, ohne die Zahlen 18, 69 und 88. Neue Spielstände bekommen gleich einen, ältere („Kommandant“)
+  beim nächsten Start.
+- Wechsel: der erste eigene Name ist frei, danach einmal in 30 Tagen („Deinen Namen kannst du ab dem … wieder
+  ändern.“).
+- In Ranglisten und im Kampf steht für den Spieler selbst weiter „DU“ (wie in den Mockups); den Namen sehen die
+  anderen, sobald es echte Spieler gibt.
+- Mit echten Spielern (Stufe D) prüft der Server dieselben Regeln noch einmal; Melden kommt erst dann.
+- Prüfung: `--namenscheck` (`game/tests/names_check.gd`: rund 90 erlaubte und gesperrte Beispiele, 4.000
+  Zufallsnamen, alle Wortkombinationen, Namen der Computergegner, Wechsel-Regel), in `scripts/test.sh`. Prüfbilder:
+  `--menushot=bild.png,profil` und `--menushot=bild.png,name[:Text]`.
 
 ## 4. Überleben (endloses Level)
 
@@ -259,5 +314,6 @@ Datenschutzerklärung ergänzen, Löschung auf Wunsch. Für Kinder: keine freien
 1. Nutzer passt dieses Konzept an (❓-Punkte).
 2. Mockups: Gegnersuche, Liga-Aufstieg, Ranglisten (Gruppe, Welt, Überleben), Überleben (Kampf mit Stufenanzeige,
    Werkstatt, Ergebnis mit Medaille). Bilder kommen aus Auftrag 1 von ChatGPT.
-3. Einbau ohne Server: Ligen mit Stufen, Legende, Rahmen, Überleben mit Werkstatt und Computer-Ranglisten.
+3. Einbau ohne Server: Ligen mit Stufen, Legende, Rahmen, Überleben mit Werkstatt und Computer-Ranglisten
+   (gebaut), Gegnersuche nach Kampfkraft und Kontoname (Stufe C, gebaut am 03.12.2026).
 4. Server auf dem Mini-PC: Konto, Gegnersuche, Live-Punkte, Ranglisten. Test mit wenigen echten Spielern.

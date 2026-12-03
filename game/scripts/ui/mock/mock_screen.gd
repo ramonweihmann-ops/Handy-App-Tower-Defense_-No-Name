@@ -303,7 +303,9 @@ func _on_pressed(b: Dictionary) -> void:
 		menu.open_energy()
 	elif label in ["Gold kaufen", "Edelsteine kaufen"]:
 		menu.show_tab("shop")
-	elif label in ["Einstellungen", "Profil"]:
+	elif label == "Profil":
+		menu.open_profile()
+	elif label == "Einstellungen":
 		menu.open_settings()
 	elif label == "Schließen":
 		menu.close_board(self)

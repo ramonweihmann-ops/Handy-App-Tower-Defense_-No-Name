@@ -197,7 +197,7 @@ func _build_top_bar() -> Control:
 		avatar.add_theme_stylebox_override(st, UiKit.candy(Color(0.3, 0.55, 1.0), 26, "button"))
 	UiKit.add_pop(avatar)
 	avatar.add_theme_color_override("font_color", Color(1, 1, 1))
-	avatar.pressed.connect(_open_settings)
+	avatar.pressed.connect(open_profile)
 	row.add_child(avatar)
 	_energy_label = _pill(row, "energy", _open_energy)
 	_gold_label = _pill(row, "gold", func() -> void: show_tab("shop"))
@@ -547,6 +547,76 @@ func open_cells() -> void:
 
 func open_settings() -> void:
 	_open_settings()
+
+
+## Profil: Kontoname (ändern), Liga und Pokale, Mehrspieler und Überleben, Weg zu den Einstellungen
+func open_profile() -> void:
+	var v := _modal_box("Profil")
+	var nm := UiKit.label(Save.account_name(), 34, UiKit.C_TEXT)
+	nm.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.2, 0.8))
+	nm.add_theme_constant_override("outline_size", 6)
+	v.add_child(nm)
+	v.add_child(UiKit.label("%s · %s Pokale" % [Save.mp_rank_name(), MockScreen.num(Save.trophies())], 22, UiKit.C_GOLD))
+	var m := Save.mp()
+	var lines: Array = ["Mehrspieler: %d %s, %d %s" % [int(m["games"]), "Kampf" if int(m["games"]) == 1 else "Kämpfe",
+		int(m["wins"]), "Sieg" if int(m["wins"]) == 1 else "Siege"]]
+	if Save.survival_best() > 0.0:
+		lines.append("Überleben: Bestzeit %s" % MpData.time_text(Save.survival_best()))
+	v.add_child(UiKit.label("\n".join(lines), 20, UiKit.C_MUTED))
+	v.add_child(UiKit.button("Namen ändern", open_name_edit, 420))
+	v.add_child(UiKit.secondary(UiKit.button("Einstellungen", _open_settings, 420)))
+	v.add_child(UiKit.secondary(UiKit.button("Schließen", _close_modal, 420)))
+
+
+## Kontonamen ändern (Regeln: MpNames.check; erster Wechsel frei, danach einmal in 30 Tagen)
+func open_name_edit(start_text := "") -> void:
+	var v := _modal_box("Dein Kontoname")
+	v.add_child(_wrap_left("Mit diesem Namen trittst du gegen die anderen Kommandanten an.", 21))
+	var block := Save.name_change_block()
+	var edit := LineEdit.new()
+	edit.text = start_text if start_text != "" else Save.account_name()
+	edit.max_length = MpNames.MAX_LEN
+	edit.placeholder_text = "Dein Name"
+	edit.custom_minimum_size = Vector2(520, 70)
+	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	edit.add_theme_font_size_override("font_size", 30)
+	edit.add_theme_stylebox_override("normal", UiKit.box(Color(0.06, 0.07, 0.17), 16, 3, Color(0.45, 0.55, 1.0)))
+	edit.add_theme_stylebox_override("focus", UiKit.box(Color(0.06, 0.07, 0.17), 16, 3, UiKit.C_GOLD))
+	edit.editable = block == ""
+	v.add_child(edit)
+	var hint := _wrap_left(block if block != "" else "3 bis 16 Zeichen: Buchstaben, Ziffern, Leerzeichen und Bindestriche. Der erste Wechsel ist frei, danach geht es einmal in 30 Tagen.", 18, UiKit.C_MUTED)
+	v.add_child(hint)
+	var err := _wrap_left("", 20, Color(1.0, 0.55, 0.5))
+	err.visible = false
+	v.add_child(err)
+	var save := UiKit.button("Speichern", func() -> void:
+		var r := Save.set_account_name(edit.text)
+		if r != "":
+			err.text = r
+			err.visible = true
+			return
+		Sfx.play("click")
+		toast("Dein neuer Name: %s" % Save.account_name())
+		open_profile()
+	, 250)
+	save.disabled = block != ""
+	edit.text_changed.connect(func(t: String) -> void:
+		var r := MpNames.check(t)
+		err.text = r
+		err.visible = r != "" and MpNames.clean(t).length() >= MpNames.MIN_LEN)
+	edit.text_submitted.connect(func(_t: String) -> void: save.pressed.emit())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var dice := UiKit.secondary(UiKit.button("Zufallsname", func() -> void:
+		edit.text = MpNames.random_name()
+		err.visible = false
+	, 250))
+	dice.disabled = block != ""
+	row.add_child(dice)
+	row.add_child(save)
+	v.add_child(row)
+	v.add_child(UiKit.secondary(UiKit.button("Zurück", open_profile, 420)))
 
 
 ## Testkarte (Werkzeug zum Testen): Level, Welle und bis zu drei Champions wählen; die Welle kommt immer wieder.

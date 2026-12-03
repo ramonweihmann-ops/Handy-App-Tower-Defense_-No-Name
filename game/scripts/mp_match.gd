@@ -3,8 +3,9 @@ extends RefCounted
 ## Ein Multiplayer-Kampf mit vier Kommandanten. Im Pilot sind die drei anderen Computergegner:
 ## Sie spielen dieselben Wellen nach einem Modell, das aus echten Testläufen des Spiels gemessen ist
 ## (docs/MULTIPLAYER.md, scripts/mp-lab.py): besiegte Gegner je Welle, Ausscheiden je Welle, Boss.
-## Ihre Stärke streut um die eines typischen Spielers auf demselben Stand und steigt mit der Liga.
-## Alles hängt nur vom Startwert ab, damit Läufe nachprüfbar sind.
+## Gegnersuche (Stufe C, docs/WETTBEWERB.md 1.): Gefunden werden Kommandanten mit ähnlichen Pokalen (±100) und
+## ähnlicher Kampfkraft (±10 %); so stark spielen sie dann auch (MpData.POWER_PULL), dazu etwas besser je höherer Liga.
+## Nicht zweimal hintereinander dieselben Gegner. Alles hängt nur vom Startwert ab, damit Läufe nachprüfbar sind.
 
 ## Besiegte Gegner je Sekunde eines typischen Spielers, je Welle (gemessen, mp-lab).
 static var RATE := [0.70, 0.97, 1.01, 1.01, 1.19, 1.13, 0.95]
@@ -29,20 +30,26 @@ var _t := 0.0
 
 
 ## trophies: Pokale des Spielers (Liga bestimmt die Stärke, Pokale der anderen liegen nahe dran)
-func _init(level_: int, trophies: int, seed_: int, player_hero := "") -> void:
+## power_rel: Kampfkraft des Spielers im Verhältnis zum typischen Spieler seiner Station (Save.power_rel; 1 = typisch)
+## avoid: Namen, die nicht vorkommen sollen (die Gegner des letzten Kampfes)
+func _init(level_: int, trophies: int, seed_: int, player_hero := "", power_rel := 1.0, avoid: Array = []) -> void:
 	level = level_
 	match_seed = seed_
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
-	var names: Array = MpData.NAMES.duplicate()
+	var used: Array = avoid.duplicate()
 	var heroes: Array = GameData.HERO_IDS.duplicate()
 	heroes.erase(player_hero)
 	var league := MpData.league_index(trophies)
 	var mu: float = MpData.BOT_SKILL[league]
 	for i in 3:
-		var n: String = names.pop_at(rng.randi_range(0, names.size() - 1))
+		var n := MpNames.bot_name(rng, used)
+		used.append(n)
 		var h: String = heroes.pop_at(rng.randi_range(0, heroes.size() - 1))
-		var skill := clampf(mu + rng.randfn(0.0, MpData.BOT_SKILL_SPREAD), 0.7, 1.45)
+		# Kampfkraft höchstens ±10 % um die des Spielers; dazu, wie gut er spielt (Liga, Streuung)
+		var kk := power_rel * rng.randf_range(1.0 - MpData.POWER_RANGE, 1.0 + MpData.POWER_RANGE)
+		var pull := MpData.POWER_PULL if kk >= 1.0 else MpData.POWER_PULL_WEAK
+		var skill := clampf((mu + rng.randfn(0.0, MpData.BOT_SKILL_SPREAD)) * pow(kk, pull), 0.3, 2.0)
 		var b_rng := RandomNumberGenerator.new()
 		b_rng.seed = rng.randi()
 		var noise: Array[float] = []
@@ -52,8 +59,8 @@ func _init(level_: int, trophies: int, seed_: int, player_hero := "") -> void:
 		if b_rng.randf() < clampf(BOSS_CHANCE * pow(skill, BOSS_POW), 0.0, 0.97):
 			boss_at = (MpData.BOSS_WAVE - 1) * MpData.WAVE_TIME + b_rng.randf_range(BOSS_DELAY[0], BOSS_DELAY[1]) / skill
 		bots.append({
-			"name": n, "hero": h, "skill": skill, "me": false,
-			"trophies": maxi(0, trophies + rng.randi_range(-90, 110)),
+			"name": n, "hero": h, "skill": skill, "power_rel": kk, "me": false,
+			"trophies": maxi(0, trophies + rng.randi_range(-MpData.TROPHY_RANGE, MpData.TROPHY_RANGE)),
 			"kills": 0, "bosses": 0, "secs": 0.0, "out": false,
 			"_k": 0.0, "_noise": noise, "_boss_at": boss_at, "_rng": b_rng,
 		})

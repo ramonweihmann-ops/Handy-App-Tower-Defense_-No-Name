@@ -300,6 +300,12 @@ func _parse_args() -> void:
 		elif arg == "--zellencheck":
 			var zc: Node = load("res://tests/cells_check.gd").new()
 			add_child.call_deferred(zc)
+		elif arg == "--kkcheck":
+			var kc: Node = load("res://tests/power_check.gd").new()
+			add_child.call_deferred(kc)
+		elif arg == "--namenscheck":
+			var nc: Node = load("res://tests/names_check.gd").new()
+			add_child.call_deferred(nc)
 		elif arg == "--ultcheck":
 			var uc: Node = load("res://tests/ult_check.gd").new()
 			uc.set("main", self)
@@ -824,6 +830,11 @@ func _process(delta: float) -> void:
 					{"hero": "iska", "amount": 7}, {"hero": "margot", "amount": 7}]})
 			elif parts[1] == "feier":
 				menu.celebrate("gold", "+150 Gold")
+			elif parts[1] == "profil":
+				menu.open_profile()
+			elif parts[1].begins_with("name"):
+				# Namensfenster fürs Bild, z. B. --menushot=bild.png,name:Hitler (zeigt den Hinweis)
+				menu.open_name_edit(parts[1].get_slice(":", 1) if ":" in parts[1] else "")
 			elif parts[1].begins_with("erfolg:"):
 				# Erfolgsmeldung mit Heldenkarten fürs Bild, z. B. --menushot=bild.png,erfolg:fritzi
 				menu.reward_success([{"type": "hero", "hero": parts[1].get_slice(":", 1), "amount": 20}], "Tag 3 · Tägliche Belohnung")
@@ -963,9 +974,9 @@ func _process(delta: float) -> void:
 						var tr := Save.trophies()
 						var rows: Array = [
 							{"name": "DU", "hero": "dusty", "kills": 212, "bosses": 1, "secs": 300.0, "me": true, "trophies": tr},
-							{"name": "Nebula_Nia", "hero": "nova", "kills": 187, "bosses": 1, "secs": 300.0, "trophies": tr + 20},
-							{"name": "Kosmo_K", "hero": "pip", "kills": 141, "bosses": 0, "secs": 244.0, "trophies": tr - 15},
-							{"name": "Orion_X", "hero": "iska", "kills": 96, "bosses": 0, "secs": 171.0, "trophies": tr + 5}]
+							{"name": "Fröhliche Eule 9", "hero": "nova", "kills": 187, "bosses": 1, "secs": 300.0, "trophies": tr + 20},
+							{"name": "Kapitän Keks", "hero": "pip", "kills": 141, "bosses": 0, "secs": 244.0, "trophies": tr - 15},
+							{"name": "Mächtiges Ufo 42", "hero": "iska", "kills": 96, "bosses": 0, "secs": 171.0, "trophies": tr + 5}]
 						menu.visible = false
 						_column.visible = true
 						_set_screen(MpResultScreen.new({"place": 1, "standings": MpData.rank(rows), "delta": 30, "gold": 850, "pass": 30,
@@ -1285,7 +1296,7 @@ func _on_hero_picked(id: String) -> void:
 	state = "battle"
 	if mp:
 		if mp_match == null:
-			mp_match = MpMatch.new(level, Save.trophies(), _mp_seed, id)
+			mp_match = Save.mp_find(level, _mp_seed, id)
 		_mp_curve.clear()
 		_apply_speed(1)
 	if _autotest:

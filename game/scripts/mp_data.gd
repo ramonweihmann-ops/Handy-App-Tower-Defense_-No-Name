@@ -55,12 +55,68 @@ const SEASON_DAYS := 14
 ## seit 02.12.2026 nach der höchsten Liga der Saison, MetaData.MP_SEASON_CHEST)
 const GOLD_CHEST_RANKS := 5
 
-## Namen der anderen Kommandanten (Pilot: Computergegner, wirken wie echte Spieler)
-const NAMES := ["Nebula_Nia", "Kosmo_K", "Orion_X", "Sternfuchs", "Sternenwolf", "Luna_88", "Raketen-Rudi",
-	"Komet", "Galaxa", "Astro_Ali", "Mondkind", "Quasar_Q", "Polaris", "Vega_V", "Nova77", "Pulsar",
-	"Saturnine", "Meteor_Mo", "Andromeda", "Kassiopeia", "Zenit", "Lyra_L", "Plasma_Pia", "Ion_Ivo",
-	"Sirius_S", "Comet_Cleo", "Asteroid_Axel", "Nebelparder", "Sonnenwind", "Gamma_Gil", "Titan_T",
-	"Rigel", "Juno_J", "Kepler_K", "Halo_Hanna", "Photon_Phil", "Stella_S", "Draco_D", "Ceres_C", "Eris"]
+## Selbst gewählte Namen der anderen Kommandanten (Pilot: Computergegner, wirken wie echte Spieler). Sie halten sich an
+## dieselben Regeln wie Kontonamen (MpNames.check); dazu kommen Zufallsnamen aus den Wortlisten (MpNames.bot_name).
+const NAMES := ["Nebula-Nia", "Kosmo-K", "Orion-X", "Sternfuchs", "Sternenwolf", "Luna 98", "Raketen-Rudi",
+	"Komet", "Galaxa", "Astro-Ali", "Mondkind", "Quasar-Q", "Polaris", "Vega-V", "Nova77", "Pulsar",
+	"Saturnine", "Meteor-Mo", "Andromeda", "Kassiopeia", "Zenit", "Lyra-L", "Plasma-Pia", "Ion-Ivo",
+	"Sirius-S", "Comet-Cleo", "Asteroid-Axel", "Nebelparder", "Sonnenwind", "Gamma-Gil", "Titan-T",
+	"Rigel", "Juno-J", "Kepler-K", "Halo-Hanna", "Photon-Phil", "Stella-S", "Draco-D", "Ceres-C", "Eris",
+	"Mia Sternklar", "Ben Blitz", "Lotta-Luna", "Finn 2015", "Emil Rakete", "Zoe Zackig", "Noah Nebel",
+	"Ida Orbit", "Paul Pulsar", "Ella Eule", "Tom Turbo", "Lina Lichtjahr", "Jona 77", "Matti Mond",
+	"Sternenkind", "Weltraumheld", "Kometenjäger", "Planetenpilot", "Ufo-Fan", "Kapitän Keks"]
+
+
+## Kampfkraft (verdeckt, docs/WETTBEWERB.md 1.): so viele Champions zählen (so viele kämpfen gleichzeitig)
+const POWER_HEROES := 3
+## Kampfkraft eines typischen Spielers je Station (Profil „durchschnitt“ aus tests/balance_profiles.gd), gemessen mit
+## „godot --headless --path game -- --kkcheck“; der Test meldet, wenn die Tabelle nicht mehr zur Formel passt.
+const POWER_TYPICAL := {1: 100, 2: 100, 3: 103, 4: 122, 5: 126, 7: 143, 10: 167, 15: 228, 20: 299, 25: 380, 30: 454, 35: 541, 40: 631, 45: 727,
+	50: 847, 60: 1146, 70: 1515, 80: 2009, 90: 2691, 100: 3623, 110: 4788, 120: 6348, 130: 8723, 140: 11434,
+	150: 15279, 160: 15600}
+## Gegnersuche nach Kampfkraft (Stufe C): Die Computergegner haben eine Kampfkraft höchstens so weit (±10 %) um die
+## des Spielers (erste Stufe der Suche, docs/WETTBEWERB.md 1.) …
+const POWER_RANGE := 0.10
+## … und so stark schlägt ihre Kampfkraft auf ihre Stärke durch (1 = ganz: gleich starke Gegner, 0 = gar nicht: Gegner
+## wie ein typischer Spieler auf derselben Station, so war es bis 0.10.57). POWER_PULL gilt für Spieler über dem
+## typischen Stand, POWER_PULL_WEAK für Spieler darunter. Abgestimmt am 03.12.2026 (tests/mp_power_lab.gd, mittlerer
+## Platz Anfänger / Durchschnitt / Zahlend): 0 → 3,25 / 2,33 / 1,58 · 1 → 1,94 / 2,31 / 2,45 · gewählt 0,5 und 0,65 →
+## 2,51 / 2,31 / 1,99: Schwächere werden nicht mehr fast immer Letzter, Stärkere behalten einen Vorteil.
+static var POWER_PULL := 0.5
+static var POWER_PULL_WEAK := 0.65
+## Pokale der gefundenen Kommandanten höchstens so weit um die eigenen (erste Stufe der Suche)
+const TROPHY_RANGE := 100
+
+
+## Kampfkraft aus der mittleren Heldenstufe, den Kampfboni (Save.battle_bonus: Technik, Talente, Plasma-Ausbau,
+## Basislager) und der mittleren Boosterstufe. Gerechnet in „Heldenstufen“: Eine Heldenstufe bringt +7 % Schaden, also
+## zählt +7 % Schaden aus anderen Quellen gleich viel. Was nicht direkt Schaden ist, zählt anteilig.
+## 100 = ein neuer Spielstand.
+static func power(hero_avg: float, bonus: Dictionary, booster_avg: float) -> int:
+	var e := hero_avg
+	e += _levels(1.0 + float(bonus.get("damage", 0.0)))
+	e += _levels(1.0 + float(bonus.get("crit", 0.0)))
+	e += 0.5 * _levels(1.0 + float(bonus.get("rate", 0.0)) + float(bonus.get("reload", 0.0)))
+	e += 0.3 * _levels(1.0 + float(bonus.get("shield", 0.0)))
+	e += 0.01 * float(bonus.get("cap", 0)) + 0.02 * float(bonus.get("start_ammo", 0))
+	e += 0.25 * float(bonus.get("count", 0)) + 0.1 * float(bonus.get("lever", 0.0))
+	e += 0.2 * (booster_avg - 1.0)
+	return int(round(100.0 * pow(MetaData.HERO_GROWTH, e - 1.0)))
+
+
+## Faktor in Heldenstufen umrechnen (×1,07 = 1 Stufe)
+static func _levels(f: float) -> float:
+	return log(maxf(f, 0.01)) / log(MetaData.HERO_GROWTH)
+
+
+static func power_typical(station: int) -> float:
+	if POWER_TYPICAL.is_empty():
+		return 100.0
+	return _interp(POWER_TYPICAL, station)
+
+
+static func power_rel(power_: int, station: int) -> float:
+	return float(power_) / power_typical(station)
 
 
 static func points(kills: int, bosses: int, secs: float) -> int:

@@ -62,6 +62,10 @@ Spieler auf demselben Stand), die mit der Liga steigt (Bronze 0,96 … Galaxie 1
 dazu schwankt jede Welle (Kartenglück). Stärke wirkt auf Tempo (Stärke^RATE_POW), Ausscheiden
 (Stärke^−HAZARD_POW) und Boss (Stärke^BOSS_POW). Alles hängt nur vom Startwert ab (nachprüfbar).
 
+**Seit Stufe C (03.12.2026)** richtet sich die Stärke außerdem nach der Kampfkraft des Spielers (Gegnersuche nach
+Kampfkraft, `docs/WETTBEWERB.md`, Abschnitt 1): mittlerer Platz Anfänger 2,51, Durchschnitt 2,31, Zahlend 1,99
+(vorher 3,25 / 2,33 / 1,58, Tabelle unten).
+
 **Fairness-Prüfung** (`tests/mp_fairness.gd`): Jeder gemessene echte Lauf tritt 300-mal gegen neu
 gewürfelte Computergegner an. Ziel: Ein typischer Spieler landet im Mittel auf Platz 2,2–2,8; ein
 stärkerer schneidet besser, ein schwächerer schlechter ab.
@@ -136,7 +140,8 @@ https://claude.ai/artifact/Ty9zFL7SUdZUJSW1GS22TM
 
 Geschenkte Zellen kommen um Mitternacht (wie die Gratis-Pakete im Shop) und verfallen, gekaufte nicht. Die Energie
 bleibt allein für das Abenteuer. Fahrplan danach: A Kampfzellen und Ligen mit Stufen, B Überleben, C Gegnersuche
-nach Kampfkraft und Kontoname (alles ohne Server), D echte Spieler (Server, laufende Kosten, eigene Freigabe).
+nach Kampfkraft und Kontoname (alles ohne Server; C gebaut am 03.12.2026, siehe `docs/WETTBEWERB.md`, Abschnitte 1
+und 3), D echte Spieler (Server, laufende Kosten, eigene Freigabe).
 
 **So ist es gebaut (02.12.2026):**
 

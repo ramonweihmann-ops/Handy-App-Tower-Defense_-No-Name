@@ -5,8 +5,11 @@ extends SceneTree
 ## 1. Regel: Wer zuerst fällt und am wenigsten besiegt hat, ist immer Letzter. Allgemein: Wer früher
 ##    fällt und weniger besiegt hat, steht nie vor dem anderen. Geprüft an 50.000 zufälligen Kämpfen.
 ## 2. Fairness: Echte Testläufe des Spiels (tests/mp_runs.json aus scripts/mp-lab.py) spielen je
-##    300-mal gegen neu gewürfelte Computergegner. Ein typischer Spieler (Profil „durchschnitt“) soll
-##    im Mittel etwa Platz 2,5 erreichen, ein stärkerer (zahlend) besser, ein schwächerer schlechter.
+##    300-mal gegen neu gewürfelte Computergegner, gesucht nach seiner Kampfkraft (Profil auf der Station des Laufs,
+##    Save.power_rel). Ein typischer Spieler (Profil „durchschnitt“) soll im Mittel etwa Platz 2,5 erreichen.
+##    Je mehr die Kampfkraft auf die Gegner durchschlägt (MpData.POWER_PULL für Stärkere, POWER_PULL_WEAK für
+##    Schwächere; 1 = gleich starke Gegner), desto näher liegen alle Profile an Platz 2,5. Solange POWER_PULL < 1 ist,
+##    schneidet ein stärkerer Spieler (zahlend) besser ab als ein typischer.
 ## 3. Die Computergegner sollen so viele Gegner besiegen und so oft durchhalten wie echte Läufe.
 ## Ausgabe „MPCHECK ok“ oder „MPCHECK FEHLER …“; bei Fehlern Rückgabewert 1.
 
@@ -76,6 +79,7 @@ func _fairness_check() -> void:
 		print("MPCHECK Fairness: keine Testläufe (scripts/mp-lab.py), übersprungen")
 		return
 	var runs: Array = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var rel := _profile_power(runs)
 	var by_profile := {}
 	var bot_kills := 0.0
 	var bot_full := 0.0
@@ -89,7 +93,8 @@ func _fairness_check() -> void:
 		bp["full"] = float(bp["full"]) + (0.0 if r["out"] else 1.0)
 		bp["runs"] = int(bp["runs"]) + 1
 		for k in 300:
-			var m := MpMatch.new(int(r["level"]), 0, k * 7919 + int(r["seed"]) * 31 + int(r["level"]))
+			var m := MpMatch.new(int(r["level"]), 0, k * 7919 + int(r["seed"]) * 31 + int(r["level"]), "",
+				float(rel.get("%s:%d" % [prof, int(r["level"])], 1.0)))
 			var player := {"name": "DU", "hero": "dusty", "kills": int(r["kills"]), "bosses": int(r["bosses"]),
 				"secs": float(r["secs"]), "out": bool(r["out"]), "me": true}
 			for e in m.finish(player):
@@ -114,7 +119,43 @@ func _fairness_check() -> void:
 		print("MPCHECK Computergegner (Bronze-Liga): %.0f besiegt, halten durch %.0f %%" % [bot_kills / bot_n, 100.0 * bot_full / bot_n])
 	if avg.has("durchschnitt") and (float(avg["durchschnitt"]) < 2.2 or float(avg["durchschnitt"]) > 2.8):
 		_fail("typischer Spieler im Mittel auf Platz %.2f (Ziel 2,2–2,8)" % float(avg["durchschnitt"]))
-	if avg.has("zahlend") and avg.has("durchschnitt") and float(avg["zahlend"]) >= float(avg["durchschnitt"]):
-		_fail("stärkerer Spieler schneidet nicht besser ab")
-	if avg.has("anfaenger") and avg.has("durchschnitt") and float(avg["anfaenger"]) <= float(avg["durchschnitt"]):
-		_fail("schwächerer Spieler schneidet nicht schlechter ab")
+	var tol_strong := 0.3 + (1.0 - MpData.POWER_PULL)
+	var tol_weak := 0.3 + (1.0 - MpData.POWER_PULL_WEAK)
+	if avg.has("zahlend") and avg.has("durchschnitt"):
+		if MpData.POWER_PULL < 1.0 and float(avg["zahlend"]) >= float(avg["durchschnitt"]):
+			_fail("stärkerer Spieler schneidet nicht besser ab (%.2f gegen %.2f)" % [float(avg["zahlend"]), float(avg["durchschnitt"])])
+		if absf(float(avg["zahlend"]) - 2.5) > tol_strong:
+			_fail("stärkerer Spieler im Mittel auf Platz %.2f (erlaubt 2,5 ± %.2f)" % [float(avg["zahlend"]), tol_strong])
+	if avg.has("anfaenger") and absf(float(avg["anfaenger"]) - 2.5) > tol_weak:
+		_fail("schwächerer Spieler im Mittel auf Platz %.2f (erlaubt 2,5 ± %.2f)" % [float(avg["anfaenger"]), tol_weak])
+
+
+## Kampfkraft der Profile auf den Stationen der Läufe im Verhältnis zum typischen Spieler („profil:station“)
+func _profile_power(runs: Array) -> Dictionary:
+	var out := {}
+	var save: Node = root.get_node_or_null("Save")
+	if save == null:
+		return out
+	var profiles: GDScript = load("res://tests/balance_profiles.gd")
+	var saved: Dictionary = save.data
+	var saved_sim: bool = save.sim
+	var saved_mode: bool = save.test_mode
+	save.sim = true
+	save.test_mode = false
+	save.no_write = true
+	for r in runs:
+		var key := "%s:%d" % [str(r["profile"]), int(r["level"])]
+		if out.has(key):
+			continue
+		save.data = save.default_data()
+		profiles.call("apply", save, str(r["profile"]), int(r["level"]))
+		out[key] = save.power_rel()
+	save.data = saved
+	save.sim = saved_sim
+	save.test_mode = saved_mode
+	save.no_write = false
+	var line := "MPCHECK Kampfkraft der Läufe (Station: anfaenger / zahlend):"
+	for lv in [5, 15, 25, 35, 45]:
+		line += " %d: %.2f / %.2f" % [lv, float(out.get("anfaenger:%d" % lv, 0.0)), float(out.get("zahlend:%d" % lv, 0.0))]
+	print(line)
+	return out

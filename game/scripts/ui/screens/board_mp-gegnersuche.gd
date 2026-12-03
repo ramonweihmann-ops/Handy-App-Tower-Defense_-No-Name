@@ -21,7 +21,7 @@ func _init(m: MainMenu) -> void:
 func _ready() -> void:
 	super()
 	_station = MpData.station_level(Save.max_level())
-	game = MpMatch.new(_station, Save.trophies(), randi())
+	game = Save.mp_find(_station, randi())
 	_layer = Layer.new()
 	_layer.board = self
 	place_at(_layer, Rect2(0, 0, W, H))
@@ -52,6 +52,7 @@ func _process(delta: float) -> void:
 	if _t >= _next:
 		var b: Dictionary = game.bots[found]
 		set_text(NAME_KEYS[found][0], str(b["name"]))
+		fit_text(NAME_KEYS[found][0], 200.0)
 		set_text(NAME_KEYS[found][1], MockScreen.num(int(b["trophies"])))
 		Sfx.play("click")
 		found += 1
