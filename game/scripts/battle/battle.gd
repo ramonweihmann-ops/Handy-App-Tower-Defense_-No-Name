@@ -8,6 +8,10 @@ signal fence_changed(hp: float, max_hp: float)
 signal damage_dealt(pos: Vector3, amount: float, crit: bool)
 signal level_won
 signal level_lost
+## Modus Überleben: eine neue Stufe beginnt (warning = true: Ansage 10 Sekunden vorher); stage 5 = Endphase
+signal survival_stage(stage: int, warning: bool)
+## Modus Überleben: Zweiter Atem aus der Werkstatt hat das Schild wieder aufgefüllt
+signal second_wind_used
 ## Testkarte: die gewählte Welle beginnt von vorn (Durchgang 2, 3, …)
 signal test_round(round: int)
 
@@ -69,6 +73,18 @@ var bosses := 0
 var elapsed := 0.0
 ## "level" = Abenteuer, "mp" = Multiplayer (Wellen nach Zeit, Nachschub beim Besiegen, MpData)
 var mode := "level"
+## Modus Überleben (SurvivalData): Bosse bisher, gemeldete Stufe, angesagte Stufe, Werkstatt-Wirkungen
+var _surv_bosses := 0
+var _surv_stage := 0
+var _surv_warned := 0
+var _surv_rng := RandomNumberGenerator.new()
+## Sekunden, um die jede Kartenwahl früher kommt (Werkstatt „Schnellere Karten“)
+var card_offset := 0.0
+## Mehr Schaden gegen Bosse (Werkstatt „Bossjäger“)
+var boss_bonus := 0.0
+## Einmal je Lauf: Schild füllt sich zu diesem Anteil wieder auf, wenn es fällt (Werkstatt „Zweiter Atem“)
+var second_wind := 0.0
+var _wind_used := false
 var _mp_boss_done := false
 var _mp_rng := RandomNumberGenerator.new()
 ## Boni aus Spielstand und Schwierigkeit (setzt main.gd beim Levelstart)
@@ -252,6 +268,23 @@ func setup_mp(level_: int, ammo_: AmmoStore, seed_: int) -> void:
 	_mp_rng.seed = seed_
 
 
+## Modus Überleben: Station wie im Mehrspieler, Gegner ohne Ende nach Zeit (SurvivalData), nie ein Sieg.
+## wave zählt die Minuten (nach jeder Minute eine Kartenwahl).
+func setup_survival(level_: int, ammo_: AmmoStore, seed_: int) -> void:
+	setup(level_, ammo_)
+	mode = "survival"
+	total_waves = 99
+	_plan.clear()
+	_surv_rng.seed = seed_
+	_surv_bosses = 0
+	_surv_stage = 0
+	_surv_warned = 0
+	card_offset = 0.0
+	boss_bonus = 0.0
+	second_wind = 0.0
+	_wind_used = false
+
+
 func clear() -> void:
 	running = false
 	for e in enemies:
@@ -279,7 +312,7 @@ func clear() -> void:
 
 func start() -> void:
 	running = true
-	if mode == "mp":
+	if mode == "mp" or mode == "survival":
 		_spawn_timer = 0.6
 		return
 	if test_wave > 0:
@@ -365,6 +398,9 @@ func _update_spawning(delta: float) -> void:
 	if mode == "mp":
 		_update_mp(delta)
 		return
+	if mode == "survival":
+		_update_survival(delta)
+		return
 	if not _spawn_queue.is_empty():
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
@@ -410,6 +446,51 @@ func _update_mp(delta: float) -> void:
 		_spawn_timer = MpData.SPAWN_GAP
 
 
+func _update_survival(delta: float) -> void:
+	# Minuten (Kartenwahl nach jeder Minute; „Schnellere Karten“ zieht sie vor)
+	var minute := 1 + int((elapsed + card_offset) / 60.0)
+	if minute != wave:
+		wave = minute
+		wave_started.emit(wave, total_waves)
+	# Stufen und Ansage vorher
+	var st := SurvivalData.stage(elapsed)
+	if st != _surv_stage:
+		_surv_stage = st
+		_pulse = 1.0
+		survival_stage.emit(st, false)
+	var nxt := SurvivalData.next_stage_in(elapsed)
+	if nxt > 0.0 and nxt <= SurvivalData.WARN_BEFORE and _surv_warned != st + 1:
+		_surv_warned = st + 1
+		survival_stage.emit(st + 1, true)
+	# Bosse nach Plan (6 min, zwei bei 9 min, in der Endphase jede Minute)
+	while _surv_bosses < SurvivalData.bosses_due(elapsed):
+		_surv_bosses += 1
+		var lvl := _survival_kind_level()
+		spawn_enemy(str(GameData.world_kinds(lvl)[3]), Vector3.INF, lvl)
+	_spawn_timer -= delta
+	if _spawn_timer <= 0.0 and enemies.size() < SurvivalData.alive_target(elapsed):
+		var lvl := _survival_kind_level()
+		spawn_enemy(SurvivalData.pick_kind(lvl, elapsed, _surv_rng.randf()), Vector3.INF, lvl)
+		_spawn_timer = SurvivalData.SPAWN_GAP
+
+
+## Aus welcher Welt der nächste Gegner kommt: bis zur Endphase die eigene Station, danach gemischt
+func _survival_kind_level() -> int:
+	if SurvivalData.in_endphase(elapsed):
+		return SurvivalData.mix_level(level, _surv_rng.randf())
+	return level
+
+
+## Faktor auf das Gegnerleben gerade jetzt (für Schaden, der mit den Gegnern wächst, z. B. Luftangriff)
+func cur_hp_mult() -> float:
+	match mode:
+		"mp":
+			return MpData.hp_mult(level, maxi(wave, 1))
+		"survival":
+			return SurvivalData.hp_mult(level, elapsed)
+	return GameData.hp_mult(level, maxi(wave, 1))
+
+
 func _next_wave() -> void:
 	wave_age = 0.0
 	wave += 1
@@ -424,6 +505,8 @@ func _next_wave() -> void:
 func next_wave_text() -> String:
 	if mode == "mp":
 		return "Boss in Welle %d" % MpData.BOSS_WAVE if wave < MpData.BOSS_WAVE else "Halte bis zum Schluss durch!"
+	if mode == "survival":
+		return "Halte so lange durch, wie du kannst!"
 	if test_wave > 0:
 		return "Testkarte: Welle %d kommt immer wieder" % wave
 	if wave >= total_waves:
@@ -445,23 +528,33 @@ func next_wave_text() -> String:
 	return prefix + " · ".join(PackedStringArray(parts))
 
 
-func spawn_enemy(kind: String, pos := Vector3.INF) -> Enemy:
+## look_level: Level, nach dessen Welt der Gegner aussieht (Überleben in der Endphase: Gegner anderer Welten)
+func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1) -> Enemy:
 	var e := Enemy.new()
 	add_child(e)
 	if pos == Vector3.INF:
 		pos = Vector3(randf_range(-3.6, 3.6), 0, spawn_z() + randf_range(-1.0, 1.0))
 	e.position = pos
-	e.look = GameData.enemy_look(level, kind) if mode != "mp" else ""
-	e.tint = Color(1, 1, 1) if Models.has_look(e.look) else GameData.world_tint(level, kind)
-	e.dps_scale = GameData.dps_mult(level, mode != "mp")
-	var hp := (MpData.hp_mult(level, maxi(wave, 1)) if mode == "mp" else GameData.hp_mult(level, maxi(wave, 1))) * hp_scale
-	if mode != "mp":
+	var ll := look_level if look_level > 0 else level
+	e.look = GameData.enemy_look(ll, kind) if mode != "mp" else ""
+	e.tint = Color(1, 1, 1) if Models.has_look(e.look) else GameData.world_tint(ll, kind)
+	e.dps_scale = GameData.dps_mult(level, mode == "level")
+	var hp := cur_hp_mult() * hp_scale
+	if mode == "level":
 		hp *= CardRules.team_easing(level, wave, heroes.size())
 	if GameData.ENEMIES[kind]["tier"] == "boss":
-		hp *= GameData.boss_hp(level) * (MpData.BOSS_HP * MpData.boss_tune(level) if mode == "mp" else 1.0)
-		if mode != "mp" and GameData.short_waves:
-			hp *= GameData.SW_BOSS_UNIT
+		match mode:
+			"mp":
+				hp *= GameData.boss_hp(level) * MpData.BOSS_HP * MpData.boss_tune(level)
+			"survival":
+				hp *= GameData.boss_hp(level) * SurvivalData.BOSS_HP * MpData.boss_tune(level)
+			_:
+				hp *= GameData.boss_hp(level)
+				if GameData.short_waves:
+					hp *= GameData.SW_BOSS_UNIT
 	e.setup(kind, self, hp)
+	if mode == "survival" and SurvivalData.stage(elapsed) >= SurvivalData.FAST_FROM_STAGE:
+		e.speed *= SurvivalData.FAST
 	enemies.append(e)
 	if pos.z < spawn_z() + 3.0:
 		# Auftauchen aus dem Wurmloch
@@ -552,6 +645,14 @@ func damage_fence(amount: float) -> void:
 		amount *= 1.0 - float(Hero.skill_value("cannon", 1, plate)) / 100.0
 	fence_hp -= amount
 	_fence_flash = minf(1.0, _fence_flash + amount * 0.02)
+	if fence_hp <= 0.0 and second_wind > 0.0 and not _wind_used:
+		# Zweiter Atem (Werkstatt, Überleben): einmal je Lauf füllt sich das Schild wieder auf
+		_wind_used = true
+		fence_hp = fence_max * second_wind
+		fence_heal_fx("pip_reparatur", [-2.6, 0.0, 2.6])
+		fence_changed.emit(fence_hp, fence_max)
+		second_wind_used.emit()
+		return
 	if fence_hp <= 0.0:
 		fence_hp = 0.0
 		running = false
@@ -577,7 +678,7 @@ func booster_air_strike(power: float) -> void:
 			spots.append(e.global_position)
 	while spots.size() < 5:
 		spots.append(Vector3(randf_range(-3.5, 3.5), 0, randf_range(-20.0, -4.0) * z_scale))
-	var dmg := 140.0 * power * (MpData.hp_mult(level, maxi(wave, 1)) if mode == "mp" else GameData.hp_mult(level, maxi(wave, 1)))
+	var dmg := 140.0 * power * cur_hp_mult()
 	# Abwurfzeitpunkte sind in allen Effekt-Stilen gleich (der Stil ist reine Optik)
 	var sprites := FxSprite.has("luftangriff_raumjaeger")
 	var end_z := spawn_z() - 4.0
@@ -1151,6 +1252,8 @@ func apply_hit(e: Enemy, dmg: float, crit: bool, ammo_type: String) -> void:
 	var at := e.aim_point()
 	if heavy_bonus > 0.0 and e.data["tier"] in ["stark", "boss"]:
 		dmg *= 1.0 + heavy_bonus
+	if boss_bonus > 0.0 and e.data["tier"] == "boss":
+		dmg *= 1.0 + boss_bonus
 	var dealt := e.take_damage(dmg)
 	if ammo_type == "fire":
 		e.apply_burn(dmg * 0.35 * (1.0 + burn_bonus), 3.0)

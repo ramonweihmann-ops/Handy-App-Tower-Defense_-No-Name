@@ -57,6 +57,8 @@ var _mp := false
 var _mp_rows: Array = []
 var _mp_left := 0.0
 var _mp_tag := ""
+## Modus Überleben: oben Stufe und Zeit statt Level und Welle, der Balken läuft bis zur nächsten Stufe
+var _surv := false
 
 
 func _init() -> void:
@@ -132,6 +134,11 @@ func set_mp(on: bool) -> void:
 	_update_title()
 
 
+func set_survival(on: bool) -> void:
+	_surv = on
+	_update_title()
+
+
 func set_mp_state(rows: Array, left: float, wave: int) -> void:
 	_mp_rows = rows
 	_mp_left = left
@@ -144,6 +151,15 @@ func set_mp_state(rows: Array, left: float, wave: int) -> void:
 
 
 func _update_title() -> void:
+	if _surv:
+		var secs := battle.elapsed if battle else 0.0
+		set_text("Schleim-Welt · Level 7", "Überleben · %s" % SurvivalData.stage_name(secs))
+		var nxt := SurvivalData.next_stage_in(secs)
+		set_text("Welle 3/7", "%s · nächste Stufe %s" % [SurvivalData.time_text(secs), SurvivalData.time_text(nxt)] if nxt > 0.0 \
+			else "%s · jede Minute ein Boss" % SurvivalData.time_text(secs))
+		_wave = int(SurvivalData.stage_progress(secs) * 1000.0)
+		_total = 1000
+		return
 	if _mp:
 		set_text("Schleim-Welt · Level 7", "%s · Station %d" % [GameData.world_name(_level), _level])
 	else:
@@ -229,6 +245,8 @@ func _process(delta: float) -> void:
 			use += _hero_use(h)
 		set_text("−5/s", "−%s/s" % _dec(use))
 	set_text("480", MockScreen.num(Save.gold()))
+	if _surv:
+		_update_title()
 	_layer.queue_redraw()
 	_front.queue_redraw()
 	_update_rail()

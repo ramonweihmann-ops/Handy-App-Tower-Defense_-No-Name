@@ -275,6 +275,10 @@ func add(type: String, amount: int) -> void:
 			# gewonnene Kampfzellen gehen in den Vorrat (verfallen nicht)
 			var c := cells()
 			c["stock"] = int(c["stock"]) + amount
+		"shards":
+			# Sternensplitter (nur Modus Überleben)
+			var sv := surv()
+			sv["shards"] = int(sv["shards"]) + amount
 		"cards":
 			# Karten für zufällige freigeschaltete Helden
 			var ids := unlocked_heroes()
@@ -1397,6 +1401,215 @@ func mp_season_check(now := -1) -> Array:
 	m["season"] = cur
 	m["season_games"] = 0
 	m["season_best"] = mp_league()
+	save_game()
+	return got
+
+
+# --- Modus Überleben (SurvivalData) ------------------------------------------------
+
+## Stand im Modus Überleben: Bestzeit, freie Läufe heute, Sternensplitter, Werkstatt, Woche
+func surv() -> Dictionary:
+	var s = data.get("survival")
+	if not s is Dictionary:
+		s = {}
+		data["survival"] = s
+	for k in ["best", "week_best"]:
+		if not s.has(k):
+			s[k] = 0.0
+	for k in ["runs", "games", "shards", "week_games", "bosses"]:
+		if not s.has(k):
+			s[k] = 0
+	for k in ["week", "reward_week"]:
+		if not s.has(k):
+			s[k] = -1
+	if not s.has("runs_date"):
+		s["runs_date"] = ""
+	if not s.has("shop") or not s["shop"] is Dictionary:
+		s["shop"] = {}
+	return s
+
+
+## Spielbar, sobald Level 25 gewonnen ist (U2: „Planet 2 und ein Boss geschafft“)
+func survival_unlocked() -> bool:
+	var need := SurvivalData.UNLOCK_LEVEL
+	return test_mode or data["won_levels"].has("N%d" % need) or data["won_levels"].has("S%d" % need) or max_level() > need
+
+
+func survival_best() -> float:
+	return float(surv()["best"])
+
+
+func survival_shards() -> int:
+	return int(surv()["shards"])
+
+
+## Freie Läufe, die heute noch übrig sind
+func survival_free_left() -> int:
+	var s := surv()
+	if str(s["runs_date"]) != today():
+		return SurvivalData.FREE_RUNS
+	return maxi(0, SurvivalData.FREE_RUNS - int(s["runs"]))
+
+
+func survival_can_start() -> bool:
+	return survival_free_left() > 0 or cells_can_pay()
+
+
+## Einen Lauf bezahlen: erst die freien Läufe des Tages, danach Kampfzellen
+func survival_pay() -> bool:
+	if test_mode:
+		return true
+	var s := surv()
+	if str(s["runs_date"]) != today():
+		s["runs_date"] = today()
+		s["runs"] = 0
+	if int(s["runs"]) < SurvivalData.FREE_RUNS:
+		s["runs"] = int(s["runs"]) + 1
+		save_game()
+		return true
+	return use_cells()
+
+
+## Stufe einer Verbesserung in der Werkstatt
+func survival_shop_level(id: String) -> int:
+	return int(surv()["shop"].get(id, 0))
+
+
+## Wirkung einer Verbesserung für den nächsten Lauf (SurvivalData.effect)
+func survival_effect(id: String) -> float:
+	return SurvivalData.effect(id, survival_shop_level(id))
+
+
+## Nächste Stufe einer Verbesserung kaufen (Sternensplitter)
+func survival_buy(id: String) -> bool:
+	var lvl := survival_shop_level(id)
+	var p := SurvivalData.price(id, lvl)
+	var s := surv()
+	if p < 0 or int(s["shards"]) < p:
+		return false
+	s["shards"] = int(s["shards"]) - p
+	s["shop"][id] = lvl + 1
+	save_game()
+	return true
+
+
+## Ein Lauf ist zu Ende: Zeit, Bestzeit, Woche, Sternensplitter. Gibt die Auswertung für das Ergebnis zurück.
+func survival_record(secs: float, bosses: int) -> Dictionary:
+	survival_week_check()
+	var s := surv()
+	var sh := SurvivalData.shards(secs, bosses)
+	var out := {"secs": secs, "bosses": bosses, "shards": sh, "best_before": float(s["best"]),
+		"new_best": secs > float(s["best"]) + 0.5, "medals": SurvivalData.medals_for(secs),
+		"new_medals": maxi(0, SurvivalData.medals_for(secs) - SurvivalData.medals_for(float(s["best"]))),
+		"week_rank_before": survival_week_rank() if int(s["week_games"]) > 0 else 0}
+	if not test_mode:
+		s["shards"] = int(s["shards"]) + int(sh["total"])
+		s["games"] = int(s["games"]) + 1
+		s["week_games"] = int(s["week_games"]) + 1
+		s["bosses"] = int(s["bosses"]) + bosses
+		s["best"] = maxf(float(s["best"]), secs)
+		s["week_best"] = maxf(float(s["week_best"]), secs)
+		save_game()
+	out["week_rank"] = survival_week_rank()
+	out["best"] = float(s["best"])
+	return out
+
+
+## Wochenliste: 50 Kommandanten mit ähnlicher Kampfkraft (im Pilot Computergegner; ihre Zeiten wachsen über die
+## Woche). Gibt die Zeilen absteigend nach Zeit zurück: {name, hero, secs, me, rank}.
+func survival_week_board(now := -1.0) -> Array:
+	if now < 0.0:
+		now = Time.get_unix_time_from_system()
+	var s := surv()
+	var wk := SurvivalData.week(now)
+	var mine := float(s["week_best"]) if int(s["week"]) == wk else 0.0
+	# Gruppe nach Kampfkraft: die eigene Bestzeit (sonst 5 Minuten) als Mitte der Gruppe
+	var center := clampf(float(s["best"]) if float(s["best"]) > 0.0 else 300.0, 240.0, 760.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = wk * 131 + int(center / 30.0) * 17 + 5
+	var progress := clampf((now - (float(wk) * 604800.0 - 3.0 * 86400.0)) / 604800.0, 0.0, 1.0)
+	var names: Array = MpData.NAMES.duplicate()
+	var rows: Array = []
+	for i in SurvivalData.GROUP - 1:
+		if names.is_empty():
+			names = MpData.NAMES.map(func(x: String) -> String: return "%s_%d" % [x.get_slice("_", 0), rng.randi_range(2, 99)])
+		var n: String = names.pop_at(rng.randi_range(0, names.size() - 1))
+		var full := center * rng.randf_range(0.55, 1.4)
+		var t := full * (0.55 + 0.45 * pow(progress, 0.6)) * rng.randf_range(0.97, 1.0)
+		rows.append({"name": n, "hero": GameData.HERO_IDS[rng.randi_range(0, GameData.HERO_IDS.size() - 1)],
+			"secs": minf(t, 1150.0), "me": false})
+	var me_hero: String = squad()[0] if not squad().is_empty() else "dusty"
+	rows.append({"name": "DU", "hero": me_hero, "secs": mine, "me": true})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if not is_equal_approx(float(a["secs"]), float(b["secs"])):
+			return float(a["secs"]) > float(b["secs"])
+		return bool(a["me"]))
+	for i in rows.size():
+		rows[i]["rank"] = i + 1
+	return rows
+
+
+func survival_week_rank(now := -1.0) -> int:
+	for r in survival_week_board(now):
+		if r["me"]:
+			return int(r["rank"])
+	return SurvivalData.GROUP
+
+
+## Bestenliste: die besten Zeiten aller Kommandanten (im Pilot Computergegner, feste Liste). Die eigene Zeile hat
+## „rank“ 0, wenn sie nicht unter den ersten 100 ist.
+func survival_best_board() -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 424242
+	var names: Array = MpData.NAMES.duplicate()
+	var rows: Array = []
+	var t := 1010.0
+	for i in SurvivalData.BEST_LIST:
+		if names.is_empty():
+			names = MpData.NAMES.duplicate()
+		var n: String = names.pop_at(rng.randi_range(0, names.size() - 1))
+		rows.append({"name": n if i < MpData.NAMES.size() else "%s_%d" % [n, i], "hero": GameData.HERO_IDS[rng.randi_range(0, GameData.HERO_IDS.size() - 1)],
+			"secs": t, "me": false})
+		t -= rng.randf_range(2.0, 6.5) * (1.0 if i < 20 else 0.6)
+	var me_hero: String = squad()[0] if not squad().is_empty() else "dusty"
+	var mine := survival_best()
+	var me := {"name": "DU", "hero": me_hero, "secs": mine, "me": true, "rank": 0}
+	rows.append(me)
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["secs"]) > float(b["secs"]))
+	for i in rows.size():
+		rows[i]["rank"] = i + 1
+	if int(me["rank"]) > SurvivalData.BEST_LIST or mine <= 0.0:
+		me["rank"] = 0
+		rows.erase(me)
+		rows.append(me)
+	return rows
+
+
+## Wochenwechsel: Wer in der letzten Woche gespielt hat, bekommt die Belohnung seines Platzes in der Gruppe
+## (SurvivalData.WEEK_REWARDS). Gibt die Gewinne zurück (leer = nichts).
+func survival_week_check(now := -1.0) -> Array:
+	if now < 0.0:
+		now = Time.get_unix_time_from_system()
+	var s := surv()
+	var cur := SurvivalData.week(now)
+	var last := int(s["week"])
+	if last == cur:
+		return []
+	var got: Array = []
+	if last >= 0 and int(s["week_games"]) > 0:
+		# Platz zum Ende der letzten Woche (die Liste dieses Zeitpunkts nachbilden)
+		var end_time := float(last + 1) * 604800.0 - 3.0 * 86400.0 - 1.0
+		var rank := survival_week_rank(end_time)
+		var r := SurvivalData.week_reward(rank)
+		var items: Array = [{"type": "gems", "amount": r[0]}, {"type": "cards", "amount": r[1]}, {"type": "shards", "amount": r[2]}]
+		for it in items:
+			if int(it["amount"]) > 0:
+				var g := grant(it)
+				g["source"] = "Überleben · Platz %d der Woche" % rank
+				got.append(g)
+	s["week"] = cur
+	s["week_best"] = 0.0
+	s["week_games"] = 0
 	save_game()
 	return got
 

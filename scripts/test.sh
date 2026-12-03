@@ -33,6 +33,14 @@ echo "== Ligen des Mehrspielers =="
 out=$("$GODOT" --headless --path game -- --ligacheck 2>&1)
 echo "$out" | grep -E "LIGACHECK"
 if grep -qE "SCRIPT ERROR|ERROR:|LIGACHECK FEHLER" <<< "$out" || ! grep -q "LIGACHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Modus Überleben: Regeln =="
+out=$("$GODOT" --headless --path game -- --ueberlebencheck 2>&1)
+echo "$out" | grep -E "UEBERLEBENCHECK"
+if grep -qE "SCRIPT ERROR|ERROR:|UEBERLEBENCHECK FEHLER" <<< "$out" || ! grep -q "UEBERLEBENCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Modus Überleben: ein Lauf (Station 30, Seed 1) =="
+out=$("$GODOT" --headless --fixed-fps 60 --path game -- --autotest --survival --level=30 --seed=1 --pull --tempo=3 2>&1)
+echo "$out" | grep -E "^SURVIVAL"
+if grep -qE "SCRIPT ERROR" <<< "$out" || ! grep -q "^SURVIVAL" <<< "$out"; then echo "$out" | grep -E "ERROR" | head -5; fail=1; fi
 echo "== Multiplayer-Kampf (Station 5, Seed 1) =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --autotest --mp --level=5 --seed=1 --pull 2>&1)
 echo "$out" | grep -E "MPTEST" | sed 's/ curve=.*//'

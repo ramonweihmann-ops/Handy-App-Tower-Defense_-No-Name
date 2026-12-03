@@ -15,15 +15,16 @@ const GLOW := {
 	"gold": [Color(1.0, 0.84, 0.27, 0.5), Color(0.78, 0.51, 0.08, 0.25)],
 	"energy": [Color(0.49, 1.0, 0.54, 0.45), Color(0.16, 0.63, 0.31, 0.25)],
 	"cells": [Color(0.45, 0.95, 0.75, 0.45), Color(0.1, 0.55, 0.5, 0.25)],
+	"shards": [Color(0.5, 0.91, 1.0, 0.45), Color(0.23, 0.55, 1.0, 0.25)],
 	"hero": [Color(0.44, 0.71, 1.0, 0.55), Color(0.23, 0.39, 0.85, 0.25)],
 	"pass": [Color(0.75, 0.55, 1.0, 0.5), Color(0.4, 0.2, 0.85, 0.25)],
 	"other": [Color(0.75, 0.55, 1.0, 0.45), Color(0.4, 0.25, 0.8, 0.25)],
 }
 const LABEL_COLOR := {"gems": "rgb(255, 184, 234)", "gold": "rgb(255, 226, 122)", "energy": "rgb(157, 255, 122)",
 	"hero": "rgb(143, 208, 255)", "cards": "rgb(143, 208, 255)", "stars": "rgb(255, 226, 122)", "pass": "rgb(200, 170, 255)",
-	"cells": "rgb(124, 242, 194)"}
+	"cells": "rgb(124, 242, 194)", "shards": "rgb(127, 233, 255)"}
 const NAMES := {"gems": "Edelsteine", "gold": "Gold", "energy": "Energie", "cards": "Heldenkarten", "stars": "Sterne",
-	"pass": "Pass-Punkte", "cells": "Kampfzellen"}
+	"pass": "Pass-Punkte", "cells": "Kampfzellen", "shards": "Sternensplitter"}
 
 var item := {}
 var source := ""
@@ -79,7 +80,7 @@ func _ready() -> void:
 		_hero_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		place_at(_hero_view, Rect2(95, 226, 200, 210))
 	elif not kind in ["gems", "gold", "energy", "pass"]:
-		_icon = Icon.make({"cards": "cards", "stars": "star", "pass": "pass", "cells": "cells"}.get(kind, "star"), 84)
+		_icon = Icon.make({"cards": "cards", "stars": "star", "pass": "pass", "cells": "cells", "shards": "shards"}.get(kind, "star"), 84)
 		_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		place_at(_icon, Rect2(CENTER.get_center() - Vector2(42, 42), Vector2(84, 84)))
 	button_pressed.connect(func(_b: Dictionary) -> void:

@@ -181,6 +181,29 @@ Stufenanzeige, Ergebnis mit Medaille, Werkstatt, Rangliste Woche/Bestzeit) mit d
 | U7 Held aus dem Modus | Zeit erst festlegen, wenn der Modus läuft. **Es soll ein neuer Held sein, keiner der bestehenden** – er muss noch entworfen werden |
 | U8 Symbol Sternensplitter | gemaltes Symbol bei ChatGPT bestellen, zusammen mit sechs Werkstatt-Symbolen (`Vorlage_Raw/UEBERLEBEN_BILDER_FUER_CHATGPT.md`); bis dahin der gezeichnete Stern |
 
+**Im Spiel seit 03.12.2026 (ohne Server, Listen gegen Computergegner):**
+
+- Regeln an einer Stelle: `game/scripts/survival_data.gd` (Stufen, Endphase, Bosse, Medaillen, Sternensplitter,
+  Werkstatt, Wochenbelohnung). Kampf: `Battle.setup_survival` / `_update_survival` (Gegner nach Zeit wie im
+  Mehrspieler, eine Kartenwahl je Minute, in der Endphase Gegner aller erreichten Welten). Schlachtfeld: Ringplanet.
+- Spielstand unter `survival` (`Save.surv()`): Bestzeit, Läufe heute, Sternensplitter, Werkstatt-Stufen, Woche.
+  `Save.survival_pay()` (2 frei, dann 5 Kampfzellen), `survival_record()`, `survival_week_board()` (50 in der Gruppe),
+  `survival_best_board()` (100 beste), `survival_week_check()` (Belohnung am Montag, beim Öffnen des Menüs).
+- Werkstatt-Wirkungen beim Start (`main.gd`): Schild, Plasma-Vorrat (Vorrat und Startmenge), Kartenwahl früher,
+  Bossjäger (`Battle.boss_bonus`), Zweiter Atem (`Battle.second_wind`), Startkarten.
+- Bildschirme: Kachel „Überleben“ in „Spielmodi“ (im Mockup noch „Universumsode“), `SurvivalBoard` (Start, Werkstatt,
+  Rangliste), `SurvivalResult`, gemeinsame Grundlage `SurvivalView`. Kampfanzeige: Stufe und Zeit statt Welle.
+  Bilder in `game/ui/ueberleben/` (aus `Ranglisten_v1`); das Sternensplitter-Symbol ist ein Platzhalter, die
+  Werkstatt nutzt vorhandene Symbole, bis der Auftrag `Vorlage_Raw/UEBERLEBEN_BILDER_FUER_CHATGPT.md` geliefert ist.
+- **Abstimmung (Probeläufe 03.12.2026, automatischer Spieler):** Endphase steil (×3,4 Gegnerleben je Minute), weil
+  starke Spieler mit ×1,35 je Minute 27–30 Minuten durchhielten. Danach: Profil „durchschnitt“ meist 10:10 (die zwei
+  Bosse bei 9 Minuten sind die Hürde), im besten Lauf 14:33; „zahlend“ 14:39–16:02; „anfaenger“ etwa 3:30; Station 30
+  „durchschnitt“ 7:23. Die Werkstatt war dabei leer; mit voller Werkstatt wird es länger (nicht gemessen).
+- Prüfung: `godot --headless --path game -- --ueberlebencheck` (`game/tests/survival_check.gd`) und ein Lauf
+  `--autotest --survival --level=N`, beide in `scripts/test.sh`. Prüfbilder:
+  `--menushot=bild.png,kampf,ueberleben:start|werkstatt|rangliste|beste|ergebnis|kachel`.
+- Noch offen: der neue Held, den man hier freispielt (U7), und die gemalten Symbole.
+
 ## 5. Server und Kosten
 
 **Was der Server tut** (schlank, das Spiel rechnet jeder auf seinem Handy):

@@ -1,6 +1,7 @@
 extends MockScreen
 ## Spielmodi (Mockup „Spielmodi · Auswahl“), geöffnet über die Kachel „Modi“ im Hauptbildschirm:
-## Multiplayer (4 Kommandanten), Universumsode (kommt bald), Weltraumschlacht (kommt bald).
+## Multiplayer (4 Kommandanten), Überleben (im Mockup noch „Universumsode“, seit 03.12.2026 spielbar ab Level 25),
+## Weltraumschlacht (kommt bald).
 ## Dazu der Knopf „Testkarte“ (Werkzeug zum Testen, nicht im Mockup; solange der Nutzer der einzige Tester
 ## ist, immer sichtbar).
 
@@ -17,6 +18,16 @@ func bind() -> void:
 	use_cells_top()
 	cells_on_button("MP-Gegnersuche.dc.html", Rect2i(428, 91, 26, 35))
 	set_text("5", str(MetaData.CELL_COST))
+	# Kachel „Überleben“ (im Mockup „Universumsode“ mit Rekord in Wellen): Name, Text, Bestzeit, Werkstatt
+	set_text("UNIVERSUMSODE", "ÜBERLEBEN")
+	var open := Save.survival_unlocked()
+	set_text("Endlose Wellen, sie werden immer stärker. Wie lange hält deine Station?",
+		"Gegner ohne Ende, alle 3 Minuten stärker. Wie lange hält deine Station?" if open
+		else "Gegner ohne Ende, alle 3 Minuten stärker. Spielbar, sobald du Level %d gewonnen hast." % SurvivalData.UNLOCK_LEVEL)
+	set_text("Rekord:", "Bestzeit:")
+	var best := Save.survival_best()
+	set_text("Welle 23", SurvivalData.time_text(best) if best > 0.0 else "–")
+	set_text("Preis ab Welle 30 ›", "Werkstatt ›" if open else "ab Level %d" % SurvivalData.UNLOCK_LEVEL)
 	if _test_btn == null:
 		_test_btn = Button.new()
 		_test_btn.text = "TESTKARTE"
@@ -43,6 +54,10 @@ func handle(b: Dictionary) -> bool:
 		menu.open_mp_search()
 		return true
 	if href == "Main.dc.html" or href == "Universumsode-Preis.dc.html":
-		menu.toast("Die Universumsode kommt mit einem der nächsten Updates.")
+		if not Save.survival_unlocked():
+			menu.toast("Überleben öffnet sich, sobald du Level %d gewonnen hast." % SurvivalData.UNLOCK_LEVEL)
+			return true
+		menu.close_board(self)
+		menu.open_survival("werkstatt" if href == "Universumsode-Preis.dc.html" else "start")
 		return true
 	return false

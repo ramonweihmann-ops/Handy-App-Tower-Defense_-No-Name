@@ -436,5 +436,5 @@ const MP_SEASON_CHEST := [
 
 const REWARD_NAMES := {
 	"gold": "Gold", "gems": "Edelsteine", "cards": "Heldenkarten", "stars": "Sterne", "energy": "Energie",
-	"cells": "Kampfzellen",
+	"cells": "Kampfzellen", "shards": "Sternensplitter",
 }

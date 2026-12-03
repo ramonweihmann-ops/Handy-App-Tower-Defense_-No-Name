@@ -41,6 +41,10 @@ func _draw() -> void:
 			var pts := PackedVector2Array([c + Vector2(r * 0.15, -r * 0.9), c + Vector2(-r * 0.55, r * 0.1), c + Vector2(-r * 0.05, r * 0.1),
 				c + Vector2(-r * 0.2, r * 0.9), c + Vector2(r * 0.55, -r * 0.15), c + Vector2(r * 0.05, -r * 0.15)])
 			draw_colored_polygon(pts, Color(0.45, 1.0, 0.4))
+		"shards":
+			# Sternensplitter (Platzhalter, bis das gemalte Symbol da ist): kantiger, eisblauer Splitter mit vier Zacken
+			var tex: Texture2D = load("res://ui/ueberleben/sternensplitter.webp")
+			draw_texture_rect(tex, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), false)
 		"cells":
 			# Kampfzelle: mintgrüne Energiezelle mit dunklen Ringen, Kappe und gelbem Blitz
 			draw_rect(Rect2(c + Vector2(-r * 0.2, -r * 0.98), Vector2(r * 0.4, r * 0.2)), Color(0.7, 0.9, 0.9))

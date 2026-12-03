@@ -43,6 +43,8 @@ var tempo := 1
 var hard := false
 ## Multiplayer-Kampf läuft (MpMatch hält die Computergegner)
 var mp := false
+## Modus Überleben (SurvivalData): endlos, gewertet wird die Zeit
+var survival := false
 var mp_match: MpMatch
 var _mp_seed := 0
 var _mp_curve: Array[int] = []
@@ -148,6 +150,8 @@ func _ready() -> void:
 		_tut_stage()
 	elif _autotest and mp:
 		start_mp(level)
+	elif _autotest and survival:
+		start_survival(level)
 	elif _autotest and not test_run.is_empty():
 		start_test(test_run)
 	elif _autotest:
@@ -285,6 +289,9 @@ func _parse_args() -> void:
 			var ec: Node = load("res://tests/event_check.gd").new()
 			ec.set("main", self)
 			add_child.call_deferred(ec)
+		elif arg == "--ueberlebencheck":
+			var uc2: Node = load("res://tests/survival_check.gd").new()
+			add_child.call_deferred(uc2)
 		elif arg == "--ligacheck":
 			var lc: Node = load("res://tests/league_check.gd").new()
 			add_child.call_deferred(lc)
@@ -378,6 +385,10 @@ func _parse_args() -> void:
 			Models.test_new = true   # noch nicht freigegebene Gegnermodelle zeigen (Prüfbilder)
 		elif arg == "--mp":
 			mp = true
+		elif arg == "--survival":
+			survival = true   # Test: ein Lauf im Modus Überleben auf Station --level (Ausgabe SURVIVAL …)
+		elif arg.begins_with("--surv-hp="):
+			SurvivalData.HP_TUNE = float(arg.get_slice("=", 1))   # Labor: Gegnerleben im Überleben
 		elif arg == "--pull":
 			_auto_pull = true
 		elif arg.begins_with("--boss-aussehen="):
@@ -536,14 +547,26 @@ func _build_layout() -> void:
 	menu.play_requested.connect(start_level)
 	menu.test_requested.connect(start_test)
 	menu.mp_requested.connect(func(m: MpMatch) -> void: start_mp(0, m))
+	menu.survival_requested.connect(func() -> void: start_survival())
 	menu.quality_changed.connect(battle.apply_quality)
 
 	get_viewport().size_changed.connect(_fit_column)
 	_fit_column()
 
 	battle.enemy_killed.connect(_on_enemy_killed)
+	battle.survival_stage.connect(func(st: int, warning: bool) -> void:
+		var name := "Endphase" if st > SurvivalData.LAST_STAGE else "Stufe %d" % st
+		if warning:
+			hud.show_banner("In 10 Sekunden: %s!" % name)
+		elif st > 1:
+			hud.show_banner("Endphase! Jede Minute ein Boss" if st > SurvivalData.LAST_STAGE else name + "!")
+			Sfx.play("levelup", 0.0))
+	battle.second_wind_used.connect(func() -> void:
+		hud.show_banner("Zweiter Atem!")
+		Sfx.play("levelup", 0.0))
 	battle.wave_started.connect(func(w: int, total: int) -> void:
-		hud.set_wave(level, w, total)
+		if battle.mode != "survival":
+			hud.set_wave(level, w, total)
 		hud.set_next_wave(battle.next_wave_text())
 		if w > 1 and test_run.is_empty():
 			Save.track("waves")
@@ -844,6 +867,32 @@ func _process(delta: float) -> void:
 					menu.show_tab(parts[1])
 					if parts[2].get_slice_count(":") > 2:
 						show_planet(lv, func() -> void: pass)
+				elif parts.size() > 2 and parts[2].begins_with("ueberleben"):
+					# Modus Überleben fürs Bild, z. B. --menushot=bild.png,kampf,ueberleben:werkstatt (start, werkstatt,
+					# rangliste, beste, ergebnis, kachel); setzt einen Beispielstand (ändert den Spielstand)
+					var sv := Save.surv()
+					sv["best"] = 626.0
+					sv["shards"] = 740
+					sv["shop"] = {"schild": 3, "plasma": 2, "karten": 1, "bossjaeger": 5}
+					sv["week"] = SurvivalData.week(Time.get_unix_time_from_system())
+					sv["week_best"] = 581.0
+					sv["week_games"] = 3
+					Save.data["won_levels"].append("N25")
+					var what := parts[2].get_slice(":", 1) if parts[2].get_slice_count(":") > 1 else "start"
+					menu.show_tab(parts[1])
+					if what == "kachel":
+						menu.open_board("Spielmodi.dc.html")
+					elif what == "ergebnis":
+						menu.visible = false
+						_column.visible = true
+						var rec := {"secs": 626.0, "bosses": 3, "shards": SurvivalData.shards(626.0, 3), "best_before": 581.0,
+							"new_best": true, "medals": 3, "new_medals": 0, "week_rank_before": 7, "week_rank": 5, "best": 626.0, "kills": 512}
+						_set_screen(SurvivalResult.new(rec))
+						return
+					else:
+						menu.open_survival("rangliste" if what == "beste" else what)
+						if what == "beste":
+							(menu._boards[-1] as SurvivalBoard).list = "best"
 				elif parts.size() > 2 and parts[2] == "mission-zelle":
 					# Tagesmissionen mit Glückstag fürs Bild: die zweite Mission trägt eine Kampfzelle
 					menu.show_tab(parts[1])
@@ -907,7 +956,7 @@ func _process(delta: float) -> void:
 		print("BILD gespeichert: ", sp)
 		get_tree().quit()
 	if _autotest and state == "battle":
-		if battle.elapsed > 900.0:
+		if battle.elapsed > (1800.0 if survival else 900.0):
 			_finish_autotest("timeout")
 		# Booster setzt der Test immer ein, sobald sie bereit sind; den Hebel nur mit --pull
 		_auto_pull_t -= delta
@@ -1003,6 +1052,11 @@ func _old_menu() -> void:
 	_set_screen(s)
 
 
+## Modus Überleben starten (SurvivalData): Station nach dem Fortschritt im Abenteuer, Gegner ohne Ende.
+func start_survival(station := 0) -> void:
+	_start(station if station > 0 else SurvivalData.station_level(Save.max_level()), false, false, null, true)
+
+
 ## Multiplayer starten: Station nach dem Fortschritt im Abenteuer, drei Kommandanten als Gegner.
 ## found: schon gefundene Gegner (Gegnersuche); leer = neue würfeln
 func start_mp(station := 0, found: MpMatch = null) -> void:
@@ -1040,15 +1094,20 @@ func show_planet(n: int, then: Callable) -> void:
 	_set_screen(ps)
 
 
-func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null) -> void:
-	if multi:
+func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv := false) -> void:
+	if multi or surv:
 		test_run = {}
-	# Abenteuer kostet Energie, der Mehrspieler Kampfzellen (eigene Ausdauer, seit Dezember 2026)
+	# Abenteuer kostet Energie, der Mehrspieler Kampfzellen (eigene Ausdauer, seit Dezember 2026), Überleben erst die
+	# freien Läufe des Tages, danach Kampfzellen
 	if test_run.is_empty() and not _autotest:
-		if not (Save.use_cells() if multi else Save.use_energy(MetaData.ENERGY_COST)):
+		var paid := Save.use_cells() if multi else (Save.survival_pay() if surv else Save.use_energy(MetaData.ENERGY_COST))
+		if not paid:
 			show_menu()
+			if multi or surv:
+				menu.open_cells()
 			return
 	mp = multi
+	survival = surv
 	mp_match = found
 	level = n
 	hard = hard_mode
@@ -1071,12 +1130,20 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null) -> void
 	if mp:
 		_mp_seed = mp_match.match_seed if mp_match else randi()
 		battle.setup_mp(n, ammo, _mp_seed)
+	elif survival:
+		battle.setup_survival(n, ammo, randi())
+		# Werkstatt (wirkt nur hier): mehr Plasma, frühere Karten, Bossjäger, Zweiter Atem
+		var extra := int(Save.survival_effect("plasma"))
+		ammo.reset(START_CAP + int(bonus["cap"]) + extra, START_AMMO + int(bonus["start_ammo"]) + extra)
+		battle.card_offset = Save.survival_effect("karten")
+		battle.boss_bonus = Save.survival_effect("bossjaeger")
+		battle.second_wind = Save.survival_effect("atem")
 	else:
 		battle.setup(n, ammo)
 	if not test_run.is_empty():
 		battle.test_wave = clampi(int(test_run["wave"]), 1, battle.total_waves)
 		battle.test_god = bool(test_run.get("god", false))
-	var field := Battlefields.for_mode("mp", n) if mp else Battlefields.for_level(n)
+	var field := Battlefields.for_mode("mp", n) if mp else ("ringed_planet" if survival else Battlefields.for_level(n))
 	var wish := str(test_run.get("field", _field_test))   # Testkarte oder Labor: anderes Schlachtfeld ansehen
 	if wish != "" and Battlefields.FIELDS.has(wish):
 		field = wish
@@ -1092,7 +1159,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null) -> void
 	battle.hero_damage = {}
 	for id in GameData.HERO_IDS:
 		battle.hero_damage[id] = MetaData.hero_damage_mult(Save.hero_level(id)) * (1.0 + float(bonus["damage"]))
-	battle.fence_max *= 1.0 + float(bonus["shield"])
+	battle.fence_max *= 1.0 + float(bonus["shield"]) + (Save.survival_effect("schild") if survival else 0.0)
 	battle.fence_hp = battle.fence_max
 	plasma.reset()
 	plasma.lucky = float(bonus["lucky"])
@@ -1112,10 +1179,14 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null) -> void
 		_booster_cd.append(MetaData.booster_cd(id, Save.booster_level(id)) * 0.5)
 	hud.reset(level, battle.total_waves)
 	hud.set_mp(mp)
+	hud.set_survival(survival)
 	if not test_run.is_empty():
 		hud.show_banner("Testkarte · Level %d · Welle %d" % [level, battle.test_wave])
 	else:
-		hud.show_banner("Multiplayer · Station %d" % level if mp else "%d · %s" % [level, GameData.level_name(level)])
+		if survival:
+			hud.show_banner("Überleben · Halte durch!")
+		else:
+			hud.show_banner("Multiplayer · Station %d" % level if mp else "%d · %s" % [level, GameData.level_name(level)])
 	hud.set_boosters(_boosters)
 	hud.set_next_wave(battle.next_wave_text())
 	hud.set_xp(0, xp_needed)
@@ -1181,6 +1252,12 @@ func _on_hero_picked(id: String) -> void:
 	plasma.active = true
 	if _test_boost:
 		battle.overdrive(9999.0)
+	# Überleben, Werkstatt „Startkarte“: so viele Karten gleich zu Beginn
+	var start_cards := int(Save.survival_effect("startkarte")) if survival else 0
+	if start_cards > 0:
+		pending_levelups += start_cards
+		_card_wave = 0
+		_open_card_pick.call_deferred()
 
 
 # --- Erfahrung und Karten ---------------------------------------------------
@@ -1723,6 +1800,9 @@ func _on_level_won() -> void:
 
 func _on_level_lost() -> void:
 	plasma.active = false
+	if survival:
+		_finish_survival()
+		return
 	if not test_run.is_empty():
 		# Testkarte: keine Belohnung, kein Fortschritt; gleich wieder zur Auswahl
 		show_menu()
@@ -1829,6 +1909,39 @@ func _finish_mp(out: bool) -> void:
 	var up := int(Save.mp().get("rank_up", 0))
 	if up > 0:
 		r.add_child(LeagueUp.make(Save.mp_league(), Save.mp_rank_name(), up == 2))
+
+
+## Überleben zu Ende (die Station ist gefallen): Zeit werten, Sternensplitter, Bestzeit und Woche, Ergebnis zeigen.
+func _finish_survival() -> void:
+	var secs := battle.elapsed
+	if _autotest:
+		var names: Array[String] = []
+		for h in battle.heroes:
+			names.append(h.id)
+		print("SURVIVAL level=%d secs=%.0f stage=%s kills=%d bosses=%d heroes=%s cards=%d medals=%d" % [
+			level, secs, SurvivalData.stage_name(secs), battle.kills, battle.bosses, ",".join(PackedStringArray(names)),
+			cards_taken.size(), SurvivalData.medals_for(secs)])
+		get_tree().quit()
+		return
+	state = "result"
+	var rec := Save.survival_record(secs, battle.bosses)
+	rec["kills"] = battle.kills
+	survival = false
+	_apply_speed(1)
+	Sfx.play("win" if bool(rec["new_best"]) else "lose", 0.0)
+	hud.visible = false
+	var r := SurvivalResult.new(rec)
+	r.again_pressed.connect(func() -> void:
+		if Save.survival_can_start():
+			start_survival()
+		else:
+			show_menu()
+			menu.open_cells())
+	r.workshop_pressed.connect(func() -> void:
+		show_menu()
+		menu.open_survival("werkstatt"))
+	r.menu_pressed.connect(show_menu)
+	_set_screen(r)
 
 
 ## Belohnung nach Platz (MpData): Gold, Heldenkarten für die Helden im Kampf, Pass-Punkte

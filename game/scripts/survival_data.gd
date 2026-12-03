@@ -15,9 +15,12 @@ const STAGE_TIME := 180.0
 const LAST_STAGE := 4
 ## Ab hier die Endphase: Gegner aller bisher erreichten Welten gemischt, jede Minute ein Boss und stärker
 const END_FROM := 720.0
-## Gegnerleben: je Stufe ×1,4, in der Endphase zusätzlich ×1,25 je Minute (gleitend)
+## Gegnerleben: je Stufe ×1,4, in der Endphase zusätzlich steil wachsend (gleitend). Gemessen am 03.12.2026: mit
+## ×1,35 je Minute hielten starke Spieler (Profil „zahlend“) 27 bis 30 Minuten durch; gewollt ist, dass nach etwa
+## 12 Minuten Schluss ist und nur Ausnahmeläufe länger schaffen. Mit ×3,4 je Minute (×1,5 alle 20 Sekunden) ist auch
+## für sie nach drei bis vier Minuten Endphase Schluss.
 const STAGE_HP := 1.4
-const END_HP_PER_MIN := 1.25
+const END_HP_PER_MIN := 3.4
 ## Abstimmung (gemessen mit tests/survival_lab.sh): Gegnerleben gegenüber dem Mehrspieler auf derselben Station
 static var HP_TUNE := 1.0
 ## Leben des Bosses gegenüber dem Boss im Abenteuer
@@ -48,13 +51,13 @@ const SHARDS_PER_BOSS := 25
 const WORKSHOP := [
 	{"id": "schild", "name": "Verstärktes Schild", "max": 10, "step": 0.08, "unit": "Schild +%d %%",
 		"prices": [100, 150, 200, 250, 300, 350, 400, 450, 500, 550]},
-	{"id": "plasma", "name": "Plasma-Vorrat", "max": 10, "step": 10.0, "unit": "Start-Plasma +%d",
+	{"id": "plasma", "name": "Plasma-Vorrat", "max": 10, "step": 10.0, "unit": "Plasma-Vorrat +%d",
 		"prices": [80, 120, 160, 200, 240, 280, 320, 360, 400, 440]},
 	{"id": "karten", "name": "Schnellere Karten", "max": 5, "step": 10.0, "unit": "Kartenwahl %d s früher",
 		"prices": [200, 350, 500, 700, 900]},
-	{"id": "atem", "name": "Zweiter Atem", "max": 3, "values": [0.25, 0.4, 0.6], "unit": "Einmal je Lauf: Schild zu %d %% zurück",
+	{"id": "atem", "name": "Zweiter Atem", "max": 3, "values": [0.25, 0.4, 0.6], "unit": "Schild einmal zurück auf %d %%",
 		"prices": [800, 1800, 3200]},
-	{"id": "startkarte", "name": "Startkarte", "max": 3, "step": 1.0, "unit": "%d Karten schon zu Beginn",
+	{"id": "startkarte", "name": "Startkarte", "max": 3, "step": 1.0, "unit": "Karten zu Beginn: %d",
 		"prices": [1000, 2200, 3800]},
 	{"id": "bossjaeger", "name": "Bossjäger", "max": 5, "step": 0.06, "unit": "+%d %% Schaden gegen Bosse",
 		"prices": [250, 400, 600, 850, 1100]},

@@ -6,6 +6,8 @@ extends Control
 signal play_requested(level: int, hard: bool)
 ## Multiplayer: Gegner sind gefunden, der Kampf soll beginnen
 signal mp_requested(found: MpMatch)
+## Modus Überleben: einen Lauf starten (bezahlt wird beim Start, main.gd)
+signal survival_requested
 signal quality_changed
 ## Testkarte starten (nur Entwickler): {"level", "wave", "heroes", "god"}
 signal test_requested(cfg: Dictionary)
@@ -520,6 +522,13 @@ func mission_ready() -> bool:
 	return _mission_ready()
 
 
+## Modus Überleben: Start, Werkstatt oder Rangliste (scripts/ui/screens/survival_board.gd)
+func open_survival(view := "start") -> void:
+	var b := SurvivalBoard.new(self, view)
+	_boards.append(b)
+	add_child(b)
+
+
 func open_mp_search() -> void:
 	open_board("MP-Gegnersuche.dc.html")
 
@@ -721,7 +730,7 @@ func _next_success() -> void:
 
 ## Passendes Symbol zu einer Belohnung ({type, amount}).
 static func reward_icon(r: Dictionary) -> String:
-	return {"gold": "gold", "gems": "gem", "stars": "star", "energy": "energy", "cells": "cells"}.get(r.get("type", ""), "cards")
+	return {"gold": "gold", "gems": "gem", "stars": "star", "energy": "energy", "cells": "cells", "shards": "shards"}.get(r.get("type", ""), "cards")
 
 
 func toast(text: String) -> void:
@@ -1645,6 +1654,11 @@ func _season_check() -> void:
 	if not got.is_empty():
 		reward_success(got, "Saison-Truhe")
 		_refresh_top()
+	# Überleben: Belohnung der letzten Woche nach dem Platz in der Gruppe
+	var week := Save.survival_week_check()
+	if not week.is_empty():
+		reward_success(week, "Überleben · Wochenbelohnung")
+		_refresh_top()
 
 
 ## Offene Fenster neu anzeigen (z. B. nach dem Nachladen von Kampfzellen)
@@ -1749,7 +1763,7 @@ func show_rewards(title: String, text: String, rewards: Array) -> void:
 	var gold := false
 	for r in rewards:
 		var row := HBoxContainer.new()
-		var icon_kind: String = {"gold": "gold", "gems": "gem", "stars": "star", "pass": "pass", "cells": "cells"}.get(r["type"], "cards")
+		var icon_kind: String = {"gold": "gold", "gems": "gem", "stars": "star", "pass": "pass", "cells": "cells", "shards": "shards"}.get(r["type"], "cards")
 		gold = gold or r["type"] == "gold"
 		row.add_child(Icon.make(icon_kind, 36))
 		row.add_child(UiKit.label(str(r["text"]), 21, UiKit.C_TEXT, HORIZONTAL_ALIGNMENT_LEFT))
