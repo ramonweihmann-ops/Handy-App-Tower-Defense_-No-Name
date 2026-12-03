@@ -1,38 +1,12 @@
 extends Node
 ## Prüft die Kontonamen (MpNames, Save.account_name …, docs/WETTBEWERB.md 3.):
 ##   godot --headless --path game -- --namenscheck
-## Erlaubte und gesperrte Beispiele (auch Ziffern statt Buchstaben, Doppelbuchstaben, harmlose Wörter, die nur
+## Erlaubte und gesperrte Beispiele aus data/namensregeln.json (auch Ziffern statt Buchstaben, Doppelbuchstaben, harmlose Wörter, die nur
 ## ähnlich aussehen), Zufallsnamen, Namen der Computergegner und die Regel für den Namenswechsel.
 ## Der echte Spielstand bleibt unberührt (eigene Daten, Schreiben aus).
 ## Ausgabe „NAMENSCHECK ok“ oder „NAMENSCHECK FEHLER …“.
 
 var failed := false
-
-const GOOD := ["Flinker Komet 27", "Luna", "Jörg-Max", "Zoë 2014", "Kilian", "Killian", "Badminton-Bob", "Barsch",
-	"Analyse", "Heroine", "Twix", "Kassiopeia", "Sextant", "Dumbo", "Raketen-Rudi", "Ömer", "Max Mustermann",
-	"Klasse 4a", "Sternenwolf", "Mia 7", "Ana", "Weltraum-Heldin", "José", "Kapitän Keks", "Assel", "Hassan",
-	"Sascha", "Grashüpfer", "Konstantin", "Komet Meteor", "Tom 1999", "Pik As", "Sonniger Mond 4"]
-const BAD := {
-	"Ab": MpNames.MSG_LENGTH,
-	"Ein sehr langer Name": MpNames.MSG_LENGTH,
-	"Max_Power": MpNames.MSG_CHARS,
-	"max@mail": MpNames.MSG_CHARS,
-	"Ich.bin.da": MpNames.MSG_CHARS,
-	"Max--Power": MpNames.MSG_CHAIN,
-	"-Max": MpNames.MSG_CHAIN,
-	"Max -Power": MpNames.MSG_CHAIN,
-	"12345": MpNames.MSG_LETTERS,
-	"A 1234": MpNames.MSG_LETTERS,
-	"Max 12345": MpNames.MSG_DIGITS,
-	"Mo 0151 234": MpNames.MSG_DIGITS,
-}
-## Gesperrt wegen des Inhalts (freundlicher Hinweis MSG_BAD)
-const BAD_CONTENT := ["F1ck", "fiiiick", "Arschgesicht", "Admin", "Admin123", "Super Admin", "Support-Team",
-	"Moderator", "Hitler", "H1tler", "N4zi", "Hauptstr 12", "Lindenweg 3", "Insta-Lisa", "Sex", "S3x", "Komet 69",
-	"Hure", "Schl4mpe", "Kokain", "Kiffer", "Sieg Heil", "Heil", "SS-Mann", "www Seite", "Killer", "Fuuuck", "Sh1t",
-	"Team", "Wurmloch", "Nazis", "Arsch", "Kiiiller", "Mörder", "Scheisse", "Scheiße", "Tiktok Tim", "Hh88",
-	"Opfer", "Vergewaltiger", "Hurensohn", "Bitch", "Drogendealer", "Kill"]
-
 
 func _ready() -> void:
 	var saved_data: Dictionary = Save.data
@@ -55,14 +29,18 @@ func _check(ok: bool, msg: String) -> void:
 
 
 func _run() -> void:
-	# 1. Beispiele
-	for n in GOOD:
+	# 1. Beispiele (data/namensregeln.json, dieselben prüft der Server)
+	var rules := MpNames.RULES
+	_check(not rules.is_empty(), "data/namensregeln.json fehlt oder ist kaputt")
+	for n in rules.get("beispiele_erlaubt", []):
 		var r := MpNames.check(n)
 		_check(r == "", "„%s“ sollte erlaubt sein (%s)" % [n, r])
-	for n in BAD:
+	var form: Dictionary = rules.get("beispiele_form", {})
+	for n in form:
+		var want: String = rules["meldungen"][form[n]]
 		var r := MpNames.check(n)
-		_check(r == BAD[n], "„%s“: erwartet „%s“, bekommen „%s“" % [n, BAD[n], r])
-	for n in BAD_CONTENT:
+		_check(r == want, "„%s“: erwartet „%s“, bekommen „%s“" % [n, want, r])
+	for n in rules.get("beispiele_gesperrt", []):
 		var r := MpNames.check(n)
 		_check(r == MpNames.MSG_BAD, "„%s“ sollte gesperrt sein (bekommen „%s“)" % [n, r])
 	_check(MpNames.clean("  Flinker   Komet  ") == "Flinker Komet", "Leerzeichen werden nicht bereinigt")

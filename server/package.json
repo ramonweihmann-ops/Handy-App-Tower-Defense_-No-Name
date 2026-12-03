@@ -1,0 +1,23 @@
+{
+  "name": "spieleserver",
+  "private": true,
+  "description": "Server für den Mehrspieler (Stufe D, docs/WETTBEWERB.md 5.): Konten, Namen, Gegnersuche, Live-Kampf, Ranglisten, Überleben",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.ts",
+    "typecheck": "tsc -p .",
+    "backup": "node --disable-warning=ExperimentalWarning src/backup-cli.ts"
+  },
+  "dependencies": {
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/ws": "8.18.1",
+    "typescript": "5.9.3"
+  }
+}

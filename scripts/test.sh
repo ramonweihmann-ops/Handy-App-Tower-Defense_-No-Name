@@ -37,6 +37,15 @@ echo "== Kontonamen (Regeln, Zufallsnamen, Wechsel) =="
 out=$("$GODOT" --headless --path game -- --namenscheck 2>&1)
 echo "$out" | grep -E "NAMENSCHECK"
 if grep -qE "SCRIPT ERROR|ERROR:|NAMENSCHECK FEHLER" <<< "$out" || ! grep -q "NAMENSCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Spieleserver (Regeln wie im Spiel, Schnittstelle, Kampf, Sicherung) =="
+if command -v node >/dev/null 2>&1; then
+  out=$(cd server && { [ -d node_modules ] || npm ci --no-audit --no-fund >/dev/null 2>&1; } && npm run -s typecheck 2>&1 && npm test 2>&1)
+  rc=$?
+  echo "$out" | grep -E "^# (pass|fail)"
+  if [ $rc -ne 0 ]; then echo "$out" | grep -E "^not ok|error" | head -10; fail=1; fi
+else
+  echo "übersprungen: Node.js fehlt (server/README.md)"
+fi
 echo "== Ligen des Mehrspielers =="
 out=$("$GODOT" --headless --path game -- --ligacheck 2>&1)
 echo "$out" | grep -E "LIGACHECK"

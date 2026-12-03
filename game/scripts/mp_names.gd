@@ -4,69 +4,44 @@ class_name MpNames
 ## und für die Computergegner. Stufe C prüft im Spiel; mit echten Spielern (Stufe D) prüft der Server dieselben Regeln
 ## noch einmal, damit niemand die Prüfung im Spiel umgehen kann.
 
-const MIN_LEN := 3
-const MAX_LEN := 16
-const MAX_DIGITS := 4
-## Nach dem ersten eigenen Namen darf man ihn höchstens einmal in so vielen Tagen ändern
-const CHANGE_DAYS := 30
+## Die Regeln und Wortlisten stehen in data/namensregeln.json, gemeinsam mit dem Server (server/src/names.ts).
+static var RULES: Dictionary = _load_rules()
 
-const MSG_LENGTH := "Der Name braucht 3 bis 16 Zeichen."
-const MSG_CHARS := "Erlaubt sind Buchstaben, Ziffern, Leerzeichen und Bindestriche."
-const MSG_CHAIN := "Bindestriche und Leerzeichen bitte nur einzeln zwischen zwei Wörtern."
-const MSG_LETTERS := "Der Name braucht mindestens zwei Buchstaben."
-const MSG_DIGITS := "Höchstens vier Ziffern, bitte."
-const MSG_BAD := "Dieser Name geht leider nicht. Probier einen anderen!"
+static var MIN_LEN: int = int(RULES["min_len"])
+static var MAX_LEN: int = int(RULES["max_len"])
+static var MAX_DIGITS: int = int(RULES["max_digits"])
+## Nach dem ersten eigenen Namen darf man ihn höchstens einmal in so vielen Tagen ändern
+static var CHANGE_DAYS: int = int(RULES["change_days"])
+
+static var MSG_LENGTH: String = RULES["meldungen"]["length"]
+static var MSG_CHARS: String = RULES["meldungen"]["chars"]
+static var MSG_CHAIN: String = RULES["meldungen"]["chain"]
+static var MSG_LETTERS: String = RULES["meldungen"]["letters"]
+static var MSG_DIGITS: String = RULES["meldungen"]["digits"]
+static var MSG_BAD: String = RULES["meldungen"]["bad"]
 
 ## Wortlisten für Zufallsnamen. Eigenschaftswörter als Stamm (+er / +e / +es je nach Geschlecht des Hauptworts),
 ## Hauptwörter nach Geschlecht. Alles kindgerecht und aus dem Bild von Weltraum und Tieren.
-const ADJ := ["Flink", "Mutig", "Schnell", "Wild", "Klug", "Kühn", "Froh", "Listig", "Tapfer", "Munter", "Flott",
-	"Hell", "Golden", "Stark", "Rasant", "Lustig", "Pfiffig", "Eisern", "Silbern", "Frech", "Zackig",
-	"Wendig", "Heiter", "Sonnig", "Schlau", "Treu", "Bunt", "Blau", "Grün", "Mächtig", "Fröhlich", "Kosmisch"]
-const NOUN_M := ["Komet", "Stern", "Planet", "Mond", "Meteor", "Pulsar", "Quasar", "Kristall", "Funke", "Falke",
-	"Fuchs", "Adler", "Blitz", "Wirbel", "Roboter", "Orbit", "Drache", "Panda", "Tiger", "Pinguin", "Delfin",
-	"Otter", "Biber", "Rover", "Luchs", "Igel"]
-const NOUN_F := ["Rakete", "Sonne", "Galaxie", "Nova", "Libelle", "Eule", "Katze", "Flamme", "Welle", "Biene",
-	"Möwe", "Robbe", "Kapsel", "Sonde", "Spirale", "Wolke", "Lerche"]
-const NOUN_N := ["Ufo", "Einhorn", "Licht", "Atom", "Radar", "Pony", "Zebra", "Känguru", "Raumschiff", "Teleskop"]
+static var ADJ: Array = RULES["eigenschaften"]
+static var NOUN_M: Array = RULES["hauptwoerter_m"]
+static var NOUN_F: Array = RULES["hauptwoerter_w"]
+static var NOUN_N: Array = RULES["hauptwoerter_s"]
 ## Zahlen, die in Zufallsnamen nie vorkommen (Anspielungen)
-const SKIP_NUMBERS := [18, 69, 88]
+static var SKIP_NUMBERS: Array = RULES["zahlen_nie"]
 
 ## Sperrliste. Verglichen wird mit einer vereinfachten Form des Namens: klein, ohne Akzente (ä → a), Ziffern als
-## Buchstaben (4 → a, 3 → e, 1 → i oder l, 0 → o, 5 → s, 7 → t, 8 → b, 9 → g), ohne Leerzeichen und Bindestriche,
-## einmal auch mit zusammengezogenen Doppelbuchstaben („fiiiick“ → „fick“).
+## Buchstaben (4 → a, 3 → e, 1 → i oder l, 0 → o, 5 → s, 7 → t, 8 → b, 9 → g), ohne Leerzeichen und Bindestriche.
 ## BAD_PART: darf nirgends im Namen stecken (eindeutige Wörter, die in harmlosen Wörtern kaum vorkommen).
-const BAD_PART := [
-	# Beleidigungen und Schimpfwörter
-	"fick", "fotze", "wichs", "hurensohn", "hure", "schlampe", "nutte", "arschloch", "arschgeig", "missgeburt",
-	"spast", "schwuchtel", "kanake", "neger", "nigger", "nigga", "fuck", "fck", "shit", "bitch", "whore",
-	"slut", "cunt", "asshole", "bastard", "motherf", "wanker", "faggot", "retard", "idiot", "vollpfost", "drecksau",
-	"hackfresse", "pisser", "scheis", "scheiss", "kacke", "kackbratze",
-	# Erwachsenes
-	"porno", "porn", "hentai", "dildo", "penis", "vagina", "titten", "pussy", "erotik", "erotic", "orgasm",
-	"onlyfans", "bordell", "stripper", "kondom", "masturb", "blowjob", "vibrator",
-	# Gewalt
-	"vergewalt", "selbstmord", "suizid", "suicide", "massaker", "terrorist", "amoklauf", "kinderschand",
-	"padophil", "paedophil", "pedophil", "murder", "erschiess", "abschlacht", "umbringen",
-	# Drogen und Alkohol
-	"kokain", "cocaine", "marihuana", "marijuana", "cannabis", "haschisch", "ecstasy", "kiffen", "kiffer",
-	"besoffen", "saufen", "wodka", "vodka", "schnaps",
-	# Extremismus
-	"nazi", "hitler", "nsdap", "1488", "hh88", "holocaust", "wehrmacht", "jihad", "dschihad",
-	"taliban", "siegheil",
-	# Wirkt wie das Spiel oder seine Mitarbeiter
-	"administrator", "support", "moderat", "entwickler", "developer", "offiziell", "official", "gamemaster", "spielleit",
-	"kundenservice", "kundendienst", "wurmloch",
-	# Persönliche Daten und Kontaktwege
-	"whatsapp", "instagram", "tiktok", "snapchat", "telegram", "discord", "youtube", "twitch", "facebook",
-	"gmail", "hotmail", "outlook", "icloud", "www", "http", "punktde", "punktcom", "dotcom", "dotde",
-]
-## BAD_START: darf am Anfang keines Wortes stehen („Arschgesicht“ nein, „Barsch“ ja)
-const BAD_START := ["arsch", "wix", "fuk", "fuhrer", "fuehrer", "admin", "insta", "mongo", "rape", "pedo", "killer",
-	"mord", "sexy", "horny", "geil", "nackt", "opfer", "behindert", "blod", "bloed", "dumm", "depp", "trottel", "loser", "drogen", "dealer", "terror"]
-## BAD_WORD: nur als ganzes Wort gesperrt („Heroin“ nein, „Heroine“ ja; „Anal“ nein, „Analyse“ ja)
-const BAD_WORD := ["sex", "anal", "anus", "dick", "cock", "tits", "boobs", "ass", "weed", "joint", "crack", "meth",
-	"lsd", "mdma", "koks", "heil", "isis", "kkk", "kz", "ss", "nude", "nudes", "milf", "heroin", "opium",
-	"puff", "kill", "mod", "dev", "team", "system", "gm", "service", "staff", "nazis", "69", "420"]
+## BAD_START: darf am Anfang keines Wortes stehen („Arschgesicht“ nein, „Barsch“ ja).
+## BAD_WORD: nur als ganzes Wort gesperrt („Heroin“ nein, „Heroine“ ja; „Anal“ nein, „Analyse“ ja).
+static var BAD_PART: Array = RULES["gesperrt_teil"]
+static var BAD_START: Array = RULES["gesperrt_anfang"]
+static var BAD_WORD: Array = RULES["gesperrt_wort"]
+
+
+static func _load_rules() -> Dictionary:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/namensregeln.json"))
+	return d if d is Dictionary else {}
 
 
 ## Name säubern: Ränder ohne Leerzeichen, innen höchstens ein Leerzeichen am Stück
