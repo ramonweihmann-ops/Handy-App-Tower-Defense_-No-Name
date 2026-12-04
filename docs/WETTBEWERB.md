@@ -312,8 +312,8 @@ in Docker zusammen mit dem Cloudflare Tunnel (`server/docker-compose.yml`).
 
 - **Konto:** anonym; das Spiel bekommt beim Anlegen einen Schlüssel (gespeichert wird nur seine Prüfsumme). Aus dem
   Spielstand kommen ein gültiger Name, der Held fürs Spielerbild und die Pokale mit, höchstens 1.000
-  (`IMPORT_TROPHIES_MAX`, ❓ zur Entscheidung: so kann niemand mit einem veränderten Spielstand gleich in Legende
-  starten). Löschen auf Wunsch (`DELETE /api/me`).
+  (`IMPORT_TROPHIES_MAX`, vom Nutzer bestätigt am 04.12.2026: so kann niemand mit einem veränderten Spielstand gleich
+  in Legende starten). Löschen auf Wunsch (`DELETE /api/me`).
 - **Namen:** dieselben Regeln wie im Spiel aus einer gemeinsamen Datei (`game/data/namensregeln.json`, mit den
   Testbeispielen für beide Seiten). Wechsel einmal in 30 Tagen. Melden: Nach Meldungen von 3 verschiedenen Spielern
   bekommt der Spieler bis zur Prüfung einen Zufallsnamen (und darf sich gleich einen neuen aussuchen); die Prüfung
