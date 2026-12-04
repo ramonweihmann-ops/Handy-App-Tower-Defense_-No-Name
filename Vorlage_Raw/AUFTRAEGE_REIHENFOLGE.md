@@ -48,11 +48,11 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
 
 ## Gemerkt für später (noch kein Auftrag)
 
-- Spiel: Fähigkeiten von Fünkchen, Pip, Rollo und Nova einbauen (Tabelle in `TALENTE_LOGOS_FUER_CHATGPT.md`), dazu Entwürfe „Held aufleveln“ für diese vier
+- Spiel: Fähigkeiten von Fünkchen, Pip, Rollo und Nova: **erledigt** (alle acht im Kampf, `battle/hero.gd`, mit Logos auf „Held aufleveln“; dazu ihre Talente seit 19.11.2026, `docs/HELDEN_UND_SCHUESSE.md`)
 
 - Borkenkäfer (zweiter Versuch, `Monster_Roh/Modelltests_v5`): eingebaut am 02.12.2026 (`tools/monsters/build_borkenkaefer.py`), starker Gegner im Dschungelmond
-- Booster-Teile: Symbole liegen vor (`Booster_Teile_v1`), Einbau durch Claude
+- Booster-Teile: gemaltes Symbol liegt vor (`Booster_Teile_v1/booster_teile.png`); im Spiel noch das gezeichnete Zahnrad (`BoosterPanel.parts_icon` in `tab_upgrades.gd`), Austausch durch Claude
 - Kampfeffekte (`Effekte_ChatGPT_v2`): Vergleich im Kampf durch Claude, danach Entscheidung des Nutzers
 - Boss-Symbol: Mockup wartet auf Ansicht des Nutzers
-- Neue Erfolgsmeldung (`Neue_Erfolgsmeldung`), Event-Reiter: offen
+- Neue Erfolgsmeldung (`Neue_Erfolgsmeldung`, freigegeben 03.11.2026): im Spiel noch die alte Fassung (`success_screen.gd`, `ui_mock/erfolg`); fehlt: eigener Weltraum-Hintergrund, grünes Pillen-Schild, schwebende Plattform, Kasten „Serie“, luftigere Verteilung. Die angekündigten freigestellten Ebenen von ChatGPT kamen nicht; Claude kann sie nach der Vorlage selbst bauen. Event-Reiter: offen
 - Mehrspieler, Ranglisten und Überleben: Konzept und Mockups durch Claude (`docs/MULTIPLAYER.md`), danach Einbau
