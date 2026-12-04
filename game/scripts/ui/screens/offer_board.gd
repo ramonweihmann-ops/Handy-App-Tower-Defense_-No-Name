@@ -43,6 +43,6 @@ func handle(b: Dictionary) -> bool:
 		return true
 	if str(b.get("href", "")) == "Main.dc.html":
 		# Preis-Knopf
-		menu.info("Noch nicht verfügbar", "Echte Käufe kommen, wenn die App im Play Store ist. In der Testphase gibt es Edelsteine über den Battle Pass, das Glücksrad und die tägliche Belohnung.")
+		menu.info("Noch nicht verfügbar", "Echte Käufe kommen, wenn die App im Play Store ist. In der Testphase gibt es Edelsteine über den Battle Pass, das Glücksrad und die tägliche Belohnung.", "gems")
 		return true
 	return false

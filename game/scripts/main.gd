@@ -832,12 +832,33 @@ func _process(delta: float) -> void:
 				menu.celebrate("gold", "+150 Gold")
 			elif parts[1] == "profil":
 				menu.open_profile()
-			elif parts[1] == "einstellungen":
+			elif parts[1].begins_with("einstellungen"):
+				# „einstellungen:aus“: alle Schalter auf aus bzw. die zweite Wahl (ändert den Spielstand)
+				if parts[1].ends_with(":aus"):
+					Save.data["sound"] = false
+					Save.data["music"] = false
+					Save.data["quality"] = "sparsam"
+					Save.data["fx_stil"] = "bisher"
 				menu.open_settings()
+			elif parts[1] == "gegner":
+				# langer Hinweis ohne Unterzeile: Fenster so hoch wie möglich, der Text lässt sich verschieben
+				menu._open_bestiary()
 			elif parts[1] == "energie":
 				menu.open_energy()
+			elif parts[1].begins_with("pause"):
+				# Pausenfenster fürs Bild mit den Werten des Mockups, z. B. --menushot=bild.png,pause[:test|:mp|:survival]
+				var how := parts[1].get_slice(":", 1) if ":" in parts[1] else "level"
+				_set_screen(PauseWindow.new({"mode": how, "level": 12, "world": "Frostnebel", "wave": 6 if how == "mp" else 3,
+					"waves": 8, "place": 2, "left": 134.0, "stage": 2, "secs": 552.0}))
+			elif parts[1] == "liga-info":
+				# Hinweis mit langem Text fürs Bild (Rangliste: „So funktioniert die Liga“)
+				load("res://scripts/ui/screens/board_rangliste.gd").show_league_info(menu)
 			elif parts[1].begins_with("name"):
-				# Namensfenster fürs Bild, z. B. --menushot=bild.png,name:Hitler (zeigt den Hinweis)
+				# Namensfenster fürs Bild, z. B. --menushot=bild.png,name:Hitler (zeigt den Hinweis); „name-warte“: Name eben
+				# geändert, der nächste Wechsel geht erst in 30 Tagen (ändert den Spielstand)
+				if parts[1] == "name-warte":
+					Save.data["name_set"] = 1
+					Save.data["name_time"] = int(Time.get_unix_time_from_system())
 				menu.open_name_edit(parts[1].get_slice(":", 1) if ":" in parts[1] else "")
 			elif parts[1].begins_with("erfolg:"):
 				# Erfolgsmeldung mit Heldenkarten fürs Bild, z. B. --menushot=bild.png,erfolg:fritzi
@@ -1811,30 +1832,56 @@ func _on_pause() -> void:
 		return
 	state = "paused"
 	get_tree().paused = true
-	var s := _full_screen()
-	s.add_child(UiKit.dim(0.6))
-	var v := _centered(s, 18)
-	v.add_child(UiKit.label("Pause", 48, UiKit.C_GOLD))
-	v.add_child(UiKit.button("Weiter", _resume))
-	if mp:
-		# Im Multiplayer gibt es keinen Neustart: Aufgeben zählt wie das Fallen der Station
-		v.add_child(UiKit.secondary(UiKit.button("Aufgeben", func() -> void:
+	var w := PauseWindow.new(_pause_info())
+	w.chosen.connect(_on_pause_choice)
+	_set_screen(w)
+
+
+## Angaben für die Karte im Pausenfenster (Level, Welt und Welle; Überleben: Stufe und Zeit; Mehrspieler: Platz und Restzeit)
+func _pause_info() -> Dictionary:
+	var info := {"level": level, "world": GameData.world_name(level), "wave": battle.wave, "waves": battle.total_waves}
+	if mp and mp_match:
+		info["mode"] = "mp"
+		info["left"] = MpData.MATCH_TIME - battle.elapsed
+		info["place"] = 1
+		var rows := mp_match.live(_mp_player(false))
+		for k in rows.size():
+			if bool((rows[k] as Dictionary).get("me", false)):
+				info["place"] = k + 1
+	elif not test_run.is_empty():
+		info["mode"] = "test"
+	elif survival:
+		info["mode"] = "survival"
+		info["stage"] = SurvivalData.stage(battle.elapsed)
+		info["secs"] = battle.elapsed
+	else:
+		info["mode"] = "level"
+	return info
+
+
+func _on_pause_choice(what: String) -> void:
+	match what:
+		"weiter":
+			_resume()
+		"neu":
+			if not test_run.is_empty():
+				start_test(test_run)
+			else:
+				start_level(level, hard)
+		"menu":
+			show_menu()
+		"auswahl":
+			show_menu()
+			menu.open_board("Spielmodi.dc.html")
+			menu.open_test_map()
+		"aufgeben":
+			# Im Mehrspieler gibt es keinen Neustart: Aufgeben zählt wie das Fallen der Station
 			_set_screen(null)
 			get_tree().paused = false
 			state = "battle"
 			battle.running = false
 			plasma.active = false
-			_finish_mp(true))))
-	elif not test_run.is_empty():
-		v.add_child(UiKit.secondary(UiKit.button("Testkarte neu starten", func() -> void: start_test(test_run))))
-		v.add_child(UiKit.secondary(UiKit.button("Andere Auswahl", func() -> void:
-			show_menu()
-			menu.open_board("Spielmodi.dc.html")
-			menu.open_test_map())))
-	else:
-		v.add_child(UiKit.secondary(UiKit.button("Level neu starten", func() -> void: start_level(level, hard))))
-		v.add_child(UiKit.secondary(UiKit.button("Zum Menü", show_menu)))
-	_set_screen(s)
+			_finish_mp(true)
 
 
 func _resume() -> void:

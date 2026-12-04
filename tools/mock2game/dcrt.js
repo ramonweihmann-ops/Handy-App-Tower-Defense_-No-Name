@@ -1,6 +1,6 @@
 // Kleine Nachbildung der Mockup-Laufzeit (x-dc): {{ }}-Lücken, sc-if, sc-for, onClick, setState.
 (function(){
-  class DCLogic { constructor(){ this.state = null; } setState(o){ this.state = Object.assign({}, this.state || {}, o); window.__dcRender(); } }
+  class DCLogic { constructor(props){ this.props = props || {}; this.state = null; } setState(o){ this.state = Object.assign({}, this.state || {}, o); window.__dcRender(); } }
   window.DCLogic = DCLogic;
   const ev = (expr, scope) => { const k = Object.keys(scope); try { return Function(...k, 'return (' + expr + ');')(...k.map(x => scope[x])); } catch (e) { return undefined; } };
   const interp = (s, scope) => s.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, e) => { const v = ev(e, scope); return v === undefined || v === null ? '' : String(v); });
@@ -27,7 +27,9 @@
     const helmet = tpl.querySelector('helmet'); if (helmet) { for (const c of Array.from(helmet.children)) if (c.tagName !== 'LINK') document.head.appendChild(c.cloneNode(true)); helmet.remove(); }
     const sn = document.querySelector('script[data-dc-script]'); const src = sn ? sn.textContent : 'class Component extends DCLogic { renderVals(){ return {}; } }';
     const Comp = Function('DCLogic', src + '\nreturn Component;')(DCLogic);
-    const comp = new Comp(); window.__dcComp = comp;
+    // Eigenschaften (data-props) mit ihren Standardwerten an die Komponente geben
+    let props = {}; try { const d = JSON.parse((sn && sn.getAttribute('data-props')) || '{}'); for (const k in d) if (k[0] !== '$' && d[k] && 'default' in d[k]) props[k] = d[k].default; } catch (e) {}
+    const comp = new Comp(props); window.__dcComp = comp;
     const host = document.createElement('div'); host.id = 'dc-root'; x.replaceWith(host);
     window.__dcRender = () => { const vals = comp.renderVals() || {}; host.innerHTML = ''; build(tpl, vals, host); };
     window.__dcRender(); window.__dcReady = true;

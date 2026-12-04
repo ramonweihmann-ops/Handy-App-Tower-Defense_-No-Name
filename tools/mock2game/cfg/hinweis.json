@@ -1,0 +1,7 @@
+{"board": "Hinweis.dc.html", "out": "out/hinweis", "script": "fenster.js",
+ "only": ["#dc-root > div > div[style*=\"linear-gradient(180deg, #ffd34d\"]"],
+ "states": [{"name": "main", "eval": "const c = [...document.querySelectorAll('#dc-root div')].find((d) => d.style.alignSelf === 'stretch' && d.textContent.includes('Der Mehrspieler')); m2gInner(c, 'm2g-text');"}],
+ "live": [
+  {"sel": "span[style=\"position: relative\"] > img", "id": "bild"},
+  {"sel": ".m2g-text", "id": "text"}
+ ]}

@@ -1,0 +1,6 @@
+{"board": "Testkarte.dc.html", "out": "out/testkarte",
+ "only": ["#dc-root > div > div[style*=\"linear-gradient(180deg, #ffd34d\"]"],
+ "states": [
+  {"name": "main", "set": {"picked": [], "god": false}},
+  {"name": "an", "set": {"picked": ["dusty", "iska", "brocken", "volta", "kalle", "margot", "lynx", "fritzi", "fuenkchen", "pip", "rollo", "nova", "lilli", "nerd", "biker"], "god": true}}
+ ]}

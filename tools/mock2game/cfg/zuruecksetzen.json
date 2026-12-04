@@ -1,0 +1,3 @@
+{"board": "Zuruecksetzen.dc.html", "out": "out/zuruecksetzen",
+ "only": ["#dc-root > div > div[style*=\"linear-gradient(180deg, #ffd34d\"]"],
+ "states": [{"name": "main"}]}

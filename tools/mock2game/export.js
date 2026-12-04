@@ -1,6 +1,6 @@
 // Mockup -> Spiel: zerlegt einen Mockup-Bildschirm in Hintergrund, Knöpfe und Texte.
 // node export.js <config.json>
-// Config: {board, out, h (Höhe, Standard 844), states:[{name, set:{...}, eval|eval_file}], overlays:[{name, base, set, only_live}], live:[{sel, id, img, pad}], scale, only, lossy_alpha}
+// Config: {board, out, h (Höhe, Standard 844), states:[{name, board, set:{...}, eval|eval_file}], overlays:[{name, base, set, only_live}], live:[{sel, id, img, pad}], scale, only, lossy_alpha}
 //  - overlays mit only_live: nur die Live-Bilder des Popups (z. B. das Symbol je Held und Fähigkeit)
 //  - live: Elemente, die das Spiel selbst darstellt (z. B. 3D-Helden); sie fehlen im Hintergrund,
 //    ihr Rechteck steht in der JSON-Datei.
@@ -121,7 +121,8 @@ async function shootLive(p, data, pre) {
   fs.mkdirSync(cfg.out, { recursive: true });
   const result = { board: cfg.board, size: [390, BH], scale, states: {}, transparent: !!cfg.only, lossy_alpha: !!cfg.lossy_alpha };
   for (const st of cfg.states || [{ name: 'main' }]) {
-    const { b, p } = await open(cfg.board, scale, BH);
+    // board je Zustand: ein Fenster mit Zuständen aus mehreren Mockups (z. B. Kontoname und Kontoname-Wartezeit)
+    const { b, p } = await open(st.board || cfg.board, scale, BH);
     if (st.set) { await p.evaluate((o) => window.__dcComp.setState(o), st.set); await p.waitForTimeout(200); }
     if (st.eval) { if (helper) await p.evaluate(helper); await p.evaluate(st.eval); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); }
     await p.evaluate(PREP);

@@ -1,0 +1,4 @@
+{"board": "Energie.dc.html", "out": "out/energie",
+ "only": ["#dc-root > div > div[style*=\"linear-gradient(180deg, #ffd34d\"]"],
+ "states": [{"name": "main"}],
+ "live": [{"sel": "div[style*=\"width: 40%\"]", "id": "fuellung", "img": true, "pad": 0}]}

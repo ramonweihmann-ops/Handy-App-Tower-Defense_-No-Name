@@ -75,12 +75,18 @@ func handle(b: Dictionary) -> bool:
 			menu.close_board(self)
 			return true
 		"So funktioniert die Liga":
-			menu.info("Die Liga", "Im Multiplayer kämpfst du mit drei anderen Kommandanten um Pokale: Platz 1 und 2 bringen Pokale, auf den hinteren Plätzen können welche verloren gehen. Mit genug Pokalen steigst du auf: Jede Liga hat drei Stufen (III, II, I), danach kommt die nächste Liga. Aus einer Liga fällst du erst, wenn du %d Pokale unter ihre Grenze rutschst.\n\nAm Ende jeder Saison (alle zwei Wochen) gibt es eine Truhe – je höher deine Liga, desto größer. Pokale über %s werden dann ein Stück zurückgesetzt.\n\nJeder Kampf kostet %d Kampfzellen. Jeden Tag bekommst du %d geschenkt." % [MpData.LEAGUE_GUARD, MockScreen.num(MpData.SEASON_KEEP_FROM), MetaData.CELL_COST, MetaData.CELL_DAILY])
+			show_league_info(menu)
 			return true
 		"Letzte Kämpfe":
-			menu.info("Letzte Kämpfe", _history_text())
+			menu.info("Letzte Kämpfe", _history_text(), "pokal")
 			return true
 	return false
+
+
+## Hinweis „Die Liga“ (Mockup „Hinweis mit langem Text“): Pokale, Ligen, Saison und Kampfzellen
+static func show_league_info(m: MainMenu) -> void:
+	m.info("Die Liga", "Im Mehrspieler kämpfst du mit drei anderen Kommandanten um Pokale: Platz 1 und 2 bringen Pokale, auf den hinteren Plätzen können welche verloren gehen.\n\nMit genug Pokalen steigst du auf: Jede Liga hat drei Stufen (III, II, I), danach kommt die nächste Liga. Aus einer Liga fällst du erst, wenn du %d Pokale unter ihre Grenze rutschst.\n\nAm Ende jeder Saison (alle zwei Wochen) gibt es eine Truhe – je höher deine Liga, desto größer. Pokale über %s werden dann ein Stück zurückgesetzt.\n\nJeder Kampf kostet %d Kampfzellen. Jeden Tag bekommst du %d geschenkt." % [MpData.LEAGUE_GUARD, MockScreen.num(MpData.SEASON_KEEP_FROM), MetaData.CELL_COST, MetaData.CELL_DAILY],
+		"liga", "So funktionieren Pokale, Ligen und Saison.")
 
 
 func _history_text() -> String:

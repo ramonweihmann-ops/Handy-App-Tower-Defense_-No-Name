@@ -1,0 +1,8 @@
+{"board": "Hinweis-Lang.dc.html", "out": "out/hinweis_lang",
+ "only": ["#dc-root > div > div[style*=\"linear-gradient(180deg, #ffd34d\"]"],
+ "states": [{"name": "main"}],
+ "live": [
+  {"sel": "span[style=\"position: relative\"] > img", "id": "bild"},
+  {"sel": "div[style*=\"overflow-y: auto\"]", "id": "text"},
+  {"sel": "span[style*=\"background: #f0c070\"]", "id": "balken"}
+ ]}

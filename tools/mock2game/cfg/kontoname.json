@@ -1,0 +1,8 @@
+{"board": "Kontoname.dc.html", "out": "out/kontoname", "script": "fenster.js",
+ "only": ["#dc-root > div > div[style*=\"linear-gradient(180deg, #ffd34d\"]"],
+ "states": [
+  {"name": "main", "eval": "document.querySelectorAll('#dc-root input').forEach((i) => { i.value = ''; i.setAttribute('value', ''); });"},
+  {"name": "fehler", "set": {"text": "Admin 1"}, "eval": "document.querySelectorAll('#dc-root input').forEach((i) => { i.value = ''; i.setAttribute('value', ''); });"},
+  {"name": "warte", "board": "Kontoname-Wartezeit.dc.html"}
+ ],
+ "live": [{"sel": "#dc-root input", "id": "feld", "img": true, "pad": 4}]}

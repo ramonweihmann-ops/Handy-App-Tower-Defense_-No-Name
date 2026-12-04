@@ -191,7 +191,7 @@ func _run() -> bool:
 			_check(tut._key == "", "einstellungen-frei")
 			Save.reset()
 			m.selected_level = 1
-			m._close_modal()
+			m.close_all_boards()
 			m.show_tab("kampf")
 		32:
 			_expect("play1", "(nach dem Zurücksetzen)")

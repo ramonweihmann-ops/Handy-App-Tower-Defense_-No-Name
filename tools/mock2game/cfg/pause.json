@@ -1,0 +1,8 @@
+{"board": "Pause.dc.html", "out": "out/pause", "script": "pause.js",
+ "only": ["#dc-root > div > div[style*=\"linear-gradient(180deg, #ffd34d\"]"],
+ "states": [
+  {"name": "main"},
+  {"name": "aus", "set": {"snd": false, "mus": false}},
+  {"name": "test", "eval": "m2gTestPause();"},
+  {"name": "mp", "board": "Pause-Mehrspieler.dc.html"}
+ ]}

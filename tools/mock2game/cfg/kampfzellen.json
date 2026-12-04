@@ -1,0 +1,8 @@
+{"board": "Kampfzellen.dc.html", "out": "out/kampfzellen", "script": "kampfzellen.js",
+ "only": ["#dc-root > div > div[style*=\"linear-gradient(180deg, #ffd34d\"]"],
+ "states": [
+  {"name": "main", "eval": "m2gPacks(true);"},
+  {"name": "aus", "eval": "m2gPacks(false);"},
+  {"name": "leer", "board": "Kampfzellen-Leer.dc.html", "eval": "m2gPacks(true);"}
+ ],
+ "live": [{"sel": "img[style*=\"width: 38px\"]", "id": "zelle", "img": true, "pad": 4}]}

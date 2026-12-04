@@ -199,7 +199,7 @@ func _build_top_bar() -> Control:
 	avatar.add_theme_color_override("font_color", Color(1, 1, 1))
 	avatar.pressed.connect(open_profile)
 	row.add_child(avatar)
-	_energy_label = _pill(row, "energy", _open_energy)
+	_energy_label = _pill(row, "energy", open_energy)
 	_gold_label = _pill(row, "gold", func() -> void: show_tab("shop"))
 	_gems_label = _pill(row, "gem", func() -> void: show_tab("shop"))
 	var gear := Button.new()
@@ -212,7 +212,7 @@ func _build_top_bar() -> Control:
 	gi.offset_top = -19
 	gi.offset_bottom = 19
 	gear.add_child(gi)
-	gear.pressed.connect(_open_settings)
+	gear.pressed.connect(open_settings)
 	row.add_child(gear)
 	return panel
 
@@ -486,8 +486,12 @@ func open_board(href: String) -> void:
 	add_child(screen)
 
 
-func info(title: String, text: String) -> void:
-	_info(title, text)
+## Hinweis-Fenster (Mockups „Hinweis“ und „Hinweis mit langem Text“, HintBoard): icon = Symbol (cells, energy, gems,
+## gold, stars, cards, liga, pokal; leer = ein „i“), sub = Unterzeile (dann das lange Fenster). „**…**“ hebt hervor.
+func info(title: String, text: String, icon := "", sub := "") -> void:
+	var b := HintBoard.new(self, title, text, icon, sub)
+	_boards.append(b)
+	add_child(b)
 
 
 ## Verdeckt dieses Fenster den ganzen Bildschirm (undurchsichtiger Hintergrund)?
@@ -537,171 +541,39 @@ func open_daily() -> void:
 	open_board("Taegliche-Belohnung.dc.html")
 
 
+## Fenster „Energie“ (board_energie.gd)
 func open_energy() -> void:
-	_open_energy()
+	open_board("Energie.dc.html")
 
 
+## Fenster „Kampfzellen“ (board_kampfzellen.gd)
 func open_cells() -> void:
-	_open_cells()
+	open_board("Kampfzellen.dc.html")
 
 
+## Fenster „Einstellungen“ (board_einstellungen.gd)
 func open_settings() -> void:
-	_open_settings()
+	open_board("Einstellungen.dc.html")
 
 
-## Profil: Kontoname (ändern), Liga und Pokale, Mehrspieler und Überleben, Weg zu den Einstellungen
+## Profil: Kontoname (ändern), Liga und Pokale, Mehrspieler und Überleben, Weg zu den Einstellungen (board_profil.gd)
 func open_profile() -> void:
-	var v := _modal_box("Profil")
-	var nm := UiKit.label(Save.account_name(), 34, UiKit.C_TEXT)
-	nm.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.2, 0.8))
-	nm.add_theme_constant_override("outline_size", 6)
-	v.add_child(nm)
-	v.add_child(UiKit.label("%s · %s Pokale" % [Save.mp_rank_name(), MockScreen.num(Save.trophies())], 22, UiKit.C_GOLD))
-	var m := Save.mp()
-	var lines: Array = ["Mehrspieler: %d %s, %d %s" % [int(m["games"]), "Kampf" if int(m["games"]) == 1 else "Kämpfe",
-		int(m["wins"]), "Sieg" if int(m["wins"]) == 1 else "Siege"]]
-	if Save.survival_best() > 0.0:
-		lines.append("Überleben: Bestzeit %s" % MpData.time_text(Save.survival_best()))
-	v.add_child(UiKit.label("\n".join(lines), 20, UiKit.C_MUTED))
-	v.add_child(UiKit.button("Namen ändern", open_name_edit, 420))
-	v.add_child(UiKit.secondary(UiKit.button("Einstellungen", _open_settings, 420)))
-	v.add_child(UiKit.secondary(UiKit.button("Schließen", _close_modal, 420)))
+	open_board("Profil.dc.html")
 
 
-## Kontonamen ändern (Regeln: MpNames.check; erster Wechsel frei, danach einmal in 30 Tagen)
+## Kontonamen ändern (board_kontoname.gd; Regeln: MpNames.check, erster Wechsel frei, danach einmal in 30 Tagen).
+## start_text: Vorgabe für das Eingabefeld (z. B. für Prüfbilder)
 func open_name_edit(start_text := "") -> void:
-	var v := _modal_box("Dein Kontoname")
-	v.add_child(_wrap_left("Mit diesem Namen trittst du gegen die anderen Kommandanten an.", 21))
-	var block := Save.name_change_block()
-	var edit := LineEdit.new()
-	edit.text = start_text if start_text != "" else Save.account_name()
-	edit.max_length = MpNames.MAX_LEN
-	edit.placeholder_text = "Dein Name"
-	edit.custom_minimum_size = Vector2(520, 70)
-	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	edit.add_theme_font_size_override("font_size", 30)
-	edit.add_theme_stylebox_override("normal", UiKit.box(Color(0.06, 0.07, 0.17), 16, 3, Color(0.45, 0.55, 1.0)))
-	edit.add_theme_stylebox_override("focus", UiKit.box(Color(0.06, 0.07, 0.17), 16, 3, UiKit.C_GOLD))
-	edit.editable = block == ""
-	v.add_child(edit)
-	var hint := _wrap_left(block if block != "" else "3 bis 16 Zeichen: Buchstaben, Ziffern, Leerzeichen und Bindestriche. Der erste Wechsel ist frei, danach geht es einmal in 30 Tagen.", 18, UiKit.C_MUTED)
-	v.add_child(hint)
-	var err := _wrap_left("", 20, Color(1.0, 0.55, 0.5))
-	err.visible = false
-	v.add_child(err)
-	var save := UiKit.button("Speichern", func() -> void:
-		var r := Save.set_account_name(edit.text)
-		if r != "":
-			err.text = r
-			err.visible = true
-			return
-		Sfx.play("click")
-		toast("Dein neuer Name: %s" % Save.account_name())
-		open_profile()
-	, 250)
-	save.disabled = block != ""
-	edit.text_changed.connect(func(t: String) -> void:
-		var r := MpNames.check(t)
-		err.text = r
-		err.visible = r != "" and MpNames.clean(t).length() >= MpNames.MIN_LEN)
-	edit.text_submitted.connect(func(_t: String) -> void: save.pressed.emit())
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	var dice := UiKit.secondary(UiKit.button("Zufallsname", func() -> void:
-		edit.text = MpNames.random_name()
-		err.visible = false
-	, 250))
-	dice.disabled = block != ""
-	row.add_child(dice)
-	row.add_child(save)
-	v.add_child(row)
-	v.add_child(UiKit.secondary(UiKit.button("Zurück", open_profile, 420)))
+	NameBoard.start_text = start_text
+	open_board("Kontoname.dc.html")
 
 
-## Testkarte (Werkzeug zum Testen): Level, Welle und bis zu drei Champions wählen; die Welle kommt immer wieder.
+## Testkarte (Werkzeug zum Testen, board_testkarte.gd): Level, Welle und bis zu drei Champions wählen; die Welle kommt
+## immer wieder. Die Wahl bleibt bis zum nächsten Öffnen.
 func open_test_map() -> void:
 	if _test_cfg.is_empty():
 		_test_cfg = {"level": Save.max_level(), "wave": 1, "heroes": [Save.squad()[0]], "god": false}
-	var cfg := _test_cfg
-	cfg["level"] = clampi(int(cfg["level"]), 1, GameData.LEVEL_COUNT)
-	var waves := GameData.waves_in_level(int(cfg["level"]))
-	cfg["wave"] = clampi(int(cfg["wave"]), 1, waves)
-	var v := _modal_box("Testkarte")
-	v.add_child(_wrap_left("Zum Testen: Die gewählte Welle kommt immer wieder. Keine Energie, keine Belohnung, kein Fortschritt.", 19, UiKit.C_MUTED))
-	var lvl := int(cfg["level"])
-	v.add_child(_test_stepper("Level %d · %s" % [lvl, GameData.level_name(lvl)], "level", [-10, -1, 1, 10], 1, GameData.LEVEL_COUNT))
-	v.add_child(_test_stepper("Welle %d von %d" % [int(cfg["wave"]), waves], "wave", [-1, 1], 1, waves))
-	var chosen: Array = cfg["heroes"]
-	v.add_child(UiKit.label("Champions (%d/%d)" % [chosen.size(), Battle.MAX_HEROES], 22, UiKit.C_GOLD))
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	for id in GameData.HERO_IDS:
-		var hid: String = id
-		var on := chosen.has(hid)
-		var nm := String(GameData.HEROES[hid]["name"])
-		var b := UiKit.button(("✓ " if on else "") + nm, func() -> void:
-			if chosen.has(hid):
-				chosen.erase(hid)
-			elif chosen.size() < Battle.MAX_HEROES:
-				chosen.append(hid)
-			else:
-				toast("Höchstens %d Champions gleichzeitig." % Battle.MAX_HEROES)
-				return
-			open_test_map(), 176)
-		if not on:
-			UiKit.secondary(b)
-		b.add_theme_font_size_override("font_size", 19)
-		grid.add_child(b)
-	v.add_child(grid)
-	var god := bool(cfg["god"])
-	v.add_child(UiKit.secondary(UiKit.button("Station unverwundbar: %s" % ("an" if god else "aus"), func() -> void:
-		cfg["god"] = not god
-		open_test_map(), 420)))
-	# Schlachtfeld: wie im Level oder ein fertiges Feld, dessen Planet noch nicht geöffnet ist
-	var fields: Array = [""] + Battlefields.PREVIEW
-	var fi := maxi(0, fields.find(str(cfg.get("field", ""))))
-	var fname := "wie im Level" if fi == 0 else str(Battlefields.FIELDS[fields[fi]]["name"])
-	v.add_child(UiKit.secondary(UiKit.button("Schlachtfeld: %s" % fname, func() -> void:
-		cfg["field"] = fields[(fi + 1) % fields.size()]
-		open_test_map(), 420)))
-	var start := UiKit.button("Testkarte starten", func() -> void:
-		if chosen.is_empty():
-			toast("Bitte mindestens einen Champion wählen.")
-			return
-		_close_modal()
-		for b in _boards.duplicate():
-			close_board(b)
-		test_requested.emit(cfg.duplicate(true)), 420)
-	v.add_child(start)
-	v.add_child(UiKit.secondary(UiKit.button("Schließen", _close_modal, 240)))
-
-
-## Zeile mit Text und Knöpfen (−10, −1, +1, +10) für die Testkarte
-func _test_stepper(text: String, key: String, steps: Array, lo: int, hi: int) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 8)
-	for st in steps:
-		var step: int = st
-		if step > 0:
-			continue
-		row.add_child(UiKit.secondary(UiKit.button(str(step), func() -> void:
-			_test_cfg[key] = clampi(int(_test_cfg[key]) + step, lo, hi)
-			open_test_map(), 64)))
-	var l := UiKit.label(text, 21)
-	l.custom_minimum_size = Vector2(250, 0)
-	row.add_child(l)
-	for st in steps:
-		var step: int = st
-		if step < 0:
-			continue
-		row.add_child(UiKit.secondary(UiKit.button("+%d" % step, func() -> void:
-			_test_cfg[key] = clampi(int(_test_cfg[key]) + step, lo, hi)
-			open_test_map(), 64)))
-	return row
+	open_board("Testkarte.dc.html")
 
 
 # --- Bausteine -------------------------------------------------------------------
@@ -914,7 +786,7 @@ func _tab_kampf() -> Control:
 	tiles.add_child(_side_button("shop", "Angebote", false, func() -> void: show_tab("shop")))
 	tiles.add_child(_side_button("skull", "Gegner", false, _open_bestiary))
 	tiles.add_child(_side_button("trophy", "Ranglisten", false, func() -> void:
-		_info("Ranglisten", "Ranglisten kommen, sobald es einen Spielserver gibt. Dann misst du dich mit anderen Kommandanten.")
+		_info("Ranglisten", "Ranglisten kommen, sobald es einen Spielserver gibt. Dann misst du dich mit anderen Kommandanten.", "pokal")
 	))
 	tiles.add_child(_side_button("noads", "Werbefrei", false, func() -> void:
 		_info("Keine Werbung", "In der Testphase gibt es keine Werbung. Später soll Werbung nur freiwillig sein – gegen eine Belohnung, nie erzwungen.")
@@ -1060,7 +932,7 @@ func _set_difficulty(key: String) -> void:
 
 func _on_fight() -> void:
 	if Save.energy() < MetaData.ENERGY_COST:
-		_open_energy()
+		open_energy()
 		return
 	play_requested.emit(selected_level, hard)
 
@@ -1451,7 +1323,7 @@ func _talents(v: VBoxContainer) -> void:
 			toast("Keine Sterne. Sterne gibt es für gewonnene Level.")
 		else:
 			var t: Dictionary = MetaData.TALENTS[id]
-			_info("Talent erhalten", "%s – Stufe %d\n\n%s" % [t["title"], Save.talent_level(id), t["desc"]])
+			_info("Talent erhalten", "%s – Stufe %d\n\n%s" % [t["title"], Save.talent_level(id), t["desc"]], "stars")
 			celebrate("star", t["title"], t["color"])
 		show_tab("upgrades")
 	, 210)
@@ -1468,7 +1340,7 @@ func _talents(v: VBoxContainer) -> void:
 			for id in got:
 				var t: Dictionary = MetaData.TALENTS[id]
 				lines.append("• %s – jetzt Stufe %d" % [t["title"], Save.talent_level(id)])
-			_info("%d Talente erhalten" % got.size(), "\n".join(PackedStringArray(lines)))
+			_info("%d Talente erhalten" % got.size(), "\n".join(PackedStringArray(lines)), "stars")
 			celebrate("star", "%d Talente!" % got.size())
 			show_tab_keep_modal("upgrades")
 		, 400)
@@ -1521,7 +1393,7 @@ func _tab_shop() -> Control:
 	v.add_child(UiKit.label("Edelsteine", 28, UiKit.C_GOLD, HORIZONTAL_ALIGNMENT_LEFT))
 	for pack in MetaData.GEM_PACKS:
 		v.add_child(_shop_item("gem", "%d Edelsteine" % int(pack["gems"]), "Kauf über Google Play – kommt nach der Testphase", pack["price"], true, func() -> void:
-			_info("Noch nicht verfügbar", "Echte Käufe kommen, wenn die App im Play Store ist. In der Testphase gibt es Edelsteine über den Battle Pass, das Glücksrad und die tägliche Belohnung.")))
+			_info("Noch nicht verfügbar", "Echte Käufe kommen, wenn die App im Play Store ist. In der Testphase gibt es Edelsteine über den Battle Pass, das Glücksrad und die tägliche Belohnung.", "gems")))
 	return page[0]
 
 
@@ -1549,6 +1421,11 @@ func _buy_energy() -> void:
 		Save.save_game()
 		celebrate("energy", "Energie aufgefüllt!", Color(0.5, 1.0, 0.5))
 	show_tab(current_tab)
+
+
+## Energie gegen Edelsteine auffüllen (Fenster „Energie“)
+func buy_energy() -> void:
+	_buy_energy()
 
 
 # --- Reiter: Basislager ------------------------------------------------------------
@@ -1588,12 +1465,8 @@ func _modal_box(title: String) -> VBoxContainer:
 	return v
 
 
-func _info(title: String, text: String) -> void:
-	var v := _modal_box(title)
-	var t := UiKit.wrap_label(text, 22)
-	t.custom_minimum_size = Vector2(520, 0)
-	v.add_child(t)
-	v.add_child(UiKit.button("OK", _close_modal, 240))
+func _info(title: String, text: String, icon := "") -> void:
+	info(title, text, icon)
 
 
 func _reward_text(r: Dictionary) -> String:
@@ -1636,7 +1509,7 @@ func _open_wheel() -> void:
 			var r: Dictionary = MetaData.WHEEL[idx]
 			Save.add(r["type"], int(r["amount"]))
 			_close_modal()
-			_info("Glückwunsch!", _reward_text(r))
+			_info("Glückwunsch!", _reward_text(r), str(r["type"]))
 			celebrate(reward_icon(r), _reward_text(r))
 			show_tab(current_tab)
 		)
@@ -1644,78 +1517,15 @@ func _open_wheel() -> void:
 	v.add_child(spin)
 
 
-func _open_energy() -> void:
-	var v := _modal_box("Energie")
-	var next := Save.energy_next()
-	var txt := "Jeder Kampf kostet %d Energie. Alle %d Minuten kommt 1 Energie zurück." % [MetaData.ENERGY_COST, MetaData.ENERGY_REGEN / 60]
-	if next > 0:
-		txt += "\n\nNächste Energie in %d:%02d." % [next / 60, next % 60]
-	v.add_child(_wrap_left(txt, 22))
-	var buy := UiKit.button("Auffüllen · %d Edelsteine" % MetaData.SHOP_ENERGY_COST, func() -> void:
-		_close_modal()
-		_buy_energy()
-	, 400)
-	buy.disabled = Save.gems() < MetaData.SHOP_ENERGY_COST
-	v.add_child(buy)
-	v.add_child(UiKit.secondary(UiKit.button("Testphase: kostenlos auffüllen", func() -> void:
-		Save.data["energy"] = Save.energy_max()
-		Save.save_game()
-		_close_modal()
-		toast("Energie aufgefüllt (Testphase)")
-		show_tab(current_tab)
-	, 400)))
-	v.add_child(UiKit.secondary(UiKit.button("Schließen", _close_modal, 400)))
-
-
-## Kampfzellen (Ausdauer des Mehrspielers): Stand, Regeln und Nachladen gegen Edelsteine
-func _open_cells() -> void:
-	var v := _modal_box("Kampfzellen")
-	var free := Save.cells_free()
-	var stock := Save.cells_stock()
-	var txt := "Jeder Mehrspieler-Kampf kostet %d Kampfzellen. Jeden Tag um Mitternacht bekommst du %d geschenkt. Was davon übrig bleibt, verfällt. Gekaufte und gewonnene Zellen bleiben in deinem Vorrat." % [MetaData.CELL_COST, MetaData.CELL_DAILY]
-	txt += "\n\nHeute geschenkt: %d  ·  Vorrat: %d" % [free, stock]
-	var block := Save.cells_block()
-	if block == "limit":
-		txt += "\n\nFür heute hast du alle %d Kämpfe aus dem Vorrat gespielt. Morgen geht es weiter!" % (MetaData.CELL_STOCK_DAY / MetaData.CELL_COST)
-	elif block == "leer":
-		txt += "\n\nFür heute sind deine Kampfzellen aufgebraucht. Morgen bekommst du wieder %d – oder du lädst jetzt nach:" % MetaData.CELL_DAILY
-	else:
-		txt += "\n\nDas reicht heute noch für %d %s." % [Save.cells_fights(), "Kampf" if Save.cells_fights() == 1 else "Kämpfe"]
-	v.add_child(_wrap_left(txt, 22))
-	var full := false
-	for k in MetaData.CELL_PACKS.size():
-		var p: Dictionary = MetaData.CELL_PACKS[k]
-		var fights := int(p["cells"]) / MetaData.CELL_COST
-		var buy := UiKit.button("%d Zellen · %d %s · %d Edelsteine" % [int(p["cells"]), fights, "Kampf" if fights == 1 else "Kämpfe", int(p["gems"])], func() -> void:
-			_close_modal()
-			if Save.cells_buy(k):
-				celebrate("cells", "+%d Kampfzellen" % int(MetaData.CELL_PACKS[k]["cells"]), Color(0.45, 0.95, 0.75))
-			_refresh_boards()
-		, 400)
-		var why := Save.cells_pack_block(k)
-		buy.disabled = why != ""
-		full = full or why == "voll"
-		v.add_child(buy)
-	if full:
-		v.add_child(_wrap_left("Mehr als %d Zellen passen nicht in den Vorrat." % MetaData.CELL_STOCK_MAX, 19, UiKit.C_MUTED))
-	v.add_child(UiKit.secondary(UiKit.button("Testphase: kostenlos auffüllen", func() -> void:
-		var c := Save.cells()
-		c["free"] = MetaData.CELL_DAILY
-		c["used"] = 0
-		Save.save_game()
-		_close_modal()
-		toast("Kampfzellen aufgefüllt (Testphase)")
-		_refresh_boards()
-	, 400)))
-	v.add_child(UiKit.secondary(UiKit.button("Schließen", _close_modal, 400)))
-
-
 ## Einmalige Erklärung für Spielstände von vor den Kampfzellen (mit dem geschenkten Vorrat)
 func show_cells_notice() -> void:
 	if not Save.cells_notice() or _modal != null:
 		return
+	for b in _boards:
+		if b is HintBoard:
+			return
 	Save.cells_notice_done()
-	_info("Neu: Kampfzellen", "Der Mehrspieler hat jetzt seine eigene Ausdauer: Kampfzellen. Deine Energie gehört damit ganz dem Abenteuer.\n\nJeden Tag bekommst du %d Kampfzellen geschenkt, ein Kampf kostet %d. Zum Start liegen %d Kampfzellen extra in deinem Vorrat – viel Erfolg in der Liga, Kommandant!" % [MetaData.CELL_DAILY, MetaData.CELL_COST, MetaData.CELL_START_GIFT])
+	info("Neu: Kampfzellen", "Der Mehrspieler hat jetzt seine eigene Ausdauer: Kampfzellen. Deine Energie gehört damit ganz dem Abenteuer.\n\nJeden Tag bekommst du **%d Kampfzellen** geschenkt, ein Kampf kostet %d. Zum Start liegen **%d Kampfzellen** extra in deinem Vorrat – viel Erfolg in der Liga, Kommandant!" % [MetaData.CELL_DAILY, MetaData.CELL_COST, MetaData.CELL_START_GIFT], "cells")
 
 
 ## Saisonwechsel im Mehrspieler: Truhe der höchsten Liga der letzten Saison als Erfolgsmeldung
@@ -1749,74 +1559,6 @@ func _open_bestiary() -> void:
 		for kind in w["kinds"]:
 			lines.append("   • %s (%s)" % [GameData.enemy_name(kind, first), GameData.ENEMIES[kind]["tier"]])
 	_info("Gegner hinter dem Wurmloch", "\n".join(PackedStringArray(lines)) + "\n\nAlle 5 Level wechselt die Welt hinter dem Wurmloch.")
-
-
-func _open_settings() -> void:
-	var v := _modal_box("Einstellungen")
-	var ver := "Version %s" % (updater.current_name if updater else "?")
-	if updater and updater.current_stamp != "":
-		ver += " · Stand %s" % updater.current_stamp
-	v.add_child(UiKit.label(ver, 20, UiKit.C_MUTED))
-	var high: bool = Save.data.get("quality", "hoch") == "hoch"
-	v.add_child(UiKit.secondary(UiKit.button("Grafik: %s" % ("Hoch (Leuchten, Schatten)" if high else "Sparsam"), func() -> void:
-		Save.data["quality"] = "sparsam" if high else "hoch"
-		# Wer wieder „Hoch“ wählt, bekommt auch die volle Stufe zurück (die Automatik senkt sie bei Bedarf neu)
-		Save.data["perf_level"] = 0
-		Save.save_game()
-		quality_changed.emit()
-		_open_settings()
-	, 420)))
-	# Kampfeffekte: Bildfolgen (Standard) oder die bisherigen einfachen Effekte
-	var stil := Battle.fx_style()
-	v.add_child(UiKit.secondary(UiKit.button("Kampfeffekte: %s" % ("Bisher" if stil == "bisher" else "Neu"), func() -> void:
-		Save.data["fx_stil"] = "bilder" if stil == "bisher" else "bisher"
-		Save.data.erase("fx_bilder")
-		Save.save_game()
-		_open_settings()
-	, 420)))
-	# Testphase: zwischen zwei Spielständen wechseln
-	var full := Save.account == "voll"
-	v.add_child(UiKit.label("Testkonto: %s" % ("Alles freigeschaltet" if full else "Ohne Käufe"), 22, UiKit.C_GOLD))
-	v.add_child(UiKit.button("Wechseln zu: %s" % ("Ohne Käufe" if full else "Alles freigeschaltet"), func() -> void:
-		Save.switch_account("normal" if full else "voll")
-		selected_level = Save.max_level()
-		_close_modal()
-		show_tab("kampf")
-		toast("Testkonto: %s" % ("Alles freigeschaltet" if Save.account == "voll" else "Ohne Käufe"))
-	, 420))
-	var snd: bool = Save.data.get("sound", true)
-	var mus: bool = Save.data.get("music", true)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(UiKit.secondary(UiKit.button("Töne: %s" % ("an" if snd else "aus"), func() -> void:
-		Sfx.set_sound(not snd)
-		_open_settings()
-	, 204)))
-	row.add_child(UiKit.secondary(UiKit.button("Musik: %s" % ("an" if mus else "aus"), func() -> void:
-		Sfx.set_music(not mus)
-		_open_settings()
-	, 204)))
-	v.add_child(row)
-	v.add_child(UiKit.button("Nach Updates suchen", func() -> void:
-		_close_modal()
-		if updater:
-			updater.check(true)
-		toast("Suche nach Updates …")
-	, 420))
-	v.add_child(UiKit.secondary(UiKit.button("Spielstand zurücksetzen", func() -> void:
-		var c := _modal_box("Wirklich zurücksetzen?")
-		c.add_child(_wrap_left("Gold, Edelsteine, Helden, Talente und Fortschritt gehen verloren.", 22))
-		c.add_child(UiKit.button("Ja, zurücksetzen", func() -> void:
-			Save.reset()
-			selected_level = 1
-			_close_modal()
-			show_tab("kampf")
-			toast("Spielstand zurückgesetzt")
-		, 360))
-		c.add_child(UiKit.secondary(UiKit.button("Abbrechen", _close_modal, 360)))
-	, 420)))
-	v.add_child(UiKit.secondary(UiKit.button("Schließen", _close_modal, 420)))
 
 
 ## Ergebnis eines Kampfs mit Belohnungen anzeigen (von main.gd aufgerufen).

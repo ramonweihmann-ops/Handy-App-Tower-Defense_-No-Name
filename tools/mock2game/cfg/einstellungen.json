@@ -1,0 +1,6 @@
+{"board": "Einstellungen.dc.html", "out": "out/einstellungen", "script": "fenster.js",
+ "only": ["[data-m2g-frame]"],
+ "states": [
+  {"name": "main", "eval_file": "einstellungen.js"},
+  {"name": "aus", "set": {"snd": false, "mus": false, "gfx": false, "fx": false, "acc": false}, "eval_file": "einstellungen.js"}
+ ]}

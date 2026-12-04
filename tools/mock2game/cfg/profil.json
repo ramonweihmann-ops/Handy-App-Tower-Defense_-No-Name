@@ -1,0 +1,8 @@
+{"board": "Profil.dc.html", "out": "out/profil", "script": "fenster.js",
+ "only": ["[data-m2g-frame]"],
+ "states": [{"name": "main", "eval": "const lab = m2gByText('div', 'ONLINE'); let n = lab.nextElementSibling; lab.remove(); for (let k = 0; k < 2; k++) { const x = n.nextElementSibling; n.remove(); n = x; } m2gFit();"}],
+ "live": [
+  {"sel": "div[style*=\"width: 104px; height: 104px\"]", "id": "av"},
+  {"sel": "img[src*=\"f2741e\"][style*=\"width: 24px\"]", "id": "liga"},
+  {"sel": "img[src*=\"f2741e\"][style*=\"width: 32px\"]", "id": "liga_best"}
+ ]}

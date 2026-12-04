@@ -127,7 +127,7 @@ func handle(b: Dictionary) -> bool:
 				bind()
 		return true
 	if on == "premium":
-		menu.info("Premium-Pass", "Der Premium-Pass verdoppelt die Belohnungen und kommt mit dem Play Store. In der Testphase gibt es nur die kostenlose Spur.")
+		menu.info("Premium-Pass", "Der Premium-Pass verdoppelt die Belohnungen und kommt mit dem Play Store. In der Testphase gibt es nur die kostenlose Spur.", "gems")
 		return true
 	if on == "claim_all":
 		var got := []

@@ -40,4 +40,17 @@ Spiel), `cfg/held.json` (Held aufleveln: ein Zustand je Held, Fähigkeiten-Fenst
 
 Weitere: `cfg/taeglich.json` (Tägliche Belohnung: Tageskarten je Zustand und ihre Symbole einzeln, `taeglich.js` baut die Zustände), `cfg/erfolg.json` (Erfolgsmeldung; die Mitte zeichnet das Spiel, `scripts/ui/gem_3d.gd`).
 
+Ein Zustand kann aus einem anderen Mockup kommen: `board` im Zustand (z. B. `Kampfzellen-Leer.dc.html` als
+Zustand „leer“ von `cfg/kampfzellen.json`). Die Standardwerte des Mockups (`data-props` am Skript) gibt
+`dcrt.js` als `props` weiter.
+
+Fenster im Comic-Stil (Dezember 2026, Spielseite `scripts/ui/screens/comic_window.gd`): `cfg/profil.json`,
+`kontoname.json`, `einstellungen.json`, `zuruecksetzen.json`, `energie.json`, `kampfzellen.json`,
+`hinweis.json`, `hinweis_lang.json`, `pause.json`, `testkarte.json`. Sie nehmen mit `only` nur den
+goldenen Rahmen auf (der Hintergrund bleibt durchsichtig, das Spiel legt das weichgezeichnete Menü darunter).
+`cfg/fenster.js` hilft dabei: `m2gFit()` macht den Rahmen so hoch wie sein Inhalt (nach dem Entfernen von
+Teilen, die erst mit dem Online-Modus kommen) und markiert ihn mit `data-m2g-frame` (dann `"only":
+["[data-m2g-frame]"]`). Schalter und Umschalter kommen aus zwei Zuständen (alles an / alles aus); das Spiel
+setzt jeden Knopf einzeln (`ComicWindow.look_like`).
+
 Benötigt Node mit Playwright (Chromium) und Python mit Pillow.

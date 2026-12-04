@@ -500,7 +500,8 @@ class FillBands:
 
 ## Durchsichtiger Hintergrund, der nur in einigen Streifen Inhalt hat (Kopf- und Reiterleiste):
 ## nur diese Streifen zeichnen. rows = [[oben, unten, Lage im Bild], …] in Mockup-Punkten; das Bild
-## enthält die Streifen untereinander (tools/mock2game/bg_rows.py).
+## enthält die Streifen untereinander (tools/mock2game/bg_rows.py). Ein vierter Wert ist die Höhe im Bild, wenn sie
+## von der Höhe auf dem Bildschirm abweicht (gedehnter Streifen: Fenster, die mit ihrem Text wachsen, ComicWindow).
 class RowBands:
 	extends Control
 	var texture: Texture2D
@@ -517,7 +518,8 @@ class RowBands:
 			var y0 := float(r[0])
 			var y1 := float(r[1])
 			var src_y := float(r[2]) if r.size() > 2 else y0
-			draw_texture_rect_region(texture, Rect2(0, y0 * sc, size.x, (y1 - y0) * sc), Rect2(0, src_y * k, ts.x, (y1 - y0) * k))
+			var src_h := float(r[3]) if r.size() > 3 else y1 - y0
+			draw_texture_rect_region(texture, Rect2(0, y0 * sc, size.x, (y1 - y0) * sc), Rect2(0, src_y * k, ts.x, src_h * k))
 
 
 class MockButton:
@@ -532,13 +534,16 @@ class MockButton:
 			badge = v
 			queue_redraw()
 	var badge_rect := Rect2()   # Lage des roten Punkts im Mockup (Mockup-Punkte)
+	## Beschriftung aus einem anderen Export-Zustand (z. B. Schalter „Aus“ statt „An“, ComicWindow.look_like); leer = die
+	## Texte des gezeigten Zustands
+	var alt_texts: Array = []
 	var _down := false
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
 	func texts() -> Array:
-		return view.texts_of_button(int(info["i"]))
+		return alt_texts if not alt_texts.is_empty() else view.texts_of_button(int(info["i"]))
 
 	func fit() -> void:
 		var hit: Array = info["rect"]

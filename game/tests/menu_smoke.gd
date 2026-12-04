@@ -282,9 +282,22 @@ func _run() -> bool:
 		5:
 			m._open_wheel()
 		6:
-			m._open_energy()
+			# Fenster im Comic-Stil (ComicWindow): jedes öffnet sich als Fenster über dem Menü und schließt wieder
+			var opened := []
+			for f in [m.open_energy, m.open_cells, m.open_settings, m.open_profile, m.open_name_edit, m.open_test_map,
+					func() -> void: m.info("Test", "Ein **kurzer** Hinweis.", "cells"),
+					func() -> void: m.info("Test", "Ein langer Hinweis.\n\nZweiter Absatz.", "liga", "Mit Unterzeile")]:
+				f.call()
+				var top: Control = m._boards[-1] if not m._boards.is_empty() else null
+				opened.append(top.get_script().get_global_name() if top is ComicWindow else "FEHLT")
+				m.close_all_boards()
+			print("SMOKE fenster: ", ", ".join(PackedStringArray(opened)))
+			if "FEHLT" in opened:
+				print("SMOKE FEHLER: Fenster")
+			m.open_energy()
 		7:
-			m._open_settings()
+			m.close_all_boards()
+			m.open_settings()
 			m._open_hero("kalle")
 			m._open_hero("fritzi")
 			# Fenster „Held aufleveln“: blättern, Fähigkeit ansehen, aufleveln, schließen
@@ -463,6 +476,14 @@ func _run() -> bool:
 					return true
 			elif mp_step > 0 and step == mp_step + 400:
 				print("SMOKE multiplayer läuft: ", main.mp, " zeit ", int(main.battle.elapsed), " rangliste ", main.hud._mp_rows.size(), " gegner ", main.battle.enemies.size())
+				# Pause im Mehrspieler (Mockup „Pause · Mehrspieler“): Fenster mit Platz und Restzeit, „Weiter“ geht zurück
+				main._on_pause()
+				var pw = main._screen
+				var pinfo: Dictionary = pw.info if pw is PauseWindow else {}
+				print("SMOKE pause mehrspieler: ", pw is PauseWindow, " zustand ", pw.state if pw is PauseWindow else "", " platz ", pinfo.get("place", -1), " angehalten ", main.get_tree().paused)
+				if pw is PauseWindow:
+					(pw as PauseWindow).chosen.emit("weiter")
+				print("SMOKE pause weiter: ", main.state, " angehalten ", main.get_tree().paused)
 				main.battle.fence_hp = 1.0
 				main.battle.damage_fence(5.0)
 			elif mp_step > 0 and step == mp_step + 420:

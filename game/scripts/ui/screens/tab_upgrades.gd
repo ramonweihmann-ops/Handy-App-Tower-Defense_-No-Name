@@ -145,7 +145,7 @@ func handle(b: Dictionary) -> bool:
 			_draw_talents(5)
 			return true
 		"draw_ad":
-			menu.info("Talent für Werbung", "In der Testphase gibt es keine Werbung. Talente gibt es hier für Sterne – Sterne bekommst du für gewonnene Level.")
+			menu.info("Talent für Werbung", "In der Testphase gibt es keine Werbung. Talente gibt es hier für Sterne – Sterne bekommst du für gewonnene Level.", "stars")
 			return true
 	if label == "Sterne kaufen":
 		menu.toast("Sterne gibt es für gewonnene Level.")
@@ -433,7 +433,7 @@ func _draw_talents(n: int) -> void:
 
 func open_talent_info(id: String) -> void:
 	var t: Dictionary = MetaData.TALENTS[id]
-	menu.info(str(t["title"]), "Stufe %d von %d\n\n%s" % [Save.talent_level(id), MetaData.TALENT_MAX, t["desc"]])
+	menu.info(str(t["title"]), "Stufe %d von %d\n\n%s" % [Save.talent_level(id), MetaData.TALENT_MAX, t["desc"]], "stars")
 
 
 # ===========================================================================================
