@@ -832,6 +832,8 @@ func _process(delta: float) -> void:
 				menu.celebrate("gold", "+150 Gold")
 			elif parts[1] == "profil":
 				menu.open_profile()
+			elif parts[1] == "einstellungen":
+				menu.open_settings()
 			elif parts[1].begins_with("name"):
 				# Namensfenster fürs Bild, z. B. --menushot=bild.png,name:Hitler (zeigt den Hinweis)
 				menu.open_name_edit(parts[1].get_slice(":", 1) if ":" in parts[1] else "")
