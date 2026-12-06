@@ -1,46 +1,65 @@
 class_name SuccessScreen
 extends MockView
-## Erfolgsmeldung nach jedem Gewinn von Karten oder Rohstoffen (Mockups „Erfolgsmeldung · …“).
-## Banner „ABGEHOLT!“, Strahlen, Texte und Knopf kommen aus dem Mockup (ui_mock/erfolg); in der
-## Mitte zeichnet das Spiel den Gewinn selbst: Diamant, Münze und Blitz drehen sich in 3D (jedes
-## Bild neu berechnet, daher ohne Ruckeln), bei Heldenkarten steht der ganze Held auf einer Plattform.
+## Erfolgsmeldung nach jedem Gewinn von Karten oder Rohstoffen, gebaut nach den freigegebenen Vorlagen
+## (Vorlage_Raw/Neue_Erfolgsmeldung, Stand 03.11.2026; Ebenen und Lage: tools/erfolg/erfolg_bauen.py).
+## Weltraum als eigener Hintergrund, grünes Schild „ABGEHOLT!“, das Motiv schwebt über einer Plattform, darunter
+## Menge, Name, Serienkasten und bei Heldenkarten der Fortschritt; Knopf „SUPER!“ weit unten (darunter bleiben gut
+## 60 Mockup-Punkte frei, mehr als jeder Rand für die Wischleiste der Handys).
+## Edelstein, Münze und Blitz sind die gemalten Motive der Vorlagen (vom Nutzer übernommen); sie schweben ruhig und
+## funkeln, drehen sich aber noch nicht (die Drehfolgen sind angekündigt). Helden stehen als gemaltes Bild auf der
+## Plattform, andere Gewinne zeigen ihr Symbol.
 ##
-## item: {type: gems|gold|energy|cards|stars|pass|hero, amount, hero (bei hero), label (optional)}
+## item: {type: gems|gold|energy|cards|stars|pass|cells|shards|hero, amount, hero (bei hero), label (optional)}
 
 signal done
 
-const CENTER := Rect2(110, 262, 170, 170)
+## Schein hinter dem Motiv: Farbe und Deckung (außen, innen), an den Vorlagen gemessen (am Rand des Motivs knapp
+## halb deckend, rund 80 Punkte weiter verlaufen)
 const GLOW := {
-	"gems": [Color(1.0, 0.44, 0.82, 0.45), Color(0.55, 0.24, 0.78, 0.25)],
-	"gold": [Color(1.0, 0.84, 0.27, 0.5), Color(0.78, 0.51, 0.08, 0.25)],
-	"energy": [Color(0.49, 1.0, 0.54, 0.45), Color(0.16, 0.63, 0.31, 0.25)],
-	"cells": [Color(0.45, 0.95, 0.75, 0.45), Color(0.1, 0.55, 0.5, 0.25)],
-	"shards": [Color(0.5, 0.91, 1.0, 0.45), Color(0.23, 0.55, 1.0, 0.25)],
-	"hero": [Color(0.44, 0.71, 1.0, 0.55), Color(0.23, 0.39, 0.85, 0.25)],
-	"pass": [Color(0.75, 0.55, 1.0, 0.5), Color(0.4, 0.2, 0.85, 0.25)],
-	"other": [Color(0.75, 0.55, 1.0, 0.45), Color(0.4, 0.25, 0.8, 0.25)],
+	"gems": [Color8(190, 50, 200), 0.62, 0.6],
+	"gold": [Color8(230, 130, 70), 0.6, 0.55],
+	"energy": [Color8(20, 200, 170), 0.5, 0.5],
+	"cells": [Color8(60, 220, 180), 0.5, 0.5],
+	"shards": [Color8(110, 200, 255), 0.5, 0.5],
+	"hero": [Color8(110, 130, 255), 0.6, 0.5],
+	"other": [Color8(170, 120, 255), 0.55, 0.5],
 }
-const LABEL_COLOR := {"gems": "rgb(255, 184, 234)", "gold": "rgb(255, 226, 122)", "energy": "rgb(157, 255, 122)",
-	"hero": "rgb(143, 208, 255)", "cards": "rgb(143, 208, 255)", "stars": "rgb(255, 226, 122)", "pass": "rgb(200, 170, 255)",
+const LABEL_COLOR := {"gems": "rgb(248, 171, 232)", "gold": "rgb(250, 224, 92)", "energy": "rgb(146, 247, 175)",
+	"hero": "rgb(148, 215, 248)", "cards": "rgb(148, 215, 248)", "stars": "rgb(250, 224, 92)", "pass": "rgb(200, 170, 255)",
 	"cells": "rgb(124, 242, 194)", "shards": "rgb(127, 233, 255)"}
 const NAMES := {"gems": "Edelsteine", "gold": "Gold", "energy": "Energie", "cards": "Heldenkarten", "stars": "Talentsterne",
 	"pass": "Pass-Punkte", "cells": "Kampfzellen", "shards": "Sternensplitter"}
+## Symbole als Bilder (gleich wie in Kopfleiste und Shop) für Gewinne ohne eigenes Motiv
+const ICON_TEX := {"cards": "res://ui/icons/cards.webp", "stars": "res://ui/icons/stars.webp",
+	"cells": "res://ui/icons/cells.webp", "shards": "res://ui/ueberleben/sternensplitter.webp"}
+## Lage für Symbole ohne Motiv (Mitte wie beim Edelstein)
+const ICON_BOX := Rect2(139, 270, 110, 110)
+## Serienkasten-Text: Nunito 800, 14 Punkte; Innenabstand links und rechts
+const CHIP_SIZE := 14.4
+const CHIP_PAD := 15.0
+## Fortschritt der Heldenkarten: Balken, Abstand zum Namen, Mitte unter dem Serienkasten (ohne Kasten an seiner Stelle)
+const BAR_W := 229.0
+const BAR_H := 16.0
+const BAR_GAP := 10.0
+const BAR_Y := 652.0
+const BAR_Y_NO_CHIP := 597.5
 
 var item := {}
 var source := ""
-## Zusatzzeile unten (z. B. „Serie: 10 Tage · noch 4 bis zur Treue-Truhe“), leer = keine
+## Zeile im Serienkasten (z. B. „Serie: 10 Tage · noch 4 bis zur Treue-Truhe“), leer = kein Kasten
 var chip_text := ""
-var _layer: CenterLayer
-var _rays: TextureRect
-var _hero_view: Control   # gemaltes Bild (PaintedHero), 3D nur ohne Bild
-var _icon: Control
-## Text der Menge im Mockup („×10“; früher „×20“): wird über das „×“ vorn gefunden, nicht über den genauen Text,
-## damit ein Neuexport mit anderem Beispielwert die Anzeige nicht still auf den Beispielwert zurücksetzt
-var _amount_key: Variant = "×10"
-## Symbole als Bilder (gleich wie in Kopfleiste und Shop) statt gezeichneter Formen
-const ICON_TEX := {"cards": "res://ui/icons/cards.webp", "stars": "res://ui/icons/stars.webp",
-	"cells": "res://ui/icons/cells.webp", "shards": "res://ui/ueberleben/sternensplitter.webp"}
 var _t := 0.0
+var _space: TextureRect
+var _back: Layer
+var _front: Layer
+var _object: Control        # gemaltes Motiv oder Symbol
+var _object_rect := Rect2()
+var _hero_view: Control     # gemaltes Bild (PaintedHero), 3D nur ohne Bild
+## Funkelsterne [x, y, Höhe] in Mockup-Punkten
+var _sparks: Array = []
+## Text der Menge im Mockup („×10“): wird über das „×“ vorn gefunden, nicht über den genauen Text, damit ein
+## Neubau mit anderem Beispielwert die Anzeige nicht still auf den Beispielwert zurücksetzt
+var _amount_key: Variant = "×10"
 
 
 func _init(item_: Dictionary, source_ := "", chip := "") -> void:
@@ -53,17 +72,65 @@ func _init(item_: Dictionary, source_ := "", chip := "") -> void:
 func _ready() -> void:
 	super()
 	_fill.visible = false
-	var dim := ColorRect.new()
-	dim.color = Color(8 / 255.0, 6 / 255.0, 24 / 255.0, 0.88)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(dim)
-	move_child(dim, 0)
-	_rays = live_image("rays")
-	if _rays:
-		_live_layer.move_child(_rays, 0)
+	var lay := MockView.layout_of("erfolg")
+	# Weltraum füllt den ganzen Bildschirm (auch die Ränder bei anderem Seitenverhältnis)
+	_space = TextureRect.new()
+	_space.texture = load("res://ui_mock/erfolg/%s" % str(lay.get("hintergrund", "weltraum.webp")))
+	_space.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_space.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_space.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_space)
+	move_child(_space, 0)
 	var kind := _kind()
+	var objekte: Dictionary = lay.get("objekte", {})
+	_sparks = (objekte.get(kind, objekte.get("gems", {})) as Dictionary).get("funkeln", [])
+	# Ebenen von hinten nach vorn: Schein, Schild, Plattform, Motiv, dann Funkeln und Texte
+	_back = Layer.new()
+	_back.view = self
+	place_at(_back, Rect2(0, 0, W, H))
+	live_image("schild")
+	live_image("plattform")
+	if kind == "hero":
+		var box := live_rect("held")
+		_hero_view = PaintedHero.figure(str(item["hero"]), 0.95, 0.99)
+		if _hero_view is HeroView3D:
+			(_hero_view as HeroView3D).aspect = box.size.x / box.size.y
+		_hero_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		place_at(_hero_view, box)
+		_object_rect = Rect2(box.position.x + 40.0, box.position.y + 10.0, box.size.x - 80.0, box.size.y - 10.0)
+	elif kind in ["gems", "gold", "energy"]:
+		var r: Array = (objekte[kind] as Dictionary)["rect"]
+		_object_rect = Rect2(r[0], r[1], r[2], r[3])
+		var tr := TextureRect.new()
+		tr.texture = load("res://ui_mock/erfolg/%s" % str(objekte[kind]["img"]))
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		_object = tr
+	else:
+		_object_rect = ICON_BOX
+		if ICON_TEX.has(kind):
+			var tr := TextureRect.new()
+			tr.texture = load(ICON_TEX[kind])
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			_object = tr
+		elif kind == "pass":
+			var tv := TicketView.new()
+			tv.view = self
+			_object = tv
+		else:
+			_object = Icon.make("star", 110)
+	if _object:
+		_object.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		place_at(_object, _object_rect)
+	_front = Layer.new()
+	_front.view = self
+	_front.front = true
+	place_at(_front, Rect2(0, 0, W, H))
+	# Texte: Herkunft, Menge, Name
 	set_text("Tag 3 · Tägliche Belohnung", source)
+	fit_text("Tag 3 · Tägliche Belohnung", 330.0)
 	for t in data.get("texts", []):
 		if str(t["text"]).begins_with("×"):
 			_amount_key = int(t["i"])
@@ -74,37 +141,14 @@ func _ready() -> void:
 		if kind == "hero":
 			label = "Heldenkarten · " + String(GameData.HEROES[item["hero"]]["name"])
 	set_text("Edelsteine", label)
-	_set_text_color("Edelsteine", LABEL_COLOR.get(kind, "rgb(255, 247, 234)"))
-	if kind == "hero":
-		# Held komplett statt Symbol, die Anzahl rückt etwas tiefer
-		_move_text(_amount_key, 8.0)
-		_move_text("Edelsteine", 8.0)
-	_layer = CenterLayer.new()
-	_layer.view = self
-	place_at(_layer, Rect2(0, 0, W, H))
-	if kind == "hero":
-		_hero_view = PaintedHero.figure(str(item["hero"]), 0.9, 0.97)
-		if _hero_view is HeroView3D:
-			(_hero_view as HeroView3D).aspect = 200.0 / 210.0
-		_hero_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		place_at(_hero_view, Rect2(95, 226, 200, 210))
-	elif not kind in ["gems", "gold", "energy", "pass"]:
-		if ICON_TEX.has(kind):
-			var tr := TextureRect.new()
-			tr.texture = load(ICON_TEX[kind])
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			_icon = tr
-		else:
-			_icon = Icon.make("star", 84)
-		_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		place_at(_icon, Rect2(CENTER.get_center() - Vector2(48, 48), Vector2(96, 96)))
+	fit_text("Edelsteine", 340.0)
+	set_text_color("Edelsteine", MockFonts.color(LABEL_COLOR.get(kind, "rgb(255, 247, 234)")))
 	button_pressed.connect(func(_b: Dictionary) -> void:
 		Sfx.play("click")
 		done.emit())
 	# Auftritt
 	pivot_offset = size * 0.5
-	scale = Vector2(0.9, 0.9)
+	scale = Vector2(0.94, 0.94)
 	modulate.a = 0.0
 	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(self, "scale", Vector2.ONE, 0.35)
@@ -119,107 +163,211 @@ func _kind() -> String:
 	return t
 
 
-func _set_text_color(key: String, css: String) -> void:
-	for t in data.get("texts", []):
-		if str(t["text"]) == key:
-			t["color"] = css
-	_redraw_texts()
-
-
-func _move_text(key: Variant, dy: float) -> void:
-	for t in data.get("texts", []):
-		if (key is int and int(t["i"]) == key) or str(t["text"]) == str(key):
-			for l in t["lines"]:
-				var r: Array = l["rect"]
-				r[1] = float(r[1]) + dy
-	_redraw_texts()
+## Schweben des Motivs (Mockup-Punkte); Helden stehen fest auf der Plattform
+func bob() -> float:
+	return 0.0 if _hero_view else sin(_t * 2.2) * 3.0
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _rays:
-		_rays.rotation += delta * TAU / 40.0
-	if _hero_view:
-		_hero_view.position.y = to_screen(Vector2(0, 226)).y + sin(_t * 2.8) * 3.0 * s
-	if _icon:
-		# Umdrehen um die senkrechte Achse (gleichmäßig) und leichtes Wippen
-		_icon.pivot_offset = _icon.size * 0.5
-		_icon.scale.x = maxf(0.08, absf(cos(_t * PI / 1.6)))
-		_icon.position.y = to_screen(Vector2(0, CENTER.get_center().y - 48.0 + sin(_t * 3.9) * 3.0)).y
-	if _layer:
-		_layer.queue_redraw()
+	if _object:
+		_object.position.y = to_screen(Vector2(0, _object_rect.position.y + bob())).y
+	if _back:
+		_back.queue_redraw()
+	if _front:
+		_front.queue_redraw()
 
 
-class CenterLayer:
+## Mittelpunkt des Motivs (Mockup-Punkte, mit Schweben)
+func object_center() -> Vector2:
+	return _object_rect.get_center() + Vector2(0, bob())
+
+
+## Fahrschein für Pass-Punkte (3D gezeichnet, dreht sich wie bisher)
+class TicketView:
 	extends Control
 	var view: SuccessScreen
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		Gem3D.draw_ticket(self, Vector2.ZERO, size.x / 24.0, view._t)
+
+
+## Zeichenebene über die ganze Seite: hinten der Schein, vorn Funkeln, Schild-Text, Serienkasten und Fortschritt
+class Layer:
+	extends Control
+	var view: SuccessScreen
+	var front := false
+	static var _soft: ImageTexture
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	func _draw() -> void:
+	## weicher runder Fleck (Mitte voll, zum Rand sanft durchsichtig), wird beim Zeichnen eingefärbt
+	static func soft() -> ImageTexture:
+		if _soft == null:
+			var n := 96
+			var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+			for y in n:
+				for x in n:
+					var d := Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() / (n * 0.5)
+					var a := clampf(1.0 - d, 0.0, 1.0)
+					img.set_pixel(x, y, Color(1, 1, 1, a * a * (3.0 - 2.0 * a)))
+			_soft = ImageTexture.create_from_image(img)
+		return _soft
+
+	func _blob(c: Vector2, r: Vector2, col: Color) -> void:
 		var s := view.s
+		draw_texture_rect(soft(), Rect2((c - r) * s, r * 2.0 * s), false, col)
+
+	func _draw() -> void:
 		var kind := view._kind()
-		var g: Array = SuccessScreen.GLOW.get(kind, SuccessScreen.GLOW["other"])
-		if kind == "hero":
-			_draw_platform(s, g)
+		if front:
+			_draw_front(kind)
 		else:
-			_glow(SuccessScreen.CENTER.get_center() * s, 85.0 * s, g[0], g[1])
-		var bob := sin(view._t * 3.9) * 3.0
-		# Symbol: 100 Punkte groß, Mittelpunkt wie im Mockup
-		var k := 100.0 / 24.0 * s
-		var o := (SuccessScreen.CENTER.get_center() + Vector2(0, bob)) * s - Vector2(12, 12) * k
-		match kind:
-			"gems":
-				Gem3D.draw_gem(self, o, k, view._t)
-			"gold":
-				Gem3D.draw_coin(self, o, k, view._t)
-			"energy":
-				Gem3D.draw_bolt(self, o, k, view._t)
-			"pass":
-				Gem3D.draw_ticket(self, o, k, view._t)
+			_draw_back(kind)
+
+	func _draw_back(kind: String) -> void:
+		var g: Array = SuccessScreen.GLOW.get(kind, SuccessScreen.GLOW["other"])
+		var half := maxf(view._object_rect.size.x, view._object_rect.size.y) * 0.5
+		var c := view.object_center() + Vector2(0, half * 0.1)
+		var pulse := 1.0 + sin(view._t * 1.6) * 0.025
+		var col: Color = g[0]
+		_blob(c, Vector2.ONE * (half + 80.0) * pulse, Color(col, float(g[1])))
+		_blob(c, Vector2.ONE * (half + 35.0) * pulse, Color(col, float(g[2])))
+
+	func _draw_front(kind: String) -> void:
+		var s := view.s
+		var g: Array = SuccessScreen.GLOW.get(kind, SuccessScreen.GLOW["other"])
+		var col: Color = g[0]
+		# Licht des Motivs auf der Glasscheibe
+		var ring: Array = MockView.layout_of("erfolg").get("ring", [193.7, 402.8])
+		_blob(Vector2(ring[0], ring[1]), Vector2(72, 9.5), Color(col, 0.35))
+		# Funkelsterne
+		for i in view._sparks.size():
+			var sp: Array = view._sparks[i]
+			var tw := 0.9 + 0.1 * sin(view._t * 3.1 + float(i) * 1.9)
+			_sparkle(Vector2(sp[0], sp[1]), float(sp[2]) * 0.5 * tw, col)
+		_banner_text(s)
 		if view.chip_text != "":
 			_chip(s)
 		if kind == "hero":
 			_hero_bar(s)
 
-	func _glow(c: Vector2, r: float, inner: Color, mid: Color) -> void:
-		for i in 12:
-			var f := 1.0 - i / 12.0
-			var col := mid.lerp(inner, f)
-			col.a = lerpf(0.0, inner.a, f) * 0.5
-			draw_circle(c, r * (0.3 + 0.7 * (1.0 - f) + 0.05) , col)
+	## Umriss eines Funkelsterns mit Radius 1: zwei leicht nach innen gewölbte Rauten (waagrecht und senkrecht),
+	## die Zacken laufen wie in der Vorlage gleichmäßig spitz zu
+	static var _star_unit: PackedVector2Array
 
-	func _draw_platform(s: float, g: Array) -> void:
-		var c := Vector2(195, 430) * s
-		_glow(Vector2(195, 330) * s, 110.0 * s, g[0], g[1])
-		Gem3D.ellipse(self, c, Vector2(75, 15) * s, Color(0.55, 0.82, 1.0, 0.55))
-		Gem3D.ellipse(self, c, Vector2(60, 11) * s, Color(0.75, 0.9, 1.0, 0.35))
-		var p := fmod(view._t / 1.8, 1.0)
-		Gem3D.ellipse_line(self, c, Vector2(lerpf(40, 80, p), lerpf(7, 13, p)) * s, Color(0.75, 0.96, 1.0, 0.9 * (1.0 - p)), 2.0 * s)
+	static func star_unit() -> PackedVector2Array:
+		if _star_unit.is_empty():
+			var w := 0.36  # halbe Dicke der Raute in der Mitte
+			var ex := 1.4  # Wölbung der Seiten
+			# u*, an dem die Seite einer Zacke die Diagonale zur nächsten Zacke trifft: 1 - u = w·u^ex
+			var lo := 0.0
+			var hi := 1.0
+			for _i in 30:
+				var m := (lo + hi) * 0.5
+				if 1.0 - m > w * pow(m, ex):
+					lo = m
+				else:
+					hi = m
+			var n := 9
+			for k in 4:
+				var e := Vector2.from_angle(PI * 0.5 * k - PI * 0.5)
+				var p := Vector2.from_angle(PI * 0.5 * (k + 1) - PI * 0.5)
+				for j in n:  # von der Spitze dieser Zacke bis zur Diagonale
+					var u := lo * j / float(n)
+					_star_unit.append(e * (1.0 - u) + p * w * pow(u, ex))
+				for j in n:  # von der Diagonale zur Spitze der nächsten Zacke
+					var u := lo * (n - j) / float(n)
+					_star_unit.append(p * (1.0 - u) + e * w * pow(u, ex))
+		return _star_unit
 
+	## Vierzackiger Funkelstern (Mitte c, Radius r in Mockup-Punkten) mit Schein
+	func _sparkle(c: Vector2, r: float, glow: Color) -> void:
+		var s := view.s
+		_blob(c, Vector2(r, r) * 1.3, Color(glow.lightened(0.45), 0.55))
+		_blob(c, Vector2(r, r) * 0.5, Color(1, 1, 1, 0.5))
+		var pts := PackedVector2Array()
+		for q in star_unit():
+			pts.append((c + q * r) * s)
+		var white := Color(1.0, 0.98, 1.0, 0.97)
+		draw_colored_polygon(pts, white)
+		# weiche Kante, damit die dünnen Spitzen nicht ausfransen
+		pts.append(pts[0])
+		draw_polyline(pts, Color(white, 0.6), 1.0, true)
+
+	## „ABGEHOLT!“: weiße Fredoka mit grüner Kante und dunklerer Unterkante (Mitte 195, Grundlinie 164,6)
+	func _banner_text(s: float) -> void:
+		var txt := "ABGEHOLT!"
+		var fs := roundi(36.0 * s)
+		var font := MockFonts.font("Fredoka", 700)
+		var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var p := Vector2(195.0 * s - w * 0.5, 164.6 * s)
+		var dark := Color8(14, 96, 16)
+		draw_string_outline(font, p + Vector2(0, 2.2) * s, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, roundi(4.0 * s), dark)
+		draw_string(font, p + Vector2(0, 2.2) * s, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, dark)
+		draw_string_outline(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, roundi(2.0 * s), Color8(30, 138, 24))
+		draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color8(255, 255, 250))
+
+	## Serienkasten: dunkelviolett mit heller Kante; bei „Serie: …“ steht die Zahl der Tage gelb
 	func _chip(s: float) -> void:
-		var w := MockPaint.text_width(view.chip_text, "Nunito", 800, 13) + 28.0
-		var r := Rect2(195 - w * 0.5, 530, w, 34)
-		MockPaint.rrect(self, Rect2(r.position * s, r.size * s), 12 * s, Color(10 / 255.0, 6 / 255.0, 30 / 255.0, 0.6))
-		MockPaint.border(self, Rect2(r.position * s, r.size * s), 12 * s, Color(1, 1, 1, 0.18), 1 * s)
-		MockPaint.text(view, self, view.chip_text, r, "Nunito", 800, 13, "rgb(255, 247, 234)")
+		var r := view.live_rect("chip")
+		var rs := Rect2(r.position * s, r.size * s)
+		MockPaint.rrect(self, rs, 12.0 * s, Color8(30, 23, 88))
+		MockPaint.border(self, rs, 12.0 * s, Color8(168, 118, 208), 1.4 * s)
+		var parts := chip_parts(view.chip_text)
+		var font := MockFonts.font("Nunito", 800)
+		var fsz := SuccessScreen.CHIP_SIZE
+		var total := 0.0
+		for pt in parts:
+			total += font.get_string_size(pt[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x * fsz / 64.0 + float(pt[2])
+		var avail := r.size.x - SuccessScreen.CHIP_PAD * 2.0
+		if total > avail:
+			fsz *= avail / total
+			total = avail
+		var fs := maxi(1, roundi(fsz * s))
+		var x := (r.position.x + (r.size.x - total) * 0.5) * s
+		var base := (r.get_center().y + fsz * 0.36) * s
+		for pt in parts:
+			draw_string(font, Vector2(x, base), pt[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, pt[1])
+			x += font.get_string_size(pt[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + float(pt[2]) * s
 
+	## [Text, Farbe, Abstand danach] – „Serie:“ weiß, „10 Tage“ gelb, der Rest weiß
+	static func chip_parts(txt: String) -> Array:
+		var white := Color8(250, 249, 252)
+		if txt.begins_with("Serie: ") and txt.contains(" · "):
+			var rest := txt.substr(7)
+			var cut := rest.find(" · ")
+			return [["Serie:", white, 6.0], [rest.substr(0, cut), Color8(249, 223, 78), 0.0], [rest.substr(cut), white, 0.0]]
+		return [[txt, white, 0.0]]
+
+	## Fortschritt der Heldenkarten: Name links, Balken rechts (Gruppe mittig), Text im Balken
 	func _hero_bar(s: float) -> void:
 		var id := str(view.item["hero"])
 		var lvl := Save.hero_level(id)
 		var have := Save.hero_cards(id)
 		var need := MetaData.hero_cards_needed(lvl)
-		var y := 576.0 if view.chip_text != "" else 536.0
+		var cy := SuccessScreen.BAR_Y if view.chip_text != "" else SuccessScreen.BAR_Y_NO_CHIP
 		var hero_name := String(GameData.HEROES[id]["name"])
-		MockPaint.text(view, self, hero_name, Rect2(75, y, 50, 16), "Nunito", 800, 12, "rgb(207, 234, 255)")
-		var bar := Rect2(128, y, 187, 16)
-		MockPaint.rrect(self, Rect2(bar.position * s, bar.size * s), 8 * s, Color(10 / 255.0, 6 / 255.0, 30 / 255.0, 0.75))
+		var name_w := MockPaint.text_width(hero_name, "Nunito", 800, 13)
+		var x0 := 195.0 - (name_w + SuccessScreen.BAR_GAP + SuccessScreen.BAR_W) * 0.5
+		MockPaint.text(view, self, hero_name, Rect2(x0 - 2.0, cy - 10.0, name_w + 4.0, 20.0), "Nunito", 800, 13,
+			"rgb(250, 249, 252)", "rgba(10, 8, 40, 0.5) 0px 1px 1px")
+		var bar := Rect2(x0 + name_w + SuccessScreen.BAR_GAP, cy - SuccessScreen.BAR_H * 0.5, SuccessScreen.BAR_W, SuccessScreen.BAR_H)
+		var bs := Rect2(bar.position * s, bar.size * s)
+		MockPaint.rrect(self, bs, 8.0 * s, Color8(20, 15, 58))
 		var ratio := 1.0 if lvl >= MetaData.HERO_MAX_LEVEL else clampf(float(have) / float(maxi(1, need)), 0.0, 1.0)
 		if ratio * bar.size.x > 1.0:
 			var ready := ratio >= 1.0
-			MockPaint.rrect_h(self, Rect2(bar.position * s, Vector2(bar.size.x * ratio, bar.size.y) * s), 8 * s,
-				Color("#7dff8a") if ready else Color("#6fe0ff"), Color("#3fbf3a") if ready else Color("#3a8cff"))
-		MockPaint.border(self, Rect2(bar.position * s, bar.size * s), 8 * s, Color(1, 1, 1, 0.2), 1 * s)
+			var fill := Rect2(bs.position, Vector2(bs.size.x * ratio, bs.size.y))
+			var end_col := Color("#3fbf3a") if ready else Color8(30, 132, 254)
+			MockPaint.rrect_h(self, fill, 8.0 * s, Color("#7dff8a") if ready else Color8(72, 246, 253), end_col)
+			# Füllung am Ende gerade abgeschnitten wie in der Vorlage (nicht ganz am Rand, dort ist der Balken rund)
+			if fill.size.x > 8.0 * s and fill.size.x < bs.size.x - 8.0 * s:
+				draw_rect(Rect2(fill.end.x - 8.0 * s, fill.position.y, 8.0 * s, fill.size.y), end_col)
+		MockPaint.border(self, bs, 8.0 * s, Color8(132, 108, 192), 1.3 * s)
 		var txt := "Höchste Stufe" if lvl >= MetaData.HERO_MAX_LEVEL else ("%d/%d · Aufwertbar!" % [have, need] if have >= need else "%d/%d Karten" % [have, need])
-		MockPaint.text(view, self, txt, bar, "Nunito", 800, 10, "rgb(255, 255, 255)")
+		MockPaint.text(view, self, txt, bar, "Nunito", 800, 12.5, "rgb(255, 255, 255)", "rgba(10, 30, 90, 0.45) 0px 1px 1px")

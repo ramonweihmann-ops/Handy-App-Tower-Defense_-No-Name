@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bc0q3s0e1w7r6"
-path="res://.godot/imported/main_live_rays.webp-3a7e2072c4c61b1a07f3fe8be1ce72b7.ctex"
+uid="uid://d06rpm7vrpdlm"
+path="res://.godot/imported/schild.webp-333edbe7785e5b03a26e60fa838801ca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui_mock/erfolg/main_live_rays.webp"
-dest_files=["res://.godot/imported/main_live_rays.webp-3a7e2072c4c61b1a07f3fe8be1ce72b7.ctex"]
+source_file="res://ui_mock/erfolg/schild.webp"
+dest_files=["res://.godot/imported/schild.webp-333edbe7785e5b03a26e60fa838801ca.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

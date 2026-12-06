@@ -865,8 +865,23 @@ func _process(delta: float) -> void:
 					Save.data["name_time"] = int(Time.get_unix_time_from_system())
 				menu.open_name_edit(parts[1].get_slice(":", 1) if ":" in parts[1] else "")
 			elif parts[1].begins_with("erfolg:"):
-				# Erfolgsmeldung mit Heldenkarten fürs Bild, z. B. --menushot=bild.png,erfolg:fritzi
-				menu.reward_success([{"type": "hero", "hero": parts[1].get_slice(":", 1), "amount": 20}], "Tag 3 · Tägliche Belohnung")
+				# Erfolgsmeldung fürs Bild wie in den freigegebenen Vorlagen (Vorlage_Raw/Neue_Erfolgsmeldung), z. B.
+				# --menushot=bild.png,erfolg:gems|gold|energy|iska (Heldenkarten, 20/30); erfolg:fritzi:ohne = ohne Serie
+				var what := parts[1].get_slice(":", 1)
+				var chip := "" if parts[1].ends_with(":ohne") else "Serie: 10 Tage · noch 4 bis zur Treue-Truhe"
+				match what:
+					"gems":
+						menu.reward_success([{"type": "gems", "amount": 10}], "Tag 3 · Tägliche Belohnung", chip)
+					"gold":
+						menu.reward_success([{"type": "gold", "amount": 300}], "Tag 5 · Tägliche Belohnung", chip)
+					"energy":
+						menu.reward_success([{"type": "energy", "amount": 10}], "Tag 6 · Tägliche Belohnung", chip)
+					_:
+						Save.data["unlocked"] = GameData.HERO_IDS.duplicate()
+						# Karten wie in der Vorlage (20 von gut 30 für die nächste Stufe)
+						Save.data["heroes"][what]["level"] = 7
+						Save.data["heroes"][what]["cards"] = 20
+						menu.reward_success([{"type": "hero", "hero": what, "amount": 5}], "Tag 4 · Tägliche Belohnung", chip)
 			else:
 				if parts.size() > 2 and parts[2] == "lager-voll":
 					# Testzustand fürs Bild: alle Champions, Gebäude 1–15 gebaut, Lager voll
