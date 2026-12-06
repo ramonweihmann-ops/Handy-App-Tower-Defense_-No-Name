@@ -24,7 +24,7 @@ side = lambda p, s: Vector((p[0] * s, p[1], p[2]))
 HC = V((0.0, 0.0, 1.665))                       # Schädelmitte
 SKULL = (0.235, 0.232, 0.25)
 J = dict(hips=(0, 0, 0.78), spine=(0, 0, 0.92), chest=(0, 0, 1.07), neck=(0, 0.005, 1.34), head=(0, 0.005, 1.43), top=(0, 0.005, 2.0),
-         clav=(0.06, 0, 1.27), shoulder=(0.225, 0, 1.265), elbow=(0.33, 0.01, 1.03), wrist=(0.43, 0, 0.79), palm=(0.47, -0.01, 0.7),
+         clav=(0.06, 0, 1.27), shoulder=(0.225, 0, 1.265), elbow=(0.33, 0.01, 1.03), wrist=(0.435, 0, 0.775), palm=(0.475, -0.01, 0.685),
          hip=(0.11, 0, 0.74), knee=(0.145, -0.01, 0.47), ankle=(0.18, 0, 0.2), toe=(0.2, -0.3, 0.05))
 HAND_K = 1.2
 HEM_Z = 0.905                                   # Saum der kurzen Jacke, knapp über dem Gürtel
@@ -185,7 +185,7 @@ def ear_height(rho, th, back=False):
     h -= 0.045 * min(max((-ca - 0.66) / 0.3, 0.0), 1.0) ** 1.5
     return h * EAR_H
 
-def ear(s, nr=8, nt=22):
+def ear(s, nr=6, nt=16):
     C = EAR_P0 + EAR_A * EAR_RA
     def pt(rho, th, back=False):
         rz = EAR_RZ * (1.0 if math.sin(th) > 0 else 0.86)
@@ -211,13 +211,17 @@ def spline(c, t):
     p0, p1, p2, p3 = c[max(i - 1, 0)], c[i], c[i + 1], c[min(i + 2, n)]
     return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3)
 
-def strand(name, c, W, thick=0.35, root=0.7, peak=0.3, hold=0.45, tip=1.0, n=20, segs=14, sq=2.6, blunt=0.35, center=None):
+def strand(name, c, W, thick=0.35, root=0.7, peak=0.3, hold=0.45, tip=1.0, n=20, segs=14, sq=2.6, blunt=0.35, center=None, wdir=None):
     """Breite Strähne als gewölbtes, verjüngtes Volumen (wie bei der Fee): Wurzel breit und in der Haube versenkt,
-    Rücken gewölbt, zum Ende schmaler, aber stumpf gerundet (blunt: Restbreite am Ende)"""
+    Rücken gewölbt, zum Ende schmaler, aber stumpf gerundet (blunt: Restbreite am Ende). wdir: feste Breitenrichtung
+    (für Strähnen, die vom Kopf abstehen; sonst liegt die Breite quer zur Richtung vom Kopfmittelpunkt)"""
     HCc = center if center is not None else HC
     frame = []
     for t in np.linspace(0.0, 1.0, n):
         P = spline(c, t); tan = (spline(c, min(t + 0.02, 1.0)) - spline(c, max(t - 0.02, 0.0))).normalized()
+        if wdir is not None:
+            acr = (V(wdir) - tan * V(wdir).dot(tan)).normalized()
+            frame.append((t, P, acr.cross(tan), acr)); continue
         rad = (P - HCc); rad = (rad - tan * rad.dot(tan)).normalized()
         frame.append((t, P, rad, tan.cross(rad)))
     pw = lambda v: math.copysign(abs(v) ** (2.0 / sq), v)
@@ -261,52 +265,64 @@ def dirv(az, el):
     a_, e_ = math.radians(az), math.radians(el)
     return V((math.sin(a_) * math.cos(e_), -math.cos(a_) * math.cos(e_), math.sin(e_)))
 
+def hair_pt(az, el, r):
+    return HC + dirv(az, el) * r
+
+def front(x, z, off):
+    """Punkt vorn auf dem Schädel bei Breite x und Höhe z, off weiter außen (Stirn und Schläfen)"""
+    q = 1.0 - (x / SKULL[0]) ** 2 - ((z - HC.z) / SKULL[2]) ** 2
+    p = V((x, -SKULL[1] * math.sqrt(max(q, 0.04)), z))
+    return p + (p - HC).normalized() * off
+
 def hair_shape():
-    """Rosa asymmetrischer Bob: geschlossene Haube (hinten bis zum Nacken, Ohren frei), darauf breite Strähnen.
-    Vorn läuft die große Ponysträhne vom Scheitel links über die Stirn nach rechts und an der rechten Wange hinab bis
-    zum Kiefer; hinter dem rechten Ohr stehen zwei Strähnen keck nach außen. Links fällt das Haar glatt bis zum Kiefer,
-    hinten links ist es kürzer und liegt enger an, damit die Schulterkristalle aus der Spielkamera frei bleiben.
-    Am Hinterkopf laufen sieben breite, gewölbte Bahnen vom Wirbel bis knapp über den Kragen."""
-    cap = blob("Haarkappe", [("e", HC + V((0, 0.045, 0.065)), (0.262, 0.265, 0.262)),
-                             ("e", HC + V((0, 0.1, -0.075)), (0.236, 0.182, 0.2))], voxel=0.012, smooth=4)
+    """Rosa asymmetrischer Bob aus klar getrennten, breiten Strähnen mit spitz zulaufenden Enden über einer kleinen Haube.
+    Vorn läuft die große Ponysträhne vom Scheitel links schräg über die Stirn nach rechts und an der rechten Wange hinab
+    bis unter das Kinn; über ihrer linken Braue bleibt die Stirn frei. Hinter dem rechten Ohr stehen zwei Strähnen keck
+    nach außen und biegen sich hoch. Links fallen drei Strähnen glatt bis zum Kiefer. Am Hinterkopf laufen sieben Strähnen
+    vom Wirbel bis in den Nacken und enden dort gestuft (Bogenkante über dem Kragen)."""
+    cap = blob("Haarkappe", [("e", HC + V((0, 0.04, 0.06)), (0.25, 0.256, 0.255)),
+                             ("e", HC + V((0, 0.085, -0.06)), (0.222, 0.172, 0.17))], voxel=0.01, smooth=4)
     bvh = BVHTree.FromObject(cap, bpy.context.evaluated_depsgraph_get())
     def pt(az, el, off):                                                              # Punkt auf der Haube plus Abstand
         d = dirv(az, el); hit = bvh.ray_cast(HC + d * 1.5, -d, 1.5)[0]
         return HC + d * (max((hit - HC).length if hit else 0.0, 0.24) + off)
-    def sk(az, el, off):                                                              # über dem Schädel (Stirn, Schläfe)
-        d = dirv(az, el)
-        r = 1.0 / math.sqrt((d.x / SKULL[0]) ** 2 + (d.y / SKULL[1]) ** 2 + (d.z / SKULL[2]) ** 2)
-        return HC + d * (r + off)
-    back = dict(thick=0.3, root=0.6, peak=0.35, hold=0.62, blunt=0.5, sq=2.2)
+    tipped = dict(root=0.55, peak=0.3, blunt=0.18, tip=1.0, sq=1.75)
+    up = HC + V((0, 0, 0.3))                                                          # Bezug für die abstehenden Strähnen
     locks = [
-        # Pony: große Strähne vom Scheitel links über die Stirn zur rechten Schläfe, dann an der Wange hinab
-        strand("Pony", [pt(34, 74, -0.02), pt(12, 62, 0.012), sk(-14, 44, 0.03), sk(-40, 26, 0.034), V((-0.205, -0.128, 1.62)),
-                        V((-0.218, -0.11, 1.52)), V((-0.212, -0.1, 1.44))], 0.082, thick=0.36, root=0.45, peak=0.3, hold=0.62, blunt=0.55, sq=2.2, n=26),
-        strand("Pony2", [pt(44, 70, -0.02), pt(20, 60, 0.014), sk(-4, 50, 0.032), sk(-26, 40, 0.036)], 0.058, thick=0.34, hold=0.45, blunt=0.45, sq=2.2),
-        # links: fällt glatt an der Wange vorbei bis zum Kiefer und über das Ohr
-        strand("VornL", [pt(56, 62, -0.02), sk(62, 40, 0.026), V((0.205, -0.085, 1.6)), V((0.214, -0.075, 1.5)), V((0.206, -0.065, 1.435))],
-               0.06, thick=0.42, hold=0.6, blunt=0.55, sq=2.2),
-        strand("SeiteL", [pt(80, 56, -0.02), pt(92, 30, 0.012), V((0.25, 0.0, 1.56)), V((0.245, 0.02, 1.47))], 0.085, thick=0.36, hold=0.6, blunt=0.55, sq=2.2),
-        strand("HintenL", [pt(118, 60, -0.02), pt(126, 28, 0.012), pt(134, -2, 0.014), pt(138, -18, 0.012)], 0.09, **back),
-        # rechts: zwei Strähnen hinter dem Ohr stehen nach außen
-        strand("FlickR1", [pt(-84, 52, -0.02), pt(-98, 26, 0.012), pt(-110, 6, 0.03), hair_pt(-121, -2, 0.34)], 0.06, thick=0.4, hold=0.4, blunt=0.4, sq=2.2),
-        strand("FlickR2", [pt(-108, 46, -0.02), pt(-120, 20, 0.012), pt(-130, 2, 0.03), hair_pt(-142, -8, 0.335)], 0.064, thick=0.4, hold=0.4, blunt=0.4, sq=2.2),
-        # Hinterkopf: breite Bahnen vom Wirbel bis knapp über den Kragen
-        strand("Rueck1", [pt(150, 70, -0.02), pt(150, 35, 0.01), pt(152, 0, 0.014), pt(152, -30, 0.012), pt(150, -42, 0.006)], 0.1, **back),
-        strand("Rueck2", [pt(172, 74, -0.02), pt(170, 38, 0.012), pt(170, 0, 0.016), pt(170, -32, 0.014), pt(169, -45, 0.006)], 0.1, **back),
-        strand("Rueck3", [pt(-170, 72, -0.02), pt(-168, 36, 0.012), pt(-166, 0, 0.016), pt(-165, -32, 0.014), pt(-164, -45, 0.006)], 0.1, **back),
-        strand("Rueck4", [pt(-148, 68, -0.02), pt(-146, 34, 0.012), pt(-144, 0, 0.014), pt(-143, -30, 0.012), pt(-142, -42, 0.006)], 0.1, **back),
-        strand("Rueck5", [pt(-128, 62, -0.02), pt(-130, 30, 0.012), pt(-132, 2, 0.014), pt(-132, -24, 0.012)], 0.09, **back),
-        # Scheitel: Volumen von der Stirn nach hinten
-        strand("Oben1", [pt(10, 66, -0.02), pt(40, 80, 0.012), pt(130, 82, 0.014), pt(160, 70, 0.0)], 0.1, thick=0.3, hold=0.7, blunt=0.6, sq=2.0),
-        strand("Oben2", [pt(-30, 62, -0.02), pt(-60, 76, 0.012), pt(-150, 80, 0.014), pt(-170, 66, 0.0)], 0.1, thick=0.3, hold=0.7, blunt=0.6, sq=2.0),
+        # Pony: vom Scheitel links schräg über die Stirn (Unterkante etwa z = 1,70 + 0,55 x), an der rechten Wange hinab
+        strand("Pony", [pt(40, 74, -0.02), front(0.1, 1.9, 0.03), front(-0.02, 1.81, 0.034), front(-0.12, 1.73, 0.034),
+                        front(-0.19, 1.65, 0.03), V((-0.222, -0.115, 1.56)), V((-0.218, -0.1, 1.46)), V((-0.19, -0.1, 1.37))],
+               0.088, thick=0.5, hold=0.72, n=30, **tipped),
+        strand("Pony2", [pt(18, 76, -0.02), front(0.04, 1.93, 0.03), front(-0.08, 1.87, 0.036), front(-0.19, 1.77, 0.034),
+                         V((-0.25, -0.07, 1.66)), V((-0.258, -0.04, 1.58))], 0.072, thick=0.4, hold=0.6, **tipped),
+        # links (+x): drei Strähnen fallen glatt bis zum Kiefer, die vorderen lassen die Stirn frei
+        strand("VornL", [pt(62, 64, -0.02), front(0.205, 1.76, 0.022), V((0.234, -0.1, 1.64)), V((0.252, -0.09, 1.53)), V((0.285, -0.075, 1.43))],
+               0.06, thick=0.5, hold=0.6, **tipped),
+        strand("SeiteL", [pt(82, 60, -0.02), pt(92, 28, 0.016), V((0.276, -0.02, 1.59)), V((0.295, 0.0, 1.52)), V((0.318, 0.02, 1.47))],
+               0.075, thick=0.5, hold=0.6, **tipped),
+        # rechts (-x): zwei Strähnen hinter dem Ohr stehen nach außen und biegen sich an der Spitze hoch
+        strand("FlickR1", [pt(-100, 50, -0.02), pt(-106, 22, 0.02), hair_pt(-112, -2, 0.31), hair_pt(-116, -10, 0.38), hair_pt(-119, -6, 0.44),
+                           hair_pt(-121, 6, 0.48)], 0.082, thick=0.5, hold=0.5, n=26, wdir=(0, 0.45, 1), **dict(tipped, sq=2.1)),
+        strand("FlickR2", [pt(-124, 48, -0.02), pt(-132, 18, 0.02), hair_pt(-136, -12, 0.31), hair_pt(-139, -24, 0.37), hair_pt(-141, -24, 0.43),
+                           hair_pt(-143, -14, 0.46)], 0.078, thick=0.5, hold=0.5, n=26, wdir=(0, 0.45, 1), **dict(tipped, sq=2.1)),
     ]
+    # Hinterkopf in zwei Lagen wie in der Vorlage: oben fünf breite Bahnen, die vom Wirbel aus leicht im Kreis schwingen und
+    # unter dem Brillenband enden; darunter sechs Strähnen bis in den Nacken, deren Spitzen nach außen schwingen
+    for k, az in enumerate((110, 145, 180, -145, -110)):
+        az0 = 180 + (az - (180 if az > 0 else -180)) * 0.25
+        locks.append(strand("Oben%d" % k, [pt(az0, 84, -0.025), pt(az + 18, 58, 0.012), pt(az + 8, 32, 0.022), pt(az, 6, 0.02)],
+                            0.105, thick=0.32, root=0.6, peak=0.3, hold=0.7, blunt=0.4, sq=2.3, n=22))
+    for k, (az, tip_el, curl) in enumerate(((104, -38, -12), (134, -52, -9), (164, -49, -5), (-166, -55, 5), (-136, -49, 9), (-106, -44, 12))):
+        locks.append(strand("Nacken%d" % k, [pt(az + 6, 30, -0.012), pt(az + 4, 8, 0.02), pt(az + 1, -16, 0.028), pt(az + curl * 0.4, -34, 0.026),
+                                              hair_pt(az + curl, tip_el, 0.298)],
+                            0.08, thick=0.32, root=0.55, peak=0.3, hold=0.45, blunt=0.12, tip=1.0, sq=2.0, n=24))
+    if os.environ.get("HAARDEBUG"):
+        for i, o in enumerate([cap] + locks):
+            o.data.materials.append(look("D%d" % i, [(0.95, 0.5, 0.6), (0.5, 0.8, 0.9), (0.9, 0.8, 0.4), (0.6, 0.9, 0.5), (0.8, 0.6, 0.95)][i % 5] if i else (0.7, 0.7, 0.7)))
+        return join_parts([cap] + locks, "Haare")
     g = join_parts([cap] + locks, "Haare")
-    finish_skin(g, 0.009, 1.0, smooth_it=3)
+    finish_skin(g, 0.0055, 1.0, smooth_it=2)
     return keep_largest(g)
-
-def hair_pt(az, el, r):
-    return HC + dirv(az, el) * r
 
 # ---------------------------------------------------------------- Gesicht
 
@@ -339,7 +355,7 @@ def face_parts(bvh, eye_m, mouth_m):
                 l[uvl].uv = uv[l.vert]
         eyes.append(give(finish("Auge%d" % s, bm), eye_m))
         pts = [on((0.035 + 0.12 * t) * s, 1.622 + 0.05 * t - 0.012 * t * t + (0.004 if s > 0 else 0.0), 0.012) for t in np.linspace(0, 1, 6)]
-        brows.append(sweep("Braue%d" % s, pts, [0.013, 0.0165, 0.0165, 0.0155, 0.0135, 0.009], segs=8, flat=0.55))
+        brows.append(sweep("Braue%d" % s, pts, [0.016, 0.02, 0.021, 0.02, 0.017, 0.011], segs=8, flat=0.5))
     # Grinsen: oben fast gerade, unten ein runder Bogen; ihr linker Mundwinkel (+x) sitzt etwas höher (frech)
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); grid = []; nu, nv = 14, 6
     for i in range(nu + 1):
@@ -405,22 +421,22 @@ def goggles(bvh_hair):
     brass, lens, leather = [], [], []
     centers = []
     for s in (1, -1):
-        n = V((0.16 * s, -0.84, 0.52)).normalized()
-        hit = bvh_hair.ray_cast(V((0.1 * s, -1.5, GOG_Z)), V((0, 1, 0)), 3.0)[0]
-        c = V((0.1 * s, hit.y - 0.036, GOG_Z))
+        n = V((0.17 * s, -0.8, 0.56)).normalized()
+        hit = bvh_hair.ray_cast(V((0.12 * s, -1.5, GOG_Z)), V((0, 1, 0)), 3.0)[0]
+        c = V((0.12 * s, hit.y - 0.04, GOG_Z))
         u, v, _ = frame_of(n)
-        brass.append(drum("Becher%d" % s, c - n * 0.004, n, 0.07, 0.026, bevel=0.01, R2=0.064))
-        brass.append(torus("Fassung%d" % s, c + n * 0.024, n, 0.07, 0.019, n=24, m=8))
-        lens.append(ellip("Glas%d" % s, c + n * 0.02, (0.06, 0.06, 0.02), (u, v, n), segs=(24, 10)))
-        blk = c + u * (0.088 * s) + v * 0.0
+        brass.append(drum("Becher%d" % s, c - n * 0.004, n, 0.08, 0.028, bevel=0.01, R2=0.073))
+        brass.append(torus("Fassung%d" % s, c + n * 0.026, n, 0.08, 0.022, n=24, m=8))
+        lens.append(ellip("Glas%d" % s, c + n * 0.022, (0.068, 0.068, 0.022), (u, v, n), segs=(18, 8)))
+        blk = c + u * (0.102 * s) + v * 0.0
         brass.append(oriented_box("Beschlag%d" % s, blk - n * 0.005, (u, v, n), (0.016, 0.024, 0.02), 0.006, segs=2))
         centers.append((c, n, u, v))
     (cl, nl, ul, vl), (cr, nr, ur, vr) = centers
-    a = cl - ul * 0.064 + nl * 0.01; b = cr + ur * 0.064 + nr * 0.01
+    a = cl - ul * 0.074 + nl * 0.01; b = cr + ur * 0.074 + nr * 0.01
     leather.append(sweep("Steg", [a, (a + b) / 2 + V((0, -0.006, 0.014)), b], [0.012] * 3, segs=8, flat=0.6))
     # Band: rundum über das Haar, vorn auf Höhe der Beschläge, hinten tiefer
     pts, nrm = [], []
-    ends = [cl + ul * 0.1, cr - ur * 0.1]
+    ends = [cl + ul * 0.115, cr - ur * 0.115]
     a0 = math.degrees(math.atan2(ends[0].x, -ends[0].y)); a1 = 360 - a0
     for az in np.linspace(a0, a1, 34):
         z = 1.72 + (ends[0].z - 1.72) * (1 + math.cos(math.radians(az))) / (1 + math.cos(math.radians(a0)))   # hinten 1,72
@@ -435,13 +451,13 @@ def goggles(bvh_hair):
     return brass, lens, leather, pts, nrm
 
 def hair_clip(bvh_hair):
-    """kleine rosa Kristallspange mit Messingring über dem rechten Ohr, schräg nach oben gerichtet"""
-    d0 = dirv(-102, 14)
+    """rosa Kristallspange mit Messingring über dem rechten Ohr, schräg nach oben hinten gerichtet"""
+    d0 = dirv(-96, 16)
     hit, n, _, _ = bvh_hair.ray_cast(HC + d0 * 1.0, -d0, 1.0)
-    base = hit + n * 0.012
-    d = V((0.12, 0.28, 1.0)); d = (d - n * d.dot(n)).normalized()
-    cr = prism("Spange", base - d * 0.045, d, 0.06, 0.022, tip=1.3, sides=6, sink=0.0, both=True)
-    ring = torus("Spangenring", base - d * 0.012, d, 0.028, 0.009, n=16, m=6)
+    base = hit + n * 0.024
+    d = V((-0.65, 0.2, 0.75)); d = (d - n * d.dot(n) * 0.75).normalized()
+    cr = prism("Spange", base - d * 0.07, d, 0.1, 0.034, tip=1.3, sides=6, sink=0.0, both=True)
+    ring = torus("Spangenring", base - d * 0.026, d, 0.04, 0.013, n=18, m=8)
     return cr, ring
 
 # ---------------------------------------------------------------- Jacke
@@ -510,7 +526,7 @@ def jacket_parts(grid, bvh_j):
 def sleeve(s):
     """kurzer roter Ärmel ab der Schulter bis zum dicken cremefarbenen Aufschlag über dem Ellbogen"""
     sh, el = side(J["shoulder"], s), side(J["elbow"], s); u = (el - sh).normalized()
-    red = blob("Aermel", [("e", sh + V((0.005 * s, 0, 0.0)), (0.1, 0.104, 0.1)), ("c", sh, sh + u * SLEEVE_END, 0.088)], voxel=0.011, smooth=5)
+    red = blob("Aermel", [("e", sh + V((0.01 * s, 0, -0.03)), (0.09, 0.095, 0.078)), ("c", sh, sh + u * SLEEVE_END, 0.088)], voxel=0.011, smooth=5)
     cuff = drum("Aufschlag", sh + u * (SLEEVE_END + 0.03), u, 0.096, 0.042, bevel=0.03)
     return red, cuff
 
@@ -549,10 +565,10 @@ def belt_parts(bvh):
     for i, x in enumerate((-0.082, -0.126, -0.17)):
         hit, n = hit_from(bvh, V((x, -1.0, 0.77)), (0, 1, 0), 0.0)
         c = hit + n * 0.026 + V((0, 0, 0.0))
-        glass.append(drum("Glas%d" % i, c, (0, 0, 1), 0.02, 0.046, bevel=0.006, n=14))
+        glass.append(drum("Glas%d" % i, c, (0, 0, 1), 0.02, 0.046, bevel=0.006, n=10))
         brass += [drum("KappeO%d" % i, c + V((0, 0, 0.054)), (0, 0, 1), 0.023, 0.012, bevel=0.004, n=14),
                   drum("KappeU%d" % i, c - V((0, 0, 0.052)), (0, 0, 1), 0.022, 0.009, bevel=0.004, n=14),
-                  drum("Stopfen%d" % i, c + V((0, 0, 0.072)), (0, 0, 1), 0.011, 0.008, bevel=0.003, n=10)]
+                  drum("Stopfen%d" % i, c + V((0, 0, 0.072)), (0, 0, 1), 0.011, 0.008, bevel=0.0, n=8)]
     return leather, brass, glass
 
 def knee_pad(s, bvh):
@@ -575,25 +591,34 @@ def boot(s):
     sole = rounded_box("Sohle", (x, -0.12, 0.036), (0.126, 0.19, 0.036), 0.024)
     heel = rounded_box("Absatz", (x, 0.055, 0.042), (0.118, 0.075, 0.042), 0.022)
     cuff = drum("Stulpe", (x, 0.005, 0.31), (0, 0, 1), 0.126, 0.068, bevel=0.024, R2=0.138)
-    # Kristallkappe: niedrige facettierte Kuppel nach vorn, hinten offen an der Messingfassung
-    c = V((x, -0.175, 0.085)); bm = bmesh.new(); rings = []
-    for i, t in enumerate((0.0, 0.42, 0.78)):
+    # Kristallkappe: facettierte Schale, die der Zehenspitze im Abstand folgt (immer sichtbar), unten auf der Sohle;
+    # hinten schließt sie mit einer breiten Messingfassung quer über den Fuß ab
+    bvh_u = BVHTree.FromObject(up_, bpy.context.evaluated_depsgraph_get())
+    c0 = V((x, -0.16, 0.085)); A = V((0, -0.93, 0.36)).normalized(); P1 = V((1, 0, 0)); P2 = A.cross(P1)
+    bm = bmesh.new(); rings = []
+    nph = 10
+    for th in (0.0, 22.0, 44.0, 64.0):
         ring = []
-        for k in range(9):
-            a = math.radians(-20 + 220 * k / 8)
-            rr = math.cos(t * math.pi / 2)
-            ring.append(bm.verts.new(c + V((0.122 * rr * math.cos(a), -0.15 * math.sin(t * math.pi / 2), 0.088 * rr * math.sin(a)))))
+        for k in range(nph if th > 0 else 1):
+            ph = 2 * math.pi * k / nph + 0.3
+            d = (A * math.cos(math.radians(th)) + (P1 * math.cos(ph) + P2 * math.sin(ph)) * math.sin(math.radians(th))).normalized()
+            hit, nn, _, _ = bvh_u.ray_cast(c0, d, 1.0)
+            q = (hit if hit is not None else c0 + d * 0.12) + d * 0.016
+            q.z = max(q.z, 0.07)
+            ring.append(bm.verts.new(q))
         rings.append(ring)
-    tipv = bm.verts.new(c + V((0, -0.155, 0.03)))
-    for r0, r1 in zip(rings, rings[1:]):
-        for k in range(8):
-            bm.faces.new([r0[k], r0[k + 1], r1[k + 1], r1[k]])
-    for k in range(8):
-        bm.faces.new([rings[-1][k], rings[-1][k + 1], tipv])
-    bm.faces.new([rings[0][k] for k in range(9)][::-1] + [])
+    for k in range(nph):
+        j = (k + 1) % nph
+        bm.faces.new([rings[0][0], rings[1][k], rings[1][j]])
+        for r0, r1 in zip(rings[1:], rings[2:]):
+            bm.faces.new([r0[k], r1[k], r1[j], r0[j]])
+    edge = [V(v.co) for v in rings[-1]]
     cap = finish("Zehenkappe", bm, smooth=False)
-    pts = [c + V((0.124 * math.cos(math.radians(a)), 0.0, 0.09 * math.sin(math.radians(a)))) for a in np.linspace(-20, 200, 16)]
-    rim = sweep("Kappenfassung", pts, [0.017] * len(pts), segs=8, flat=0.7, flat_axis=(0, 1, 0))
+    # Fassung nur hinten und seitlich über dem Fuß (unten sitzt die Kappe auf der Sohle): der Bogen der oberen Randpunkte
+    k0 = min(range(nph), key=lambda k: edge[k].z)
+    arc = [edge[(k0 + k) % nph] for k in range(1, nph)]
+    arc = [arc[0] + (arc[0] - arc[1]) * 0.25] + arc + [arc[-1] + (arc[-1] - arc[-2]) * 0.25]
+    rim = sweep("Kappenfassung", [V((q.x, q.y, max(q.z, 0.085))) for q in arc], [0.016] * len(arc), segs=8)
     out = [up_, sole, heel, cuff, cap, rim]
     if s < 0:
         out = [mirror_x(o) for o in out]
@@ -601,33 +626,34 @@ def boot(s):
 
 # ---------------------------------------------------------------- Schulterpolster mit drei Kristallen (links)
 
-def shoulder_pad(bvh_j):
-    hit, n0, _, _ = bvh_j.ray_cast(V((0.205, 0.0, 2.0)), V((0, 0, -1)), 3.0)
-    n = V((0.5, 0.0, 0.87)).normalized()
+def shoulder_pad(bvh_j, bvh_s):
+    """Lederpolster oben auf der linken Schulter (liegt auf Jacke und Ärmel, was höher ist), Messingrand, drei Kristalle"""
+    hits = [b.ray_cast(V((0.25, 0.0, 2.0)), V((0, 0, -1)), 3.0)[0] for b in (bvh_j, bvh_s)]
+    hit = max([h for h in hits if h is not None], key=lambda h: h.z)
+    n = V((0.55, 0.0, 0.83)).normalized()
     v = V((0, 1, 0)); u = v.cross(n).normalized(); v = n.cross(u)
-    c = hit + n * 0.012
-    pad = ellip("Polster", c, (0.11, 0.098, 0.034), (u, v, n), segs=(24, 12))
-    rim = loop_frame("Polsterrand", [c + (u * (0.104 * math.cos(a)) + v * (0.092 * math.sin(a))) + n * 0.006 for a in np.linspace(0, 2 * math.pi, 33)[:-1]],
-                     n, 0.014, 0.016)
+    c = hit + n * 0.046                             # über dem Ärmel: im Anschlag hebt sich die Schulterkugel an
+    pad = ellip("Polster", c, (0.12, 0.104, 0.036), (u, v, n), segs=(24, 12))
+    rim = loop_frame("Polsterrand", [c + (u * (0.114 * math.cos(a)) + v * (0.098 * math.sin(a))) + n * 0.006 for a in np.linspace(0, 2 * math.pi, 33)[:-1]],
+                     n, 0.015, 0.017)
     top = c + n * 0.03
-    cyan = [prism("KristallC", top + v * 0.004 - u * 0.012, (n + u * 0.12 - v * 0.04).normalized(), 0.085, 0.034, tip=1.05, twist=0.3)]
-    pink = [prism("KristallP1", top - v * 0.058 + u * 0.004, (n - v * 0.42 + u * 0.08).normalized(), 0.045, 0.027, tip=1.0, twist=0.8),
-            prism("KristallP2", top + v * 0.06 + u * 0.01, (n + v * 0.45 + u * 0.12).normalized(), 0.052, 0.027, tip=1.0, twist=0.1)]
+    cyan = [prism("KristallC", top + v * 0.004 - u * 0.012, (n + u * 0.12 - v * 0.04).normalized(), 0.1, 0.042, tip=1.05, twist=0.3)]
+    pink = [prism("KristallP1", top - v * 0.066 + u * 0.004, (n - v * 0.42 + u * 0.08).normalized(), 0.058, 0.032, tip=1.0, twist=0.8),
+            prism("KristallP2", top + v * 0.068 + u * 0.01, (n + v * 0.45 + u * 0.12).normalized(), 0.064, 0.032, tip=1.0, twist=0.1)]
     return [pad], [rim], cyan, pink
 
 # ---------------------------------------------------------------- Splitterarmbrust
 
-CB_K = 1.2                                      # Maßstab der Armbrust
+CB_K = 1.3                                      # Maßstab der Armbrust
 # im eigenen Maß (vor CB_K): x nach rechts außen (Schützensicht), y nach vorn = Schussrichtung, z nach oben; Ursprung im
 # Schaft über dem Griff. Bogen und Sehne liegen in der Ebene x = BOW_X (außen), damit die untere Sehne nicht durch den
 # Schaft läuft und die Stützhand frei bleibt.
 BOW_X, BOW_C, BOW_R = 0.066, 0.2, 0.18
 NOCK = V((BOW_X, 0.072, 0.04))                  # gespannter Sehnenpunkt auf der Schiene
 NOCK_FREE = 0.2 + BOW_R * math.cos(math.radians(98))   # entspannt: Sehne gerade zwischen den Endkappen
-STAR_C = V((0.0, 0.112, 0.064))                 # eingelegter Stern, steht in der Schiene vor dem Mitnehmer
+STAR_C = V((0.0, 0.114, 0.052))                 # eingelegter Stern, liegt flach auf der Schiene vor dem Mitnehmer
 MUZZLE_L = V((0.0, 0.39, 0.04))
 GRIP_C = V((0.0, -0.026, -0.09))                # Mitte des Pistolengriffs
-SUPPORT_C = V((-0.006, 0.272, -0.034))          # hier liegt der Schaft in der linken Hand
 
 def weapon_parts():
     """Brauner kompakter Schaft, Pistolengriff, Messingschiene, versetzte Munitionskassette mit Sichtfenster und drei
@@ -668,7 +694,7 @@ def weapon_parts():
     P["nock"].append(finish("Mitnehmer", bm, smooth=False))
     for e in (arc[0], arc[-1]):
         P["string"].append(sweep("Sehne", [e.lerp(NOCK, t) for t in np.linspace(0, 1, 9)], [0.0055] * 9, segs=6))
-    st, mid = star4("Stern", STAR_C, (1, 0, 0), (0, 0, 1), 0.028, 0.0095, 0.008)
+    st, mid = star4("Stern", STAR_C, (0, 0, 1), (0, 1, 0), 0.028, 0.0095, 0.008)
     P["star"].append(st); P["starmid"].append(mid)
     for objs in P.values():
         for o in objs:
@@ -685,8 +711,10 @@ def string_weights(o, cap, nock):
 
 # ---------------------------------------------------------------- Haltung
 
-AIM_O = V((-0.1, -0.215, 1.045))                # Ursprung der Armbrust im Anschlag (Welt)
-AIM_YAW = 9.0                                   # Mündung leicht nach innen
+AIM_O = V((-0.33, -0.28, 1.2))                  # Ursprung der Armbrust im Anschlag (Welt): rechts neben der Brust wie in der
+AIM_YAW = -22.0                                 # Spielansicht der Vorlage, Mündung eine Spur nach außen
+AIM_KW = dict(twist=-3.0, lean=4.0)             # Oberkörper dreht sich zur Armbrust und neigt sich leicht vor
+SUPPORT_L = V((-0.045, 0.06, -0.02))            # hier stützt die linke Hand den Schaft (innen, unter der Schiene, vor dem Abzug)
 HAND_FRAMES_REST = {}
 
 def weapon_matrix(o=None, yaw=AIM_YAW, pitch=0.0, roll=0.0):
@@ -703,9 +731,9 @@ def grip_targets(M):
     F = (R3 @ V((0, math.cos(math.radians(22)), -math.sin(math.radians(22))))).normalized()
     B = (R3 @ V((1, 0, 0))).normalized()
     wr = gc - F * (0.082 * k) + B * (0.034 * k + 0.03)
-    sc = M @ (SUPPORT_C * CB_K)
-    F2 = (R3 @ V((0.22, 1.0, 0.0))).normalized(); B2 = (R3 @ V((0, 0, -1))).normalized()
-    wl = sc - F2 * (0.07 * k) + B2 * (0.034 * k + 0.006)                 # Handfläche liegt unter dem Schaft
+    sc = M @ (SUPPORT_L * CB_K)
+    F2 = (R3 @ V((0, 0.6, -0.8))).normalized(); B2 = (R3 @ V((-1, 0, 0))).normalized()
+    wl = sc + B2 * (0.034 * k + 0.004) - F2 * (0.06 * k)                 # Handfläche innen am Schaft, Finger greifen darunter
     return (wr, F, B), (wl, F2, B2)
 
 def pose_base(arm, breathe=0.0, lean=0.0, twist=0.0, hop=0.0, sway=0.0, nod=0.0, look=0.0):
@@ -727,8 +755,17 @@ def aim_pose(arm, M=None, **kw):
     M = M if M is not None else weapon_matrix()
     (wr, F, B), (wl, F2, B2) = grip_targets(M)
     reach(arm, ".R", wr, (-0.7, 0.55, -0.45)); turn_hand(arm, ".R", F, B)
-    reach(arm, ".L", wl, (0.85, 0.1, -0.5)); turn_hand(arm, ".L", F2, B2)
+    reach(arm, ".L", wl, (0.5, -0.35, -0.8)); turn_hand(arm, ".L", F2, B2)
     return M
+
+def reach_report(arm, M):
+    """Prüfung: wie weit die Arme im Anschlag gestreckt sind (über 0,97 erreicht die Hand den Griff nicht mehr sicher)"""
+    (wr, _, _), (wl, _, _) = grip_targets(M)
+    out = []
+    for sfx, w in ((".R", wr), (".L", wl)):
+        a = arm.data.bones["UpperArm" + sfx].length + arm.data.bones["ForeArm" + sfx].length
+        out.append("%s %.2f" % (sfx, (w - bone_head(arm, "UpperArm" + sfx)).length / a))
+    return " ".join(out)
 
 def rest_of(arm, M):
     """Ruhelage (an Hand.R starr) eines Teils, das in der jetzigen Haltung bei M liegt"""
@@ -799,13 +836,15 @@ def build(out):
         follow += [(pad, T_LEATHER), (rim, T_BRASS)]
     for o, t in follow:
         mark(o, t, G_BODY); copy_weights(o, body); parts.append(o)
-    pd, pr, pc, pp = shoulder_pad(bvh_j)
+    sleeves = {sg: sleeve(sg) for sg in (1, -1)}
+    pd, pr, pc, pp = shoulder_pad(bvh_j, BVHTree.FromObject(sleeves[1][0], bpy.context.evaluated_depsgraph_get()))
     parts += [mark(o, T_LEATHER, G_BODY, "Shoulder.L") for o in pd] + [mark(o, T_BRASS, G_BODY, "Shoulder.L") for o in pr]
     parts += [mark(o, T_CYAN, G_BODY, "Shoulder.L") for o in pc] + [mark(o, T_PINK, G_BODY, "Shoulder.L") for o in pp]
     for s, sfx in ((1, ".L"), (-1, ".R")):
-        red, cuff = sleeve(s)
+        red, cuff = sleeves[s]
+        red = to_tris(red, 700)
         parts += [mark(red, T_JACKET, G_BODY, "UpperArm" + sfx), mark(cuff, T_CREAM, G_BODY, "UpperArm" + sfx)]
-        parts.append(mark(forearm(s), T_SKIN, G_BODY))
+        parts.append(mark(to_tris(forearm(s), 500), T_SKIN, G_BODY))
         b_up, b_sole, b_heel, b_cuff, b_cap, b_rim = boot(s)
         parts += [mark(to_tris(b_up, 900), T_BOOT, G_BODY, "Foot" + sfx), mark(b_sole, T_SOLE, G_BODY, "Foot" + sfx), mark(b_heel, T_SOLE, G_BODY, "Foot" + sfx),
                   mark(b_cuff, T_BOOT, G_BODY, "Leg" + sfx), mark(b_cap, T_CYAN, G_BODY, "Foot" + sfx), mark(b_rim, T_BRASS, G_BODY, "Foot" + sfx)]
@@ -824,23 +863,18 @@ def build(out):
         grp = G_HANDL if s > 0 else G_HANDR
         parts.append(mark(h, T_CREAM, grp, "Hand" + sfx))
         parts.append(mark(drum("Bund", wr - Y * 0.012, Y, 0.058, 0.026, bevel=0.012, R2=0.064), T_CREAM, grp, "ForeArm" + sfx))
+    if os.environ.get("TEILE"):
+        cnt = {}
+        for o in parts:
+            key = o.name.rstrip(".0123456789")
+            cnt[key] = cnt.get(key, 0) + sum(len(p.vertices) - 2 for p in o.data.polygons)
+        print("TEILE", sorted(cnt.items(), key=lambda kv: -kv[1])[:24])
     g = join_parts(parts, "Jaspa")
-    for p in g.data.polygons:
-        p.use_smooth = True
-    if form:
-        flat_materials(g)
-    else:
-        g.data.materials.clear()
-        g.data.materials.append(image_material("Jaspa", int(os.environ.get("TEXTUR", "2048")), color=(0.8, 0.5, 0.5), rough=0.6))
-        bpy.ops.object.select_all(action='DESELECT'); g.select_set(True); bpy.context.view_layer.objects.active = g
-        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-        bpy.ops.uv.smart_project(angle_limit=math.radians(34), island_margin=0.004); bpy.ops.object.mode_set(mode='OBJECT')
-        paint(g)
-    g = join_parts([g] + [mark(o, T_EYE, G_HEAD, "Head") for o in eyes] + [mark(mouth, T_MOUTHD, G_HEAD, "Head")], "Jaspa")
     # Armbrust: im Anschlag bauen und in die Ruhelage der rechten Hand zurückrechnen (hängt starr an ihr)
     bpy.context.scene.render.fps = FPS
     reset_pose(arm)
-    M = aim_pose(arm)
+    M = aim_pose(arm, **AIM_KW)
+    print("STRECKUNG", reach_report(arm, M))
     rest = rest_of(arm, M)
     W = weapon_parts()
     wparts = []
@@ -862,11 +896,26 @@ def build(out):
         o.data.transform(rest); o.data.update()
         mark(o, T_STRING, G_WEAPON); string_weights(o, cap, nock_rest)
     wobj = join_parts([o for o, _, _ in wparts] + W["string"], "Armbrust")
+    # Kristalle bleiben facettiert, alles andere weich
+    for o in (g, wobj):
+        tg = np.rint(part_tags(o)).astype(int)
+        for p in o.data.polygons:
+            p.use_smooth = tg[p.vertices[0]] not in (T_CYAN, T_PINK)
     if form:
-        flat_materials(wobj)
+        flat_materials(g); flat_materials(wobj)
+        g = join_parts([g, wobj], "Jaspa")
     else:
-        paint_weapon(wobj)
-    g = join_parts([g, wobj], "Jaspa")
+        # Verdeckung getrennt: in der Ruhelage hängt die Armbrust neben dem Bein, das soll keine Schatten auf beide werfen
+        ao = np.concatenate([vertex_ao(g, rays=16, dist=0.26), vertex_ao(wobj, rays=12, dist=0.12)])
+        g = join_parts([g, wobj], "Jaspa")
+        g.data.materials.clear()
+        g.data.materials.append(image_material("Jaspa", int(os.environ.get("TEXTUR", "2048")), color=(0.8, 0.5, 0.5), rough=0.6))
+        bpy.ops.object.select_all(action='DESELECT'); g.select_set(True); bpy.context.view_layer.objects.active = g
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=math.radians(34), island_margin=0.004); bpy.ops.object.mode_set(mode='OBJECT')
+        paint(g, ao, rest, M)
+        split_materials(g)
+    g = join_parts([g] + [mark(o, T_EYE, G_HEAD, "Head") for o in eyes] + [mark(mouth, T_MOUTHD, G_HEAD, "Head")], "Jaspa")
     g.parent = arm; md = g.modifiers.new("Armature", 'ARMATURE'); md.object = arm
     animate(arm)
     reset_pose(arm)
@@ -909,7 +958,7 @@ def animate(arm):
     S = lambda t, ph=0.0: math.sin((t - ph) * 2 * math.pi)
     def aim(recoil=0.0, drawn=1.0, star=True, **kw):
         M = weapon_matrix(AIM_O + V((0.0, 0.05 * recoil, 0.012 * recoil)), pitch=7.0 * recoil)
-        aim_pose(arm, M, lean=-2.5 * recoil + kw.pop("lean", 0.0), **kw)
+        aim_pose(arm, M, lean=AIM_KW["lean"] - 2.5 * recoil + kw.pop("lean", 0.0), twist=AIM_KW["twist"] + kw.pop("twist", 0.0), **kw)
         set_string(arm, drawn, star)
     idle = [(i * 4, (lambda t=i / 12.0: aim(breathe=1.2 * S(t), sway=S(t, 0.2), nod=0.8 * S(t, 0.1)))) for i in range(13)]
     pose = [(i * 6, (lambda t=i / 8.0: aim(breathe=1.0 * S(t), sway=0.6 * S(t, 0.2), look=4 * S(t, 0.3)))) for i in range(9)]
@@ -930,13 +979,140 @@ def animate(arm):
     win = [(i * 6, (lambda t=i / 8.0: cheer(t))) for i in range(9)]
     make_actions_scale(arm, [("Idle", idle), ("Pose", pose), ("Shoot", shoot), ("Victory", win)])
 
-# ---------------------------------------------------------------- Bemalung (folgt nach der Formprüfung)
+# ---------------------------------------------------------------- Bemalung
 
-def paint(g):
-    raise RuntimeError("Bemalung noch nicht gebaut: STUFE=form verwenden")
+# Farben aus dem Referenzblatt (je dunkel, mittel, hell): Rosenquarz-Rosa, Jaspis-Rot, Creme, Schieferblaugrau, Messing,
+# Kristall-Cyan, braunes Leder
+SKIN = ((0.8, 0.47, 0.37), (0.97, 0.71, 0.56), (1.0, 0.86, 0.73))
+HAIR = ((0.66, 0.2, 0.4), (0.93, 0.42, 0.58), (1.0, 0.67, 0.77))
+JACK = ((0.42, 0.08, 0.09), (0.74, 0.19, 0.17), (0.94, 0.42, 0.33))
+CREAM = ((0.72, 0.6, 0.46), (0.93, 0.84, 0.68), (1.0, 0.97, 0.88))
+PANTS = ((0.14, 0.14, 0.24), (0.29, 0.3, 0.44), (0.46, 0.48, 0.63))
+LEATH = ((0.24, 0.11, 0.06), (0.46, 0.25, 0.14), (0.67, 0.43, 0.27))
+BOOT = ((0.32, 0.15, 0.08), (0.6, 0.32, 0.19), (0.82, 0.53, 0.35))
+SOLE = ((0.15, 0.07, 0.04), (0.29, 0.15, 0.08), (0.45, 0.27, 0.16))
+BRASS = ((0.46, 0.26, 0.05), (0.86, 0.61, 0.2), (1.0, 0.89, 0.52))
+CYAN = ((0.1, 0.45, 0.66), (0.3, 0.82, 0.94), (0.82, 1.0, 1.0))
+PINK = ((0.62, 0.22, 0.4), (0.94, 0.5, 0.68), (1.0, 0.81, 0.89))
+WOOD = ((0.2, 0.09, 0.05), (0.41, 0.21, 0.12), (0.62, 0.36, 0.22))
 
-def paint_weapon(o):
-    raise RuntimeError("Bemalung noch nicht gebaut: STUFE=form verwenden")
+def bleed(col, cov, n=8):
+    """Farbe über die Ränder der Abwicklungsstücke hinauslaufen lassen, damit an den Nähten keine Grundfarbe durchblitzt"""
+    col = np.array(col, dtype=np.float32); cov = cov.copy()
+    for _ in range(n):
+        acc = np.zeros_like(col); cnt = np.zeros(cov.shape, dtype=np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            c = np.roll(cov, (dy, dx), (0, 1)); acc += np.roll(col, (dy, dx), (0, 1)) * c[..., None]; cnt += c
+        new = (~cov) & (cnt > 0)
+        col[new] = acc[new] / cnt[new][:, None]; cov = cov | new
+    return col, cov
+
+def part_groups(g):
+    v = np.zeros(len(g.data.vertices), np.float32)
+    g.data.attributes["gruppe"].data.foreach_get("value", v)
+    return v
+
+def paint(g, ao, wrest, waim):
+    """Comic-Bemalung im Raum: drei Töne je Farbe nach der Lichtrichtung, Verdeckung in den Fugen (Haarsträhnen, Kanten),
+    wenige gemalte Einzelheiten (Knopfleiste am Hemd, Rückennaht, Wangenröte, Holzmaserung, Sohlenprofil). Die Armbrust
+    wird in ihrem eigenen Maß und mit dem Licht aus dem Anschlag bemalt."""
+    T = texels(g); P, N, cov = T["P"], T["N"], T["cov"]
+    AO = texel_values(T, ao)
+    TG = np.rint(texel_values(T, part_tags(g))).astype(int)
+    weapon = np.rint(texel_values(T, part_groups(g))).astype(int) == G_WEAPON
+    Wi = wrest.inverted(); A = np.array(Wi.to_3x3(), np.float32); t0 = np.array(tuple(Wi.translation), np.float32)
+    PL = (P @ A.T + t0) / CB_K                                                       # Lage im Maß der Armbrust
+    Rn = np.array(waim.to_3x3() @ wrest.to_3x3().inverted(), np.float32)
+    N = np.where(weapon[..., None], N @ Rn.T, N)
+    x, y, z = P[..., 0], P[..., 1], P[..., 2]; ax = np.abs(x)
+    lit = smoothstep(0.05, 0.95, np.clip(N[..., 2] * 0.42 + 0.5 - 0.12 * N[..., 1], 0, 1))
+    occ = np.clip(AO * 2.2, 0, 1) ** 0.85
+    sel = lambda t: ((TG == t) & cov).astype(np.float32)
+    col = np.zeros(P.shape, np.float32); em = np.zeros(P.shape, np.float32)
+    def lay(mask, c):
+        nonlocal col
+        col = col * (1 - mask[..., None]) + c * mask[..., None]
+    tone = lambda c3, dark, k=0.45: mix(three(c3[0], c3[1], c3[2], lit), dark, k * occ)
+    skin = tone(SKIN, (0.62, 0.32, 0.26), 0.4)
+    # ---- Rumpf: Hemd (Knopfleiste mit drei Knöpfen), Hals, Hose
+    bd = sel(T_PANTS)
+    rxy = np.hypot(x, y - 0.005)
+    neck = ((z > 1.305) & (rxy < 0.085)).astype(np.float32) * bd
+    pants = (z < BELT_Z + 0.02).astype(np.float32) * bd
+    sh = tone(CREAM, (0.5, 0.38, 0.27))
+    front = (N[..., 1] < -0.3) & (y < 0)
+    sh = mix(sh, CREAM[0], 0.6 * smoothstep(0.005, 0.002, ax) * front * (z > 1.13) * (z < 1.3))                       # Knopfleiste
+    for bz in (1.27, 1.22, 1.17):
+        sh = mix(sh, (0.42, 0.25, 0.15), 0.95 * smoothstep(0.011, 0.007, np.hypot(x, z - bz)) * front)
+    sh = mix(sh, CREAM[0], 0.5 * smoothstep(0.006, 0.002, np.abs(z + 0.08 * rxy - 1.3)) * (rxy < 0.1))                    # Kragensteg
+    lay(bd, sh)
+    pc = tone(PANTS, (0.08, 0.08, 0.14))
+    pc = mix(pc, PANTS[0], 0.3 * smoothstep(0.5, 0.75, fbm3(P * f3((1.0, 1.0, 2.6)), 5.0, 21, 3)))                       # weiche Falten
+    pc = mix(pc, PANTS[0], 0.45 * smoothstep(0.006, 0.002, np.abs(ax - 0.11 - 0.06 * (0.78 - z))) * (np.abs(N[..., 1]) < 0.45) * (z < 0.78))   # Seitennaht
+    lay(pants, pc)
+    lay(neck, skin)
+    # ---- Haut: Kopf, Ohren, Unterarme; Wangen leicht gerötet
+    sk = sel(T_SKIN)
+    blush = smoothstep(0.055, 0.0, np.hypot(ax - 0.125, (z - 1.5) * 1.3)) * (y < -0.1)
+    lay(sk, mix(skin, (0.98, 0.5, 0.5), 0.32 * blush))
+    lay(sel(T_BROW), tone(((0.12, 0.06, 0.04), (0.25, 0.13, 0.09), (0.4, 0.23, 0.16)), (0.08, 0.04, 0.03), 0.3))
+    # ---- Haare: rosa, tiefe Fugen zwischen den Strähnen, oben ein heller Glanz
+    hc = tone(HAIR, (0.42, 0.08, 0.24), 0.6)
+    hc = mix(hc, HAIR[2], 0.35 * smoothstep(0.55, 0.85, lit) * smoothstep(0.6, 0.75, fbm3(P * f3((3.0, 3.0, 1.0)), 9.0, 5, 3)))
+    lay(sel(T_HAIR), hc)
+    # ---- Jacke: Jaspis-Rot, Mittelnaht am Rücken
+    jc = tone(JACK, (0.26, 0.04, 0.05), 0.5)
+    back = (N[..., 1] > 0.3) & (z < 1.25) & (ax < 0.2)
+    jc = mix(jc, JACK[0], 0.7 * smoothstep(0.006, 0.002, ax) * back)
+    lay(sel(T_JACKET), jc)
+    lay(sel(T_CREAM), tone(CREAM, (0.5, 0.38, 0.27)))
+    lay(sel(T_SHIRT), tone(CREAM, (0.5, 0.38, 0.27)))
+    # ---- Leder, Stiefel, Sohle
+    lc = tone(LEATH, (0.14, 0.06, 0.03), 0.5)
+    lc = mix(lc, LEATH[0], 0.2 * smoothstep(0.5, 0.75, fbm3(P * f3((1.0, 1.0, 1.6)), 7.0, 3, 3)))
+    lay(sel(T_LEATHER), lc)
+    lay(sel(T_BOOT), tone(BOOT, (0.18, 0.08, 0.04), 0.5))
+    so = tone(SOLE, (0.08, 0.03, 0.02), 0.4)
+    so = mix(so, (0.08, 0.03, 0.02), 0.8 * (z < 0.035) * smoothstep(0.45, 0.8, 0.5 + 0.5 * np.sin(y * 70)) * (np.abs(N[..., 2]) < 0.6))   # Profil
+    lay(sel(T_SOLE), so)
+    # ---- Messing, Kristalle, Gläser
+    lay(sel(T_BRASS), tone(BRASS, (0.3, 0.16, 0.03), 0.35))
+    cy = sel(T_CYAN); cc = three(CYAN[0], CYAN[1], CYAN[2], lit)
+    lay(cy, cc); em += cc * (0.22 * cy)[..., None]
+    pk = sel(T_PINK); pcol = three(PINK[0], PINK[1], PINK[2], lit)
+    lay(pk, pcol); em += pcol * (0.1 * pk)[..., None]
+    ln = sel(T_LENS)
+    lc2 = gradient((0.62, 0.2, 0.38), (0.98, 0.55, 0.74), np.clip(N[..., 2] * 0.6 + 0.4, 0, 1))
+    lc2 = mix(lc2, (1.0, 0.95, 0.97), 0.8 * smoothstep(0.45, 0.8, N[..., 2] - 0.4 * N[..., 1]) * smoothstep(0.6, 0.9, lit))
+    lay(ln, lc2)
+    gl = sel(T_GLASS); gc = three((0.2, 0.6, 0.72), (0.5, 0.88, 0.95), (0.86, 1.0, 1.0), lit)
+    gc = mix(gc, (0.9, 1.0, 1.0), 0.5 * smoothstep(0.6, 0.8, fbm3(P * f3((1.0, 1.0, 0.4)), 40.0, 8, 2)))                  # Splitter im Glas
+    lay(gl, gc); em += gc * (0.18 * gl)[..., None]
+    # ---- Armbrust: Holz mit Maserung längs des Schafts, dunkles Fenster, helle Sehne
+    wd = sel(T_WOOD)
+    grain = fbm3(PL * f3((7.0, 1.0, 7.0)), 9.0, 13, 3)
+    wc = tone(WOOD, (0.12, 0.05, 0.03), 0.45)
+    wc = mix(wc, WOOD[0], 0.35 * smoothstep(0.52, 0.7, grain)); wc = mix(wc, WOOD[2], 0.15 * smoothstep(0.35, 0.2, grain))
+    lay(wd, wc)
+    dk = sel(T_DARK); dc = gradient((0.05, 0.1, 0.14), (0.1, 0.24, 0.3), np.clip(lit, 0, 1))
+    lay(dk, dc); em += dc * (0.2 * dk)[..., None]
+    lay(sel(T_STRING), tone(((0.7, 0.62, 0.48), (0.95, 0.89, 0.74), (1.0, 0.98, 0.9)), (0.5, 0.42, 0.3), 0.3))
+    col, T["cov"] = bleed(col, T["cov"])
+    finish_paint(T, col, em, strength=1.0)
+
+def split_materials(g):
+    """nach der Bemalung: dasselbe Bild, aber Messing metallisch, Kristalle und Gläser glatt, Leder etwas glänzend"""
+    base = g.data.materials[0]
+    def variant(name, rough, metal=0.0):
+        m = base.copy(); m.name = name
+        pr = m.node_tree.nodes["Principled BSDF"]; pr.inputs["Roughness"].default_value = rough; pr.inputs["Metallic"].default_value = metal
+        g.data.materials.append(m)
+        return len(g.data.materials) - 1
+    i_metal, i_crys, i_lea = variant("Metall", 0.34, 0.6), variant("Kristall", 0.12), variant("Leder", 0.42)
+    tags = np.rint(part_tags(g)).astype(int)
+    for p in g.data.polygons:
+        t = tags[p.vertices[0]]
+        p.material_index = i_metal if t == T_BRASS else i_crys if t in (T_CYAN, T_PINK, T_LENS, T_GLASS) else i_lea if t in (T_LEATHER, T_BOOT) else 0
 
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
