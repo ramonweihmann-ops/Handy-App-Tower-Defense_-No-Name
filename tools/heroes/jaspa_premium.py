@@ -1006,7 +1006,9 @@ def animate(arm):
         aim_pose(arm, M, lean=AIM_KW["lean"] - 2.5 * recoil + kw.pop("lean", 0.0), twist=AIM_KW["twist"] + kw.pop("twist", 0.0), **kw)
         set_string(arm, drawn, star)
     idle = [(i * 4, (lambda t=i / 12.0: aim(breathe=1.2 * S(t), sway=S(t, 0.2), nod=0.8 * S(t, 0.1)))) for i in range(13)]
-    pose = [(i * 6, (lambda t=i / 8.0: aim(breathe=1.0 * S(t), sway=0.6 * S(t, 0.2), look=4 * S(t, 0.3)))) for i in range(9)]
+    # Menü-Haltung: der Blick wandert nur zur rechten Seite (0,5° bis 4,5°); ab etwa 0° zur Polsterseite berühren die
+    # Haarspitzen das Schulterpolster (Abnahme Punkt 5)
+    pose = [(i * 6, (lambda t=i / 8.0: aim(breathe=1.0 * S(t), sway=0.6 * S(t, 0.2), look=2.5 + 2.0 * S(t, 0.3)))) for i in range(9)]
     # Schuss (0,4 s): Bild 0 im Anschlag gespannt; Bild 1 schnellt die Sehne vor, der Stern ist fort; kleiner Rückstoß;
     # ab Bild 9 wird nachgeladen, Bild 11 wieder gespannt mit Stern, Bild 12 = Bild 0
     shoot = [(0, lambda: aim()), (1, lambda: aim(recoil=0.35, drawn=0.0, star=False)), (3, lambda: aim(recoil=1.0, drawn=0.0, star=False)),
