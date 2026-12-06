@@ -1,1 +1,303 @@
-{"board":"Taegliche-Belohnung-Erhalten.dc.html","size":[390,844],"scale":3,"states":{"main":{"texts":[{"i":0,"text":"ABGEHOLT!","lines":[{"rect":[98.828125,159,192.328125,39],"text":"ABGEHOLT!"}],"family":"Fredoka","weight":700,"size":32,"color":"rgb(255, 250, 240)","ls":1.92,"shadow":"rgb(20, 90, 46) 0px 3px 0px, rgba(140, 240, 106, 0.6) 0px 0px 12px","align":"center","rot":0,"opacity":1,"button":-1},{"i":1,"text":"Tag 3 · Tägliche Belohnung","lines":[{"rect":[104.84375,220,180.3125,19],"text":"Tag 3 · Tägliche Belohnung"}],"family":"Nunito","weight":800,"size":14,"color":"rgb(232, 226, 255)","ls":0,"shadow":"none","align":"center","rot":0,"opacity":1,"button":-1},{"i":2,"text":"×10","lines":[{"rect":[166.40625,440,57.171875,48],"text":"×10"}],"family":"Fredoka","weight":700,"size":40,"color":"rgb(255, 247, 234)","ls":0,"shadow":"rgb(90, 26, 106) 0px 3px 0px","align":"center","rot":0,"opacity":1,"button":-1},{"i":3,"text":"Edelsteine","lines":[{"rect":[157.96875,488,74.0625,20],"text":"Edelsteine"}],"family":"Nunito","weight":800,"size":15,"color":"rgb(255, 184, 234)","ls":0,"shadow":"none","align":"center","rot":0,"opacity":1,"button":-1},{"i":7,"text":"SUPER!","lines":[{"rect":[155.78125,653.5,78.421875,29],"text":"SUPER!"}],"family":"Fredoka","weight":700,"size":24,"color":"rgb(15, 61, 18)","ls":0,"shadow":"none","align":"start","rot":0,"opacity":1,"button":0}],"buttons":[{"i":0,"rect":[85,640,220,56],"href":"Taegliche-Belohnung.dc.html","on":"","label":"","rot":0,"img_rect":[73,628,244,80],"img":"main_btn0.webp"}],"live":[{"id":"rays","rect":[-25,110,440,440],"rot":0,"img":"main_live_rays.webp","pad":8,"img_rect":[0,102,390,456]},{"id":"chip","rect":[46.953125,530,296.09375,34],"rot":0,"img":"","pad":8}],"bg":"main_bg.webp","bg_rows":[[153.66666666666666,206.33333333333334,0.0],[263.3333333333333,430.6666666666667,52.666666666666664]]}},"transparent":true,"lossy_alpha":false,"overlays":{}}
+{
+ "board": "Vorlage_Raw/Neue_Erfolgsmeldung (tools/erfolg/erfolg_bauen.py)",
+ "size": [
+  390,
+  844
+ ],
+ "scale": 3,
+ "states": {
+  "main": {
+   "texts": [
+    {
+     "i": 1,
+     "text": "Tag 3 · Tägliche Belohnung",
+     "lines": [
+      {
+       "rect": [
+        30,
+        193.9,
+        330,
+        24.8
+       ],
+       "text": "Tag 3 · Tägliche Belohnung"
+      }
+     ],
+     "family": "Nunito",
+     "weight": 800,
+     "size": 18,
+     "color": "rgb(249, 248, 251)",
+     "ls": 0,
+     "shadow": "rgba(10, 8, 40, 0.7) 0px 2px 2px",
+     "align": "center",
+     "rot": 0,
+     "opacity": 1,
+     "button": -1
+    },
+    {
+     "i": 2,
+     "text": "×10",
+     "lines": [
+      {
+       "rect": [
+        60,
+        447.5,
+        270,
+        54.9
+       ],
+       "text": "×10"
+      }
+     ],
+     "family": "Fredoka",
+     "weight": 700,
+     "size": 45,
+     "color": "rgb(253, 248, 234)",
+     "ls": 0,
+     "shadow": "rgba(10, 8, 40, 0.55) 0px 3px 3px",
+     "align": "center",
+     "rot": 0,
+     "opacity": 1,
+     "button": -1
+    },
+    {
+     "i": 3,
+     "text": "Edelsteine",
+     "lines": [
+      {
+       "rect": [
+        30,
+        510.6,
+        330,
+        27.6
+       ],
+       "text": "Edelsteine"
+      }
+     ],
+     "family": "Nunito",
+     "weight": 800,
+     "size": 20,
+     "color": "rgb(248, 171, 232)",
+     "ls": 0,
+     "shadow": "rgba(10, 8, 40, 0.55) 0px 2px 2px",
+     "align": "center",
+     "rot": 0,
+     "opacity": 1,
+     "button": -1
+    },
+    {
+     "i": 7,
+     "text": "SUPER!",
+     "lines": [
+      {
+       "rect": [
+        66.0,
+        727.2,
+        258.0,
+        37.8
+       ],
+       "text": "SUPER!"
+      }
+     ],
+     "family": "Fredoka",
+     "weight": 700,
+     "size": 31,
+     "color": "rgb(12, 78, 8)",
+     "ls": 0,
+     "shadow": "none",
+     "align": "center",
+     "rot": 0,
+     "opacity": 1,
+     "button": 0
+    }
+   ],
+   "buttons": [
+    {
+     "i": 0,
+     "rect": [
+      66.0,
+      716.9,
+      258.0,
+      65.0
+     ],
+     "href": "",
+     "on": "",
+     "label": "",
+     "rot": 0,
+     "img_rect": [
+      58.0,
+      708.9,
+      274.0,
+      81.0
+     ],
+     "img": "knopf.webp"
+    }
+   ],
+   "live": [
+    {
+     "id": "schild",
+     "rect": [
+      25.0,
+      119.19999999999999,
+      340.0,
+      72.0
+     ],
+     "img_rect": [
+      25.0,
+      119.19999999999999,
+      340.0,
+      72.0
+     ],
+     "rot": 0,
+     "img": "schild.webp",
+     "pad": 0
+    },
+    {
+     "id": "plattform",
+     "rect": [
+      93.69999999999999,
+      380.8,
+      200.0,
+      72.0
+     ],
+     "img_rect": [
+      93.69999999999999,
+      380.8,
+      200.0,
+      72.0
+     ],
+     "rot": 0,
+     "img": "plattform.webp",
+     "pad": 0
+    },
+    {
+     "id": "chip",
+     "rect": [
+      35.5,
+      580.0,
+      319.0,
+      35.0
+     ],
+     "rot": 0,
+     "img": "",
+     "pad": 0
+    },
+    {
+     "id": "held",
+     "rect": [
+      75.0,
+      215.0,
+      240.0,
+      192.0
+     ],
+     "rot": 0,
+     "img": "",
+     "pad": 0
+    }
+   ],
+   "bg": ""
+  }
+ },
+ "hintergrund": "weltraum.webp",
+ "ring": [
+  193.7,
+  402.8
+ ],
+ "objekte": {
+  "gems": {
+   "img": "objekt_gems.webp",
+   "rect": [
+    125.5,
+    261.8,
+    136.9,
+    126.8
+   ],
+   "funkeln": [
+    [
+     116.3,
+     275.1,
+     16.9
+    ],
+    [
+     261.4,
+     363.9,
+     12.8
+    ]
+   ]
+  },
+  "gold": {
+   "img": "objekt_gold.webp",
+   "rect": [
+    114.5,
+    244.4,
+    146.9,
+    152.9
+   ],
+   "funkeln": [
+    [
+     109.9,
+     266.9,
+     22.0
+    ],
+    [
+     269.7,
+     360.7,
+     17.9
+    ]
+   ]
+  },
+  "energy": {
+   "img": "objekt_energy.webp",
+   "rect": [
+    136.0,
+    242.6,
+    118.1,
+    153.8
+   ],
+   "funkeln": [
+    [
+     131.4,
+     274.2,
+     17.9
+    ],
+    [
+     247.7,
+     364.4,
+     13.3
+    ]
+   ]
+  },
+  "hero": {
+   "img": "",
+   "rect": [
+    75.0,
+    215.0,
+    240.0,
+    192.0
+   ],
+   "funkeln": [
+    [
+     98.7,
+     282.4,
+     12.9
+    ],
+    [
+     281.8,
+     265.0,
+     8.0
+    ],
+    [
+     125.0,
+     349.6,
+     6.0
+    ],
+    [
+     255.4,
+     350.6,
+     6.0
+    ]
+   ]
+  }
+ },
+ "transparent": true,
+ "lossy_alpha": true,
+ "overlays": {}
+}

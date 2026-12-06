@@ -38,7 +38,7 @@ die sich nur in der Kantenglättung unterscheiden, ebenso).
 Beispiele: `cfg/home.json` (Abenteuer-Pfad), `cfg/helden.json` (Heldenübersicht, Karten zeichnet das
 Spiel), `cfg/held.json` (Held aufleveln: ein Zustand je Held, Fähigkeiten-Fenster, Symbole je Held).
 
-Weitere: `cfg/taeglich.json` (Tägliche Belohnung: Tageskarten je Zustand und ihre Symbole einzeln, `taeglich.js` baut die Zustände), `cfg/erfolg.json` (Erfolgsmeldung; die Mitte zeichnet das Spiel, `scripts/ui/gem_3d.gd`).
+Weitere: `cfg/taeglich.json` (Tägliche Belohnung: Tageskarten je Zustand und ihre Symbole einzeln, `taeglich.js` baut die Zustände). Die Erfolgsmeldung kommt nicht mehr aus einem Mockup, sondern aus `tools/erfolg/erfolg_bauen.py` (Vorlage `Vorlage_Raw/Neue_Erfolgsmeldung/`).
 
 Ein Zustand kann aus einem anderen Mockup kommen: `board` im Zustand (z. B. `Kampfzellen-Leer.dc.html` als
 Zustand „leer“ von `cfg/kampfzellen.json`). Die Standardwerte des Mockups (`data-props` am Skript) gibt

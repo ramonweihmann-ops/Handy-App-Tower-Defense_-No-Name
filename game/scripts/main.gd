@@ -335,6 +335,8 @@ func _parse_args() -> void:
 			Battle.fx_test = "bilder"
 		elif arg == "--fx-bisher":
 			Battle.fx_test = "bisher"
+		elif arg == "--fx-labor":
+			FxSprite.labor = true   # Labor: gemalte Explosionen aus Effekte_ChatGPT_v2 (nur zum Vergleichen)
 		elif arg == "--wellen-alt":
 			GameData.short_waves = false   # Labor: bisheriger Wellenablauf (bis 0.10.40)
 		elif arg == "--wellen-neu" or arg.begins_with("--wellen-neu="):
@@ -828,8 +830,12 @@ func _process(delta: float) -> void:
 				Save.add_hero_cards("dusty", 30)
 				_show_result(true, {"gold": 1366, "stars": 3, "pass": 20, "cards": [{"hero": "dusty", "amount": 7},
 					{"hero": "iska", "amount": 7}, {"hero": "margot", "amount": 7}]})
-			elif parts[1] == "feier":
-				menu.celebrate("gold", "+150 Gold")
+			elif parts[1].begins_with("feier"):
+				# Belohnungs-Feier fürs Bild, z. B. --menushot=bild.png,feier oder feier:parts (Booster-Teile)
+				if parts[1] == "feier:parts":
+					menu.celebrate("parts", "+6 Booster-Teile", Color(1.0, 0.65, 0.25))
+				else:
+					menu.celebrate("gold", "+150 Gold")
 			elif parts[1] == "profil":
 				menu.open_profile()
 			elif parts[1].begins_with("einstellungen"):
@@ -861,8 +867,23 @@ func _process(delta: float) -> void:
 					Save.data["name_time"] = int(Time.get_unix_time_from_system())
 				menu.open_name_edit(parts[1].get_slice(":", 1) if ":" in parts[1] else "")
 			elif parts[1].begins_with("erfolg:"):
-				# Erfolgsmeldung mit Heldenkarten fürs Bild, z. B. --menushot=bild.png,erfolg:fritzi
-				menu.reward_success([{"type": "hero", "hero": parts[1].get_slice(":", 1), "amount": 20}], "Tag 3 · Tägliche Belohnung")
+				# Erfolgsmeldung fürs Bild wie in den freigegebenen Vorlagen (Vorlage_Raw/Neue_Erfolgsmeldung), z. B.
+				# --menushot=bild.png,erfolg:gems|gold|energy|iska (Heldenkarten, 20/30); erfolg:fritzi:ohne = ohne Serie
+				var what := parts[1].get_slice(":", 1)
+				var chip := "" if parts[1].ends_with(":ohne") else "Serie: 10 Tage · noch 4 bis zur Treue-Truhe"
+				match what:
+					"gems":
+						menu.reward_success([{"type": "gems", "amount": 10}], "Tag 3 · Tägliche Belohnung", chip)
+					"gold":
+						menu.reward_success([{"type": "gold", "amount": 300}], "Tag 5 · Tägliche Belohnung", chip)
+					"energy":
+						menu.reward_success([{"type": "energy", "amount": 10}], "Tag 6 · Tägliche Belohnung", chip)
+					_:
+						Save.data["unlocked"] = GameData.HERO_IDS.duplicate()
+						# Karten wie in der Vorlage (20 von gut 30 für die nächste Stufe)
+						Save.data["heroes"][what]["level"] = 7
+						Save.data["heroes"][what]["cards"] = 20
+						menu.reward_success([{"type": "hero", "hero": what, "amount": 5}], "Tag 4 · Tägliche Belohnung", chip)
 			else:
 				if parts.size() > 2 and parts[2] == "lager-voll":
 					# Testzustand fürs Bild: alle Champions, Gebäude 1–15 gebaut, Lager voll
@@ -1019,7 +1040,7 @@ func _process(delta: float) -> void:
 					if parts.size() > 2:
 						menu.sub_tab[parts[1]] = parts[2]
 					menu.show_tab(parts[1])
-		if _menu_shot_t == (25 if parts.size() > 1 and parts[1] == "feier" else 90):
+		if _menu_shot_t == (25 if parts.size() > 1 and parts[1].begins_with("feier") else 90):
 			get_viewport().get_texture().get_image().save_png(parts[0])
 			print("BILD gespeichert: ", parts[0])
 			get_tree().quit()

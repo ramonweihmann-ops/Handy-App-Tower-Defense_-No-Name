@@ -17,6 +17,17 @@ static func make(kind_: String, size_px := 40.0, tint_ := Color(1, 1, 1)) -> Ico
 	return i
 
 
+## Gemalte Symbole bleiben geladen: eine nur in _draw geladene Textur wäre nach dem Zeichnen schon wieder
+## freigegeben, und das Bild bliebe weiß
+static var _textures := {}
+
+
+static func _tex(path: String) -> Texture2D:
+	if not _textures.has(path):
+		_textures[path] = load(path)
+	return _textures[path]
+
+
 func _process(delta: float) -> void:
 	if badge or kind == "wheel":
 		_t += delta
@@ -41,10 +52,12 @@ func _draw() -> void:
 			var pts := PackedVector2Array([c + Vector2(r * 0.15, -r * 0.9), c + Vector2(-r * 0.55, r * 0.1), c + Vector2(-r * 0.05, r * 0.1),
 				c + Vector2(-r * 0.2, r * 0.9), c + Vector2(r * 0.55, -r * 0.15), c + Vector2(r * 0.05, -r * 0.15)])
 			draw_colored_polygon(pts, Color(0.45, 1.0, 0.4))
+		"parts":
+			# Booster-Teile (gemalt, Lieferung Vorlage_Raw/Booster_Teile_v1)
+			draw_texture_rect(_tex("res://ui/icons/booster_parts.webp"), Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), false)
 		"shards":
 			# Sternensplitter (gemalt, Lieferung Vorlage_Raw/Ueberleben_Bilder_v1)
-			var tex: Texture2D = load("res://ui/ueberleben/sternensplitter.webp")
-			draw_texture_rect(tex, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), false)
+			draw_texture_rect(_tex("res://ui/ueberleben/sternensplitter.webp"), Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), false)
 		"cells":
 			# Kampfzelle: mintgrüne Energiezelle mit dunklen Ringen, Kappe und gelbem Blitz
 			draw_rect(Rect2(c + Vector2(-r * 0.2, -r * 0.98), Vector2(r * 0.4, r * 0.2)), Color(0.7, 0.9, 0.9))

@@ -316,7 +316,7 @@ func claim_event(k: int) -> void:
 		return
 	Sfx.play("win")
 	if str(r["type"]) == "parts":
-		menu.celebrate("check", "+%d Booster-Teile" % int(r["amount"]), Color(1.0, 0.65, 0.25))
+		menu.celebrate("parts", "+%d Booster-Teile" % int(r["amount"]), Color(1.0, 0.65, 0.25))
 	else:
 		menu.reward_success([r], "Wochen-Event · Stufe %d" % (k + 1))
 	refresh()
@@ -428,7 +428,7 @@ func _gold_chest() -> void:
 func _got_parts(n: int) -> void:
 	Save.add_booster_parts(n)
 	Sfx.play("win")
-	menu.celebrate("check", "+%d Booster-Teile" % n, Color(1.0, 0.65, 0.25))
+	menu.celebrate("parts", "+%d Booster-Teile" % n, Color(1.0, 0.65, 0.25))
 	refresh()
 
 
