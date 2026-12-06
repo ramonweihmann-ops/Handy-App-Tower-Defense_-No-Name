@@ -1090,7 +1090,7 @@ def animate(arm):
              (10, lambda: aim(recoil=0.05, drawn=0.5, star=False)), (11, lambda: aim(drawn=1.0, star=True)), (12, lambda: aim())]
     def cheer(t):
         up = 0.5 + 0.5 * S(t * 2); h = 0.08 * abs(S(t))
-        pose_base(arm, hop=h, lean=-4, twist=4, nod=-4, look=2.5)          # Blick leicht weg vom Polster (Haube berührt es sonst)
+        pose_base(arm, hop=h, lean=-4, twist=4, nod=-4, look=10.0)          # Blick zur Armbrust, weg vom Polster (Haube berührt es sonst)
         # hochgehaltene Armbrust auf der Seite (Bogenarme vorn und hinten, nicht zum Kopf), Griff nach außen
         M = weapon_matrix(V((-0.47, -0.12, 1.47 + 0.06 * up + h)), yaw=-4.0, pitch=62.0, roll=-90.0)
         (wr, F, B), _ = grip_targets(M)

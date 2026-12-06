@@ -142,7 +142,7 @@ def spline(c, t):
     return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3)
 
 # Haaransatz: Höhenwinkel (Grad, über HC) je Richtung um den Kopf; |az| 0 = Stirn, 90 = über dem Ohr, 180 = Nacken
-HAIRLINE = [(0, 9), (10, 15), (22, 21), (40, 20), (55, 11), (66, 3), (80, -3), (98, -5), (114, -12), (135, -36), (155, -55), (180, -62)]
+HAIRLINE = [(0, 9), (10, 15), (22, 21), (40, 20), (55, 11), (66, 3), (80, -3), (98, -5), (114, -14), (135, -44), (155, -62), (180, -70)]
 CROWN = dirv(200, 32)                                                   # Wirbel hinten oben, etwas zur rechten Seite
 CROWN_E1 = (V((0, 0, 1)) - CROWN * CROWN.z).normalized(); CROWN_E2 = CROWN.cross(CROWN_E1)
 
@@ -193,7 +193,7 @@ def hair_shape(n_locks=8, spin=-1, twist=105.0):
         row = []
         for j in range(NA):
             d = dirv(360 * j / NA, el)
-            row.append(bm.verts.new(cap_point(d) if el > -62 else HC + d * 0.16))
+            row.append(bm.verts.new(cap_point(d) if el > min(-62.0, hairline_el((360 * j / NA + 180) % 360 - 180) - 8.0) else HC + d * 0.16))
         rows.append(row)
     top = bm.verts.new(cap_point(V((0, 0, 1)))); bot = bm.verts.new(HC + V((0, 0, -0.16)))
     for j in range(NA):
