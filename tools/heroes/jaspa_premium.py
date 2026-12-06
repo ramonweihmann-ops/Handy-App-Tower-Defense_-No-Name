@@ -312,12 +312,13 @@ def hair_shape():
     # unter dem Brillenband enden; darunter sechs Strähnen bis in den Nacken, deren Spitzen nach außen schwingen
     for k, az in enumerate((110, 145, 180, -145, -110)):
         az0 = 180 + (az - (180 if az > 0 else -180)) * 0.25
-        locks.append(strand("Oben%d" % k, [pt(az0, 84, -0.025), pt(az + 18, 58, 0.012), pt(az + 8, 32, 0.022), pt(az, 6, 0.02)],
-                            0.105, thick=0.32, root=0.6, peak=0.3, hold=0.7, blunt=0.4, sq=2.3, n=22))
-    for k, (az, tip_el, curl) in enumerate(((104, -24, -12), (134, -40, -9), (164, -47, -5), (-166, -55, 5), (-136, -49, 9), (-106, -44, 12))):
-        locks.append(strand("Nacken%d" % k, [pt(az + 6, 30, -0.012), pt(az + 4, 8, 0.02), pt(az + 1, -16, 0.028), pt(az + curl * 0.4, -34, 0.026),
-                                              hair_pt(az + curl, tip_el, 0.298)],
-                            0.08, thick=0.32, root=0.55, peak=0.3, hold=0.45, blunt=0.12, tip=1.0, sq=2.0, n=24))
+        locks.append(strand("Oben%d" % k, [pt(az0, 84, -0.025), pt(az + 18, 58, 0.012), pt(az + 8, 30, 0.024), pt(az, 0, 0.024),
+                                            pt(az - 2, -8, 0.022)],
+                            0.112, thick=0.32, root=0.6, peak=0.3, hold=0.7, blunt=0.4, sq=2.3, n=24))
+    for k, (az, tip_el, curl) in enumerate(((104, -26, -12), (134, -47, -9), (164, -54, -5), (-166, -61, 5), (-136, -56, 9), (-106, -50, 12))):
+        locks.append(strand("Nacken%d" % k, [pt(az + 6, 30, -0.012), pt(az + 4, 8, 0.022), pt(az + 1, -16, 0.03), pt(az + curl * 0.4, -36, 0.03),
+                                              hair_pt(az + curl, tip_el, 0.304)],
+                            0.094, thick=0.34, root=0.6, peak=0.3, hold=0.5, blunt=0.14, tip=1.0, sq=2.0, n=24))
     if os.environ.get("HAARDEBUG"):
         for i, o in enumerate([cap] + locks):
             o.data.materials.append(look("D%d" % i, [(0.95, 0.5, 0.6), (0.5, 0.8, 0.9), (0.9, 0.8, 0.4), (0.6, 0.9, 0.5), (0.8, 0.6, 0.95)][i % 5] if i else (0.7, 0.7, 0.7)))
@@ -584,44 +585,113 @@ def knee_pad(s, bvh):
     rim = loop_frame("Kniefassung", rect_loop(c + n * 0.022, u, v, 0.074, 0.084, 0.032, n=7), n, 0.012, 0.013)
     return pad, rim
 
-def boot(s):
-    """kräftiger brauner Stiefel: dicke Sohle mit Absatz, Fersenkörper, breite umgeschlagene Stulpe; vorn auf den Zehen eine
-    facettierte cyanfarbene Kristallkappe mit breiter Messingfassung"""
-    x = J["ankle"][0]
-    up_ = blob("Stiefel", [("e", (x, -0.11, 0.13), (0.118, 0.17, 0.085)), ("e", (x, -0.2, 0.105), (0.112, 0.11, 0.07)),
-                          ("e", (x, 0.035, 0.16), (0.108, 0.1, 0.11)), ("c", (x, 0.0, 0.15), (x, 0.0, 0.3), 0.104)], voxel=0.011, smooth=5, ground=True)
-    sole = rounded_box("Sohle", (x, -0.12, 0.036), (0.126, 0.19, 0.036), 0.024)
-    heel = rounded_box("Absatz", (x, 0.055, 0.042), (0.118, 0.075, 0.042), 0.022)
-    cuff = drum("Stulpe", (x, 0.005, 0.31), (0, 0, 1), 0.126, 0.068, bevel=0.024, R2=0.138)
-    # Kristallkappe: facettierte Schale, die der Zehenspitze im Abstand folgt (immer sichtbar), unten auf der Sohle;
-    # hinten schließt sie mit einer breiten Messingfassung quer über den Fuß ab
-    bvh_u = BVHTree.FromObject(up_, bpy.context.evaluated_depsgraph_get())
-    c0 = V((x, -0.16, 0.085)); A = V((0, -0.93, 0.36)).normalized(); P1 = V((1, 0, 0)); P2 = A.cross(P1)
+def sole_outline(cx, cy, wf, lf, wb, lb, n=40, e=2.6):
+    """Umriss der Sohle von oben: vorn (-y) breit und rund wie die Zehenkappe, hinten etwas schmaler um die Ferse"""
+    pw = lambda v: math.copysign(abs(v) ** (2.0 / e), v)
+    pts = []
+    for k in range(n):
+        th = 2 * math.pi * k / n
+        sx, cy_ = math.sin(th), -math.cos(th)
+        w = wb + (wf - wb) * (1 - smoothstep(-0.35, 0.35, cy_))
+        pts.append(V((cx + w * pw(sx), cy + (lf if cy_ < 0 else lb) * pw(cy_), 0.0)))
+    return pts
+
+def round_slab(name, outline, c, h, rb, rt, nb=3, nt=2):
+    """flache Platte nach Umriss, unten kräftig gerundet (rb), oben weich abgekantet (rt): Sohle ohne Ecken"""
+    n = len(outline); c = V((c[0], c[1], 0.0))
+    nrm = []
+    for i in range(n):
+        t = outline[(i + 1) % n] - outline[i - 1]; t.z = 0; t.normalize()
+        nn = V((t.y, -t.x, 0.0))
+        nrm.append(nn if nn.dot(outline[i] - c) > 0 else -nn)
+    prof = [(rb * (1 - math.cos(a)), rb * (1 - math.sin(a))) for a in np.linspace(0, math.pi / 2, nb + 1)]
+    prof += [(h - rt + rt * math.sin(a), rt * (1 - math.cos(a))) for a in np.linspace(0, math.pi / 2, nt + 1)]
+    bm = bmesh.new()
+    rings = [[bm.verts.new(V((p.x, p.y, z)) - nrm[i] * ins) for i, p in enumerate(outline)] for z, ins in prof]
+    bot, top = bm.verts.new(c), bm.verts.new(c + V((0, 0, h)))
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new([bot, rings[0][j], rings[0][i]]); bm.faces.new([top, rings[-1][i], rings[-1][j]])
+        for r0, r1 in zip(rings, rings[1:]):
+            bm.faces.new([r0[i], r0[j], r1[j], r1[i]])
+    return finish(name, bm)
+
+# Stiefel (linker Fuß, x = Knöchel): Sohle 0..SOLE_H; die Kristallkappe ist eine facettierte Halbschale, die vorn den Zeh
+# bildet und unten auf der Sohle steht; hinten schneidet sie eine schräg nach hinten geneigte Ebene ab, über diese Kante
+# läuft das Messingband von Sohle zu Sohle
+SOLE_H = 0.056
+TOE_C, TOE_R = V((0.0, -0.15, SOLE_H - 0.004)), V((0.114, 0.142, 0.13))
+BAND_B0 = V((0.0, -0.125, SOLE_H - 0.004))             # Band am Fuß der Kappe
+BAND_E2 = V((0.0, 0.12, 1.0)).normalized()             # in der Bandebene nach oben (neigt sich leicht nach hinten)
+BAND_N = V((1, 0, 0)).cross(BAND_E2) * -1              # Normale der Bandebene, zeigt nach hinten
+
+def toe_cap(x, seed):
+    """facettierte Kristallkappe: Ikosaeder-Kugel als Ellipsoid, leicht unregelmäßig, unten und hinten glatt geschnitten"""
+    C = TOE_C + V((x, 0, 0)); B0 = BAND_B0 + V((x, 0, 0))
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    rng = np.random.default_rng(seed)
+    for v in bm.verts:
+        d = V(v.co).normalized()
+        v.co = C + V((d.x * TOE_R.x, d.y * TOE_R.y, d.z * TOE_R.z)) * (1.0 + rng.uniform(-0.02, 0.02))
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=C, plane_no=(0, 0, 1), clear_inner=True)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=B0, plane_no=BAND_N, clear_outer=True)
+    bmesh.ops.dissolve_degenerate(bm, dist=0.002, edges=bm.edges[:])
+    me = bpy.data.meshes.new("Zehenkappe"); bm.to_mesh(me); bm.free()      # offene Schale: Flächen zeigen wie die Kugel nach außen
+    for pl in me.polygons:
+        pl.use_smooth = False
+    return link(bpy.data.objects.new("Zehenkappe", me))
+
+def toe_band(x):
+    """Messingband über die Hinterkante der Kappe: flaches Band mit runden Kanten, beide Enden stecken in der Sohle"""
+    C = TOE_C + V((x, 0, 0)); B0 = BAND_B0 + V((x, 0, 0)); Rb = TOE_R + V((0.007, 0.007, 0.007))
+    e1 = V((1, 0, 0))
+    def hit(d):
+        q = V(((B0 - C).x / Rb.x, (B0 - C).y / Rb.y, (B0 - C).z / Rb.z)); dd = V((d.x / Rb.x, d.y / Rb.y, d.z / Rb.z))
+        a, b, c = dd.dot(dd), 2 * q.dot(dd), q.dot(q) - 1
+        return B0 + d * ((-b + math.sqrt(b * b - 4 * a * c)) / (2 * a))
+    cen = [hit((e1 * math.sin(math.radians(p)) + BAND_E2 * math.cos(math.radians(p))).normalized()) for p in np.linspace(-90, 90, 21)]
+    cen = [cen[0] + V((0, 0, -0.026))] + cen + [cen[-1] + V((0, 0, -0.026))]
+    hw, ht, segs = 0.019, 0.0085, 12
+    pw = lambda v: math.copysign(abs(v) ** (2.0 / 3.2), v)
     bm = bmesh.new(); rings = []
-    nph = 10
-    for th in (0.0, 22.0, 44.0, 64.0):
-        ring = []
-        for k in range(nph if th > 0 else 1):
-            ph = 2 * math.pi * k / nph + 0.3
-            d = (A * math.cos(math.radians(th)) + (P1 * math.cos(ph) + P2 * math.sin(ph)) * math.sin(math.radians(th))).normalized()
-            hit, nn, _, _ = bvh_u.ray_cast(c0, d, 1.0)
-            q = (hit if hit is not None else c0 + d * 0.12) + d * 0.016
-            q.z = max(q.z, 0.07)
-            ring.append(bm.verts.new(q))
-        rings.append(ring)
-    for k in range(nph):
-        j = (k + 1) % nph
-        bm.faces.new([rings[0][0], rings[1][k], rings[1][j]])
-        for r0, r1 in zip(rings[1:], rings[2:]):
-            bm.faces.new([r0[k], r1[k], r1[j], r0[j]])
-    edge = [V(v.co) for v in rings[-1]]
-    cap = finish("Zehenkappe", bm, smooth=False)
-    # Fassung nur hinten und seitlich über dem Fuß (unten sitzt die Kappe auf der Sohle): der Bogen der oberen Randpunkte
-    k0 = min(range(nph), key=lambda k: edge[k].z)
-    arc = [edge[(k0 + k) % nph] for k in range(1, nph)]
-    arc = [arc[0] + (arc[0] - arc[1]) * 0.25] + arc + [arc[-1] + (arc[-1] - arc[-2]) * 0.25]
-    rim = sweep("Kappenfassung", [V((q.x, q.y, max(q.z, 0.085))) for q in arc], [0.016] * len(arc), segs=8)
-    out = [up_, sole, heel, cuff, cap, rim]
+    for i, P in enumerate(cen):
+        T = (cen[min(i + 1, len(cen) - 1)] - cen[max(i - 1, 0)]).normalized()
+        W = (BAND_N - T * BAND_N.dot(T)).normalized(); No = T.cross(W)
+        g = V(((P - C).x / Rb.x ** 2, (P - C).y / Rb.y ** 2, (P - C).z / Rb.z ** 2))
+        if No.dot(g) < 0:
+            No = -No
+        rings.append([bm.verts.new(P + W * (hw * pw(math.cos(a))) + No * (ht * pw(math.sin(a))))
+                      for a in [k * 2 * math.pi / segs for k in range(segs)]])
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(segs):
+            bm.faces.new([r0[k], r0[(k + 1) % segs], r1[(k + 1) % segs], r1[k]])
+    for r, sgn in ((rings[0], 1), (rings[-1], -1)):
+        cc = bm.verts.new(sum((v.co for v in r), Vector((0, 0, 0))) / segs)
+        for k in range(segs):
+            bm.faces.new([cc, r[(k + 1) % segs], r[k]] if sgn > 0 else [cc, r[k], r[(k + 1) % segs]])
+    return finish("Kappenfassung", bm)
+
+def boot(s):
+    """kräftiger brauner Stiefel nach der Vorlage: runde Sohle, die nur knapp übersteht und unten kräftig gerundet ist,
+    Fersenkörper, breite umgeschlagene Stulpe; vorn bildet eine facettierte Kristallkappe den Zeh, hinter ihr läuft ein
+    sauberes Messingband von Sohle zu Sohle über den Fuß"""
+    x = J["ankle"][0]
+    # Schaft steht direkt hinter dem Band (vorn kein hoher Spann, sonst verschwände das Band im Leder)
+    up_ = blob("Stiefel", [("e", (x, -0.05, 0.105), (0.108, 0.1, 0.07)), ("e", (x, -0.15, 0.08), (0.095, 0.1, 0.06)),
+                          ("e", (x, 0.035, 0.16), (0.106, 0.1, 0.11)), ("c", (x, 0.03, 0.15), (x, 0.03, 0.3), 0.099)], voxel=0.011, smooth=5, ground=True)
+    # vor dem Band liegt das Leder ganz unter dem Kristall (sonst stäche es zwischen den Facetten durch)
+    C = TOE_C + V((x, 0, 0)); B0 = BAND_B0 + V((x, 0, 0))
+    for v in up_.data.vertices:
+        p = V(v.co)
+        if (p - B0).dot(BAND_N) < 0.012 and SOLE_H - 0.01 < p.z < 0.186:
+            d = p - C; rho = math.sqrt((d.x / TOE_R.x) ** 2 + (d.y / TOE_R.y) ** 2 + (d.z / TOE_R.z) ** 2)
+            if 0.86 < rho < 1.25:
+                v.co = C + d * (0.86 / rho)
+    up_.data.update()
+    sole = round_slab("Sohle", sole_outline(x, -0.078, 0.13, 0.226, 0.114, 0.222), (x, -0.078), SOLE_H, 0.026, 0.009)
+    cuff = drum("Stulpe", (x, 0.005, 0.31), (0, 0, 1), 0.126, 0.068, bevel=0.024, R2=0.138)
+    out = [up_, sole, cuff, toe_cap(x, 7), toe_band(x)]
     if s < 0:
         out = [mirror_x(o) for o in out]
     return out
@@ -687,14 +757,18 @@ def budget(objs, total, floor=64):
 
 CB_K = 1.3                                      # Maßstab der Armbrust
 # im eigenen Maß (vor CB_K): x nach rechts außen (Schützensicht), y nach vorn = Schussrichtung, z nach oben; Ursprung im
-# Schaft über dem Griff. Bogen und Sehne liegen in der Ebene x = BOW_X (außen), damit die untere Sehne nicht durch den
-# Schaft läuft und die Stützhand frei bleibt.
-BOW_X, BOW_C, BOW_R = 0.066, 0.2, 0.18
-NOCK = V((BOW_X, 0.072, 0.04))                  # gespannter Sehnenpunkt auf der Schiene
-NOCK_FREE = 0.2 + BOW_R * math.cos(math.radians(98))   # entspannt: Sehne gerade zwischen den Endkappen
+# Schaft über dem Griff. Bogen und Sehne liegen waagerecht in der Ebene z = BOW_Z knapp über der Schiene: die Bogenarme
+# gehen links und rechts vom Schaft ab, die Sehne läuft von beiden Endkappen zum Mitnehmer auf der Schiene.
+BOW_Z, BOW_C, BOW_R = 0.058, 0.19, 0.18
+NOCK = V((0.0, 0.072, BOW_Z))                   # gespannter Sehnenpunkt auf der Schiene
+NOCK_FREE = BOW_C + BOW_R * math.cos(math.radians(98))   # entspannt: Sehne gerade zwischen den Endkappen
 STAR_C = V((0.0, 0.114, 0.052))                 # eingelegter Stern, liegt flach auf der Schiene vor dem Mitnehmer
 MUZZLE_L = V((0.0, 0.39, 0.04))
 GRIP_C = V((0.0, -0.026, -0.09))                # Mitte des Pistolengriffs
+
+def bow_pt(p):
+    """Punkt auf dem Bogen (Winkel p in Grad, 0 = vorderster Punkt mitten im Bogenblock, ±98 = Endkappen links und rechts)"""
+    return V((BOW_R * math.sin(math.radians(p)), BOW_C + BOW_R * math.cos(math.radians(p)), BOW_Z))
 
 def weapon_parts():
     """Brauner kompakter Schaft, Pistolengriff, Messingschiene, versetzte Munitionskassette mit Sichtfenster und drei
@@ -718,17 +792,17 @@ def weapon_parts():
         for k in (-1, 0, 1):
             st, mid = star4("Vorrat", mc + V((0.034 * sx, k * 0.031, 0.0)), (sx, 0, 0), (0, 0, 1), 0.016, 0.006, 0.005)
             P["cyan"].append(st); P["brass"].append(mid)
-    P["brass"] += [rounded_box("Bogenblock", (0.03, 0.345, 0.0), (0.058, 0.026, 0.05), 0.012),
+    P["brass"] += [rounded_box("Bogenblock", (0.0, 0.364, 0.02), (0.05, 0.036, 0.054), 0.012),
                    rounded_box("Band", (0.0, 0.268, -0.005), (0.036, 0.01, 0.038), 0.006)]
-    arc = [V((BOW_X, BOW_C + BOW_R * math.cos(math.radians(p)), BOW_R * math.sin(math.radians(p)))) for p in np.linspace(-98, 98, 23)]
+    arc = [bow_pt(p) for p in np.linspace(-98, 98, 23)]
     rad = [0.017 + 0.011 * math.cos(math.radians(p) * 0.92) for p in np.linspace(-98, 98, 23)]
-    P["cyan"].append(sweep("Bogen", arc, rad, segs=6, flat=0.62, flat_axis=(1, 0, 0)))
+    P["cyan"].append(sweep("Bogen", arc, rad, segs=6, flat=0.62, flat_axis=(0, 0, 1)))
     for p in (arc[0], arc[-1]):
         P["brass"].append(rounded_box("Endkappe", tuple(p + V((0, -0.006, 0))), (0.02, 0.02, 0.02), 0.007))
-    # Mitnehmer (Messingdreieck) verbindet die Schiene mit der Sehnenebene
+    # Mitnehmer: Messingdreieck auf der Schiene, die Spitze zeigt zum Schützen, die Sehne greift an seiner Mitte
     bm = bmesh.new()
-    tri = [V((0.004, NOCK.y + 0.016, 0.03)), V((BOW_X + 0.008, NOCK.y - 0.002, 0.042)), V((0.004, NOCK.y - 0.016, 0.03))]
-    vs = [bm.verts.new(p + V((0, 0, dz))) for dz in (0.0, 0.016) for p in tri]
+    tri = [V((-0.024, NOCK.y + 0.012, 0.036)), V((0.024, NOCK.y + 0.012, 0.036)), V((0.0, NOCK.y - 0.026, 0.036))]
+    vs = [bm.verts.new(p + V((0, 0, dz))) for dz in (0.0, 0.026) for p in tri]
     bm.faces.new(vs[:3]); bm.faces.new(vs[3:][::-1])
     for k in range(3):
         bm.faces.new([vs[k], vs[(k + 1) % 3], vs[3 + (k + 1) % 3], vs[3 + k]])
@@ -755,7 +829,7 @@ def string_weights(o, cap, nock):
 AIM_O = V((-0.33, -0.28, 1.2))                  # Ursprung der Armbrust im Anschlag (Welt): rechts neben der Brust wie in der
 AIM_YAW = -22.0                                 # Spielansicht der Vorlage, Mündung eine Spur nach außen
 AIM_KW = dict(twist=-3.0, lean=4.0)             # Oberkörper dreht sich zur Armbrust und neigt sich leicht vor
-SUPPORT_L = V((-0.045, 0.06, -0.02))            # hier stützt die linke Hand den Schaft (innen, unter der Schiene, vor dem Abzug)
+SUPPORT_L = V((-0.045, 0.052, -0.032))          # hier stützt die linke Hand den Schaft (innen, unter der Schiene, vor dem Abzug)
 HAND_FRAMES_REST = {}
 
 def weapon_matrix(o=None, yaw=AIM_YAW, pitch=0.0, roll=0.0):
@@ -886,8 +960,8 @@ def build(out):
         red = to_tris(red, 700)
         parts += [mark(red, T_JACKET, G_BODY, "UpperArm" + sfx), mark(cuff, T_CREAM, G_BODY, "UpperArm" + sfx)]
         parts.append(mark(to_tris(forearm(s), 500), T_SKIN, G_BODY))
-        b_up, b_sole, b_heel, b_cuff, b_cap, b_rim = boot(s)
-        parts += [mark(to_tris(b_up, 900), T_BOOT, G_BODY, "Foot" + sfx), mark(b_sole, T_SOLE, G_BODY, "Foot" + sfx), mark(b_heel, T_SOLE, G_BODY, "Foot" + sfx),
+        b_up, b_sole, b_cuff, b_cap, b_rim = boot(s)
+        parts += [mark(to_tris(b_up, 900), T_BOOT, G_BODY, "Foot" + sfx), mark(b_sole, T_SOLE, G_BODY, "Foot" + sfx),
                   mark(b_cuff, T_BOOT, G_BODY, "Leg" + sfx), mark(b_cap, T_CYAN, G_BODY, "Foot" + sfx), mark(b_rim, T_BRASS, G_BODY, "Foot" + sfx)]
     # Hände in cremefarbenen Handschuhen: rechts um den Griff geschlossen, links offen (Schaft liegt darin)
     for s, sfx, curls, th in ((-1, ".R", (0.86, 0.9, 0.92, 0.94), 0.55), (1, ".L", (0.42, 0.48, 0.52, 0.58), 0.25)):
@@ -925,7 +999,7 @@ def build(out):
             o.data.transform(rest); o.data.update()
             bone = {"nock": "Nock", "star": "Stern", "starmid": "Stern"}.get(key, "Hand.R")
             wparts.append((o, t, bone))
-    caps = [rest @ (V((BOW_X, BOW_C + BOW_R * math.cos(math.radians(p)), BOW_R * math.sin(math.radians(p)))) * CB_K) for p in (-98, 98)]
+    caps = [rest @ (bow_pt(p) * CB_K) for p in (-98, 98)]
     nock_rest = rest @ (NOCK * CB_K)
     reset_pose(arm)
     R3 = rest.to_3x3()
@@ -1016,8 +1090,9 @@ def animate(arm):
              (10, lambda: aim(recoil=0.05, drawn=0.5, star=False)), (11, lambda: aim(drawn=1.0, star=True)), (12, lambda: aim())]
     def cheer(t):
         up = 0.5 + 0.5 * S(t * 2); h = 0.08 * abs(S(t))
-        pose_base(arm, hop=h, lean=-4, twist=4, nod=-4)
-        M = weapon_matrix(V((-0.3, -0.1, 1.5 + 0.06 * up + h)), yaw=-4.0, pitch=62.0)
+        pose_base(arm, hop=h, lean=-4, twist=4, nod=-4, look=2.5)          # Blick leicht weg vom Polster (Haube berührt es sonst)
+        # hochgehaltene Armbrust auf der Seite (Bogenarme vorn und hinten, nicht zum Kopf), Griff nach außen
+        M = weapon_matrix(V((-0.47, -0.12, 1.47 + 0.06 * up + h)), yaw=-4.0, pitch=62.0, roll=-90.0)
         (wr, F, B), _ = grip_targets(M)
         reach(arm, ".R", wr, (-0.8, 0.3, -0.2)); turn_hand(arm, ".R", F, B)
         wl = V((0.36, -0.22, 1.2 + 0.1 * up + h))
@@ -1104,7 +1179,7 @@ def paint(g, ao, wrest, waim):
     lay(sk, mix(skin, (0.98, 0.5, 0.5), 0.32 * blush))
     lay(sel(T_BROW), tone(((0.12, 0.06, 0.04), (0.25, 0.13, 0.09), (0.4, 0.23, 0.16)), (0.08, 0.04, 0.03), 0.3))
     # ---- Haare: rosa, tiefe Fugen zwischen den Strähnen, oben ein heller Glanz
-    hc = tone(HAIR, (0.4, 0.07, 0.17), 0.6)
+    hc = tone(HAIR, (0.55, 0.14, 0.25), 0.5)                                       # Fugen dunkler Rosaton, nicht lila
     hc = mix(hc, HAIR[2], 0.35 * smoothstep(0.55, 0.85, lit) * smoothstep(0.6, 0.75, fbm3(P * f3((3.0, 3.0, 1.0)), 9.0, 5, 3)))
     lay(sel(T_HAIR), hc)
     # ---- Jacke: Jaspis-Rot, Mittelnaht am Rücken

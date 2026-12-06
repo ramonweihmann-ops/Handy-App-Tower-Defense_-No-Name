@@ -16,7 +16,8 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from premium_figur import *
 from jaspa_premium import (frame_of, ellip, drum, oriented_box, rect_loop, hit_from, strand, keep_largest, dirv,
-                           add_bones, add_muzzle_dir, bleed, part_groups, eye_material, mouth_material, tri_count)
+                           add_bones, add_muzzle_dir, bleed, part_groups, eye_material, mouth_material, tri_count,
+                           sole_outline, round_slab)
 from biker_premium import fist_parts
 from mathutils.geometry import delaunay_2d_cdt
 
@@ -32,14 +33,14 @@ def ss(a, b, x):
 # ---------------------------------------------------------------- Maße (an der Vorderansicht abgelesen)
 # Haar oben 2,0 · Haaransatz Mitte 1,67 · Brauen 1,58–1,65 · Augen 1,45–1,58 · Nase 1,455 · Mund 1,38–1,42 · Kinn 1,30 ·
 # Fliege 1,18–1,26 · Schultern 1,15 · Rose 1,12 · Einstecktuch 1,02 · Jackenknopf 0,86 · Gürtel 0,80 · Taschen 0,81 ·
-# Manschetten 0,72–0,77 · Jackensaum 0,625 · Hosenumschlag 0,27–0,33 · Schuhe 0–0,27
+# Manschetten 0,72–0,77 · Jackensaum 0,65 · Hosenumschlag 0,19–0,28 · Schuhe 0–0,27
 HC = V((0.0, 0.01, 1.62))                       # Schädelmitte
 SKULL = (0.25, 0.245, 0.255)
 J = dict(hips=(0, 0, 0.72), spine=(0, 0, 0.86), chest=(0, 0, 1.0), neck=(0, 0.01, 1.19), head=(0, 0.01, 1.29), top=(0, 0.01, 2.0),
          clav=(0.06, 0, 1.165), shoulder=(0.245, 0, 1.15), elbow=(0.335, 0.012, 0.935), wrist=(0.42, 0, 0.725), palm=(0.46, -0.01, 0.62),
          hip=(0.12, 0, 0.66), knee=(0.165, -0.01, 0.41), ankle=(0.215, 0, 0.15), toe=(0.235, -0.3, 0.04))
 HAND_K = 1.4                                    # kräftige Hände wie in der Vorlage
-HEM_Z, BUT_Z, BELT_Z = 0.625, 0.86, 0.8         # Jackensaum, Knopf (dort ist die Jacke am engsten), Gürtel
+HEM_Z, BUT_Z, BELT_Z = 0.65, 0.86, 0.8          # Jackensaum, Knopf (dort ist die Jacke am engsten), Gürtel
 COLLAR_Z = 1.235                                # weißer Hemdkragen um den Hals
 
 T_SKIN, T_SHIRT, T_SUIT, T_SATIN, T_HAIR, T_BROW, T_TIE, T_SHOE, T_SOLE, T_SILVER, T_ROSE, T_LEAF, T_GUN, T_GUNLIGHT, \
@@ -71,13 +72,13 @@ def arm_weights(o, s, top="UpperArm", bottom="ForeArm", width=0.05):
 
 def body_shape():
     """Rumpf im Hemd, Hals, weite gerade Hose bis in den Umschlag: eine Haut (die Arme gehören nicht dazu)"""
-    parts = [("e", (0, 0, 1.06), (0.228, 0.158, 0.15)), ("e", (0, 0, 0.9), (0.212, 0.148, 0.12)),          # Brust, Taille
+    parts = [("e", (0, 0, 1.06), (0.228, 0.158, 0.15)), ("e", (0, 0, 0.9), (0.2, 0.142, 0.12)),            # Brust, Taille
              ("e", (0, 0.005, 0.72), (0.218, 0.155, 0.12)),                                            # Becken
              ("c", (0, 0.01, 1.1), (0, 0.01, 1.36), 0.074)]                                            # Hals
     for s in (1, -1):
         parts.append(("e", (0.17 * s, 0, 1.11), (0.1, 0.11, 0.085)))                                   # Schulterpartie
         hp, kn, an = side(J["hip"], s), side(J["knee"], s), side(J["ankle"], s)
-        parts += [("c", hp + V((0, 0, 0.02)), kn, 0.122), ("c", kn, kn + (an - kn) * 0.3, 0.128)]      # Hosenbein endet im Umschlag
+        parts += [("c", hp + V((0, 0, 0.02)), kn, 0.122), ("c", kn, kn + (an - kn) * 0.42, 0.119)]     # Hosenbein endet im Umschlag
     return blob("Koerper", parts, voxel=0.012, smooth=6)
 
 def head_shape():
@@ -141,7 +142,7 @@ def spline(c, t):
     return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3)
 
 # Haaransatz: Höhenwinkel (Grad, über HC) je Richtung um den Kopf; |az| 0 = Stirn, 90 = über dem Ohr, 180 = Nacken
-HAIRLINE = [(0, 9), (10, 15), (22, 21), (40, 20), (55, 11), (66, 3), (80, -3), (98, -5), (114, -10), (135, -30), (155, -46), (180, -52)]
+HAIRLINE = [(0, 9), (10, 15), (22, 21), (40, 20), (55, 11), (66, 3), (80, -3), (98, -5), (114, -12), (135, -36), (155, -55), (180, -62)]
 CROWN = dirv(200, 32)                                                   # Wirbel hinten oben, etwas zur rechten Seite
 CROWN_E1 = (V((0, 0, 1)) - CROWN * CROWN.z).normalized(); CROWN_E2 = CROWN.cross(CROWN_E1)
 
@@ -376,7 +377,8 @@ def open_width(z):
     return 0.04 + 0.13 * t ** 1.4
 
 def jacket_lift(z):
-    return 0.02 + 0.012 * ss(0.95, 0.82, z) + 0.02 * ss(0.8, HEM_Z, z)
+    """Abstand der Jacke vom Körper: anliegend geschnitten, zum Saum hin nur wenig weiter (hängt nicht wie ein Rock)"""
+    return 0.015 + 0.006 * ss(0.95, 0.82, z) + 0.006 * ss(0.8, HEM_Z, z)
 
 def jacket_shell(bvh, na=44):
     """Smokingjacke als eigene Schale über dem Rumpf, vorn offen. Unter der Hüfte fällt sie gerade herab (Schoß), statt
@@ -400,7 +402,7 @@ def jacket_shell(bvh, na=44):
         a0 = (lo + hi) / 2; row = []
         for i in range(na):
             hit, n = cast(O, el, a0 + (2 * math.pi - 2 * a0) * i / (na - 1))
-            flare = 0.008 * max(0.0, 1 - j / 2.0)
+            flare = 0.003 * max(0.0, 1 - j / 2.0)
             row.append((hit + n * (jacket_lift(hit.z) + flare), n, hit + n * 0.003))
         grid.append(row)
     bm = bmesh.new(); nj = len(grid)
@@ -548,21 +550,21 @@ def sleeve(s):
     """Smokingärmel von der Schulter bis zur Manschette; flaches Ende, aus dem die weiße Manschette schaut"""
     sh, el, wr = side(J["shoulder"], s), side(J["elbow"], s), side(J["wrist"], s)
     d = (wr - el).normalized()
-    o = blob("Aermel", [("e", sh + V((0.012 * s, 0, -0.02)), (0.1, 0.105, 0.09)), ("c", sh, el, 0.09), ("c", el, wr - d * 0.075, 0.082),
-                        ("e", wr - d * 0.05, (0.085, 0.085, 0.032), V((0, 0, 1)).rotation_difference(d))], voxel=0.01, smooth=5)
-    cuff = drum("Manschette", wr + d * 0.004, d, 0.068, 0.022, bevel=0.01, n=24)
-    return arm_weights(o, s), cuff
+    u = (el - sh).normalized(); mid = sh.lerp(el, 0.5)
+    o = blob("Aermel", [("e", sh + V((0.01 * s, 0, -0.02)), (0.094, 0.1, 0.086)), ("c", sh, mid, 0.086), ("c", mid, el, 0.079),
+                        ("e", el, (0.079, 0.079, 0.079)), ("c", el, wr - d * 0.08, 0.072),
+                        ("e", wr - d * 0.052, (0.075, 0.075, 0.03), V((0, 0, 1)).rotation_difference(d))], voxel=0.009, smooth=6)
+    cuff = drum("Manschette", wr - d * 0.008, d, 0.064, 0.026, bevel=0.01, n=24)          # weißer Ring zwischen Ärmel und Hand
+    return arm_weights(o, s, width=0.075), cuff
 
 def shoe(s):
-    """großer schwarzer Schuh mit runder Kappe, dickem Sohlenrand und Absatz; die Spitze zeigt eine Spur nach außen"""
+    """großer schwarzer Schuh mit runder Kappe auf einer dicken, runden Sohle; die Spitze zeigt eine Spur nach außen"""
     x = J["ankle"][0]
     up_ = blob("Schuh", [("e", (x, -0.12, 0.103), (0.112, 0.17, 0.085)), ("e", (x, -0.205, 0.09), (0.106, 0.09, 0.072)),
                         ("e", (x, 0.04, 0.12), (0.1, 0.095, 0.1)), ("c", (x, 0.0, 0.13), (x, -0.01, 0.24), 0.094)], voxel=0.011, smooth=5, ground=True)
-    # dicker, rundum gerundeter Sohlenrand im Umriss des Schuhs (kein kantiges Brett), hinten ein flacher Absatz
-    sole = blob("Sohle", [("e", (x, -0.12, 0.03), (0.116, 0.178, 0.034)), ("e", (x, -0.205, 0.03), (0.108, 0.094, 0.034)),
-                          ("e", (x, 0.0, 0.03), (0.104, 0.1, 0.034))], voxel=0.009, smooth=3, ground=True)
-    heel = blob("Absatz", [("e", (x, 0.06, 0.036), (0.1, 0.082, 0.04))], voxel=0.009, smooth=3, ground=True)
-    out = [up_, sole, heel]
+    # dicke Sohle im Umriss des Schuhs, steht rundum knapp über, unten kräftig gerundet, oben weich abgekantet
+    sole = round_slab("Sohle", sole_outline(x, -0.08, 0.124, 0.232, 0.11, 0.228), (x, -0.08), 0.05, 0.02, 0.008)
+    out = [up_, sole]
     M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(7), 4, 'Z') @ Matrix.Translation((-x, 0, 0))
     for o in out:
         o.data.transform(M); o.data.update()
@@ -571,9 +573,11 @@ def shoe(s):
     return out
 
 def pants_cuff(s):
+    """Hosenumschlag: glatter Ring, der auf dem Schuh aufsitzt; oben eine runde Umschlagkante, in der das Hosenbein
+    verschwindet (keine zackige Schnittkante)"""
     kn, an = side(J["knee"], s), side(J["ankle"], s)
-    ax = (kn - an).normalized(); t = (0.3 - an.z) / (kn.z - an.z)
-    return drum("Umschlag", an.lerp(kn, t), ax, 0.137, 0.032, bevel=0.016, n=28)
+    ax = (kn - an).normalized(); t = (0.232 - an.z) / (kn.z - an.z); c = an.lerp(kn, t)
+    return [drum("Umschlag", c, ax, 0.135, 0.04, bevel=0.012, n=32), torus("Umschlagkante", c + ax * 0.04, ax, 0.127, 0.011, n=32, m=8)]
 
 # ---------------------------------------------------------------- Dreiecks-Budget
 
@@ -582,7 +586,7 @@ TRI_BUDGET = 15900
 WEAPON_TRIS = 1500
 TRI_WEIGHT = {"Kopf_Netz": 1.8, "Haare": 1.3, "Hand.R_Netz": 1.3, "Handteil_Netz": 1.3, "Finger": 1.2, "Daumen": 1.2, "Ohr": 1.2,
               "Manschette": 2.2, "Umschlag": 2.4, "Revers": 1.5, "Fliege_Netz": 1.5, "Kragen": 1.6, "Schnalle": 2.0, "Sohle": 1.6,
-              "Absatz": 1.6, "Leitung": 2.0}
+              "Umschlagkante": 2.4, "Leitung": 2.0}
 TRI_KEEP = ("Braue", "Bluete", "Knospe", "Kelch", "Muschel", "Stift", "Niete", "Knopf", "Dorn", "Knoten", "Kimme", "Korn",
             "Abzug", "Lauf", "Einstecktuch")
 
@@ -744,9 +748,9 @@ def build(out):
     for s, sfx in ((1, ".L"), (-1, ".R")):
         sl, cuff = sleeve(s)
         parts += [mark(to_tris(sl, 900), T_JACKET, G_BODY), mark(cuff, T_SHIRT, G_BODY, "ForeArm" + sfx)]
-        s_up, s_sole, s_heel = shoe(s)
-        parts += [mark(to_tris(s_up, 900), T_SHOE, G_BODY, "Foot" + sfx), mark(s_sole, T_SOLE, G_BODY, "Foot" + sfx), mark(s_heel, T_SOLE, G_BODY, "Foot" + sfx)]
-        parts.append(mark(pants_cuff(s), T_SUIT, G_BODY, "Leg" + sfx))
+        s_up, s_sole = shoe(s)
+        parts += [mark(to_tris(s_up, 900), T_SHOE, G_BODY, "Foot" + sfx), mark(s_sole, T_SOLE, G_BODY, "Foot" + sfx)]
+        parts += [mark(o, T_SUIT, G_BODY, "Leg" + sfx) for o in pants_cuff(s)]
     # Hände: rechts um den Griff geschlossen (Zeigefinger am Abzug), links eine Faust wie in der Vorlage
     for s, sfx in ((-1, ".R"), (1, ".L")):
         wr, el = side(J["wrist"], s), side(J["elbow"], s)
