@@ -153,7 +153,11 @@ def ear_local(P, s):
 
 # ---------------------------------------------------------------- Fliegerkappe mit echten Aussparungen um die Ohren
 
-CAPLINE = [(0, 22), (16, 22), (30, 21), (42, 18), (52, 9), (62, -6), (72, -20), (82, -36), (100, -42), (120, -36), (145, -29), (180, -27)]
+# hinten reicht die Kappe tiefer, als der Kragen erlaubt: dort setzt der Kragen selbst den Rand (cap_shape, COL_GAP)
+CAPLINE = [(0, 22), (16, 22), (30, 21), (42, 18), (52, 9), (62, -6), (72, -20), (82, -36), (100, -42), (120, -50), (145, -58), (180, -60)]
+COL_GAP = 0.010                                  # Kappenrand hinten: so weit über dem Fellkragen (anliegend, aber getrennt)
+COL_GAP_SIDE = 0.02                              # seitlich mehr Luft: die Klappen sitzen starr am Kopf, der dort neigt und dreht
+BACK_AZ = (100.0, 125.0)                         # Übergang Seite → Hinterkopf (Winkel von vorn)
 
 def capline_el(az):
     a = abs(az)
@@ -165,10 +169,12 @@ def capline_el(az):
 def az_el(d):
     return math.degrees(math.atan2(d.x, -d.y)), math.degrees(math.asin(max(-1.0, min(1.0, d.z))))
 
-def cap_shape(bvh_k, bvh_ears):
+def cap_shape(bvh_k, bvh_ears, bvh_col=None):
     """braune Lederkappe: eng über Stirn, Scheitel und Hinterkopf, seitlich als runde Klappe bis auf die Wangen; um jedes
     Ohr eine echte Aussparung mit gerundetem Rand (das Ohr wächst frei aus dem Kopf). Wie die Haube des Agenten: Kugelnetz
-    um den Kopf, das nur innerhalb des Kappenrands aus dem Schädel tritt; der Rand wird am feinen Netz rund abgerollt."""
+    um den Kopf, das nur innerhalb des Kappenrands aus dem Schädel tritt; der Rand wird am feinen Netz rund abgerollt.
+    Hinten geht die Kappe bis auf den Fellkragen hinab: Ihr Rand endet COL_GAP über dem Kragen und rollt dort weich ein,
+    so liegt sie an, ohne in den Kragen überzugehen."""
     def skull_r(d):
         hit = bvh_k.ray_cast(HC + d * 0.7, -d, 0.7)[0]
         return (hit - HC).length if hit else 0.25
@@ -180,6 +186,11 @@ def cap_shape(bvh_k, bvh_ears):
             if q is not None:
                 inside = (P - q).dot(n) < 0
                 m = min(m, (-dist if inside else dist) - 0.016)
+        if bvh_col is not None:
+            q, n, _, dist = bvh_col.find_nearest(P)
+            if q is not None:
+                gap = COL_GAP + COL_GAP_SIDE * (1.0 - ss(BACK_AZ[0], BACK_AZ[1], abs(az_el(d)[0])))
+                m = min(m, (-dist if (P - q).dot(n) < 0 else dist) - gap)
         return m
     def thick(d):
         az, el = az_el(d)
@@ -220,6 +231,32 @@ def cap_shape(bvh_k, bvh_ears):
             inside.append(v)
     bmesh.ops.delete(bm, geom=inside, context='VERTS'); bm.to_mesh(g.data); bm.free(); g.data.update()
     return g
+
+RIM_FOLLOW = (0.015, 0.09)                       # Kappenrand: bis 1,5 cm am Kragen ganz mit ihm, ab 9 cm ganz am Kopf
+
+def soft_rim(cap, col):
+    """hinten geht der untere Rand der Kappe (und das Fell im Nacken darunter) weich mit dem Kragen mit: Nahe am Kragen
+    übernimmt er dessen Gewichte, nach oben hin gehört er wieder ganz zum Kopf. So bleibt der schmale Spalt zwischen Kappe
+    und Kragen auch beim Nicken, Neigen und Umschauen erhalten, statt dass der Kopf die Kappe in den Kragen drückt. Zur
+    Seite hin (Gesicht, Wangenbüschel, Klappen) bleibt alles starr am Kopf."""
+    bvh = BVHTree.FromObject(col, bpy.context.evaluated_depsgraph_get())
+    kd = KDTree(len(col.data.vertices))
+    for v in col.data.vertices:
+        kd.insert(v.co, v.index)
+    kd.balance()
+    names = {g.index: g.name for g in col.vertex_groups}
+    head = cap.vertex_groups["Head"]
+    for v in cap.data.vertices:
+        q, _, _, d = bvh.find_nearest(v.co, RIM_FOLLOW[1])
+        if q is None:
+            continue
+        f = (1.0 - ss(RIM_FOLLOW[0], RIM_FOLLOW[1], d)) * ss(BACK_AZ[0], BACK_AZ[1], abs(az_el((v.co - HC).normalized())[0]))
+        if f <= 0.0:
+            continue
+        head.add([v.index], 1.0 - f, 'REPLACE')
+        for e in col.data.vertices[kd.find(v.co)[1]].groups:
+            if e.weight * f > 0.002:
+                (cap.vertex_groups.get(names[e.group]) or cap.vertex_groups.new(name=names[e.group])).add([v.index], e.weight * f, 'REPLACE')
 
 # ---------------------------------------------------------------- Schutzbrille mit Band um den Hinterkopf
 
@@ -597,8 +634,9 @@ def build(out):
     dg = bpy.context.evaluated_depsgraph_get()
     bvh_b = BVHTree.FromObject(body, dg); bvh_h = BVHTree.FromObject(head, dg)
     ears = [ear(sg) for sg in (1, -1)]
+    col = collar()                                                   # vor der Kappe: ihr Rand liegt hinten auf dem Kragen
     dg = bpy.context.evaluated_depsgraph_get()
-    cap = cap_shape(bvh_h, [BVHTree.FromObject(o, dg) for o in ears])
+    cap = cap_shape(bvh_h, [BVHTree.FromObject(o, dg) for o in ears], BVHTree.FromObject(col, dg))
     cap = to_tris(cap, 4200)
     bvh_c = BVHTree.FromObject(cap, bpy.context.evaluated_depsgraph_get())
     ext = [("Rotor", ROTOR_C, ROTOR_C + V((0, 0.12, 0)), "Chest"), ("Schwanz", TAIL_A, TAIL_B, "Hips")]
@@ -617,12 +655,13 @@ def build(out):
     follow = []
     hem, edges = jacket_parts(bvh_b)
     follow += [(o, T_HEM) for o in hem] + [(o, T_JACKET) for o in edges]
-    follow.append((collar(), T_CREAM))
+    follow.append((col, T_CREAM))
     follow += [(o, T_SCARF) for o in scarf()]
     sl, sm = straps(bvh_b)
     follow += [(o, T_STRAP) for o in sl] + [(o, T_METAL) for o in sm]
     for o, t in follow:
         mark(o, t, G_BODY); copy_weights(o, body); parts.append(o)
+    soft_rim(cap, col); soft_rim(head, col)
     # Rucksack starr an der Brust, Rotor am eigenen Knochen, Schwanz am Becken
     red, pm, pd, pg = backpack()
     parts += [mark(o, T_RED, G_PACK, "Chest") for o in red] + [mark(o, T_METAL, G_PACK, "Chest") for o in pm]
