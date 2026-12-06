@@ -36,7 +36,8 @@ const HERO_MAX_LEVEL := 60
 
 ## Welches Level gewonnen sein muss, damit ein Held freigeschaltet ist (0 = von Anfang an).
 const HERO_UNLOCK := {"dusty": 0, "iska": 0, "brocken": 1, "kalle": 2, "volta": 2, "margot": 3, "lynx": 4, "fritzi": 5,
-	"fuenkchen": 9999, "rollo": 10, "pip": 9000, "nova": 9000, "lilli": 9999, "nerd": 9999, "biker": 9999}   # 9999 = PREMIUM_ONLY (kein Level schaltet frei)
+	"fuenkchen": 9999, "rollo": 10, "pip": 9000, "nova": 9000, "lilli": 9999, "nerd": 9999, "biker": 9999,
+	"jaspa": 9500}   # 9999 = PREMIUM_ONLY (kein Level schaltet frei), 9500 = SHARD_ONLY (nur Sternensplitter)
 ## Alternativ sofort freischalten mit Edelsteinen
 const HERO_UNLOCK_GEMS := 150
 ## Premium-Helden: kein Level schaltet sie frei, nur Edelsteine (Preis je Held). Lilli kostet so viel wie Fünkchen als
@@ -82,12 +83,48 @@ static func is_mode_hero(id: String) -> bool:
 	return HERO_MODE_UNLOCK.has(id)
 
 
+## Heldin aus dem Modus Überleben (U7, docs/WETTBEWERB.md; Preis freigegeben am 06.12.2026): Jaspa kauft man mit
+## Sternensplittern. Kein Level schaltet sie frei, und mit Edelsteinen gibt es sie nicht.
+const SHARD_ONLY := 9500
+const HERO_SHARDS := {"jaspa": 2500}
+
+
+static func is_shard_hero(id: String) -> bool:
+	return HERO_SHARDS.has(id)
+
+
+static func hero_shards(id: String) -> int:
+	return int(HERO_SHARDS.get(id, 0))
+
+
+## Womit man einen gesperrten Helden sofort holt: ["shards", 2500] oder ["gems", 150]
+static func hero_price(id: String) -> Array:
+	return ["shards", hero_shards(id)] if is_shard_hero(id) else ["gems", hero_gems(id)]
+
+
+## Name der Währung im Satz: „Sternensplitter“ oder „Edelsteine“
+static func price_word(id: String) -> String:
+	return "Sternensplitter" if is_shard_hero(id) else "Edelsteine"
+
+
+## Zahl mit Tausenderpunkt („2.500“)
+static func dots(n: int) -> String:
+	var t := str(n)
+	var out := ""
+	while t.length() > 3:
+		out = "." + t.substr(t.length() - 3) + out
+		t = t.substr(0, t.length() - 3)
+	return t + out
+
+
 ## Bedingung auf der Heldenkarte: „Level 5 gewinnen“, „10× Mehrspieler“ oder „Premium-Heldin“
 static func hero_unlock_text(id: String) -> String:
 	if is_premium(id):
 		return "Premium · nur mit Edelsteinen"
 	if is_mode_hero(id):
 		return str(HERO_MODE_UNLOCK[id]["short"])
+	if is_shard_hero(id):
+		return "%s Sternensplitter" % dots(hero_shards(id))
 	return "Level %d gewinnen" % int(HERO_UNLOCK.get(id, 0))
 
 
@@ -95,6 +132,8 @@ static func hero_unlock_text(id: String) -> String:
 static func hero_unlock_sentence(id: String) -> String:
 	if is_mode_hero(id):
 		return str(HERO_MODE_UNLOCK[id]["long"])
+	if is_shard_hero(id):
+		return "Sammle im Modus Überleben %s Sternensplitter" % dots(hero_shards(id))
 	return "Gewinne Level %d" % int(HERO_UNLOCK.get(id, 0))
 ## Höchstzahl der Helden in der Aufstellung (aus ihnen werden die Karten im Kampf gezogen)
 const SQUAD_MAX := 10

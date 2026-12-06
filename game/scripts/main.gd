@@ -1601,6 +1601,7 @@ func _hero_cards(h: Hero) -> Array:
 		"petal": ["Blütenregen", "Jeder 4. Wurf hat 2 Blütenblätter mehr (je Stufe 1 weiteres)", 3],
 		"code": ["Überlauf", "Jeder 4. Schuss ist eine große „1“, die in 3 Nullen zerfällt (je Stufe 1 weitere)", 3],
 		"chain": ["Rundumschlag", "Jeder 4. Hieb trifft alle Gegner vor ihm (je Stufe weiter)", 3],
+		"crossbow": ["Querschläger", "Der Splitter springt 1 Gegner weiter", 3],
 	}
 	var sp: Array = special[h.family()]
 	stats.append(["special", sp[0], sp[1], sp[2]])

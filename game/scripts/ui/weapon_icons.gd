@@ -47,6 +47,9 @@ static func svg(family: String) -> String:
 		"chain":
 			# drei Kettenglieder, abwechselnd gedreht
 			body = "<g fill=\"none\" stroke=\"#3a2470\" stroke-width=\"3.6\"><ellipse cx=\"5.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/><ellipse cx=\"16.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/></g><g fill=\"none\" stroke=\"%s\" stroke-width=\"1.7\"><ellipse cx=\"5.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/><ellipse cx=\"16.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/></g><rect x=\"7.6\" y=\"7.6\" width=\"6.8\" height=\"2.8\" rx=\"1.4\" fill=\"%s\" %s/>" % [METAL, METAL, STROKE]
+		"crossbow":
+			# Sternensplitter: vierzackiger Kristallstern in Cyan mit goldener Mitte (Jaspas Schüsse)
+			body = "<path d=\"M11 0.8 L13.1 6.9 L20.2 9 L13.1 11.1 L11 17.2 L8.9 11.1 L1.8 9 L8.9 6.9 Z\" fill=\"#25bdf2\" stroke=\"#0e4f7a\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M11 0.8 L13.1 6.9 L11 9 L8.9 6.9 Z M1.8 9 L8.9 6.9 L11 9 Z\" fill=\"#9fe9fd\"/><circle cx=\"11\" cy=\"9\" r=\"1.9\" fill=\"#ffd24a\" stroke=\"#0e4f7a\" stroke-width=\"0.8\"/>"
 		_:
 			return ""
 	return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"22\" height=\"18\" viewBox=\"0 0 22 18\">%s</svg>" % body

@@ -78,6 +78,7 @@ const MEISTER_SPECIAL := {
 	"petal": "jeder 4. Wurf hat noch einmal 2 Blütenblätter mehr.",
 	"code": "der Überlauf zerfällt in noch einmal 1 Null mehr.",
 	"chain": "der Rundumschlag reicht noch einmal ein Stück weiter.",
+	"crossbow": "der Splitter springt noch 2 Gegner weiter.",
 }
 
 

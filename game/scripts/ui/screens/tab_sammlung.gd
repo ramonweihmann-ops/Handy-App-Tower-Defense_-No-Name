@@ -10,6 +10,7 @@ extends MockScreen
 
 const NAV := {"Shop": "shop", "Helden": "sammlung", "Kampf": "kampf", "Upgrades": "upgrades", "Basis": "basis"}
 const PART := "res://ui/helden_v2/%s.webp"
+const SHARD := preload("res://ui/ueberleben/sternensplitter.webp")
 ## Augenmitte im Kartenbild (Anteil der Breite), wo die Figur sonst angeschnitten wäre: Brocken trägt den
 ## Raketenwerfer links über der Schulter, sein Gesicht sitzt weit rechts im Bild (Rückmeldung 26.11.)
 const CARD_FACE_X := {"brocken": 0.62}
@@ -36,7 +37,7 @@ const BOTTOM_PAD := 24.0
 const BG := {
 	"lynx": "violett", "dusty": "gold", "iska": "cyan", "margot": "rosa", "brocken": "cyan", "kalle": "cyan",
 	"fritzi": "gold", "volta": "cyan", "nova": "violett", "pip": "cyan", "rollo": "gold", "fuenkchen": "rosa",
-	"lilli": "violett", "nerd": "cyan", "biker": "violett",
+	"lilli": "violett", "nerd": "cyan", "biker": "violett", "jaspa": "violett",
 }
 
 var _open: Array[String] = []
@@ -306,16 +307,21 @@ func _draw_locked_card(ci: CanvasItem, id: String) -> void:
 	else:
 		_part(ci, "zaehler_dunkel", br)
 	_text(ci, "%d/%d Karten" % [have, need], br, "Nunito", 800, 10, "rgb(255, 255, 255)")
-	# Freischalten mit Edelsteinen: grüner Knopf (genug Edelsteine) oder gesperrter Knopf
+	# Freischalten mit Edelsteinen (Jaspa: mit Sternensplittern): grüner Knopf (genug davon) oder gesperrter Knopf
 	var kr := _buy_rect(id)
-	var afford := Save.gems() >= MetaData.hero_gems(id)
+	var price: Array = MetaData.hero_price(id)
+	var shards := str(price[0]) == "shards"
+	var afford := Save.price_have(id) >= int(price[1])
 	_part(ci, "knopf_gruen_normal" if afford else "knopf_gesperrt", kr)
 	var col := "rgb(15, 61, 18)" if afford else "rgb(216, 212, 240)"
-	var label := "SICHER?" if _armed == id else str(MetaData.hero_gems(id))
+	var label := "SICHER?" if _armed == id else (MetaData.dots(int(price[1])) if shards else str(price[1]))
 	var tw := MockPaint.text_width(label, "Fredoka", 700, 15)
 	var gem := 14.0 if _armed != id else 0.0
 	var x0 := kr.get_center().x - (tw + gem + (4.0 if gem > 0.0 else 0.0)) * 0.5
-	if gem > 0.0:
+	if gem > 0.0 and shards:
+		ci.draw_texture_rect(SHARD, _px(Rect2(x0 - 3.0, kr.get_center().y - 9.5, 19, 19)), false)
+		x0 += gem + 4.0
+	elif gem > 0.0:
 		_gem(ci, Rect2(x0, kr.get_center().y - 7.0, 14, 14))
 		x0 += gem + 4.0
 	_text(ci, label, Rect2(x0, kr.position.y, tw, kr.size.y), "Fredoka", 700, 15, col)
@@ -363,17 +369,18 @@ func _tap(p: Vector2) -> bool:
 ## Freischalten mit Edelsteinen: erst nachfragen (zweimal tippen), dann kaufen
 func _buy(id: String) -> void:
 	var name := String(GameData.HEROES[id]["name"])
-	if Save.gems() < MetaData.hero_gems(id):
-		menu.toast("Dafür fehlen noch %d Edelsteine" % (MetaData.hero_gems(id) - Save.gems()))
+	var price := int(MetaData.hero_price(id)[1])
+	if Save.price_have(id) < price:
+		menu.toast("Dafür fehlen noch %s %s" % [MetaData.dots(price - Save.price_have(id)), MetaData.price_word(id)])
 		return
 	if _armed != id:
 		_armed = id
 		_armed_t = 3.0
-		menu.toast("Nochmal tippen: %s für %d Edelsteine freischalten" % [name, MetaData.hero_gems(id)])
+		menu.toast("Nochmal tippen: %s für %s %s freischalten" % [name, MetaData.dots(price), MetaData.price_word(id)])
 		_front.queue_redraw()
 		return
 	_armed = ""
-	if Save.unlock_with_gems(id):
+	if Save.unlock_now(id):
 		menu.reward_success([{"type": "hero", "hero": id, "amount": 1, "label": "%s ist jetzt im Team!" % name}], "Neuer Held")
 	refresh()
 

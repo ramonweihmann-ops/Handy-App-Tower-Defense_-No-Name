@@ -1113,14 +1113,18 @@ func _open_hero(id: String) -> void:
 	v.add_child(UiKit.wrap_label(String(d["blurb"]), 21))
 	v.add_child(UiKit.wrap_label(GameData.hero_type_text(id), 19, UiKit.C_GOLD))
 	if not unlocked:
-		v.add_child(UiKit.wrap_label("Freischaltung: %s – oder sofort für %d Edelsteine." % [MetaData.hero_unlock_sentence(id), MetaData.hero_gems(id)], 20, UiKit.C_MUTED))
-		var buy := UiKit.button("Freischalten · %d Edelsteine" % MetaData.hero_gems(id), func() -> void:
-			if Save.unlock_with_gems(id):
+		var price := int(MetaData.hero_price(id)[1])
+		if MetaData.is_shard_hero(id):
+			v.add_child(UiKit.wrap_label("Freischaltung: %s." % MetaData.hero_unlock_sentence(id), 20, UiKit.C_MUTED))
+		else:
+			v.add_child(UiKit.wrap_label("Freischaltung: %s – oder sofort für %d Edelsteine." % [MetaData.hero_unlock_sentence(id), price], 20, UiKit.C_MUTED))
+		var buy := UiKit.button("Freischalten · %s %s" % [MetaData.dots(price) if MetaData.is_shard_hero(id) else str(price), MetaData.price_word(id)], func() -> void:
+			if Save.unlock_now(id):
 				toast("%s ist jetzt im Team!" % d["name"])
 			_close_modal()
 			show_tab("sammlung")
 		, 460)
-		buy.disabled = Save.gems() < MetaData.hero_gems(id)
+		buy.disabled = Save.price_have(id) < price
 		v.add_child(buy)
 		v.add_child(UiKit.secondary(UiKit.button("Schließen", _close_modal, 460)))
 		return

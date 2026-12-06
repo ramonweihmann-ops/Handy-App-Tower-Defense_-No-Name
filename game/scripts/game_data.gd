@@ -4,7 +4,7 @@ extends RefCounted
 ## Namen und Werte sind Arbeitsstände und werden beim Balancing angepasst.
 
 const HERO_IDS := ["dusty", "iska", "brocken", "volta", "kalle", "margot", "lynx", "fritzi",
-	"fuenkchen", "pip", "rollo", "nova", "lilli", "nerd", "biker"]
+	"fuenkchen", "pip", "rollo", "nova", "lilli", "nerd", "biker", "jaspa"]
 
 ## Heldentyp: Start-Helden tragen den Anfang eines Kampfes. Verstärkungs-Helden sind als erster
 ## Held schwächer, werden aber stark, wenn sie im Kampf per Karte dazugerufen werden:
@@ -15,7 +15,9 @@ const HERO_TYPE := {"dusty": "start", "iska": "start", "brocken": "start", "kall
 	# Hybrid (Lilli, entschieden 30.11.2026): zählt als Start-Heldin und bekommt den Verstärkungs-Bonus, wenn sie dazugerufen wird
 	"lilli": "hybrid",
 	# Premium-Helden vom 30.11.2026: der Nerd verstärkt, der Biker trägt den Anfang
-	"nerd": "verstaerkung", "biker": "start"}
+	"nerd": "verstaerkung", "biker": "start",
+	# Jaspa (06.12.2026): verstärkt, wie Pip und Nova, die man auch über einen Modus freispielt
+	"jaspa": "verstaerkung"}
 const REINFORCE_DAMAGE := 0.3
 const TEAM_AURA := 0.06
 
@@ -204,6 +206,22 @@ const HEROES := {
 		"color": Color(0.78, 0.76, 0.9),
 		"skin": Color(0.95, 0.76, 0.62),
 		"damage": 60.0, "interval": 0.75, "mag": 4, "reload": 1.5, "cost": 4,
+	},
+	# Jaspa (U7, freigegeben 06.12.2026, Mockup „Jaspa Sternensplitter“): Modell tools/heroes/jaspa_premium.py, Angriff
+	# battle/star_shot.gd. Der Sternensplitter trifft den vordersten Gegner und springt zum nächsten weiter
+	# (jumps Sprünge, je Sprung jump_share des Schadens, höchstens jump_range weit). Freigespielt mit Sternensplittern
+	# aus dem Modus Überleben (MetaData.HERO_SHARDS).
+	"jaspa": {
+		"name": "Jaspa",
+		"role": "Kristallsammlerin",
+		"weapon": "Splitterarmbrust",
+		"blurb": "Ihre Sternensplitter treffen einen Gegner und springen gleich zum nächsten weiter.",
+		"family": "crossbow",
+		"color": Color(0.3, 0.82, 0.96),
+		"skin": Color(1.0, 0.8, 0.66),
+		"damage": 34.0, "interval": 0.75, "mag": 4, "reload": 1.5, "cost": 4,
+		"jumps": 1, "jump_share": 0.6, "jump_range": 3.0,
+		"heldin": true,
 	},
 }
 

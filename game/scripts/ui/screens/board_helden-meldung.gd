@@ -26,6 +26,7 @@ const STRENGTH := {
 	"petal": "Drei Blätter · drei Gegner",
 	"code": "Durchschlägt · hackt Gegner",
 	"chain": "Trifft zwei · hält fest",
+	"crossbow": "Springt von Gegner zu Gegner",
 }
 ## Werte rechtsbündig in den Zeilen (rechter Innenrand) und Zeilenmitten (Mockup-Punkte)
 const VALUE_RIGHT := 338.0
@@ -36,6 +37,7 @@ const DESC := Rect2(53, 592, 284, 60)
 var _layer: Layer
 var _view: Control       # gemaltes Bild (PaintedHero), 3D nur ohne Bild
 var _lock_tex: Texture2D
+var _chip: ShardChip
 var _bg_name := "violett"
 
 
@@ -88,8 +90,25 @@ func bind() -> void:
 		hide_text(t)
 	for b in buttons():
 		if str(b.info.get("href", "")) == "Artboard-seqx.dc.html" and str(b.info.get("label", "")) == "":
-			b.modulate.a = 1.0 if Save.gems() >= MetaData.hero_gems(hero) else 0.6
+			b.modulate.a = 1.0 if Save.price_have(hero) >= int(MetaData.hero_price(hero)[1]) else 0.6
 	set_text("150", str(MetaData.hero_gems(hero)))
+	# Preis in Sternensplittern: Der Edelstein steckt im Knopfbild, deshalb kommt ein eigenes Preisschild darüber
+	var shard := MetaData.is_shard_hero(hero)
+	hide_text("150", shard)
+	shift_text("FREISCHALTEN", -9.5 if shard else 0.0)
+	for b in buttons():
+		if str(b.info.get("href", "")) == "Artboard-seqx.dc.html" and str(b.info.get("label", "")) == "":
+			if shard and _chip == null:
+				b.texture = ShardChip.plain(b.texture)
+				b.queue_redraw()
+				_chip = ShardChip.new()
+				_chip.board = self
+				_chip.button = b
+				_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				b.add_child(_chip)
+			if _chip:
+				_chip.visible = shard
+				_chip.queue_redraw()
 	if is_instance_valid(_layer):
 		_layer.queue_redraw()
 
@@ -113,12 +132,58 @@ func handle(b: Dictionary) -> bool:
 func _unlock() -> void:
 	var d := _data()
 	var name := str(d.get("name", hero))
-	if Save.gems() < MetaData.hero_gems(hero):
-		menu.toast("Dafür fehlen noch %d Edelsteine" % (MetaData.hero_gems(hero) - Save.gems()))
+	var price := int(MetaData.hero_price(hero)[1])
+	if Save.price_have(hero) < price:
+		menu.toast("Dafür fehlen noch %s %s" % [MetaData.dots(price - Save.price_have(hero)), MetaData.price_word(hero)])
 		return
-	if Save.unlock_with_gems(hero):
+	if Save.unlock_now(hero):
 		menu.close_board(self)
 		menu.reward_success([{"type": "hero", "hero": hero, "amount": 1, "label": "%s ist jetzt im Team!" % name}], "Neuer Held")
+
+
+## Preisschild für Sternensplitter auf dem Knopf FREISCHALTEN: deckt das Edelstein-Schild des Knopfbilds mit dem
+## Knopfverlauf ab und zeichnet ein breiteres Schild mit Sternensplitter und Preis. Hängt am Knopf und drückt sich mit ein.
+class ShardChip:
+	extends Control
+	const SHARD := preload("res://ui/ueberleben/sternensplitter.webp")
+	## Lage im Knopfbild (Bildpunkte, dreifache Größe): Edelstein-Schild und ein glatter Streifen links davon
+	const OLD := Rect2i(596, 76, 182, 88)
+	const CLEAN_X := 570
+	## neues Schild und Inhalt (Mockup-Punkte)
+	const CHIP := Rect2(238.5, 660.0, 76.0, 23.7)
+	var board: HeroLockBoard
+	var button: MockView.MockButton
+
+	## Knopfbild ohne Edelstein-Schild: Der Knopf ist waagerecht gleichmäßig, also füllt eine glatte Spalte die Stelle.
+	static func plain(tex: Texture2D) -> Texture2D:
+		if tex == null:
+			return tex
+		var img := tex.get_image()
+		if img == null or img.get_width() < OLD.end.x or img.get_height() < OLD.end.y:
+			return tex
+		if img.is_compressed():
+			img.decompress()
+		var col := img.get_region(Rect2i(CLEAN_X, OLD.position.y, 1, OLD.size.y))
+		for x in range(OLD.position.x, OLD.end.x):
+			img.blit_rect(col, Rect2i(0, 0, 1, OLD.size.y), Vector2i(x, OLD.position.y))
+		return ImageTexture.create_from_image(img)
+
+	func _draw() -> void:
+		var b := board
+		var s := b.s
+		var hit: Array = button.info["rect"]
+		var origin := -Vector2(hit[0], hit[1])
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.45, 0.28, 0.0, 0.2)
+		sb.set_corner_radius_all(roundi(CHIP.size.y * 0.5 * s))
+		draw_style_box(sb, Rect2((origin + CHIP.position) * s, CHIP.size * s))
+		var txt := MetaData.dots(MetaData.hero_shards(HeroLockBoard.hero))
+		var tw := b.text_width(txt, "Fredoka", 700, 16.0)
+		var icon := 19.0
+		var x0 := CHIP.get_center().x - (icon + 3.0 + tw) * 0.5
+		var cy := CHIP.get_center().y
+		draw_texture_rect(SHARD, Rect2((origin + Vector2(x0, cy - icon * 0.5)) * s, Vector2(icon, icon) * s), false)
+		b.label(self, txt, origin + Vector2(x0 + icon + 3.0, cy), "Fredoka", 700, 16.0, Color("#4a2000"), -1)
 
 
 ## Was sich je Held ändert: Bildfeld, Werte, Bedingung, Beschreibung
@@ -161,6 +226,9 @@ class Layer:
 			hint = "%s · %d/%d" % [MetaData.HERO_MODE_UNLOCK[b.hero]["hint"], mini(int(pr[0]), int(pr[1])), int(pr[1])]
 			if str(MetaData.HERO_MODE_UNLOCK[b.hero]["kind"]) == "trophies":
 				hint = "%s · %d/%d Pokale" % [MetaData.HERO_MODE_UNLOCK[b.hero]["hint"], mini(int(pr[0]), int(pr[1])), int(pr[1])]
+		var shard := MetaData.is_shard_hero(b.hero)
+		if shard:
+			hint = "Sternensplitter · %s/%s" % [MetaData.dots(mini(Save.survival_shards(), MetaData.hero_shards(b.hero))), MetaData.dots(MetaData.hero_shards(b.hero))]
 		var fs := 12.0
 		var tw := b.text_width(hint, "Nunito", 800, fs)
 		var icon := 16.0
@@ -173,6 +241,8 @@ class Layer:
 		var text := "%s Gewinne Level %d, dann ist %s dabei – oder schalte %s gleich frei." % [d["blurb"], need, d["name"], d["name"]]
 		if mode:
 			text = "%s %s, dann ist %s dabei – oder schalte %s gleich frei." % [d["blurb"], MetaData.hero_unlock_sentence(b.hero), d["name"], d["name"]]
+		if shard:
+			text = "%s Sammle im Modus Überleben %s Sternensplitter, dann holst du %s ins Team." % [d["blurb"], MetaData.dots(MetaData.hero_shards(b.hero)), d["name"]]
 		if premium:
 			text = "%s %s kämpft nur mit, wenn du %s mit Edelsteinen ins Team holst." % [d["blurb"], d["name"], "sie" if bool(d.get("heldin", false)) else "ihn"]
 		# höchstens zwei Zeilen (sonst reicht der Text an den Knopf): bei langen Namen etwas kleiner

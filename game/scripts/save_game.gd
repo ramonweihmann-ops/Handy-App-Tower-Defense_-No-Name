@@ -529,6 +529,8 @@ func hero_unlocked(id: String) -> bool:
 		return true
 	if MetaData.is_premium(id):
 		return false   # Premium-Helden gibt es nur für Edelsteine
+	if MetaData.is_shard_hero(id):
+		return false   # Jaspa gibt es nur für Sternensplitter aus dem Modus Überleben
 	if MetaData.is_mode_hero(id):
 		var pr := mode_progress(id)
 		return int(pr[0]) >= int(pr[1])   # Modus-Helden: Leistung im Mehrspieler (zählt nur hoch, bleibt also frei)
@@ -544,11 +546,35 @@ func unlocked_heroes() -> Array[String]:
 
 
 func unlock_with_gems(id: String) -> bool:
+	if MetaData.is_shard_hero(id):
+		return false
 	if hero_unlocked(id) or not spend("gems", MetaData.hero_gems(id)):
 		return false
 	data["unlocked"].append(id)
 	save_game()
 	return true
+
+
+## Jaspa mit Sternensplittern aus dem Modus Überleben holen
+func unlock_with_shards(id: String) -> bool:
+	var p := MetaData.hero_shards(id)
+	var s := surv()
+	if p <= 0 or hero_unlocked(id) or int(s["shards"]) < p:
+		return false
+	s["shards"] = int(s["shards"]) - p
+	data["unlocked"].append(id)
+	save_game()
+	return true
+
+
+## Was man von der Währung hat, mit der dieser Held gekauft wird (Edelsteine oder Sternensplitter)
+func price_have(id: String) -> int:
+	return survival_shards() if MetaData.is_shard_hero(id) else gems()
+
+
+## Gesperrten Helden mit seiner Währung sofort holen
+func unlock_now(id: String) -> bool:
+	return unlock_with_shards(id) if MetaData.is_shard_hero(id) else unlock_with_gems(id)
 
 
 ## Helden in der Aufstellung (nur freigeschaltete). Leer gespeichert heißt: alle freigeschalteten.
