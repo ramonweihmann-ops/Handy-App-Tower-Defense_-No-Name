@@ -1,0 +1,114 @@
+{
+ "crossbow_special": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   44,
+   65,
+   44,
+   66
+  ]
+ },
+ "crossbow_ult": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   66,
+   44,
+   66,
+   44
+  ]
+ },
+ "crossbow_skill1": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   46,
+   45,
+   46,
+   44
+  ]
+ },
+ "crossbow_skill2": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   44,
+   53,
+   44,
+   54
+  ]
+ },
+ "sym_polarstern": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   45,
+   45,
+   45,
+   45
+  ]
+ },
+ "sym_abpraller": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   46,
+   53,
+   46,
+   54
+  ]
+ },
+ "sym_sternenwirbel": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   45,
+   67,
+   44,
+   67
+  ]
+ },
+ "sym_funkensprung": {
+  "groesse": [
+   512,
+   512
+  ],
+  "modus": "RGBA",
+  "ecke_alpha": 0,
+  "rand_px": [
+   44,
+   53,
+   44,
+   53
+  ]
+ }
+}
