@@ -223,28 +223,40 @@ def cap_shape(bvh_k, bvh_ears):
 
 # ---------------------------------------------------------------- Schutzbrille mit Band um den Hinterkopf
 
+GOG_R, GOG_SU, GOG_SV = 0.106, 1.16, 0.94       # Brille: Halbmesser der Fassung, oval gestreckt (quer breiter als hoch)
+
+def oval(o, c, u, v, su, sv):
+    """Teil um c in der Ebene (u, v) strecken: quer su-fach, hoch sv-fach"""
+    for p in o.data.vertices:
+        d = p.co - c
+        p.co = c + d + u * (d.dot(u) * (su - 1.0)) + v * (d.dot(v) * (sv - 1.0))
+    o.data.update()
+    return o
+
 def goggles(bvh_c):
-    """zwei blaue Gläser oben auf der Kappe über der Stirn, kräftige graue Fassungen, kurzer grauer Steg; das braune Band
-    läuft unter den Ohren um den Hinterkopf, dort drei graue Beschläge"""
+    """zwei große, ovale blaue Gläser vorn auf der Kappe über der Stirn (wie in der Vorlage nach vorn oben geneigt),
+    kräftige graue Fassungen, kurzer grauer Steg; das braune Band läuft unter den Ohren um den Hinterkopf, dort drei
+    graue Beschläge"""
     metal, lens, strap = [], [], []
     centers = []
     for s in (1, -1):
-        d0 = dirv(28 * s, 43)
+        d0 = dirv(30 * s, 36)
         hit, n, _, _ = bvh_c.ray_cast(HC + d0 * 1.0, -d0, 1.0)
-        nn = (n + V((0.0, -0.35, 0.1))).normalized()
-        c = hit + nn * 0.034
+        nn = (n + V((0.0, -0.55, 0.02))).normalized()
+        c = hit + nn * 0.036
         u, v, _ = frame_of(nn)
-        metal.append(drum("Becher%d" % s, c - nn * 0.012, nn, 0.098, 0.03, bevel=0.01, R2=0.086))
-        metal.append(torus("Fassung%d" % s, c + nn * 0.016, nn, 0.097, 0.027, n=24, m=8))
-        lens.append(ellip("Glas%d" % s, c + nn * 0.014, (0.083, 0.083, 0.026), (u, v, nn), segs=(18, 8)))
+        R = GOG_R
+        metal.append(oval(drum("Becher%d" % s, c - nn * 0.012, nn, R, 0.031, bevel=0.011, R2=R * 0.88), c, u, v, GOG_SU, GOG_SV))
+        metal.append(oval(torus("Fassung%d" % s, c + nn * 0.017, nn, R, 0.029, n=28, m=8), c, u, v, GOG_SU, GOG_SV))
+        lens.append(ellip("Glas%d" % s, c + nn * 0.015, (0.09 * GOG_SU, 0.09 * GOG_SV, 0.028), (u, v, nn), segs=(20, 8)))
         centers.append((c, nn, u, v))
     (cl, nl, ul, vl), (cr, nr, ur, vr) = centers
-    a = cl - ul * 0.098 + nl * 0.014; b = cr + ur * 0.098 + nr * 0.014
+    a = cl - ul * R * GOG_SU + nl * 0.014; b = cr + ur * R * GOG_SU + nr * 0.014
     metal.append(sweep("Steg", [a, (a + b) / 2 + V((0, -0.004, 0.012)), b], [0.014] * 3, segs=8, flat=0.6))
     # Band: von den Fassungen schräg hinab unter den Ohren hindurch zum Hinterkopf (dort am tiefsten)
     def band_el(az):
         a = abs(az)
-        return float(np.interp(a, [32, 50, 68, 85, 100, 125, 180], [44, 32, 16, 3, -3, -2, 0]))
+        return float(np.interp(a, [32, 50, 68, 85, 100, 125, 180], [36, 27, 15, 3, -3, -2, 0]))
     pts, nrm = [], []
     for az in np.linspace(33, 327, 40):
         d = dirv(az, band_el(az if az <= 180 else 360 - az))
@@ -347,13 +359,13 @@ def collar():
     for ph in np.linspace(math.radians(40), math.radians(320), 44):
         z = 1.13 + 0.13 * (1 - math.cos(ph)) / 2
         pts.append(V((0.238 * math.sin(ph), NECK_C.y - 0.212 * math.cos(ph), z)))
-        rad.append(0.07 + 0.02 * math.exp(-((ph - 1.25) / 0.55) ** 2) + 0.02 * math.exp(-((ph - 5.03) / 0.55) ** 2))
+        rad.append(0.084 + 0.02 * math.exp(-((ph - 1.25) / 0.55) ** 2) + 0.02 * math.exp(-((ph - 5.03) / 0.55) ** 2))
     return sweep("Kragen", pts, rad, segs=16, flat=0.8)
 
 def scarf():
     """rotes Halstuch: Band vorn um den Hals, Knoten vorn links, zwei kurze dicke Enden weisen nach links außen"""
     band_pts = []
-    for ph in np.linspace(math.radians(-55), math.radians(55), 13):
+    for ph in np.linspace(math.radians(-50), math.radians(50), 13):         # Enden verschwinden unter dem Kragen, weg von den Ärmeln
         band_pts.append(V((0.2 * math.sin(ph), NECK_C.y - 0.235 * math.cos(ph), 1.135 + 0.03 * (1 - math.cos(ph)))))
     band = sweep("Tuch", band_pts, [0.068] * len(band_pts), segs=14, flat=0.72)
     knot = ellip("Knoten", V((0.125, -0.255, 1.11)), (0.072, 0.06, 0.068), segs=(16, 10))
@@ -478,7 +490,7 @@ def sleeve(s):
     """brauner Lederärmel von der Schulter bis über den Ellbogen, dicker Aufschlag; darunter der orange Unterarm (Fell)"""
     sh, el, wr = side(J["shoulder"], s), side(J["elbow"], s), side(J["wrist"], s)
     d = (wr - el).normalized(); e_ = el + (wr - el) * SLEEVE_T
-    o = blob("Aermel", [("e", sh + V((0.015 * s, 0, -0.015)), (0.11, 0.115, 0.1)), ("c", sh, el, 0.095), ("c", el, e_, 0.088)], voxel=0.01, smooth=5)
+    o = blob("Aermel", [("e", sh + V((0.01 * s, 0, -0.01)), (0.102, 0.106, 0.098)), ("c", sh, el, 0.096), ("c", el, e_, 0.09)], voxel=0.01, smooth=9)
     cuff = drum("Aufschlag", e_ + d * 0.006, d, 0.104, 0.03, bevel=0.014, n=24)
     fur = blob("Unterarm", [("c", e_ - d * 0.02, wr - d * 0.02, 0.074)], voxel=0.009, smooth=4)
     glove = drum("Stulpe", wr - d * 0.035, d, 0.086, 0.026, bevel=0.012, n=24, R2=0.098)
