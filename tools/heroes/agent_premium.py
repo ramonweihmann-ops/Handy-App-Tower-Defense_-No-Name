@@ -43,15 +43,15 @@ HEM_Z, BUT_Z, BELT_Z = 0.625, 0.86, 0.8         # Jackensaum, Knopf (dort ist di
 COLLAR_Z = 1.235                                # weißer Hemdkragen um den Hals
 
 T_SKIN, T_SHIRT, T_SUIT, T_SATIN, T_HAIR, T_BROW, T_TIE, T_SHOE, T_SOLE, T_SILVER, T_ROSE, T_LEAF, T_GUN, T_GUNLIGHT, \
-    T_DARK, T_BELT, T_CABLE = range(17)
+    T_DARK, T_BELT, T_CABLE, T_JACKET = range(18)               # T_JACKET: Stoff der Jacke und Ärmel (Farbe wie T_SUIT)
 G_BODY, G_HEAD, G_HANDL, G_HANDR, G_WEAPON = range(5)
 T_EYE, T_MOUTHD = 30, 31                        # eigene Materialien (Augen, Mund), werden nach der Bemalung angefügt
 
 FLAT = {T_SKIN: (1.0, 0.76, 0.58), T_SHIRT: (0.96, 0.96, 0.98), T_SUIT: (0.2, 0.19, 0.24), T_SATIN: (0.13, 0.12, 0.16),
-        T_HAIR: (0.47, 0.26, 0.18), T_BROW: (0.24, 0.13, 0.09), T_TIE: (0.07, 0.07, 0.09), T_SHOE: (0.1, 0.09, 0.12),
-        T_SOLE: (0.2, 0.2, 0.23), T_SILVER: (0.75, 0.77, 0.8), T_ROSE: (0.86, 0.1, 0.1), T_LEAF: (0.25, 0.55, 0.22),
+        T_HAIR: (0.4, 0.2, 0.13), T_BROW: (0.24, 0.13, 0.09), T_TIE: (0.07, 0.07, 0.09), T_SHOE: (0.1, 0.09, 0.12),
+        T_SOLE: (0.08, 0.075, 0.09), T_SILVER: (0.75, 0.77, 0.8), T_ROSE: (0.86, 0.1, 0.1), T_LEAF: (0.25, 0.55, 0.22),
         T_GUN: (0.2, 0.2, 0.23), T_GUNLIGHT: (0.42, 0.42, 0.46), T_DARK: (0.05, 0.05, 0.06), T_BELT: (0.08, 0.08, 0.09),
-        T_CABLE: (0.5, 0.52, 0.56)}
+        T_CABLE: (0.5, 0.52, 0.56), T_JACKET: (0.2, 0.19, 0.24)}
 
 def arm_weights(o, s, top="UpperArm", bottom="ForeArm", width=0.05):
     """Gewichte entlang des Arms: über dem Ellbogen Oberarm, darunter Unterarm, weicher Übergang"""
@@ -638,7 +638,7 @@ def pistol_parts():
 AIM_GC = V((-0.46, -0.36, 1.22))                # Griffmitte im Anschlag: rechts vorn auf Schulterhöhe, aus der Spielkamera
 AIM_YAW, AIM_PITCH = 6.0, 3.0                   # neben dem großen Kopf zu sehen; Mündung eine Spur nach innen und oben
 AIM_KW = dict(twist=8.0, lean=2.0)              # rechte Schulter etwas vor, Oberkörper leicht vorgeneigt
-MENU_GC = V((-0.43, -0.13, 1.24))               # Menü: Pistole neben dem Kopf hochgehalten, Lauf nach oben
+MENU_GC = V((-0.5, -0.17, 1.21))                # Menü: Pistole neben dem Kopf hochgehalten, Lauf nach oben
 HAND_FRAMES_REST = {}
 
 def weapon_at(gc, yaw=AIM_YAW, pitch=AIM_PITCH, roll=0.0):
@@ -723,9 +723,9 @@ def build(out):
     follow = []
     shell, grid = jacket_shell(bvh_b)
     bvh_j = BVHTree.FromObject(shell, bpy.context.evaluated_depsgraph_get())
-    follow.append((shell, T_SUIT))
+    follow.append((shell, T_JACKET))
     jc, js, jw, jd = jacket_parts(grid, bvh_j, bvh_b)
-    follow += [(o, T_SUIT) for o in jc] + [(o, T_SATIN) for o in js] + [(o, T_SHIRT) for o in jw] + [(o, T_DARK) for o in jd]
+    follow += [(o, T_JACKET) for o in jc] + [(o, T_SATIN) for o in js] + [(o, T_SHIRT) for o in jw] + [(o, T_DARK) for o in jd]
     bvh_s = BVHTree.FromObject(js[0], bpy.context.evaluated_depsgraph_get())
     red, green = rose(bvh_s)
     follow += [(o, T_ROSE) for o in red] + [(o, T_LEAF) for o in green]
@@ -741,7 +741,7 @@ def build(out):
     parts.append(mark(cable, T_CABLE, G_BODY))
     for s, sfx in ((1, ".L"), (-1, ".R")):
         sl, cuff = sleeve(s)
-        parts += [mark(to_tris(sl, 900), T_SUIT, G_BODY), mark(cuff, T_SHIRT, G_BODY, "ForeArm" + sfx)]
+        parts += [mark(to_tris(sl, 900), T_JACKET, G_BODY), mark(cuff, T_SHIRT, G_BODY, "ForeArm" + sfx)]
         s_up, s_sole, s_heel = shoe(s)
         parts += [mark(to_tris(s_up, 900), T_SHOE, G_BODY, "Foot" + sfx), mark(s_sole, T_SOLE, G_BODY, "Foot" + sfx), mark(s_heel, T_SOLE, G_BODY, "Foot" + sfx)]
         parts.append(mark(pants_cuff(s), T_SUIT, G_BODY, "Leg" + sfx))
@@ -861,13 +861,13 @@ def animate(arm):
 
 # Farben aus der Vorlage (je dunkel, mittel, hell): Anthrazit mit einer Spur Violett, Satin, Weiß, Haut, Schokoladenbraun
 SKIN = ((0.82, 0.5, 0.36), (0.98, 0.74, 0.56), (1.0, 0.87, 0.72))
-HAIR = ((0.24, 0.11, 0.07), (0.47, 0.26, 0.18), (0.7, 0.46, 0.33))
+HAIR = ((0.2, 0.085, 0.055), (0.4, 0.2, 0.13), (0.62, 0.36, 0.25))
 SUIT = ((0.09, 0.085, 0.11), (0.21, 0.2, 0.25), (0.37, 0.36, 0.43))
 SATIN = ((0.05, 0.05, 0.07), (0.14, 0.13, 0.18), (0.44, 0.43, 0.52))
 WHITE = ((0.7, 0.7, 0.76), (0.94, 0.94, 0.96), (1.0, 1.0, 1.0))
 TIE = ((0.02, 0.02, 0.03), (0.07, 0.07, 0.09), (0.26, 0.26, 0.31))
 SHOE = ((0.025, 0.02, 0.03), (0.09, 0.08, 0.11), (0.3, 0.28, 0.35))
-SOLE = ((0.06, 0.06, 0.07), (0.16, 0.16, 0.18), (0.32, 0.32, 0.35))
+SOLE = ((0.03, 0.028, 0.035), (0.08, 0.075, 0.09), (0.22, 0.21, 0.25))
 SILVER = ((0.36, 0.37, 0.41), (0.7, 0.72, 0.76), (0.96, 0.97, 1.0))
 ROSE = ((0.45, 0.02, 0.04), (0.86, 0.1, 0.1), (1.0, 0.45, 0.4))
 LEAF = ((0.1, 0.28, 0.1), (0.22, 0.52, 0.2), (0.45, 0.74, 0.36))
@@ -891,6 +891,8 @@ def paint(g, ao, wrest, waim):
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; ax = np.abs(x)
     lit = smoothstep(0.05, 0.95, np.clip(N[..., 2] * 0.42 + 0.5 - 0.12 * N[..., 1], 0, 1))
     occ = np.clip(AO * 2.2, 0, 1) ** 0.85
+    grp = np.rint(texel_values(T, part_groups(g))).astype(int)
+    occ = np.where((grp == G_HANDR) | (grp == G_HANDL), occ * 0.35, occ)                    # Hände hell lassen (Faust, Griff)
     sel = lambda t: ((TG == t) & cov).astype(np.float32)
     col = np.zeros(P.shape, np.float32); em = np.zeros(P.shape, np.float32)
     def lay(mask, c):
@@ -914,8 +916,9 @@ def paint(g, ao, wrest, waim):
     back = (N[..., 1] > 0.35) & (ax < 0.12)
     seam = smoothstep(0.005, 0.0015, ax) * back                                                                              # Mittelnaht
     vent = smoothstep(0.008, 0.002, ax) * back * (z < HEM_Z + 0.09)                                                         # kurzer Schlitz
-    suit = mix(suit, SUIT[0], 0.75 * np.maximum(seam * (z < 1.16), vent))
+    jk = sel(T_JACKET)
     lay(bd, suit)
+    lay(jk, mix(suit, SUIT[0], 0.75 * np.maximum(seam * (z < 1.16), vent)))                                                # Jacke, Ärmel
     lay(bd * (z < BELT_Z - 0.02).astype(np.float32), pants)
     lay(bd * shirt * (rxy < 0.3), sc)
     lay(bd * neck, skin)
@@ -923,6 +926,8 @@ def paint(g, ao, wrest, waim):
     sk = sel(T_SKIN)
     blush = smoothstep(0.06, 0.0, np.hypot(ax - 0.14, (z - 1.45) * 1.3)) * (y < -0.1)
     lay(sk, mix(skin, (0.98, 0.5, 0.45), 0.25 * blush))
+    hand = ((grp == G_HANDR) | (grp == G_HANDL)) & cov                                         # Hände heller (Vorlage), auch im Schatten
+    lay(sk * hand.astype(np.float32), mix(three(SKIN[0], SKIN[1], SKIN[2], 0.5 + 0.5 * lit), (0.62, 0.32, 0.24), 0.4 * occ))
     lay(sel(T_BROW), tone(((0.1, 0.05, 0.03), (0.22, 0.11, 0.07), (0.36, 0.2, 0.13)), (0.06, 0.03, 0.02), 0.3))
     # ---- Haare: Schokoladenbraun, tiefe Fugen zwischen den Strähnen, oben seidiger Glanz
     hc = tone(HAIR, (0.13, 0.05, 0.03), 0.65)
@@ -938,7 +943,7 @@ def paint(g, ao, wrest, waim):
     sh = mix(tone(SHOE, (0.01, 0.01, 0.015), 0.4), SHOE[2], 0.55 * gloss())
     lay(sel(T_SHOE), sh)
     so = tone(SOLE, (0.03, 0.03, 0.04), 0.4)
-    so = mix(so, SOLE[2], 0.6 * smoothstep(0.045, 0.054, z) * (np.abs(N[..., 2]) < 0.7))
+    so = mix(so, SOLE[2], 0.35 * smoothstep(0.045, 0.054, z) * (np.abs(N[..., 2]) < 0.7))
     lay(sel(T_SOLE), so)
     # ---- Silber, Rose, Leitung
     lay(sel(T_SILVER), tone(SILVER, (0.2, 0.2, 0.24), 0.35))
