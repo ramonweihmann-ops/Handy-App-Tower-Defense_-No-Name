@@ -33,7 +33,7 @@ def ss(a, b, x):
 HC = V((0.0, 0.05, 1.5))                         # Schädelmitte
 SKULL = (0.33, 0.29, 0.275)
 J = dict(hips=(0, 0.02, 0.66), spine=(0, 0.02, 0.8), chest=(0, 0.02, 0.95), neck=(0, 0.03, 1.18), head=(0, 0.04, 1.3), top=(0, 0.04, 2.0),
-         clav=(0.07, 0.02, 1.12), shoulder=(0.27, 0.03, 1.09), elbow=(0.35, 0.05, 0.89), wrist=(0.41, 0.02, 0.715), palm=(0.44, 0.0, 0.63),
+         clav=(0.07, 0.02, 1.12), shoulder=(0.27, 0.03, 1.09), elbow=(0.35, 0.05, 0.905), wrist=(0.41, 0.02, 0.7), palm=(0.44, 0.0, 0.615),
          hip=(0.15, 0.02, 0.6), knee=(0.175, 0.0, 0.38), ankle=(0.2, 0.03, 0.15), toe=(0.21, -0.26, 0.05))
 HAND_K = 1.72                                   # große runde Pfoten in Handschuhen
 HEM_Z, BELT_Z = 0.635, 0.735                    # Jackensaum, Hüftgurt des Rucksacks
@@ -42,13 +42,16 @@ NECK_C = V((0.0, 0.04, 0.0))                    # Halsachse (x, y)
 T_FUR, T_CREAM, T_CAP, T_JACKET, T_HEM, T_PANTS, T_GLOVE, T_BOOT, T_SOLE, T_STRAP, T_METAL, T_LENS, T_RED, T_SCARF, \
     T_YELLOW, T_GLOW, T_DARK, T_NOSE, T_MOUTH, T_TONGUE = range(20)
 G_BODY, G_HEAD, G_HANDL, G_HANDR, G_PACK, G_ROTOR = range(6)
+T_FINGER = 20                                   # Finger und Daumen: Handschuh, die eingerollten Glieder schauen creme heraus
 T_EYE = 30                                      # eigenes Material (Augen), wird nach der Bemalung angefügt
+HAND_AT = {}                                    # je Seite: Ursprung und Achsen der Faust (für die Bemalung)
 
 FLAT = {T_FUR: (0.96, 0.52, 0.14), T_CREAM: (0.99, 0.88, 0.7), T_CAP: (0.45, 0.2, 0.1), T_JACKET: (0.47, 0.21, 0.13),
         T_HEM: (0.86, 0.5, 0.2), T_PANTS: (0.9, 0.76, 0.56), T_GLOVE: (0.38, 0.16, 0.1), T_BOOT: (0.42, 0.18, 0.11),
         T_SOLE: (0.24, 0.11, 0.07), T_STRAP: (0.33, 0.15, 0.09), T_METAL: (0.6, 0.59, 0.65), T_LENS: (0.1, 0.48, 0.95),
         T_RED: (0.86, 0.12, 0.16), T_SCARF: (0.88, 0.14, 0.16), T_YELLOW: (1.0, 0.8, 0.1), T_GLOW: (1.0, 0.78, 0.25),
-        T_DARK: (0.16, 0.13, 0.14), T_NOSE: (0.06, 0.05, 0.06), T_MOUTH: (0.32, 0.06, 0.08), T_TONGUE: (0.96, 0.48, 0.55)}
+        T_DARK: (0.16, 0.13, 0.14), T_NOSE: (0.06, 0.05, 0.06), T_MOUTH: (0.32, 0.06, 0.08), T_TONGUE: (0.96, 0.48, 0.55),
+        T_FINGER: (0.38, 0.16, 0.1)}
 
 def arm_weights(o, s, top="UpperArm", bottom="ForeArm", width=0.05):
     """Gewichte entlang des Arms: über dem Ellbogen Oberarm, darunter Unterarm, weicher Übergang"""
@@ -71,11 +74,12 @@ def body_shape():
     Stiefel: eine Haut (Arme, Kopf, Stiefel sind eigene Teile)"""
     parts = [("e", (0, 0.03, 0.98), (0.262, 0.205, 0.2)), ("e", (0, 0.015, 0.8), (0.27, 0.215, 0.16)),        # Brust, Bauch
              ("e", (0, 0.03, 0.645), (0.25, 0.2, 0.12)),                                                    # Becken
+             ("c", (-0.15, 0.03, 0.575), (0.15, 0.03, 0.575), 0.105),                                       # Schritt: Hosenboden quer, kein Knubbel
              ("c", (0, 0.04, 1.05), (0, 0.045, 1.3), 0.125)]                                                # Hals
     for s in (1, -1):
         parts.append(("e", (0.19 * s, 0.03, 1.08), (0.105, 0.12, 0.09)))                                    # Schulterpartie
         hp, kn, an = side(J["hip"], s), side(J["knee"], s), side(J["ankle"], s)
-        parts += [("c", hp + V((0, 0, 0.02)), kn, 0.122), ("c", kn, an + V((0, 0, 0.1)), 0.118)]            # Hosenbein bis in den Stiefel
+        parts += [("c", hp + V((0, 0, 0.02)), kn, 0.122), ("c", kn, an + V((0, 0, 0.17)), 0.112)]           # Hosenbein endet im Stiefelschaft
     return blob("Koerper", parts, voxel=0.012, smooth=6)
 
 def head_shape():
@@ -90,7 +94,7 @@ def head_shape():
 
 # ---------------------------------------------------------------- Ohren: dick, rund, stehend, vorn eine flache Mulde
 
-EAR_L, EAR_W, EAR_TH = 0.0, 0.132, 0.105        # Länge (wird gerechnet), halbe Breite und Dicke am Fuß
+EAR_L, EAR_W, EAR_TH = 0.0, 0.146, 0.105        # Länge (wird gerechnet), halbe Breite und Dicke am Fuß
 EARS = {}                                       # je Seite: Fuß, Achse A (hoch), U (quer), N (Innenseite), Länge
 
 def ear_frame(s):
@@ -102,7 +106,7 @@ def ear_frame(s):
     return base, A, U, N, L
 
 def ear_w(t):
-    return EAR_W * (1 - t) ** 0.58 * (1 + 0.3 * t)
+    return EAR_W * (1 - t) ** 0.46 * (1 + 0.3 * t)
 
 def ear_th(t):
     return EAR_TH * (1 - 0.45 * t) * (1 - t) ** 0.22
@@ -225,17 +229,17 @@ def goggles(bvh_c):
     metal, lens, strap = [], [], []
     centers = []
     for s in (1, -1):
-        d0 = dirv(25 * s, 46)
+        d0 = dirv(28 * s, 43)
         hit, n, _, _ = bvh_c.ray_cast(HC + d0 * 1.0, -d0, 1.0)
         nn = (n + V((0.0, -0.35, 0.1))).normalized()
         c = hit + nn * 0.034
         u, v, _ = frame_of(nn)
-        metal.append(drum("Becher%d" % s, c - nn * 0.012, nn, 0.088, 0.028, bevel=0.01, R2=0.077))
-        metal.append(torus("Fassung%d" % s, c + nn * 0.016, nn, 0.087, 0.025, n=24, m=8))
-        lens.append(ellip("Glas%d" % s, c + nn * 0.014, (0.074, 0.074, 0.024), (u, v, nn), segs=(18, 8)))
+        metal.append(drum("Becher%d" % s, c - nn * 0.012, nn, 0.098, 0.03, bevel=0.01, R2=0.086))
+        metal.append(torus("Fassung%d" % s, c + nn * 0.016, nn, 0.097, 0.027, n=24, m=8))
+        lens.append(ellip("Glas%d" % s, c + nn * 0.014, (0.083, 0.083, 0.026), (u, v, nn), segs=(18, 8)))
         centers.append((c, nn, u, v))
     (cl, nl, ul, vl), (cr, nr, ur, vr) = centers
-    a = cl - ul * 0.088 + nl * 0.014; b = cr + ur * 0.088 + nr * 0.014
+    a = cl - ul * 0.098 + nl * 0.014; b = cr + ur * 0.098 + nr * 0.014
     metal.append(sweep("Steg", [a, (a + b) / 2 + V((0, -0.004, 0.012)), b], [0.014] * 3, segs=8, flat=0.6))
     # Band: von den Fassungen schräg hinab unter den Ohren hindurch zum Hinterkopf (dort am tiefsten)
     def band_el(az):
@@ -252,7 +256,7 @@ def goggles(bvh_c):
     for k in (len(pts) // 2, 9, len(pts) - 10):
         bc, bn = pts[k] + nrm[k] * 0.012, nrm[k]
         u, v, _ = frame_of(bn)
-        metal.append(oriented_box("Beschlag", bc, (u, v, bn), (0.024, 0.026, 0.008), 0.006, segs=2))
+        metal.append(oriented_box("Beschlag", bc, (u, v, bn), (0.024, 0.026, 0.008), 0.006, segs=1))
     return metal, lens, strap
 
 # ---------------------------------------------------------------- Gesicht
@@ -312,24 +316,26 @@ def face_parts(bvh, eye_m):
             for l in f.loops:
                 l[uvl].uv = uv[l.vert]
         eyes.append(give(finish("Auge%d" % s, bm), eye_m))
-    nose = [ellip("Nase", V((0, -0.418, 1.455)), (0.052, 0.036, 0.036), segs=(18, 10))]
+    nose = [ellip("Nase", V((0, -0.418, 1.455)), (0.052, 0.036, 0.036), segs=(16, 8))]
     # offenes Maul: dunkles Grinsen zwischen Oberlippe und Kinn, die Winkel steigen an
     line = []
     for u in np.linspace(-1, 1, 11):
         xx = 0.1 * u; zz = 1.333 + 0.022 * u * u
         hit, n, _, _ = bvh.ray_cast(V((xx, -1.0, zz)), V((0, 1, 0)), 2.0)
         line.append(hit + V((0, 0.012, 0)) * (1 - 0.6 * u * u))
-    mouth = [sweep("Maul", line, [0.024 + 0.008 * (1 - u * u) for u in np.linspace(-1, 1, 11)], segs=12, flat=0.6, flat_axis=(0, 1, 0))]
+    mouth = [sweep("Maul", line, [0.024 + 0.008 * (1 - u * u) for u in np.linspace(-1, 1, 11)], segs=9, flat=0.6, flat_axis=(0, 1, 0))]
     td = V((0, -0.5, -0.87)).normalized(); tx = V((1, 0, 0)); ty = td.cross(tx)
-    tongue = [ellip("Zunge", V((-0.014, -0.322, 1.3)), (0.042, 0.02, 0.052), (tx, ty, td), segs=(16, 10))]
+    tongue = [ellip("Zunge", V((-0.014, -0.322, 1.3)), (0.042, 0.02, 0.052), (tx, ty, td), segs=(12, 8))]
     tufts = []
     for s in (1, -1):
-        for k, (z, out, drop) in enumerate(((1.39, 0.085, 0.03), (1.315, 0.075, 0.05))):
-            hit, n, _, _ = bvh.ray_cast(V((0.6 * s, -0.15 + 0.02 * k, z)), V((-s, 0, 0)), 2.0)
-            p0 = hit - n * 0.04
-            p2 = hit + V((out * s, -0.01, -drop))
-            p1 = (p0 + p2) / 2 + V((0, -0.005, 0.012))
-            tufts.append(lock("Wangenfell", p0, p1, p2, 0.068 - 0.008 * k, flat=0.5, n=9, segs=10, axis=(0, 1, 0)))
+        for k, (z, out, drop, r) in enumerate(((1.4, 0.08, 0.035, 0.064), (1.355, 0.07, 0.075, 0.06), (1.31, 0.042, 0.088, 0.054))):
+            hit, n, _, _ = bvh.ray_cast(V((0.6 * s, -0.15 + 0.025 * k, z)), V((-s, 0, 0)), 2.0)
+            p0 = hit - n * 0.05
+            p2 = hit + V((out * s, -0.01 - 0.01 * k, -drop))
+            p1 = (p0 + p2) / 2 + V((0.01 * s, -0.004, 0.014))
+            pts = [qbez(p0, p1, p2, t) for t in np.linspace(0, 1, 10)]
+            rad = [r * (1 - t) ** 0.85 + 0.004 for t in np.linspace(0, 1, 10)]
+            tufts.append(sweep("Wangenfell", pts, rad, segs=10, flat=0.5, flat_axis=(0, 1, 0)))
     return eyes, nose, mouth, tongue, tufts
 
 # ---------------------------------------------------------------- Kragen, Halstuch
@@ -347,12 +353,12 @@ def collar():
 def scarf():
     """rotes Halstuch: Band vorn um den Hals, Knoten vorn links, zwei kurze dicke Enden weisen nach links außen"""
     band_pts = []
-    for ph in np.linspace(math.radians(-62), math.radians(62), 13):
+    for ph in np.linspace(math.radians(-55), math.radians(55), 13):
         band_pts.append(V((0.2 * math.sin(ph), NECK_C.y - 0.235 * math.cos(ph), 1.135 + 0.03 * (1 - math.cos(ph)))))
     band = sweep("Tuch", band_pts, [0.068] * len(band_pts), segs=14, flat=0.72)
     knot = ellip("Knoten", V((0.125, -0.255, 1.11)), (0.072, 0.06, 0.068), segs=(16, 10))
     ends = []
-    for k, (p1, p2, w) in enumerate((((0.27, -0.26, 1.15), (0.45, -0.13, 1.19), 0.078), (((0.25, -0.25, 1.07), (0.41, -0.12, 1.04), 0.07)))):
+    for k, (p1, p2, w) in enumerate((((0.245, -0.3, 1.1), (0.3, -0.272, 0.97), 0.08), (((0.2, -0.285, 1.04), (0.25, -0.25, 0.92), 0.072)))):
         pts = [V((0.14, -0.25, 1.11)), V(p1), V(p2)]
         line = [qbez(pts[0], pts[1], pts[2], t) for t in np.linspace(0, 1, 11)]
         rads = [w * (1.0 - 0.15 * t) * (0.6 + 0.4 * math.sin(math.pi * min(t / 0.35, 1.0) / 2)) * (1 - 0.5 * ss(0.85, 1.0, t)) for t in np.linspace(0, 1, 11)]
@@ -425,8 +431,8 @@ def straps(bvh_b):
 # ---------------------------------------------------------------- Flugrucksack (verbindliche Rückengeometrie)
 
 BOX_C, BOX_H = V((0.0, 0.4, 0.93)), (0.245, 0.12, 0.26)
-RING_C = V((0.0, 0.527, 0.945)); RING_R, RING_T = 0.18, 0.037
-ROTOR_C = V((0.0, 0.533, 0.945)); BLADE_R = 0.122
+RING_C = V((0.0, 0.55, 0.945)); RING_R, RING_T = 0.208, 0.04
+ROTOR_C = V((0.0, 0.556, 0.945)); BLADE_R = 0.146
 NOZZLE_X, NOZZLE_Y, NOZZLE_TOP, NOZZLE_BOT = 0.106, 0.4, 0.705, 0.572
 
 def backpack():
@@ -436,12 +442,12 @@ def backpack():
     metal, dark, glow = [], [], []
     rear = BOX_C.y + BOX_H[1]
     metal.append(torus("Ring", RING_C, (0, 1, 0), RING_R, RING_T, n=40, m=12, flat=0.85))
-    dark.append(drum("Kammer", V((0, rear - 0.004, RING_C.z)), (0, 1, 0), RING_R - 0.012, 0.012, bevel=0.004, n=32))
+    dark.append(drum("Kammer", V((0, rear - 0.005, RING_C.z)), (0, 1, 0), RING_R - 0.012, 0.01, bevel=0.004, n=32))
     for s in (1, -1):
         metal.append(oriented_box("Blech", V((s * (BOX_H[0] + 0.004), BOX_C.y + 0.01, 0.87)), (V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))),
                                   (0.012, 0.07, 0.085), 0.008, segs=2))
         for zz in (0.82, 0.92):
-            metal.append(sphere("Niete", (s * (BOX_H[0] + 0.017), BOX_C.y + 0.01 + 0.045 * (1 if zz > 0.9 else -1), zz), 0.009, segs=(8, 6)))
+            metal.append(sphere("Niete", (s * (BOX_H[0] + 0.017), BOX_C.y + 0.01 + 0.045 * (1 if zz > 0.9 else -1), zz), 0.009, segs=(6, 4)))
         c = V((s * NOZZLE_X, NOZZLE_Y, (NOZZLE_TOP + NOZZLE_BOT) / 2))
         metal.append(drum("Duese", c, (0, 0, 1), 0.058, (NOZZLE_TOP - NOZZLE_BOT) / 2, bevel=0.01, n=24, R2=0.052))
         metal.append(torus("Duesenrand", V((c.x, c.y, NOZZLE_BOT + 0.008)), (0, 0, 1), 0.056, 0.012, n=24, m=8))
@@ -451,31 +457,31 @@ def backpack():
 def rotor():
     """Rotor in der Ringebene: graue Nabe und genau drei kräftige gelbe Blätter im Abstand von 120 Grad, mit Abstand zur
     Innenkante des Rings (BLADE_R < RING_R - RING_T)"""
-    hub = [drum("Nabe", ROTOR_C + V((0, 0.006, 0)), (0, 1, 0), 0.036, 0.018, bevel=0.01, n=20),
-           sphere("Nabenkappe", tuple(ROTOR_C + V((0, 0.024, 0))), 0.024, squash=(1, 0.6, 1), segs=(14, 8))]
+    hub = [drum("Nabe", ROTOR_C + V((0, 0.006, 0)), (0, 1, 0), 0.04, 0.019, bevel=0.01, n=20),
+           sphere("Nabenkappe", tuple(ROTOR_C + V((0, 0.024, 0))), 0.027, squash=(1, 0.6, 1), segs=(12, 6))]
     blades = []
     for k in range(3):
         a = math.radians(90 + 120 * k)
         r = V((math.cos(a), 0, math.sin(a))); t = V((0, 1, 0)).cross(r)
-        pitch = math.radians(22)
+        pitch = math.radians(16)
         nrm = (V((0, 1, 0)) * math.cos(pitch) + t * math.sin(pitch)).normalized(); tt = nrm.cross(r)
-        c = ROTOR_C + r * 0.073 + V((0, 0.004, 0))
-        blades.append(ellip("Blatt", c, (0.049, 0.043, 0.012), (r, tt, nrm), segs=(20, 10)))
-        blades.append(sweep("Blattfuss", [ROTOR_C + r * 0.02, ROTOR_C + r * 0.04], [0.013, 0.014], segs=8))
+        c = ROTOR_C + r * (BLADE_R - 0.06) + V((0, 0.004, 0))
+        blades.append(ellip("Blatt", c, (0.06, 0.052, 0.013), (r, tt, nrm), segs=(20, 10)))
+        blades.append(sweep("Blattfuss", [ROTOR_C + r * 0.022, ROTOR_C + r * 0.046], [0.014, 0.015], segs=8))
     return hub, blades
 
 # ---------------------------------------------------------------- Arme, Stiefel, Schwanz
 
-SLEEVE_T = 0.42                                 # Lederärmel endet so weit den Unterarm hinab
+SLEEVE_T = 0.06                                 # Lederärmel endet so weit den Unterarm hinab
 
 def sleeve(s):
     """brauner Lederärmel von der Schulter bis über den Ellbogen, dicker Aufschlag; darunter der orange Unterarm (Fell)"""
     sh, el, wr = side(J["shoulder"], s), side(J["elbow"], s), side(J["wrist"], s)
     d = (wr - el).normalized(); e_ = el + (wr - el) * SLEEVE_T
     o = blob("Aermel", [("e", sh + V((0.015 * s, 0, -0.015)), (0.11, 0.115, 0.1)), ("c", sh, el, 0.095), ("c", el, e_, 0.088)], voxel=0.01, smooth=5)
-    cuff = drum("Aufschlag", e_, d, 0.094, 0.026, bevel=0.012, n=24)
-    fur = blob("Unterarm", [("c", e_ - d * 0.02, wr - d * 0.02, 0.07)], voxel=0.009, smooth=4)
-    glove = drum("Stulpe", wr - d * 0.018, d, 0.084, 0.034, bevel=0.014, n=24, R2=0.09)
+    cuff = drum("Aufschlag", e_ + d * 0.006, d, 0.104, 0.03, bevel=0.014, n=24)
+    fur = blob("Unterarm", [("c", e_ - d * 0.02, wr - d * 0.02, 0.074)], voxel=0.009, smooth=4)
+    glove = drum("Stulpe", wr - d * 0.035, d, 0.086, 0.026, bevel=0.012, n=24, R2=0.098)
     return arm_weights(o, s), cuff, fur, glove
 
 def boot(s):
@@ -483,12 +489,12 @@ def boot(s):
     grauer Schnalle außen"""
     x = J["ankle"][0]
     up_ = blob("Stiefel", [("e", (x, -0.115, 0.12), (0.128, 0.17, 0.092)), ("e", (x, -0.2, 0.1), (0.118, 0.1, 0.075)),
-                          ("e", (x, 0.04, 0.15), (0.115, 0.105, 0.11)), ("c", (x, 0.02, 0.14), (x, 0.02, 0.3), 0.115)], voxel=0.011, smooth=5, ground=True)
+                          ("e", (x, 0.04, 0.15), (0.115, 0.105, 0.11)), ("c", (x, 0.02, 0.14), (x, 0.02, 0.3), 0.13)], voxel=0.011, smooth=5, ground=True)
     sole = blob("Sohle", [("e", (x, -0.115, 0.032), (0.134, 0.182, 0.036)), ("e", (x, -0.2, 0.032), (0.124, 0.1, 0.036)),
                           ("e", (x, 0.04, 0.032), (0.118, 0.108, 0.036))], voxel=0.009, smooth=3, ground=True)
-    cuff = drum("Stulpe", (x, 0.02, 0.295), (0, 0, 1), 0.132, 0.04, bevel=0.02, R2=0.138)
-    belt_ = torus("Riemen", (x, 0.015, 0.2), (0, 0, 1), 0.122, 0.016, n=28, m=8, flat=0.6)
-    bk = oriented_box("Stiefelschnalle", (x + 0.128, -0.02, 0.2), (V((0, -1, 0)), V((0, 0, 1)), V((1, 0, 0))), (0.03, 0.022, 0.008), 0.006, segs=2)
+    cuff = drum("Stulpe", (x, 0.02, 0.305), (0, 0, 1), 0.145, 0.042, bevel=0.02, R2=0.152)
+    belt_ = torus("Riemen", (x, 0.015, 0.2), (0, 0, 1), 0.137, 0.017, n=28, m=8, flat=0.6)
+    bk = oriented_box("Stiefelschnalle", (x + 0.152, -0.02, 0.2), (V((0, -1, 0)), V((0, 0, 1)), V((1, 0, 0))), (0.04, 0.03, 0.009), 0.006, segs=2)
     out = [up_, sole, cuff, belt_, bk]
     M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z') @ Matrix.Translation((-x, 0, 0))
     for o in out:
@@ -506,14 +512,15 @@ def tail():
 # ---------------------------------------------------------------- Dreiecks-Budget
 
 TRI_BUDGET = 15900
-TRI_WEIGHT = {"Kopf": 1.8, "Ohr": 1.3, "Kappe": 1.2, "Handteil": 1.3, "Finger": 1.2, "Daumen": 1.2, "Ring": 1.6, "Blatt": 2.0,
+TRI_WEIGHT = {"Kopf": 2.4, "Koerper": 2.0, "Aermel": 2.0, "Tuch": 1.7, "Knoten": 1.7, "Kragen": 1.8, "Unterarm": 2.4,
+              "Wangenfell": 1.4, "Stiefel": 1.3, "Ohr": 1.5, "Kappe": 1.3, "Handteil": 1.3, "Finger": 1.2, "Daumen": 1.2, "Ring": 1.6, "Blatt": 2.0,
               "Fassung": 2.4, "Becher": 2.0, "Glas": 1.8, "Schnalle": 2.0, "Gurtschnalle": 2.0, "Sohle": 1.4, "Tuchende": 1.3}
-TRI_KEEP = ("Nase", "Maul", "Zunge", "Niete", "Steg", "Beschlag", "Nabe", "Blattfuss", "Duesenglut")
+TRI_KEEP = ("Kasten", "Nase", "Maul", "Zunge", "Niete", "Steg", "Beschlag", "Nabe", "Blattfuss", "Duesenglut")
 
 def budget(objs, total, floor=64):
     fixed, items = 0, []
     for o in objs:
-        n = tri_count(o); key = o.name.rstrip(".0123456789-")
+        n = tri_count(o); key = o.name.rstrip(".0123456789-").replace("_Netz", "")
         if n <= floor or key.startswith(TRI_KEEP):
             fixed += n
         else:
@@ -551,8 +558,8 @@ def arm_down(arm, s, swing=0.0, out=0.0):
 def fist_on_hip(arm, s):
     """Faust in die Hüfte gestützt (Vorderansicht der Vorlage), Ellbogen nach außen hinten"""
     sfx = ".L" if s > 0 else ".R"
-    reach(arm, sfx, V((0.36 * s, 0.0, 0.79)), (0.9 * s, 0.45, 0.1))
-    turn_hand(arm, sfx, V((-0.45 * s, 0.15, -0.88)), V((0.85 * s, 0.35, 0.1)))
+    reach(arm, sfx, V((0.45 * s, 0.03, 0.83)), (0.9 * s, 0.45, 0.1))
+    turn_hand(arm, sfx, V((-0.14 * s, 0.1, -0.98)), V((0.92 * s, 0.3, 0.1)))
 
 def set_rotor(arm, deg):
     pb = arm.pose.bones["Rotor"]
@@ -610,13 +617,13 @@ def build(out):
     parts += [mark(o, T_DARK, G_PACK, "Chest") for o in pd] + [mark(o, T_GLOW, G_PACK, "Chest") for o in pg]
     hub, blades = rotor()
     parts += [mark(o, T_METAL, G_ROTOR, "Rotor") for o in hub] + [mark(o, T_YELLOW, G_ROTOR, "Rotor") for o in blades]
-    parts.append(mark(tail(), T_FUR, G_BODY, "Schwanz"))
+    parts.append(mark(to_tris(tail(), 520), T_FUR, G_BODY, "Schwanz"))
     for s, sfx in ((1, ".L"), (-1, ".R")):
         sv, cuff, fur, glove = sleeve(s)
         parts += [mark(to_tris(sv, 900), T_JACKET, G_BODY), mark(cuff, T_JACKET, G_BODY, "ForeArm" + sfx),
-                  mark(fur, T_FUR, G_BODY, "ForeArm" + sfx), mark(glove, T_GLOVE, G_BODY, "ForeArm" + sfx)]
+                  mark(to_tris(fur, 340), T_FUR, G_BODY, "ForeArm" + sfx), mark(glove, T_GLOVE, G_BODY, "ForeArm" + sfx)]
         b_up, b_sole, b_cuff, b_belt, b_bk = boot(s)
-        parts += [mark(to_tris(b_up, 1000), T_BOOT, G_BODY, "Foot" + sfx), mark(b_sole, T_SOLE, G_BODY, "Foot" + sfx),
+        parts += [mark(to_tris(b_up, 1000), T_BOOT, G_BODY, "Foot" + sfx), mark(to_tris(b_sole, 360), T_SOLE, G_BODY, "Foot" + sfx),
                   mark(b_cuff, T_BOOT, G_BODY, "Leg" + sfx), mark(b_belt, T_STRAP, G_BODY, "Foot" + sfx), mark(b_bk, T_METAL, G_BODY, "Foot" + sfx)]
     # Pfoten: Fäuste in braunen Handschuhen, die Finger schauen hell heraus
     for s, sfx in ((-1, ".R"), (1, ".L")):
@@ -627,11 +634,12 @@ def build(out):
         HAND_FRAMES[sfx] = Matrix((X, Y, Z)).transposed()
         grp = G_HANDL if s > 0 else G_HANDR
         palm, fingers, thumb = fist_parts(HAND_K)
-        hs = [(to_tris(palm, 520), T_GLOVE), (thumb, T_CREAM)] + [(f, T_CREAM) for f in fingers]
+        hs = [(to_tris(palm, 520), T_GLOVE), (thumb, T_FINGER)] + [(f, T_FINGER) for f in fingers]
+        HAND_AT[s] = (wr + Y * 0.018, X, Y, Z)
         for h, t in hs:
             if s > 0:
                 mirror_x(h)
-            place(h, wr - Y * 0.012, X, Y, Z)
+            place(h, wr + Y * 0.018, X, Y, Z)
             parts.append(mark(h, t, grp, "Hand" + sfx))
     if os.environ.get("TEILE"):
         cnt = {}
@@ -640,6 +648,12 @@ def build(out):
             cnt[key] = cnt.get(key, 0) + tri_count(o)
         print("TEILE", sorted(cnt.items(), key=lambda kv: -kv[1]))
     budget(parts, TRI_BUDGET - sum(tri_count(o) for o in eyes))
+    if os.environ.get("TEILE"):
+        cnt = {}
+        for o in parts:
+            key = o.name.rstrip(".0123456789-")
+            cnt[key] = cnt.get(key, 0) + tri_count(o)
+        print("NACH BUDGET", sorted(cnt.items(), key=lambda kv: -kv[1]))
     g = join_parts(parts, "Fliegerhund")
     bpy.context.scene.render.fps = FPS
     for p in g.data.polygons:
@@ -688,7 +702,7 @@ def animate(arm):
         """Jubel: kurzes fröhliches Pfotenheben links mit Winken, kleiner Hüpfer, schnelles Wedeln, Rotor schneller"""
         h = 0.03 * abs(S(t)); w = S(t * 2)
         pose_base(arm, hop=h, lean=-3, look=-4, nod=-4 + 2.0 * w, tilt=4 * S(t))
-        reach(arm, ".L", V((0.46, -0.08, 1.4 + h + 0.02 * w)), (0.9, 0.3, -0.3))
+        reach(arm, ".L", V((0.57, -0.12, 1.33 + h + 0.02 * w)), (1.0, 0.1, -0.6))
         turn_hand(arm, ".L", V((0.25 + 0.2 * w, -0.25, 1.0)), V((0.2, 1.0, 0.0)))
         fist_on_hip(arm, -1)
         set_tail(arm, 14.0 * S(t * 4)); set_rotor(arm, -480.0 * t)
@@ -732,6 +746,7 @@ def paint(g, ao):
     lit = smoothstep(0.05, 0.95, np.clip(N[..., 2] * 0.42 + 0.5 - 0.12 * N[..., 1], 0, 1))
     occ = np.clip(AO * 2.2, 0, 1) ** 0.85
     occ = np.where((grp == G_HANDR) | (grp == G_HANDL), occ * 0.4, occ)
+    occ = np.where((grp == G_HEAD) & (TG == T_CREAM), occ * 0.35, occ)          # Wangenbüschel ohne dunkle Fugen
     sel = lambda t: ((TG == t) & cov).astype(np.float32)
     col = np.zeros(P.shape, np.float32); em = np.zeros(P.shape, np.float32)
     def lay(mask, c):
@@ -745,7 +760,7 @@ def paint(g, ao):
     lay(fm, fur)
     rel = P - f3(HC)
     muzzle = smoothstep(0.035, 0.0, np.hypot(x / 1.0, (z - 1.38) / 1.25) - 0.135) * (y < -0.1)
-    cheek = smoothstep(1.02, 0.94, np.hypot(x / 0.27, (z - 1.33) / 0.11)) * (y < 0.05)
+    cheek = smoothstep(1.02, 0.94, np.hypot(x / 0.36, (z - 1.33) / 0.09)) * (y < 0.05)
     blaze_w = 0.03 + 0.07 * smoothstep(1.62, 1.46, z)
     blaze = smoothstep(blaze_w + 0.01, blaze_w - 0.01, ax) * (y < -0.1) * (z > 1.42)
     face_cream = np.clip(np.maximum(np.maximum(muzzle, cheek), blaze), 0, 1) * head
@@ -756,15 +771,21 @@ def paint(g, ao):
         base, A, U, Nn, L = EARS[s]
         d = P - f3(base)
         t = (d @ f3(A)) / L; u = (d @ f3(U)); nn = (d @ f3(Nn))
-        wt = EAR_W * np.clip(1 - t, 0, 1) ** 0.72 * (1 + 0.22 * t)
+        wt = EAR_W * np.clip(1 - t, 0, 1) ** 0.6 * (1 + 0.22 * t)
         front_face = (N @ f3(Nn)) > 0.25
         inner = smoothstep(0.78, 0.66, np.abs(u) / np.maximum(wt, 1e-3)) * smoothstep(0.12, 0.2, t) * smoothstep(0.9, 0.82, t)
         pink = np.maximum(pink, inner * front_face * (np.sign(x) == s) * (z > 1.66))
     lay(fm * pink * head, mix(tone(PINK, (0.6, 0.3, 0.32), 0.35), PINK[2], 0.25 * smoothstep(0.6, 1.0, lit)))
     # Unterarm: unten zur Stulpe hin creme mit breiten Zacken
-    arms = (~head) & (z > 0.66) & (ax > 0.28)
-    zig = 0.025 * np.abs(((np.arctan2(y, ax - 0.38) * 3.0 / np.pi) % 2.0) - 1.0)
-    lay(fm * arms * smoothstep(0.012, -0.004, z - (0.76 + zig)), cream)
+    for s in (1, -1):
+        el, wr = f3(side(J["elbow"], s)), f3(side(J["wrist"], s))
+        da = wr - el; L2 = float(da @ da); t = ((P - el) @ da) / L2
+        rad = P - el - t[..., None] * da
+        q = f3(V((0, 0, 1)).cross(V(tuple(da))).normalized()); r_ = np.cross(da / math.sqrt(L2), q)
+        ang = np.arctan2(rad @ r_, rad @ q)
+        zig = 0.13 * np.abs(((ang * 4.0 / np.pi) % 2.0) - 1.0)
+        fore = (~head) & (np.sign(x) == s) & (np.linalg.norm(rad, axis=-1) < 0.13) & (t > -0.1) & (t < 1.2)
+        lay(fm * fore * smoothstep(-0.01, 0.01, t - (0.52 + zig)), cream)
     tail_tip = (~head) & (z < 0.52) & (ax < 0.1)
     lay(fm * tail_tip * smoothstep(0.5, 0.47, z), cream)
     lay(sel(T_CREAM), cream)
@@ -794,17 +815,26 @@ def paint(g, ao):
     lay(body * (z < HEM_Z).astype(np.float32), pants)
     lay(sel(T_HEM), tone(HEMC, (0.5, 0.22, 0.06), 0.45))
     # ---- Handschuhe, Stiefel, Sohle, Gurte
-    lay(sel(T_GLOVE), mix(tone(GLOVE, (0.1, 0.04, 0.02), 0.4), GLOVE[2], 0.25 * gloss()))
+    glove = mix(tone(GLOVE, (0.1, 0.04, 0.02), 0.4), GLOVE[2], 0.25 * gloss())
+    lay(sel(T_GLOVE), glove)
+    fg = sel(T_FINGER); lay(fg, glove)
+    bare = np.zeros_like(x)
+    for s, (o, X_, Y_, Z_) in HAND_AT.items():
+        rel_h = P - f3(o); hz = (rel_h @ f3(Z_)) / HAND_K; hy = (rel_h @ f3(Y_)) / HAND_K
+        near = np.linalg.norm(rel_h, axis=-1) < 0.3
+        bare = np.maximum(bare, near * np.maximum(smoothstep(-0.012, -0.02, hz), smoothstep(0.075, 0.085, hy) * smoothstep(-0.03, -0.04, hz)))
+    lay(fg * bare, cream)
     bt = tone(BOOT, (0.1, 0.04, 0.02), 0.45)
     bt = mix(bt, BOOT[2], 0.3 * gloss())
     toe = np.zeros_like(x)
     for s in (1, -1):
         xr = (x - s * J["ankle"][0]) * s
         yr = y * math.cos(math.radians(8)) + xr * math.sin(math.radians(8))
-        toe = np.maximum(toe, (np.sign(x) == s) * smoothstep(-0.085, -0.105, yr) * (z < 0.2))
+        q = np.sqrt((xr / 0.21) ** 2 + ((yr + 0.33) / 0.205) ** 2 + ((z - 0.03) / 0.175) ** 2)
+        toe = np.maximum(toe, (np.sign(x) == s) * smoothstep(1.0, 0.97, q))
     bm_ = sel(T_BOOT)
     lay(bm_, bt)
-    lay(bm_ * toe * (z < 0.25), mix(cream, CREAM[0], np.full(x.shape, 0.15, np.float32)))
+    lay(bm_ * toe, mix(cream, CREAM[0], np.full(x.shape, 0.12, np.float32)))
     so = tone(SOLE, (0.06, 0.03, 0.02), 0.4)
     so = mix(so, SOLE[0], 0.6 * smoothstep(0.35, 0.5, 0.5 + 0.5 * np.sin(np.arctan2(y, x) * 0.0 + (x + y) * 70.0)) * (z < 0.035) * (np.abs(N[..., 2]) < 0.6))
     lay(sel(T_SOLE), so)
@@ -844,7 +874,7 @@ def split_materials(g):
     i_metal, i_glass, i_red, i_leather = variant("Metall", 0.32, 0.65), variant("Glas", 0.12), variant("Lack", 0.3), variant("Leder", 0.48)
     tags = np.rint(part_tags(g)).astype(int)
     pick = {T_METAL: i_metal, T_LENS: i_glass, T_NOSE: i_glass, T_RED: i_red, T_YELLOW: i_red, T_JACKET: i_leather,
-            T_CAP: i_leather, T_GLOVE: i_leather, T_BOOT: i_leather, T_STRAP: i_leather}
+            T_CAP: i_leather, T_GLOVE: i_leather, T_FINGER: i_leather, T_BOOT: i_leather, T_STRAP: i_leather}
     for p in g.data.polygons:
         p.material_index = pick.get(tags[p.vertices[0]], 0)
 
