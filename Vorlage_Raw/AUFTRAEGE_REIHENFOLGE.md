@@ -43,6 +43,7 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
 | P16 | Schlangenhöhle (Planet 16, Level 151–160): Schlachtfeld mit Brücke + Planetensymbol | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, P16 | keine | **geliefert 27.11.2026, als Planet 16 im Spiel seit 30.11.2026** |
 | M31 | Schlangenhöhle, Welt 31 „Schlangennest“: drei Monster (leicht, mittel, stark) | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, M31 | keine | **geliefert und freigegeben 27.11.2026, im Spiel seit 30.11.2026** |
 | M32 | Schlangenhöhle, Welt 32 „Thron der Zauberin“: drei Monster (leicht, mittel, stark) | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, M32 | keine | **geliefert 27.11.2026, im Spiel seit 30.11.2026** |
+| F1 | Fliegerhund: vier Fähigkeiten-Logos, sieben Symbiose-Motive, Bell-Effekt (Schallring) | `FAEHIGKEITEN_FLIEGERHUND_FUER_CHATGPT.md` | keine | Auftrag geschrieben 06.12.2026; dritte Fähigkeit und Symbiosen sind Vorschläge von Claude, Freigabe im Mockup steht noch aus |
 
 | P13–15 | Planeten Geistermond, Tempelplanet, Schwarzes Loch (Welten 25–30): Turnaround je Monster und Boss nach den Entwürfen vom 09.11. | `PLANETEN_13_15_FUER_CHATGPT.md` | keine | nur noch bei Bedarf: Claude hat alle zwölf Figuren am 01.12.2026 direkt nach den Entwürfen neu gebaut (`tools/monster/geistermond*.py`, `tempelplanet.py`, `schlund*.py`), Abstimmung im Mockup läuft; noch nicht im Spiel |
 
