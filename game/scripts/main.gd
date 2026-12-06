@@ -828,8 +828,12 @@ func _process(delta: float) -> void:
 				Save.add_hero_cards("dusty", 30)
 				_show_result(true, {"gold": 1366, "stars": 3, "pass": 20, "cards": [{"hero": "dusty", "amount": 7},
 					{"hero": "iska", "amount": 7}, {"hero": "margot", "amount": 7}]})
-			elif parts[1] == "feier":
-				menu.celebrate("gold", "+150 Gold")
+			elif parts[1].begins_with("feier"):
+				# Belohnungs-Feier fürs Bild, z. B. --menushot=bild.png,feier oder feier:parts (Booster-Teile)
+				if parts[1] == "feier:parts":
+					menu.celebrate("parts", "+6 Booster-Teile", Color(1.0, 0.65, 0.25))
+				else:
+					menu.celebrate("gold", "+150 Gold")
 			elif parts[1] == "profil":
 				menu.open_profile()
 			elif parts[1].begins_with("einstellungen"):
@@ -1019,7 +1023,7 @@ func _process(delta: float) -> void:
 					if parts.size() > 2:
 						menu.sub_tab[parts[1]] = parts[2]
 					menu.show_tab(parts[1])
-		if _menu_shot_t == (25 if parts.size() > 1 and parts[1] == "feier" else 90):
+		if _menu_shot_t == (25 if parts.size() > 1 and parts[1].begins_with("feier") else 90):
 			get_viewport().get_texture().get_image().save_png(parts[0])
 			print("BILD gespeichert: ", parts[0])
 			get_tree().quit()

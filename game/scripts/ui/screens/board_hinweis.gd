@@ -8,7 +8,8 @@ extends ComicWindow
 
 ## Symbole: Name -> Bild (ui/icons). Dazu „liga“ (Abzeichen der jetzigen Liga), „pokal“ (gezeichnet) und "" (ein „i“).
 const ICONS := {"cells": "res://ui/icons/cells.webp", "energy": "res://ui/icons/energy.webp", "gems": "res://ui/icons/gems.webp",
-	"gold": "res://ui/icons/gold.webp", "stars": "res://ui/icons/stars.webp", "cards": "res://ui/icons/cards.webp"}
+	"gold": "res://ui/icons/gold.webp", "stars": "res://ui/icons/stars.webp", "cards": "res://ui/icons/cards.webp",
+	"parts": "res://ui/icons/booster_parts.webp"}
 
 ## Platz für das ganze Fenster: oben und unten je so viel frei (Mockup-Punkte)
 const SCREEN_MARGIN := 24.0

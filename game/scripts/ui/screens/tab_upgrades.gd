@@ -914,7 +914,7 @@ class BoosterPanel:
 		super()
 		_fill.visible = false
 		_coin = load("res://ui/icons/gold.webp")
-		_parts = BoosterPanel.parts_icon(64)
+		_parts = BoosterPanel.parts_icon()
 		_layer = Control.new()
 		_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_layer.draw.connect(_draw_layer)
@@ -932,15 +932,10 @@ class BoosterPanel:
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.15)
 		redraw()
 
-	## Symbol der Booster-Teile (Zahnrad mit Blitz, wie im Mockup)
-	static func parts_icon(px: int) -> Texture2D:
-		var svg := '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">' \
-			+ '<path d="M32 6l5 7 8-2 2 8 8 3-3 8 5 6-6 6 2 8-8 2-3 8-8-2-5 6-5-6-8 2-2-8-8-3 3-8-5-6 6-6-2-8 8-2 3-8 8 2z" fill="#ff9a3d" stroke="#8a3a00" stroke-width="2.5" stroke-linejoin="round"/>' \
-			+ '<circle cx="32" cy="32" r="14" fill="#ffd56a" stroke="#8a3a00" stroke-width="2.5"/><path d="M34 21l-9 13h7l-3 10 10-14h-7z" fill="#5a2ad0"/></svg>'
-		var img := Image.new()
-		if img.load_svg_from_string(svg, px / 64.0) != OK:
-			return null
-		return ImageTexture.create_from_image(img)
+	## Symbol der Booster-Teile (gemalt: Zahnrad, Bogenstück und Energiechip; Vorlage_Raw/Booster_Teile_v1,
+	## tools/icons/booster_teile.py)
+	static func parts_icon() -> Texture2D:
+		return load("res://ui/icons/booster_parts.webp")
 
 	func redraw() -> void:
 		set_text("12", MockScreen.num(Save.booster_parts()))
