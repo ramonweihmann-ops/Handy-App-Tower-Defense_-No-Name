@@ -44,7 +44,7 @@ HEM_Z, BUT_Z, BELT_Z = 0.65, 0.86, 0.8          # Jackensaum, Knopf (dort ist di
 COLLAR_Z = 1.235                                # weißer Hemdkragen um den Hals
 
 T_SKIN, T_SHIRT, T_SUIT, T_SATIN, T_HAIR, T_BROW, T_TIE, T_SHOE, T_SOLE, T_SILVER, T_ROSE, T_LEAF, T_GUN, T_GUNLIGHT, \
-    T_DARK, T_BELT, T_CABLE, T_JACKET = range(18)               # T_JACKET: Stoff der Jacke und Ärmel (Farbe wie T_SUIT)
+    T_DARK, T_BELT, T_CABLE, T_JACKET, T_WATCH = range(19)      # T_JACKET: Stoff der Jacke und Ärmel (Farbe wie T_SUIT); T_WATCH: Zifferblatt
 G_BODY, G_HEAD, G_HANDL, G_HANDR, G_WEAPON = range(5)
 T_EYE, T_MOUTHD = 30, 31                        # eigene Materialien (Augen, Mund), werden nach der Bemalung angefügt
 
@@ -52,7 +52,7 @@ FLAT = {T_SKIN: (1.0, 0.76, 0.58), T_SHIRT: (0.96, 0.96, 0.98), T_SUIT: (0.2, 0.
         T_HAIR: (0.4, 0.2, 0.13), T_BROW: (0.24, 0.13, 0.09), T_TIE: (0.07, 0.07, 0.09), T_SHOE: (0.1, 0.09, 0.12),
         T_SOLE: (0.08, 0.075, 0.09), T_SILVER: (0.75, 0.77, 0.8), T_ROSE: (0.86, 0.1, 0.1), T_LEAF: (0.25, 0.55, 0.22),
         T_GUN: (0.2, 0.2, 0.23), T_GUNLIGHT: (0.42, 0.42, 0.46), T_DARK: (0.05, 0.05, 0.06), T_BELT: (0.08, 0.08, 0.09),
-        T_CABLE: (0.5, 0.52, 0.56), T_JACKET: (0.2, 0.19, 0.24)}
+        T_CABLE: (0.5, 0.52, 0.56), T_JACKET: (0.2, 0.19, 0.24), T_WATCH: (0.25, 0.9, 1.0)}
 
 def arm_weights(o, s, top="UpperArm", bottom="ForeArm", width=0.05):
     """Gewichte entlang des Arms: über dem Ellbogen Oberarm, darunter Unterarm, weicher Übergang"""
@@ -557,6 +557,25 @@ def sleeve(s):
     cuff = drum("Manschette", wr - d * 0.008, d, 0.064, 0.026, bevel=0.01, n=24)          # weißer Ring zwischen Ärmel und Hand
     return arm_weights(o, s, width=0.075), cuff
 
+WATCH = {}                                      # Lage des Zifferblatts (Mitte, Richtung, Halbmesser) für die Bemalung
+
+def watch():
+    """Agentenuhr am linken Handgelenk, gut sichtbar aus der Spielkamera: schwarzes Band unter der Manschette, großes rundes
+    Stahlgehäuse auf der Außenseite, ein Stück nach hinten gedreht, Krone zur Hand hin; das Zifferblatt leuchtet türkis"""
+    wr, el = side(J["wrist"], 1), side(J["elbow"], 1)
+    d = (wr - el).normalized()
+    out = V((1, 0, 0)); out = (out - d * out.dot(d)).normalized()
+    back = d.cross(out); back = back if back.y > 0 else -back
+    a = math.radians(38)
+    n = (out * math.cos(a) + back * math.sin(a)).normalized()
+    c = wr + d * 0.031                                # unter der weißen Manschette, die sichtbar bleibt
+    band = drum("Uhrband", c, d, 0.0715, 0.015, bevel=0.006, n=18)
+    case = drum("Uhrgehaeuse", c + n * 0.076, n, 0.052, 0.014, bevel=0.007, n=18)
+    dial = drum("Uhrblatt", c + n * 0.0915, n, 0.04, 0.003, bevel=0, n=18)
+    crown = drum("Uhrkrone", c + n * 0.076 + d * 0.056, d, 0.0105, 0.008, bevel=0.003, n=8)
+    WATCH.update(c=c + n * 0.0915, n=n, r=0.04)
+    return [(band, T_DARK), (case, T_SILVER), (dial, T_WATCH), (crown, T_SILVER)]
+
 def shoe(s):
     """großer schwarzer Schuh mit runder Kappe auf einer dicken, runden Sohle; die Spitze zeigt eine Spur nach außen"""
     x = J["ankle"][0]
@@ -588,7 +607,7 @@ TRI_WEIGHT = {"Kopf_Netz": 1.8, "Haare": 1.3, "Hand.R_Netz": 1.3, "Handteil_Netz
               "Manschette": 2.2, "Umschlag": 2.4, "Revers": 1.5, "Fliege_Netz": 1.5, "Kragen": 1.6, "Schnalle": 2.0, "Sohle": 1.6,
               "Leitung": 2.0}
 TRI_KEEP = ("Braue", "Bluete", "Knospe", "Kelch", "Muschel", "Stift", "Niete", "Knopf", "Dorn", "Knoten", "Kimme", "Korn",
-            "Abzug", "Lauf", "Einstecktuch")
+            "Abzug", "Lauf", "Einstecktuch", "Uhr")
 
 def budget(objs, total, floor=64):
     """große Teile anteilig verringern, bis alle zusammen höchstens total Dreiecke haben; Kleinteile (bis floor) und
@@ -748,6 +767,8 @@ def build(out):
     for s, sfx in ((1, ".L"), (-1, ".R")):
         sl, cuff = sleeve(s)
         parts += [mark(to_tris(sl, 900), T_JACKET, G_BODY), mark(cuff, T_SHIRT, G_BODY, "ForeArm" + sfx)]
+        if s > 0:
+            parts += [mark(o, t, G_BODY, "ForeArm" + sfx) for o, t in watch()]
         s_up, s_sole = shoe(s)
         parts += [mark(to_tris(s_up, 900), T_SHOE, G_BODY, "Foot" + sfx), mark(s_sole, T_SOLE, G_BODY, "Foot" + sfx)]
         parts += [mark(o, T_SUIT, G_BODY, "Leg" + sfx) for o in pants_cuff(s)]
@@ -957,6 +978,18 @@ def paint(g, ao, wrest, waim):
     rs = sel(T_ROSE); rc = tone(ROSE, (0.3, 0.0, 0.02), 0.6)
     lay(rs, rc); em += rc * (0.08 * rs)[..., None]
     lay(sel(T_LEAF), tone(LEAF, (0.05, 0.15, 0.05), 0.4))
+    # ---- Agentenuhr: dunkles Zifferblatt, türkis leuchtender Ring mit Mittelpunkt und zwei Zeigern
+    wm = sel(T_WATCH)
+    if WATCH:
+        wc, wn = np.array(tuple(WATCH["c"]), np.float32), np.array(tuple(WATCH["n"]), np.float32)
+        rel = P - wc; flat = rel - (rel @ wn)[..., None] * wn
+        r = np.linalg.norm(flat, axis=-1) / WATCH["r"]
+        wu = np.cross(wn, np.array((0.0, 0.0, 1.0), np.float32)); wu /= np.linalg.norm(wu); wv = np.cross(wn, wu)
+        hu, hv = (flat @ wu) / WATCH["r"], (flat @ wv) / WATCH["r"]
+        hands = np.maximum(smoothstep(0.1, 0.04, np.abs(hu)) * (hv > -0.05) * (hv < 0.62), smoothstep(0.1, 0.04, np.abs(hv)) * (hu > -0.05) * (hu < 0.45))
+        glow = np.maximum(np.maximum(smoothstep(0.16, 0.06, np.abs(r - 0.8)), smoothstep(0.22, 0.12, r)), hands)
+        wcol = mix(np.broadcast_to(np.array((0.02, 0.08, 0.12), np.float32), P.shape), (0.3, 0.95, 1.0), glow)
+        lay(wm, wcol); em += wcol * (1.1 * wm * (0.25 + 0.75 * glow))[..., None]
     # ---- Pistole: Schlittenrillen hinten, helleres Seitenfeld, Griff mit feinem Raster
     gun = tone(GUN, (0.03, 0.03, 0.04), 0.45)
     px, py, pz = PL[..., 0], PL[..., 1], PL[..., 2]

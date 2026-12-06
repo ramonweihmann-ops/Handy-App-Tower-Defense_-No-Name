@@ -322,6 +322,11 @@ func _parse_args() -> void:
 			ss.set("main", self)
 			ss.set("out_dir", arg.get_slice("=", 1))
 			add_child.call_deferred(ss)
+		elif arg.begins_with("--effekt-schau="):
+			var es: Node = load("res://tests/effekt_schau.gd").new()
+			es.set("main", self)
+			es.set("out_dir", arg.get_slice("=", 1))
+			add_child.call_deferred(es)
 		elif arg.begins_with("--fx-show="):
 			var fs: Node = load("res://tests/fx_show.gd").new()
 			var spec := arg.get_slice("=", 1)

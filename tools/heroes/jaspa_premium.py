@@ -485,10 +485,35 @@ def jacket_shell(bvh, lift=0.018, na=40):
             lo, hi = (mid, hi) if hit.x < open_width(hit.z) else (lo, mid)
         a0 = (lo + hi) / 2; row = []
         for i in range(na):
-            hit, n = cast(O, el, a0 + (2 * math.pi - 2 * a0) * i / (na - 1))
-            flare = 0.008 * max(0.0, 1 - j / 2.0)
-            row.append((hit + n * (lift + flare), n, hit + n * 0.002))
+            az = a0 + (2 * math.pi - 2 * a0) * i / (na - 1)
+            hit, n = cast(O, el, az)
+            row.append((hit, n, V((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))), O))
         grid.append(row)
+    # glatte Schale: der Abstand entlang der Strahlen wird über die Fläche geglättet (Rücken und Schultern ohne Dellen);
+    # wo der Rumpf danach zu nah käme, hebt sich die Schale weich an
+    T = np.array([[(h - O).length for h, _, _, O in row] for row in grid])
+    def blur(a, ni, nj):
+        a = a.copy()
+        for _ in range(ni):
+            a[:, 1:-1] = 0.25 * a[:, :-2] + 0.5 * a[:, 1:-1] + 0.25 * a[:, 2:]
+        for _ in range(nj):
+            a[1:-1, :] = 0.25 * a[:-2, :] + 0.5 * a[1:-1, :] + 0.25 * a[2:, :]
+        return a
+    Ts = blur(T, 10, 5)
+    need = np.maximum(0.0, T + 0.011 - (Ts + lift))
+    for _ in range(3):                                   # Fehlbetrag ausweiten, dann glätten
+        m = need.copy()
+        m[:, 1:] = np.maximum(m[:, 1:], need[:, :-1]); m[:, :-1] = np.maximum(m[:, :-1], need[:, 1:])
+        m[1:, :] = np.maximum(m[1:, :], need[:-1, :]); m[:-1, :] = np.maximum(m[:-1, :], need[1:, :])
+        need = m
+    Ts = Ts + lift + blur(need, 3, 2)
+    print("JACKE Abstand zum Rumpf min %.4f" % float((Ts - T).min()))
+    P = [[grid[j][i][3] + grid[j][i][2] * float(Ts[j, i]) for i in range(na)] for j in range(len(grid))]
+    def normal(j, i):
+        a, b = P[j][min(i + 1, na - 1)] - P[j][max(i - 1, 0)], P[min(j + 1, len(P) - 1)][i] - P[max(j - 1, 0)][i]
+        n = a.cross(b).normalized()
+        return n if n.dot(grid[j][i][2]) > 0 else -n
+    grid = [[(P[j][i], normal(j, i), grid[j][i][0] + grid[j][i][1] * 0.002) for i in range(na)] for j in range(len(grid))]
     bm = bmesh.new(); nj = len(grid)
     vo = [[bm.verts.new(p) for p, _, _ in row] for row in grid]
     for j in range(nj - 1):
@@ -501,19 +526,43 @@ def jacket_shell(bvh, lift=0.018, na=40):
         bm.faces.new([vo[j0][i0], vi[k], vi[(k + 1) % len(border)], vo[j1][i1]])
     return finish("Jacke", bm), [[(p, n) for p, n, _ in row] for row in grid]
 
+def collar_band(name, bot, top, th, segs=10):
+    """Stehkragen als rundes Band zwischen zwei Linien: unten sitzt es bündig in der Jackenkante, oben läuft es ruhig um
+    den Hals; die Höhe darf sich entlang des Kragens ändern"""
+    n = len(bot); bm = bmesh.new(); rings = []
+    for i in range(n):
+        c = (bot[i] + top[i]) * 0.5; h = (top[i] - bot[i]) * 0.5
+        t = (bot[min(i + 1, n - 1)] + top[min(i + 1, n - 1)] - bot[max(i - 1, 0)] - top[max(i - 1, 0)]).normalized()
+        nn = h.cross(t).normalized(); nn = nn if nn.dot(V((c.x, c.y - 0.01, 0))) > 0 else -nn
+        rings.append([bm.verts.new(c + h * math.cos(a) + nn * (th * math.sin(a))) for a in [k * 2 * math.pi / segs for k in range(segs)]])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(segs):
+            bm.faces.new([a[k], a[(k + 1) % segs], b[(k + 1) % segs], b[k]])
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return finish(name, bm)
+
 def jacket_parts(grid, bvh_j):
     """Hochgestellter Kragen (vorn offen), schmaler Saum, zwei senkrechte Lederriemen vorn mit großen Messingringen auf
-    Brusthöhe. Hinten bleibt die Jacke ruhig. Liefert (Jackenstoff, Leder, Messing)."""
+    Brusthöhe. Hinten bleibt die Jacke ruhig, der Kragen sitzt niedrig und bündig auf der Jackenkante. Liefert (Jackenstoff, Leder, Messing)."""
     cloth, leather, brass = [], [], []
     top = grid[-1]
     pts, nrm = [], []
-    for p, n in top[1:-1]:
-        nh = V((n.x, n.y, 0)).normalized(); up = V((0, 0, 1))
-        tilt = (nh * math.cos(math.radians(30)) - up * math.sin(math.radians(30))).normalized()   # steht auf, oben nach außen
-        pts.append(p + nh * 0.004 + up * 0.04); nrm.append(tilt)
-    cloth.append(ribbon("Kragen", pts, nrm, 0.042, 0.011, segs=8))
+    up = V((0, 0, 1)); ax = V((0, 0.01, 0))
+    zs = np.array([p.z for p, _ in top[1:-1]]); rs = np.array([math.hypot(p.x, p.y - 0.01) for p, _ in top[1:-1]])
+    for a_ in (zs, rs):                                  # ruhige Linie: Höhe und Abstand entlang des Kragens glätten
+        for _ in range(6):
+            a_[1:-1] = 0.25 * a_[:-2] + 0.5 * a_[1:-1] + 0.25 * a_[2:]
+    z_top = 0.3 * zs + 0.7 * float(zs.max()) + 0.036    # Oberkante fast waagerecht, auch wo die Jackenkante im Nacken tiefer liegt
+    r_top = 0.5 * rs + 0.5 * float(rs.mean()) + 0.004
+    print("KRAGEN Kante z %.3f..%.3f, Oberkante %.3f..%.3f" % (zs.min(), zs.max(), z_top.min(), z_top.max()))
+    bot, tp = [], []
+    for (p, n), z, r, zt, rt in zip(top[1:-1], zs, rs, z_top, r_top):
+        nh = V((p.x, p.y - 0.01, 0)).normalized()
+        bot.append(ax + nh * (r - 0.011) + up * (z - 0.008)); tp.append(ax + nh * rt + up * zt)
+    cloth.append(collar_band("Kragen", bot, tp, 0.0125))
     hem = grid[0]
-    cloth.append(ribbon("Saum", [p + n * 0.003 for p, n in hem], [n for _, n in hem], 0.016, 0.009, segs=6))
+    cloth.append(ribbon("Saum", [p - n * 0.002 + up * 0.004 for p, n in hem], [n for _, n in hem], 0.017, 0.0105, segs=8))
     for s in (1, -1):
         sp, sn = [], []
         for z in np.linspace(1.34, HEM_Z + 0.02, 16):                       # beginnt oben, wo die Jacke über die Schulter geht
@@ -619,7 +668,7 @@ def round_slab(name, outline, c, h, rb, rt, nb=3, nt=2):
 # Stiefel (linker Fuß, x = Knöchel): Sohle 0..SOLE_H; die Kristallkappe ist eine facettierte Halbschale, die vorn den Zeh
 # bildet und unten auf der Sohle steht; hinten schneidet sie eine schräg nach hinten geneigte Ebene ab, über diese Kante
 # läuft das Messingband von Sohle zu Sohle
-SOLE_H = 0.09
+SOLE_H = 0.062
 TOE_C, TOE_R = V((0.0, -0.15, SOLE_H - 0.004)), V((0.114, 0.142, 0.13))
 BAND_B0 = V((0.0, -0.125, SOLE_H - 0.004))             # Band am Fuß der Kappe
 BAND_E2 = V((0.0, 0.12, 1.0)).normalized()             # in der Bandebene nach oben (neigt sich leicht nach hinten)
@@ -673,7 +722,7 @@ def toe_band(x):
     return finish("Kappenfassung", bm)
 
 SOLE_O = dict(cy=-0.078, wf=0.138, lf=0.233, wb=0.128, lb=0.227)     # Umriss der Sohle
-TREAD_Z = 0.052                                        # bis hier reicht die Laufsohle mit Profil, darüber die glatte Zwischensohle
+TREAD_Z = 0.036                                        # bis hier reicht die Laufsohle mit Profil, darüber die glatte Zwischensohle
 ARCH = (-0.072, -0.05, 0.016, 0.036)                    # Fußgewölbe: zwischen Ballen und Absatz ist die Laufsohle ausgespart
 SHAFT_C, SHAFT_R = 0.011, (0.108, 0.111)               # Schaft: Mitte (y) und Halbmesser quer/längs
 CUFF_ZB, CUFF_ZT = 0.262, 0.392                        # Stulpe: Unter- und Oberkante
@@ -683,8 +732,8 @@ CUFF_RO = (0.130, 0.139)                               # außen: unten, oben (le
 CUFF_LAP = (135.0, 0.011)                              # Überschlag der Stulpe vorn außen: Winkel und Stufe
 
 def boot_sole(x, teeth=16):
-    """Sohle aus einem Stück: unten die Laufsohle mit kantigem Profil (Zähne rundum, unter dem Fußgewölbe ausgespart, so
-    steht hinten ein Absatz), darüber die glatte, leicht vorgewölbte Zwischensohle"""
+    """Sohle aus einem Stück, flach und bündig mit dem Leder: unten die Laufsohle mit weichem Profil (flache Zähne rundum,
+    unter dem Fußgewölbe ausgespart, so steht hinten ein Absatz), die Unterkante weich gerundet, darüber die glatte Zwischensohle"""
     ths = [2 * math.pi * (k + f) / teeth for k in range(teeth) for f in (0.0, 0.58, 0.68, 0.9)]      # Zahn, Flanke, Rille, Flanke
     groove = [i % 4 in (2, 3) for i in range(len(ths))]
     o_ = SOLE_O; outline = sole_outline(x, o_["cy"], o_["wf"], o_["lf"], o_["wb"], o_["lb"], ths=ths)
@@ -695,13 +744,13 @@ def boot_sole(x, teeth=16):
         nn = V((t.y, -t.x, 0.0))
         nrm.append(nn if nn.dot(outline[i] - c) > 0 else -nn)
     arch = [smoothstep(ARCH[0], ARCH[1], p.y) * (1.0 - smoothstep(ARCH[2], ARCH[3], p.y)) for p in outline]
-    prof = [(0.0, 0.015, True), (0.008, 0.006, True), (TREAD_Z - 0.003, 0.006, True),
-            (TREAD_Z + 0.002, -0.001, False), (0.5 * (TREAD_Z + SOLE_H) + 0.003, -0.003, False), (SOLE_H, 0.007, False)]            # (Höhe, Einzug, Profil)
+    prof = [(0.0, 0.021, True), (0.004, 0.012, True), (0.011, 0.007, True), (TREAD_Z - 0.003, 0.0055, True),
+            (TREAD_Z + 0.002, 0.005, False), (0.5 * (TREAD_Z + SOLE_H) + 0.002, 0.0055, False), (SOLE_H, 0.009, False)]            # (Höhe, Einzug, Profil): unten weich gerundet, oben bündig am Leder
     bm = bmesh.new(); rings = []
     for z, ins, tread in prof:
         ring = []
         for i, p in enumerate(outline):
-            d = ins + (0.009 * (1.0 - arch[i]) if tread and groove[i] else 0.0)
+            d = ins + (0.005 * (1.0 - arch[i]) if tread and groove[i] else 0.0)
             zz = z + (TREAD_Z - 0.006 - z) * arch[i] if tread and z < TREAD_Z - 0.006 else z
             ring.append(bm.verts.new(V((p.x, p.y, zz)) - nrm[i] * d))
         rings.append(ring)
@@ -712,7 +761,7 @@ def boot_sole(x, teeth=16):
         bm.faces.new([bot, rings[0][j], rings[0][i]]); bm.faces.new([top, rings[-1][i], rings[-1][j]])
         for k, (r0, r1) in enumerate(zip(rings, rings[1:])):
             f = bm.faces.new([r0[i], r0[j], r1[j], r1[i]])
-            if k < 2:
+            if k < 0:
                 flat.append(f)
     me = bpy.data.meshes.new("Sohle"); fl = set(flat); smooth = [f not in fl for f in bm.faces]
     bm.to_mesh(me); bm.free()
@@ -854,7 +903,7 @@ WEAPON_TRIS = 2400
 # (Brillenfassungen würden sonst eckig, Aufschläge und Stulpen zackig, die Hose stäche durch die Stulpe)
 TRI_WEIGHT = {"Kopf_Netz": 1.8, "Haare": 1.3, "Hand.R_Netz": 1.3, "Hand.L_Netz": 1.3, "Ohr": 1.2, "Fassung": 3.0, "Becher": 3.0,
               "Glas": 2.0, "Stulpe": 2.4, "Aufschlag": 2.2, "Bund": 2.2, "Kappenfassung": 2.0, "Polsterrand": 2.0,
-              "Spangenring": 2.0, "Polster": 1.5}
+              "Spangenring": 2.0, "Polster": 1.5, "Jacke": 1.7, "Kragen": 1.6, "Saum": 1.6}
 TRI_KEEP = ("Kristall", "Spange", "Braue", "Zehenkappe", "Dorn", "Steg", "Stern", "Vorrat", "Mitnehmer", "Sohle", "Stulpe")
 
 def tri_count(o):
@@ -1313,7 +1362,7 @@ def paint(g, ao, wrest, waim):
     hc = mix(hc, HAIR[2], 0.35 * smoothstep(0.55, 0.85, lit) * smoothstep(0.6, 0.75, fbm3(P * f3((3.0, 3.0, 1.0)), 9.0, 5, 3)))
     lay(sel(T_HAIR), hc)
     # ---- Jacke: Jaspis-Rot, Mittelnaht am Rücken
-    jc = tone(JACK, (0.22, 0.03, 0.04), 0.5)
+    jc = tone(JACK, (0.22, 0.03, 0.04), 0.16)                                      # ruhige Fläche: Fugen nur leicht abgedunkelt
     back = (N[..., 1] > 0.3) & (z < 1.25) & (ax < 0.2)
     jc = mix(jc, JACK[0], 0.7 * smoothstep(0.006, 0.002, ax) * back)
     lay(sel(T_JACKET), jc)
