@@ -335,6 +335,8 @@ func _parse_args() -> void:
 			Battle.fx_test = "bilder"
 		elif arg == "--fx-bisher":
 			Battle.fx_test = "bisher"
+		elif arg == "--fx-labor":
+			FxSprite.labor = true   # Labor: gemalte Explosionen aus Effekte_ChatGPT_v2 (nur zum Vergleichen)
 		elif arg == "--wellen-alt":
 			GameData.short_waves = false   # Labor: bisheriger Wellenablauf (bis 0.10.40)
 		elif arg == "--wellen-neu" or arg.begins_with("--wellen-neu="):

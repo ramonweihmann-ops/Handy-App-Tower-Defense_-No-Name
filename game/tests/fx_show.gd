@@ -3,6 +3,11 @@ extends Node
 ## godot --path game -- --autotest --level=10 --fx-neu --fx-show=galerie:<ordner>   alle Effekte auf der Brücke, je 12 pro Bild
 ## godot --path game -- --autotest --level=10 --fx-neu --fx-show=kampf:<ordner>     laufender Kampf, alle 1,2 s ein Bild
 ##   (kampf:<ordner>:60 = erst ab 60 s Spielzeit)
+## godot --path game -- --autotest --level=10 --seed=1 --fx-show=vergleich:<ordner>:8 [--fx-labor]
+##   die drei Explosionen im laufenden Kampf auslösen (ab 8 s Spielzeit): Brocken-Rakete links, Rollo-Einschlag rechts,
+##   Luftangriff hinten (heute: drei Brocken-Explosionen nacheinander wie beim Abwurf, mit --fx-labor: die gemalte
+##   Explosionsreihe). Jedes zweite Bild 0,9 s lang als vergleich_<nn>.png; zweimal laufen lassen (mit und ohne Labor)
+##   und mit tools/effekte/vergleich_bilder.py nebeneinanderlegen
 
 var main: Node
 var mode := "galerie"
@@ -19,6 +24,9 @@ var _game_t := 0.0
 
 func _process(delta: float) -> void:
 	if main.state != "battle":
+		return
+	if mode == "vergleich":
+		_vergleich(delta)
 		return
 	_t += delta / maxf(0.01, Engine.time_scale)
 	if mode == "kampf":
@@ -72,3 +80,32 @@ func _write_index() -> void:
 	for p in ceili(_names.size() / 12.0):
 		f.store_line("%d: %s" % [p, ", ".join(_names.slice(p * 12, p * 12 + 12))])
 
+
+
+## Modus „vergleich“: einmal auslösen, dann jedes zweite Bild speichern
+var _fired := -1
+var _frame := 0
+
+
+func _vergleich(delta: float) -> void:
+	_game_t += delta
+	if _game_t < start:
+		return
+	var b: Battle = main.battle
+	if _fired < 0:
+		_fired = 0
+		var z_near := b.spawn_z() * 0.32
+		var z_far := b.spawn_z() * 0.62
+		b.explode(Vector3(-2.4, 0, z_near), 1.6, 0.0, false, "normal")
+		Projectile.play_impact(b, "rollo", Vector3(2.4, 0.6, z_near), Vector3(0, 0, -1), null)
+		if FxSprite.labor:
+			FxSprite.play(b, "luftangriff_explosionsreihe", Vector3(0, 0.6, z_far))
+		else:
+			for i in 3:
+				var at := Vector3(-2.6 + 2.6 * i, 0, z_far)
+				get_tree().create_timer(0.1 * i).timeout.connect(func() -> void: b.explode(at, 2.3, 0.0, false, "fire"))
+	if _frame % 2 == 0:
+		get_viewport().get_texture().get_image().save_png("%s/vergleich_%02d.png" % [out_dir, _frame / 2])
+	_frame += 1
+	if _frame >= 54:
+		get_tree().quit()

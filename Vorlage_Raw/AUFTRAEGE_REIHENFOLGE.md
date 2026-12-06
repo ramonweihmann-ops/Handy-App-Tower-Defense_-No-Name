@@ -51,8 +51,9 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
 - Spiel: Fähigkeiten von Fünkchen, Pip, Rollo und Nova: **erledigt** (alle acht im Kampf, `battle/hero.gd`, mit Logos auf „Held aufleveln“; dazu ihre Talente seit 19.11.2026, `docs/HELDEN_UND_SCHUESSE.md`)
 
 - Borkenkäfer (zweiter Versuch, `Monster_Roh/Modelltests_v5`): eingebaut am 02.12.2026 (`tools/monsters/build_borkenkaefer.py`), starker Gegner im Dschungelmond
-- Booster-Teile: gemaltes Symbol liegt vor (`Booster_Teile_v1/booster_teile.png`); im Spiel noch das gezeichnete Zahnrad (`BoosterPanel.parts_icon` in `tab_upgrades.gd`), Austausch durch Claude
-- Kampfeffekte (`Effekte_ChatGPT_v2`): Vergleich im Kampf durch Claude, danach Entscheidung des Nutzers
-- Boss-Symbol: Mockup wartet auf Ansicht des Nutzers
-- Neue Erfolgsmeldung (`Neue_Erfolgsmeldung`, freigegeben 03.11.2026): im Spiel noch die alte Fassung (`success_screen.gd`, `ui_mock/erfolg`); fehlt: eigener Weltraum-Hintergrund, grünes Pillen-Schild, schwebende Plattform, Kasten „Serie“, luftigere Verteilung. Die angekündigten freigestellten Ebenen von ChatGPT kamen nicht; Claude kann sie nach der Vorlage selbst bauen. Event-Reiter: offen
+- Booster-Teile: **erledigt** am 06.12.2026 (Commit 8c7947e): gemaltes Symbol (`tools/icons/booster_teile.py`, `ui/icons/booster_parts.webp`) an der Booster-Seite, im Shop-Jubel und im Hinweis
+- Kampfeffekte (`Effekte_ChatGPT_v2`): Vergleich im echten Kampf gemacht am 06.12.2026 (Labor-Schalter `--fx-labor`, aus; `tools/effekte/labor_v2.py`, `tests/fx_show.gd` Modus „vergleich“, `tools/effekte/vergleich_bilder.py`). Das Spiel zeigt weiter die heutigen Explosionen (`Explosionen_v2`); **Entscheidung des Nutzers offen**
+- Boss-Symbol: **erledigt** am 30.11.2026 mit den Boss-Bildern für das Portal
+- Neue Erfolgsmeldung (`Neue_Erfolgsmeldung`, freigegeben 03.11.2026): **erledigt** am 06.12.2026 (Commit 4c6d36e): Weltraum-Hintergrund, grünes Schild, schwebende Plattform, gemalte Motive, Kasten „Serie“, Kartenfortschritt beim Helden; alle Bilder baut `tools/erfolg/erfolg_bauen.py` aus der Vorlage. Offen: Drehfolgen der Motive (angekündigt)
+- Event-Reiter: **erledigt**, im Shop seit 0.10.38
 - Mehrspieler, Ranglisten und Überleben: Konzept und Mockups durch Claude (`docs/MULTIPLAYER.md`), danach Einbau

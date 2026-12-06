@@ -21,6 +21,11 @@ const SCALE := 1.2
 const ALPHA := 0.8
 
 static var enabled := true
+## Labor (Schalter --fx-labor, aus): die gemalten Explosionen aus Vorlage_Raw/Effekte_ChatGPT_v2 statt der heutigen
+## zeigen, nur zum Vergleichen (game/fx_labor/, nicht in der App; tools/effekte/labor_v2.py). Spielwerte bleiben gleich.
+const LABOR_DIR := "res://fx_labor/"
+const LABOR := ["brocken_explosion", "luftangriff_explosionsreihe", "rollo_einschlag"]
+static var labor := false
 static var _info := {}
 static var _mats := {}
 static var _mesh: QuadMesh
@@ -42,11 +47,15 @@ static func has(name: String) -> bool:
 	return enabled and not info(name).is_empty()
 
 
+static func _dir(name: String) -> String:
+	return LABOR_DIR if labor and name in LABOR else DIR
+
+
 static func info(name: String) -> Dictionary:
 	if not _info.has(name):
-		var path := DIR + name + ".json"
+		var path := _dir(name) + name + ".json"
 		var d = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-		_info[name] = d if d is Dictionary and ResourceLoader.exists(DIR + name + ".webp") else {}
+		_info[name] = d if d is Dictionary and ResourceLoader.exists(_dir(name) + name + ".webp") else {}
 	return _info[name]
 
 
@@ -55,7 +64,7 @@ static func _material(name: String) -> ShaderMaterial:
 		var d := info(name)
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/fx_sprite.gdshader")
-		m.set_shader_parameter("tex", load(DIR + name + ".webp"))
+		m.set_shader_parameter("tex", load(_dir(name) + name + ".webp"))
 		m.set_shader_parameter("grid", Vector2(float(d.get("cols", 1)), float(d.get("rows", 1))))
 		var a: Array = d.get("anker", [0.5, 0.5])
 		m.set_shader_parameter("anchor", Vector2(float(a[0]), float(a[1])))
