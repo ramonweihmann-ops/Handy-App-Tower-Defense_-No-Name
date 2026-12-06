@@ -32,15 +32,15 @@ BELT_Z = 0.855
 SLEEVE_END = 0.165                              # roter Ärmel endet so weit die Oberarmachse hinab, darunter der dicke Aufschlag
 
 T_SKIN, T_SHIRT, T_PANTS, T_JACKET, T_CREAM, T_HAIR, T_LEATHER, T_BOOT, T_SOLE, T_BRASS, T_CYAN, T_PINK, T_LENS, T_BROW, \
-    T_WOOD, T_STRING, T_GLASS, T_DARK = range(18)
+    T_WOOD, T_STRING, T_GLASS, T_DARK, T_RIM = range(19)
 G_BODY, G_HEAD, G_HANDL, G_HANDR, G_WEAPON = range(5)
 T_EYE, T_MOUTHD = 30, 31                        # eigene Materialien (Augen, Mund), werden nach der Bemalung angefügt
 
-FLAT = {T_SKIN: (1.0, 0.78, 0.62), T_SHIRT: (0.97, 0.9, 0.78), T_PANTS: (0.3, 0.3, 0.46), T_JACKET: (0.78, 0.24, 0.22),
-        T_CREAM: (0.95, 0.86, 0.7), T_HAIR: (0.95, 0.45, 0.58), T_LEATHER: (0.48, 0.27, 0.17), T_BOOT: (0.55, 0.3, 0.2),
+FLAT = {T_SKIN: (1.0, 0.78, 0.62), T_SHIRT: (0.97, 0.9, 0.78), T_PANTS: (0.25, 0.23, 0.34), T_JACKET: (0.64, 0.17, 0.14),
+        T_CREAM: (0.95, 0.86, 0.7), T_HAIR: (0.92, 0.37, 0.48), T_LEATHER: (0.48, 0.27, 0.17), T_BOOT: (0.55, 0.3, 0.2),
         T_SOLE: (0.33, 0.17, 0.11), T_BRASS: (0.9, 0.66, 0.24), T_CYAN: (0.4, 0.88, 0.95), T_PINK: (0.95, 0.52, 0.68),
-        T_LENS: (0.9, 0.4, 0.6), T_BROW: (0.25, 0.13, 0.09), T_WOOD: (0.42, 0.22, 0.14), T_STRING: (0.95, 0.88, 0.72),
-        T_GLASS: (0.55, 0.92, 0.97), T_DARK: (0.16, 0.1, 0.12)}
+        T_LENS: (0.8, 0.26, 0.42), T_BROW: (0.25, 0.13, 0.09), T_WOOD: (0.42, 0.22, 0.14), T_STRING: (0.95, 0.88, 0.72),
+        T_GLASS: (0.55, 0.92, 0.97), T_DARK: (0.16, 0.1, 0.12), T_RIM: (0.3, 0.15, 0.09)}
 
 # ---------------------------------------------------------------- kleine Bausteine
 
@@ -312,7 +312,7 @@ def hair_shape():
         az0 = 180 + (az - (180 if az > 0 else -180)) * 0.25
         locks.append(strand("Oben%d" % k, [pt(az0, 84, -0.025), pt(az + 18, 58, 0.012), pt(az + 8, 32, 0.022), pt(az, 6, 0.02)],
                             0.105, thick=0.32, root=0.6, peak=0.3, hold=0.7, blunt=0.4, sq=2.3, n=22))
-    for k, (az, tip_el, curl) in enumerate(((104, -38, -12), (134, -52, -9), (164, -49, -5), (-166, -55, 5), (-136, -49, 9), (-106, -44, 12))):
+    for k, (az, tip_el, curl) in enumerate(((104, -24, -12), (134, -40, -9), (164, -47, -5), (-166, -55, 5), (-136, -49, 9), (-106, -44, 12))):
         locks.append(strand("Nacken%d" % k, [pt(az + 6, 30, -0.012), pt(az + 4, 8, 0.02), pt(az + 1, -16, 0.028), pt(az + curl * 0.4, -34, 0.026),
                                               hair_pt(az + curl, tip_el, 0.298)],
                             0.08, thick=0.32, root=0.55, peak=0.3, hold=0.45, blunt=0.12, tip=1.0, sq=2.0, n=24))
@@ -627,16 +627,17 @@ def boot(s):
 # ---------------------------------------------------------------- Schulterpolster mit drei Kristallen (links)
 
 def shoulder_pad(bvh_j, bvh_s):
-    """Lederpolster oben auf der linken Schulter (liegt auf Jacke und Ärmel, was höher ist), Messingrand, drei Kristalle"""
-    hits = [b.ray_cast(V((0.25, 0.0, 2.0)), V((0, 0, -1)), 3.0)[0] for b in (bvh_j, bvh_s)]
+    """ovales braunes Lederpolster oben auf der linken Schulter (liegt auf Jacke und Ärmel, was höher ist), leicht erhöhter
+    dunkler Lederrand, drei Kristalle; etwas nach außen gesetzt, damit es aus der Spielkamera neben dem Haar zu sehen ist"""
+    hits = [b.ray_cast(V((0.29, 0.015, 2.0)), V((0, 0, -1)), 3.0)[0] for b in (bvh_j, bvh_s)]
     hit = max([h for h in hits if h is not None], key=lambda h: h.z)
-    n = V((0.55, 0.0, 0.83)).normalized()
-    v = V((0, 1, 0)); u = v.cross(n).normalized(); v = n.cross(u)
-    c = hit + n * 0.046                             # über dem Ärmel: im Anschlag hebt sich die Schulterkugel an
-    pad = ellip("Polster", c, (0.12, 0.104, 0.036), (u, v, n), segs=(24, 12))
-    rim = loop_frame("Polsterrand", [c + (u * (0.114 * math.cos(a)) + v * (0.098 * math.sin(a))) + n * 0.006 for a in np.linspace(0, 2 * math.pi, 33)[:-1]],
-                     n, 0.015, 0.017)
-    top = c + n * 0.03
+    n = V((0.52, -0.12, 0.85)).normalized()          # nach oben und etwas nach vorn: von vorn eine Kappe, von hinten oben sichtbar
+    v = V((0, 1, 0)); u = v.cross(n).normalized(); v = n.cross(u).normalized()
+    c = hit + n * 0.03                              # über dem Ärmel: im Anschlag hebt sich die Schulterkugel an
+    pad = ellip("Polster", c, (0.125, 0.108, 0.062), (u, v, n), segs=(24, 14))    # gewölbte Kappe wie in der Vorlage
+    rim = loop_frame("Polsterrand", [c + (u * (0.12 * math.cos(a)) + v * (0.103 * math.sin(a))) + n * 0.006 for a in np.linspace(0, 2 * math.pi, 33)[:-1]],
+                     n, 0.016, 0.02)
+    top = c + n * 0.05
     cyan = [prism("KristallC", top + v * 0.004 - u * 0.012, (n + u * 0.12 - v * 0.04).normalized(), 0.1, 0.042, tip=1.05, twist=0.3)]
     pink = [prism("KristallP1", top - v * 0.066 + u * 0.004, (n - v * 0.42 + u * 0.08).normalized(), 0.058, 0.032, tip=1.0, twist=0.8),
             prism("KristallP2", top + v * 0.068 + u * 0.01, (n + v * 0.45 + u * 0.12).normalized(), 0.064, 0.032, tip=1.0, twist=0.1)]
@@ -838,7 +839,7 @@ def build(out):
         mark(o, t, G_BODY); copy_weights(o, body); parts.append(o)
     sleeves = {sg: sleeve(sg) for sg in (1, -1)}
     pd, pr, pc, pp = shoulder_pad(bvh_j, BVHTree.FromObject(sleeves[1][0], bpy.context.evaluated_depsgraph_get()))
-    parts += [mark(o, T_LEATHER, G_BODY, "Shoulder.L") for o in pd] + [mark(o, T_BRASS, G_BODY, "Shoulder.L") for o in pr]
+    parts += [mark(o, T_LEATHER, G_BODY, "Shoulder.L") for o in pd] + [mark(o, T_RIM, G_BODY, "Shoulder.L") for o in pr]
     parts += [mark(o, T_CYAN, G_BODY, "Shoulder.L") for o in pc] + [mark(o, T_PINK, G_BODY, "Shoulder.L") for o in pp]
     for s, sfx in ((1, ".L"), (-1, ".R")):
         red, cuff = sleeves[s]
@@ -984,10 +985,10 @@ def animate(arm):
 # Farben aus dem Referenzblatt (je dunkel, mittel, hell): Rosenquarz-Rosa, Jaspis-Rot, Creme, Schieferblaugrau, Messing,
 # Kristall-Cyan, braunes Leder
 SKIN = ((0.8, 0.47, 0.37), (0.97, 0.71, 0.56), (1.0, 0.86, 0.73))
-HAIR = ((0.66, 0.2, 0.4), (0.93, 0.42, 0.58), (1.0, 0.67, 0.77))
-JACK = ((0.42, 0.08, 0.09), (0.74, 0.19, 0.17), (0.94, 0.42, 0.33))
+HAIR = ((0.6, 0.14, 0.27), (0.92, 0.37, 0.48), (1.0, 0.6, 0.65))
+JACK = ((0.36, 0.07, 0.07), (0.64, 0.17, 0.14), (0.84, 0.33, 0.25))
 CREAM = ((0.72, 0.6, 0.46), (0.93, 0.84, 0.68), (1.0, 0.97, 0.88))
-PANTS = ((0.14, 0.14, 0.24), (0.29, 0.3, 0.44), (0.46, 0.48, 0.63))
+PANTS = ((0.12, 0.11, 0.17), (0.25, 0.23, 0.34), (0.4, 0.38, 0.5))
 LEATH = ((0.24, 0.11, 0.06), (0.46, 0.25, 0.14), (0.67, 0.43, 0.27))
 BOOT = ((0.32, 0.15, 0.08), (0.6, 0.32, 0.19), (0.82, 0.53, 0.35))
 SOLE = ((0.15, 0.07, 0.04), (0.29, 0.15, 0.08), (0.45, 0.27, 0.16))
@@ -1046,7 +1047,7 @@ def paint(g, ao, wrest, waim):
         sh = mix(sh, (0.42, 0.25, 0.15), 0.95 * smoothstep(0.011, 0.007, np.hypot(x, z - bz)) * front)
     sh = mix(sh, CREAM[0], 0.5 * smoothstep(0.006, 0.002, np.abs(z + 0.08 * rxy - 1.3)) * (rxy < 0.1))                    # Kragensteg
     lay(bd, sh)
-    pc = tone(PANTS, (0.08, 0.08, 0.14))
+    pc = tone(PANTS, (0.07, 0.06, 0.1))
     pc = mix(pc, PANTS[0], 0.3 * smoothstep(0.5, 0.75, fbm3(P * f3((1.0, 1.0, 2.6)), 5.0, 21, 3)))                       # weiche Falten
     pc = mix(pc, PANTS[0], 0.45 * smoothstep(0.006, 0.002, np.abs(ax - 0.11 - 0.06 * (0.78 - z))) * (np.abs(N[..., 1]) < 0.45) * (z < 0.78))   # Seitennaht
     lay(pants, pc)
@@ -1057,11 +1058,11 @@ def paint(g, ao, wrest, waim):
     lay(sk, mix(skin, (0.98, 0.5, 0.5), 0.32 * blush))
     lay(sel(T_BROW), tone(((0.12, 0.06, 0.04), (0.25, 0.13, 0.09), (0.4, 0.23, 0.16)), (0.08, 0.04, 0.03), 0.3))
     # ---- Haare: rosa, tiefe Fugen zwischen den Strähnen, oben ein heller Glanz
-    hc = tone(HAIR, (0.42, 0.08, 0.24), 0.6)
+    hc = tone(HAIR, (0.4, 0.07, 0.17), 0.6)
     hc = mix(hc, HAIR[2], 0.35 * smoothstep(0.55, 0.85, lit) * smoothstep(0.6, 0.75, fbm3(P * f3((3.0, 3.0, 1.0)), 9.0, 5, 3)))
     lay(sel(T_HAIR), hc)
     # ---- Jacke: Jaspis-Rot, Mittelnaht am Rücken
-    jc = tone(JACK, (0.26, 0.04, 0.05), 0.5)
+    jc = tone(JACK, (0.22, 0.03, 0.04), 0.5)
     back = (N[..., 1] > 0.3) & (z < 1.25) & (ax < 0.2)
     jc = mix(jc, JACK[0], 0.7 * smoothstep(0.006, 0.002, ax) * back)
     lay(sel(T_JACKET), jc)
@@ -1071,6 +1072,7 @@ def paint(g, ao, wrest, waim):
     lc = tone(LEATH, (0.14, 0.06, 0.03), 0.5)
     lc = mix(lc, LEATH[0], 0.2 * smoothstep(0.5, 0.75, fbm3(P * f3((1.0, 1.0, 1.6)), 7.0, 3, 3)))
     lay(sel(T_LEATHER), lc)
+    lay(sel(T_RIM), tone(((0.13, 0.06, 0.03), (0.27, 0.13, 0.07), (0.42, 0.24, 0.14)), (0.08, 0.03, 0.02), 0.4))   # Polsterrand
     lay(sel(T_BOOT), tone(BOOT, (0.18, 0.08, 0.04), 0.5))
     so = tone(SOLE, (0.08, 0.03, 0.02), 0.4)
     so = mix(so, (0.08, 0.03, 0.02), 0.8 * (z < 0.035) * smoothstep(0.45, 0.8, 0.5 + 0.5 * np.sin(y * 70)) * (np.abs(N[..., 2]) < 0.6))   # Profil
@@ -1082,8 +1084,8 @@ def paint(g, ao, wrest, waim):
     pk = sel(T_PINK); pcol = three(PINK[0], PINK[1], PINK[2], lit)
     lay(pk, pcol); em += pcol * (0.1 * pk)[..., None]
     ln = sel(T_LENS)
-    lc2 = gradient((0.62, 0.2, 0.38), (0.98, 0.55, 0.74), np.clip(N[..., 2] * 0.6 + 0.4, 0, 1))
-    lc2 = mix(lc2, (1.0, 0.95, 0.97), 0.8 * smoothstep(0.45, 0.8, N[..., 2] - 0.4 * N[..., 1]) * smoothstep(0.6, 0.9, lit))
+    lc2 = gradient((0.46, 0.08, 0.2), (0.86, 0.3, 0.46), np.clip(N[..., 2] * 0.6 + 0.4, 0, 1))
+    lc2 = mix(lc2, (1.0, 0.9, 0.94), 0.75 * smoothstep(0.72, 0.9, N[..., 2] - 0.4 * N[..., 1]) * smoothstep(0.6, 0.9, lit))   # kleiner Glanzpunkt
     lay(ln, lc2)
     gl = sel(T_GLASS); gc = three((0.2, 0.6, 0.72), (0.5, 0.88, 0.95), (0.86, 1.0, 1.0), lit)
     gc = mix(gc, (0.9, 1.0, 1.0), 0.5 * smoothstep(0.6, 0.8, fbm3(P * f3((1.0, 1.0, 0.4)), 40.0, 8, 2)))                  # Splitter im Glas
@@ -1108,11 +1110,11 @@ def split_materials(g):
         pr = m.node_tree.nodes["Principled BSDF"]; pr.inputs["Roughness"].default_value = rough; pr.inputs["Metallic"].default_value = metal
         g.data.materials.append(m)
         return len(g.data.materials) - 1
-    i_metal, i_crys, i_lea = variant("Metall", 0.34, 0.6), variant("Kristall", 0.12), variant("Leder", 0.42)
+    i_metal, i_crys, i_lea = variant("Metall", 0.34, 0.6), variant("Kristall", 0.12), variant("Leder", 0.56)
     tags = np.rint(part_tags(g)).astype(int)
     for p in g.data.polygons:
         t = tags[p.vertices[0]]
-        p.material_index = i_metal if t == T_BRASS else i_crys if t in (T_CYAN, T_PINK, T_LENS, T_GLASS) else i_lea if t in (T_LEATHER, T_BOOT) else 0
+        p.material_index = i_metal if t == T_BRASS else i_crys if t in (T_CYAN, T_PINK, T_LENS, T_GLASS) else i_lea if t in (T_LEATHER, T_BOOT, T_RIM) else 0
 
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
