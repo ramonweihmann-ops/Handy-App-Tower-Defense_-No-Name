@@ -573,11 +573,11 @@ def shoe(s):
     return out
 
 def pants_cuff(s):
-    """Hosenumschlag: glatter Ring, der auf dem Schuh aufsitzt; oben eine runde Umschlagkante, in der das Hosenbein
-    verschwindet (keine zackige Schnittkante)"""
+    """Hosenumschlag: schmaler, glatter Ring in der Flucht des Hosenbeins, der auf dem Schuh aufsitzt. Er steht nur wenige
+    Millimeter über das Bein, die Kanten sind weich gerundet (wie in der Vorlage: eine feine Stufe, kein Wulst)"""
     kn, an = side(J["knee"], s), side(J["ankle"], s)
-    ax = (kn - an).normalized(); t = (0.232 - an.z) / (kn.z - an.z); c = an.lerp(kn, t)
-    return [drum("Umschlag", c, ax, 0.135, 0.04, bevel=0.012, n=32), torus("Umschlagkante", c + ax * 0.04, ax, 0.127, 0.011, n=32, m=8)]
+    ax = (kn - an).normalized(); t = (0.228 - an.z) / (kn.z - an.z); c = an.lerp(kn, t)
+    return [drum("Umschlag", c, ax, 0.1255, 0.036, bevel=0.017, n=32)]
 
 # ---------------------------------------------------------------- Dreiecks-Budget
 
@@ -586,7 +586,7 @@ TRI_BUDGET = 15900
 WEAPON_TRIS = 1500
 TRI_WEIGHT = {"Kopf_Netz": 1.8, "Haare": 1.3, "Hand.R_Netz": 1.3, "Handteil_Netz": 1.3, "Finger": 1.2, "Daumen": 1.2, "Ohr": 1.2,
               "Manschette": 2.2, "Umschlag": 2.4, "Revers": 1.5, "Fliege_Netz": 1.5, "Kragen": 1.6, "Schnalle": 2.0, "Sohle": 1.6,
-              "Umschlagkante": 2.4, "Leitung": 2.0}
+              "Leitung": 2.0}
 TRI_KEEP = ("Braue", "Bluete", "Knospe", "Kelch", "Muschel", "Stift", "Niete", "Knopf", "Dorn", "Knoten", "Kimme", "Korn",
             "Abzug", "Lauf", "Einstecktuch")
 

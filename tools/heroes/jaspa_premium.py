@@ -25,7 +25,7 @@ HC = V((0.0, 0.0, 1.665))                       # Schädelmitte
 SKULL = (0.235, 0.232, 0.25)
 J = dict(hips=(0, 0, 0.78), spine=(0, 0, 0.92), chest=(0, 0, 1.07), neck=(0, 0.005, 1.34), head=(0, 0.005, 1.43), top=(0, 0.005, 2.0),
          clav=(0.06, 0, 1.27), shoulder=(0.225, 0, 1.265), elbow=(0.33, 0.01, 1.03), wrist=(0.435, 0, 0.775), palm=(0.475, -0.01, 0.685),
-         hip=(0.11, 0, 0.74), knee=(0.145, -0.01, 0.47), ankle=(0.18, 0, 0.2), toe=(0.2, -0.3, 0.05))
+         hip=(0.118, 0, 0.74), knee=(0.165, -0.01, 0.47), ankle=(0.215, 0, 0.2), toe=(0.235, -0.3, 0.05))
 HAND_K = 1.2
 HEM_Z = 0.905                                   # Saum der kurzen Jacke, knapp über dem Gürtel
 BELT_Z = 0.855
@@ -156,10 +156,10 @@ def body_shape():
     for s in (1, -1):
         parts.append(("e", (0.165 * s, 0, 1.215), (0.095, 0.105, 0.085)))                                # Schulterpartie
         hp, kn, an = side(J["hip"], s), side(J["knee"], s), side(J["ankle"], s)
-        parts += [("c", hp + V((0, 0, 0.02)), kn, 0.118), ("c", kn, an + V((0, 0, 0.13)), 0.112),        # weite Hosenbeine
-                  ("e", kn + V((0.008 * s, 0.0, -0.035)), (0.128, 0.13, 0.085))]                          # Bausch über der Stulpe
-        # (der Bausch endet über der Stulpenkante: darunter taucht nur das schmalere Bein in die Stulpe, sonst schneiden
-        # sich die Flächen an der Kante zackig)
+        parts += [("c", hp + V((0.004 * s, 0.005, 0.02)), kn, 0.099), ("c", kn, an + V((0, 0, 0.16)), 0.093),   # zwei getrennte Hosenbeine
+                  ("e", an + V((-0.004 * s, 0.0, 0.212)), (0.101, 0.106, 0.046))]                          # kleiner Bausch über der Stulpe
+        # (die Beine laufen vom Schritt an getrennt nach außen zu den Stiefeln wie in der Vorlage; unten taucht das Bein
+        # mit Abstand in die offene Stulpe, so entsteht keine zackige Schnittkante)
     return blob("Koerper", parts, voxel=0.012, smooth=6)
 
 def head_shape():
@@ -585,19 +585,19 @@ def knee_pad(s, bvh):
     rim = loop_frame("Kniefassung", rect_loop(c + n * 0.022, u, v, 0.074, 0.084, 0.032, n=7), n, 0.012, 0.013)
     return pad, rim
 
-def sole_outline(cx, cy, wf, lf, wb, lb, n=40, e=2.6):
-    """Umriss der Sohle von oben: vorn (-y) breit und rund wie die Zehenkappe, hinten etwas schmaler um die Ferse"""
+def sole_outline(cx, cy, wf, lf, wb, lb, n=40, e=2.6, ths=None):
+    """Umriss der Sohle von oben: vorn (-y) breit und rund wie die Zehenkappe, hinten etwas schmaler um die Ferse;
+    ths: eigene Winkel statt n gleichmäßiger"""
     pw = lambda v: math.copysign(abs(v) ** (2.0 / e), v)
     pts = []
-    for k in range(n):
-        th = 2 * math.pi * k / n
+    for th in (ths if ths is not None else [2 * math.pi * k / n for k in range(n)]):
         sx, cy_ = math.sin(th), -math.cos(th)
         w = wb + (wf - wb) * (1 - smoothstep(-0.35, 0.35, cy_))
         pts.append(V((cx + w * pw(sx), cy + (lf if cy_ < 0 else lb) * pw(cy_), 0.0)))
     return pts
 
 def round_slab(name, outline, c, h, rb, rt, nb=3, nt=2):
-    """flache Platte nach Umriss, unten kräftig gerundet (rb), oben weich abgekantet (rt): Sohle ohne Ecken"""
+    """flache Platte nach Umriss, unten kräftig gerundet (rb), oben weich abgekantet (rt): Sohle ohne Ecken (Schuhe des Agenten)"""
     n = len(outline); c = V((c[0], c[1], 0.0))
     nrm = []
     for i in range(n):
@@ -619,7 +619,7 @@ def round_slab(name, outline, c, h, rb, rt, nb=3, nt=2):
 # Stiefel (linker Fuß, x = Knöchel): Sohle 0..SOLE_H; die Kristallkappe ist eine facettierte Halbschale, die vorn den Zeh
 # bildet und unten auf der Sohle steht; hinten schneidet sie eine schräg nach hinten geneigte Ebene ab, über diese Kante
 # läuft das Messingband von Sohle zu Sohle
-SOLE_H = 0.056
+SOLE_H = 0.09
 TOE_C, TOE_R = V((0.0, -0.15, SOLE_H - 0.004)), V((0.114, 0.142, 0.13))
 BAND_B0 = V((0.0, -0.125, SOLE_H - 0.004))             # Band am Fuß der Kappe
 BAND_E2 = V((0.0, 0.12, 1.0)).normalized()             # in der Bandebene nach oben (neigt sich leicht nach hinten)
@@ -672,26 +672,154 @@ def toe_band(x):
             bm.faces.new([cc, r[(k + 1) % segs], r[k]] if sgn > 0 else [cc, r[k], r[(k + 1) % segs]])
     return finish("Kappenfassung", bm)
 
+SOLE_O = dict(cy=-0.078, wf=0.138, lf=0.233, wb=0.128, lb=0.227)     # Umriss der Sohle
+TREAD_Z = 0.052                                        # bis hier reicht die Laufsohle mit Profil, darüber die glatte Zwischensohle
+ARCH = (-0.072, -0.05, 0.016, 0.036)                    # Fußgewölbe: zwischen Ballen und Absatz ist die Laufsohle ausgespart
+SHAFT_C, SHAFT_R = 0.011, (0.108, 0.111)               # Schaft: Mitte (y) und Halbmesser quer/längs
+CUFF_ZB, CUFF_ZT = 0.262, 0.392                        # Stulpe: Unter- und Oberkante
+CUFF_KY = 1.07                                         # die Stulpe ist längs etwas tiefer als breit (wie Schaft und Fuß)
+CUFF_RI = (0.098, 0.109)                               # innen: unten am Schaft, oben die Öffnung um das Hosenbein
+CUFF_RO = (0.130, 0.139)                               # außen: unten, oben (leicht ausgestellt wie umgeschlagenes Leder)
+CUFF_LAP = (135.0, 0.011)                              # Überschlag der Stulpe vorn außen: Winkel und Stufe
+
+def boot_sole(x, teeth=16):
+    """Sohle aus einem Stück: unten die Laufsohle mit kantigem Profil (Zähne rundum, unter dem Fußgewölbe ausgespart, so
+    steht hinten ein Absatz), darüber die glatte, leicht vorgewölbte Zwischensohle"""
+    ths = [2 * math.pi * (k + f) / teeth for k in range(teeth) for f in (0.0, 0.58, 0.68, 0.9)]      # Zahn, Flanke, Rille, Flanke
+    groove = [i % 4 in (2, 3) for i in range(len(ths))]
+    o_ = SOLE_O; outline = sole_outline(x, o_["cy"], o_["wf"], o_["lf"], o_["wb"], o_["lb"], ths=ths)
+    n = len(outline); c = V((x, o_["cy"], 0.0))
+    nrm = []
+    for i in range(n):
+        t = outline[(i + 1) % n] - outline[i - 1]; t.z = 0; t.normalize()
+        nn = V((t.y, -t.x, 0.0))
+        nrm.append(nn if nn.dot(outline[i] - c) > 0 else -nn)
+    arch = [smoothstep(ARCH[0], ARCH[1], p.y) * (1.0 - smoothstep(ARCH[2], ARCH[3], p.y)) for p in outline]
+    prof = [(0.0, 0.015, True), (0.008, 0.006, True), (TREAD_Z - 0.003, 0.006, True),
+            (TREAD_Z + 0.002, -0.001, False), (0.5 * (TREAD_Z + SOLE_H) + 0.003, -0.003, False), (SOLE_H, 0.007, False)]            # (Höhe, Einzug, Profil)
+    bm = bmesh.new(); rings = []
+    for z, ins, tread in prof:
+        ring = []
+        for i, p in enumerate(outline):
+            d = ins + (0.009 * (1.0 - arch[i]) if tread and groove[i] else 0.0)
+            zz = z + (TREAD_Z - 0.006 - z) * arch[i] if tread and z < TREAD_Z - 0.006 else z
+            ring.append(bm.verts.new(V((p.x, p.y, zz)) - nrm[i] * d))
+        rings.append(ring)
+    bot, top = bm.verts.new(c), bm.verts.new(c + V((0, 0, SOLE_H)))
+    flat = []
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new([bot, rings[0][j], rings[0][i]]); bm.faces.new([top, rings[-1][i], rings[-1][j]])
+        for k, (r0, r1) in enumerate(zip(rings, rings[1:])):
+            f = bm.faces.new([r0[i], r0[j], r1[j], r1[i]])
+            if k < 2:
+                flat.append(f)
+    me = bpy.data.meshes.new("Sohle"); fl = set(flat); smooth = [f not in fl for f in bm.faces]
+    bm.to_mesh(me); bm.free()
+    for pl, sm in zip(me.polygons, smooth):
+        pl.use_smooth = sm
+    return link(bpy.data.objects.new("Sohle", me))
+
+def boot_upper(x, ns=30):
+    """Leder des Stiefels als eine glatte Form: unten folgt es dem Umriss der Sohle (rundum ein schmaler Rand der Sohle
+    bleibt frei), hinten eine runde Ferse, vorn steigt der Spann hinter dem Messingband zum Schaft; der Schaft läuft gerade
+    hoch und endet verdeckt in der Stulpe"""
+    o_ = SOLE_O; h = SOLE_H - 0.01
+    keys = [  # Höhe, halbe Breite vorn/hinten, Vorderkante, Hinterkante, Mitte, Rundung
+        (SOLE_H - 0.008, o_["wf"] - 0.013, o_["wb"] - 0.012, o_["cy"] - o_["lf"] + 0.014, o_["cy"] + o_["lb"] - 0.013, o_["cy"], 2.6),
+        (h + 0.031, 0.119, 0.112, -0.288, 0.135, -0.074, 2.6),
+        (h + 0.066, 0.117, 0.112, -0.270, 0.135, -0.058, 2.55),
+        (h + 0.096, 0.114, 0.111, -0.232, 0.132, -0.036, 2.45),
+        (h + 0.121, 0.111, 0.110, -0.176, 0.129, -0.014, 2.35),
+        (h + 0.144, 0.109, 0.109, -0.122, 0.125, 0.003, 2.2),
+        (h + 0.168, SHAFT_R[0], SHAFT_R[0], SHAFT_C - SHAFT_R[1] - 0.004, SHAFT_C + SHAFT_R[1] + 0.002, SHAFT_C, 2.1),
+        (0.262, SHAFT_R[0], SHAFT_R[0], SHAFT_C - SHAFT_R[1], SHAFT_C + SHAFT_R[1], SHAFT_C, 2.05),
+        (CUFF_ZB + 0.045, SHAFT_R[0], SHAFT_R[0], SHAFT_C - SHAFT_R[1], SHAFT_C + SHAFT_R[1], SHAFT_C, 2.05)]
+    K = np.array(keys); zs = np.concatenate([np.linspace(K[0, 0], K[6, 0], 11), [K[7, 0], K[-1, 0]]])
+    col = [np.interp(zs, K[:, 0], K[:, j]) for j in range(1, 7)]
+    for a in col:                                        # Knicke zwischen den Stützstellen glätten
+        for _ in range(2):
+            a[1:-3] = 0.25 * a[:-4] + 0.5 * a[1:-3] + 0.25 * a[2:-2]
+    wf, wb, yf, yb, yc, ex = col
+    bm = bmesh.new(); rings = []
+    for i, z in enumerate(zs):
+        ring = []
+        for k in range(ns):
+            th = 2 * math.pi * k / ns; sx, cy_ = math.sin(th), -math.cos(th)
+            fr = 1 - smoothstep(-0.35, 0.35, cy_)                     # 1 vorn, 0 hinten
+            e = min(ex[i], 2.25) + (ex[i] - min(ex[i], 2.25)) * fr      # die Ferse ist runder als die Fußspitze
+            pw = lambda v: math.copysign(abs(v) ** (2.0 / e), v)
+            w = wb[i] + (wf[i] - wb[i]) * fr
+            ring.append(bm.verts.new(V((x + w * pw(sx), yc[i] + ((yc[i] - yf[i]) if cy_ < 0 else (yb[i] - yc[i])) * pw(cy_), z))))
+        rings.append(ring)
+    bot = bm.verts.new(V((x, yc[0], zs[0]))); top = bm.verts.new(V((x, yc[-1], zs[-1])))
+    for k in range(ns):
+        j = (k + 1) % ns
+        bm.faces.new([bot, rings[0][j], rings[0][k]]); bm.faces.new([top, rings[-1][k], rings[-1][j]])
+        for r0, r1 in zip(rings, rings[1:]):
+            bm.faces.new([r0[k], r0[j], r1[j], r1[k]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = finish("Stiefel", bm)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+def rounded_profile(corners, radii, n=5):
+    """geschlossener Umriss (r, z) durch Ecken, jede Ecke mit eigenem Rundungshalbmesser"""
+    out = []; m = len(corners)
+    for i, (c, rr) in enumerate(zip(corners, radii)):
+        a, b = np.array(corners[i - 1], float), np.array(corners[(i + 1) % m], float); c = np.array(c, float)
+        da, db = (a - c) / np.linalg.norm(a - c), (b - c) / np.linalg.norm(b - c)
+        p0, p1 = c + da * rr, c + db * rr
+        for t in np.linspace(0, 1, n):                 # quadratischer Bogen von p0 über die Ecke nach p1
+            out.append(tuple((1 - t) ** 2 * p0 + 2 * (1 - t) * t * c + t ** 2 * p1))
+    return out
+
+def boot_cuff(x, ns=36):
+    """umgeschlagene Stulpe als offener Lederring mit Wandstärke: oben taucht das Hosenbein mit Abstand hinein (dahinter
+    ist es dunkel, keine Schnittkante), unten schmiegt sich der Ring an den Schaft; alle Kanten weich gerundet. Vorn
+    außen liegt ein Ende der Stulpe über dem anderen (kleine Stufe wie in der Vorlage)."""
+    prof = rounded_profile([(CUFF_RI[0], CUFF_ZB), (CUFF_RO[0], CUFF_ZB), (CUFF_RO[1], CUFF_ZT), (CUFF_RI[1], CUFF_ZT)],
+                           [0.008, 0.02, 0.016, 0.01])
+    a0 = CUFF_LAP[0]
+    angs = sorted([360.0 * k / ns for k in range(ns)] + [a0 + 1.2])
+    lap = lambda a: CUFF_LAP[1] * smoothstep(a0 - 75.0, a0 - 10.0, a) * (1.0 if a <= a0 + 0.1 else 0.0)
+    bm = bmesh.new(); rings = []
+    for ad in angs:
+        a = math.radians(ad); ca, sa = math.cos(a), math.sin(a)
+        ring = []
+        for r, z in prof:
+            out = smoothstep(CUFF_RI[0] + 0.006, CUFF_RO[0] - 0.004, r)                 # nur die Außenwand trägt den Überschlag
+            rr = r + lap(ad) * out
+            ring.append(bm.verts.new(V((x + rr * sa, SHAFT_C + rr * ca * CUFF_KY, z))))
+        rings.append(ring)
+    m = len(prof)
+    for k in range(len(angs)):
+        r0, r1 = rings[k], rings[(k + 1) % len(angs)]
+        for i in range(m):
+            bm.faces.new([r0[i], r1[i], r1[(i + 1) % m], r0[(i + 1) % m]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = finish("Stulpe", bm)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
 def boot(s):
-    """kräftiger brauner Stiefel nach der Vorlage: runde Sohle, die nur knapp übersteht und unten kräftig gerundet ist,
-    Fersenkörper, breite umgeschlagene Stulpe; vorn bildet eine facettierte Kristallkappe den Zeh, hinter ihr läuft ein
-    sauberes Messingband von Sohle zu Sohle über den Fuß"""
+    """kräftiger brauner Stiefel nach der Vorlage, aus klaren Formen: Sohle mit Profil und Absatz, das Leder als eine
+    glatte Form von der Ferse über den Spann in den geraden Schaft, breite umgeschlagene Stulpe; vorn bildet eine
+    facettierte Kristallkappe den Zeh, hinter ihr läuft ein sauberes Messingband von Sohle zu Sohle über den Fuß"""
     x = J["ankle"][0]
-    # Schaft steht direkt hinter dem Band (vorn kein hoher Spann, sonst verschwände das Band im Leder)
-    up_ = blob("Stiefel", [("e", (x, -0.05, 0.105), (0.108, 0.1, 0.07)), ("e", (x, -0.15, 0.08), (0.095, 0.1, 0.06)),
-                          ("e", (x, 0.035, 0.16), (0.106, 0.1, 0.11)), ("c", (x, 0.03, 0.15), (x, 0.03, 0.3), 0.099)], voxel=0.011, smooth=5, ground=True)
+    up_ = boot_upper(x)
     # vor dem Band liegt das Leder ganz unter dem Kristall (sonst stäche es zwischen den Facetten durch)
     C = TOE_C + V((x, 0, 0)); B0 = BAND_B0 + V((x, 0, 0))
     for v in up_.data.vertices:
         p = V(v.co)
-        if (p - B0).dot(BAND_N) < 0.012 and SOLE_H - 0.01 < p.z < 0.186:
+        if (p - B0).dot(BAND_N) < 0.012 and p.z > SOLE_H - 0.01:
             d = p - C; rho = math.sqrt((d.x / TOE_R.x) ** 2 + (d.y / TOE_R.y) ** 2 + (d.z / TOE_R.z) ** 2)
-            if 0.86 < rho < 1.25:
+            if 0.86 < rho < 1.3:
                 v.co = C + d * (0.86 / rho)
     up_.data.update()
-    sole = round_slab("Sohle", sole_outline(x, -0.078, 0.13, 0.226, 0.114, 0.222), (x, -0.078), SOLE_H, 0.026, 0.009)
-    cuff = drum("Stulpe", (x, 0.005, 0.31), (0, 0, 1), 0.126, 0.068, bevel=0.024, R2=0.138)
-    out = [up_, sole, cuff, toe_cap(x, 7), toe_band(x)]
+    out = [up_, boot_sole(x), boot_cuff(x), toe_cap(x, 7), toe_band(x)]
     if s < 0:
         out = [mirror_x(o) for o in out]
     return out
@@ -727,7 +855,7 @@ WEAPON_TRIS = 2400
 TRI_WEIGHT = {"Kopf_Netz": 1.8, "Haare": 1.3, "Hand.R_Netz": 1.3, "Hand.L_Netz": 1.3, "Ohr": 1.2, "Fassung": 3.0, "Becher": 3.0,
               "Glas": 2.0, "Stulpe": 2.4, "Aufschlag": 2.2, "Bund": 2.2, "Kappenfassung": 2.0, "Polsterrand": 2.0,
               "Spangenring": 2.0, "Polster": 1.5}
-TRI_KEEP = ("Kristall", "Spange", "Braue", "Zehenkappe", "Dorn", "Steg", "Stern", "Vorrat", "Mitnehmer")
+TRI_KEEP = ("Kristall", "Spange", "Braue", "Zehenkappe", "Dorn", "Steg", "Stern", "Vorrat", "Mitnehmer", "Sohle", "Stulpe")
 
 def tri_count(o):
     return sum(len(p.vertices) - 2 for p in o.data.polygons)
@@ -1112,7 +1240,7 @@ CREAM = ((0.72, 0.6, 0.46), (0.93, 0.84, 0.68), (1.0, 0.97, 0.88))
 PANTS = ((0.12, 0.11, 0.17), (0.25, 0.23, 0.34), (0.4, 0.38, 0.5))
 LEATH = ((0.24, 0.11, 0.06), (0.46, 0.25, 0.14), (0.67, 0.43, 0.27))
 BOOT = ((0.32, 0.15, 0.08), (0.6, 0.32, 0.19), (0.82, 0.53, 0.35))
-SOLE = ((0.15, 0.07, 0.04), (0.29, 0.15, 0.08), (0.45, 0.27, 0.16))
+SOLE = ((0.2, 0.1, 0.06), (0.37, 0.2, 0.115), (0.52, 0.31, 0.19))
 BRASS = ((0.46, 0.26, 0.05), (0.86, 0.61, 0.2), (1.0, 0.89, 0.52))
 CYAN = ((0.1, 0.45, 0.66), (0.3, 0.82, 0.94), (0.82, 1.0, 1.0))
 PINK = ((0.62, 0.22, 0.4), (0.94, 0.5, 0.68), (1.0, 0.81, 0.89))
@@ -1170,7 +1298,9 @@ def paint(g, ao, wrest, waim):
     lay(bd, sh)
     pc = tone(PANTS, (0.07, 0.06, 0.1))
     pc = mix(pc, PANTS[0], 0.3 * smoothstep(0.5, 0.75, fbm3(P * f3((1.0, 1.0, 2.6)), 5.0, 21, 3)))                       # weiche Falten
-    pc = mix(pc, PANTS[0], 0.45 * smoothstep(0.006, 0.002, np.abs(ax - 0.11 - 0.06 * (0.78 - z))) * (np.abs(N[..., 1]) < 0.45) * (z < 0.78))   # Seitennaht
+    lz = [J["ankle"][2], J["knee"][2], J["hip"][2] + 0.02]                                  # Beinachse: Knöchel, Knie, Hüfte
+    leg_x = np.interp(z, lz, [J["ankle"][0], J["knee"][0], J["hip"][0]]); leg_y = np.interp(z, lz, [J["ankle"][1], J["knee"][1], 0.005])
+    pc = mix(pc, PANTS[0], 0.5 * smoothstep(0.0055, 0.002, np.abs(y - leg_y)) * (np.sign(x) * N[..., 0] > 0.5) * (ax > leg_x) * (z < 0.72))   # Seitennaht außen am Bein
     lay(pants, pc)
     lay(neck, skin)
     # ---- Haut: Kopf, Ohren, Unterarme; Wangen leicht gerötet
@@ -1194,9 +1324,17 @@ def paint(g, ao, wrest, waim):
     lc = mix(lc, LEATH[0], 0.2 * smoothstep(0.5, 0.75, fbm3(P * f3((1.0, 1.0, 1.6)), 7.0, 3, 3)))
     lay(sel(T_LEATHER), lc)
     lay(sel(T_RIM), tone(((0.13, 0.06, 0.03), (0.27, 0.13, 0.07), (0.42, 0.24, 0.14)), (0.08, 0.03, 0.02), 0.4))   # Polsterrand
-    lay(sel(T_BOOT), tone(BOOT, (0.18, 0.08, 0.04), 0.5))
+    bt = tone(BOOT, (0.18, 0.08, 0.04), 0.5)
+    # Fersenkappe: etwas dunkleres Lederfeld hinten, oben rund begrenzt (hinten am höchsten, fällt zu den Seiten zur Sohle),
+    # mit einer Naht am Rand; darüber die Mittelnaht des Schafts
+    arc = 0.215 - 7.5 * (SHAFT_C + SHAFT_R[1] + 0.012 - y) ** 2
+    low = (y > -0.03) * (z < CUFF_ZB)
+    bt = mix(bt, BOOT[0], 0.3 * smoothstep(0.004, -0.004, z - arc) * low)
+    bt = mix(bt, (0.2, 0.09, 0.05), 0.65 * smoothstep(0.0055, 0.002, np.abs(z - arc)) * low)
+    bt = mix(bt, (0.2, 0.09, 0.05), 0.5 * smoothstep(0.0045, 0.0015, np.abs(ax - J["ankle"][0])) * (N[..., 1] > 0.6) * (z > arc + 0.004) * (z < CUFF_ZB))
+    lay(sel(T_BOOT), bt)
     so = tone(SOLE, (0.08, 0.03, 0.02), 0.4)
-    so = mix(so, (0.08, 0.03, 0.02), 0.8 * (z < 0.035) * smoothstep(0.45, 0.8, 0.5 + 0.5 * np.sin(y * 70)) * (np.abs(N[..., 2]) < 0.6))   # Profil
+    so = mix(so, SOLE[0], 0.45 * (z < TREAD_Z).astype(np.float32))                              # Laufsohle dunkler als die Zwischensohle
     lay(sel(T_SOLE), so)
     # ---- Messing, Kristalle, Gläser
     lay(sel(T_BRASS), tone(BRASS, (0.3, 0.16, 0.03), 0.35))
