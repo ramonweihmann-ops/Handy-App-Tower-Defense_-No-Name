@@ -533,18 +533,26 @@ def sleeve(s):
     glove = drum("Stulpe", wr - d * 0.035, d, 0.086, 0.026, bevel=0.012, n=24, R2=0.098)
     return arm_weights(o, s), cuff, fur, glove
 
+BUCKLE_AZ = 25.0                                # Schnalle: außen an der Stulpe, ein Stück nach vorn gedreht
+CUFF_C, CUFF_H, CUFF_R = (0.02, 0.305), 0.042, (0.145, 0.152)      # Stulpe: Mitte (y, z), halbe Höhe, Halbmesser unten/oben
+
 def boot(s):
-    """breiter brauner Stiefel mit runder Kappe vorn (creme bemalt), dicker Sohle mit Absatz, Stulpe oben, Riemen mit
-    grauer Schnalle außen"""
+    """breiter brauner Stiefel mit runder Kappe vorn (creme bemalt), dicker Sohle mit Absatz und Stulpe oben; die graue
+    Schnalle sitzt außen flach auf der Stulpe (wie in der Vorlage), ein Riemen um den Schaft entfällt"""
     x = J["ankle"][0]
     up_ = blob("Stiefel", [("e", (x, -0.115, 0.12), (0.128, 0.17, 0.092)), ("e", (x, -0.2, 0.1), (0.118, 0.1, 0.075)),
                           ("e", (x, 0.04, 0.15), (0.115, 0.105, 0.11)), ("c", (x, 0.02, 0.14), (x, 0.02, 0.3), 0.13)], voxel=0.011, smooth=5, ground=True)
     sole = blob("Sohle", [("e", (x, -0.115, 0.032), (0.134, 0.182, 0.036)), ("e", (x, -0.2, 0.032), (0.124, 0.1, 0.036)),
                           ("e", (x, 0.04, 0.032), (0.118, 0.108, 0.036))], voxel=0.009, smooth=3, ground=True)
-    cuff = drum("Stulpe", (x, 0.02, 0.305), (0, 0, 1), 0.145, 0.042, bevel=0.02, R2=0.152)
-    belt_ = torus("Riemen", (x, 0.015, 0.2), (0, 0, 1), 0.137, 0.017, n=28, m=8, flat=0.6)
-    bk = oriented_box("Stiefelschnalle", (x + 0.152, -0.02, 0.2), (V((0, -1, 0)), V((0, 0, 1)), V((1, 0, 0))), (0.04, 0.03, 0.009), 0.006, segs=2)
-    out = [up_, sole, cuff, belt_, bk]
+    cuff = drum("Stulpe", (x, CUFF_C[0], CUFF_C[1]), (0, 0, 1), CUFF_R[0], CUFF_H, bevel=0.02, R2=CUFF_R[1])
+    # Schnalle: runde Platte mit erhabenem Feld, liegt mit der ganzen Rückseite in der Stulpe (4 mm tief, auch an den Rändern)
+    az = math.radians(BUCKLE_AZ); d = V((math.cos(az), -math.sin(az), 0.0)); t = V((math.sin(az), math.cos(az), 0.0))
+    slope = math.atan2(CUFF_R[1] - CUFF_R[0], 2 * CUFF_H)                  # die Stulpe wird nach oben weiter
+    w = (d * math.cos(slope) - V((0, 0, 1)) * math.sin(slope)).normalized(); v = t.cross(w).normalized()
+    c = V((x, CUFF_C[0], CUFF_C[1])) + d * (0.5 * (CUFF_R[0] + CUFF_R[1]) + 0.002)
+    bk = oriented_box("Stiefelschnalle", c, (t, v, w), (0.03, 0.022, 0.006), 0.005, segs=2)
+    bk2 = oriented_box("Schnallenfeld", c + w * 0.006, (t, v, w), (0.017, 0.011, 0.003), 0.0025, segs=2)
+    out = [up_, sole, cuff, bk, bk2]
     M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z') @ Matrix.Translation((-x, 0, 0))
     for o in out:
         o.data.transform(M); o.data.update()
@@ -673,9 +681,9 @@ def build(out):
         sv, cuff, fur, glove = sleeve(s)
         parts += [mark(to_tris(sv, 900), T_JACKET, G_BODY), mark(cuff, T_JACKET, G_BODY, "ForeArm" + sfx),
                   mark(to_tris(fur, 340), T_FUR, G_BODY, "ForeArm" + sfx), mark(glove, T_GLOVE, G_BODY, "ForeArm" + sfx)]
-        b_up, b_sole, b_cuff, b_belt, b_bk = boot(s)
+        b_up, b_sole, b_cuff, b_bk, b_bk2 = boot(s)
         parts += [mark(to_tris(b_up, 1000), T_BOOT, G_BODY, "Foot" + sfx), mark(to_tris(b_sole, 360), T_SOLE, G_BODY, "Foot" + sfx),
-                  mark(b_cuff, T_BOOT, G_BODY, "Leg" + sfx), mark(b_belt, T_STRAP, G_BODY, "Foot" + sfx), mark(b_bk, T_METAL, G_BODY, "Foot" + sfx)]
+                  mark(b_cuff, T_BOOT, G_BODY, "Leg" + sfx), mark(b_bk, T_METAL, G_BODY, "Leg" + sfx), mark(b_bk2, T_METAL, G_BODY, "Leg" + sfx)]
     # Pfoten: Fäuste in braunen Handschuhen, die Finger schauen hell heraus
     for s, sfx in ((-1, ".R"), (1, ".L")):
         wr, el = side(J["wrist"], s), side(J["elbow"], s)
@@ -882,7 +890,7 @@ def paint(g, ao):
         xr = (x - s * J["ankle"][0]) * s
         yr = y * math.cos(math.radians(8)) + xr * math.sin(math.radians(8))
         q = np.sqrt((xr / 0.21) ** 2 + ((yr + 0.33) / 0.205) ** 2 + ((z - 0.03) / 0.175) ** 2)
-        toe = np.maximum(toe, (np.sign(x) == s) * smoothstep(1.0, 0.97, q))
+        toe = np.maximum(toe, (np.sign(x) == s) * smoothstep(1.0, 0.94, q))
     bm_ = sel(T_BOOT)
     lay(bm_, bt)
     lay(bm_ * toe, mix(cream, CREAM[0], np.full(x.shape, 0.12, np.float32)))
