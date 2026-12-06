@@ -556,10 +556,12 @@ def sleeve(s):
 def shoe(s):
     """großer schwarzer Schuh mit runder Kappe, dickem Sohlenrand und Absatz; die Spitze zeigt eine Spur nach außen"""
     x = J["ankle"][0]
-    up_ = blob("Schuh", [("e", (x, -0.12, 0.115), (0.112, 0.17, 0.085)), ("e", (x, -0.205, 0.1), (0.106, 0.09, 0.072)),
-                        ("e", (x, 0.04, 0.13), (0.1, 0.095, 0.1)), ("c", (x, 0.0, 0.13), (x, -0.01, 0.24), 0.094)], voxel=0.011, smooth=5, ground=True)
-    sole = rounded_box("Sohle", (x, -0.088, 0.028), (0.117, 0.2, 0.028), 0.022)
-    heel = rounded_box("Absatz", (x, 0.072, 0.036), (0.106, 0.064, 0.036), 0.018)
+    up_ = blob("Schuh", [("e", (x, -0.12, 0.103), (0.112, 0.17, 0.085)), ("e", (x, -0.205, 0.09), (0.106, 0.09, 0.072)),
+                        ("e", (x, 0.04, 0.12), (0.1, 0.095, 0.1)), ("c", (x, 0.0, 0.13), (x, -0.01, 0.24), 0.094)], voxel=0.011, smooth=5, ground=True)
+    # dicker, rundum gerundeter Sohlenrand im Umriss des Schuhs (kein kantiges Brett), hinten ein flacher Absatz
+    sole = blob("Sohle", [("e", (x, -0.12, 0.03), (0.116, 0.178, 0.034)), ("e", (x, -0.205, 0.03), (0.108, 0.094, 0.034)),
+                          ("e", (x, 0.0, 0.03), (0.104, 0.1, 0.034))], voxel=0.009, smooth=3, ground=True)
+    heel = blob("Absatz", [("e", (x, 0.06, 0.036), (0.1, 0.082, 0.04))], voxel=0.009, smooth=3, ground=True)
     out = [up_, sole, heel]
     M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(7), 4, 'Z') @ Matrix.Translation((-x, 0, 0))
     for o in out:
