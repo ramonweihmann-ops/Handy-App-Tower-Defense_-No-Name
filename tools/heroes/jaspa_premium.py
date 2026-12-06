@@ -157,7 +157,9 @@ def body_shape():
         parts.append(("e", (0.165 * s, 0, 1.215), (0.095, 0.105, 0.085)))                                # Schulterpartie
         hp, kn, an = side(J["hip"], s), side(J["knee"], s), side(J["ankle"], s)
         parts += [("c", hp + V((0, 0, 0.02)), kn, 0.118), ("c", kn, an + V((0, 0, 0.13)), 0.112),        # weite Hosenbeine
-                  ("e", kn + V((0.008 * s, 0.0, -0.09)), (0.128, 0.13, 0.1))]                             # Bausch über der Stulpe
+                  ("e", kn + V((0.008 * s, 0.0, -0.035)), (0.128, 0.13, 0.085))]                          # Bausch über der Stulpe
+        # (der Bausch endet über der Stulpenkante: darunter taucht nur das schmalere Bein in die Stulpe, sonst schneiden
+        # sich die Flächen an der Kante zackig)
     return blob("Koerper", parts, voxel=0.012, smooth=6)
 
 def head_shape():
@@ -643,6 +645,44 @@ def shoulder_pad(bvh_j, bvh_s):
             prism("KristallP2", top + v * 0.068 + u * 0.01, (n + v * 0.45 + u * 0.12).normalized(), 0.064, 0.032, tip=1.0, twist=0.1)]
     return [pad], [rim], cyan, pink
 
+# ---------------------------------------------------------------- Dreiecks-Budget
+
+# Wie Nerd, Biker und Lilli im Spiel (docs/MONSTER_EINBAU.md, tools/modelle_verkleinern.py): Jaspa wird gleich im Skript
+# auf dieses Maß gebracht, weil das Werkzeug an den vielen aufliegenden Teilen (Riemen, Schnallen, Strähnen) zu viel
+# schonen müsste. Davon bekommt die Armbrust WEAPON_TRIS, der Rest gehört Körper, Kopf und Gesicht.
+TRI_BUDGET = 15900
+WEAPON_TRIS = 2400
+# Teile, an denen man Verlust zuerst sähe, bekommen anteilig mehr: Gesicht, Haarsträhnen, Finger und alles Runde
+# (Brillenfassungen würden sonst eckig, Aufschläge und Stulpen zackig, die Hose stäche durch die Stulpe)
+TRI_WEIGHT = {"Kopf_Netz": 1.8, "Haare": 1.3, "Hand.R_Netz": 1.3, "Hand.L_Netz": 1.3, "Ohr": 1.2, "Fassung": 3.0, "Becher": 3.0,
+              "Glas": 2.0, "Stulpe": 2.4, "Aufschlag": 2.2, "Bund": 2.2, "Kappenfassung": 2.0, "Polsterrand": 2.0,
+              "Spangenring": 2.0, "Polster": 1.5}
+TRI_KEEP = ("Kristall", "Spange", "Braue", "Zehenkappe", "Dorn", "Steg", "Stern", "Vorrat", "Mitnehmer")
+
+def tri_count(o):
+    return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+def budget(objs, total, floor=64):
+    """große Teile anteilig verringern, bis alle zusammen höchstens total Dreiecke haben; Kleinteile (bis floor) und
+    TRI_KEEP bleiben ganz"""
+    fixed, items = 0, []
+    for o in objs:
+        n = tri_count(o); key = o.name.rstrip(".0123456789-")
+        if n <= floor or key.startswith(TRI_KEEP):
+            fixed += n
+        else:
+            items.append((o, n, TRI_WEIGHT.get(key, 1.0)))
+    room = total - fixed
+    want = lambda f: sum(min(n, max(floor, n * f * w)) for _, n, w in items)
+    if want(1.0) <= room:
+        return
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        f = (lo + hi) / 2
+        lo, hi = (f, hi) if want(f) < room else (lo, f)
+    for o, n, w in items:
+        to_tris(o, int(min(n, max(floor, n * lo * w))))
+
 # ---------------------------------------------------------------- Splitterarmbrust
 
 CB_K = 1.3                                      # Maßstab der Armbrust
@@ -869,7 +909,8 @@ def build(out):
         for o in parts:
             key = o.name.rstrip(".0123456789")
             cnt[key] = cnt.get(key, 0) + sum(len(p.vertices) - 2 for p in o.data.polygons)
-        print("TEILE", sorted(cnt.items(), key=lambda kv: -kv[1])[:24])
+        print("TEILE", sorted(cnt.items(), key=lambda kv: -kv[1]))
+    budget(parts, TRI_BUDGET - WEAPON_TRIS - sum(tri_count(o) for o in eyes + [mouth]))
     g = join_parts(parts, "Jaspa")
     # Armbrust: im Anschlag bauen und in die Ruhelage der rechten Hand zurückrechnen (hängt starr an ihr)
     bpy.context.scene.render.fps = FPS
@@ -896,6 +937,9 @@ def build(out):
     for o, cap in zip(W["string"], caps):
         o.data.transform(rest); o.data.update()
         mark(o, T_STRING, G_WEAPON); string_weights(o, cap, nock_rest)
+    budget([o for o, _, _ in wparts], WEAPON_TRIS - sum(tri_count(o) for o in W["string"]), floor=48)
+    if os.environ.get("TEILE"):
+        print("WAFFE", sum(len(p.vertices) - 2 for o, _, _ in wparts for p in o.data.polygons), sorted(((o.name, len(o.data.polygons)) for o, _, _ in wparts), key=lambda kv: -kv[1])[:12])
     wobj = join_parts([o for o, _, _ in wparts] + W["string"], "Armbrust")
     # Kristalle bleiben facettiert, alles andere weich
     for o in (g, wobj):
