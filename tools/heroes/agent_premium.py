@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from premium_figur import *
 from jaspa_premium import (frame_of, ellip, drum, oriented_box, rect_loop, hit_from, strand, keep_largest, dirv,
                            add_bones, add_muzzle_dir, bleed, part_groups, eye_material, mouth_material, tri_count,
-                           sole_outline, round_slab)
+                           sole_outline, round_slab, rounded_profile)
 from biker_premium import fist_parts
 from mathutils.geometry import delaunay_2d_cdt
 
@@ -33,7 +33,7 @@ def ss(a, b, x):
 # ---------------------------------------------------------------- Maße (an der Vorderansicht abgelesen)
 # Haar oben 2,0 · Haaransatz Mitte 1,67 · Brauen 1,58–1,65 · Augen 1,45–1,58 · Nase 1,455 · Mund 1,38–1,42 · Kinn 1,30 ·
 # Fliege 1,18–1,26 · Schultern 1,15 · Rose 1,12 · Einstecktuch 1,02 · Jackenknopf 0,86 · Gürtel 0,80 · Taschen 0,81 ·
-# Manschetten 0,72–0,77 · Jackensaum 0,65 · Hosenumschlag 0,19–0,28 · Schuhe 0–0,27
+# Manschetten 0,72–0,77 · Jackensaum 0,65 · Hosenumschlag 0,19–0,25 · Schuhe 0–0,22
 HC = V((0.0, 0.01, 1.62))                       # Schädelmitte
 SKULL = (0.25, 0.245, 0.255)
 J = dict(hips=(0, 0, 0.72), spine=(0, 0, 0.86), chest=(0, 0, 1.0), neck=(0, 0.01, 1.19), head=(0, 0.01, 1.29), top=(0, 0.01, 2.0),
@@ -78,7 +78,8 @@ def body_shape():
     for s in (1, -1):
         parts.append(("e", (0.17 * s, 0, 1.11), (0.1, 0.11, 0.085)))                                   # Schulterpartie
         hp, kn, an = side(J["hip"], s), side(J["knee"], s), side(J["ankle"], s)
-        parts += [("c", hp + V((0, 0, 0.02)), kn, 0.122), ("c", kn, kn + (an - kn) * 0.42, 0.119)]     # Hosenbein endet im Umschlag
+        parts += [("c", hp + V((0, 0, 0.02)), kn, 0.122),
+                  ("c", kn, V((CUFF_C[0] * s, CUFF_C[1], CUFF_Z[1] - 0.006)), 0.119)]     # Hosenbein fällt gerade in den Umschlag
     return blob("Koerper", parts, voxel=0.012, smooth=6)
 
 def head_shape():
@@ -576,27 +577,148 @@ def watch():
     WATCH.update(c=c + n * 0.0915, n=n, r=0.04)
     return [(band, T_DARK), (case, T_SILVER), (dial, T_WATCH), (crown, T_SILVER)]
 
+# Schuh nach der Vorlage (linker Fuß, x = Knöchel): breiter schwarzer Halbschuh mit hoher runder Kappe. Unten die Laufsohle
+# mit Absatz (unter dem Fußgewölbe ausgespart), darüber der Rahmen als schmaler Rand rundum, darauf das Leder als eine
+# glatte Form, die leicht über den Rahmen quillt; über dem Rist drei Schnürsenkel
+SHOE_O = dict(cy=-0.078, wf=0.146, lf=0.226, wb=0.132, lb=0.214)       # Umriss des Rahmens von oben
+WELT_Z = (0.029, 0.05)                                                 # Rahmen: von hier bis zur Oberkante der Sohle
+ARCH_Y = (-0.022, -0.008, 0.036, 0.05)                                 # hier ist die Laufsohle ausgespart, dahinter steht der Absatz
+SHOE_X = 0.208                                                         # Mitte des Schuhs (links), unter dem Hosenumschlag
+SHOE_ROT = 7.0                                                         # die Spitze zeigt eine Spur nach außen
+
+def _outline_normals(outline, c):
+    n = len(outline); nrm = []
+    for i in range(n):
+        t = outline[(i + 1) % n] - outline[i - 1]; t.z = 0; t.normalize()
+        nn = V((t.y, -t.x, 0.0))
+        nrm.append(nn if nn.dot(outline[i] - c) > 0 else -nn)
+    return nrm
+
+def shoe_sole(x, n=44):
+    """Sohle aus einem Stück: Laufsohle mit weich gerundeter Unterkante und Absatz, darüber steht der Rahmen als schmaler,
+    sauberer Rand rundum vor (Kanten weich gebrochen)"""
+    o_ = SHOE_O; outline = sole_outline(x, o_["cy"], o_["wf"], o_["lf"], o_["wb"], o_["lb"], n=n)
+    c = V((x, o_["cy"], 0.0)); nrm = _outline_normals(outline, c)
+    arch = [smoothstep(ARCH_Y[0], ARCH_Y[1], p.y) * (1.0 - smoothstep(ARCH_Y[2], ARCH_Y[3], p.y)) for p in outline]
+    za = WELT_Z[0] - 0.007                                             # so hoch ist die Aussparung unter dem Gewölbe
+    prof = [(0.0, 0.026, True), (0.003, 0.018, True), (0.009, 0.0135, True), (WELT_Z[0] - 0.004, 0.0125, True),     # Laufsohle
+            (WELT_Z[0], 0.0035, False), (WELT_Z[0] + 0.004, 0.0, False), (WELT_Z[1] - 0.005, 0.0, False), (WELT_Z[1], 0.0045, False)]
+    bm = bmesh.new(); rings = []
+    for z, ins, tread in prof:
+        ring = []
+        for i, p in enumerate(outline):
+            zz = z + (za - z) * arch[i] if tread and z < za else z
+            ring.append(bm.verts.new(V((p.x, p.y, zz)) - nrm[i] * ins))
+        rings.append(ring)
+    # Unterseite: jede Randecke läuft quer zur Mittellinie (nicht zu einem Mittelpunkt), so geht die Aussparung unter dem
+    # Fußgewölbe über die ganze Breite und der Absatz ist von der Seite zu sehen
+    spine = [bm.verts.new(V((x, v.co.y, v.co.z))) for v in rings[0]]
+    top = bm.verts.new(c + V((0, 0, WELT_Z[1])))
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new([spine[i], spine[j], rings[0][j], rings[0][i]]); bm.faces.new([top, rings[-1][i], rings[-1][j]])
+        for r0, r1 in zip(rings, rings[1:]):
+            bm.faces.new([r0[i], r0[j], r1[j], r1[i]])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = finish("Sohle", bm)
+    for pl in o.data.polygons:
+        pl.use_smooth = True
+    return o
+
+def shoe_upper(x, ns=28):
+    """Leder als eine glatte Form: unten folgt es dem Rahmen (rundum bleibt ein schmaler Rand frei) und quillt leicht
+    darüber, vorn die hohe runde Kappe, dahinter steigt der Rist zum Knöchel, hinten eine runde, fast senkrechte Ferse;
+    oben endet es verdeckt im Hosenumschlag"""
+    o_ = SHOE_O; yf0, yb0 = o_["cy"] - o_["lf"], o_["cy"] + o_["lb"]
+    keys = [  # Höhe, halbe Breite vorn/hinten, Vorderkante, Hinterkante, Mitte, Rundung
+        (WELT_Z[1] - 0.004, o_["wf"] - 0.012, o_["wb"] - 0.011, yf0 + 0.012, yb0 - 0.011, o_["cy"], 2.6),
+        (0.064, o_["wf"] - 0.0075, o_["wb"] - 0.0075, yf0 + 0.0075, yb0 - 0.0075, o_["cy"], 2.6),
+        (0.084, o_["wf"] - 0.007, o_["wb"] - 0.007, yf0 + 0.008, yb0 - 0.007, -0.076, 2.6),
+        (0.108, 0.137, 0.124, -0.288, 0.129, -0.07, 2.55),
+        (0.130, 0.132, 0.121, -0.274, 0.127, -0.056, 2.45),
+        (0.149, 0.124, 0.117, -0.244, 0.124, -0.038, 2.35),
+        (0.165, 0.115, 0.112, -0.192, 0.121, -0.018, 2.25),
+        (0.179, 0.107, 0.107, -0.136, 0.118, -0.002, 2.15),
+        (0.194, 0.101, 0.103, -0.094, 0.115, 0.006, 2.05),
+        (CUFF_Z[0] + 0.03, 0.098, 0.099, -0.088, 0.112, 0.01, 2.0)]
+    K = np.array(keys); zs = np.concatenate([np.linspace(K[0, 0], K[2, 0], 5), np.linspace(K[2, 0], K[-2, 0], 12)[1:], [K[-1, 0]]])
+    col = [np.interp(zs, K[:, 0], K[:, j]) for j in range(1, 7)]
+    for a in col:                                        # Knicke zwischen den Stützstellen glätten
+        for _ in range(2):
+            a[2:-2] = 0.25 * a[1:-3] + 0.5 * a[2:-2] + 0.25 * a[3:-1]
+    wf, wb, yf, yb, yc, ex = col
+    bm = bmesh.new(); rings = []
+    for i, z in enumerate(zs):
+        ring = []
+        for k in range(ns):
+            th = 2 * math.pi * k / ns; sx, cy_ = math.sin(th), -math.cos(th)
+            fr = 1 - smoothstep(-0.35, 0.35, cy_)                     # 1 vorn, 0 hinten
+            e = min(ex[i], 2.08) + (ex[i] - min(ex[i], 2.08)) * fr      # die Ferse ist runder als die Fußspitze
+            pw = lambda v: math.copysign(abs(v) ** (2.0 / e), v)
+            w = wb[i] + (wf[i] - wb[i]) * fr
+            ring.append(bm.verts.new(V((x + w * pw(sx), yc[i] + ((yc[i] - yf[i]) if cy_ < 0 else (yb[i] - yc[i])) * pw(cy_), z))))
+        rings.append(ring)
+    bot = bm.verts.new(V((x, yc[0], zs[0]))); top = bm.verts.new(V((x, yc[-1], zs[-1])))
+    for k in range(ns):
+        j = (k + 1) % ns
+        bm.faces.new([bot, rings[0][j], rings[0][k]]); bm.faces.new([top, rings[-1][k], rings[-1][j]])
+        for r0, r1 in zip(rings, rings[1:]):
+            bm.faces.new([r0[k], r0[j], r1[j], r1[k]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = finish("Schuh", bm)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+def shoe_laces(x, up_):
+    """Schnürung über dem Rist: vier flache Senkel quer, die der Wölbung des Leders folgen und zum Knöchel hin länger werden"""
+    bvh = BVHTree.FromObject(up_, bpy.context.evaluated_depsgraph_get())
+    out = []
+    for y, hl in ((-0.2, 0.04), (-0.172, 0.045), (-0.144, 0.049), (-0.117, 0.052)):
+        pts, nrm = [], []
+        for u in np.linspace(-hl, hl, 9):
+            hit, n = hit_from(bvh, V((x + u, y, 1.0)), (0, 0, -1), 0.0)
+            pts.append(hit - n * 0.001); nrm.append(n)
+        out.append(ribbon("Senkel", pts, nrm, 0.0085, 0.0055, segs=6))
+    return out
+
 def shoe(s):
-    """großer schwarzer Schuh mit runder Kappe auf einer dicken, runden Sohle; die Spitze zeigt eine Spur nach außen"""
-    x = J["ankle"][0]
-    up_ = blob("Schuh", [("e", (x, -0.12, 0.103), (0.112, 0.17, 0.085)), ("e", (x, -0.205, 0.09), (0.106, 0.09, 0.072)),
-                        ("e", (x, 0.04, 0.12), (0.1, 0.095, 0.1)), ("c", (x, 0.0, 0.13), (x, -0.01, 0.24), 0.094)], voxel=0.011, smooth=5, ground=True)
-    # dicke Sohle im Umriss des Schuhs, steht rundum knapp über, unten kräftig gerundet, oben weich abgekantet
-    sole = round_slab("Sohle", sole_outline(x, -0.08, 0.124, 0.232, 0.11, 0.228), (x, -0.08), 0.05, 0.02, 0.008)
-    out = [up_, sole]
-    M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(7), 4, 'Z') @ Matrix.Translation((-x, 0, 0))
+    """breiter schwarzer Halbschuh nach der Vorlage: hohe runde Kappe, Schnürung, Rahmenrand und Absatz"""
+    x = SHOE_X
+    up_ = shoe_upper(x)
+    out = [up_, shoe_sole(x)] + shoe_laces(x, up_)
+    M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(SHOE_ROT), 4, 'Z') @ Matrix.Translation((-x, 0, 0))
     for o in out:
         o.data.transform(M); o.data.update()
     if s < 0:
         out = [mirror_x(o) for o in out]
     return out
 
-def pants_cuff(s):
-    """Hosenumschlag: schmaler, glatter Ring in der Flucht des Hosenbeins, der auf dem Schuh aufsitzt. Er steht nur wenige
-    Millimeter über das Bein, die Kanten sind weich gerundet (wie in der Vorlage: eine feine Stufe, kein Wulst)"""
-    kn, an = side(J["knee"], s), side(J["ankle"], s)
-    ax = (kn - an).normalized(); t = (0.228 - an.z) / (kn.z - an.z); c = an.lerp(kn, t)
-    return [drum("Umschlag", c, ax, 0.1255, 0.036, bevel=0.017, n=32)]
+# Hosenumschlag: flaches Band, das waagerecht auf dem Schuh aufsitzt
+CUFF_C = (0.2, 0.002)                                                 # Mitte (links), hier fällt das Hosenbein hinein
+CUFF_Z = (0.192, 0.252)
+CUFF_R = 0.129                                                        # außen; das Hosenbein hat 0,119
+
+def pants_cuff(s, ns=36):
+    """Hosenumschlag wie in der Vorlage: ein flaches, schmales Band mit feiner Stufe zum Hosenbein, kein Wulst. Die Kanten
+    sind nur leicht gebrochen, die Unterkante schließt innen dicht über dem Schuh, die Oberkante verschwindet im Bein."""
+    prof = rounded_profile([(0.097, CUFF_Z[0]), (CUFF_R - 0.0015, CUFF_Z[0]), (CUFF_R, CUFF_Z[1]), (0.108, CUFF_Z[1] + 0.002)],
+                           [0.003, 0.0075, 0.006, 0.003], n=4)
+    bm = bmesh.new(); rings = []
+    for k in range(ns):
+        a = 2 * math.pi * k / ns
+        rings.append([bm.verts.new(V((CUFF_C[0] + r * math.sin(a), CUFF_C[1] + r * math.cos(a), z))) for r, z in prof])
+    m = len(prof)
+    for k in range(ns):
+        r0, r1 = rings[k], rings[(k + 1) % ns]
+        for i in range(m):
+            bm.faces.new([r0[i], r1[i], r1[(i + 1) % m], r0[(i + 1) % m]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = finish("Umschlag", bm)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return [o if s > 0 else mirror_x(o)]
 
 # ---------------------------------------------------------------- Dreiecks-Budget
 
@@ -604,10 +726,10 @@ def pants_cuff(s):
 TRI_BUDGET = 15900
 WEAPON_TRIS = 1500
 TRI_WEIGHT = {"Kopf_Netz": 1.8, "Haare": 1.3, "Hand.R_Netz": 1.3, "Handteil_Netz": 1.3, "Finger": 1.2, "Daumen": 1.2, "Ohr": 1.2,
-              "Manschette": 2.2, "Umschlag": 2.4, "Revers": 1.5, "Fliege_Netz": 1.5, "Kragen": 1.6, "Schnalle": 2.0, "Sohle": 1.6,
+              "Manschette": 2.2, "Umschlag": 2.4, "Revers": 1.5, "Fliege_Netz": 1.5, "Kragen": 1.6, "Schnalle": 2.0, "Sohle": 1.6, "Schuh": 1.5,
               "Leitung": 2.0}
 TRI_KEEP = ("Braue", "Bluete", "Knospe", "Kelch", "Muschel", "Stift", "Niete", "Knopf", "Dorn", "Knoten", "Kimme", "Korn",
-            "Abzug", "Lauf", "Einstecktuch", "Uhr")
+            "Abzug", "Lauf", "Einstecktuch", "Uhr", "Senkel")
 
 def budget(objs, total, floor=64):
     """große Teile anteilig verringern, bis alle zusammen höchstens total Dreiecke haben; Kleinteile (bis floor) und
@@ -769,8 +891,9 @@ def build(out):
         parts += [mark(to_tris(sl, 900), T_JACKET, G_BODY), mark(cuff, T_SHIRT, G_BODY, "ForeArm" + sfx)]
         if s > 0:
             parts += [mark(o, t, G_BODY, "ForeArm" + sfx) for o, t in watch()]
-        s_up, s_sole = shoe(s)
-        parts += [mark(to_tris(s_up, 900), T_SHOE, G_BODY, "Foot" + sfx), mark(s_sole, T_SOLE, G_BODY, "Foot" + sfx)]
+        sh = shoe(s)
+        parts += [mark(sh[0], T_SHOE, G_BODY, "Foot" + sfx), mark(sh[1], T_SOLE, G_BODY, "Foot" + sfx)]
+        parts += [mark(o, T_SHOE, G_BODY, "Foot" + sfx) for o in sh[2:]]
         parts += [mark(o, T_SUIT, G_BODY, "Leg" + sfx) for o in pants_cuff(s)]
     # Hände: rechts um den Griff geschlossen (Zeigefinger am Abzug), links eine Faust wie in der Vorlage
     for s, sfx in ((-1, ".R"), (1, ".L")):
@@ -968,9 +1091,17 @@ def paint(g, ao, wrest, waim):
     lay(sel(T_DARK), tone(((0.02, 0.02, 0.025), (0.06, 0.06, 0.07), (0.2, 0.2, 0.24)), (0.0, 0.0, 0.0), 0.3))
     # ---- Schuhe: weicher Glanz auf Kappe und Rist, Sohle mit heller Kante oben
     sh = mix(tone(SHOE, (0.01, 0.01, 0.015), 0.4), SHOE[2], 0.55 * gloss())
+    # Nähte als feine helle Linien (im Fuß-Maß, die Spitze ist SHOE_ROT nach außen gedreht): quer über die Kappe, hinten
+    # an der Ferse senkrecht und als Bogen der Fersenkappe
+    ca, sa = math.cos(math.radians(SHOE_ROT)), math.sin(math.radians(SHOE_ROT)); ul = ax - SHOE_X
+    fy, fx = y * ca - ul * sa, ul * ca + y * sa
+    seam = np.exp(-((fy + 0.214 - 0.25 * fx * fx / 0.14) / 0.0042) ** 2) * (z > 0.058)
+    seam = np.maximum(seam, np.exp(-(fx / 0.004) ** 2) * (fy > 0.09) * (z > 0.058))
+    seam = np.maximum(seam, np.exp(-((fy - 0.045 - 0.9 * (z - 0.056)) / 0.0042) ** 2) * (z > 0.056) * (z < 0.15) * (fy < 0.1))
+    sh = mix(sh, SHOE[2], 0.55 * seam)
     lay(sel(T_SHOE), sh)
     so = tone(SOLE, (0.03, 0.03, 0.04), 0.4)
-    so = mix(so, SOLE[2], 0.35 * smoothstep(0.045, 0.054, z) * (np.abs(N[..., 2]) < 0.7))
+    so = mix(so, SOLE[2], 0.3 * smoothstep(WELT_Z[0] - 0.002, WELT_Z[0] + 0.004, z) * (np.abs(N[..., 2]) < 0.7))      # Rahmen etwas heller
     lay(sel(T_SOLE), so)
     # ---- Silber, Rose, Leitung
     lay(sel(T_SILVER), tone(SILVER, (0.2, 0.2, 0.24), 0.35))
