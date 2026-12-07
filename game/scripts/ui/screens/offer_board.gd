@@ -1,8 +1,12 @@
 class_name OfferBoard
 extends MockScreen
 ## Gemeinsame Grundlage der Angebots-Fenster (Champion-Angebote, Starterpaket, Kartentruhe), die
-## vom Hauptbildschirm über die Angebots-Knöpfe links geöffnet werden. Alles wie im Mockup; echte
-## Käufe gibt es im Pilot noch nicht, der Preis-Knopf erklärt das. Roter X-Knopf schließt.
+## vom Hauptbildschirm über die Angebots-Knöpfe links geöffnet werden. Alles wie im Mockup. In der
+## Testphase schenkt der Preis-Knopf das Angebot sofort (menu.gift, MetaData.TEST_OFFERS); ist es
+## schon geholt, steht statt des Preises „GEHOLT“ oder „MORGEN“. Roter X-Knopf schließt.
+
+## Angebot der Testphase (Kürzel in MetaData.TEST_OFFERS)
+var offer := ""
 
 ## Ursprünglicher Text der Restzeit im Mockup ("" = keine Restzeit)
 var timer_text := ""
@@ -19,6 +23,17 @@ func _init(screen_name: String, m: MainMenu) -> void:
 func bind() -> void:
 	if timer_text != "":
 		set_text(timer_text, timer_prefix + time_left())
+	var price := str(MetaData.test_offer(offer).get("price", ""))
+	if price != "":
+		set_text(price, price_text())
+		var btn := button(price)
+		if btn:
+			btn.modulate.a = 1.0 if Save.gift_block(offer) == "" else 0.55
+
+
+## Aufschrift des Preis-Knopfs: der Preis, oder warum es das Angebot gerade nicht gibt
+func price_text() -> String:
+	return {"once": "GEHOLT", "today": "MORGEN"}.get(Save.gift_block(offer), str(MetaData.test_offer(offer).get("price", "")))
 
 
 func refresh_top() -> void:
@@ -42,7 +57,13 @@ func handle(b: Dictionary) -> bool:
 		menu.close_board(self)
 		return true
 	if str(b.get("href", "")) == "Main.dc.html":
-		# Preis-Knopf
-		menu.info("Noch nicht verfügbar", "Echte Käufe kommen, wenn die App im Play Store ist. In der Testphase gibt es Edelsteine über den Battle Pass, das Glücksrad und die tägliche Belohnung.", "gems")
+		# Preis-Knopf: in der Testphase geschenkt
+		take()
 		return true
 	return false
+
+
+## Angebot abholen (Preis-Knopf)
+func take() -> void:
+	if menu.gift(offer):
+		bind()

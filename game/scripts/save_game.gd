@@ -1240,6 +1240,113 @@ func mark_daily(key: String) -> void:
 	save_game()
 
 
+# --- Geschenkte Käufe in der Testphase (MetaData.TEST_OFFERS, Entscheidung vom 07.12.2026) ----------
+
+## Was sich dieser Spielstand hat schenken lassen: {"count": {Angebot: wie oft}, "day": {Angebot: zuletzt am},
+## "starter": {"days": abgeholte Tage, "date": zuletzt am}}. Der Zähler bleibt im Spielstand, damit man nach dem
+## Test sehen kann, welche Angebote jemand haben wollte.
+func gifts() -> Dictionary:
+	var g = data.get("gifts")
+	if not g is Dictionary:
+		g = {}
+		data["gifts"] = g
+	for k in ["count", "day"]:
+		if not g.get(k) is Dictionary:
+			g[k] = {}
+	if not g.get("starter") is Dictionary:
+		g["starter"] = {"days": 0, "date": ""}
+	return g
+
+
+func gift_count(id: String) -> int:
+	return int(gifts()["count"].get(id, 0))
+
+
+## Abgeholte Tage des Starterpakets (0 = noch nicht geholt, 3 = alles abgeholt)
+func starter_days() -> int:
+	return int(gifts()["starter"].get("days", 0))
+
+
+## Warum es das Angebot gerade nicht gibt: "" = zu haben, "once" = schon geholt (gibt es nur einmal),
+## "today" = heute schon geholt (morgen wieder), "none" = kein solches Angebot
+func gift_block(id: String) -> String:
+	var o := MetaData.test_offer(id)
+	if o.is_empty():
+		return "none"
+	var g := gifts()
+	# Prime oder Premium-Pass schon aktiv (z. B. im Testkonto „Alles freigeschaltet“)
+	if o.has("flag") and bool(data.get(str(o["flag"]), false)):
+		return "once"
+	match str(o["limit"]):
+		"once":
+			return "once" if gift_count(id) > 0 else ""
+		"daily":
+			return "today" if str(g["day"].get(id, "")) == today() else ""
+		"starter":
+			if starter_days() >= MetaData.STARTER_DAYS.size():
+				return "once"
+			return "today" if starter_days() > 0 and str(g["starter"].get("date", "")) == today() else ""
+	return "none"
+
+
+## Angebot schenken und gutschreiben. Zurück kommen die Belohnungen für die Erfolgsmeldung
+## ({type, amount} oder Held); leer = gerade nicht zu haben oder (Prime) nichts zum Zeigen.
+func gift_take(id: String) -> Array:
+	if gift_block(id) != "":
+		return []
+	var o := MetaData.test_offer(id)
+	var g := gifts()
+	var items: Array = []
+	var first := gift_count(id) == 0
+	# Held, der zum Angebot gehört (nur wenn er noch fehlt)
+	var hero := str(o.get("unlock", ""))
+	if hero != "" and first and not hero_unlocked(hero):
+		data["unlocked"].append(hero)
+		items.append({"type": "hero", "hero": hero, "amount": 1,
+			"label": "%s ist jetzt im Team!" % str(GameData.HEROES[hero]["name"])})
+	var list: Array = o.get("items", [])
+	if str(o["limit"]) == "starter":
+		list = MetaData.STARTER_DAYS[starter_days()]
+		g["starter"]["days"] = starter_days() + 1
+		g["starter"]["date"] = today()
+	for it in list:
+		var amount := int(it["amount"])
+		if bool(o.get("first_double", false)) and first:
+			amount *= 2
+		_gift_add(str(it["type"]), amount, str(it.get("hero", "")), items)
+	match str(o.get("flag", "")):
+		"prime":
+			data["prime"] = true
+		"pass_premium":
+			# Premium-Spur: Stufen, die schon abgeholt sind, bekommen ihre Premium-Belohnung nachträglich
+			data["pass_premium"] = true
+			var sum := {}
+			for l in data["pass_claimed"]:
+				var pr := MetaData.pass_reward(int(l), true)
+				sum[pr["type"]] = int(sum.get(pr["type"], 0)) + int(pr["amount"])
+			for t in ["gold", "gems", "cards", "stars"]:
+				if sum.has(t):
+					_gift_add(t, int(sum[t]), "", items)
+	if first or str(o["limit"]) != "starter":
+		g["count"][id] = gift_count(id) + 1
+	g["day"][id] = today()
+	save_game()
+	return items
+
+
+func _gift_add(type: String, amount: int, hero: String, items: Array) -> void:
+	match type:
+		"hero":
+			add_hero_cards(hero, amount)
+			items.append({"type": "hero", "hero": hero, "amount": amount})
+		"cards":
+			add_squad_cards(amount)   # wie die Heldentruhe: nur Helden der Aufstellung
+			items.append({"type": "cards", "amount": amount})
+		_:
+			add(type, amount)
+			items.append({"type": type, "amount": amount})
+
+
 # --- Wöchentliches Event ------------------------------------------------------------
 
 ## Stand der Event-Woche: {week, points, claimed}; mit einer neuen Woche beginnt alles von vorn

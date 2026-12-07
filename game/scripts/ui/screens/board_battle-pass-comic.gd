@@ -76,6 +76,11 @@ func bind() -> void:
 	set_text(SEASON_TEXT, MetaData.PASS_SEASON)
 	var left_s := maxi(0, MetaData.PASS_END - int(Time.get_unix_time_from_system()))
 	set_text(END_TEXT, "Endet in %d T · %d Std" % [left_s / 86400, (left_s % 86400) / 3600])
+	var premium := bool(Save.data.get("pass_premium", false))
+	set_text("Premium freischalten", "Premium ist offen" if premium else "Premium freischalten")
+	var pb := button("premium")
+	if pb:
+		pb.modulate.a = 0.55 if premium else 1.0
 	var m := Save.missions()
 	var ids: Array = m["ids"]
 	for k in _mission_btn.size():
@@ -127,14 +132,19 @@ func handle(b: Dictionary) -> bool:
 				bind()
 		return true
 	if on == "premium":
-		menu.info("Premium-Pass", "Der Premium-Pass verdoppelt die Belohnungen und kommt mit dem Play Store. In der Testphase gibt es nur die kostenlose Spur.", "gems")
+		# In der Testphase geschenkt (MetaData.TEST_OFFERS): Premium-Spur offen, abgeholte Stufen bekommen ihre
+		# Premium-Belohnung nachträglich
+		if bool(Save.data.get("pass_premium", false)):
+			menu.toast("Die Premium-Spur ist schon offen.")
+		elif menu.gift("pass"):
+			bind()
 		return true
 	if on == "claim_all":
 		var got := []
 		for l in Save.pass_claimable():
 			var r := Save.claim_pass(l)
 			if not r.is_empty():
-				got.append(r)
+				got.append_array(_with_premium(l, r))
 		if got.is_empty():
 			menu.toast("Noch nichts abzuholen.")
 		else:
@@ -150,8 +160,17 @@ func handle(b: Dictionary) -> bool:
 func claim(level: int) -> void:
 	var r := Save.claim_pass(level)
 	if not r.is_empty():
-		menu.reward_success([r], "Battle Pass · Stufe %d" % level)
+		menu.reward_success(_with_premium(level, r), "Battle Pass · Stufe %d" % level)
 	bind()
+
+
+## Abgeholte Belohnung einer Stufe für die Erfolgsmeldung: mit Premium-Pass kommt die Premium-Belohnung dazu
+## (Save.claim_pass schreibt beide gut)
+func _with_premium(level: int, r: Dictionary) -> Array:
+	var out: Array = [r]
+	if bool(Save.data.get("pass_premium", false)):
+		out.append(MetaData.pass_reward(level, true))
+	return out
 
 
 # --- Hilfen ------------------------------------------------------------------------------

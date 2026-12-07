@@ -670,6 +670,34 @@ func _next_success() -> void:
 		_next_success())
 
 
+## Echtgeld-Angebot in der Testphase: Tippen auf den Preis schenkt es sofort (MetaData.TEST_OFFERS,
+## Save.gift_take). Der spätere Preis steht im Kasten der Erfolgsmeldung. true = übergeben.
+func gift(id: String) -> bool:
+	match Save.gift_block(id):
+		"once":
+			toast("Schon geholt. Dieses Geschenk gibt es einmal.")
+			return false
+		"today":
+			toast("Heute schon geholt. Morgen wieder!")
+			return false
+		"none":
+			return false
+	var o := MetaData.test_offer(id)
+	var items := Save.gift_take(id)
+	Sfx.play("win")
+	var later := "Später im Play Store: %s" % str(o["price"])
+	if o.has("term"):
+		later += " " + str(o["term"])
+	reward_success(items, "%s · Testphase · geschenkt" % str(o["name"]), later)
+	if items.is_empty():
+		match str(o.get("flag", "")):
+			"prime":
+				info("Prime-Karte", "Geschenkt in der Testphase! Ab jetzt wählst du im Kampf aus vier statt drei Fähigkeitskarten.\n%s." % later, "gems")
+			"pass_premium":
+				info("Premium-Pass", "Geschenkt in der Testphase! Die Premium-Spur ist offen: Jede Stufe gibt ab jetzt zusätzlich die Premium-Belohnung.\n%s." % later, "gems")
+	return true
+
+
 ## Passendes Symbol zu einer Belohnung ({type, amount}).
 static func reward_icon(r: Dictionary) -> String:
 	return {"gold": "gold", "gems": "gem", "stars": "star", "energy": "energy", "cells": "cells", "shards": "shards"}.get(r.get("type", ""), "cards")
@@ -1395,9 +1423,12 @@ func _tab_shop() -> Control:
 	v.add_child(_shop_item("energy", "Energie auffüllen", "Energie sofort auf %d" % Save.energy_max(), "%d Edelsteine" % MetaData.SHOP_ENERGY_COST,
 		Save.gems() >= MetaData.SHOP_ENERGY_COST, _buy_energy))
 	v.add_child(UiKit.label("Edelsteine", 28, UiKit.C_GOLD, HORIZONTAL_ALIGNMENT_LEFT))
-	for pack in MetaData.GEM_PACKS:
-		v.add_child(_shop_item("gem", "%d Edelsteine" % int(pack["gems"]), "Kauf über Google Play – kommt nach der Testphase", pack["price"], true, func() -> void:
-			_info("Noch nicht verfügbar", "Echte Käufe kommen, wenn die App im Play Store ist. In der Testphase gibt es Edelsteine über den Battle Pass, das Glücksrad und die tägliche Belohnung.", "gems")))
+	for k in MetaData.GEM_PACKS.size():
+		var pack: Dictionary = MetaData.GEM_PACKS[k]
+		var pid := "paket%d" % k
+		v.add_child(_shop_item("gem", "%d Edelsteine" % int(pack["gems"]), "Testphase: geschenkt, einmal am Tag", pack["price"], Save.gift_block(pid) == "", func() -> void:
+			gift(pid)
+			show_tab("shop")))
 	return page[0]
 
 

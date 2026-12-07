@@ -422,6 +422,59 @@ const GEM_PACKS := [
 	{"gems": 2600, "price": "19,99 €"},
 	{"gems": 5500, "price": "39,99 €"},
 ]
+## Echtgeld-Angebote in der Testphase (Entscheidung des Nutzers vom 07.12.2026): Im Test wird nichts mit echtem
+## Geld bezahlt. Wer auf einen Preis tippt, bekommt das Angebot sofort geschenkt (Save.gift_take). Die Preise bleiben
+## stehen, damit Tester sehen, was ein Angebot später kosten soll.
+## "limit": "once" = einmal (was man auch später nur einmal kauft), "daily" = einmal am Tag.
+## "items": Belohnungen wie in den Mockups der Angebote ("cards" gehen an die Helden der Aufstellung);
+## "unlock": Held, der dazukommt; "flag": Schalter im Spielstand.
+## Preise von Prime (2,99 € für 30 Tage, ohne automatische Verlängerung) und Premium-Pass (4,99 € je Saison):
+## vom Nutzer am 07.12.2026 festgelegt; "term" ergänzt den Preis im Hinweis.
+## Die Edelstein-Pakete (paket0 … paket5) stehen in GEM_PACKS: einmal am Tag, beim ersten Mal doppelt.
+const TEST_OFFERS := {
+	"prime": {"name": "Prime-Karte", "price": "2,99 €", "term": "für 30 Tage", "limit": "once", "flag": "prime"},
+	"pass": {"name": "Premium-Pass", "price": "4,99 €", "term": "je Saison", "limit": "once", "flag": "pass_premium"},
+	"werbefrei": {"name": "Werbefrei", "price": "2,99 €", "limit": "once", "items": [{"type": "gold", "amount": 2000}]},
+	"werbefrei-plus": {"name": "Werbefrei Plus", "price": "6,99 €", "limit": "once",
+		"items": [{"type": "gold", "amount": 10000}, {"type": "gems", "amount": 300}]},
+	# 2× Tempo selbst ist in der Testphase für alle frei; geschenkt werden die Edelsteine zum Erstkauf
+	"tempo0": {"name": "2× Tempo · 24 Std.", "price": "0,49 €", "limit": "once", "items": [{"type": "gems", "amount": 20}]},
+	"tempo1": {"name": "2× Tempo · 7 Tage", "price": "1,99 €", "limit": "once", "items": [{"type": "gems", "amount": 50}]},
+	"tempo2": {"name": "2× Tempo · für immer", "price": "4,99 €", "limit": "once", "items": [{"type": "gems", "amount": 100}]},
+	"talentsterne": {"name": "Talentstern-Angebot", "price": "1,99 €", "limit": "daily", "items": [{"type": "stars", "amount": 5}]},
+	"sonder": {"name": "Level-10-Geschenkpaket", "price": "19,99 €", "limit": "once",
+		"items": [{"type": "gems", "amount": 300}, {"type": "gold", "amount": 30000}, {"type": "cards", "amount": 50},
+			{"type": "stars", "amount": 5}]},
+	"lynx": {"name": "Champion-Angebot Lynx", "price": "29,99 €", "limit": "once", "unlock": "lynx",
+		"items": [{"type": "gems", "amount": 750}, {"type": "cards", "amount": 60}]},
+	"volta": {"name": "Champion-Angebot Volta", "price": "9,99 €", "limit": "once", "unlock": "volta",
+		"items": [{"type": "gems", "amount": 300}, {"type": "cards", "amount": 30}]},
+	"kartentruhe": {"name": "Kartentruhe", "price": "4,99 €", "limit": "daily",
+		"items": [{"type": "cards", "amount": 80}, {"type": "gold", "amount": 5000}, {"type": "gems", "amount": 100}]},
+	# Starterpaket: einmal holen, dann an drei Tagen je eine Belohnung (STARTER_DAYS)
+	"starter": {"name": "Starterpaket Brocken", "price": "1,99 €", "limit": "starter", "unlock": "brocken"},
+}
+## Starterpaket Brocken (Mockup „Starterpaket“): Belohnung je Tag
+const STARTER_DAYS := [
+	[{"type": "hero", "hero": "brocken", "amount": 10}, {"type": "gems", "amount": 50}, {"type": "gold", "amount": 2000}],
+	[{"type": "hero", "hero": "iska", "amount": 20}, {"type": "energy", "amount": 30}],
+	[{"type": "gems", "amount": 100}, {"type": "stars", "amount": 3}],
+]
+
+
+## Angebot der Testphase zu seinem Kürzel (auch die Edelstein-Pakete paket0 … paket5); leer = gibt es nicht
+static func test_offer(id: String) -> Dictionary:
+	if TEST_OFFERS.has(id):
+		return TEST_OFFERS[id]
+	if id.begins_with("paket") and id.length() == 6 and id.right(1).is_valid_int():
+		var k := int(id.right(1))
+		if k < GEM_PACKS.size():
+			var pack: Dictionary = GEM_PACKS[k]
+			return {"name": "%s Edelsteine" % dots(int(pack["gems"])), "price": str(pack["price"]), "limit": "daily",
+				"first_double": true, "items": [{"type": "gems", "amount": int(pack["gems"])}]}
+	return {}
+
+
 ## Gold-Shop: zwei Gratis-Pakete am Tag, dann Gold gegen Edelsteine
 const GOLD_PACKS := [
 	{"gold": 200, "daily": "shop_free_date"},

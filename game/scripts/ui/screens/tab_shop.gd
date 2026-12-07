@@ -6,12 +6,16 @@ extends MockScreen
 ##
 ## Mit echter Spiellogik: Tagesangebote (Heldenkarten für drei eigene Helden, jeden Tag neu, das erste
 ## gratis), Gratis-Truhe und Heldentruhe, Energie, Gold-Shop (zwei Gratis-Pakete am Tag, dann Gold gegen
-## Edelsteine). Echtgeld-Angebote (Prime, Werbefrei, 2× Tempo, Edelstein-Pakete …) zeigen einen Hinweis,
-## bis die App im Play Store ist. „Gratis“ braucht in der Testphase kein Werbevideo.
+## Edelsteine). Echtgeld-Angebote (Prime, Werbefrei, 2× Tempo, Edelstein-Pakete …) sind in der Testphase
+## geschenkt: Tippen auf den Preis übergibt das Angebot sofort (menu.gift, MetaData.TEST_OFFERS; einmal oder
+## einmal am Tag). Die Preise bleiben stehen. „Gratis“ braucht in der Testphase kein Werbevideo.
 
 const PAGES := ["angebote", "truhen", "aufladen", "event"]
-const PLAY_STORE := "Echte Käufe kommen, wenn die App im Play Store ist. In der Testphase gibt es Edelsteine über den Battle Pass, das Glücksrad und die tägliche Belohnung."
-const TEMPO_HINT := "2× Tempo ist in der Testphase für alle frei. Kaufen kannst du es, wenn die App im Play Store ist."
+## Zeile unter den Angeboten (im Mockup „Echte Käufe kommen, wenn die App im Play Store ist.“)
+const TEST_LINE := "Testphase: Alle Käufe sind geschenkt."
+## Knöpfe mit Preis in Euro auf der Seite „Angebote“: Knopf -> Angebot (MetaData.TEST_OFFERS)
+const GIFTS := {"#prime": "prime", "Angebot-Lynx.dc.html": "lynx", "sonder": "sonder", "#talentsterne": "talentsterne",
+	"#werbefrei": "werbefrei", "#werbefrei-plus": "werbefrei-plus", "#tempo0": "tempo0", "#tempo1": "tempo1", "#tempo2": "tempo2"}
 ## Inhaltsbereich zwischen Kopfleiste und Reitern (Mockup-Punkte des Rahmens)
 const AREA := Rect2(0, 64, 390, 668)
 ## Höhe unter dem Inhalt (Reiter und Menü) auf den langen Seiten
@@ -232,6 +236,9 @@ func bind() -> void:
 					(_cards[k][1] as DailyBar).setup(id)
 			v.hide_text("1× AM TAG", bought_all(daily))
 			_pdim(v, "#neu-mischen", bool(daily.get("mixed", false)))
+			v.set_text("Echte Käufe kommen, wenn die App im Play Store ist.", TEST_LINE)
+			for key in GIFTS:
+				_gift_state(v, key, str(GIFTS[key]))
 		"truhen":
 			v.set_text("Bis zu 10 Karten", "Bis zu %d Karten" % MetaData.free_chest_max(Save.max_level()))
 			v.set_text("×25 Karten", "×%d Karten" % MetaData.chest_cards(Save.max_level()))
@@ -246,6 +253,7 @@ func bind() -> void:
 			_pdim(v, "#goldtruhe", Save.gems() < MetaData.GOLD_CHEST_COST)
 			v.set_text("Bis zu 6 Booster-Teile", "Bis zu %d Booster-Teile" % MetaData.SILVER_CHEST_PARTS[1])
 			v.set_text("Bis zu 30 Booster-Teile", "Bis zu %d Booster-Teile" % MetaData.GOLD_CHEST_PARTS[1])
+			_gift_state(v, "Kartenpaket.dc.html", "kartentruhe")
 		"event":
 			v.set_text("Endet in 3 T · 14 Std", "Endet in " + event_left())
 			# Beispielwerte im Mockup: 840 Punkte, Stufe 3 erreicht
@@ -273,6 +281,10 @@ func bind() -> void:
 				var pack: Dictionary = MetaData.GEM_PACKS[k]
 				v.set_text(shown[k][0], num(int(pack["gems"])))
 				v.set_text(shown[k][1], str(pack["price"]))
+				_gift_state(v, "#paket%d" % k, "paket%d" % k)
+				# „Erstkauf ×2“ gilt nur beim ersten Mal; danach steht dort die Grenze der Testphase
+				if Save.gift_count("paket%d" % k) > 0:
+					v.set_text(_ptext(v, "ERSTKAUF ×2", k), "1× AM TAG")
 			var gold_amount := ["200", "500", "1.000", "5.000", "15.000", "40.000"]
 			var gold_price := ["", "", "60", "250", "650", "1.500"]
 			var free_k := 0
@@ -366,24 +378,18 @@ func handle(b: Dictionary) -> bool:
 		"#tages0", "#tages1", "#tages2":
 			_buy_daily(int(href.right(1)))
 			return true
-		"#tempo0", "#tempo1", "#tempo2":
-			menu.info("2× Tempo", TEMPO_HINT)
-			return true
-		"#prime", "#talentsterne", "#werbefrei", "#werbefrei-plus", \
+		"#prime", "#talentsterne", "#werbefrei", "#werbefrei-plus", "#tempo0", "#tempo1", "#tempo2", \
 		"#paket0", "#paket1", "#paket2", "#paket3", "#paket4", "#paket5":
-			_real_money()
+			_gift(href.trim_prefix("#"))
 			return true
-		"Angebot-Lynx.dc.html", "Kartenpaket.dc.html":
-			# Eigenes Fenster zum Angebot, sobald es gebaut ist; sonst nur der Hinweis
-			if not ResourceLoader.exists("res://scripts/ui/screens/board_%s.gd" % href.trim_suffix(".dc.html").to_lower()):
-				_real_money()
-				return true
-			return false
 	if href.begins_with("#gold"):
 		_buy_gold(int(href.right(1)))
 		return true
-	if on in ["sonder", "talent"]:
-		_real_money()
+	if on == "sonder":
+		_gift("sonder")
+		return true
+	if on == "talent":
+		_gift("talentsterne")
 		return true
 	match label:
 		"Gold kaufen", "Edelsteine kaufen":
@@ -503,8 +509,23 @@ func _buy_energy() -> void:
 	refresh()
 
 
-func _real_money() -> void:
-	menu.info("Noch nicht verfügbar", PLAY_STORE)
+## Echtgeld-Angebot in der Testphase: sofort geschenkt (einmal oder einmal am Tag)
+func _gift(id: String) -> void:
+	if menu.gift(id):
+		refresh()
+
+
+## Preis-Knopf eines geschenkten Angebots: schon geholt -> blasser, statt des Preises „GEHOLT“ oder „MORGEN“
+func _gift_state(v: MockView, key: String, id: String) -> void:
+	var block := Save.gift_block(id)
+	_pdim(v, key, block != "")
+	var b := v.button(key)
+	if b == null:
+		return
+	for t in v.texts_of_button(int(b.info["i"])):
+		# nur der Preis (bei Prime bleibt der Knopftext „JETZT BEITRETEN“)
+		if str(t["text"]).ends_with("€"):
+			v.set_text(int(t["i"]), {"once": "GEHOLT", "today": "MORGEN"}.get(block, str(t["text"])))
 
 
 # --- Hilfen --------------------------------------------------------------------------------

@@ -5,3 +5,4 @@ extends OfferBoard
 func _init(m: MainMenu) -> void:
 	super("angebot_lynx", m)
 	timer_text = "22 Std. 04 Min."
+	offer = "lynx"

@@ -309,6 +309,9 @@ func _parse_args() -> void:
 		elif arg == "--zellencheck":
 			var zc: Node = load("res://tests/cells_check.gd").new()
 			add_child.call_deferred(zc)
+		elif arg == "--geschenkcheck":
+			var gc: Node = load("res://tests/gift_check.gd").new()
+			add_child.call_deferred(gc)
 		elif arg == "--kkcheck":
 			var kc: Node = load("res://tests/power_check.gd").new()
 			add_child.call_deferred(kc)
@@ -933,6 +936,25 @@ func _process(delta: float) -> void:
 					menu.open_board(parts[2].get_slice(":", 1))
 					if parts[2].get_slice_count(":") > 2:
 						menu.open_test_map()
+				elif parts.size() > 2 and parts[2].begins_with("geschenk:"):
+					# Geschenkte Käufe der Testphase fürs Bild, z. B. --menushot=bild.png,shop,geschenk:paket2 (zeigt die
+					# Erfolgsmeldung); geschenk:paket2+werbefrei:still = nur verbuchen (Shop danach); dahinter optional ein
+					# Fenster oder Unterreiter, z. B. geschenk:starter:still:Starterpaket.dc.html oder
+					# geschenk:paket0:still:aufladen (ändert den Spielstand)
+					var still := parts[2].get_slice(":", 2) == "still"
+					var extra := parts[2].get_slice(":", 3) if parts[2].get_slice_count(":") > 3 else ""
+					if extra != "" and not extra.ends_with(".dc.html"):
+						menu.sub_tab[parts[1]] = extra
+					menu.show_tab(parts[1])
+					for gid in parts[2].get_slice(":", 1).split("+"):
+						if still:
+							Save.gift_take(gid)
+						else:
+							menu.gift(gid)
+					if still:
+						menu.show_tab(parts[1])
+					if extra.ends_with(".dc.html"):
+						menu.open_board(extra)
 				elif parts.size() > 2 and parts[2].begins_with("aufleveln:"):
 					# „Held aufleveln“ fürs Bild, z. B. --menushot=bild.png,sammlung,aufleveln:volta
 					menu.show_tab(parts[1])

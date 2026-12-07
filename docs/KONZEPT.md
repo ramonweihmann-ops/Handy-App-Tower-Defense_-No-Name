@@ -358,3 +358,30 @@ Balance-Labor. Abschnitt 9.1 und 9.2 gelten weiter, soweit hier nichts anderes s
 - **Zeit-Simulation** (`scripts/progress-sim.py --variante schritt2 --bis150`): Level 150 nach etwa
   140 Tagen ohne Käufe, 122 bei 5 € im Monat, 82 bei 20 € und 59 bei 50 €. Jede Welt dauert ein bis
   zwei Tage länger als die vorige, ohne Sprung.
+
+### 9.5 Echtgeld-Angebote in der Testphase: geschenkt (07.12.2026)
+
+Entscheidung des Nutzers vom 07.12.2026: Im Test wird nichts mit echtem Geld bezahlt, erst zum richtigen
+Start. Wer auf einen Preis in Euro tippt, bekommt das Angebot sofort geschenkt. Die Preise bleiben
+stehen, damit Tester sehen, was ein Angebot später kosten soll; in der Erfolgsmeldung steht
+„Später im Play Store: <Preis>“, unter den Angeboten „Testphase: Alle Käufe sind geschenkt.“
+
+- **Daten:** `MetaData.TEST_OFFERS` und `STARTER_DAYS`, Edelstein-Pakete aus `GEM_PACKS`.
+  **Übergabe:** `Save.gift_take`, Sperre `Save.gift_block`, Anzeige `MainMenu.gift`.
+- **Einmal** (was man auch später nur einmal kauft): Prime, Premium-Pass, Werbefrei, Werbefrei Plus,
+  2× Tempo (nur die Edelsteine zum Erstkauf 20/50/100, das Tempo selbst ist im Test für alle frei),
+  Champion-Angebote Lynx und Volta, Level-10-Geschenkpaket, Starterpaket Brocken (Tag 1 sofort, Tag 2
+  und 3 an den folgenden Tagen). **Einmal am Tag:** jedes Edelstein-Paket (beim ersten Mal doppelt),
+  Talentstern-Angebot, Kartentruhe.
+- **Preise ohne Mockup-Vorgabe**, vom Nutzer am 07.12.2026 festgelegt: Prime 2,99 € für 30 Tage ohne
+  automatische Verlängerung (also kein Abo), Premium-Pass 4,99 € je Saison.
+- **Premium-Pass:** Stufen, die schon abgeholt sind, bekommen ihre Premium-Belohnung nachträglich.
+- **Heldenkarten ohne festen Helden** gehen wie bei der Heldentruhe an die Helden der Aufstellung. Das
+  Fenster der Kartentruhe sagt das auch so (im Mockup steht „verteilst du selbst“; das gibt es noch nicht).
+- **Zähler:** `Save.gifts()["count"]` merkt im Spielstand, welches Angebot wie oft geholt wurde. Er liegt
+  auf dem Gerät; auslesen lässt er sich erst mit dem Spieleserver oder einer eigenen Anzeige.
+- **Zum richtigen Start fangen alle neu an** (Entscheidung vom 07.12.2026): Geschenke aus dem Test
+  werden nicht übernommen. Dann ersetzt der echte Kauf über Google Play die Übergabe in `MainMenu.gift`.
+- **Prüfung:** `godot --headless --path game -- --geschenkcheck` (`game/tests/gift_check.gd`, läuft in
+  `scripts/test.sh`). Bilder: `--menushot=bild.png,shop,geschenk:paket2`.
+- **Unverändert:** Alles, was Gold oder Edelsteine kostet, kostet weiter Gold oder Edelsteine.
