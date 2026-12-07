@@ -1,0 +1,112 @@
+{
+  "fliegerhund_muendung": {
+    "sheet": [
+      512,
+      256
+    ],
+    "frames": 8,
+    "mitten_alpha": [
+      0,
+      0,
+      253,
+      0,
+      0,
+      48,
+      0,
+      0
+    ],
+    "letztes_bild_leer": true
+  },
+  "fliegerhund_ring": {
+    "sheet": [
+      1024,
+      512
+    ],
+    "frames": 8,
+    "mitten_alpha": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "letztes_bild_leer": true,
+    "alpha_max_zentrale_64px": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "fliegerhund_ring_wut": {
+    "sheet": [
+      1024,
+      512
+    ],
+    "frames": 8,
+    "mitten_alpha": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "letztes_bild_leer": true,
+    "alpha_max_zentrale_64px": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "fliegerhund_einschlag": {
+    "sheet": [
+      1024,
+      768
+    ],
+    "frames": 12,
+    "mitten_alpha": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "letztes_bild_leer": true,
+    "alpha_max_zentrale_64px": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

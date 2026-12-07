@@ -1,0 +1,287 @@
+{
+  "bark_special": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      41,
+      65,
+      471,
+      447
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "bark_ult": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      41,
+      81,
+      471,
+      430
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "bark_skill1": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      61,
+      41,
+      450,
+      471
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "bark_skill2": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      41,
+      62,
+      471,
+      449
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sym_huetehund": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      41,
+      57,
+      471,
+      455
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sym_wachdienst": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      41,
+      57,
+      471,
+      455
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sym_feueralarm": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      41,
+      54,
+      471,
+      457
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sym_spuernase": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      41,
+      41,
+      470,
+      471
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sym_schlittenhund": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      46,
+      41,
+      465,
+      471
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sym_donnerwetter": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      41,
+      98,
+      471,
+      414
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sym_beifahrer": {
+    "groesse": [
+      512,
+      512
+    ],
+    "modus": "RGBA",
+    "motivbereich": [
+      41,
+      70,
+      471,
+      441
+    ],
+    "ecken_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "fliegerhund_muendung": {
+    "sheet": [
+      512,
+      256
+    ],
+    "frames": 8,
+    "mitten_alpha": [
+      0,
+      0,
+      253,
+      0,
+      0,
+      48,
+      0,
+      0
+    ],
+    "letztes_bild_leer": true
+  },
+  "fliegerhund_ring": {
+    "sheet": [
+      1024,
+      512
+    ],
+    "frames": 8,
+    "mitten_alpha": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "letztes_bild_leer": true
+  },
+  "fliegerhund_ring_wut": {
+    "sheet": [
+      1024,
+      512
+    ],
+    "frames": 8,
+    "mitten_alpha": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "letztes_bild_leer": true
+  },
+  "fliegerhund_einschlag": {
+    "sheet": [
+      1024,
+      768
+    ],
+    "frames": 12,
+    "mitten_alpha": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "letztes_bild_leer": true
+  }
+}
