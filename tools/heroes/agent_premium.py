@@ -576,7 +576,7 @@ def watch():
     case = drum("Uhrgehaeuse", c + n * 0.076, n, 0.052, 0.014, bevel=0.007, n=18)
     dial = drum("Uhrblatt", c + n * 0.0915, n, 0.04, 0.003, bevel=0, n=18)
     crown = drum("Uhrkrone", c + n * 0.076 + d * 0.056, d, 0.0105, 0.008, bevel=0.003, n=8)
-    WATCH.update(c=c + n * 0.0915, n=n, r=0.04)
+    WATCH.update(c=c + n * 0.0915, n=n, r=0.04, d=d)
     return [(band, T_DARK), (case, T_SILVER), (dial, T_WATCH), (crown, T_SILVER)]
 
 # Schuh nach der Vorlage (linker Fuß, x = Knöchel): breiter schwarzer Halbschuh mit hoher runder Kappe. Unten die Laufsohle
@@ -794,6 +794,8 @@ _env3 = lambda k, d: tuple(float(x) for x in os.environ[k].split(",")) if os.env
 GUARD_WR = _env3("GUARD_WR", (0.45, -0.2, 0.9))    # linkes Handgelenk im Kampf
 GUARD_F = _env3("GUARD_F", (-0.1, -1.0, 0.12))   # Finger (Faust) zeigen nach vorn
 GUARD_B = _env3("GUARD_B", (0.64, 0.0, 0.77))      # Handrücken nach oben außen
+UHR_ZIEL = _env3("UHR_ZIEL", (0.34, -1.0, -0.04))  # Bewegung „Watch“: Richtung des gestreckten linken Arms (nach vorn, etwas nach außen, damit die Uhr aus der Spielkamera neben dem Kopf zu sehen ist)
+UHR_RUECKEN = _env3("UHR_RUECKEN", (0.5, 0.0, 0.87))   # Handrücken dabei: nach oben außen
 
 def weapon_at(gc, yaw=AIM_YAW, pitch=AIM_PITCH, roll=0.0):
     """Lage der Pistole (eigenes Maß -> Welt), so gesetzt, dass die Griffmitte bei gc liegt"""
@@ -978,6 +980,8 @@ def build(out):
     animate(arm)
     reset_pose(arm)
     add_muzzle_dir(arm, "Hand.R", rest @ MUZZLE_L, R3 @ V((0, 1, 0)), R3 @ V((0, 0, 1)))
+    # Knoten „Watch“ am Zifferblatt: von hier gehen Laser (Zugriff) und Betäubungspfeil (Agentenuhr) aus; +Y zeigt den Unterarm entlang zur Hand
+    wn = add_muzzle_dir(arm, "ForeArm.L", WATCH["c"] + WATCH["n"] * 0.012, WATCH["d"], WATCH["n"]); wn.name = "Watch"
     co = np.array([tuple(v.co) for v in g.data.vertices])
     print("MASSE x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f" % (co[:, 0].min(), co[:, 0].max(), co[:, 1].min(), co[:, 1].max(), co[:, 2].min(), co[:, 2].max()))
     print("DREIECKE", sum(len(p.vertices) - 2 for p in g.data.polygons), "AKTIONEN", [(a_.name, int(a_.frame_range[1])) for a_ in bpy.data.actions])
@@ -1019,7 +1023,19 @@ def animate(arm):
         turn_hand(arm, ".L", V((-0.45 + 0.1 * S(t * 2), -0.2, 1.0)), V((0.35, -1.0, 0.1)))
         arm.pose.bones["Schlitten"].location = (0, 0, 0)
     win = [(i * 6, (lambda t=i / 8.0: cheer(t))) for i in range(9)]
-    make_actions(arm, [("Idle", idle), ("Pose", pose), ("Shoot", shoot), ("Victory", win)])
+    def watch_out(t):
+        """Uhr (Superfähigkeit Zugriff, Talent Agentenuhr; freigegeben 07.12.2026): linker Arm gestreckt nach vorn auf Brusthöhe,
+        Faust vorn, Handrücken und Zifferblatt nach oben außen (aus der Spielkamera zu sehen). Die linke Schulter geht vor,
+        die Pistole bleibt im Anschlag, etwas zurückgenommen. Haltung zum Halten: das Spiel blendet hinein und heraus und
+        dreht die ganze Figur mit dem Laser"""
+        M = weapon_at(AIM_GC + V((-0.02, 0.1, -0.03)), AIM_YAW, AIM_PITCH)
+        aim_pose(arm, M, lean=AIM_KW["lean"] + 2.0, twist=-8.0, breathe=0.8 * S(t), nod=0.5 * S(t, 0.1))
+        sh = bone_head(arm, "UpperArm.L"); ln = arm.data.bones["UpperArm.L"].length + arm.data.bones["ForeArm.L"].length
+        reach(arm, ".L", sh + V(UHR_ZIEL).normalized() * (ln * 0.965) + V((0, 0, 0.006 * S(t, 0.15))), (0.7, 0.2, -0.7))
+        turn_hand(arm, ".L", V((-0.05, -1.0, -0.06)), V(UHR_RUECKEN))
+        arm.pose.bones["Schlitten"].location = (0, 0, 0)
+    uhr = [(i * 4, (lambda t=i / 12.0: watch_out(t))) for i in range(13)]
+    make_actions(arm, [("Idle", idle), ("Pose", pose), ("Shoot", shoot), ("Victory", win), ("Watch", uhr)])
 
 # ---------------------------------------------------------------- Bemalung
 
