@@ -25,3 +25,6 @@ uebersicht_56px.png zeigt die elf Motive in der obigen Reihenfolge, rechts daneb
 Die Symbiosen haben eine feine Mintkontur. Das Bellen ist cremeweiß/korallrot. Farbverläufe und Antialiasing enthalten zusätzliche Zwischentöne. Wachhund verwendet mehrere kurze Schallbögen; Feueralarm bündelt die Flammen oberhalb der Glocke. Diese gestalterischen Varianten ändern die Zuordnung nicht.
 
 Nur eingebaute Bildgenerierung; technische Größenanpassung und Prüfmontagen lokal erstellt. Keine kostenpflichtigen Fremddienste. Nicht im laufenden Spiel integriert oder getestet.
+
+## Aktualisierung: freigegebene weichere Fassung
+Alle elf Motive ersetzt: feinere Konturen und weichere Schattierung, weiterhin kräftige Farben. Kläffer zeigt jetzt eine bellende Corgischnauze, vier kantige Schallimpulse und gelben Tempo-Doppelpfeil. Donnerwetter zeigt die bellende Schnauze mit offenen Schallwellen und drei elektrischen Blitzen statt eines geschlossenen Rings. Die frühere Beschreibung dieser beiden Motive wird dadurch ersetzt. Dateinamen bleiben gleich; Spielcache beim Import erneuern. Kampfeffekte bleiben unverändert. Übersicht und Maßprüfung aktualisiert.

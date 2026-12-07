@@ -1,0 +1,86 @@
+{
+  "crossbow_ult.png": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      64,
+      41,
+      447,
+      471
+    ],
+    "ecken_alpha": 0,
+    "sRGB": true
+  },
+  "crossbow_ult_a.png": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      52,
+      41,
+      459,
+      471
+    ],
+    "ecken_alpha": 0,
+    "sRGB": true
+  },
+  "crossbow_ult_b.png": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      64,
+      41,
+      447,
+      471
+    ],
+    "ecken_alpha": 0,
+    "sRGB": true
+  },
+  "sym_sternenwirbel.png": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      41,
+      61,
+      471,
+      450
+    ],
+    "ecken_alpha": 0,
+    "sRGB": true
+  },
+  "sym_sternenwirbel_a.png": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      42,
+      41,
+      470,
+      471
+    ],
+    "ecken_alpha": 0,
+    "sRGB": true
+  },
+  "sym_sternenwirbel_b.png": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      41,
+      61,
+      471,
+      450
+    ],
+    "ecken_alpha": 0,
+    "sRGB": true
+  }
+}

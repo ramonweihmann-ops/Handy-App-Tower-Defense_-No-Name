@@ -48,3 +48,5 @@ sym_beifahrer.png
 Beifahrer: silberner Kettenhalbkreis, paralleler roter Schallbogen und Fliegerbrille. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
 Generierungsdatei: exec-ce51ff56-1c6d-4a81-8767-0e2f508f5348.png
 
+
+Aktualisierung: Weniger Sticker-Look, feinere Konturen, sanfte plastische Schattierung, helle satte Farben beibehalten. Kläffer neu: bellender Corgi, vier kurze kantige Schallklammern, enger folgende Impulse und goldener Tempo-Doppelpfeil. Donnerwetter neu: bellender Corgi, drei offene creme-korallrote Schallfronten und drei blauviolette Zickzackblitze mit hellem Kern; feiner Mintrand, kein geschlossener Ring.
