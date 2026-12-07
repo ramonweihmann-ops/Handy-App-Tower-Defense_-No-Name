@@ -76,20 +76,6 @@ jobs:
           echo "notes=$(python3 -c 'import json;print(json.load(open("release.json"))["notes"])')" >> "$GITHUB_OUTPUT"
           echo "tag=pilot-$(date -u +%Y%m%d-%H%M)" >> "$GITHUB_OUTPUT"
 
-      # Nur für diesen Bau: Dateien aus release.json ("tausch": {"game/...": "quelle"}) ersetzen, zum Beispiel ein neues
-      # Heldenmodell zum Ansehen an der Stelle eines vorhandenen. Im Projektverlauf bleibt das Spiel unverändert;
-      # die nächste Version ohne "tausch" zeigt wieder das Original.
-      - name: Dateien für diesen Bau tauschen
-        run: |
-          python3 - <<'PY'
-          import json, os, shutil
-          for ziel, quelle in json.load(open("release.json")).get("tausch", {}).items():
-              assert ziel.startswith("game/") and ".." not in ziel and ".." not in quelle, (ziel, quelle)
-              assert os.path.isfile(ziel) and os.path.isfile(quelle), (ziel, quelle)
-              shutil.copyfile(quelle, ziel)
-              print("getauscht:", ziel, "<-", quelle)
-          PY
-
       - name: APK bauen
         id: build
         env:
