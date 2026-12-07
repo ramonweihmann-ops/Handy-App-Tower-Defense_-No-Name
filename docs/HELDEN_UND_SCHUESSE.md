@@ -499,8 +499,47 @@ Innenring.
 | Eiskalt erwischt | Kalle | seine Volltreffer treffen verlangsamte Gegner dreifach statt doppelt (auch der Laser); der Treffer blitzt eisblau |
 | Auftragsziel | Lynx | Lynx nimmt zuerst den vordersten Gegner im Fadenkreuz und landet dort immer einen Volltreffer |
 | Datenleck | Nerd | fällt ein Gegner im Fadenkreuz, springt ein grünes Fadenkreuz in 0,32 s auf den nächsten Gegner ohne Fadenkreuz (höchstens 3 Felder) |
-| Rosenkavalier | Lilli | jeder Volltreffer aus seiner Pistole zerplatzt in drei rote Rosenblätter, die Nachbarn im Umkreis von 2,5 Feldern mit 30 % treffen (`PetalShot.rose`) |
+| Rosenkavalier | Lilli | jeder Volltreffer aus seiner Pistole zerplatzt in drei rote Rosenblätter, die Nachbarn im Umkreis von 2,5 Feldern mit 30 % treffen (`PetalShot.rose`). Die Blätter fliegen wie im Mockup mit 7 m/s im hohen Bogen (Scheitel 0,8 m), deutlich langsamer als Lillis eigene Blätter (30 m/s), damit man sie sieht |
 
 **Testschalter:** wie bei Jaspa (`--squad=agent,…`, `--symbiosen=eiskalt,auftragsziel,datenleck,rosenkavalier`,
 `--faehigkeiten=3`, `--spezial=1`, `--super=1`, `--bildfolge=anzahl,abstand`). Der automatische Test zählt, wie oft
 jede Wirkung ausgelöst hat (Zeile `FAEHIGKEITEN {…}`).
+
+**Stichprobe (07.12.2026):** Profil „durchschnitt“, automatischer Spieler, Level 33, 35 und 38 mit je 6 Kämpfen
+(Start) und Level 35 und 38 mit je 4 Kämpfen (dazugerufen neben Dusty Jo). Alle Zeilen stammen aus demselben Lauf
+(`--start=…`, für die zweite Tabelle zusätzlich `--squad=dusty,…`).
+
+| Start | Siege | Schild am Ende (Level 33 / 35 / 38) |
+|---|---|---|
+| Dusty Jo | 16 von 18 | 51 % / 99 % / 88 % |
+| Mister Smoking (als Start, obwohl Verstärkung) | 13 von 18 | 32 % / 67 % / 42 % |
+
+| Dusty Jo als Start, dazu im Kader | Siege (Level 35 und 38, je 4 Kämpfe) | Schild am Ende (35 / 38) |
+|---|---|---|
+| niemand | 7 von 8 | 75 % / 94 % |
+| Mister Smoking | 7 von 8 | 36 % / 87 % |
+| Jaspa | 8 von 8 | 85 % / 100 % |
+| Nova | 8 von 8 | 97 % / 91 % |
+| Volta | 7 von 8 | 72 % / 77 % |
+| Pip | 6 von 8 | 44 % / 100 % |
+
+Dazugerufen liegt Mister Smoking bei den Siegen gleichauf mit den anderen Verstärkungen, beim Schild auf Level 35
+am unteren Rand. Seine Werte bleiben, wie sie freigegeben sind. Die Stichprobe ist klein (4 bis 6 Kämpfe je Level).
+
+Diese Zahlen lassen sich nicht mit der Jaspa-Tabelle vom Vormittag vergleichen: Dort gewann Dusty Jo 7 von 18
+Kämpfen, hier 16 von 18. Welcher Unterschied im Aufruf oder bei den Zufallswerten das erklärt, ist nicht geklärt.
+
+**Befund außerhalb dieses Helden:** Der Testlauf im Modus Überleben (`scripts/test.sh`, Station 30, Seed 1) endet
+nach rund 90 Sekunden in Stufe 1 mit einem Helden und 2 Karten; zur Zeit der Abstimmung des Modus waren es rund
+940 Sekunden bis in die Endphase. Das ist schon auf dem Stand vor Mister Smoking so (Commits `6153562` und `340b11a`)
+und hängt nicht vom Starthelden ab. Die Testreihe meldet es nicht, weil sie nur prüft, dass der Lauf endet. Ursache
+offen.
+
+**Geprüft:** `scripts/test.sh` vollständig grün (Zeilen „SMOKE agent“: gesperrt ohne Edelsteine, Kauf für 1.200, Typ
+Verstärkung; „SMOKE mister smoking“: Name, Karten, Symbiosen, Preis), Servertests 32 von 32 (Heldenliste wie im
+Spiel), alle Wirkungen im Kampf ausgelöst (Zähler aus zwei Läufen auf Level 12: Agentenuhr 10, Im Visier 54,
+Schwachstelle 82, Eiskalt erwischt 32, Rosenkavalier 26, Datenleck 35, Auftragsziel 21), Bilder aus Kampf (Doppeltipp,
+Fadenkreuz, Betäubungspfeil, Laser auf heller und dunkler Brücke, Rosenblätter), aus der Kartenwahl im Kampf
+(Fähigkeits- und Symbiosekarten mit Ersatzsymbol) und aus den Menüs (Sammlung, Heldenfenster, „Held aufleveln“).
+Auf einem echten Handy noch nicht gemessen.
+

@@ -939,7 +939,7 @@ func _rose_petals(e: Enemy, dmg: float) -> void:
 		var p := PetalShot.new()
 		battle.add_child(p)
 		p.rose = true
-		p.launch(battle, from, n, dmg * 0.3, false, "normal", (k - 1) * 0.6)
+		p.launch(battle, from, n, dmg * 0.3, false, "normal", 0.0)
 	if seen.size() > 1:
 		note("Rosenkavalier")
 		Fx.burst(battle, from, PetalShot.ROSE, 6, 2.4, 0.05, 0.3)

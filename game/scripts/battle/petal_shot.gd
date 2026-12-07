@@ -21,6 +21,9 @@ var dust_slow := 0.0
 ## Rosenblatt (Symbiose „Rosenkavalier“ mit Mister Smoking): rot, kleiner, ohne Goldstaub. Vor launch() setzen.
 var rose := false
 const ROSE := Color(0.91, 0.2, 0.29)
+## Rosenblatt wie im Mockup „Agent Doppeltipp“: langsamer (7 m/s) und im hohen Bogen (Scheitel 0,8 m), damit man es fliegen sieht
+const ROSE_SPEED := 7.0
+const ROSE_ARC := 0.8
 
 var _from := Vector3.ZERO
 var _to := Vector3.ZERO
@@ -76,7 +79,9 @@ func launch(battle_: Battle, from: Vector3, target_: Enemy, dmg_: float, crit_: 
 	_to = target.aim_point()
 	_len = maxf(0.5, _from.distance_to(_to))
 	var side := (_to - _from).cross(Vector3.UP).normalized()
-	_mid = (_from + _to) * 0.5 + Vector3(0, clampf(_len * 0.14, 0.5, 1.8), 0) + side * bend
+	# der Kontrollpunkt liegt doppelt so hoch wie der Scheitel des Bogens
+	var lift := ROSE_ARC * 2.0 if rose else clampf(_len * 0.14, 0.5, 1.8)
+	_mid = (_from + _to) * 0.5 + Vector3(0, lift, 0) + side * bend
 	_spin = Fx.vis_rng.randf_range(8.0, 14.0) * (1.0 if Fx.vis_rng.randf() < 0.5 else -1.0)
 	global_position = from
 	_quad = make_quad(SIZE * (0.8 if rose else 1.0), rose)
@@ -115,7 +120,7 @@ func _process(delta: float) -> void:
 		return
 	if is_instance_valid(target) and target.alive:
 		_to = target.aim_point()
-	_s += SPEED * delta / _len
+	_s += (ROSE_SPEED if rose else SPEED) * delta / _len
 	var s := minf(_s, 1.0)
 	var a := (1.0 - s) * (1.0 - s)
 	var b := 2.0 * (1.0 - s) * s
