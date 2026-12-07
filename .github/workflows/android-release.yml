@@ -117,6 +117,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/pilot game/build_info.json game/export_presets.cfg
           git commit -m "Pilot ${{ steps.ver.outputs.name }}: Download-Seite und Versionsinfo"
-          git push origin "HEAD:${{ github.ref_name }}"
+          # Kommt während des Baus ein fremder Commit auf den Zweig, erst zusammenführen, dann speichern
+          for versuch in 1 2 3 4; do
+            git fetch -q --unshallow origin "${{ github.ref_name }}" 2>/dev/null || git fetch -q origin "${{ github.ref_name }}"
+            git merge --no-edit FETCH_HEAD
+            if git push origin "HEAD:${{ github.ref_name }}"; then break; fi
+            if [ "$versuch" = 4 ]; then exit 1; fi
+            sleep 5
+          done
           # Seite neu ausliefern (Pushes mit dem Workflow-Schlüssel stoßen das nicht immer an)
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
