@@ -393,7 +393,7 @@ ein Level noch Edelsteine schalten sie frei.
 | Angriff | `battle/star_shot.gd` (`StarShot`), `Hero._shoot_star`, `Hero._prachtstueck` |
 | Freischaltung | `Save.unlock_with_shards`, `Save.unlock_now`; Preis mit Sternensplitter-Symbol in der Sammlung (`tab_sammlung.gd`) und im Fenster „Champion noch gesperrt“ (`board_helden-meldung.gd`, eigenes Preisschild über dem Knopfbild) |
 | Menübilder | gemalte Vorlage, freigestellt (`ui/portraits`, `ui/heroes2d`, `ui/avatars`) |
-| Logos | `ui/karten/crossbow_*.webp` und `ui/karten/sym_polarstern|abpraller|sternenwirbel|funkensprung.webp`: vorerst die eigenen Entwürfe aus `Vorlage_Raw/Faehigkeiten_Jaspa_v1`; der Nutzer entscheidet noch, ob ChatGPT sie malt (Auftrag `Vorlage_Raw/FAEHIGKEITEN_JASPA_FUER_CHATGPT.md`, gleiche Dateinamen) |
+| Logos | `ui/karten/crossbow_*.webp` und `ui/karten/sym_polarstern|abpraller|sternenwirbel|funkensprung.webp`: sechs eigene Entwürfe aus `Vorlage_Raw/Faehigkeiten_Jaspa_v1`; `crossbow_ult` (Prachtstück) und `sym_sternenwirbel` seit 07.12.2026 von ChatGPT gemalt, vom Nutzer gewählte Fassung B aus `Vorlage_Raw/Faehigkeiten_Jaspa_v2` (512 px PNG, auf 320 px WebP verkleinert) |
 
 **Sternensplitter:** Ein vierzackiger Kristallstern in kräftigem Cyan mit dunkler Kante und goldener Mitte, 0,55 Felder
 breit, als flache Doppelpyramide gebaut (klare Facetten, dreht sich, schaut zur Kamera). Er fliegt mit 32 m/s zum
