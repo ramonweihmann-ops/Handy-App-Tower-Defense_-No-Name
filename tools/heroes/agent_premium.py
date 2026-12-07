@@ -558,17 +558,19 @@ def sleeve(s):
     cuff = drum("Manschette", wr - d * 0.008, d, 0.064, 0.026, bevel=0.01, n=24)          # weißer Ring zwischen Ärmel und Hand
     return arm_weights(o, s, width=0.075), cuff
 
+UHR_VORN = float(os.environ.get("UHR_VORN", 50.0))   # Grad, um die das Zifferblatt von außen nach vorn gedreht ist
 WATCH = {}                                      # Lage des Zifferblatts (Mitte, Richtung, Halbmesser) für die Bemalung
 
 def watch():
-    """Agentenuhr am linken Handgelenk, gut sichtbar aus der Spielkamera: schwarzes Band unter der Manschette, großes rundes
-    Stahlgehäuse auf der Außenseite, ein Stück nach hinten gedreht, Krone zur Hand hin; das Zifferblatt leuchtet türkis"""
+    """Agentenuhr am linken Handgelenk: schwarzes Band unter der Manschette, großes rundes Stahlgehäuse auf der Seite des
+    Handrückens, nach vorn gedreht, Krone zur Hand hin; das Zifferblatt leuchtet türkis. Am hängenden Arm schaut sie nach
+    vorn außen: von vorn (Menü) gut zu sehen, von hinten oben (Spielkamera) bleibt die Faust frei"""
     wr, el = side(J["wrist"], 1), side(J["elbow"], 1)
     d = (wr - el).normalized()
     out = V((1, 0, 0)); out = (out - d * out.dot(d)).normalized()
     back = d.cross(out); back = back if back.y > 0 else -back
-    a = math.radians(38)
-    n = (out * math.cos(a) + back * math.sin(a)).normalized()
+    a = math.radians(UHR_VORN)
+    n = (out * math.cos(a) - back * math.sin(a)).normalized()
     c = wr + d * 0.031                                # unter der weißen Manschette, die sichtbar bleibt
     band = drum("Uhrband", c, d, 0.0715, 0.015, bevel=0.006, n=18)
     case = drum("Uhrgehaeuse", c + n * 0.076, n, 0.052, 0.014, bevel=0.007, n=18)
@@ -787,6 +789,11 @@ AIM_YAW, AIM_PITCH = 6.0, 3.0                   # neben dem großen Kopf zu sehe
 AIM_KW = dict(twist=8.0, lean=2.0)              # rechte Schulter etwas vor, Oberkörper leicht vorgeneigt
 MENU_GC = V((-0.5, -0.17, 1.21))                # Menü: Pistole neben dem Kopf hochgehalten, Lauf nach oben
 HAND_FRAMES_REST = {}
+LINKS = os.environ.get("LINKS", "haengend")           # Haltung des linken Arms im Kampf
+_env3 = lambda k, d: tuple(float(x) for x in os.environ[k].split(",")) if os.environ.get(k) else d
+GUARD_WR = _env3("GUARD_WR", (0.45, -0.2, 0.9))    # linkes Handgelenk im Kampf
+GUARD_F = _env3("GUARD_F", (-0.1, -1.0, 0.12))   # Finger (Faust) zeigen nach vorn
+GUARD_B = _env3("GUARD_B", (0.64, 0.0, 0.77))      # Handrücken nach oben außen
 
 def weapon_at(gc, yaw=AIM_YAW, pitch=AIM_PITCH, roll=0.0):
     """Lage der Pistole (eigenes Maß -> Welt), so gesetzt, dass die Griffmitte bei gc liegt"""
@@ -817,17 +824,24 @@ def pose_base(arm, breathe=0.0, lean=0.0, twist=0.0, hop=0.0, sway=0.0, nod=0.0,
     update()
 
 def left_relaxed(arm, swing=0.0):
-    """linke Faust hängt locker neben der Hüfte, Knöchel nach vorn"""
-    reach(arm, ".L", V((0.37, -0.04 + 0.03 * swing, 0.68)), (0.4, 0.6, -0.1))
+    """linke Faust hängt locker neben der Hüfte, Knöchel nach vorn; ein Stück vom Körper weg, damit sie von hinten oben
+    (Spielkamera) frei neben der Jacke zu sehen ist"""
+    reach(arm, ".L", V((0.41, -0.07 + 0.03 * swing, 0.69)), (0.4, 0.6, -0.1))
     turn_hand(arm, ".L", V((0.08, -0.22 + 0.05 * swing, -1.0)), V((1.0, -0.15, 0.05)))
 
+def left_guard(arm):
+    """Variante für den Kampf (LINKS=angewinkelt, nicht der Standard): linker Unterarm angewinkelt nach vorn, die Faust neben der Hüfte vor dem Körper, Handrücken und Uhr nach oben
+    außen. So sind Faust und Zifferblatt aus der Spielkamera (von hinten oben) zu sehen"""
+    reach(arm, ".L", V(GUARD_WR), (0.5, 0.8, -0.3))
+    turn_hand(arm, ".L", V(GUARD_F), V(GUARD_B))
+
 def aim_pose(arm, M=None, **kw):
-    """Anschlag: rechter Arm streckt die Pistole nach vorn, die linke Faust hängt locker"""
+    """Anschlag: rechter Arm streckt die Pistole nach vorn, die linke Faust hängt locker (LINKS=angewinkelt: vor der Hüfte)"""
     pose_base(arm, **kw)
     M = M if M is not None else weapon_at(AIM_GC)
     wr, F, B = grip_target(M)
     reach(arm, ".R", wr, (-0.6, 0.45, -0.65)); turn_hand(arm, ".R", F, B)
-    left_relaxed(arm)
+    (left_guard if LINKS == "angewinkelt" else left_relaxed)(arm)
     return M
 
 def reach_report(arm, M):
