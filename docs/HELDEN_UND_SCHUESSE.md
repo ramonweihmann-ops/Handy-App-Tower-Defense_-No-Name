@@ -377,3 +377,52 @@ Sofort freischalten für 150 Edelsteine bleibt. `MetaData.HERO_MODE_UNLOCK` (Bed
 frühere Level schon gewonnen hatte, behält den Helden (`Save.keep_old_heroes`, Zeichen `modus_helden`). Nach dem
 Mehrspieler-Kampf, der einen Helden freispielt, kommt ein Hinweis. Ein Held für die Universumsode (eine bestimmte Zeit
 durchhalten) folgt, wenn es den Modus gibt. Geprüft: Zeile „SMOKE modus-helden“ in `scripts/test.sh`.
+
+## Jaspa, die Kristallsammlerin: Heldin aus dem Modus Überleben (07.12.2026)
+
+Sechzehnte Heldin, Vorlage `Vorlage_Raw/Jaspa_v1`, Angriff, Fähigkeiten, Symbiosen und Preis aus dem bewegten Mockup
+„Jaspa: Angriff“ (vom Nutzer freigegeben am 06.12.2026, Treffer halb so groß wie im ersten Entwurf, ohne Glitzer).
+Jaspa kostet **2.500 Sternensplitter** aus dem Modus Überleben (`MetaData.HERO_SHARDS`, `MetaData.SHARD_ONLY`); weder
+ein Level noch Edelsteine schalten sie frei.
+
+| Was | Jaspa |
+|---|---|
+| Daten (`GameData.HEROES`) | Kristallsammlerin, Waffe „Splitterarmbrust“, Familie `crossbow`, 34 Schaden, Abstand 0,75 s, Magazin 4, Nachladen 1,5 s, 1 Sprung mit 60 % Schaden, Sprungweite 3 Felder |
+| Typ | Verstärkung |
+| Modell | `models/heroes_v2/jaspa.glb` (`tools/heroes/jaspa_premium.py`, höchstens 16 000 Dreiecke), Schusspunkt vorn an der Armbrust |
+| Angriff | `battle/star_shot.gd` (`StarShot`), `Hero._shoot_star`, `Hero._prachtstueck` |
+| Freischaltung | `Save.unlock_with_shards`, `Save.unlock_now`; Preis mit Sternensplitter-Symbol in der Sammlung (`tab_sammlung.gd`) und im Fenster „Champion noch gesperrt“ (`board_helden-meldung.gd`, eigenes Preisschild über dem Knopfbild) |
+| Menübilder | gemalte Vorlage, freigestellt (`ui/portraits`, `ui/heroes2d`, `ui/avatars`) |
+| Logos | `ui/karten/crossbow_*.webp` und `ui/karten/sym_polarstern|abpraller|sternenwirbel|funkensprung.webp`: vorerst die eigenen Entwürfe aus `Vorlage_Raw/Faehigkeiten_Jaspa_v1`; der Nutzer entscheidet noch, ob ChatGPT sie malt (Auftrag `Vorlage_Raw/FAEHIGKEITEN_JASPA_FUER_CHATGPT.md`, gleiche Dateinamen) |
+
+**Sternensplitter:** Ein vierzackiger Kristallstern in kräftigem Cyan mit dunkler Kante und goldener Mitte, 0,55 Felder
+breit, als flache Doppelpyramide gebaut (klare Facetten, dreht sich, schaut zur Kamera). Er fliegt mit 32 m/s zum
+vordersten Gegner, trifft und springt im Bogen zum nächsten Gegner weiter. Der Sprung trifft mit 60 % des Schadens.
+Regeln des Sprungs: nie zweimal nacheinander derselbe Gegner; gibt es in Reichweite Gegner, die der Splitter noch nicht
+hatte, nimmt er den nächsten davon, sonst springt er zu einem früheren zurück. Ist das Ziel im Flug besiegt worden,
+springt er von dort trotzdem weiter. Hinter ihm eine kurze, feste Spur in Cyan (vier Stäbe, die nach hinten dünner
+werden; keine Funken). Am Treffer ein kleiner Stern (`fx/jaspa_treffer.png`, 0,43 Felder beim ersten Treffer, 0,35 beim
+Sprung) und zwei Scherben; am Ende zerbricht der Splitter in drei Scherben. Die flachen Bilder zeichnet
+`tools/fx/jaspa_stern.py`.
+
+**Felder:** Die Sprungweite misst `Battle.field_dist`. Auf den gemalten Schlachtfeldern ist die Tiefe gestreckt
+(`z_scale` 2), ein Feld nach hinten ist dort 2 m lang. Der Splitter reicht also 3 m zur Seite und 6 m nach hinten.
+Voltas Kettenblitz misst dagegen 4,5 m in jede Richtung (`Battle.fire_chain`).
+
+| Fähigkeit | Wirkung (Stufe 1 / 2 / 3) |
+|---|---|
+| Spezial „Querschläger“ | der Splitter springt 2 / 3 / 4 Gegner weit statt 1 (Meister: noch 2 mehr) |
+| Super „Prachtstück“ | der größte Splitter (2,5-fach) fliegt im hohen Bogen zum dritten Gegner von vorn, zerspringt, trifft alle im Umkreis von 1,7 Feldern mit 150 % und schickt 8 / 10 / 12 Splitter los, die je dreimal weiterspringen (jeder Treffer 60 %); ohne Gegner bleibt die Superfähigkeit geladen |
+| Talent „Scharfe Kanten“ | +10 / 15 / 20 % Schaden je Sprung; der Splitter wird je Sprung 13 % größer und rosa |
+| Talent „Zwillingsstern“ | jeder 5. / 4. / 3. Schuss sind zwei Splitter, der zweite nimmt den nächsten Gegner, beide springen getrennt |
+
+| Symbiose (`CardRules.SYMBIOSES`) | mit | Wirkung |
+|---|---|---|
+| Polarstern | Kalle | jeder vom Splitter getroffene Gegner ist 2,5 s lang 30 % langsamer; der Splitter ist eisweiß |
+| Abpraller | Dusty Jo | jede Kugel von Dusty prallt einmal zum nächsten Gegner ab (höchstens 3 Felder) und trifft dort mit halbem Schaden, auch wenn sie ihr Ziel gerade besiegt hat (`Hero._ricochet`) |
+| Sternenwirbel | Nova | landet der Splitter in Novas Schwerkraftfeld, kreist er 0,55 s eine Runde durch das Feld und trifft alle Gegner darin mit 60 %, danach springt er weiter. Ein Feld gilt so lange als aktiv, wie es bremst (`Battle._wells`, `Battle.well_at`) |
+| Funkensprung | Volta | Jaspas Splitter und Voltas Kettenblitz erreichen je 1 Gegner mehr; der Splitter hat eine violette Kante |
+
+**Testschalter:** `--symbiosen=polarstern,abpraller` lässt Symbiosen vom Start an gelten; `--squad=…` stellt die genannten
+Champions im Test bereit, auch wenn das Profil sie noch nicht hätte; `--bildfolge=anzahl,abstand` speichert zu `--shot`
+eine Folge von Bildern (mit `--fixed-fps 60` bildgenau).

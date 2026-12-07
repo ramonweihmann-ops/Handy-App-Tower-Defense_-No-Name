@@ -199,6 +199,21 @@ func _run() -> bool:
 				print("SMOKE ", pid, ": gesperrt ohne edelsteine ", zu, " kauf für 1200 ", kauf, " typ ", typ)
 				if not (zu and kauf and typ):
 					print("SMOKE FEHLER: ", pid)
+			# Jaspa: nur mit 2.500 Sternensplittern aus dem Modus Überleben, nicht mit Edelsteinen; Typ Verstärkung
+			var sh0: int = save.survival_shards()
+			save.surv()["shards"] = 2499
+			save.data["gems"] = g0 + 9000
+			var j_zu: bool = not save.hero_unlocked("jaspa") and not save.unlock_with_shards("jaspa") and not save.unlock_with_gems("jaspa") and save.gems() == g0 + 9000
+			save.surv()["shards"] = 2600
+			var j_kauf: bool = save.unlock_now("jaspa") and save.survival_shards() == 100 and save.hero_unlocked("jaspa") and save.gems() == g0 + 9000
+			save.data["unlocked"].erase("jaspa")
+			save.surv()["shards"] = sh0
+			save.data["gems"] = g0
+			var j_typ: bool = GameData.is_reinforcer("jaspa") and not GameData.is_starter("jaspa")
+			var j_text: bool = MetaData.hero_unlock_text("jaspa") == "2.500 Sternensplitter" and CardRules.SYMBIOSES.has("polarstern") and CardRules.SYMBIOSES.has("abpraller") and CardRules.SYMBIOSES.has("sternenwirbel") and CardRules.SYMBIOSES.has("funkensprung")
+			print("SMOKE jaspa: gesperrt ohne 2500 splitter ", j_zu, " kauf für 2500 splitter ", j_kauf, " typ ", j_typ, " texte und symbiosen ", j_text)
+			if not (j_zu and j_kauf and j_typ and j_text):
+				print("SMOKE FEHLER: jaspa")
 			print("SMOKE aufstellung ändern: '", save.toggle_squad("iska"), "' jetzt ", save.squad())
 			print("SMOKE boni: ", save.battle_bonus())
 			print("SMOKE booster: ", save.booster_slots(), " aufwerten ", save.upgrade_booster("medipack"), " tauschen '", save.toggle_booster("zeitlupe"), "'")

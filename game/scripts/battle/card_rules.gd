@@ -94,6 +94,7 @@ const SYMBIOSE_SHORT := {
 	"kettenexplosion": "Kettenknall", "frostblitz": "Frostblitz", "brandschrot": "Brandschrot",
 	"schwerkraftbombe": "Sogbombe", "durchschlagsalve": "Doppelsalve", "reparaturwucht": "Flickwucht",
 	"sternenfeuer": "Sternenfeuer",
+	"polarstern": "Polarstern", "abpraller": "Abpraller", "sternenwirbel": "Sternenwirbel", "funkensprung": "Funkensprung",
 }
 ## Symbiosen: zwei Waffenfamilien im Team, mindestens einer der beiden hat seine Spezialfähigkeit (Entscheidung 16.11.2026)
 const SYMBIOSES := {
@@ -111,4 +112,13 @@ const SYMBIOSES := {
 		"desc": "Jeder Wuchtschuss von Rollo flickt mit Pips Werkzeug das Schild ein wenig."},
 	"sternenfeuer": {"a": "beam", "b": "flamer", "title": "Sternenfeuer",
 		"desc": "Fünkchens Sternenatem setzt Gegner in Brand wie Fritzis Flammen."},
+	# Jaspa (freigegeben 06.12.2026)
+	"polarstern": {"a": "crossbow", "b": "cryo", "title": "Polarstern",
+		"desc": "Jaspas Sternensplitter tragen Kalles Frost: Jeder getroffene Gegner ist 2,5 Sekunden lang 30 % langsamer."},
+	"abpraller": {"a": "crossbow", "b": "revolver", "title": "Abpraller",
+		"desc": "Dustys Kugeln lernen von Jaspa: Jede Kugel prallt einmal zum nächsten Gegner ab und trifft dort mit halbem Schaden."},
+	"sternenwirbel": {"a": "crossbow", "b": "gravity", "title": "Sternenwirbel",
+		"desc": "Springt ein Splitter in Novas Schwerkraftfeld, kreist er eine Runde durch das Feld und trifft alle Gegner darin. Danach springt er weiter."},
+	"funkensprung": {"a": "crossbow", "b": "tesla", "title": "Funkensprung",
+		"desc": "Beide springen weiter: Jaspas Splitter und Voltas Kettenblitz erreichen je 1 Gegner mehr."},
 }

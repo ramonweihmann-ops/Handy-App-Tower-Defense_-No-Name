@@ -43,6 +43,8 @@ const SKILLS := {
 		["Copy & Paste", "Jeder %d. Schuss wird kopiert und trifft zusätzlich den nächsten Gegner."]],
 	"chain": [["Festgezurrt", "Jeder 3. Hieb wickelt die Kette um den Gegner: Er steht %s Sekunden still."],
 		["Schwungmasse", "Jeder weitere Hieb auf denselben Gegner +%d %% Schaden (höchstens fünfmal)."]],
+	"crossbow": [["Scharfe Kanten", "Mit jedem Sprung wird der Splitter schärfer: +%d %% Schaden je Sprung."],
+		["Zwillingsstern", "Jeder %d. Schuss sind zwei Splitter auf einmal."]],
 }
 
 
@@ -141,6 +143,8 @@ static func skill_value(fam: String, n: int, lvl: int):
 		["code", 2]: return 6 - lvl               # jeder 5./4./3. Schuss
 		["chain", 1]: return ["1,5", "2", "2,5"][lvl - 1]
 		["chain", 2]: return 5 + 5 * lvl          # +10/15/20 % je Hieb, bis +50/75/100 %
+		["crossbow", 1]: return 5 + 5 * lvl       # +10/15/20 % je Sprung
+		["crossbow", 2]: return 6 - lvl           # jeder 5./4./3. Schuss
 	return 0
 
 var magazine: Array[String] = []
@@ -182,6 +186,7 @@ const ULTS := {
 	"petal": ["Blütensturm", "Ein Wirbel aus Blütenblättern fegt über das Feld, trifft alle Gegner und bremst sie.", 0.0],
 	"code": ["Systemabsturz", "Grüner Code-Regen fällt über das ganze Feld: alle Gegner nehmen Schaden und laufen 40 % langsamer.", 0.0],
 	"chain": ["Vollgas", "Die Kette glüht: dreifach schnelle Hiebe, jeder Getroffene fliegt zurück.", 6.0],
+	"crossbow": ["Prachtstück", "Ihr größter Splitter fliegt in die Gegner, zerspringt und schickt 8 Splitter los, die dreimal weiterspringen.", 0.0],
 }
 const ULT_CD := 30.0
 const ULT_MAX := 3
@@ -228,6 +233,8 @@ func ult_cooldown() -> float:
 func activate_ult() -> bool:
 	if not ult_ready() or battle == null or not battle.running:
 		return false
+	if family() == "crossbow" and battle.pick_target() == null:
+		return false   # das Prachtstück braucht ein Ziel; ohne Gegner bleibt es geladen
 	var lvl := ult_level()
 	var power := 1.0 + 0.5 * (lvl - 1)
 	_ult_cd = ult_cooldown()
@@ -284,6 +291,8 @@ func activate_ult() -> bool:
 			battle.code_rain(dmg * 0.5, 5.0 + 1.0 * (lvl - 1), 0.4)
 		"chain":
 			pass   # Vollgas läuft über die Dauer: dreifach schnelle Hiebe (siehe _process), Rückstoß in _whip
+		"crossbow":
+			_prachtstueck(from, dmg, lvl)
 		"sniper":
 			var strong: Array = battle.enemies.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.alive)
 			strong.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.hp > b.hp)
@@ -375,7 +384,7 @@ const FACE_CAMERA := false
 const SHOT_SOUND := {"revolver": "shot", "mg": "shot_light", "rocket": "launch", "tesla": "zap",
 	"cryo": "frost", "shotgun": "shot_heavy", "sniper": "shot_heavy", "flamer": "flame",
 	"beam": "zap", "drone": "shot_light", "cannon": "shot_heavy", "gravity": "whoosh", "petal": "whoosh",
-	"code": "zap", "chain": "whoosh"}
+	"code": "zap", "chain": "whoosh", "crossbow": "shot_light"}
 
 
 func setup(id_: String, battle_: Battle) -> void:
@@ -563,14 +572,17 @@ func _fire(target: Enemy) -> void:
 	match family():
 		"revolver":
 			battle.fire_bullet(from, target, dmg, crit, ammo_type, 0, 30.0, 1.0)
+			_ricochet(from, target, dmg, ammo_type, 30.0, style)
 			if skill(1) > 0 and _shot_n % int(skill_value("revolver", 1, skill(1))) == 0:
 				note("Fächerschuss")
 				for other in battle.spread_targets(2, target):   # Fächerschuss
 					battle.fire_bullet(from, other, dmg * 0.7, false, ammo_type, 0, 30.0, 0.9)
+					_ricochet(from, other, dmg * 0.7, ammo_type, 30.0, style)
 			if magazine.is_empty() or ult_active():
 				var extra := 2 + 2 * sp()
 				for other in battle.spread_targets(extra, target):
 					battle.fire_bullet(from, other, dmg * 0.8, false, ammo_type, 0, 28.0, 0.9)
+					_ricochet(from, other, dmg * 0.8, ammo_type, 28.0, style)
 		"mg":
 			if ult_active():
 				battle.fire_bullet(from, target, dmg, crit, "normal", sp() + 1 + (1 if sym("durchschlagsalve") else 0), 42.0, 1.1)
@@ -608,6 +620,8 @@ func _fire(target: Enemy) -> void:
 		"tesla":
 			var t_ammo := "ice" if sym("frostblitz") and ammo_type == "normal" else ammo_type
 			var jumps := int(data["chain"]) + sp() + skill(1)   # Kettenblitz: +1/2/3 Sprünge
+			if sym("funkensprung"):
+				jumps += 1   # Symbiose mit Jaspa: der Blitz erreicht 1 Gegner mehr
 			if skill(1) > 0:
 				note("Kettenblitz")
 			battle.fire_chain(from, target, dmg, crit, t_ammo, jumps, Color(0, 0, 0, 0), 1.3 if sym("kettenexplosion") else 0.0)
@@ -733,6 +747,17 @@ func _fire(target: Enemy) -> void:
 				_chain_sweep(dmg, ammo_type)
 			else:
 				_whip(target, dmg, crit, ammo_type)
+		"crossbow":
+			# Sternensplitter: trifft das Ziel und springt zum nächsten Gegner weiter (60 % Schaden je Sprung).
+			# Spezial „Querschläger“: je Stufe 1 Sprung mehr.
+			if sp() > 0:
+				note("Querschläger")
+			_shoot_star(from, target, dmg, crit, ammo_type)
+			# Zwillingsstern: jeder 5. (4., 3.) Schuss sind zwei Splitter, der zweite nimmt den nächsten Gegner
+			if skill(2) > 0 and _shot_n % int(skill_value("crossbow", 2, skill(2))) == 0:
+				note("Zwillingsstern")
+				for other in battle.spread_targets(1, target):
+					_shoot_star(from + Vector3(0.18, 0.06, 0), other, dmg, false, ammo_type)
 	# Meisterfähigkeit „Doppelschuss“: jeder 3. Schuss trifft zusätzlich einen zweiten Gegner
 	if meister("rate") and _shot_n % 3 == 0 and not ult_active():
 		for other in battle.spread_targets(1, target):
@@ -747,10 +772,13 @@ func _fire(target: Enemy) -> void:
 			if family() == "chain":
 				_whip(other, maxf(dmg, damage()) * 0.8, false, ammo_type)
 				continue
+			if family() == "crossbow":
+				_shoot_star(from, other, maxf(dmg, damage()) * 0.8, false, ammo_type)
+				continue
 			battle.fire_bullet(from, other, maxf(dmg, damage()) * 0.8, false, ammo_type, 0, 34.0, 0.8)
 	battle.shot_style = ""
 	_recoil = 1.0
-	_flash_t = 0.0 if FxSprite.has(style + "_muendung") or family() in ["petal", "code", "chain"] else 0.06
+	_flash_t = 0.0 if FxSprite.has(style + "_muendung") or family() in ["petal", "code", "chain", "crossbow"] else 0.06
 	_shot_anim()
 
 
@@ -834,6 +862,107 @@ func _shoot_overflow(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_
 			z.on_hit = _code_hit
 			z.launch(battle, at, other, dmg, false, ammo_type, "0", CodeShot.SIZE * 0.9)
 	c.launch(battle, from, target, dmg * float(data.get("pellets", 2)), crit, ammo_type, "1", CodeShot.SIZE * 1.9)
+
+
+# --- Jaspa: Sternensplitter -------------------------------------------------
+
+## Ein Sternensplitter mit allem, was Jaspa gerade kann: Sprünge (Grundwert, Querschläger, Funkensprung),
+## Scharfe Kanten, Polarstern (Frost von Kalle), Sternenwirbel (kreist in Novas Schwerkraftfeld)
+func _new_star(dmg: float, crit: bool, ammo_type: String) -> StarShot:
+	var s := StarShot.new()
+	battle.add_child(s)
+	s.dmg = dmg
+	s.crit = crit
+	s.ammo_type = ammo_type
+	s.jumps = int(data.get("jumps", 1)) + sp() + (1 if sym("funkensprung") else 0)
+	s.share = float(data.get("jump_share", 0.6))
+	s.reach = float(data.get("jump_range", 3.0))
+	if skill(1) > 0:
+		s.sharp = float(skill_value("crossbow", 1, skill(1))) / 100.0
+	if sym("polarstern"):
+		s.slow = 0.3
+		s.slow_t = 2.5
+		s.kind = "eis"
+	elif sym("funkensprung"):
+		s.kind = "blitz"
+	s.orbit = sym("sternenwirbel")
+	return s
+
+
+func _shoot_star(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type: String) -> void:
+	_new_star(dmg, crit, ammo_type).launch(battle, from, target)
+
+
+## Prachtstück: Der größte Splitter fliegt im hohen Bogen mitten in die Gegner (zum dritten von vorn), zerspringt,
+## trifft alle im Umkreis und schickt 8 Splitter los (je Stufe 2 mehr), die dreimal weiterspringen.
+const PRACHT_RADIUS := 1.7
+const PRACHT_JUMPS := 3
+
+
+func _prachtstueck(from: Vector3, dmg: float, lvl: int) -> void:
+	var front: Array[Enemy] = []
+	for e in battle.enemies:
+		if e.ready_as_target():
+			front.append(e)
+	if front.is_empty():
+		return
+	front.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.position.z > b.position.z)
+	var count := 8 + 2 * (lvl - 1)
+	var big := _new_star(dmg, false, "normal")
+	big.big = true
+	big.size = 2.5
+	big.kind = "norm"
+	big.on_blast = func(c: Vector3) -> void:
+		if battle == null:
+			return
+		StarShot.blast_fx(battle, c)
+		battle.add_shake(0.3)
+		Sfx.play("boom", 0.12, -3.0)
+		for e in battle.enemies.duplicate():
+			if is_instance_valid(e) and e.alive and battle.field_dist(e.global_position, c) <= PRACHT_RADIUS + e.radius():
+				battle.apply_hit(e, dmg * 1.5, false, "normal")
+		# die Splitter verteilen sich rundum auf die Gegner
+		var all: Array[Enemy] = []
+		for e in battle.enemies:
+			if e.ready_as_target():
+				all.append(e)
+		if all.is_empty():
+			return
+		all.sort_custom(func(a: Enemy, b: Enemy) -> bool:
+			return atan2(a.position.z - c.z, a.position.x - c.x) < atan2(b.position.z - c.z, b.position.x - c.x))
+		for k in count:
+			var s := _new_star(dmg, false, "normal")
+			s.jumps = PRACHT_JUMPS + (1 if sym("funkensprung") else 0)
+			s.jumped = 1
+			s.size = 0.85
+			s.launch(battle, c + Vector3(0, 0.5, 0), all[(k * all.size() / count) % all.size()], {"arc": 0.9, "dur": 0.3 + 0.03 * k})
+	big.launch(battle, from, front[mini(2, front.size() - 1)], {"arc": 2.3, "dur": 0.75})
+
+
+## Symbiose „Abpraller“ (Dusty mit Jaspa): Jede Kugel prallt einmal zum nächsten Gegner ab (höchstens 3 Felder weit)
+## und trifft dort mit halbem Schaden.
+func _ricochet(from: Vector3, target: Enemy, dmg: float, ammo_type: String, speed: float, style: String) -> void:
+	if not sym("abpraller"):
+		return
+	var eid := target.get_instance_id()
+	var at := target.aim_point()
+	get_tree().create_timer(from.distance_to(at) / speed, false).timeout.connect(func() -> void:
+		if battle == null:
+			return
+		# auch wenn die Kugel ihr Ziel gerade besiegt hat, prallt sie von dort weiter
+		var e := instance_from_id(eid) as Enemy
+		var exclude: Array[Enemy] = []
+		if e != null and is_instance_valid(e):
+			exclude.append(e)
+			if e.alive:
+				at = e.aim_point()
+		var next := battle.nearest_in_fields(at, float(GameData.HEROES["jaspa"]["jump_range"]), exclude)
+		if next == null:
+			return
+		note("Abpraller")
+		battle.shot_style = style
+		battle.fire_bullet(at, next, dmg * 0.5, false, ammo_type, 0, speed, 0.8)
+		battle.shot_style = "")
 
 
 # --- Biker: Stahlkette ------------------------------------------------------
@@ -1165,6 +1294,10 @@ func _build_visual() -> void:
 		"chain":
 			# Biker: die Kette schnellt aus der rechten Faust (Mündung des Modells)
 			_weapon_base = Vector3(-0.3, 0.95, -0.35)
+			_muzzle.position = Vector3(0, 0, -0.1)
+		"crossbow":
+			# Jaspa: der Splitter löst sich vorn an der Armbrust (Mündung des Modells)
+			_weapon_base = Vector3(-0.1, 1.0, -0.45)
 			_muzzle.position = Vector3(0, 0, -0.1)
 		"gravity":
 			_weapon_base = Vector3(0.22, 0.9, -0.36)

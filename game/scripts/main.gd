@@ -69,6 +69,11 @@ var _profile := ""
 var _test_workshop := -1
 ## Nur für Tests mit Fenster: nach 8 Sekunden Kampf ein Bild speichern und beenden (--shot=pfad.png).
 var _shot_path := ""
+## Bilderfolge zu --shot (nur Prüfbilder): Anzahl, Abstand in Sekunden
+var _shot_series := 0
+var _shot_series_dt := 0.05
+var _shot_series_i := 0
+var _shot_series_next := 0.0
 var _boost_override: Array[String] = []
 ## Nur für Tests mit Fenster: Menübild speichern (--menushot=pfad.png[,reiter[,lager-voll|held:<id>|bau:<id>[:leer]|unterreiter]]
 ## oder ,erfolg:<id>) und beenden.
@@ -136,6 +141,10 @@ func _ready() -> void:
 			load("res://tests/balance_profiles.gd").apply(Save, _profile, level)
 			if _squad != "":
 				Save.data["squad"] = Array(_squad.split(","))
+				# im Test stehen die genannten Champions bereit, auch wenn das Profil sie noch nicht hätte
+				for hid in _squad.split(","):
+					if not Save.data["unlocked"].has(hid):
+						Save.data["unlocked"].append(hid)
 		if _talent_override != "":
 			_apply_talent_override()
 	if _test_gold >= 0:
@@ -385,6 +394,8 @@ func _parse_args() -> void:
 			Hero.test_skills = int(arg.get_slice("=", 1))   # alle Kampfkarten der Champions auf diese Stufe (Test)
 		elif arg.begins_with("--super="):
 			Hero.test_ult = int(arg.get_slice("=", 1))   # Superfähigkeit aller Champions auf diese Stufe (Test, löst im Autotest gleich aus)
+		elif arg.begins_with("--symbiosen="):
+			Battle.test_symbioses = arg.get_slice("=", 1).split(",", false)   # diese Symbiosen gelten vom Start an (Test)
 		elif arg.begins_with("--spezial="):
 			Hero.test_special = int(arg.get_slice("=", 1))   # Spezialfähigkeit aller Champions auf diese Stufe (Test)
 		elif arg == "--boss-vorschau":
@@ -481,6 +492,9 @@ func _parse_args() -> void:
 			_menu_shot = arg.get_slice("=", 1)
 		elif arg.begins_with("--shot="):
 			_shot_path = arg.get_slice("=", 1)
+		elif arg.begins_with("--bildfolge="):
+			_shot_series = int(arg.get_slice("=", 1).get_slice(",", 0))
+			_shot_series_dt = float(arg.get_slice("=", 1).get_slice(",", 1))
 
 
 func _build_layout() -> void:
@@ -1054,9 +1068,21 @@ func _process(delta: float) -> void:
 	# Prüfbild: --shot=pfad.png (nach 8 s Kampf) oder --shot=pfad.png@45 (nach 45 s)
 	if _shot_path != "" and state == "battle" and battle.elapsed > (float(_shot_path.get_slice("@", 1)) if "@" in _shot_path else 8.0):
 		var sp := _shot_path.get_slice("@", 0)
-		get_viewport().get_texture().get_image().save_png(sp)
-		print("BILD gespeichert: ", sp)
-		get_tree().quit()
+		if _shot_series > 0:
+			# Bilderfolge (--bildfolge=anzahl,abstand): ein Bild je Abstand, danach Ende
+			if battle.elapsed >= _shot_series_next:
+				if _shot_series_next <= 0.0:
+					_shot_series_next = battle.elapsed
+				_shot_series_next += _shot_series_dt
+				get_viewport().get_texture().get_image().save_png(sp.replace(".png", "_%02d.png" % _shot_series_i))
+				_shot_series_i += 1
+				if _shot_series_i >= _shot_series:
+					print("BILD gespeichert: ", sp)
+					get_tree().quit()
+		else:
+			get_viewport().get_texture().get_image().save_png(sp)
+			print("BILD gespeichert: ", sp)
+			get_tree().quit()
 	if _autotest and state == "battle":
 		if battle.elapsed > (1800.0 if survival else 900.0):
 			_finish_autotest("timeout")

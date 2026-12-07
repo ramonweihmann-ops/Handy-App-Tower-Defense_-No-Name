@@ -160,6 +160,8 @@ func _apply_world() -> void:
 ## Grafikstufe aus den Einstellungen: Hoch = Leuchten, Schatten und Stations-Inseln,
 ## Sparsam = ohne (spart Rechenzeit auf älteren Handys).
 static var test_boss_preview := false
+## Nur für Tests (--symbiosen=a,b): diese Symbiosen gelten vom Start an
+static var test_symbioses: PackedStringArray = []
 static var test_monster_preview := false
 
 
@@ -249,6 +251,8 @@ func setup(level_: int, ammo_: AmmoStore) -> void:
 	overdrive_left = 0.0
 	team_mag = 0
 	symbioses = {}
+	for sid in test_symbioses:
+		symbioses[sid] = true
 	elapsed = 0.0
 	hero_wait_time = 0.0
 	hero_time = 0.0
@@ -296,9 +300,10 @@ func clear() -> void:
 			h.queue_free()
 	heroes.clear()
 	for c in get_children():
-		if c is Projectile or c is PetalShot or c is CodeShot or c is ChainWhip or c is CPUParticles3D:
+		if c is Projectile or c is PetalShot or c is CodeShot or c is ChainWhip or c is StarShot or c is CPUParticles3D:
 			c.queue_free()
 	_dust.clear()
+	_wells.clear()
 	_storm_left = 0.0
 	if is_instance_valid(_storm):
 		_storm.queue_free()
@@ -380,6 +385,7 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	wave_age += delta
 	_update_patches(delta)
+	_update_wells(delta)
 	shield_guard = maxf(0.0, shield_guard - delta)
 	overdrive_left = maxf(0.0, overdrive_left - delta)
 	if ammo:
@@ -1220,6 +1226,8 @@ func _update_patches(delta: float) -> void:
 
 ## Schwerkraftfeld (Nova): trifft alle im Umkreis, zieht sie zum Mittelpunkt und bremst sie
 func gravity_well(center: Vector3, radius: float, dmg: float, crit: bool, ammo_type: String, pull: float, slow: float, slow_t: float) -> void:
+	# so lange das Feld bremst, gilt es als aktiv (Symbiose Sternenwirbel: Jaspas Splitter kreist darin)
+	_wells.append({"c": center, "r": radius, "t": slow_t})
 	for e in enemies.duplicate():
 		if not is_instance_valid(e) or not e.alive:
 			continue
@@ -1234,6 +1242,46 @@ func gravity_well(center: Vector3, radius: float, dmg: float, crit: bool, ammo_t
 			maxf(1.6, radius * 2.0), float(FxSprite.info("nova_einschlag").get("tempo", 1.0))))
 	else:
 		Fx.flash(self, center + Vector3(0, 0.6, 0), Color(0.6, 0.35, 1.0), radius * 0.9, 0.35)
+
+
+## Aktive Schwerkraftfelder (Mitte, Radius, Restzeit)
+var _wells: Array = []
+
+
+func _update_wells(delta: float) -> void:
+	for i in range(_wells.size() - 1, -1, -1):
+		_wells[i]["t"] = float(_wells[i]["t"]) - delta
+		if float(_wells[i]["t"]) <= 0.0:
+			_wells.remove_at(i)
+
+
+## Schwerkraftfeld, in dem dieser Ort liegt ({"c": Mitte, "r": Radius}), sonst leer
+func well_at(pos: Vector3) -> Dictionary:
+	for w in _wells:
+		var c: Vector3 = w["c"]
+		if Vector2(pos.x - c.x, pos.z - c.z).length() <= float(w["r"]) + 0.2:
+			return w
+	return {}
+
+
+## Abstand zweier Orte in Feldern: Auf dem gemalten Schlachtfeld ist die Tiefe gestreckt (z_scale), ein Feld nach
+## hinten ist dort so viele Meter lang. So reichen Sprünge nach hinten so weit wie zur Seite.
+func field_dist(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, (a.z - b.z) / z_scale).length()
+
+
+## Nächster Gegner in so vielen Feldern Umkreis (Jaspas Sprünge, Symbiose Abpraller)
+func nearest_in_fields(pos: Vector3, max_fields: float, exclude: Array[Enemy]) -> Enemy:
+	var best: Enemy = null
+	var best_d := max_fields
+	for e in enemies:
+		if not e.ready_as_target() or exclude.has(e):
+			continue
+		var d := field_dist(e.global_position, pos)
+		if d <= best_d:
+			best = e
+			best_d = d
+	return best
 
 
 func _nearest_enemy(pos: Vector3, max_dist: float, exclude: Array[Enemy]) -> Enemy:
