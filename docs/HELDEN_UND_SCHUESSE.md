@@ -426,3 +426,34 @@ Voltas Kettenblitz misst dagegen 4,5 m in jede Richtung (`Battle.fire_chain`).
 **Testschalter:** `--symbiosen=polarstern,abpraller` lässt Symbiosen vom Start an gelten; `--squad=…` stellt die genannten
 Champions im Test bereit, auch wenn das Profil sie noch nicht hätte; `--bildfolge=anzahl,abstand` speichert zu `--shot`
 eine Folge von Bildern (mit `--fixed-fps 60` bildgenau).
+
+**Stichprobe (07.12.2026):** Profil „durchschnitt“, automatischer Spieler. Jaspa ist eine Verstärkung, deshalb zwei
+Messungen: einmal als Start (wofür sie nicht gedacht ist), einmal dazugerufen neben Dusty Jo.
+
+| Start | Siege | Schild am Ende (Level 33 / 35 / 38) |
+|---|---|---|
+| Dusty Jo | 7 von 18 | 20 % / 10 % / 36 % |
+| Jaspa (als Start, obwohl Verstärkung) | 0 von 18 | 0 % / 0 % / 0 % |
+
+| Dusty Jo als Start, dazu im Kader | Siege (Level 35 und 38, je 4 Kämpfe) | Schild am Ende (35 / 38) |
+|---|---|---|
+| niemand | 7 von 8 | 94 % / 68 % |
+| Jaspa | 3 von 8 | 22 % / 29 % |
+| Nova | 3 von 8 | 22 % / 41 % |
+| Volta | 2 von 8 | 24 % / 25 % |
+| Pip | 2 von 8 | 20 % / 25 % |
+
+Dazugerufen liegt Jaspa gleichauf mit Nova, Volta und Pip; ihre Werte bleiben deshalb, wie sie freigegeben sind. Als
+erste Heldin ist sie zu schwach (0 von 18). Die Heldenwahl weist darauf hin („Verstärkungen im Kampf dazurufen“).
+
+Zwei Befunde gehen über Jaspa hinaus und gehören in den nächsten Balance-Lauf: Dusty Jo gewann dieselben drei Level am
+30.11. in 18 von 18 Kämpfen, heute in 7 von 18 (dazwischen kamen die Monster je Welt und die stärkeren Gegner ab
+Level 36). Und: Mit einer Verstärkung im Kader gewinnt der automatische Spieler seltener als mit Dusty Jo allein, egal
+mit welcher. Ob das am Spiel liegt (eine Verstärkung zu rufen kostet eine Karte, die sonst den Starthelden stärkt) oder
+an der Kartenwahl des automatischen Spielers, ist nicht untersucht. Die Stichprobe ist klein (4 bis 6 Kämpfe je Level).
+
+**Geprüft:** `scripts/test.sh` vollständig grün (Zeilen „SMOKE jaspa“: gesperrt ohne Sternensplitter, Kauf für 2.500,
+Typ Verstärkung), `--ultcheck` (Prachtstück löst aus, sobald ein Ziel da ist), `--faehigkeiten=1` (Querschläger,
+Scharfe Kanten, Zwillingsstern wirken), alle vier Symbiosen im Kampf ausgelöst, 82 % der Sprünge finden ein Ziel,
+Servertest (Heldenliste wie im Spiel), Bilder aus Kampf, Kartenwahl und Menüs. Auf einem echten Handy noch nicht
+gemessen.
