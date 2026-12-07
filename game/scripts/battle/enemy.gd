@@ -113,10 +113,73 @@ func mark_vulnerable(extra: float, duration: float) -> void:
 	_vuln_t = maxf(_vuln_t, duration)
 
 
+## Fadenkreuz (Mister Smoking): Wer es trägt, wird vom ganzen Team leichter voll getroffen (Battle.cross_crit) und
+## verliert mit dem Talent „Schwachstelle“ Panzerung (Battle.cross_armor_cut). gold = starke Fassung (Im Visier, Zugriff).
+var _cross_t := 0.0
+var _cross: MeshInstance3D
+var _cross_gold := false
+var _cross_pop := 1.0
+const CROSS_MAX := 2.6
+
+
+func cross(duration: float, gold := false) -> void:
+	if not alive:
+		return
+	if _cross_t <= 0.0:
+		_cross_pop = 0.0
+		if armor > 0.0 and battle.cross_armor_cut() > 0.0:
+			# Schwachstelle: die Panzerung platzt auf
+			Fx.burst(battle, global_position + Vector3(0, top_height() * 0.8, 0), Color(0.62, 0.66, 0.74), 6, 3.4, 0.075, 0.45)
+	_cross_t = maxf(_cross_t, duration)
+	if not is_instance_valid(_cross) or gold != _cross_gold:
+		if is_instance_valid(_cross):
+			_cross.queue_free()
+		_cross_gold = gold
+		_cross = AgentFx.cross_quad(gold, _cross_size())
+		_cross.position.y = size * 0.55
+		add_child(_cross)
+	_cross.visible = true
+	_update_cross(0.0)
+
+
+func in_cross() -> bool:
+	return _cross_t > 0.0
+
+
+## Das Fadenkreuz ist so breit wie der Gegner; bei Bossen bleibt es kleiner, damit man sie noch sieht
+func _cross_size() -> float:
+	return minf(1.05 * size * VIS_SCALE, CROSS_MAX)
+
+
+## Fadenkreuz schnappt beim Setzen zu, dreht sich langsam und blendet in der letzten halben Sekunde aus
+func _update_cross(delta: float) -> void:
+	_cross_t -= delta
+	_cross_pop += delta
+	if not is_instance_valid(_cross):
+		return
+	if _cross_t <= 0.0:
+		_cross.visible = false
+		return
+	var pp := maxf(0.0, 1.0 - _cross_pop / 0.16)
+	_cross.set_instance_shader_parameter("size", _cross_size() * (1.0 + 0.6 * pp))
+	_cross.set_instance_shader_parameter("angle", _t * 0.7 + _phase)
+	_cross.set_instance_shader_parameter("alpha", minf(1.0, _cross_t / 0.5) * (1.0 - 0.5 * pp))
+
+
+## Panzerung, wie sie gerade zählt: im Fadenkreuz um den Anteil der „Schwachstelle“ geringer
+func _armor_now() -> float:
+	if armor <= 0.0 or _cross_t <= 0.0:
+		return armor
+	return armor * (1.0 - battle.cross_armor_cut())
+
+
 func take_damage(amount: float) -> float:
 	if not alive:
 		return 0.0
-	var dealt := amount * (1.0 - armor) * (1.0 + (_vuln if _vuln_t > 0.0 else 0.0))
+	var arm := _armor_now()
+	if arm < armor:
+		Hero.note("Schwachstelle")
+	var dealt := amount * (1.0 - arm) * (1.0 + (_vuln if _vuln_t > 0.0 else 0.0))
 	hp -= dealt
 	_flash = 1.0
 	if hp <= 0.0:
@@ -194,6 +257,46 @@ func is_held() -> bool:
 	return _hold_t > 0.0
 
 
+## Betäubt (Agentenuhr von Mister Smoking): steht still wie festgezurrt, aber ohne Ketten. Ein gelber Ring dreht sich
+## um ihn, über ihm steigt „Zzz“ auf. Starke Gegner und Bosse schütteln es schneller ab.
+var _stun_t := 0.0
+var _stun_ring: MeshInstance3D
+var _zz := 0.0
+
+
+func stun(duration: float) -> void:
+	if not alive:
+		return
+	var d := duration * _resist()
+	_hold_t = maxf(_hold_t, d)
+	_stun_t = maxf(_stun_t, d)
+	_zz = 0.0
+	attacking = false
+	if not is_instance_valid(_stun_ring):
+		_stun_ring = Fx.torus(size * 0.62, size * 0.7, Fx.shared_glow(AgentFx.DOZE))
+		_stun_ring.position.y = size * 0.5
+		add_child(_stun_ring)
+	_stun_ring.visible = true
+
+
+func is_stunned() -> bool:
+	return _stun_t > 0.0
+
+
+func _update_stun(delta: float) -> void:
+	_stun_t -= delta
+	if is_instance_valid(_stun_ring):
+		_stun_ring.visible = _stun_t > 0.0
+		_stun_ring.rotation.y += delta * 2.0
+		_stun_ring.rotation.z = 0.12 * sin(_t * 3.0)
+	if _stun_t <= 0.0:
+		return
+	_zz -= delta
+	if _zz <= 0.0:
+		_zz = 0.7
+		AgentFx.label(battle, global_position + Vector3(0, top_height() * 0.75, 0), "Zzz", AgentFx.DOZE)
+
+
 func is_slowed() -> bool:
 	return _slow_t > 0.0 and _slow > 0.0
 
@@ -259,10 +362,14 @@ func _process(delta: float) -> void:
 
 
 func _update_effects(delta: float) -> void:
+	if _cross_t > 0.0:
+		_update_cross(delta)
+	if _stun_t > 0.0:
+		_update_stun(delta)
 	if _burn_t > 0.0:
 		_burn_t -= delta
 		var dmg := _burn_dps * delta
-		hp -= dmg * (1.0 - armor)
+		hp -= dmg * (1.0 - _armor_now())
 		_burn_tick -= delta
 		if _burn_tick <= 0.0:
 			_burn_tick = 0.6
@@ -280,13 +387,14 @@ func _update_effects(delta: float) -> void:
 			_slow = 0.0
 	_ice_tint = move_toward(_ice_tint, 1.0 if _slow_t > 0.0 else 0.0, delta * 4.0)
 	_flash = maxf(0.0, _flash - delta * 7.0)
-	# Materialien nur anfassen, wenn sich Aufblitzen oder Eis-Färbung geändert haben
-	var key := snappedf(_flash, 0.1) + snappedf(_ice_tint, 0.1) * 10.0
+	# Materialien nur anfassen, wenn sich Aufblitzen, Eis-Färbung oder Betäubung geändert haben
+	var doze := 1.0 if _stun_t > 0.0 else 0.0
+	var key := snappedf(_flash, 0.1) + snappedf(_ice_tint, 0.1) * 10.0 + doze * 100.0
 	if key == _last_tint_key:
 		return
 	_last_tint_key = key
 	if _overlay:
-		var c := Color(1, 1, 1) * (_flash * 0.75) + Color(0.15, 0.4, 0.75) * (_ice_tint * 0.6)
+		var c := Color(1, 1, 1) * (_flash * 0.75) + Color(0.15, 0.4, 0.75) * (_ice_tint * 0.6) + Color(0.5, 0.42, 0.08) * (doze * 0.6)
 		_overlay.albedo_color = Color(c.r, c.g, c.b, 1.0)
 		var on := key > 0.0
 		if on != _overlay_on:
@@ -296,6 +404,7 @@ func _update_effects(delta: float) -> void:
 		var base: Color = m.get_meta("base_emission")
 		var c := base.lerp(Color(1, 1, 1), _flash * 0.85)
 		c = c.lerp(Color(0.3, 0.7, 1.2), _ice_tint * 0.5)
+		c = c.lerp(Color(0.9, 0.8, 0.3), doze * 0.45)
 		m.emission = c
 
 
@@ -345,6 +454,10 @@ func _die() -> void:
 	if not alive:
 		return
 	alive = false
+	if is_instance_valid(_cross):
+		_cross.visible = false
+	if is_instance_valid(_stun_ring):
+		_stun_ring.visible = false
 	Sfx.play("boom" if is_boss() else "pop", 0.15)
 	battle.on_enemy_died(self)
 	var tw := create_tween()

@@ -28,6 +28,9 @@ const HEROES := {
 	"biker": {"file": "heroes_v2/biker", "gun": "", "v2": true},
 	# Jaspa (06.12.2026): tools/heroes/jaspa_premium.py, Splitterarmbrust im Anschlag, Mündung vor dem eingelegten Stern
 	"jaspa": {"file": "heroes_v2/jaspa", "gun": "", "v2": true},
+	# Mister Smoking (07.12.2026): tools/heroes/agent_premium.py, Pistole im Anschlag (Knoten „Muzzle“), Uhr am linken
+	# Handgelenk (Knoten „Watch“), Bewegung „Watch“ für Laser und Betäubungspfeil
+	"agent": {"file": "heroes_v2/agent", "gun": "", "v2": true},
 }
 
 

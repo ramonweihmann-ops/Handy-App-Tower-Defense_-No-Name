@@ -125,7 +125,7 @@ func face(c: Dictionary) -> Dictionary:
 			var hid := key.get_slice(":", 0)
 			var mod := key.get_slice(":", 1)
 			var fam: String = GameData.HEROES[hid]["family"]
-			var first := String(GameData.HEROES[hid]["name"]).split(" ")[0]
+			var first := GameData.short_name(GameData.HEROES[hid])
 			f["hero"] = hid
 			f["cat"] = "super" if mod == "ult" else "waffe"
 			f["image"] = _first([KARTEN_DIR + "%s_%s.webp" % [fam, mod], KARTEN_DIR + "held_%s.webp" % mod, IMAGES.get(mod, "")])
@@ -144,8 +144,8 @@ func face(c: Dictionary) -> Dictionary:
 			var pair: Array = c.get("heroes", [])
 			f["pair_heroes"] = pair
 			if pair.size() == 2:
-				var na := String(GameData.HEROES[pair[0]]["name"]).split(" ")[0] if pair[0] != "margot" else "Margot"
-				var nb := String(GameData.HEROES[pair[1]]["name"]).split(" ")[0] if pair[1] != "margot" else "Margot"
+				var na := GameData.short_name(GameData.HEROES[pair[0]]) if pair[0] != "margot" else "Margot"
+				var nb := GameData.short_name(GameData.HEROES[pair[1]]) if pair[1] != "margot" else "Margot"
 				f["pair_names"] = "%s + %s" % [na, nb]
 				if f["image"] == "":
 					f["pair_images"] = [KARTEN_DIR + "%s_special.webp" % GameData.HEROES[pair[0]]["family"],

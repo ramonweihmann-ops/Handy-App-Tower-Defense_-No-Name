@@ -188,17 +188,29 @@ func _run() -> bool:
 			print("SMOKE modus-helden: gesperrt ", pip_zu, " freigespielt ", mode_frei, " alter stand behält sie ", alt_frei)
 			if not (pip_zu and mode_frei and alt_frei):
 				print("SMOKE FEHLER: modus-helden")
-			# Premium-Helden Nerd und Biker: nur mit 1.200 Edelsteinen; Nerd ist Verstärkung, Biker Start-Held
-			for pid in ["nerd", "biker"]:
+			# Premium-Helden Nerd, Biker und Mister Smoking: nur mit 1.200 Edelsteinen; Nerd und Mister Smoking sind
+			# Verstärkung, Biker Start-Held
+			for pid in ["nerd", "biker", "agent"]:
 				var zu: bool = not save.hero_unlocked(pid) and not save.unlock_with_gems(pid) and save.gems() == g0
 				save.data["gems"] = g0 + 1250
 				var kauf: bool = save.unlock_with_gems(pid) and save.gems() == g0 + 50 and save.hero_unlocked(pid)
 				save.data["unlocked"].erase(pid)
 				save.data["gems"] = g0
-				var typ: bool = GameData.is_reinforcer(pid) and not GameData.is_starter(pid) if pid == "nerd" else GameData.is_starter(pid) and not GameData.is_reinforcer(pid)
+				var typ: bool = GameData.is_reinforcer(pid) and not GameData.is_starter(pid) if pid != "biker" else GameData.is_starter(pid) and not GameData.is_reinforcer(pid)
 				print("SMOKE ", pid, ": gesperrt ohne edelsteine ", zu, " kauf für 1200 ", kauf, " typ ", typ)
 				if not (zu and kauf and typ):
 					print("SMOKE FEHLER: ", pid)
+			# Mister Smoking: Name und Rufname, Fähigkeiten, vier Symbiosen, schnellere Superfähigkeit als Premium-Held
+			var ag: Dictionary = GameData.HEROES["agent"]
+			var a_name: bool = ag["name"] == "Mister Smoking" and GameData.short_name(ag) == "Mr. Smoking" and GameData.short_name(GameData.HEROES["dusty"]) == "Dusty"
+			var a_karten: bool = Hero.ULTS.has("pistol") and Hero.SKILLS.has("pistol") and str(Hero.skill_value("pistol", 1, 3)) == "2 Sekunden" and int(Hero.skill_value("pistol", 2, 3)) == 100
+			var a_sym := true
+			for sid in ["eiskalt", "auftragsziel", "datenleck", "rosenkavalier"]:
+				a_sym = a_sym and CardRules.SYMBIOSES.has(sid) and CardRules.SYMBIOSES[sid]["a"] == "pistol" and CardRules.SYMBIOSE_SHORT.has(sid)
+			var a_preis: bool = MetaData.is_premium("agent") and int(MetaData.HERO_PREMIUM["agent"]) == 1200
+			print("SMOKE mister smoking: name ", a_name, " karten ", a_karten, " symbiosen ", a_sym, " premium 1200 ", a_preis)
+			if not (a_name and a_karten and a_sym and a_preis):
+				print("SMOKE FEHLER: mister smoking")
 			# Jaspa: nur mit 2.500 Sternensplittern aus dem Modus Überleben, nicht mit Edelsteinen; Typ Verstärkung
 			var sh0: int = save.survival_shards()
 			save.surv()["shards"] = 2499

@@ -16,7 +16,13 @@ beiden Knoten.
 **Bearbeitbare Blender-Datei:** entsteht beim Bau, wenn `BLEND=<Pfad>/agent.blend` gesetzt ist:
 `BLEND=agent.blend blender -b -P tools/heroes/agent_premium.py -- agent agent.glb`
 
-**Noch nicht im Spiel.** Angriff „Doppeltipp“ und die vier Fähigkeiten (Im Visier, Zugriff, Agentenuhr, Schwachstelle)
-hat der Nutzer am 07.12.2026 freigegeben. Offen sind Symbiosen, Typ und Preis, Name und Logos. In der Pilot-Version 0.10.59 stand er einmalig
-zum Ansehen an Iskas Stelle; das ist seit 0.10.60 zurückgenommen. Entscheidung des Nutzers vom 07.12.2026: Kein Held
-ersetzt einen anderen. Der Agent kommt erst als eigener, vollständiger Held ins Spiel.
+**Im Spiel seit 07.12.2026** als eigener Held „Mister Smoking“ (Kennung `agent`, Waffenfamilie `pistol`): Verstärkung,
+Premium-Held für 1.200 Edelsteine. Angriff „Doppeltipp“, die vier Fähigkeiten (Im Visier, Zugriff, Agentenuhr,
+Schwachstelle) und die vier Symbiosen (Eiskalt erwischt, Auftragsziel, Datenleck, Rosenkavalier) hat der Nutzer am
+07.12.2026 freigegeben. Beschreibung: `docs/HELDEN_UND_SCHUESSE.md`, Abschnitt „Mister Smoking“.
+
+**Offen:** die acht Logos für die Karten und eine gemalte Vorderansicht mit Uhr (Auftrag an ChatGPT:
+`Vorlage_Raw/FAEHIGKEITEN_AGENT_FUER_CHATGPT.md`). Bis die Logos da sind, zeigen die Karten ein Ersatzsymbol.
+
+In der Pilot-Version 0.10.59 stand er einmalig zum Ansehen an Iskas Stelle; das ist seit 0.10.60 zurückgenommen.
+Entscheidung des Nutzers vom 07.12.2026: Kein Held ersetzt einen anderen.

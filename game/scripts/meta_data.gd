@@ -37,7 +37,7 @@ const HERO_MAX_LEVEL := 60
 ## Welches Level gewonnen sein muss, damit ein Held freigeschaltet ist (0 = von Anfang an).
 const HERO_UNLOCK := {"dusty": 0, "iska": 0, "brocken": 1, "kalle": 2, "volta": 2, "margot": 3, "lynx": 4, "fritzi": 5,
 	"fuenkchen": 9999, "rollo": 10, "pip": 9000, "nova": 9000, "lilli": 9999, "nerd": 9999, "biker": 9999,
-	"jaspa": 9500}   # 9999 = PREMIUM_ONLY (kein Level schaltet frei), 9500 = SHARD_ONLY (nur Sternensplitter)
+	"jaspa": 9500, "agent": 9999}   # 9999 = PREMIUM_ONLY (kein Level schaltet frei), 9500 = SHARD_ONLY (nur Sternensplitter)
 ## Alternativ sofort freischalten mit Edelsteinen
 const HERO_UNLOCK_GEMS := 150
 ## Premium-Helden: kein Level schaltet sie frei, nur Edelsteine (Preis je Held). Lilli kostet so viel wie Fünkchen als
@@ -45,7 +45,8 @@ const HERO_UNLOCK_GEMS := 150
 const PREMIUM_ONLY := 9999
 ## Nerd und Biker: 1.200 Edelsteine (Paket für 9,99 €), Werte aus dem Mockup „Heldenaufstellung“.
 ## Fünkchen ist seit 30.11.2026 Premium (bis dahin gratis mit Level 7); wer ihn schon hatte, behält ihn (Save.load_game).
-const HERO_PREMIUM := {"lilli": 550, "nerd": 1200, "biker": 1200, "fuenkchen": 550}
+## Mister Smoking (Kennung „agent“): 1.200 Edelsteine, entschieden am 07.12.2026.
+const HERO_PREMIUM := {"lilli": 550, "nerd": 1200, "biker": 1200, "fuenkchen": 550, "agent": 1200}
 ## Level, mit dem Fünkchen früher gratis kam: Spielstände, die es gewonnen haben, behalten ihn
 const FUENKCHEN_OLD_LEVEL := 7
 

@@ -4,7 +4,7 @@ extends RefCounted
 ## Namen und Werte sind Arbeitsstände und werden beim Balancing angepasst.
 
 const HERO_IDS := ["dusty", "iska", "brocken", "volta", "kalle", "margot", "lynx", "fritzi",
-	"fuenkchen", "pip", "rollo", "nova", "lilli", "nerd", "biker", "jaspa"]
+	"fuenkchen", "pip", "rollo", "nova", "lilli", "nerd", "biker", "jaspa", "agent"]
 
 ## Heldentyp: Start-Helden tragen den Anfang eines Kampfes. Verstärkungs-Helden sind als erster
 ## Held schwächer, werden aber stark, wenn sie im Kampf per Karte dazugerufen werden:
@@ -17,7 +17,9 @@ const HERO_TYPE := {"dusty": "start", "iska": "start", "brocken": "start", "kall
 	# Premium-Helden vom 30.11.2026: der Nerd verstärkt, der Biker trägt den Anfang
 	"nerd": "verstaerkung", "biker": "start",
 	# Jaspa (06.12.2026): verstärkt, wie Pip und Nova, die man auch über einen Modus freispielt
-	"jaspa": "verstaerkung"}
+	"jaspa": "verstaerkung",
+	# Mister Smoking (07.12.2026): verstärkt; sein Fadenkreuz hilft dem ganzen Team
+	"agent": "verstaerkung"}
 const REINFORCE_DAMAGE := 0.3
 const TEAM_AURA := 0.06
 
@@ -38,6 +40,11 @@ static func hero_type_name(id: String) -> String:
 		"verstaerkung": return "Verstärkung"
 		"hybrid": return "Start + Verstärkung"
 	return "Start-Held"
+
+
+## Rufname für kurze Zeilen („Tippe auf Dusty“): das erste Wort des Namens, oder der Eintrag „kurz“
+static func short_name(d: Dictionary) -> String:
+	return str(d.get("kurz", String(d["name"]).split(" ")[0]))
 
 
 static func hero_type_text(id: String) -> String:
@@ -222,6 +229,24 @@ const HEROES := {
 		"damage": 34.0, "interval": 0.75, "mag": 4, "reload": 1.5, "cost": 4,
 		"jumps": 1, "jump_share": 0.6, "jump_range": 3.0,
 		"heldin": true,
+	},
+	# Mister Smoking (Kennung „agent“, freigegeben 07.12.2026, Mockup „Agent Doppeltipp“): Modell
+	# tools/heroes/agent_premium.py, Angriff in battle/hero.gd („pistol“), Laser und Fadenkreuz in battle/agent_fx.gd.
+	# Doppeltipp: Jeder Schuss im Magazin sind zwei Kugeln kurz nacheinander (tap_gap), die zweite ist immer ein
+	# Volltreffer und setzt cross_t Sekunden lang das Fadenkreuz. Auf Gegner im Fadenkreuz landet das ganze Team
+	# öfter Volltreffer (cross_crit, je Stufe der Spezialfähigkeit noch einmal so viel).
+	# Premium-Held für 1.200 Edelsteine (MetaData.HERO_PREMIUM).
+	"agent": {
+		"name": "Mister Smoking",
+		"kurz": "Mr. Smoking",
+		"role": "Spezialist für Volltreffer",
+		"weapon": "Dienstpistole",
+		"blurb": "Zweimal kurz, der zweite sitzt. Sein Fadenkreuz zeigt dem Team das Ziel.",
+		"family": "pistol",
+		"color": Color(0.92, 0.24, 0.34),
+		"skin": Color(1.0, 0.8, 0.66),
+		"damage": 14.0, "interval": 0.8, "mag": 4, "reload": 1.5, "cost": 4,
+		"tap_gap": 0.14, "cross_t": 4.0, "cross_crit": 0.05,
 	},
 }
 

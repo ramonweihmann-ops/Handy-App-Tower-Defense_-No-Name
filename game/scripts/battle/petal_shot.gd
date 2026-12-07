@@ -18,6 +18,9 @@ var ammo_type := "normal"
 var dust_bonus := 0.0
 ## Bremse des Goldstaubs (Anteil), 0 = der Staub ist nur zu sehen
 var dust_slow := 0.0
+## Rosenblatt (Symbiose „Rosenkavalier“ mit Mister Smoking): rot, kleiner, ohne Goldstaub. Vor launch() setzen.
+var rose := false
+const ROSE := Color(0.91, 0.2, 0.29)
 
 var _from := Vector3.ZERO
 var _to := Vector3.ZERO
@@ -29,6 +32,7 @@ var _quad: MeshInstance3D
 var _trail: CPUParticles3D
 
 static var _mat: StandardMaterial3D
+static var _rose_mat: StandardMaterial3D
 
 
 static func _material() -> StandardMaterial3D:
@@ -43,12 +47,20 @@ static func _material() -> StandardMaterial3D:
 	return _mat
 
 
+## Dasselbe Blatt rot eingefärbt (Rosenblatt)
+static func _rose_material() -> StandardMaterial3D:
+	if _rose_mat == null:
+		_rose_mat = _material().duplicate()
+		_rose_mat.albedo_color = Color(1.0, 0.3, 0.38)
+	return _rose_mat
+
+
 ## Ein Blatt als flaches Bild, das sich drehen lässt (auch für den Blütensturm)
-static func make_quad(size: float) -> MeshInstance3D:
+static func make_quad(size: float, red := false) -> MeshInstance3D:
 	var q := Fx.inst(Fx.shared_mesh("petal_quad", func() -> Mesh:
 		var m := QuadMesh.new()
 		m.size = Vector2.ONE
-		return m), _material())
+		return m), _rose_material() if red else _material())
 	q.scale = Vector3.ONE * size
 	return q
 
@@ -67,7 +79,7 @@ func launch(battle_: Battle, from: Vector3, target_: Enemy, dmg_: float, crit_: 
 	_mid = (_from + _to) * 0.5 + Vector3(0, clampf(_len * 0.14, 0.5, 1.8), 0) + side * bend
 	_spin = Fx.vis_rng.randf_range(8.0, 14.0) * (1.0 if Fx.vis_rng.randf() < 0.5 else -1.0)
 	global_position = from
-	_quad = make_quad(SIZE)
+	_quad = make_quad(SIZE * (0.8 if rose else 1.0), rose)
 	add_child(_quad)
 	# zur Kamera drehen, damit man die Blattfläche sieht; danach dreht es sich um die eigene Achse
 	var cam := battle.camera
@@ -84,7 +96,7 @@ func launch(battle_: Battle, from: Vector3, target_: Enemy, dmg_: float, crit_: 
 	m.height = 0.09
 	m.radial_segments = 5
 	m.rings = 2
-	m.material = Fx.shared_glow(GOLD)
+	m.material = Fx.shared_glow(Color(1.0, 0.6, 0.66) if rose else GOLD)
 	_trail.mesh = m
 	_trail.direction = Vector3.UP
 	_trail.spread = 180.0
@@ -124,12 +136,16 @@ func _impact() -> void:
 			Fx.burst(battle, at, Color(1.0, 1.0, 1.0), 6, 3.0, 0.07, 0.3)
 		battle.apply_hit(target, hit, crit, ammo_type)
 		at = target.global_position
-	# Blatt zerplatzt in Goldstaub; der Staub bleibt kurz auf der Bahn liegen
-	Fx.burst(battle, _to, GOLD, 9, 2.6, 0.06, 0.4)
-	Fx.flash(battle, _to, Color(1.0, 0.93, 0.6), 0.55, 0.16)
-	if dust_slow > 0.0:
-		Hero.note("Goldstaub")
-	battle.gold_dust(Vector3(at.x, 0.0, at.z), 1.1, dust_slow, 2.0)
+	if rose:
+		# Rosenblatt: zerplatzt rot, ohne Goldstaub
+		Fx.burst(battle, _to, ROSE, 5, 2.2, 0.055, 0.35)
+	else:
+		# Blatt zerplatzt in Goldstaub; der Staub bleibt kurz auf der Bahn liegen
+		Fx.burst(battle, _to, GOLD, 9, 2.6, 0.06, 0.4)
+		Fx.flash(battle, _to, Color(1.0, 0.93, 0.6), 0.55, 0.16)
+		if dust_slow > 0.0:
+			Hero.note("Goldstaub")
+		battle.gold_dust(Vector3(at.x, 0.0, at.z), 1.1, dust_slow, 2.0)
 	# die Spur noch ausklingen lassen
 	_quad.visible = false
 	_trail.emitting = false

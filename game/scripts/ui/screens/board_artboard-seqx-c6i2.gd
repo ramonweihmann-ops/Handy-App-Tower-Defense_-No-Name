@@ -39,6 +39,7 @@ const ULT_TEXT := {
 	"nerd": ["Grüner Code-Regen fällt ", "5 Sekunden", " über das ganze Feld: alle Gegner nehmen Schaden und laufen 40 % langsamer.", "Mit dem 3. Stern regnet es 7 Sekunden"],
 	"biker": ["Die Kette glüht ", "6 Sekunden", " lang: dreifach schnelle Hiebe, jeder Getroffene fliegt zurück.", "Mit dem 3. Stern glüht sie 8 Sekunden"],
 	"jaspa": ["Ihr größter Splitter fliegt in die Gegner, zerspringt und schickt ", "8 Splitter", " los, die dreimal weiterspringen.", "Mit dem 3. Stern springen 12 Splitter los"],
+	"agent": ["Ein Laser aus seiner Uhr fährt ", "dreimal", " quer über die ganze Brücke. Jeder Durchgang trifft alle Gegner wie ein Volltreffer und setzt das Fadenkreuz.", "Mit dem 3. Stern hält das Fadenkreuz danach 8 Sekunden"],
 }
 ## Zwei Kampfkarten je Held: Name, Text vor, hervorgehoben, nach (aus dem Mockup)
 const CARDS := {
@@ -59,6 +60,7 @@ const CARDS := {
 	"nerd": [["Hack", "Jeder ", "6.", " Treffer hackt den Gegner: Er läuft 2 Sekunden rückwärts."], ["Copy & Paste", "Jeder ", "5.", " Schuss wird kopiert und trifft den nächsten Gegner."]],
 	"biker": [["Festgezurrt", "Jeder 3. Hieb wickelt die Kette um den Gegner: Er steht ", "1,5 Sekunden", " still."], ["Schwungmasse", "Jeder weitere Hieb auf denselben Gegner ", "+10 %", " Schaden."]],
 	"jaspa": [["Scharfe Kanten", "Mit jedem Sprung wird der Splitter schärfer: ", "+10 %", " Schaden je Sprung."], ["Zwillingsstern", "Jeder ", "5.", " Schuss sind zwei Splitter auf einmal."]],
+	"agent": [["Agentenuhr", "Beim Nachladen schießt die Uhr einen Betäubungspfeil: Der vorderste Gegner steht ", "1 Sekunde", " still."], ["Schwachstelle", "Gegner im Fadenkreuz verlieren ", "50 %", " ihrer Panzerung, für alle Helden."]],
 }
 const TEXT_SHADOW := "rgb(29, 107, 42) 0px 2px 0px"
 ## Fähigkeiten-Fenster und Symbolfeld darüber (Mockup-Punkte)

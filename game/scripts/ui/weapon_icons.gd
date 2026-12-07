@@ -47,6 +47,9 @@ static func svg(family: String) -> String:
 		"chain":
 			# drei Kettenglieder, abwechselnd gedreht
 			body = "<g fill=\"none\" stroke=\"#3a2470\" stroke-width=\"3.6\"><ellipse cx=\"5.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/><ellipse cx=\"16.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/></g><g fill=\"none\" stroke=\"%s\" stroke-width=\"1.7\"><ellipse cx=\"5.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/><ellipse cx=\"16.5\" cy=\"9\" rx=\"3.4\" ry=\"2.6\"/></g><rect x=\"7.6\" y=\"7.6\" width=\"6.8\" height=\"2.8\" rx=\"1.4\" fill=\"%s\" %s/>" % [METAL, METAL, STROKE]
+		"pistol":
+			# Dienstpistole von Mister Smoking: kompakte Pistole, rotes Fadenkreuz vor der Mündung
+			body = "<path d=\"M2 4.5h12.5l1.5 1.4V9H9.4l-.9 1.3L7.7 16H3.6l1-6.2H2z\" fill=\"%s\" %s/><rect x=\"4\" y=\"5.6\" width=\"8.5\" height=\"1.5\" rx=\"0.7\" fill=\"#5a6478\"/><g fill=\"none\" stroke=\"#e8324a\" stroke-width=\"1.3\" stroke-linecap=\"round\"><circle cx=\"18.2\" cy=\"7\" r=\"2.3\"/><path d=\"M18.2 3.3v1.6M18.2 9.1v1.6M14.5 7h1.6M20.3 7h1.4\"/></g>" % [METAL, STROKE]
 		"crossbow":
 			# Sternensplitter: vierzackiger Kristallstern in Cyan mit goldener Mitte (Jaspas Schüsse)
 			body = "<path d=\"M11 0.8 L13.1 6.9 L20.2 9 L13.1 11.1 L11 17.2 L8.9 11.1 L1.8 9 L8.9 6.9 Z\" fill=\"#25bdf2\" stroke=\"#0e4f7a\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M11 0.8 L13.1 6.9 L11 9 L8.9 6.9 Z M1.8 9 L8.9 6.9 L11 9 Z\" fill=\"#9fe9fd\"/><circle cx=\"11\" cy=\"9\" r=\"1.9\" fill=\"#ffd24a\" stroke=\"#0e4f7a\" stroke-width=\"0.8\"/>"

@@ -45,6 +45,8 @@ const SKILLS := {
 		["Schwungmasse", "Jeder weitere Hieb auf denselben Gegner +%d %% Schaden (höchstens fünfmal)."]],
 	"crossbow": [["Scharfe Kanten", "Mit jedem Sprung wird der Splitter schärfer: +%d %% Schaden je Sprung."],
 		["Zwillingsstern", "Jeder %d. Schuss sind zwei Splitter auf einmal."]],
+	"pistol": [["Agentenuhr", "Beim Nachladen schießt die Uhr einen Betäubungspfeil: Der vorderste Gegner steht %s still."],
+		["Schwachstelle", "Gegner im Fadenkreuz verlieren %d %% ihrer Panzerung, für alle Helden."]],
 }
 
 
@@ -145,6 +147,8 @@ static func skill_value(fam: String, n: int, lvl: int):
 		["chain", 2]: return 5 + 5 * lvl          # +10/15/20 % je Hieb, bis +50/75/100 %
 		["crossbow", 1]: return 5 + 5 * lvl       # +10/15/20 % je Sprung
 		["crossbow", 2]: return 6 - lvl           # jeder 5./4./3. Schuss
+		["pistol", 1]: return ["1 Sekunde", "1,5 Sekunden", "2 Sekunden"][lvl - 1]
+		["pistol", 2]: return 25 + 25 * lvl       # 50/75/100 % der Panzerung
 	return 0
 
 var magazine: Array[String] = []
@@ -187,6 +191,7 @@ const ULTS := {
 	"code": ["Systemabsturz", "Grüner Code-Regen fällt über das ganze Feld: alle Gegner nehmen Schaden und laufen 40 % langsamer.", 0.0],
 	"chain": ["Vollgas", "Die Kette glüht: dreifach schnelle Hiebe, jeder Getroffene fliegt zurück.", 6.0],
 	"crossbow": ["Prachtstück", "Ihr größter Splitter fliegt in die Gegner, zerspringt und schickt 8 Splitter los, die dreimal weiterspringen.", 0.0],
+	"pistol": ["Zugriff", "Ein Laser aus seiner Uhr fährt dreimal quer über die ganze Brücke. Jeder Durchgang trifft alle Gegner wie ein Volltreffer und setzt das Fadenkreuz.", 0.0],
 }
 const ULT_CD := 30.0
 const ULT_MAX := 3
@@ -233,8 +238,8 @@ func ult_cooldown() -> float:
 func activate_ult() -> bool:
 	if not ult_ready() or battle == null or not battle.running:
 		return false
-	if family() == "crossbow" and battle.pick_target() == null:
-		return false   # das Prachtstück braucht ein Ziel; ohne Gegner bleibt es geladen
+	if family() in ["crossbow", "pistol"] and battle.pick_target() == null:
+		return false   # Prachtstück und Zugriff brauchen ein Ziel; ohne Gegner bleiben sie geladen
 	var lvl := ult_level()
 	var power := 1.0 + 0.5 * (lvl - 1)
 	_ult_cd = ult_cooldown()
@@ -293,6 +298,8 @@ func activate_ult() -> bool:
 			pass   # Vollgas läuft über die Dauer: dreifach schnelle Hiebe (siehe _process), Rückstoß in _whip
 		"crossbow":
 			_prachtstueck(from, dmg, lvl)
+		"pistol":
+			_zugriff(dmg, lvl)
 		"sniper":
 			var strong: Array = battle.enemies.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.alive)
 			strong.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.hp > b.hp)
@@ -384,7 +391,7 @@ const FACE_CAMERA := false
 const SHOT_SOUND := {"revolver": "shot", "mg": "shot_light", "rocket": "launch", "tesla": "zap",
 	"cryo": "frost", "shotgun": "shot_heavy", "sniper": "shot_heavy", "flamer": "flame",
 	"beam": "zap", "drone": "shot_light", "cannon": "shot_heavy", "gravity": "whoosh", "petal": "whoosh",
-	"code": "zap", "chain": "whoosh", "crossbow": "shot_light"}
+	"code": "zap", "chain": "whoosh", "crossbow": "shot_light", "pistol": "shot_light"}
 
 
 func setup(id_: String, battle_: Battle) -> void:
@@ -482,6 +489,8 @@ func _process(delta: float) -> void:
 	if battle == null or not battle.running:
 		return
 	_update_ult(delta)
+	if is_instance_valid(_laser):
+		return   # Zugriff: solange der Laser läuft, führt er den Arm; Mister Smoking schießt nicht
 	if skill(2) > 0 and family() == "flamer":
 		_heat_t += delta
 		if _heat_t >= float(skill_value("flamer", 2, skill(2))):
@@ -506,13 +515,22 @@ func _process(delta: float) -> void:
 		_try_reload()
 		return
 	_shot_cd -= delta
-	var target := battle.pick_target()
+	var target := _pick_target()
 	if target == null:
 		return
 	_aim_at(target.global_position, delta)
 	if _shot_cd <= 0.0:
 		_fire(target)
 		_shot_cd = interval()
+
+
+## Ziel dieses Helden: der vorderste Gegner. Symbiose „Auftragsziel“: Lynx nimmt zuerst Gegner im Fadenkreuz.
+func _pick_target() -> Enemy:
+	if family() == "sniper" and sym("auftragsziel"):
+		var marked := battle.front_in_cross()
+		if marked:
+			return marked
+	return battle.pick_target()
 
 
 func _try_reload() -> void:
@@ -535,6 +553,8 @@ func _try_reload() -> void:
 	if meister("reload") and randf() < 0.3:
 		reload_left = 0.05
 	_pipe_glow = 1.0
+	if family() == "pistol" and skill(1) > 0:
+		_stun_dart()
 
 
 func _fire(target: Enemy) -> void:
@@ -547,10 +567,16 @@ func _fire(target: Enemy) -> void:
 	var cc := crit_chance()
 	if skill(2) > 0 and family() == "sniper" and target.is_boss():
 		cc += float(skill_value("sniper", 2, skill(2))) / 100.0   # Zielfernrohr
+	if target.in_cross():
+		cc += battle.cross_crit()   # Fadenkreuz von Mister Smoking: das ganze Team trifft hier öfter voll
 	var crit := randf() < cc
 	if crit and skill(2) > 0 and family() == "sniper" and target.is_boss():
 		note("Zielfernrohr")
-	var dmg := damage() * ((3.0 if meister("crit") else 2.0) if crit else 1.0)
+	if family() == "sniper" and sym("auftragsziel") and target.in_cross():
+		crit = true   # Auftragsziel: auf Gegner im Fadenkreuz landet Lynx immer einen Volltreffer
+		note("Auftragsziel")
+	var crit_mult := _crit_mult(target)
+	var dmg := damage() * (crit_mult if crit else 1.0)
 	# Meisterfähigkeit „Wuchttreffer“: jeder 4. Schuss dreifach
 	if meister("damage") and _shot_n % 4 == 0:
 		dmg *= 3.0
@@ -758,6 +784,25 @@ func _fire(target: Enemy) -> void:
 				note("Zwillingsstern")
 				for other in battle.spread_targets(1, target):
 					_shoot_star(from + Vector3(0.18, 0.06, 0), other, dmg, false, ammo_type)
+		"pistol":
+			# Doppeltipp: zwei Kugeln kurz nacheinander. Die erste trifft normal (mit der üblichen Chance voll), die
+			# zweite ist immer ein Volltreffer und setzt das Fadenkreuz. Fällt das Ziel vorher, nimmt sie den Vordersten.
+			_tap(from, target, dmg, crit, ammo_type)
+			var plain := dmg / (crit_mult if crit else 1.0)
+			var eid_p := target.get_instance_id()
+			get_tree().create_timer(float(data.get("tap_gap", 0.14)), false).timeout.connect(func() -> void:
+				if battle == null or not battle.running or not is_instance_valid(_muzzle):
+					return
+				var e := instance_from_id(eid_p) as Enemy
+				if e == null or not is_instance_valid(e) or not e.alive:
+					e = battle.pick_target()
+				if e == null:
+					return
+				Sfx.play("shot_light")
+				_tap(_muzzle.global_position, e, plain * _crit_mult(e), true, ammo_type)
+				_recoil = 1.0
+				_flash_t = 0.06
+				_shot_anim())
 	# Meisterfähigkeit „Doppelschuss“: jeder 3. Schuss trifft zusätzlich einen zweiten Gegner
 	if meister("rate") and _shot_n % 3 == 0 and not ult_active():
 		for other in battle.spread_targets(1, target):
@@ -774,6 +819,9 @@ func _fire(target: Enemy) -> void:
 				continue
 			if family() == "crossbow":
 				_shoot_star(from, other, maxf(dmg, damage()) * 0.8, false, ammo_type)
+				continue
+			if family() == "pistol":
+				_tap(from, other, maxf(dmg, damage()) * 0.8, false, ammo_type)
 				continue
 			battle.fire_bullet(from, other, maxf(dmg, damage()) * 0.8, false, ammo_type, 0, 34.0, 0.8)
 	battle.shot_style = ""
@@ -808,6 +856,147 @@ func _throw_petals(main: Enemy, n: int, dmg: float, crit: bool, ammo_type: Strin
 			p.dust_slow = slow
 			p.dust_bonus = bonus
 			p.launch(battle, from, e, dmg, crit and i == 0, ammo_type, (i - (ids.size() - 1) * 0.5) * 0.9))
+
+
+# --- Mister Smoking: Doppeltipp, Fadenkreuz, Agentenuhr, Zugriff -------------
+
+## Betäubungspfeil der Agentenuhr: Stillstand in Sekunden je Stufe
+const STUN_T := [1.0, 1.5, 2.0]
+## Zeit vom Heben des Arms bis zum Pfeil und Dauer der Armhaltung (wie im Mockup)
+const DART_DELAY := 0.45
+const DART_POSE := 0.85
+var _laser: AgentFx
+
+
+## Faktor eines Volltreffers: doppelt, als Meisterfähigkeit dreifach. Symbiose „Eiskalt erwischt“ (mit Kalle):
+## Mister Smoking trifft verlangsamte Gegner noch einmal so viel stärker.
+func _crit_mult(target: Enemy) -> float:
+	var m := 3.0 if meister("crit") else 2.0
+	if family() == "pistol" and sym("eiskalt") and is_instance_valid(target) and target.is_slowed():
+		m += 1.0
+	return m
+
+
+## So lange bleibt sein Fadenkreuz auf einem Gegner
+func cross_time() -> float:
+	return float(data.get("cross_t", 4.0))
+
+
+## Ort der Uhr am linken Handgelenk (GLB-Knoten „Watch“): von hier gehen Laser und Betäubungspfeil aus
+func watch_point() -> Vector3:
+	if _glb_watch and is_instance_valid(_glb_watch):
+		return _glb_watch.global_position
+	return _muzzle.global_position
+
+
+## Eine Kugel der Dienstpistole mit Leuchtspur: hell bei normalen Treffern, rot beim Volltreffer
+func _tap(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type: String) -> void:
+	var p := Projectile.new()
+	battle.add_child(p)
+	p.tracer = true
+	if crit:
+		p.tint = AgentFx.SHOT_RED
+	elif ammo_type == "normal":
+		p.tint = AgentFx.SHOT_PLAIN
+	p.on_hit = func(e: Enemy) -> void: _tap_hit(e, dmg, crit)
+	p.launch(battle, "bullet", from, target, dmg, crit, ammo_type, 34.0, 1.0)
+	# Hülse fliegt weg
+	Fx.burst(battle, from, Color("#e6a83d"), 1, 1.8, 0.03, 0.35)
+
+
+## Wirkung beim Einschlag (vor dem Schaden): Jeder Volltreffer aus seiner Pistole setzt das Fadenkreuz
+func _tap_hit(e: Enemy, dmg: float, crit: bool) -> void:
+	if battle == null:
+		return
+	var at := e.aim_point()
+	if not crit:
+		Fx.flash(battle, at, Color(1.0, 0.91, 0.65), 0.45, 0.12)
+		return
+	if sp() > 0:
+		note("Im Visier")
+	e.cross(cross_time(), sp() > 0)
+	if sym("eiskalt") and e.is_slowed():
+		note("Eiskalt erwischt")
+		Fx.flash(battle, at, Color(0.56, 0.85, 1.0), 1.1, 0.2)
+		Fx.burst(battle, at, Color(0.75, 0.92, 1.0), 6, 3.2, 0.07, 0.4)
+	else:
+		Fx.flash(battle, at, AgentFx.RED, 0.8, 0.16)
+		Fx.burst(battle, at, AgentFx.RED, 5, 2.6, 0.06, 0.3)
+	if sym("rosenkavalier"):
+		_rose_petals(e, dmg)
+
+
+## Symbiose „Rosenkavalier“ (mit Lilli): Der Volltreffer zerplatzt in drei Rosenblätter, die auf die nächsten
+## Nachbarn fliegen (höchstens 2,5 Felder weit) und dort 30 % des Treffers machen.
+func _rose_petals(e: Enemy, dmg: float) -> void:
+	var seen: Array[Enemy] = [e]
+	var from := e.aim_point()
+	for k in 3:
+		var n := battle.nearest_in_fields(e.global_position, 2.5, seen)
+		if n == null:
+			break
+		seen.append(n)
+		var p := PetalShot.new()
+		battle.add_child(p)
+		p.rose = true
+		p.launch(battle, from, n, dmg * 0.3, false, "normal", (k - 1) * 0.6)
+	if seen.size() > 1:
+		note("Rosenkavalier")
+		Fx.burst(battle, from, PetalShot.ROSE, 6, 2.4, 0.05, 0.3)
+
+
+## Talent „Agentenuhr“: Beim Nachladen hebt er den Arm mit der Uhr und schießt dem vordersten Gegner einen
+## Betäubungspfeil entgegen. Der Gegner steht 1 (1,5 / 2) Sekunden still.
+func _stun_dart() -> void:
+	var secs: float = STUN_T[clampi(skill(1), 1, 3) - 1]
+	_watch_pose(DART_POSE)
+	get_tree().create_timer(DART_DELAY, false).timeout.connect(func() -> void:
+		if battle == null or not battle.running or not is_instance_valid(_muzzle):
+			return
+		var e := battle.pick_target()
+		if e == null:
+			return
+		var from := watch_point()
+		Fx.flash(battle, from, Color(0.85, 1.0, 0.55), 0.5, 0.1)
+		Sfx.play("shot_light", 0.1, -5.0)
+		var p := Projectile.new()
+		battle.add_child(p)
+		p.tracer = true
+		p.tint = AgentFx.DART
+		p.on_hit = func(t: Enemy) -> void:
+			note("Agentenuhr")
+			t.stun(secs)
+			if battle:
+				Fx.flash(battle, t.aim_point(), AgentFx.DOZE, 0.7, 0.16)
+		p.launch(battle, "bullet", from, e, 0.0, false, "normal", 26.0, 0.8))
+
+
+## Superfähigkeit „Zugriff“: Laser aus der Uhr, dreimal von links nach rechts quer über die ganze Brücke
+## (AgentFx). Jeder Durchgang trifft alle Gegner wie ein Volltreffer und setzt das Fadenkreuz.
+func _zugriff(dmg: float, lvl: int) -> void:
+	_zugriff_cross = 6.0 + 1.0 * (lvl - 1)
+	_laser = AgentFx.new()
+	battle.add_child(_laser)
+	_laser.start(self, dmg)
+	_watch_pose(AgentFx.total_time() + 0.2)
+
+
+## Fadenkreuz nach dem Laser: 6 Sekunden, je Stufe der Superfähigkeit 1 Sekunde mehr
+var _zugriff_cross := 6.0
+
+
+## Ein Treffer des Lasers (von AgentFx gerufen, sobald der Strahl über den Gegner fährt)
+func zugriff_hit(e: Enemy, dmg: float) -> void:
+	if battle == null or not is_instance_valid(e) or not e.alive:
+		return
+	e.cross(_zugriff_cross, true)
+	battle.apply_hit(e, dmg * _crit_mult(e), true, "normal")
+
+
+## Der Laser ist durch: Arm wieder herunter, zurück in den Anschlag
+func zugriff_done() -> void:
+	_laser = null
+	_watch_t = minf(_watch_t, 0.01)
 
 
 # --- Nerd: Bitstrom ---------------------------------------------------------
@@ -1538,6 +1727,7 @@ func _build_model() -> void:
 	_anim = Models.player(_model)
 	if Models.is_v2(id):
 		_glb_muzzle = _model.find_child("Muzzle", true, false)
+		_glb_watch = _model.find_child("Watch", true, false)
 	# Lilli schwebt: zwischen den Würfen läuft „Idle“ mit Flügelschlag weiter (statt in der Zielhaltung zu stehen)
 	_idle_loop = bool(Models.hero_info(id).get("idle", false)) and _anim != null and _anim.has_animation("Idle")
 	if _idle_loop:
@@ -1548,8 +1738,8 @@ func _build_model() -> void:
 ## Zielhaltung: Schuss-Animation an der Stelle mit ausgestrecktem Arm anhalten.
 ## Kleine Schussbewegung: ein Stück der Schuss-Animation abspielen, dann zurück in die Zielhaltung.
 func _shot_anim() -> void:
-	if _anim == null:
-		return
+	if _anim == null or _watch_t > 0.0:
+		return   # solange der Arm mit der Uhr vorn ist, bleibt die Haltung stehen (die Pistole ist dabei im Anschlag)
 	if _glb_muzzle:
 		# Comic-Modell: „Shoot“ beginnt im Anschlag, Rückstoß und zurück (0,4 s)
 		_anim.play("Shoot")
@@ -1562,9 +1752,30 @@ func _shot_anim() -> void:
 
 
 var _idle_loop := false
+## Mister Smoking: so lange hält er den Arm mit der Uhr nach vorn (Bewegung „Watch“ des Modells)
+var _watch_t := 0.0
+var _glb_watch: Node3D
+
+
+## Arm mit der Uhr für so viele Sekunden nach vorn (Laser, Betäubungspfeil); danach zurück in den Anschlag
+func _watch_pose(duration: float) -> void:
+	if _anim == null or not _anim.has_animation("Watch"):
+		return
+	_watch_t = maxf(_watch_t, duration)
+	if _anim.current_animation != "Watch" or not _anim.is_playing():
+		_anim.speed_scale = 1.0
+		_anim.play("Watch", 0.12)
 
 
 func _settle_anim() -> void:
+	if _watch_t > 0.0:
+		_watch_t -= get_process_delta_time()
+		if _watch_t <= 0.0 and _anim:
+			# weich zurück: das Ende der Schussbewegung läuft aus und bleibt dann im Anschlag stehen
+			_anim.speed_scale = 1.0
+			_anim.play("Shoot", 0.15)
+			_anim.seek(0.22, true)
+		return
 	if _idle_loop:
 		if _anim.current_animation == "Shoot" and (not _anim.is_playing() or _anim.current_animation_position >= 0.38):
 			_anim.speed_scale = 1.0

@@ -457,3 +457,50 @@ Typ Verstärkung), `--ultcheck` (Prachtstück löst aus, sobald ein Ziel da ist)
 Scharfe Kanten, Zwillingsstern wirken), alle vier Symbiosen im Kampf ausgelöst, 82 % der Sprünge finden ein Ziel,
 Servertest (Heldenliste wie im Spiel), Bilder aus Kampf, Kartenwahl und Menüs. Auf einem echten Handy noch nicht
 gemessen.
+
+## Mister Smoking, der Agent: Premium-Held (07.12.2026)
+
+Siebzehnter Held, Kennung `agent`, Vorlage `Vorlage_Raw/Agent_Fliegerhund_v1`, Modell von Claude
+(`Vorlage_Raw/Agent_Modell_Claude`). Angriff und Fähigkeiten aus dem bewegten Mockup „Agent Doppeltipp“ (vom Nutzer
+freigegeben am 07.12.2026: „der laser sieht perfekt aus. Die Attacken passen beim Agent.“). Am selben Tag entschieden:
+Name „Mister Smoking“, Typ Verstärkung, Preis **1.200 Edelsteine** (`MetaData.HERO_PREMIUM`), vier Symbiosen mit
+Kalle, Lynx, Nerd und Lilli. Regel des Nutzers: Kein Held ersetzt einen anderen; er steht als eigener Held in der Liste.
+
+| Was | Mister Smoking |
+|---|---|
+| Daten (`GameData.HEROES`) | Spezialist für Volltreffer, Waffe „Dienstpistole“, Familie `pistol`, 14 Schaden je Kugel, Abstand 0,8 s, Magazin 4, Nachladen 1,5 s, zweite Kugel nach 0,14 s (`tap_gap`), Fadenkreuz 4 s (`cross_t`), +5 % Volltreffer fürs Team (`cross_crit`) |
+| Name | „Mister Smoking“, in kurzen Zeilen und auf der Sammlungskarte „Mr. Smoking“ (Eintrag `kurz`, `GameData.short_name`) |
+| Typ | Verstärkung |
+| Modell | `models/heroes_v2/agent.glb` (`tools/heroes/agent_premium.py`, 15 777 Dreiecke), Knoten `Muzzle` (Pistole) und `Watch` (Uhr am linken Handgelenk), Bewegung `Watch` für Pfeil und Laser |
+| Angriff | `Hero._fire` (Familie `pistol`), `Hero._tap`, `Hero._tap_hit`; Geschoss `battle/projectile.gd` mit Leuchtspur (`tracer`, `tint`, `on_hit`) |
+| Fadenkreuz | `Enemy.cross`, `Enemy.in_cross`; Bilder `fx/agent_fadenkreuz.png` und `fx/agent_fadenkreuz_gold.png` (`tools/fx/agent_fadenkreuz.py`) |
+| Laser | `battle/agent_fx.gd` (`AgentFx`), Shader `shaders/agent_bild.gdshader` und `shaders/agent_licht.gdshader` |
+| Menübilder | gemalte Vorlage `AGENT_VORN.png`, freigestellt (`tools/heroes/agent_freistellen.py`); die Uhr fehlt auf dem gemalten Bild noch |
+| Logos | **fehlen noch.** Auftrag an ChatGPT: `Vorlage_Raw/FAEHIGKEITEN_AGENT_FUER_CHATGPT.md` (vier Fähigkeiten, vier Symbiosen, Vorderansicht mit Uhr). Bis dahin zeigen die Karten ein Ersatzsymbol |
+
+**Doppeltipp:** Jeder Schuss im Magazin sind zwei Kugeln kurz nacheinander (0,14 s Abstand, 34 m/s). Die erste hat
+eine cremefarbene Leuchtspur und trifft normal, die zweite hat eine rote Leuchtspur und ist immer ein Volltreffer
+(doppelter Schaden). Fällt das Ziel durch die erste Kugel, nimmt die zweite den nächsten Gegner.
+
+**Fadenkreuz:** Jeder Volltreffer aus seiner Pistole setzt dem Gegner 4 Sekunden lang ein rotes Fadenkreuz auf (dreht
+sich langsam, verblasst in der letzten halben Sekunde, höchstens 2,6 Felder groß). Auf Gegner im Fadenkreuz landet
+jeder Held des Teams 5 % öfter Volltreffer. Ab Stufe 1 der Spezialfähigkeit hat das Fadenkreuz einen goldenen
+Innenring.
+
+| Fähigkeit | Wirkung (Stufe 1 / 2 / 3) |
+|---|---|
+| Spezial „Im Visier“ | das Fadenkreuz bringt dem Team +10 / +15 / +20 % Volltreffer statt +5 % |
+| Super „Zugriff“ | er streckt den linken Arm vor, die Uhr lädt 0,4 s, dann fährt ein roter Laser dreimal von links nach rechts quer über die ganze Brücke (je 0,7 s). Jeder Durchgang trifft jeden Gegner einmal wie ein Volltreffer und setzt das goldene Fadenkreuz für 6 / 7 / 8 s. Ohne Gegner bleibt die Superfähigkeit geladen; solange der Laser läuft, schießt er nicht |
+| Talent „Agentenuhr“ | beim Nachladen schießt die Uhr einen grünen Betäubungspfeil: Der vorderste Gegner steht 1 / 1,5 / 2 s still (gelber Ring, „Zzz“); Bosse kürzer, wie bei allen Haltewirkungen |
+| Talent „Schwachstelle“ | Gegner im Fadenkreuz verlieren 50 / 75 / 100 % ihrer Panzerung, für alle Helden (`Enemy._armor_now`) |
+
+| Symbiose (`CardRules.SYMBIOSES`) | mit | Wirkung |
+|---|---|---|
+| Eiskalt erwischt | Kalle | seine Volltreffer treffen verlangsamte Gegner dreifach statt doppelt (auch der Laser); der Treffer blitzt eisblau |
+| Auftragsziel | Lynx | Lynx nimmt zuerst den vordersten Gegner im Fadenkreuz und landet dort immer einen Volltreffer |
+| Datenleck | Nerd | fällt ein Gegner im Fadenkreuz, springt ein grünes Fadenkreuz in 0,32 s auf den nächsten Gegner ohne Fadenkreuz (höchstens 3 Felder) |
+| Rosenkavalier | Lilli | jeder Volltreffer aus seiner Pistole zerplatzt in drei rote Rosenblätter, die Nachbarn im Umkreis von 2,5 Feldern mit 30 % treffen (`PetalShot.rose`) |
+
+**Testschalter:** wie bei Jaspa (`--squad=agent,…`, `--symbiosen=eiskalt,auftragsziel,datenleck,rosenkavalier`,
+`--faehigkeiten=3`, `--spezial=1`, `--super=1`, `--bildfolge=anzahl,abstand`). Der automatische Test zählt, wie oft
+jede Wirkung ausgelöst hat (Zeile `FAEHIGKEITEN {…}`).

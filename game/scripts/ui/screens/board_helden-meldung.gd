@@ -27,6 +27,7 @@ const STRENGTH := {
 	"code": "Durchschlägt · hackt Gegner",
 	"chain": "Trifft zwei · hält fest",
 	"crossbow": "Springt von Gegner zu Gegner",
+	"pistol": "Zwei Schüsse · Fadenkreuz fürs Team",
 }
 ## Werte rechtsbündig in den Zeilen (rechter Innenrand) und Zeilenmitten (Mockup-Punkte)
 const VALUE_RIGHT := 338.0

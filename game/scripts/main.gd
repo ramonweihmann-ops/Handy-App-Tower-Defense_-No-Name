@@ -1650,11 +1650,12 @@ func _hero_cards(h: Hero) -> Array:
 		"code": ["Überlauf", "Jeder 4. Schuss ist eine große „1“, die in 3 Nullen zerfällt (je Stufe 1 weitere)", 3],
 		"chain": ["Rundumschlag", "Jeder 4. Hieb trifft alle Gegner vor ihm (je Stufe weiter)", 3],
 		"crossbow": ["Querschläger", "Der Splitter springt 1 Gegner weiter", 3],
+		"pistol": ["Im Visier", "Das Fadenkreuz bringt dem Team +5 % Volltreffer mehr", 3],
 	}
 	var sp: Array = special[h.family()]
 	stats.append(["special", sp[0], sp[1], sp[2]])
 	var ult: Array = Hero.ULTS[h.family()]
-	var ult_desc := "SUPERFÄHIGKEIT: %s\nTippe danach auf %s, um sie auszulösen." % [ult[1], String(d["name"]).split(" ")[0]]
+	var ult_desc := "SUPERFÄHIGKEIT: %s\nTippe danach auf %s, um sie auszulösen." % [ult[1], GameData.short_name(d)]
 	if h.ult_level() > 0:
 		ult_desc = "%s stärker, länger und schneller wieder bereit." % ult[0]
 	if CardRules.has("meister"):
@@ -1693,7 +1694,7 @@ func _hero_cards(h: Hero) -> Array:
 func _apply_hero_mod(h: Hero, mod: String) -> void:
 	h.mods[mod] = int(h.mods[mod]) + 1
 	if mod == "ult" and h.mods[mod] == 1:
-		hud.show_banner("Tippe auf %s: %s!" % [String(h.data["name"]).split(" ")[0], Hero.ULTS[h.family()][0]])
+		hud.show_banner("Tippe auf %s: %s!" % [GameData.short_name(h.data), Hero.ULTS[h.family()][0]])
 
 
 ## Symbiose-Karten: zwei Champions im Team, beide mit ihrer Spezialfähigkeit (CardRules.SYMBIOSES)

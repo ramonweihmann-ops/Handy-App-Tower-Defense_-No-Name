@@ -24,6 +24,12 @@ var style := ""
 const BEAM_STYLES := ["fuenkchen"]
 ## Diese Helden bekommen statt der (zu feinen) Bildfolge eine kräftige Leuchtspur, die mit dem Tempo länger wird
 const TRACER_STYLES := ["iska"]
+## Eigene Farbe der Kugel (Mister Smoking: roter Volltreffer, grüner Betäubungspfeil); sonst die Farbe der Munition
+var tint := Color(0, 0, 0, 0)
+## Leuchtspur hinter der Kugel, auch ohne gemalten Stil
+var tracer := false
+## Wirkung beim Einschlag, vor dem Schaden (Fadenkreuz setzen, betäuben); bekommt den getroffenen Gegner
+var on_hit := Callable()
 var _sprite: FxSprite
 ## Rauchfahne der 3D-Rakete (Fx3D), wird beim Einschlag stehen gelassen
 var _smoke: CPUParticles3D
@@ -58,7 +64,7 @@ func launch(battle_: Battle, kind_: String, from: Vector3, target_: Enemy, dmg_:
 	_last_target = target.aim_point()
 	_length = maxf(0.5, from.distance_to(_last_target))
 	global_position = from
-	var col: Color = AMMO_COLORS.get(ammo_type, AMMO_COLORS["normal"])
+	var col: Color = tint if tint.a > 0.0 else AMMO_COLORS.get(ammo_type, AMMO_COLORS["normal"])
 	if kind == "rocket":
 		# flache Raketenbahn (siehe _rocket_lift): höchstens gut 1 m über der geraden Linie
 		_arc = clampf(_length * 0.05, 0.35, 1.1)
@@ -82,7 +88,7 @@ func launch(battle_: Battle, kind_: String, from: Vector3, target_: Enemy, dmg_:
 				"width": _sprite_w, "length": _sprite_len * GROW_MIN,
 				"frames": int(gi.get("schleife_bilder", gi.get("frames", 1)))})
 			return
-	if style in TRACER_STYLES and FxSprite.enabled:
+	if (style in TRACER_STYLES and FxSprite.enabled) or tracer:
 		_make_tracer(col)
 		return
 	if kind == "rocket" and FxSprite.enabled and Fx3D.has(style):
@@ -172,7 +178,7 @@ func _make_tracer(col: Color) -> void:
 	add_child(_tracer)
 	# flach liegend (von oben gesehen), außen weicher Schein in zwei Stufen, innen ein schmaler heller Kern
 	# Schein kräftiger als die Kugelfarbe, damit er auch auf hellen Brücken (Eis, Wüste) absticht
-	var glow := col.lerp(Color(1.0, 0.45, 0.05), 0.25) if ammo_type == "normal" else col
+	var glow := col.lerp(Color(1.0, 0.45, 0.05), 0.25) if ammo_type == "normal" and tint.a <= 0.0 else col
 	var halo := Fx.inst(Fx.unit_box(), Fx.shared_glow(glow, 0.18))
 	halo.scale = Vector3(0.26, 0.02, 1.06)
 	_tracer.add_child(halo)
@@ -216,6 +222,12 @@ func _impact() -> void:
 	if kind == "rocket":
 		battle.explode(_last_target, splash, dmg, crit, ammo_type)
 	elif is_instance_valid(target) and target.alive:
+		if on_hit.is_valid():
+			on_hit.call(target)
+			if dmg <= 0.0:
+				# reine Wirkung ohne Schaden (Betäubungspfeil)
+				queue_free()
+				return
 		battle.apply_hit(target, dmg, crit, ammo_type)
 		if pierce > 0:
 			battle.pierce_behind(target, pierce, dmg * 0.6, ammo_type)

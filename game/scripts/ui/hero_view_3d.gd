@@ -128,6 +128,7 @@ const FACE := {
 	"lilli": Vector3(0.585, 0.19, 0.42),
 	"nerd": Vector3(0.6, 0.2, 0.42), "biker": Vector3(0.62, 0.2, 0.42),
 	"jaspa": Vector3(0.6, 0.2, 0.42),
+	"agent": Vector3(0.6, 0.2, 0.42),
 }
 
 

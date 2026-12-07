@@ -300,7 +300,7 @@ func clear() -> void:
 			h.queue_free()
 	heroes.clear()
 	for c in get_children():
-		if c is Projectile or c is PetalShot or c is CodeShot or c is ChainWhip or c is StarShot or c is CPUParticles3D:
+		if c is Projectile or c is PetalShot or c is CodeShot or c is ChainWhip or c is StarShot or c is AgentFx or c is CPUParticles3D:
 			c.queue_free()
 	_dust.clear()
 	_wells.clear()
@@ -623,6 +623,18 @@ func on_enemy_died(e: Enemy) -> void:
 				if not near.is_empty():
 					Fx.burst(self, e.aim_point(), Color(0.7, 0.95, 1.0), 12, 4.0, 0.07, 0.4)
 				break
+	# Datenleck (Mister Smoking mit Nerd): Fällt ein Gegner im Fadenkreuz, springt es auf den nächsten ohne Fadenkreuz
+	if e.in_cross() and symbioses.has("datenleck"):
+		var ag := agent()
+		if ag:
+			var marked: Array[Enemy] = []
+			for o in enemies:
+				if o.in_cross():
+					marked.append(o)
+			var nx := nearest_in_fields(e.global_position, 3.0, marked)
+			if nx:
+				Hero.note("Datenleck")
+				AgentFx.leak(self, e.aim_point(), nx, ag.cross_time(), ag.sp() > 0)
 	# Ersatzteile (Pip): jeder n-te besiegte Gegner lässt ein Schildstück fallen
 	for h in heroes:
 		if is_instance_valid(h) and h.family() == "drone" and h.skill(2) > 0:
@@ -780,6 +792,42 @@ func pick_target() -> Enemy:
 			best_z = e.position.z
 	_target_cache = best
 	_target_frame = frame
+	return best
+
+
+# --- Mister Smoking: Fadenkreuz ---------------------------------------------
+
+## Mister Smoking, wenn er im Team steht (Waffenfamilie „pistol“)
+func agent() -> Hero:
+	for h in heroes:
+		if is_instance_valid(h) and h.family() == "pistol":
+			return h
+	return null
+
+
+## So viel öfter landet das ganze Team Volltreffer auf Gegner im Fadenkreuz: Grundwert, je Stufe der
+## Spezialfähigkeit „Im Visier“ noch einmal so viel (als Meisterfähigkeit zwei Stufen mehr, siehe Hero.sp)
+func cross_crit() -> float:
+	var h := agent()
+	return float(h.data.get("cross_crit", 0.05)) * (1.0 + h.sp()) if h else 0.0
+
+
+## Talent „Schwachstelle“: Anteil der Panzerung, den Gegner im Fadenkreuz verlieren (für alle Helden)
+func cross_armor_cut() -> float:
+	var h := agent()
+	if h == null or h.skill(2) <= 0:
+		return 0.0
+	return float(Hero.skill_value("pistol", 2, h.skill(2))) / 100.0
+
+
+## Vorderster Gegner im Fadenkreuz (Symbiose „Auftragsziel“: Lynx nimmt ihn zuerst aufs Korn)
+func front_in_cross() -> Enemy:
+	var best: Enemy = null
+	var best_z := -INF
+	for e in enemies:
+		if e.ready_as_target() and e.in_cross() and e.position.z > best_z:
+			best = e
+			best_z = e.position.z
 	return best
 
 

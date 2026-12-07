@@ -37,7 +37,7 @@ const BOTTOM_PAD := 24.0
 const BG := {
 	"lynx": "violett", "dusty": "gold", "iska": "cyan", "margot": "rosa", "brocken": "cyan", "kalle": "cyan",
 	"fritzi": "gold", "volta": "cyan", "nova": "violett", "pip": "cyan", "rollo": "gold", "fuenkchen": "rosa",
-	"lilli": "violett", "nerd": "cyan", "biker": "violett", "jaspa": "violett",
+	"lilli": "violett", "nerd": "cyan", "biker": "violett", "jaspa": "violett", "agent": "rosa",
 }
 
 var _open: Array[String] = []
@@ -215,6 +215,8 @@ func _px(r: Rect2) -> Rect2:
 
 func _short_name(id: String) -> String:
 	var n := String(GameData.HEROES[id]["name"]).to_upper()
+	if MockPaint.text_width(n, "Fredoka", 700, 14) > OPEN_COL - 4.0 and GameData.HEROES[id].has("kurz"):
+		n = GameData.short_name(GameData.HEROES[id]).to_upper()   # Rufname, wenn der passt („MR. SMOKING“)
 	if MockPaint.text_width(n, "Fredoka", 700, 14) > OPEN_COL - 4.0:
 		n = n.get_slice(" ", n.get_slice_count(" ") - 1)
 	return n

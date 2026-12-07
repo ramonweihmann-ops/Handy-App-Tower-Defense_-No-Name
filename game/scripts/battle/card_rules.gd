@@ -79,6 +79,7 @@ const MEISTER_SPECIAL := {
 	"code": "der Überlauf zerfällt in noch einmal 1 Null mehr.",
 	"chain": "der Rundumschlag reicht noch einmal ein Stück weiter.",
 	"crossbow": "der Splitter springt noch 2 Gegner weiter.",
+	"pistol": "das Fadenkreuz bringt dem Team noch einmal +10 % Volltreffer.",
 }
 
 
@@ -95,6 +96,7 @@ const SYMBIOSE_SHORT := {
 	"schwerkraftbombe": "Sogbombe", "durchschlagsalve": "Doppelsalve", "reparaturwucht": "Flickwucht",
 	"sternenfeuer": "Sternenfeuer",
 	"polarstern": "Polarstern", "abpraller": "Abpraller", "sternenwirbel": "Sternenwirbel", "funkensprung": "Funkensprung",
+	"eiskalt": "Eiskalt", "auftragsziel": "Auftragsziel", "datenleck": "Datenleck", "rosenkavalier": "Rosenkavalier",
 }
 ## Symbiosen: zwei Waffenfamilien im Team, mindestens einer der beiden hat seine Spezialfähigkeit (Entscheidung 16.11.2026)
 const SYMBIOSES := {
@@ -121,4 +123,13 @@ const SYMBIOSES := {
 		"desc": "Springt ein Splitter in Novas Schwerkraftfeld, kreist er eine Runde durch das Feld und trifft alle Gegner darin. Danach springt er weiter."},
 	"funkensprung": {"a": "crossbow", "b": "tesla", "title": "Funkensprung",
 		"desc": "Beide springen weiter: Jaspas Splitter und Voltas Kettenblitz erreichen je 1 Gegner mehr."},
+	# Mister Smoking (freigegeben 07.12.2026)
+	"eiskalt": {"a": "pistol", "b": "cryo", "title": "Eiskalt erwischt",
+		"desc": "Volltreffer von Mister Smoking auf Gegner, die Kalle verlangsamt hat, treffen dreifach statt doppelt."},
+	"auftragsziel": {"a": "pistol", "b": "sniper", "title": "Auftragsziel",
+		"desc": "Lynx nimmt zuerst Gegner im Fadenkreuz aufs Korn und landet dort immer einen Volltreffer."},
+	"datenleck": {"a": "pistol", "b": "code", "title": "Datenleck",
+		"desc": "Fällt ein Gegner im Fadenkreuz, springt das Fadenkreuz auf den nächsten Gegner."},
+	"rosenkavalier": {"a": "pistol", "b": "petal", "title": "Rosenkavalier",
+		"desc": "Jeder Volltreffer aus seiner Pistole zerplatzt in drei Rosenblätter, die Nachbarn mit 30 % treffen."},
 }

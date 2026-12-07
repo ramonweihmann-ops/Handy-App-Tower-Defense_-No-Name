@@ -892,7 +892,7 @@ func _team_card(id: String) -> Button:
 	portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(portrait)
-	var nl := UiKit.label(String(d["name"]).split(" ")[0], 15, Color(1, 1, 1))
+	var nl := UiKit.label(GameData.short_name(d), 15, Color(1, 1, 1))
 	nl.clip_text = true
 	v.add_child(nl)
 	v.add_child(UiKit.label("Stufe %d" % Save.hero_level(id), 14, UiKit.C_GOLD))
