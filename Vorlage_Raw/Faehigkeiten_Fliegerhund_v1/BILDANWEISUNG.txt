@@ -1,0 +1,50 @@
+BILDANWEISUNG – Fliegerhund
+
+Dokumentation der Motiv- und Stilvorgaben der verwendeten Generierung. Nach Kontextwechsel rekonstruierte Arbeitsfassung, kein wortgetreues Protokoll sämtlicher Zwischenversuche.
+
+Gemeinsame Vorgabe: ein einzelnes quadratisches freigestelltes Spiel-Icon. Kräftige dunkellila Comic-Umrisse, satte freundliche Farben, weiche plastische Volumen, dezente Glanzlichter oben links, leichte Aufsicht. Wenige große Formen bei 56 Pixeln lesbar, etwa 8 Prozent Rand. Echter transparenter Hintergrund, kein Text, keine Buchstaben, keine Karte, kein Rahmen, kein Boden, kein äußerer Schatten. Schallbögen cremeweiß #FFF3D6 mit korallroter Kante #E8483C und dunkelroter Tiefe #A3261F, kein Orange als Hauptfarbe. Symbiosen: feine mintgrüne #7cf2c2 Kantenkontur statt diffuser Außenleuchtaura. Stilreferenz: bestehende Fähigkeiten und Symbiosen.
+
+bark_special.png
+Großes Wuff: drei Schallringe mit Pfote. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-e7453d1e-2a59-49df-88dd-e400f3d34f92.png
+
+bark_ult.png
+Ausraster: aufgeregter Corgikopf mit Bellbögen. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-0be0b6a7-b85d-4420-a5fd-268329e125af.png
+
+bark_skill1.png
+Kläffer: vier Schallbögen mit Tempopfeil. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-728a5925-586f-4748-9e26-1ffa8b04185a.png
+
+bark_skill2.png
+Wachhund: Schallbögen, Schild und zurückweichender Schleim. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-ac043e47-6601-4e7e-a015-58b9a0b90faf.png
+
+sym_huetehund.png
+Hütehund: Schalllasso, drei Schleime, Cowboyhut und Revolverkugel. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-4d26927a-e28d-466a-b9d2-91ec2b6caeda.png
+
+sym_wachdienst.png
+Wachdienst: Pfote, Fadenkreuz und zwei Kristallbolzen. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-794c8c9a-e7a6-44ed-9681-69cd03f71fea.png
+
+sym_feueralarm.png
+Feueralarm: Alarmglocke mit Schallbögen und Flammen. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-eeee6931-9c6d-43b4-bc20-55bd68757638.png
+
+sym_spuernase.png
+Spürnase: Hundenase, Zielkreis, Schnupperbögen und gerader grüner Strahl. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-c5938052-eb3f-48c9-a607-f2f1b2a98e51.png
+
+sym_schlittenhund.png
+Schlittenhund: Eisring, Frostpfote und Schneeflocken. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-102dbb3c-974c-4046-8f98-b8223a4157e5.png
+
+sym_donnerwetter.png
+Donnerwetter: Schallring mit umlaufendem Blitz. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-c2ea728b-bc00-49a0-8c00-4ae69f8b8a70.png
+
+sym_beifahrer.png
+Beifahrer: silberner Kettenhalbkreis, paralleler roter Schallbogen und Fliegerbrille. Klare räumliche Verbindung der Bestandteile; kein Portal, kein Sockel.
+Generierungsdatei: exec-ce51ff56-1c6d-4a81-8767-0e2f508f5348.png
+

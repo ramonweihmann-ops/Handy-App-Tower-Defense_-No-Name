@@ -1,0 +1,20 @@
+{
+  "name": "fliegerhund_einschlag",
+  "frames": 12,
+  "cols": 4,
+  "rows": 3,
+  "fps": 24,
+  "loop": false,
+  "anker": [
+    0.5,
+    0.5
+  ],
+  "groesse_m": 1.8,
+  "mischung": "alpha",
+  "frame_px": [
+    256,
+    256
+  ],
+  "alpha": "gerade, nicht vormultipliziert",
+  "notiz": "Am Trefferpunkt abspielen; Mitte bleibt frei."
+}
