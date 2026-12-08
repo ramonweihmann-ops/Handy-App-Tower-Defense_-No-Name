@@ -17,6 +17,8 @@ const ROW_TOP := 301.0
 const ROW_GAP := 8.0
 const TEXT_X := 102.0
 const TEXT_W := 162.0
+## Gemalter Teil des Pass-Symbols im Bild main_live_t7icon_4.webp (138 × 174 Punkte)
+const PASS_SRC := Rect2(24, 56, 91, 62)
 ## Lage in einer Zeile relativ zur Oberkante der Karte: kurz (eine Textzeile) und hoch (zwei)
 const ROW_SHORT := {"h": 68.0, "text": 14.0, "track": 38.0, "pts": 42.5, "btn": 14.0, "card": "card"}
 const ROW_TALL := {"h": 75.0, "text": 8.0, "track": 51.0, "pts": 46.0, "btn": 17.5, "card": "card_1"}
@@ -292,13 +294,14 @@ func draw_rows(ci: CanvasItem) -> void:
 		MockPaint.rrect(ci, Rect2(bx.position * s, bx.size * s), 9 * s, Color8(49, 39, 117), Color8(31, 26, 86))
 		if _pass_tex == null:
 			_pass_tex = load("res://ui_mock/taeglich/main_live_t7icon_4.webp")
-		var ts := _pass_tex.get_size()
-		var tw := 34.0
-		var th := tw * ts.y / ts.x
-		ci.draw_texture_rect(_pass_tex, Rect2(Vector2(bx.get_center().x - tw * 0.5, bx.position.y + 5.0) * s, Vector2(tw, th) * s), false,
-			Color(1, 1, 1, 0.5) if bool(r["claimed"]) else Color.WHITE)
-		# Belohnung (Battle-Pass-Punkte) auf dem Symbol
-		label(ci, "+%d" % int(r["points"]), Rect2(42, y + float(k["pts"]), 48, 14), "Fredoka", 800, 14, "rgb(255, 226, 122)",
+		# Nur den gemalten Teil des Bildes zeichnen (es hat oben und unten viel leeren Rand), damit Symbol und Zahl
+		# zusammen in der Mitte des Felds sitzen und nicht nach unten rutschen (Kommentar 08.12.2026)
+		var tw := 32.0
+		var th := tw * PASS_SRC.size.y / PASS_SRC.size.x
+		ci.draw_texture_rect_region(_pass_tex, Rect2(Vector2(bx.get_center().x - tw * 0.5, bx.position.y + 7.0) * s, Vector2(tw, th) * s),
+			PASS_SRC, Color(1, 1, 1, 0.5) if bool(r["claimed"]) else Color.WHITE)
+		# Belohnung (Battle-Pass-Punkte) unter dem Symbol
+		label(ci, "+%d" % int(r["points"]), Rect2(42, bx.position.y + 28.5, 48, 14), "Fredoka", 800, 14, "rgb(255, 226, 122)",
 			"center", "rgb(90, 42, 0) 0px 1px 0px, rgba(255, 200, 80, 0.3) 0px 0px 7px")
 		# Glückstag: Diese Mission bringt zusätzlich Kampfzellen (Zelle an der Ecke des Belohnungsfelds)
 		if int(r.get("cells", 0)) > 0:
