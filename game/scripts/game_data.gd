@@ -499,7 +499,8 @@ const WORLDS := [
 		"c1": Color(0.45, 0.10, 0.75), "c2": Color(0.98, 0.78, 0.30), "rim": Color(0.90, 0.45, 0.95)},
 ]
 const LEVELS_PER_WORLD := 5
-## Namen der Level, je Welt fünf (das fünfte ist der Boss).
+## Namen der Level, je Welt fünf (das fünfte ist der Boss und nennt den Boss, der dort wirklich kommt; teilen sich zwei
+## Welten einen Boss, nennt ihn die erste beim Namen und die zweite umschreibt ihn).
 const LEVEL_NAMES := [
 	["Erster Kontakt", "Glibber im Gang", "Tentakel-Alarm", "Panzer im Schleim", "Die Schleimmutter"],
 	["Stille Kolonie", "Schlurfende Schatten", "Krabbelnde Flut", "Die Brecher kommen", "Der Koloss erwacht"],
@@ -513,8 +514,8 @@ const LEVEL_NAMES := [
 	["Am Ereignishorizont", "Verzerrte Zeit", "Sturm der Tentakel", "Letzte Verteidigung", "Das Herz des Wurmlochs"],
 	["Grünes Dickicht", "Lianenpfad", "Schnappende Blüten", "Panzer im Laub", "Der Urwaldriese"],
 	["Über den Wipfeln", "Duftende Falle", "Blütenschwarm", "Brecher im Geäst", "Der Riese erwacht"],
-	["Brandung", "Korallengärten", "Tentakel im Riff", "Muschelpanzer", "Die Riffmutter"],
-	["Abtauchen", "Leuchtende Tiefe", "Druckwelle", "Brecher der Tiefe", "Der Tiefseekoloss"],
+	["Brandung", "Korallengärten", "Tentakel im Riff", "Muschelpanzer", "Die Tiefseekrake"],
+	["Abtauchen", "Leuchtende Tiefe", "Druckwelle", "Brecher der Tiefe", "Die Krake aus der Tiefe"],
 	["Rosa Funkeln", "Kristallregen", "Gläserne Horde", "Facettenpanzer", "Die Juwelenschnecke"],
 	["Schluchteingang", "Spiegelwände", "Glitzertentakel", "Splitterbrecher", "Der Edelsteingolem"],
 	["Aufwind", "Wirbelsturm", "Tentakel im Wind", "Donnerbrecher", "Die Sturmwolke"],
@@ -525,12 +526,12 @@ const LEVEL_NAMES := [
 	["Glänzende Kuppeln", "Turmwache", "Goldener Ansturm", "Goldpanzer", "Die Wolkeneule"],
 	["Leuchtende Hüte", "Sporenpfad", "Pilztentakel", "Panzer unterm Hut", "Die Pilzkönigin"],
 	["Dichte Sporen", "Husten und Niesen", "Sporenzombies", "Moderbrecher", "Der Pilzriese"],
-	["Stille Ruinen", "Mondlicht", "Tentakel im Gemäuer", "Ruinenbrecher", "Der Mondkoloss"],
-	["Knarrende Tore", "Flackernde Lichter", "Geisterzug", "Spukpanzer", "Die Geistermutter"],
+	["Stille Ruinen", "Mondlicht", "Tentakel im Gemäuer", "Ruinenbrecher", "Der Mondgeist"],
+	["Knarrende Tore", "Flackernde Lichter", "Geisterzug", "Spukpanzer", "Der Mondgeist spukt wieder"],
 	["Uralte Stufen", "Säulengang", "Tempelwächter", "Steinpanzer", "Der Tempelkoloss"],
-	["Verborgene Kammer", "Goldene Fallen", "Hüter der Tentakel", "Brecher des Heiligtums", "Die Hütermutter"],
-	["Treibende Wracks", "Schwerelos", "Trümmerzombies", "Wrackbrecher", "Der Trümmerkoloss"],
-	["Sog", "Gekrümmtes Licht", "Letzter Ansturm", "Panzer am Abgrund", "Der Schlundkoloss"],
+	["Verborgene Kammer", "Goldene Fallen", "Hüter der Tentakel", "Brecher des Heiligtums", "Der Koloss des Heiligtums"],
+	["Treibende Wracks", "Schwerelos", "Trümmerzombies", "Wrackbrecher", "Der Schlundwächter"],
+	["Sog", "Gekrümmtes Licht", "Letzter Ansturm", "Panzer am Abgrund", "Der Wächter am Abgrund"],
 	["Zerbrochene Schalen", "Zischen im Dunkeln", "Schwarm der Flatterer", "Schuppen aus Stein", "Die Schlangenkönigin"],
 	["Stufen zum Thron", "Wichte im Kristall", "Der Zirkel zischt", "Wächter des Throns", "Die Schlangenzauberin"],
 ]
