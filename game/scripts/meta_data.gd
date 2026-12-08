@@ -308,8 +308,9 @@ const MISSIONS := [
 const MISSIONS_PER_DAY := 3
 
 const PASS_SEASON := "Saison 1 · Schleim-Welt"
-## Saisonende (Unix-Zeit, 28.11.2026 00:00 UTC)
-const PASS_END := 1795824000
+## Saisonende (Unix-Zeit, 01.03.2027 00:00 UTC). Saison 1 läuft über den ganzen geschlossenen Test; einen Wechsel
+## der Saison von selbst gibt es noch nicht (offen bis zum richtigen Start).
+const PASS_END := 1803859200
 const PASS_LEVELS := 30
 const PASS_POINTS_PER_LEVEL := 100
 ## Punkte für einen gewonnenen Kampf

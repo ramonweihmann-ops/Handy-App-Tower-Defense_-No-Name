@@ -72,10 +72,19 @@ func queue_redraw_all() -> void:
 			(c as Control).queue_redraw()
 
 
+## Restzeit der Saison für die Kopfzeile; nach dem Ende steht dort kein „0 T · 0 Std“
+static func pass_end_text(left_s: int) -> String:
+	if left_s <= 0:
+		return "Saison beendet"
+	if left_s < 3600:
+		return "Endet in unter 1 Std"
+	return "Endet in %d T · %d Std" % [left_s / 86400, (left_s % 86400) / 3600]
+
+
 func bind() -> void:
 	set_text(SEASON_TEXT, MetaData.PASS_SEASON)
 	var left_s := maxi(0, MetaData.PASS_END - int(Time.get_unix_time_from_system()))
-	set_text(END_TEXT, "Endet in %d T · %d Std" % [left_s / 86400, (left_s % 86400) / 3600])
+	set_text(END_TEXT, pass_end_text(left_s))
 	var premium := bool(Save.data.get("pass_premium", false))
 	set_text("Premium freischalten", "Premium ist offen" if premium else "Premium freischalten")
 	var pb := button("premium")

@@ -301,6 +301,13 @@ func _run() -> bool:
 			m.open_battle_pass()
 			var bp = m._boards.back()
 			print("SMOKE battle pass: stufe ", save.pass_level(), " leuchtet ", bp.current_level(), " scroll bis ", bp.max_scroll())
+			# Restzeit der Saison: nach dem Ende kein „0 T · 0 Std“ (stand so im Spiel, als die Saison am 28.11. ablief)
+			if bp.pass_end_text(0) != "Saison beendet" or bp.pass_end_text(90000) != "Endet in 1 T · 1 Std" \
+					or bp.pass_end_text(1800) != "Endet in unter 1 Std":
+				print("SMOKE FEHLER: Restzeit im Battle Pass")
+			var pass_days := (MetaData.PASS_END - int(Time.get_unix_time_from_system())) / 86400
+			if pass_days < 21:
+				print("SMOKE HINWEIS: Die Battle-Pass-Saison endet in ", pass_days, " Tagen (MetaData.PASS_END)")
 			bp.claim(1)
 			bp.handle({"on": "claim_all"})
 			bp.handle({"on": "mission"})

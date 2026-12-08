@@ -110,11 +110,11 @@ class Rows:
 			_left(str(e["name"]), Vector2(112, top + 9), 17, "Fredoka", 700, "rgb(255, 247, 234)", "0px 2px 0px #1a0f3a")
 			# besiegte Gegner · Zeit
 			var x := 112.0
-			MpPaint.skull(self, Rect2(x * s, (top + 37.5) * s, 13 * s, 13 * s))
+			_icon("ic_skull", Vector2(x, top + 37.5))
 			x += 17.0
 			x = _left(str(int(e["kills"])) + " ", Vector2(x, top + 36), 12, "Nunito", 800, "rgb(255, 247, 234)")
 			x = _left("· ", Vector2(x, top + 36), 12, "Nunito", 800, "rgba(255, 247, 234, 0.6)")
-			MpPaint.clock(self, Rect2(x * s, (top + 37.5) * s, 13 * s, 13 * s))
+			_icon("ic_clock", Vector2(x, top + 37.5))
 			_left(MpData.time_text(float(e["secs"])), Vector2(x + 17, top + 36), 12, "Nunito", 800, "rgb(255, 247, 234)")
 			# Punkte rechtsbündig
 			var right := 376.0 - 12.0
@@ -129,9 +129,20 @@ class Rows:
 			var dt := ("+%d" % d) if d >= 0 else "−%d" % absi(d)
 			var dw := MockPaint.text_width(dt, "Fredoka", 700, 13)
 			_left(dt, Vector2(right - dw, top + 38), 13, "Fredoka", 700, "rgb(182, 255, 138)" if d >= 0 else "rgb(255, 176, 184)")
-			MpPaint.trophy(self, Rect2((right - dw - 16) * s, (top + 39.5) * s, 13 * s, 13 * s))
+			_icon("ic_trophy", Vector2(right - dw - 16, top + 39.5))
 		if view._crown:
 			view._crown.visible = true
+
+	## Symbol der Zeile (Totenkopf, Uhr, Pokal) als Bild aus dem Mockup, linke obere Ecke bei p. Die Symbole stehen
+	## nicht mehr fest im Zeilenbild: sie rücken mit den Zahlen mit (sonst standen Uhr und Pokal doppelt da, sobald
+	## eine Zahl kürzer oder länger war als im Mockup).
+	func _icon(id: String, p: Vector2) -> void:
+		var tex := _img(id)
+		if tex == null:
+			return
+		var ir := _img_rect(id)
+		var off := ir.position - view.live_rect(id).position
+		draw_texture_rect(tex, Rect2((p + off) * view.s, ir.size * view.s), false)
 
 	## Text linksbündig ab p; gibt das rechte Ende zurück
 	func _left(txt: String, p: Vector2, size: float, family: String, weight: int, color: String, shadow := "") -> float:
