@@ -23,6 +23,13 @@ static var _pending: Array[String] = []
 static var _queue: Array[String] = []
 const PARALLEL := 2
 static var _started := false
+## Ohne Fenster (automatische Tests) wird nichts im Hintergrund geladen, sondern Stück für Stück im Hauptfaden.
+## Grund: Der fensterlose Renderer der Engine verwaltet Texturen ohne Sperre (RID_PtrOwner<DummyTexture> in
+## servers/rendering/dummy/storage/texture_storage.h, Godot 4.7.2). Legt ein Hintergrund-Thread eine Textur an,
+## während das Menü selbst gerade eine lädt, meldet die Engine gelegentlich „Parameter "t" is null“, verliert eine
+## Textur („RID allocations … leaked at exit“) oder stürzt ab. Die Renderer auf den Geräten sperren selbst
+## (RID_Owner<Texture, true>), dort bleibt das Vorladen im Hintergrund. Nachweis: tools/texrace/.
+static var threaded := DisplayServer.get_name() != "headless"
 
 
 ## Einmal nach dem Start: alle Bilder der Hauptreiter im Hintergrund laden
@@ -69,7 +76,7 @@ static func _dir_images(dir: String) -> Array[String]:
 static func request(path: String) -> void:
 	if _held.has(path) or _pending.has(path) or not ResourceLoader.exists(path):
 		return
-	if ResourceLoader.has_cached(path):
+	if ResourceLoader.has_cached(path) or not threaded:
 		hold(path, load(path))
 		return
 	if ResourceLoader.load_threaded_request(path) == OK:
@@ -78,6 +85,13 @@ static func request(path: String) -> void:
 
 ## Jedes Bild einmal pro Bild abfragen (aus dem Menü); fertige übernehmen
 static func poll() -> void:
+	if not threaded:
+		# ohne Fenster: höchstens PARALLEL Bilder je Aufruf direkt laden, damit kein Bild lange hängt
+		for i in PARALLEL:
+			if _queue.is_empty():
+				break
+			request(_queue.pop_front())
+		return
 	while _pending.size() < PARALLEL and not _queue.is_empty():
 		request(_queue.pop_front())
 	if _pending.is_empty():

@@ -455,6 +455,10 @@ func _parse_args() -> void:
 			GameData.HP_GROWTH_EASY = float(arg.get_slice("=", 1))   # Labor: Lebenszuwachs Level 21–30
 		elif arg.begins_with("--wavegrow="):
 			GameData.WAVE_GROWTH_EASY = float(arg.get_slice("=", 1))   # Labor: Zuwachs je Welle Level 21–30
+		elif arg.begins_with("--bosstune="):
+			# Labor: Feinabstimmung einzelner Boss-Level ausprobieren, z. B. --bosstune=130:1.15,140:1.2
+			for pair in arg.get_slice("=", 1).split(","):
+				GameData.BOSS_TUNE[int(pair.get_slice(":", 0))] = float(pair.get_slice(":", 1))
 		elif arg.begins_with("--boss30="):
 			GameData.BOSS_TUNE_EASY[30] = float(arg.get_slice("=", 1))   # Labor: Boss-Level 30
 		elif arg.begins_with("--haerter="):

@@ -301,6 +301,9 @@ func _run() -> bool:
 			m.open_battle_pass()
 			var bp = m._boards.back()
 			print("SMOKE battle pass: stufe ", save.pass_level(), " leuchtet ", bp.current_level(), " scroll bis ", bp.max_scroll())
+			# ohne Fenster darf nichts im Hintergrund laden: der fensterlose Renderer verträgt das nicht (tex_cache.gd)
+			if DisplayServer.get_name() == "headless" and TexCache.threaded:
+				print("SMOKE FEHLER: Bilder werden im fensterlosen Test im Hintergrund geladen")
 			# Restzeit der Saison: nach dem Ende kein „0 T · 0 Std“ (stand so im Spiel, als die Saison am 28.11. ablief)
 			if bp.pass_end_text(0) != "Saison beendet" or bp.pass_end_text(90000) != "Endet in 1 T · 1 Std" \
 					or bp.pass_end_text(1800) != "Endet in unter 1 Std":
