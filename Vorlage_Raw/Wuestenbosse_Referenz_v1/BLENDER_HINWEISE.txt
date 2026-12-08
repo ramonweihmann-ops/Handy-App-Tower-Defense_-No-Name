@@ -1,0 +1,46 @@
+WÜSTENBOSSE – BAUVORLAGE FÜR CLAUDE
+
+LIEFERUMFANG UND VERBINDLICHKEIT
+Vier Konzeptbilder: je Boss Gesamtansichten und Detailblatt. Dies sind Bildvorlagen, keine fertigen Blender-Modelle und keine maßhaltigen technischen Zeichnungen. Kleine generative Abweichungen zwischen Ansichten nicht als zusätzliche Bauteile interpretieren. Die große Hauptansicht bestimmt Silhouette, Proportionen und Farbverteilung; Detailbilder erklären die Konstruktion. Rückseiten sind gestalterische Ergänzungen zur gelieferten Vorderansicht. Ein vorhandenes Skelett wurde nicht geprüft.
+
+GEMEINSAMER AUFBAU
+Zwei Arme und zwei Beine. Für diese Entwürfe drei kräftige Finger plus ein Daumen je Hand; vor Übernahme die Fingerstruktur des vorhandenen Spiel-Skeletts prüfen. Geometrie weitgehend spiegeln, nur Bandagenverlauf und kurze Stoffenden asymmetrisch. Kopf, Rumpf, Ober-/Unterarme, Hände, Becken, Ober-/Unterschenkel und Füße zuerst als große Volumen blocken. Erst danach Kleidung und Schmuck ergänzen. Keine gestapelten Kugeln und keine Röhren als Bandagen.
+
+Z nach oben; Modellfront für diese Vorlage nach -Y, X quer. Falls das Spiel andere Achsen verlangt, beim Export einheitlich umrechnen. Ursprung am Boden zwischen den Füßen. Die Bildgrößen verschiedener Blätter sind kein Größenvergleich. Größenverhältnis im Spiel nach bestehender Boss-Skalierung festlegen.
+
+KLEINER BOSS
+Kopf: großer abgerundeter Grundkörper. Dunkle Gesichtsmulde mit zwei flachen, schrägen gelben Augenflächen. Die obere Bandage bildet die schwere Braue, die untere verdeckt den Mund. Kein zusätzliches Gebiss. Fünf bis sieben breite Bandagenflächen reichen für die erkennbare Kopfschichtung. Die Bänder haben einen flachen Querschnitt, geringe Dicke und weich gefaste Ränder. Zwei kurze breite Enden links hinten fest anbinden; keine dünnen ausgefransten Fasern.
+Stirnschmuck: geschlossener goldener Reif, mittig dicke rautenförmige Fassung. Darin ein blauer Stein mit wenigen großen Facetten. Fassung liegt auf dem Bandagenkopf; nichts schwebt.
+Brust: dunkler Grundkörper unter zwei überkreuzten beigen Bandagen. Rostroter Schal als ein zusammenhängendes Volumen mit drei breiten Falten. Falten nicht als einzelne Würste aufsetzen. Der hintere Stoffteil bleibt kurz und hat wenige breite Kerben.
+Gürtel: braunes flaches Band mit wenigen Löchern, zentrale goldene Rautenschnalle mit blauem Stein. Zwei kurze Stoffteile vorn/hinten. Seitliche Bandagen schließen zum Becken auf. Keine zusätzlichen Taschen erfinden.
+Arme/Hände: beige Wicklungen auf Ober-/Unterarmen; Goldreifen am Handgelenk. Dunkle Handfläche und kurze kräftige Finger mit beigen Spitzen/Wicklungen. Handballen ausreichend groß halten, damit die Faust geschlossen lesbar bleibt.
+Beine/Füße: kurze kräftige Beine, breite ebene Sohlen. Dunkle Zehenvorderseite durch zwei flache Rillen unterteilen; keine einzelnen schmalen Zehen. Beige Bandage über den Fußrücken, Goldring oberhalb des Knöchels. Bewegungsraum zwischen Fuß und Schienbein erhalten.
+
+GROSSER BOSS
+Silhouette: deutlich breiterer Rumpf und größere Unterarme/Fäuste als beim kleinen Boss. Dunkelbrauner steinerner Grundkörper mit wenigen großen sandfarbenen Deckplatten; keine Unmenge einzelner Steine. Kanten runden, große Flächen ruhig halten.
+Kopf/Krone: dunkle Gesichtsmulde mit gelben Augen. Krone fest am Kopf, breite sandfarbene Stirnfassung mit orangegelbem Rautenstein. Wenige dicke nach oben verjüngte Steinfortsätze; Anzahl und Anordnung einmal anhand der großen Hauptansicht festlegen und für alle Ansichten unverändert verwenden. Keine schwebende Krone.
+Brust/Schal: ockerfarbener innerer Kragen und rostrotes äußeres Tuch. Drei große übereinanderliegende Falten, dunkle Brust darunter. Schulterbereiche frei genug für das Hochreißen der Arme halten. Kurze breite Stoffkerben statt feiner Fransen.
+Gürtel: braunes Band, zentrale orangegelbe Rautenfassung, kurzer rostroter Latz. Seitliche sandfarbene Beckenplatten oberhalb der Hüftbeugung platzieren. Latz darf beim Schritt nicht zwischen die Beine schneiden.
+Hände: sehr großer dunkler Handballen, drei Finger und Daumen. Sandfarbene Deckplatten auf Handrücken und Knöcheln als wenige eigene Bauteile. Gelbe Leuchtfugen am Handgelenk und zwischen wenigen Deckplatten. Die Hand muss auch ohne Leuchten als Faust lesbar bleiben. Bandagen am Unterarm sind breite flache Wicklungen, nicht viele schmale Seile.
+Füße: breite dunkle Grundform mit sandfarbenen vorderen Platten, ebene Sohle, geringe Zehentrennung. Schienbeinwicklungen in zwei bis drei breiten Lagen. Große Kontaktfläche zum Boden.
+
+MATERIALIEN
+Beige Bandagen, rostroter Stoff, dunkles Braun, Gold beim kleinen Boss beziehungsweise Sandstein beim großen. Kleine blaue Steine nur beim kleinen Boss; orangegelbe Steine und Leuchtfugen beim großen. Farbtöne aus den Hauptbildern aufnehmen, nicht aus leuchtenden Glanzlichtern.
+Stoff/Bandagen überwiegend matt, Stein mit sanftem Glanz, Gold deutlich glänzender. Kleine Farbunterschiede an Bandagenkanten über Textur; keine feinen Risse als Geometrie. Leuchten getrennt maskieren, damit die Stärke im Spiel angepasst werden kann. Schatten und Studiolicht nicht fest in die Grundfarbe einbacken.
+
+MODELLIERREIHENFOLGE
+1. Nur Grundkörper und Kamera; Frontsilhouette gegen Hauptbild prüfen.
+2. Kopf, Hände und Füße proportionieren; erst diese Lesbarkeit freigeben.
+3. Bandagen, Schal, Gürtel und Krone ergänzen. Große Überlappungen modellieren, kleine Falten später als Normal-/Farbdetail.
+4. Schmucksteine als einfache facettierte geschlossene Netze, Fassungen als getrennte Teile.
+5. Materialien und Leuchtflächen ergänzen. Erst danach zusätzliche Oberflächendetails.
+6. Skelettanbindung und Bewegungsproben; bei Bedarf verdeckte Geometrie entfernen und vereinfachte Detailstufen erstellen. Das Polygonbudget am vorhandenen Spielmodell orientieren, nicht pauschal an den Konzeptbildern.
+
+ANIMATION UND EFFEKTE
+Stirnreif/Krone am Kopf, Gürtel am Becken, starre Armreifen am jeweiligen Glied befestigen. Bandagen dehnen gemeinsam mit dem darunterliegenden Körper. Schal, Latz und Bandagenenden mit wenigen Hilfsknochen steuern; eine aufwendige Stoffsimulation ist nicht nötig.
+Langsamen Gang und beidseitiges Heben/Senken der Fäuste als erste Bewegungsproben verwenden. Schulter, Ellenbogen, Handgelenke, Hüftbeugung und Stoffüberschneidungen kontrollieren. Das ist eine Prüfvorgabe, kein bereits getesteter Animationssatz.
+Großer Boss: Sandwirbel separat vom Körper erstellen. Zwei offene, schmale geschwungene Bänder um eine gemeinsame Wurzel rotieren lassen, dazu etwa vier einfache Steinobjekte auf eigenen Umlaufbahnen. Kein dichter Partikelregen nötig. Effekte abschaltbar halten und nicht in das Körpernetz integrieren. Augen, Gürtel und Hände dürfen nicht dauerhaft verdeckt werden. Das Detailblatt unten rechts zeigt die Effektidee, keine exakt vorgeschriebene Umlaufbahn.
+
+KAMERAS UND ABNAHME
+Vorrang: von vorne oben auf den ankommenden Boss. Zuerst eine Kamera mit etwa 35 Grad Blicksenkung zur Horizontalen testen, danach 50 Grad; endgültig die tatsächliche Spielkamera verwenden. Zusätzlich Front, echte Draufsicht, Seite und Rückseite prüfen. Konzeptbilder sind nicht exakt orthografisch und daher nicht direkt als maßhaltige Blaupause verwendbar.
+Vor Feindetail die Figur in kleiner tatsächlicher Spielgröße rendern: Augen müssen getrennt, Kopf klar und Hände als große Formen lesbar sein. Ohne Effekte prüfen, anschließend mit Effekten. Stirn- und Gürtelschmuck bleiben zentriert; Falten dürfen das Gesicht nicht verdecken. Material-/Rig- und Leistungsprüfungen müssen am fertigen Modell in Blender und im Spiel erfolgen.
