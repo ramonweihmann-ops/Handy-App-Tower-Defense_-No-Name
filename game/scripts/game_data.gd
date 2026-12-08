@@ -575,8 +575,9 @@ static var HARD_BOSS_HP := 0.8
 ## Feinabstimmung der Boss-Level (Level -> Faktor auf das Leben aller Gegner dieses Levels).
 ## Boss-Level haben mehr und gemischtere Wellen; verloren wird meist mitten im Level, nicht am
 ## Boss. Die Welten sind unterschiedlich, ein gemeinsamer Wert trifft die Zielkurve nicht.
+## 130–155 am 08.12.2026 angehoben (docs/BALANCE_LAUF_2026-12-08.md): „durchschnitt“ gewann dort 75–100 % statt 35–55 %.
 static var BOSS_TUNE := {24: 0.7, 25: 0.7, 30: 0.85, 35: 0.92, 40: 1.05, 44: 0.85, 45: 0.92, 48: 0.85, 50: 0.6,
-	120: 0.85, 148: 0.85, 150: 0.65}
+	120: 0.85, 130: 1.4, 135: 1.25, 140: 2.1, 145: 1.75, 148: 0.85, 150: 1.35, 155: 1.8}
 
 
 static func world_of(level: int) -> int:
