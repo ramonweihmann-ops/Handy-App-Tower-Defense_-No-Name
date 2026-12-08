@@ -1,4 +1,4 @@
-# Aufträge für ChatGPT – Reihenfolge (Stand 02.12.2026)
+# Aufträge für ChatGPT – Reihenfolge (Stand 08.12.2026)
 
 Seit 30.11.2026 im Spiel: alle neu entworfenen Bosse (B1–B10), die Schlangenhöhle als Planet 16 und die Premium-Helden Lilli, Nerd und Biker (`docs/MONSTER_EINBAU.md`, `docs/HELDEN_UND_SCHUESSE.md`).
 
@@ -44,6 +44,8 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
 | M31 | Schlangenhöhle, Welt 31 „Schlangennest“: drei Monster (leicht, mittel, stark) | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, M31 | keine | **geliefert und freigegeben 27.11.2026, im Spiel seit 30.11.2026** |
 | M32 | Schlangenhöhle, Welt 32 „Thron der Zauberin“: drei Monster (leicht, mittel, stark) | `SCHLANGENHOEHLE_FUER_CHATGPT.md`, M32 | keine | **geliefert 27.11.2026, im Spiel seit 30.11.2026** |
 | F1 | Fliegerhund: vier Fähigkeiten-Logos, sieben Symbiose-Motive, Bell-Effekt (Schallring) | `FAEHIGKEITEN_FLIEGERHUND_FUER_CHATGPT.md` | keine | Auftrag geschrieben 06.12.2026; dritte Fähigkeit und Symbiosen sind Vorschläge von Claude, Freigabe im Mockup steht noch aus |
+| A1 | Mister Smoking: vier Fähigkeiten-Logos, vier Symbiose-Motive, gemalte Vorderansicht mit Uhr | `FAEHIGKEITEN_AGENT_FUER_CHATGPT.md` | keine | **geliefert 08.12.2026** (`Faehigkeiten_Agent_v1`), geprüft und im Spiel (`game/ui/karten/pistol_*.webp`, `sym_eiskalt|auftragsziel|datenleck|rosenkavalier.webp`, Menübilder aus `AGENT_VORN_UHR.png`) |
+| S1 | Titelbild für den Eintrag bei Google Play (1024 × 500, ohne Schrift, zwei Fassungen) | `STORE_TITELBILD_FUER_CHATGPT.md` | keine | Auftrag geschrieben 08.12.2026, **offen**, Lieferung nach `Store_Titelbild_v1/` |
 
 | P13–15 | Planeten Geistermond, Tempelplanet, Schwarzes Loch (Welten 25–30): Turnaround je Monster und Boss nach den Entwürfen vom 09.11. | `PLANETEN_13_15_FUER_CHATGPT.md` | keine | nur noch bei Bedarf: Claude hat alle zwölf Figuren am 01.12.2026 direkt nach den Entwürfen neu gebaut (`tools/monster/geistermond*.py`, `tempelplanet.py`, `schlund*.py`), Abstimmung im Mockup läuft; noch nicht im Spiel |
 
@@ -58,3 +60,19 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
 - Neue Erfolgsmeldung (`Neue_Erfolgsmeldung`, freigegeben 03.11.2026): **erledigt** am 06.12.2026 (Commit 4c6d36e): Weltraum-Hintergrund, grünes Schild, schwebende Plattform, gemalte Motive, Kasten „Serie“, Kartenfortschritt beim Helden; alle Bilder baut `tools/erfolg/erfolg_bauen.py` aus der Vorlage. Offen: Drehfolgen der Motive (angekündigt)
 - Event-Reiter: **erledigt**, im Shop seit 0.10.38
 - Mehrspieler, Ranglisten und Überleben: Konzept und Mockups durch Claude (`docs/MULTIPLAYER.md`), danach Einbau
+- **Vorgemerkt am 08.12.2026 (Entwürfe des Nutzers, bisher nur im Gespräch mit Claude gezeigt, noch nicht im Repository):**
+  zwei neue Karten (Planeten) und ein neuer Held. Zurückgestellt bis nach den offenen Punkten für den Livegang;
+  danach zuerst die Sand-Karte, dann die Spinnen-Karte, der Held als Letztes.
+  - Sand-Karte, beide gehören zusammen: Mumie (Leinenbinden, roter Schal, goldene Reife, blauer Stein an Stirn und
+    Gürtel, gelb leuchtende Augen) und Sandkoloss (Felsbrocken mit Binden, Steinkrone mit gelbem Kristall, glühende
+    Fäuste, Sandwirbel). Der Nutzer lässt beide seit dem 08.12. von ChatGPT in unseren Comic-Stil umzeichnen.
+  - Spinnen-Karte: Kristallspinne (dunkler Fels, violette Kristalle auf dem Rücken, leuchtendes Netzmuster, sechs Augen,
+    helle Klauen, Totenkopf im Netz an der Seite) und eine zweite, kleinere Spinne (Entwurf liegt Claude noch nicht vor).
+  - Held: Wikinger (Hörnerhelm, blonder Zopfbart, Fellkragen, blaues Hemd, Rundschild, Axt).
+  - Die Entwürfe stammen von außen, deshalb werden alle erst in den eigenen Comic-Stil umgezeichnet (dabei Herkunft und
+    Bildrechte klären). Für den Bau gebraucht: je Figur vorn, Seite, hinten wie bei `PLANETEN_13_15_FUER_CHATGPT.md` und
+    `JASPA_FUER_CHATGPT.md`; je Karte außerdem Schlachtfeld mit Brücke, Planetensymbol und die kleineren Gegner je Welt
+    wie bei `SCHLANGENHOEHLE_FUER_CHATGPT.md`. Von Claude ist dafür noch kein Auftrag geschrieben.
+  - Zu beachten: Sand und Stein gibt es schon zweimal: die Sternenwüste (Welt 7, Boss Nashorn-Krieger) und den
+    Tempelplaneten (Planet 14 mit Steinwächter, Skarabäus und Tempelkoloss). Sand-Karte und Sandkoloss müssen sich davon
+    klar unterscheiden, zum Beispiel als Grabkammer oder Pyramiden bei Nacht. Namen, Werte, Fähigkeiten und Preise legt der Nutzer später fest.

@@ -475,8 +475,8 @@ Kalle, Lynx, Nerd und Lilli. Regel des Nutzers: Kein Held ersetzt einen anderen;
 | Angriff | `Hero._fire` (Familie `pistol`), `Hero._tap`, `Hero._tap_hit`; Geschoss `battle/projectile.gd` mit Leuchtspur (`tracer`, `tint`, `on_hit`) |
 | Fadenkreuz | `Enemy.cross`, `Enemy.in_cross`; Bilder `fx/agent_fadenkreuz.png` und `fx/agent_fadenkreuz_gold.png` (`tools/fx/agent_fadenkreuz.py`) |
 | Laser | `battle/agent_fx.gd` (`AgentFx`), Shader `shaders/agent_bild.gdshader` und `shaders/agent_licht.gdshader` |
-| Menübilder | gemalte Vorlage `AGENT_VORN.png`, freigestellt (`tools/heroes/agent_freistellen.py`); die Uhr fehlt auf dem gemalten Bild noch |
-| Logos | **fehlen noch.** Auftrag an ChatGPT: `Vorlage_Raw/FAEHIGKEITEN_AGENT_FUER_CHATGPT.md` (vier Fähigkeiten, vier Symbiosen, Vorderansicht mit Uhr). Bis dahin zeigen die Karten ein Ersatzsymbol |
+| Menübilder | gemalte Vorlage mit Uhr `Vorlage_Raw/Faehigkeiten_Agent_v1/AGENT_VORN_UHR.png` (ChatGPT, 08.12.2026), freigestellt mit `tools/heroes/agent_freistellen.py`; daraus `ui/portraits/agent.webp` (800 px hoch), `ui/heroes2d/agent.png` (418 px hoch), `ui/avatars/agent.png` (256 px, Kopfausschnitt) |
+| Logos | acht Motive von ChatGPT (08.12.2026) aus `Vorlage_Raw/Faehigkeiten_Agent_v1/`, auf 320 px WebP verkleinert: `ui/karten/pistol_special|ult|skill1|skill2.webp`, `ui/karten/sym_eiskalt|auftragsziel|datenleck|rosenkavalier.webp`. Auftrag: `Vorlage_Raw/FAEHIGKEITEN_AGENT_FUER_CHATGPT.md`. In der Kartenwahl und im Detailfeld im Spiel geprüft |
 
 **Doppeltipp:** Jeder Schuss im Magazin sind zwei Kugeln kurz nacheinander (0,14 s Abstand, 34 m/s). Die erste hat
 eine cremefarbene Leuchtspur und trifft normal, die zweite hat eine rote Leuchtspur und ist immer ein Volltreffer
@@ -529,17 +529,17 @@ am unteren Rand. Seine Werte bleiben, wie sie freigegeben sind. Die Stichprobe i
 Diese Zahlen lassen sich nicht mit der Jaspa-Tabelle vom Vormittag vergleichen: Dort gewann Dusty Jo 7 von 18
 Kämpfen, hier 16 von 18. Welcher Unterschied im Aufruf oder bei den Zufallswerten das erklärt, ist nicht geklärt.
 
-**Befund außerhalb dieses Helden:** Der Testlauf im Modus Überleben (`scripts/test.sh`, Station 30, Seed 1) endet
-nach rund 90 Sekunden in Stufe 1 mit einem Helden und 2 Karten; zur Zeit der Abstimmung des Modus waren es rund
-940 Sekunden bis in die Endphase. Das ist schon auf dem Stand vor Mister Smoking so (Commits `6153562` und `340b11a`)
-und hängt nicht vom Starthelden ab. Die Testreihe meldet es nicht, weil sie nur prüft, dass der Lauf endet. Ursache
-offen.
+**Kurzer Überleben-Testlauf (geklärt am 08.12.2026, kein Fehler):** Der Testlauf im Modus Überleben
+(`scripts/test.sh`, Station 30, Seed 1) endete nach rund 90 Sekunden in Stufe 1 mit einem Helden. Das war schon bei der
+Abstimmung des Modus so (Commit `ef337cb`: 123 s): Der Aufruf lief ohne Spielerprofil, also mit einem neuen Spielstand
+und einem Helden auf Station 30. Mit dem Profil „durchschnitt“ hält der Lauf 443 s (7:23) mit drei Helden, genau wie
+am 03.12. gemessen (`docs/WETTBEWERB.md`). Der Test läuft jetzt mit diesem Profil und schlägt unter 300 s an.
 
 **Geprüft:** `scripts/test.sh` vollständig grün (Zeilen „SMOKE agent“: gesperrt ohne Edelsteine, Kauf für 1.200, Typ
 Verstärkung; „SMOKE mister smoking“: Name, Karten, Symbiosen, Preis), Servertests 32 von 32 (Heldenliste wie im
 Spiel), alle Wirkungen im Kampf ausgelöst (Zähler aus zwei Läufen auf Level 12: Agentenuhr 10, Im Visier 54,
 Schwachstelle 82, Eiskalt erwischt 32, Rosenkavalier 26, Datenleck 35, Auftragsziel 21), Bilder aus Kampf (Doppeltipp,
 Fadenkreuz, Betäubungspfeil, Laser auf heller und dunkler Brücke, Rosenblätter), aus der Kartenwahl im Kampf
-(Fähigkeits- und Symbiosekarten mit Ersatzsymbol) und aus den Menüs (Sammlung, Heldenfenster, „Held aufleveln“).
+(Fähigkeits- und Symbiosekarten, seit dem 08.12. mit den Logos von ChatGPT) und aus den Menüs (Sammlung, Heldenfenster, „Held aufleveln“).
 Auf einem echten Handy noch nicht gemessen.
 
