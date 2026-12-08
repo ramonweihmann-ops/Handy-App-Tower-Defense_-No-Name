@@ -1,0 +1,106 @@
+{
+  "pistol_special": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      45,
+      41,
+      467,
+      471
+    ],
+    "ecken_alpha": 0
+  },
+  "pistol_ult": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      41,
+      48,
+      471,
+      464
+    ],
+    "ecken_alpha": 0
+  },
+  "pistol_skill1": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      47,
+      41,
+      464,
+      471
+    ],
+    "ecken_alpha": 0
+  },
+  "pistol_skill2": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      41,
+      54,
+      471,
+      458
+    ],
+    "ecken_alpha": 0
+  },
+  "sym_eiskalt": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      48,
+      41,
+      463,
+      471
+    ],
+    "ecken_alpha": 0
+  },
+  "sym_auftragsziel": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      41,
+      47,
+      471,
+      465
+    ],
+    "ecken_alpha": 0
+  },
+  "sym_datenleck": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      41,
+      41,
+      471,
+      471
+    ],
+    "ecken_alpha": 0
+  },
+  "sym_rosenkavalier": {
+    "groesse": [
+      512,
+      512
+    ],
+    "motivbereich": [
+      42,
+      41,
+      469,
+      471
+    ],
+    "ecken_alpha": 0
+  }
+}
