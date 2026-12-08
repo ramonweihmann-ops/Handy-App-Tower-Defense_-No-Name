@@ -2,8 +2,7 @@ extends MockScreen
 ## Spielmodi (Mockup „Spielmodi · Auswahl“), geöffnet über die Kachel „Modi“ im Hauptbildschirm:
 ## Multiplayer (4 Kommandanten), Überleben (im Mockup noch „Universumsode“, seit 03.12.2026 spielbar ab Level 25),
 ## Weltraumschlacht (kommt bald).
-## Dazu der Knopf „Testkarte“ (Werkzeug zum Testen, nicht im Mockup; solange der Nutzer der einzige Tester
-## ist, immer sichtbar).
+## Dazu der Knopf „Testkarte“ (Werkzeug zum Testen, nicht im Mockup; nur mit Save.dev_tools sichtbar).
 
 var _test_btn: Button
 
@@ -31,7 +30,7 @@ func bind() -> void:
 	var best := Save.survival_best()
 	set_text("Welle 23", SurvivalData.time_text(best) if best > 0.0 else "–")
 	set_text("Preis ab Welle 30 ›", "Werkstatt ›" if open else "ab Level %d" % SurvivalData.UNLOCK_LEVEL)
-	if _test_btn == null:
+	if _test_btn == null and Save.dev_tools:
 		_test_btn = Button.new()
 		_test_btn.text = "TESTKARTE"
 		_test_btn.focus_mode = Control.FOCUS_NONE

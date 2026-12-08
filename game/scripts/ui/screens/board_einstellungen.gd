@@ -4,10 +4,68 @@ extends ComicWindow
 ## (Schalter), Darstellung Hoch/Sparsam, Kampfeffekte Neu/Bisher, Testkonto (zwei getrennte Spielstände), Spielstand
 ## zurücksetzen, nach Updates suchen, Version. Die Schalter kommen aus zwei Export-Zuständen: „main“ (alles an bzw. die
 ## erste Wahl) und „aus“ (alles aus bzw. die zweite Wahl). „Datenschutz“ kommt erst mit dem Online-Modus.
+## Der Abschnitt „Testphase“ (Testkonto) ist ein Testwerkzeug: ohne Save.dev_tools fehlt er, das Fenster ist entsprechend
+## niedriger. Siebenmal auf die Versionszeile tippen zeigt oder versteckt die Testwerkzeuge.
+
+## Abschnitt „Testphase“ im Mockup: von über der Überschrift bis über die Überschrift „Konto“ (Mockup-Punkte)
+const TEST_TOP := 449.0
+const TEST_END := 556.0
+## So oft auf die Versionszeile tippen, mit höchstens so viel Abstand (Sekunden)
+const SECRET_TAPS := 7
+const SECRET_GAP := 1.5
+const VERSION_TEXT := "Version 0.10.57 · Stand 03.12.2026, 18:08"
+
+var _taps := 0
+var _last_tap := 0.0
 
 
 func _init(m: MainMenu) -> void:
 	super("einstellungen", m)
+
+
+func _ready() -> void:
+	super()
+	if not Save.dev_tools:
+		for key in ["TESTPHASE", "Testkonto", "Zwei getrennte Spielstände"]:
+			hide_text(key)
+		for key in ["accA", "accB"]:
+			var b := button(key)
+			if b:
+				b.visible = false
+		stretch(TEST_END, TEST_TOP - TEST_END)
+	# unsichtbare Fläche über der Versionszeile für den versteckten Schalter
+	var r: Array = text_info(VERSION_TEXT).get("lines", [{"rect": [76, 697, 237, 16]}])[0]["rect"]
+	var tap := Control.new()
+	tap.mouse_filter = Control.MOUSE_FILTER_STOP
+	tap.gui_input.connect(_on_version_input)
+	place_at(tap, Rect2(60.0, float(r[1]) - 8.0, 270.0, float(r[3]) + 16.0), true)
+
+
+func _on_version_input(e: InputEvent) -> void:
+	var mb := e as InputEventMouseButton
+	var st := e as InputEventScreenTouch
+	if (mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT) or (st and st.pressed):
+		secret_tap()
+
+
+## Ein Tipp auf die Versionszeile; nach SECRET_TAPS schnellen Tipps wechseln die Testwerkzeuge
+func secret_tap() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	_taps = _taps + 1 if now - _last_tap <= SECRET_GAP else 1
+	_last_tap = now
+	if _taps < SECRET_TAPS:
+		return
+	_taps = 0
+	var was_full := Save.account == "voll"
+	Save.set_dev_tools(not Save.dev_tools)
+	var m := menu
+	close()
+	if m:
+		if was_full and Save.account != "voll":
+			m.selected_level = Save.max_level()
+			m.show_tab("kampf")
+		m.open_settings()
+		m.toast("Testwerkzeuge sind jetzt sichtbar" if Save.dev_tools else "Testwerkzeuge sind jetzt versteckt")
 
 
 func bind() -> void:
@@ -26,8 +84,8 @@ func bind() -> void:
 	var ver := "Version %s" % (str(up.current_name) if up else "?")
 	if up and str(up.current_stamp) != "":
 		ver += " · Stand %s" % up.current_stamp
-	set_text("Version 0.10.57 · Stand 03.12.2026, 18:08", ver)
-	fit_text("Version 0.10.57 · Stand 03.12.2026, 18:08", 300.0)
+	set_text(VERSION_TEXT, ver)
+	fit_text(VERSION_TEXT, 300.0)
 
 
 ## Knopf wie im Zustand „main“ (an / erste Wahl) oder „aus“ (aus / zweite Wahl)

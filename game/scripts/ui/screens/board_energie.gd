@@ -1,7 +1,13 @@
 class_name EnergyBoard
 extends ComicWindow
 ## Fenster „Energie“ nach dem freigegebenen Mockup „Energie“ (Export ui_mock/energie): Stand mit Balken, Zeit bis zur
-## nächsten Energie, Regeln, „Auffüllen“ für Edelsteine und (Testphase) kostenlos auffüllen.
+## nächsten Energie, Regeln, „Auffüllen“ für Edelsteine und (Testwerkzeug, nur mit Save.dev_tools) kostenlos auffüllen;
+## ohne das Testwerkzeug ist das Fenster um diese Zeile niedriger.
+
+## Zeile „Testphase: kostenlos auffüllen“ im Mockup: von unter „Auffüllen“ bis über den unteren Rand (Mockup-Punkte)
+const TEST_TOP := 592.0
+const TEST_END := 630.0
+const TEST_BTN := "Testphase: kostenlos auffüllen"
 
 var _bar: NinePatchRect
 var _bar_id := ""
@@ -31,6 +37,11 @@ func _ready() -> void:
 		_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		place_at(_bar, Rect2(ir[0], ir[1], ir[2], ir[3]))
 		_bar_id = str(_placed.find_key(_bar))
+	if not Save.dev_tools:
+		var tb := button(TEST_BTN)
+		if tb:
+			tb.visible = false
+		stretch(TEST_END, TEST_TOP - TEST_END)
 	bind()
 
 
@@ -72,7 +83,7 @@ func handle(b: Dictionary) -> bool:
 		close()
 		m.buy_energy()
 		return true
-	if is_btn(b, "Testphase: kostenlos auffüllen"):
+	if is_btn(b, TEST_BTN) and Save.dev_tools:
 		Save.data["energy"] = Save.energy_max()
 		Save.save_game()
 		close()

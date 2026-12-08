@@ -12,6 +12,10 @@ const PATH := "user://spielstand.cfg"
 var test_mode := false
 ## Nur für Prüfungen (tests/cells_check.gd): Regeln laufen wie im echten Spiel, aber nichts wird auf die Platte geschrieben
 var no_write := false
+## Testwerkzeuge (Testkonto, Testkarte, kostenlos auffüllen, Tempo ×3, Tempo im Mehrspieler): in der Ausgabe für Google
+## Play (Merkmal „play“) versteckt, in der Pilot-Ausgabe sichtbar. Umschalten: in den Einstellungen siebenmal auf die
+## Versionszeile tippen. Gilt für das Gerät, nicht für den Spielstand.
+var dev_tools := true
 ## Balance-Labor: Im Test wird ein Spielerprofil (Stufen, Upgrades, Helden) nachgestellt.
 ## Dann gelten die Werte aus data statt der neutralen Testwerte; gespeichert wird trotzdem nichts.
 var sim := false
@@ -85,8 +89,10 @@ func default_data() -> Dictionary:
 func load_game() -> void:
 	data = default_data()
 	var cfg := ConfigFile.new()
+	dev_tools = not OS.has_feature("play")
 	if cfg.load(PATH) == OK:
 		account = String(cfg.get_value("meta", "account", "normal"))
+		dev_tools = bool(cfg.get_value("meta", "dev_tools", dev_tools))
 		var stored = cfg.get_value(_section(), "data", {})
 		if stored is Dictionary and not stored.is_empty():
 			for k in stored.keys():
@@ -231,6 +237,20 @@ func save_game() -> void:
 	cfg.set_value(_section(), "data", data)
 	cfg.save(PATH)
 	changed.emit()
+
+
+## Testwerkzeuge zeigen oder verstecken (siehe dev_tools). Beim Verstecken zurück zum normalen Spielstand, sonst käme
+## niemand mehr vom Testkonto „Alles frei“ weg.
+func set_dev_tools(on: bool) -> void:
+	dev_tools = on
+	if not on and account == "voll":
+		switch_account("normal")
+	if test_mode or no_write:
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(PATH)
+	cfg.set_value("meta", "dev_tools", on)
+	cfg.save(PATH)
 
 
 func reset() -> void:

@@ -5,6 +5,12 @@ extends ComicWindow
 ## (Testphase) kostenlos auffüllen. Geht heute kein Kampf mehr, zeigt das Fenster „Für heute aufgebraucht“ mit der Zeit
 ## bis Mitternacht. Ein Paket, das gerade nicht geht (zu wenig Edelsteine, Vorrat voll), sieht aus wie im Zustand „aus“.
 
+## Zeile „Testphase: kostenlos auffüllen“ (Testwerkzeug, nur mit Save.dev_tools): ohne sie ist das Fenster um den
+## Bereich zwischen der Zeile „Höchstens … Zellen“ und dem unteren Rand niedriger (Mockup-Punkte)
+const TEST_TOP := 634.0
+const TEST_END := 738.0
+const TEST_BTN := "Testphase: kostenlos auffüllen"
+
 var _cells: Array[TextureRect] = []
 var _sec := 0.0
 
@@ -19,6 +25,11 @@ func _ready() -> void:
 		var tr := live_image(id)
 		if tr:
 			_cells.append(tr)
+	if not Save.dev_tools:
+		var tb := button(TEST_BTN)
+		if tb:
+			tb.visible = false
+		stretch(TEST_END, TEST_TOP - TEST_END)
 	bind()
 
 
@@ -108,7 +119,7 @@ func handle(b: Dictionary) -> bool:
 			m.celebrate("cells", "+%d Kampfzellen" % int(MetaData.CELL_PACKS[k]["cells"]), Color(0.45, 0.95, 0.75))
 		m._refresh_boards()
 		return true
-	if is_btn(b, "Testphase: kostenlos auffüllen"):
+	if is_btn(b, TEST_BTN) and Save.dev_tools:
 		var c := Save.cells()
 		c["free"] = MetaData.CELL_DAILY
 		c["used"] = 0

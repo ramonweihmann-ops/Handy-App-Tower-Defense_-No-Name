@@ -84,6 +84,7 @@ var _cam_test := -1.0
 var _field_test := ""   # Labor: --feld=<id> zeigt dieses Schlachtfeld statt dem des Levels
 ## Labor: Kampf mit festem Tempo (--tempo=2) und dauerhaft entladenem Energiekern (--dauerboost) für Prüfbilder
 var _test_tempo := 0
+var _no_dev_tools := false
 var _test_boost := false
 var _test_perf := -1
 var _test_gold := -1
@@ -133,6 +134,8 @@ func _ready() -> void:
 	Engine.max_physics_steps_per_frame = 3
 	_parse_args()
 	Save.test_mode = _autotest
+	if _no_dev_tools:
+		Save.dev_tools = false
 	Sfx.muted = _autotest
 	if _autotest:
 		Save.data = Save.default_data()
@@ -292,6 +295,9 @@ func _parse_args() -> void:
 			var smoke: Node = load("res://tests/menu_smoke.gd").new()
 			smoke.set("main", self)
 			add_child.call_deferred(smoke)
+		elif arg == "--ohne-testwerkzeuge":
+			# Prüfbilder und Tests: so, wie es Spieler ohne die Testwerkzeuge sehen (ohne den Spielstand anzufassen)
+			_no_dev_tools = true
 		elif arg == "--deadends":
 			var de: Node = load("res://tests/dead_ends.gd").new()
 			de.set("main", self)
@@ -1904,8 +1910,14 @@ func _mp_player(out: bool) -> Dictionary:
 
 
 func _toggle_tempo() -> void:
-	# x3 und der Tempo-Knopf im Multiplayer nur für die Testphase
-	tempo = tempo % 3 + 1
+	# ×3 und das Tempo im Mehrspieler sind Testwerkzeuge (Save.dev_tools); sonst wechselt der Knopf zwischen ×1 und ×2
+	if Save.dev_tools:
+		tempo = tempo % 3 + 1
+	elif mp:
+		hud.show_banner("Im Mehrspieler läuft die Zeit für alle gleich schnell")
+		return
+	else:
+		tempo = 2 if tempo == 1 else 1
 	_apply_speed(tempo)
 	hud.set_tempo(tempo)
 

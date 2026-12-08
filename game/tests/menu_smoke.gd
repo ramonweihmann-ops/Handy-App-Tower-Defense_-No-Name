@@ -86,6 +86,7 @@ func _run() -> bool:
 			if m.current_tab != "sammlung":
 				print("SMOKE FEHLER: Reiterleiste wechselt nicht")
 			_check_close_buttons(m)
+			_check_dev_tools(m)
 			# Basislager: Lager-Blase einsammeln und „Alle Lager einsammeln“
 			m.show_tab("basis")
 			var bt: BaseTab = m._mock
@@ -552,6 +553,52 @@ const CLOSE_LABELS := ["Schließen", "Zurück"]
 const BOARDS := ["Angebot-Lynx.dc.html", "Angebot-Volta.dc.html", "Kartenpaket.dc.html", "Starterpaket.dc.html",
 	"Missionen.dc.html", "Rangliste.dc.html", "Spielmodi.dc.html", "Taegliche-Belohnung.dc.html", "Artboard-zqpq.dc.html",
 	"Artboard-seqx-c6i2.dc.html", "Helden-Meldung.dc.html", "Battle-Pass-Comic.dc.html"]
+
+
+## Testwerkzeuge versteckt (Save.dev_tools aus): kein Testkonto in den Einstellungen, keine Testkarte, kein kostenloses
+## Auffüllen; siebenmal auf die Versionszeile getippt zeigt sie wieder
+func _check_dev_tools(m: MainMenu) -> void:
+	var was: bool = Save.dev_tools
+	var nw: bool = Save.no_write
+	Save.no_write = true
+	Save.dev_tools = false
+	var bad: Array[String] = []
+	m.show_tab("kampf")
+	m.open_settings()
+	var sb := m._boards[-1] as SettingsBoard
+	var h_off := sb.frame_height()
+	if sb.button("accA").visible or sb.button("accB").visible:
+		bad.append("Testkonto sichtbar")
+	for i in SettingsBoard.SECRET_TAPS - 1:
+		sb.secret_tap()
+	if Save.dev_tools:
+		bad.append("Schalter reagiert zu früh")
+	sb.secret_tap()
+	if not Save.dev_tools:
+		bad.append("Schalter zeigt die Testwerkzeuge nicht")
+	var sb2 := (m._boards[-1] if not m._boards.is_empty() else null) as SettingsBoard
+	if sb2 == null or sb2 == sb:
+		bad.append("Einstellungen öffnen sich nach dem Schalter nicht neu")
+	elif not sb2.button("accA").visible or sb2.frame_height() <= h_off + 50.0:
+		bad.append("Testkonto fehlt nach dem Schalter")
+	m.close_all_boards()
+	Save.dev_tools = false
+	for href in ["Energie.dc.html", "Kampfzellen.dc.html"]:
+		m.open_board(href)
+		var w := m._boards[-1] as ComicWindow
+		var tb := w.button("Testphase: kostenlos auffüllen")
+		if tb != null and tb.visible:
+			bad.append(href + ": kostenlos auffüllen sichtbar")
+		m.close_all_boards()
+	m.open_board("Spielmodi.dc.html")
+	if m._boards[-1].get("_test_btn") != null:
+		bad.append("Testkarte sichtbar")
+	m.close_all_boards()
+	Save.dev_tools = was
+	Save.no_write = nw
+	print("SMOKE testwerkzeuge versteckt und versteckter Schalter: fehler ", bad)
+	if not bad.is_empty():
+		print("SMOKE FEHLER: Testwerkzeuge: ", bad)
 
 
 func _check_close_buttons(m: MainMenu) -> void:

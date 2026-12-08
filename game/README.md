@@ -68,6 +68,22 @@ im Menü, zeigt „Jetzt aktualisieren“, lädt die APK in ihren Speicher und �
 Android-Installation; beim nächsten Start wird die Datei gelöscht. Hinweistext über `NOTES=…`,
 Versionsname über `VNAME=…`. Später ersetzt Google Play diesen Weg.
 
+## Testwerkzeuge (versteckter Schalter, seit 08.12.2026)
+
+Testkonto (Einstellungen), Testkarte (Spielmodi), „Testphase: kostenlos auffüllen“ (Energie, Kampfzellen), Tempo ×3 und
+das Tempo im Mehrspieler sind Werkzeuge zum Testen. Sie hängen an `Save.dev_tools` (gilt für das Gerät, nicht für den
+Spielstand):
+
+- Pilot-Ausgabe: sichtbar. Ausgabe für Google Play (Export-Merkmal `play`): versteckt.
+- Umschalten auf dem Gerät: in den Einstellungen siebenmal zügig auf die Versionszeile tippen (Meldung „Testwerkzeuge
+  sind jetzt sichtbar/versteckt“). Beim Verstecken wechselt das Spiel zurück auf den normalen Spielstand.
+- Ohne die Werkzeuge sind die Fenster Einstellungen, Energie und Kampfzellen um die fehlenden Zeilen niedriger, der
+  Tempo-Knopf wechselt nur zwischen ×1 und ×2 und meldet im Mehrspieler, dass die Zeit für alle gleich läuft.
+- Prüfbilder und Tests ohne Werkzeuge: Startschalter `--ohne-testwerkzeuge`.
+
+Die geschenkten Käufe („Testphase: Alle Käufe sind geschenkt.“) gehören nicht dazu: Sie bleiben, bis echtes Bezahlen
+eingebaut ist.
+
 ## Tempo und Leistung
 
 - Tempo je Stufe in `TEMPO_SCALE` (`main.gd`): x1 = 68 %, x2 = 120 %, x3 = 180 % der Rechengeschwindigkeit. x3 gibt es nur in der Testphase; später erst etwa ab Level 100.
