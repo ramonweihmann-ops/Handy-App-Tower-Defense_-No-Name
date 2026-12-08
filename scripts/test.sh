@@ -9,6 +9,11 @@ echo "== Menü-Rundgang =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --smoke 2>&1)
 echo "$out" | grep -E "SMOKE"
 if grep -qE "SCRIPT ERROR|ERROR:|SMOKE FEHLER" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+# Jeder Mockup-Knopf im Menü einmal gedrückt: keiner darf bei „Kommt bald“ enden (game/tests/dead_ends.gd)
+echo "== Rundgang gegen Sackgassen =="
+out=$("$GODOT" --headless --fixed-fps 60 --path game -- --deadends 2>&1)
+echo "$out" | grep -E "^DEADENDS (orte|FEHLER|bekannte|abgebrochen)"
+if grep -qE "SCRIPT ERROR|ERROR:|DEADENDS FEHLER|DEADENDS abgebrochen" <<< "$out" || ! grep -q "^DEADENDS orte" <<< "$out"; then echo "$out" | grep -E "ERROR" | head -5; fail=1; fi
 echo "== Tutorial: ganzer Durchlauf =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --tutflow 2>&1)
 echo "$out" | grep -E "TUTFLOW fertig"

@@ -30,7 +30,7 @@ sind fertige, animierte 3D-Modelle (CC0 von Quaternius, Quellen in `models/QUELL
 | `shaders/` | Deck, Energiezaun, Wurmloch, Sternenhimmel, Menü- und Levelbild-Hintergrund |
 | `models/` | 3D-Modelle (glTF) für Helden, Gegner und Waffen, Zuordnung in `scripts/battle/models.gd` |
 | `audio/` | Töne und Musik, selbst erzeugt mit `scripts/make_sounds.py` (keine fremden Rechte) |
-| `tests/` | Tests ohne Fenster: Menü-Rundgang und automatischer Kampf |
+| `tests/` | Tests ohne Fenster: Menü-Rundgang, Rundgang gegen Sackgassen (`--deadends`: jeder Knopf im Menü einmal gedrückt, keiner darf bei „Kommt bald“ enden) und automatischer Kampf |
 
 ## Befehle (im Hauptordner)
 

@@ -292,6 +292,10 @@ func _parse_args() -> void:
 			var smoke: Node = load("res://tests/menu_smoke.gd").new()
 			smoke.set("main", self)
 			add_child.call_deferred(smoke)
+		elif arg == "--deadends":
+			var de: Node = load("res://tests/dead_ends.gd").new()
+			de.set("main", self)
+			add_child.call_deferred(de)
 		elif arg == "--perf":
 			var pp: Node = load("res://tests/perf_probe.gd").new()
 			pp.set("main", self)
@@ -956,10 +960,13 @@ func _process(delta: float) -> void:
 					if extra.ends_with(".dc.html"):
 						menu.open_board(extra)
 				elif parts.size() > 2 and parts[2].begins_with("aufleveln:"):
-					# „Held aufleveln“ fürs Bild, z. B. --menushot=bild.png,sammlung,aufleveln:volta
+					# „Held aufleveln“ fürs Bild, z. B. --menushot=bild.png,sammlung,aufleveln:volta; mit drittem Teil das
+					# Fähigkeiten-Fenster dazu: aufleveln:volta:supe (Superfähigkeit), :kett oder :luft (Kampfkarten)
 					menu.show_tab(parts[1])
 					HeroBoard.start_hero = parts[2].get_slice(":", 1)
 					menu.open_board("Artboard-seqx-c6i2.dc.html")
+					if parts[2].get_slice_count(":") > 2:
+						(menu._boards[-1] as HeroBoard)._open_skill(parts[2].get_slice(":", 2))
 				elif parts.size() > 2 and parts[2].begins_with("held:"):
 					menu.show_tab(parts[1])
 					HeroLockBoard.hero = parts[2].get_slice(":", 1)
