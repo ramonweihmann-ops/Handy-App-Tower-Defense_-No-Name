@@ -65,7 +65,9 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
   danach zuerst die Sand-Karte, dann die Spinnen-Karte, der Held als Letztes.
   - Sand-Karte, beide gehören zusammen: Mumie (Leinenbinden, roter Schal, goldene Reife, blauer Stein an Stirn und
     Gürtel, gelb leuchtende Augen) und Sandkoloss (Felsbrocken mit Binden, Steinkrone mit gelbem Kristall, glühende
-    Fäuste, Sandwirbel). Der Nutzer lässt beide seit dem 08.12. von ChatGPT in unseren Comic-Stil umzeichnen.
+    Fäuste, Sandwirbel). **Vorlagen geliefert am 08.12.2026:**
+    `Wuestenbosse_Referenz_v1/` (je Figur Hauptansicht, vorn, Seite, hinten, oben und ein Detailblatt, dazu
+    `BLENDER_HINWEISE.txt`; „kleiner Boss“ = Mumie, „großer Boss“ = Sandkoloss). Von Claude gesichtet, noch nicht gebaut.
   - Spinnen-Karte: Kristallspinne (dunkler Fels, violette Kristalle auf dem Rücken, leuchtendes Netzmuster, sechs Augen,
     helle Klauen, Totenkopf im Netz an der Seite) und eine zweite, kleinere Spinne (Entwurf liegt Claude noch nicht vor).
   - Held: Wikinger (Hörnerhelm, blonder Zopfbart, Fellkragen, blaues Hemd, Rundschild, Axt).
