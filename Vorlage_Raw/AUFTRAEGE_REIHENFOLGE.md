@@ -75,4 +75,7 @@ Bitte nacheinander abschicken, jeweils erst den nächsten, wenn der vorige gelie
     wie bei `SCHLANGENHOEHLE_FUER_CHATGPT.md`. Von Claude ist dafür noch kein Auftrag geschrieben.
   - Zu beachten: Sand und Stein gibt es schon zweimal: die Sternenwüste (Welt 7, Boss Nashorn-Krieger) und den
     Tempelplaneten (Planet 14 mit Steinwächter, Skarabäus und Tempelkoloss). Sand-Karte und Sandkoloss müssen sich davon
-    klar unterscheiden, zum Beispiel als Grabkammer oder Pyramiden bei Nacht. Namen, Werte, Fähigkeiten und Preise legt der Nutzer später fest.
+    klar unterscheiden.
+  - **Richtung der Sand-Karte (Entscheidung des Nutzers 08.12.2026):** Grabkammer und Pyramiden passen. Sand mit etwas
+    mehr „Ägypten“ im Stil, aber nicht direkt Ägypten: nur einzelne Facetten (Formen, Farben, Stimmung), keine
+    echten Bauwerke, Götter, Schriftzeichen oder Namen. Namen, Werte, Fähigkeiten und Preise legt der Nutzer später fest.
