@@ -19,8 +19,9 @@ finale Boss“. Bosse 45, 50 und 60 bleiben; 4 oder 5 Siege von 12 wären auch r
   Der Abstand der beiden Profile schrumpft am Ende: Ab Level 149 haben beide die höchste Heldenstufe 60
   (`balance_profiles.gd`, `MetaData.HERO_MAX_LEVEL`), „zahlend“ schon ab Level 139. Dem zahlenden Profil bleiben dann nur die
   gekauften Helden und die vierte Karte als Vorteil. In Level 150 und 155 lassen sich beide Ziele mit dem Gegnerleben allein
-  nur knapp zugleich treffen (150: ×1,45 und ×1,55 ergaben für „zahlend“ 67 % und 54 %, erst ×1,35 71 %). Offen, ob das
-  zahlende Profil am Ende mehr Abstand bekommen soll.
+  nur knapp zugleich treffen (150: ×1,45 und ×1,55 ergaben für „zahlend“ 67 % und 54 %, erst ×1,35 71 %).
+  Entschieden (Ramon, 08.12.): „Das passt so. Der zahlende Spieler soll nur schneller auf die Stufe kommen.“ Am Ende
+  bekommt das zahlende Profil also keinen zusätzlichen Vorteil; das Ziel von 70 % gilt dort nicht streng.
 - Derselbe Kampf mit demselben Startwert geht immer gleich aus (geprüft). Die Schwankung kommt allein aus dem, was der
   Startwert auslost. Mit zwölf Kämpfen je Level ist ein Sieg mehr oder weniger 8 Punkte; die erste Schätzung aus den
   Stufen traf nur zwei von sechs Leveln. Für Feinabstimmung künftig mindestens 24 Kämpfe je Level und Profil.
