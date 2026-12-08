@@ -1,0 +1,49 @@
+# Ausgabe für Google Play (Stand 08.12.2026)
+
+Das Spiel gibt es in zwei Android-Ausgaben aus demselben Projekt:
+
+| | Pilot | Google Play |
+|---|---|---|
+| Export-Vorgabe | „Android“ | „Android Play“ (Merkmal `play`) |
+| Datei | APK, von unserer Seite | App-Bundle (.aab), über den Store |
+| App-Kennung | `com.homipoint.wurmloch.pilot` | `com.homipoint.wurmloch` (**vorläufig**, siehe unten) |
+| Aktualisierung | Selbst-Updater in der App | Google Play; kein Updater, kein Recht, Apps zu installieren |
+| Testwerkzeuge | sichtbar | versteckt (siebenmal auf die Versionszeile tippen, `game/README.md`) |
+| „Nach Updates suchen“ | in den Einstellungen | fehlt |
+| Bau | `scripts/build-android.sh`, Ablauf „Android-Release“ | `scripts/build-play.sh`, Ablauf „Android-Play“ |
+
+Beide lassen sich nebeneinander installieren, weil die Kennungen verschieden sind. Spielstände wandern nicht von der
+einen in die andere.
+
+## Bauen
+
+GitHub → Actions → „Android-Play“ → Run workflow. Der Lauf baut das Bundle, prüft es
+(`scripts/check-play-build.sh`) und legt es 14 Tage als Datei am Lauf ab. Er lädt nichts zu Google hoch und ändert
+nichts im Projekt. Kosten: keine, solange das Projekt öffentlich ist.
+
+Geprüft wird: App-Kennung, Zielversion mindestens 36, kein Recht `REQUEST_INSTALL_PACKAGES`, nur `arm64-v8a`,
+nicht als Testfassung gebaut, signiert, Größe.
+
+Im Spiel selbst prüft der Menü-Rundgang (`scripts/test.sh`), dass ohne Selbst-Updater der Knopf „Nach Updates suchen“
+fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Startschalter `--ausgabe-play`.
+
+## Vorgaben von Google (nachgelesen am 08.12.2026)
+
+- Neue Apps und Updates müssen seit 31.08.2026 Android 16 (API 36) als Zielversion haben
+  (developer.android.com/google/play/requirements/target-sdk). Die Vorgabe „Android Play“ setzt 36 fest.
+- Größe: höchstens 4 GB gepackter Download für das Grundmodul (developer.android.com/guide/app-bundle). Der Pilot hat
+  166 MB.
+
+## Offen
+
+- **Erster Lauf des Ablaufs „Android-Play“.** Er ist geschrieben, aber noch nie gelaufen (im Arbeits-Container gibt es
+  weder Android-SDK noch Exportvorlagen). Ob Godot 4.7.2 mit Zielversion 36 und dem SDK des GitHub-Rechners baut, zeigt
+  erst dieser Lauf.
+- **Endgültige App-Kennung.** Nach dem ersten Hochladen bei Google nie mehr änderbar. Hängt am endgültigen Namen.
+- **Eigener Upload-Schlüssel.** Als Secrets `PLAY_KEYSTORE_BASE64`, `PLAY_KEYSTORE_USER`, `PLAY_KEYSTORE_PASSWORD` im
+  GitHub-Projekt hinterlegen; nie ins Projekt legen. Ohne sie signiert der Pilot-Testschlüssel, das Bundle heißt dann
+  „NUR-ZUM-PRUEFEN“ und darf nicht hochgeladen werden.
+- **Echtes Bezahlen** gibt es noch nicht: Käufe bleiben geschenkt („Testphase: Alle Käufe sind geschenkt.“). Für den
+  geschlossenen Test ist das in Ordnung, für den offenen Verkauf nicht.
+- **Store-Eintrag:** Titelbild (`Vorlage_Raw/STORE_TITELBILD_FUER_CHATGPT.md`), Spielbilder, Beschreibung,
+  Datenschutzerklärung, Angaben zu Daten und Alterseinstufung.

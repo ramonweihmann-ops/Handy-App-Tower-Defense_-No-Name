@@ -298,6 +298,10 @@ func _parse_args() -> void:
 		elif arg == "--ohne-testwerkzeuge":
 			# Prüfbilder und Tests: so, wie es Spieler ohne die Testwerkzeuge sehen (ohne den Spielstand anzufassen)
 			_no_dev_tools = true
+		elif arg == "--ausgabe-play":
+			# Prüfbilder und Tests: wie die Ausgabe für Google Play (kein Selbst-Updater, keine Testwerkzeuge)
+			Updater.force_play = true
+			_no_dev_tools = true
 		elif arg == "--deadends":
 			var de: Node = load("res://tests/dead_ends.gd").new()
 			de.set("main", self)

@@ -6,6 +6,8 @@ extends ComicWindow
 ## erste Wahl) und „aus“ (alles aus bzw. die zweite Wahl). „Datenschutz“ kommt erst mit dem Online-Modus.
 ## Der Abschnitt „Testphase“ (Testkonto) ist ein Testwerkzeug: ohne Save.dev_tools fehlt er, das Fenster ist entsprechend
 ## niedriger. Siebenmal auf die Versionszeile tippen zeigt oder versteckt die Testwerkzeuge.
+## „Nach Updates suchen“ gibt es nur mit dem Selbst-Updater (Pilot-Ausgabe); in der Ausgabe für Google Play fehlt der
+## Knopf, das Fenster ist auch dafür niedriger.
 
 ## Abschnitt „Testphase“ im Mockup: von über der Überschrift bis über die Überschrift „Konto“ (Mockup-Punkte)
 const TEST_TOP := 449.0
@@ -33,6 +35,13 @@ func _ready() -> void:
 			if b:
 				b.visible = false
 		stretch(TEST_END, TEST_TOP - TEST_END)
+	var up: Updater = menu.updater if menu else null
+	var ub := button("Nach Updates suchen")
+	if ub and up and not up.enabled:
+		# Lage des Knopfs, wie sie jetzt ist (nach dem Kürzen oben verschoben)
+		var br: Array = ub.info["rect"]
+		ub.visible = false
+		stretch(float(br[1]) + float(br[3]) + 4.0, -(float(br[3]) + 4.0))
 	# unsichtbare Fläche über der Versionszeile für den versteckten Schalter
 	var r: Array = text_info(VERSION_TEXT).get("lines", [{"rect": [76, 697, 237, 16]}])[0]["rect"]
 	var tap := Control.new()

@@ -23,6 +23,12 @@ var current_stamp := ""
 var latest: Dictionary = {}
 var downloading := false
 
+## Prüfbilder und Tests: so tun, als liefe die Ausgabe für Google Play (Startschalter --ausgabe-play)
+static var force_play := false
+## Die Ausgabe für Google Play (Export-Merkmal „play“) aktualisiert sich über den Store: dort fragt die App nichts ab,
+## lädt nichts und installiert nichts. Die eigene Version liest sie trotzdem (Versionszeile in den Einstellungen).
+var enabled := true
+
 var _check_req: HTTPRequest
 var _dl_req: HTTPRequest
 var _last_check := -1000.0
@@ -30,6 +36,7 @@ var _last_check := -1000.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	enabled = not (OS.has_feature("play") or force_play)
 	var f := FileAccess.open("res://build_info.json", FileAccess.READ)
 	if f:
 		var info = JSON.parse_string(f.get_as_text())
@@ -58,6 +65,8 @@ func apk_path() -> String:
 
 ## Fragt nach einer neuen Version (höchstens alle 60 Sekunden, außer force).
 func check(force := false) -> void:
+	if not enabled:
+		return
 	if current_code == 0 and not force:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
@@ -96,7 +105,7 @@ func download_url() -> String:
 
 
 func start_download() -> void:
-	if downloading or not has_update():
+	if not enabled or downloading or not has_update():
 		return
 	downloading = true
 	var path := apk_path()
@@ -130,6 +139,8 @@ func _on_download_done(result: int, code: int, _headers: PackedStringArray, _bod
 ## Öffnet die Android-Installation für die geladene APK. Klappt das nicht, öffnet sich die
 ## Download-Seite im Browser als Ausweg.
 func install() -> void:
+	if not enabled:
+		return
 	var path := apk_path()
 	if OS.get_name() == "Android" and FileAccess.file_exists(path):
 		var err := OS.shell_open(path)

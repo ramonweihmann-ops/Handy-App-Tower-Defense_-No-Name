@@ -166,6 +166,12 @@ func _section() -> String:
 func switch_account(kind: String) -> void:
 	if kind == account:
 		return
+	if test_mode or no_write:
+		# Tests ohne Platte: Konto nur im Speicher wechseln, mit frischem Stand (sonst bliebe das Konto auf dem Gerät
+		# umgestellt zurück)
+		account = kind
+		data = full_data() if kind == "voll" else default_data()
+		return
 	save_game()
 	account = kind
 	var cfg := ConfigFile.new()

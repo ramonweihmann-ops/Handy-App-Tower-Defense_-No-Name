@@ -28,6 +28,9 @@ func _run() -> bool:
 	var m: MainMenu = main.menu
 	match step:
 		0:
+			# immer vom normalen Konto aus (falls ein abgebrochener Lauf „Alles frei“ zurückgelassen hat)
+			if save.account != "normal":
+				save.switch_account("normal")
 			save.reset()
 			save.data["gold"] = 5000
 			save.data["gems"] = 500
@@ -594,9 +597,22 @@ func _check_dev_tools(m: MainMenu) -> void:
 	if m._boards[-1].get("_test_btn") != null:
 		bad.append("Testkarte sichtbar")
 	m.close_all_boards()
+	# Ausgabe für Google Play: ohne Selbst-Updater kein Knopf „Nach Updates suchen“, und der Updater fragt nichts ab
+	var up: Updater = main.updater
+	up.enabled = false
+	m.open_settings()
+	var sb3 := m._boards[-1] as SettingsBoard
+	if sb3.button("Nach Updates suchen").visible or sb3.frame_height() >= h_off - 30.0:
+		bad.append("Update-Knopf in der Play-Ausgabe sichtbar")
+	m.close_all_boards()
+	var last: float = up._last_check
+	up.check(true)
+	if up._last_check != last:
+		bad.append("Updater fragt in der Play-Ausgabe ab")
+	up.enabled = true
 	Save.dev_tools = was
 	Save.no_write = nw
-	print("SMOKE testwerkzeuge versteckt und versteckter Schalter: fehler ", bad)
+	print("SMOKE testwerkzeuge versteckt, versteckter Schalter, Play-Ausgabe ohne Updater: fehler ", bad)
 	if not bad.is_empty():
 		print("SMOKE FEHLER: Testwerkzeuge: ", bad)
 
