@@ -189,12 +189,15 @@ class PathLayer:
 			_draw_at("boss_lock", home.live_rect("boss_lock").get_center())
 		if sel == boss:
 			_draw_at("cur_glow", slots[4].get_center(), 1.05)
-		# Held und Namensschild am ausgewählten Level
+		# Held und Namensschild am ausgewählten Level. Am Boss-Level kein Namensschild: dort steht schon „BOSS“
+		# über dem Portal (Wunsch vom 08.12.2026).
 		var idx := clampi(sel - first, 0, 4)
 		var sc := slots[idx].get_center()
 		var hero_off := home.live_rect("map_hero").get_center() - cur_src.get_center()
 		var tag_off := home.live_rect("lvl_tag").get_center() - cur_src.get_center()
 		_draw_at("map_hero", sc + hero_off)
+		if sel == boss:
+			return
 		_draw_at("lvl_tag", sc + tag_off)
 		var tag_rect := home.live_rect("lvl_tag")
 		var name := GameData.level_name(sel)
