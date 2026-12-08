@@ -190,16 +190,22 @@ func _paint_ranks(ci: CanvasItem) -> void:
 		if r["me"]:
 			me = r
 	var shown := 0
+	var me_shown := false
 	for r in rows:
-		if shown >= 7:
+		# Steht man selbst in der Liste, füllt eine achte Zeile den Platz der unteren eigenen Zeile
+		if shown >= (8 if me_shown else 7):
 			break
 		if r["me"] and (list == "best" and int(r["rank"]) == 0 or list == "woche" and not played):
 			continue
-		_rank_row(ci, r, y, false)
+		# Steht man selbst unter den ersten sieben, ist die Zeile dort blau und unten nicht noch einmal
+		_rank_row(ci, r, y, bool(r["me"]))
+		me_shown = me_shown or bool(r["me"])
 		y += 58.0
 		shown += 1
-	# eigener Platz
-	if list == "woche" and not played:
+	# eigener Platz (nur, wenn er nicht schon oben in der Liste steht)
+	if me_shown:
+		pass
+	elif list == "woche" and not played:
 		var mr := Rect2(16, 566, 358, 56)
 		card(ci, mr, Color("#2f66e0"), Color("#a8c8ff"))
 		label(ci, "Spiel einen Lauf, dann stehst du in der Liste.", Rect2(28, 566, 334, 56), 14, TEXT, "center")
@@ -229,7 +235,7 @@ func _paint_ranks(ci: CanvasItem) -> void:
 
 
 func _rank_row(ci: CanvasItem, r: Dictionary, y: float, mine: bool) -> void:
-	var rr := Rect2(16, y, 358, 52 if not mine else 56)
+	var rr := Rect2(16, y, 358, 52 if not mine or y < 560.0 else 56)
 	if mine:
 		card(ci, rr, Color("#2f66e0"), Color("#a8c8ff"))
 	else:

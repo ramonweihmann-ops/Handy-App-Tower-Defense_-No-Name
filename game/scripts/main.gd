@@ -996,7 +996,8 @@ func _process(delta: float) -> void:
 						show_planet(lv, func() -> void: pass)
 				elif parts.size() > 2 and parts[2].begins_with("ueberleben"):
 					# Modus Überleben fürs Bild, z. B. --menushot=bild.png,kampf,ueberleben:werkstatt (start, werkstatt,
-					# rangliste, beste, ergebnis, kachel); setzt einen Beispielstand (ändert den Spielstand)
+					# rangliste, vorn, beste, ergebnis, kachel); setzt einen Beispielstand (ändert den Spielstand).
+					# „vorn“: Rangliste mit einer Wochenzeit, die unter den ersten sieben liegt
 					var sv := Save.surv()
 					sv["best"] = 626.0
 					sv["shards"] = 740
@@ -1006,6 +1007,9 @@ func _process(delta: float) -> void:
 					sv["week_games"] = 3
 					Save.data["won_levels"].append("N25")
 					var what := parts[2].get_slice(":", 1) if parts[2].get_slice_count(":") > 1 else "start"
+					if what == "vorn":
+						sv["week_best"] = 1100.0
+						what = "rangliste"
 					menu.show_tab(parts[1])
 					if what == "kachel":
 						menu.open_board("Spielmodi.dc.html")

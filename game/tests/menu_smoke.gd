@@ -215,6 +215,19 @@ func _run() -> bool:
 			print("SMOKE mister smoking: name ", a_name, " karten ", a_karten, " symbiosen ", a_sym, " premium 1200 ", a_preis)
 			if not (a_name and a_karten and a_sym and a_preis):
 				print("SMOKE FEHLER: mister smoking")
+			# Ranglisten von Überleben: in je sieben Zeilen hintereinander kein Kopf doppelt, die eigene Zeile genau einmal
+			var koepfe_ok := true
+			for board in [save.survival_week_board(), save.survival_best_board()]:
+				var mine := 0
+				for i in board.size():
+					mine += 1 if board[i]["me"] else 0
+					for j in range(maxi(0, i - 6), i):
+						if not board[i]["me"] and not board[j]["me"] and board[i]["hero"] == board[j]["hero"]:
+							koepfe_ok = false
+				koepfe_ok = koepfe_ok and mine == 1
+			print("SMOKE ueberleben-rangliste: köpfe verschieden, du einmal ", koepfe_ok)
+			if not koepfe_ok:
+				print("SMOKE FEHLER: Köpfe oder eigene Zeile in der Rangliste von Überleben")
 			# Jaspa: nur mit 2.500 Sternensplittern aus dem Modus Überleben, nicht mit Edelsteinen; Typ Verstärkung
 			var sh0: int = save.survival_shards()
 			save.surv()["shards"] = 2499

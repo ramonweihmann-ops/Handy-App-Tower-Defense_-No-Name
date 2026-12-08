@@ -1801,7 +1801,27 @@ func survival_week_board(now := -1.0) -> Array:
 		return bool(a["me"]))
 	for i in rows.size():
 		rows[i]["rank"] = i + 1
+	_spread_heroes(rows)
 	return rows
+
+
+## Ranglisten: Die Köpfe der Computergegner sind zufällig gezogen; in sieben Zeilen wiederholen sich dabei oft welche.
+## Hier bekommt jede Zeile einen Kopf, den keine der sechs Zeilen darüber hat (die eigene Zeile bleibt, wie sie ist).
+## Fest nach der Reihenfolge, also bei gleicher Liste immer gleich (Kommentar aus der Besichtigung, 08.12.2026).
+static func _spread_heroes(rows: Array, window := 6) -> void:
+	var ids: Array = GameData.HERO_IDS
+	for i in rows.size():
+		if rows[i]["me"]:
+			continue
+		var near: Array = []
+		for j in range(maxi(0, i - window), i):
+			near.append(rows[j]["hero"])
+		var k := ids.find(rows[i]["hero"])
+		for step in ids.size():
+			var h: String = ids[(k + step) % ids.size()]
+			if not near.has(h):
+				rows[i]["hero"] = h
+				break
 
 
 func survival_week_rank(now := -1.0) -> int:
@@ -1832,6 +1852,7 @@ func survival_best_board() -> Array:
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["secs"]) > float(b["secs"]))
 	for i in rows.size():
 		rows[i]["rank"] = i + 1
+	_spread_heroes(rows)
 	if int(me["rank"]) > SurvivalData.BEST_LIST or mine <= 0.0:
 		me["rank"] = 0
 		rows.erase(me)
