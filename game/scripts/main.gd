@@ -1922,14 +1922,15 @@ func _mp_player(out: bool) -> Dictionary:
 
 
 func _toggle_tempo() -> void:
-	# ×3 und das Tempo im Mehrspieler sind Testwerkzeuge (Save.dev_tools); sonst wechselt der Knopf zwischen ×1 und ×2
+	# ×2 hat jeder, ×3 nur mit dem Shop-Angebot „3× Tempo“ (Save.tempo3_active). Mit den Testwerkzeugen
+	# (Save.dev_tools) gibt es ×3 immer und das Tempo auch im Mehrspieler.
 	if Save.dev_tools:
 		tempo = tempo % 3 + 1
 	elif mp:
 		hud.show_banner("Im Mehrspieler läuft die Zeit für alle gleich schnell")
 		return
 	else:
-		tempo = 2 if tempo == 1 else 1
+		tempo = tempo % (3 if Save.tempo3_active() else 2) + 1
 	_apply_speed(tempo)
 	hud.set_tempo(tempo)
 

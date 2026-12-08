@@ -12,7 +12,8 @@ Nur die acht angeforderten Symbole ergänzen. Vorhandene Münz-/Edelstein-Stapel
 | icon_goldschatz.png | Offene Truhe voller Goldmünzen | 512 × 512 | Gold-Shop, 40.000 Gold |
 | icon_diamantensack.png | Violettblauer Beutel voller rosa Edelsteine | 512 × 512 | Edelstein-Shop, 2.600 Edelsteine |
 | icon_edelsteintruhe.png | Offene Truhe voller rosa Edelsteine | 512 × 512 | Edelstein-Shop, 5.500 Edelsteine |
-| icon_tempo_x2.png | Türkise Stoppuhr, grünes ×2-Schild und Vorspul-Pfeile | 512 × 512 | 2× Tempo |
+| icon_tempo_x2.png | Türkise Stoppuhr, grünes ×2-Schild und Vorspul-Pfeile | 512 × 512 | 2× Tempo (bis 08.12.2026 im Shop) |
+| icon_tempo_x3.png | Dieselbe Stoppuhr mit „×3“ auf dem Schild (am 08.12.2026 von Claude aus icon_tempo_x2.png umgemalt: „2“ entfernt, „3“ in Fredoka 700 eingesetzt) | 512 × 512 | 3× Tempo im Shop (2× ist seitdem für alle frei) |
 | icon_werbefrei.png | Bildschirm mit Abspiel-Dreieck und rotem Verbotszeichen | 512 × 512 | Werbefrei und Werbefrei Plus |
 | icon_booster_silbertruhe.png | Silber-/Stahltruhe mit blauen Akzenten, Raketen und Medipack | 512 × 512 | Booster-Truhen, Silbertruhe |
 | icon_booster_goldtruhe.png | Dieselbe Truhenform in Gold mit violetten Akzenten und denselben Boostern | 512 × 512 | Booster-Truhen, Goldtruhe |

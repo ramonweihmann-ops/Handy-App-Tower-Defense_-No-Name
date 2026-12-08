@@ -680,6 +680,9 @@ func gift(id: String) -> bool:
 		"today":
 			toast("Heute schon geholt. Morgen wieder!")
 			return false
+		"active":
+			toast("3× Tempo läuft schon. Wenn die Zeit um ist, kannst du es wieder holen.")
+			return false
 		"none":
 			return false
 	var o := MetaData.test_offer(id)
@@ -688,8 +691,12 @@ func gift(id: String) -> bool:
 	var later := "Später im Play Store: %s" % str(o["price"])
 	if o.has("term"):
 		later += " " + str(o["term"])
+	if o.has("tempo_secs"):
+		later = "Im Kampf oben rechts aufs Tempo tippen, bis x3 dasteht. " + later
 	reward_success(items, "%s · Testphase · geschenkt" % str(o["name"]), later)
-	if items.is_empty():
+	if items.is_empty() and o.has("tempo_secs"):
+		info(str(o["name"]), "Geschenkt in der Testphase! Tippe im Kampf oben rechts aufs Tempo, bis x3 dasteht.\n%s." % later.trim_prefix("Im Kampf oben rechts aufs Tempo tippen, bis x3 dasteht. "), "gems")
+	elif items.is_empty():
 		match str(o.get("flag", "")):
 			"prime":
 				info("Prime-Karte", "Geschenkt in der Testphase! Ab jetzt wählst du im Kampf aus vier statt drei Fähigkeitskarten.\n%s." % later, "gems")

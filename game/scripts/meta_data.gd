@@ -439,10 +439,12 @@ const TEST_OFFERS := {
 	"werbefrei": {"name": "Werbefrei", "price": "2,99 €", "limit": "once", "items": [{"type": "gold", "amount": 2000}]},
 	"werbefrei-plus": {"name": "Werbefrei Plus", "price": "6,99 €", "limit": "once",
 		"items": [{"type": "gold", "amount": 10000}, {"type": "gems", "amount": 300}]},
-	# 2× Tempo selbst ist in der Testphase für alle frei; geschenkt werden die Edelsteine zum Erstkauf
-	"tempo0": {"name": "2× Tempo · 24 Std.", "price": "0,49 €", "limit": "once", "items": [{"type": "gems", "amount": 20}]},
-	"tempo1": {"name": "2× Tempo · 7 Tage", "price": "1,99 €", "limit": "once", "items": [{"type": "gems", "amount": 50}]},
-	"tempo2": {"name": "2× Tempo · für immer", "price": "4,99 €", "limit": "once", "items": [{"type": "gems", "amount": 100}]},
+	# 2× Tempo hat jeder kostenlos, 3× Tempo kostet (Entscheidung des Nutzers vom 08.12.2026).
+	# "tempo_secs": so lange läuft 3× Tempo (-1 = für immer); in der Zeit ist das Angebot „aktiv“, danach wieder zu haben.
+	# Die Edelsteine gibt es nur zum Erstkauf.
+	"tempo0": {"name": "3× Tempo · 24 Std.", "price": "0,49 €", "limit": "tempo", "tempo_secs": 86400, "items": [{"type": "gems", "amount": 20}]},
+	"tempo1": {"name": "3× Tempo · 7 Tage", "price": "1,99 €", "limit": "tempo", "tempo_secs": 604800, "items": [{"type": "gems", "amount": 50}]},
+	"tempo2": {"name": "3× Tempo · für immer", "price": "4,99 €", "limit": "tempo", "tempo_secs": -1, "items": [{"type": "gems", "amount": 100}]},
 	"talentsterne": {"name": "Talentstern-Angebot", "price": "1,99 €", "limit": "daily", "items": [{"type": "stars", "amount": 5}]},
 	"sonder": {"name": "Level-10-Geschenkpaket", "price": "19,99 €", "limit": "once",
 		"items": [{"type": "gems", "amount": 300}, {"type": "gold", "amount": 30000}, {"type": "cards", "amount": 50},

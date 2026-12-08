@@ -368,8 +368,11 @@ stehen, damit Tester sehen, was ein Angebot später kosten soll; in der Erfolgsm
 
 - **Daten:** `MetaData.TEST_OFFERS` und `STARTER_DAYS`, Edelstein-Pakete aus `GEM_PACKS`.
   **Übergabe:** `Save.gift_take`, Sperre `Save.gift_block`, Anzeige `MainMenu.gift`.
+- **Tempo** (Entscheidung des Nutzers vom 08.12.2026): 2× Tempo hat jeder kostenlos, 3× Tempo kostet
+  (24 Std. 0,49 €, 7 Tage 1,99 €, für immer 4,99 €; im Test geschenkt). Solange 3× läuft, steht im Shop
+  „AKTIV“, danach ist es wieder zu haben; die Edelsteine 20/50/100 gibt es nur zum Erstkauf. Im
+  Mehrspieler läuft die Zeit für alle gleich.
 - **Einmal** (was man auch später nur einmal kauft): Prime, Premium-Pass, Werbefrei, Werbefrei Plus,
-  2× Tempo (nur die Edelsteine zum Erstkauf 20/50/100, das Tempo selbst ist im Test für alle frei),
   Champion-Angebote Lynx und Volta, Level-10-Geschenkpaket, Starterpaket Brocken (Tag 1 sofort, Tag 2
   und 3 an den folgenden Tagen). **Einmal am Tag:** jedes Edelstein-Paket (beim ersten Mal doppelt),
   Talentstern-Angebot, Kartentruhe.

@@ -6,7 +6,7 @@ extends MockScreen
 ##
 ## Mit echter Spiellogik: Tagesangebote (Heldenkarten für drei eigene Helden, jeden Tag neu, das erste
 ## gratis), Gratis-Truhe und Heldentruhe, Energie, Gold-Shop (zwei Gratis-Pakete am Tag, dann Gold gegen
-## Edelsteine). Echtgeld-Angebote (Prime, Werbefrei, 2× Tempo, Edelstein-Pakete …) sind in der Testphase
+## Edelsteine). Echtgeld-Angebote (Prime, Werbefrei, 3× Tempo, Edelstein-Pakete …) sind in der Testphase
 ## geschenkt: Tippen auf den Preis übergibt das Angebot sofort (menu.gift, MetaData.TEST_OFFERS; einmal oder
 ## einmal am Tag). Die Preise bleiben stehen. „Gratis“ braucht in der Testphase kein Werbevideo.
 
@@ -525,7 +525,7 @@ func _gift_state(v: MockView, key: String, id: String) -> void:
 	for t in v.texts_of_button(int(b.info["i"])):
 		# nur der Preis (bei Prime bleibt der Knopftext „JETZT BEITRETEN“)
 		if str(t["text"]).ends_with("€"):
-			v.set_text(int(t["i"]), {"once": "GEHOLT", "today": "MORGEN"}.get(block, str(t["text"])))
+			v.set_text(int(t["i"]), {"once": "GEHOLT", "today": "MORGEN", "active": "AKTIV"}.get(block, str(t["text"])))
 
 
 # --- Hilfen --------------------------------------------------------------------------------

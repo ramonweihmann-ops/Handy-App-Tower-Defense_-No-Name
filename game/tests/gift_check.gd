@@ -58,7 +58,7 @@ func _run() -> void:
 	# Jedes Angebot hat Name, Preis und eine bekannte Grenze; jeder Preis-Knopf im Shop hat ein Angebot
 	for id in MetaData.TEST_OFFERS:
 		var o: Dictionary = MetaData.TEST_OFFERS[id]
-		_check(o.has("name") and o.has("price") and str(o["limit"]) in ["once", "daily", "starter"], "Angebot %s unvollständig" % id)
+		_check(o.has("name") and o.has("price") and str(o["limit"]) in ["once", "daily", "starter", "tempo"], "Angebot %s unvollständig" % id)
 	for k in MetaData.GEM_PACKS.size():
 		_check(not MetaData.test_offer("paket%d" % k).is_empty(), "Edelstein-Paket %d fehlt" % k)
 	_check(MetaData.test_offer("paket9").is_empty() and Save.gift_block("gibtsnicht") == "none", "unbekanntes Angebot wird angenommen")
@@ -81,12 +81,26 @@ func _run() -> void:
 	_check(Save.gold() == gold + 10000 and Save.gems() == gems + 300 and got.size() == 2, "Werbefrei Plus falsch verbucht")
 	_next_day()
 	_check(Save.gift_block("werbefrei-plus") == "once" and Save.gift_take("werbefrei-plus").is_empty(), "Werbefrei Plus ein zweites Mal")
-	# 2× Tempo: nur die Edelsteine zum Erstkauf, jede Stufe einmal
+	# 3× Tempo: läuft eine Zeit lang, in der Zeit „aktiv“; danach wieder zu haben, Edelsteine nur zum Erstkauf
+	Save.data["tempo3_until"] = 0
+	_check(not Save.tempo3_active(), "3× Tempo ohne Kauf an")
 	gems = Save.gems()
-	for k in 3:
-		Save.gift_take("tempo%d" % k)
-		Save.gift_take("tempo%d" % k)
-	_check(Save.gems() == gems + 20 + 50 + 100, "2× Tempo: Edelsteine zum Erstkauf falsch")
+	got = Save.gift_take("tempo0")
+	var left := Save.tempo3_until() - int(Time.get_unix_time_from_system())
+	_check(_sum(got, "gems") == 20 and Save.tempo3_active() and left > 86000 and left <= 86400, "3× Tempo 24 Std. falsch")
+	_check(Save.gift_block("tempo0") == "active" and Save.gift_block("tempo1") == "active" and Save.gift_take("tempo1").is_empty(),
+		"3× Tempo ein zweites Mal, während es läuft")
+	Save.data["tempo3_until"] = 1   # abgelaufen
+	_check(not Save.tempo3_active() and Save.gift_block("tempo0") == "", "abgelaufenes 3× Tempo nicht wieder zu haben")
+	got = Save.gift_take("tempo0")
+	_check(got.is_empty() and Save.tempo3_active(), "3× Tempo: zweites Mal mit Edelsteinen oder ohne Tempo")
+	Save.data["tempo3_until"] = 1
+	Save.gift_take("tempo1")
+	Save.data["tempo3_until"] = 1
+	Save.gift_take("tempo2")
+	_check(Save.tempo3_until() == -1 and Save.gift_block("tempo0") == "once" and Save.gift_block("tempo2") == "once",
+		"3× Tempo für immer falsch")
+	_check(Save.gems() == gems + 20 + 50 + 100, "3× Tempo: Edelsteine zum Erstkauf falsch")
 
 	# Talentsterne: einmal am Tag
 	var stars := Save.stars()

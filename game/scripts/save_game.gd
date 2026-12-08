@@ -12,7 +12,7 @@ const PATH := "user://spielstand.cfg"
 var test_mode := false
 ## Nur für Prüfungen (tests/cells_check.gd): Regeln laufen wie im echten Spiel, aber nichts wird auf die Platte geschrieben
 var no_write := false
-## Testwerkzeuge (Testkonto, Testkarte, kostenlos auffüllen, Tempo ×3, Tempo im Mehrspieler): in der Ausgabe für Google
+## Testwerkzeuge (Testkonto, Testkarte, kostenlos auffüllen, Tempo ×3 ohne Kauf, Tempo im Mehrspieler): in der Ausgabe für Google
 ## Play (Merkmal „play“) versteckt, in der Pilot-Ausgabe sichtbar. Umschalten: in den Einstellungen siebenmal auf die
 ## Versionszeile tippen. Gilt für das Gerät, nicht für den Spielstand.
 var dev_tools := true
@@ -194,6 +194,7 @@ func full_data() -> Dictionary:
 	d["tut"] = {"done": true}
 	d["prime"] = true
 	d["pass_premium"] = true
+	d["tempo3_until"] = -1
 	d["unlocked"] = GameData.HERO_IDS.duplicate()
 	for id in GameData.HERO_IDS:
 		d["heroes"][id] = {"level": 15, "cards": 40}
@@ -1284,6 +1285,17 @@ func gifts() -> Dictionary:
 	return g
 
 
+## 3× Tempo im Kampf (Shop-Angebot, in der Testphase geschenkt): läuft bis zu dieser Unix-Zeit, -1 = für immer,
+## 0 = nie geholt. 2× Tempo hat jeder (Entscheidung des Nutzers vom 08.12.2026).
+func tempo3_until() -> int:
+	return int(data.get("tempo3_until", 0))
+
+
+func tempo3_active() -> bool:
+	var u := tempo3_until()
+	return u == -1 or u > _now()
+
+
 func gift_count(id: String) -> int:
 	return int(gifts()["count"].get(id, 0))
 
@@ -1304,6 +1316,10 @@ func gift_block(id: String) -> String:
 	if o.has("flag") and bool(data.get(str(o["flag"]), false)):
 		return "once"
 	match str(o["limit"]):
+		"tempo":
+			if tempo3_until() == -1:
+				return "once"
+			return "active" if tempo3_active() else ""
 		"once":
 			return "once" if gift_count(id) > 0 else ""
 		"daily":
@@ -1331,6 +1347,8 @@ func gift_take(id: String) -> Array:
 		items.append({"type": "hero", "hero": hero, "amount": 1,
 			"label": "%s ist jetzt im Team!" % str(GameData.HEROES[hero]["name"])})
 	var list: Array = o.get("items", [])
+	if str(o["limit"]) == "tempo" and not first:
+		list = []   # Edelsteine nur zum Erstkauf
 	if str(o["limit"]) == "starter":
 		list = MetaData.STARTER_DAYS[starter_days()]
 		g["starter"]["days"] = starter_days() + 1
@@ -1340,6 +1358,9 @@ func gift_take(id: String) -> Array:
 		if bool(o.get("first_double", false)) and first:
 			amount *= 2
 		_gift_add(str(it["type"]), amount, str(it.get("hero", "")), items)
+	if o.has("tempo_secs"):
+		var secs := int(o["tempo_secs"])
+		data["tempo3_until"] = -1 if secs < 0 else _now() + secs
 	match str(o.get("flag", "")):
 		"prime":
 			data["prime"] = true
