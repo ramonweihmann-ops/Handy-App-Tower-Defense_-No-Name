@@ -1,0 +1,54 @@
+{
+  "titelbild_2048x1000_A.png": {
+    "Groesse": [
+      2048,
+      1000
+    ],
+    "Modus": "RGB",
+    "Bytes": 2251356,
+    "sRGB": true,
+    "Generierte_Quellgroesse": [
+      1795,
+      876
+    ]
+  },
+  "titelbild_1024x500_A.png": {
+    "Groesse": [
+      1024,
+      500
+    ],
+    "Modus": "RGB",
+    "Bytes": 659229,
+    "sRGB": true,
+    "Generierte_Quellgroesse": [
+      1795,
+      876
+    ]
+  },
+  "titelbild_2048x1000_B.png": {
+    "Groesse": [
+      2048,
+      1000
+    ],
+    "Modus": "RGB",
+    "Bytes": 2523290,
+    "sRGB": true,
+    "Generierte_Quellgroesse": [
+      1794,
+      877
+    ]
+  },
+  "titelbild_1024x500_B.png": {
+    "Groesse": [
+      1024,
+      500
+    ],
+    "Modus": "RGB",
+    "Bytes": 730604,
+    "sRGB": true,
+    "Generierte_Quellgroesse": [
+      1794,
+      877
+    ]
+  }
+}
