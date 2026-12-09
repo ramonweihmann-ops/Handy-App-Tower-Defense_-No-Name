@@ -50,6 +50,9 @@ static func svg(family: String) -> String:
 		"pistol":
 			# Dienstpistole von Mister Smoking: kompakte Pistole, rotes Fadenkreuz vor der Mündung
 			body = "<path d=\"M2 4.5h12.5l1.5 1.4V9H9.4l-.9 1.3L7.7 16H3.6l1-6.2H2z\" fill=\"%s\" %s/><rect x=\"4\" y=\"5.6\" width=\"8.5\" height=\"1.5\" rx=\"0.7\" fill=\"#5a6478\"/><g fill=\"none\" stroke=\"#e8324a\" stroke-width=\"1.3\" stroke-linecap=\"round\"><circle cx=\"18.2\" cy=\"7\" r=\"2.3\"/><path d=\"M18.2 3.3v1.6M18.2 9.1v1.6M14.5 7h1.6M20.3 7h1.4\"/></g>" % [METAL, STROKE]
+		"bark":
+			# Bellos Bellen: kleine Hundeschnauze links, davor drei orange Schallbögen
+			body = "<path d=\"M2 6.5c0-2 1.6-3.2 3.6-3.2h2.6c1.4 0 2.4.8 3 2l.9 1.9c.4.8-.2 1.8-1.1 1.8H9.6l-.8 1.8c-.4.9-1.3 1.4-2.3 1.4H5.2C3.4 12.2 2 10.8 2 9z\" fill=\"#e8913a\" stroke=\"#6a3410\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"10.6\" cy=\"6.2\" r=\"1.1\" fill=\"#2a1a10\"/><g fill=\"none\" stroke=\"#ff9a3d\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M14 5.2a4 4 0 0 1 0 6.4\"/><path d=\"M16.6 3.4a6.6 6.6 0 0 1 0 10\"/><path d=\"M19.2 1.8a9 9 0 0 1 0 13.2\"/></g>"
 		"crossbow":
 			# Sternensplitter: vierzackiger Kristallstern in Cyan mit goldener Mitte (Jaspas Schüsse)
 			body = "<path d=\"M11 0.8 L13.1 6.9 L20.2 9 L13.1 11.1 L11 17.2 L8.9 11.1 L1.8 9 L8.9 6.9 Z\" fill=\"#25bdf2\" stroke=\"#0e4f7a\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M11 0.8 L13.1 6.9 L11 9 L8.9 6.9 Z M1.8 9 L8.9 6.9 L11 9 Z\" fill=\"#9fe9fd\"/><circle cx=\"11\" cy=\"9\" r=\"1.9\" fill=\"#ffd24a\" stroke=\"#0e4f7a\" stroke-width=\"0.8\"/>"

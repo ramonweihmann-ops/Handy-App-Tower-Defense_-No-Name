@@ -297,6 +297,74 @@ func _update_stun(delta: float) -> void:
 		AgentFx.label(battle, global_position + Vector3(0, top_height() * 0.75, 0), "Zzz", AgentFx.DOZE)
 
 
+## Angebellt (Bello): so lange zählt der Gegner zum Kreis dieses Bellens (Mitte, Halbmesser in Feldern). Mit der
+## Symbiose „Wachdienst“ ist er dabei sichtbar markiert (türkises Fadenkreuz), Iskas Kugeln treffen ihn stärker;
+## mit „Donnerwetter“ springt Voltas Blitz von ihm auf alle anderen in diesem Kreis über.
+## Gewittert (Spürnase): grünes Zielkreuz, bis Lynx ihn getroffen hat oder die Zeit um ist.
+var _bark_t := 0.0
+var bark_center := Vector3.ZERO
+var bark_r := 0.0
+var _bark_mark: MeshInstance3D
+var _sniff_t := 0.0
+var _sniff_mark: MeshInstance3D
+const WATCH_TINT := Color("#6fe6ff")
+const SNIFF_TINT := Color("#9dff6a")
+
+
+func barked(center: Vector3, r: float, duration: float, mark: bool) -> void:
+	if not alive:
+		return
+	bark_center = center
+	bark_r = r
+	_bark_t = maxf(_bark_t, duration)
+	if mark:
+		_bark_mark = _mark_quad(_bark_mark, WATCH_TINT)
+
+
+func is_barked() -> bool:
+	return alive and _bark_t > 0.0
+
+
+func sniff(duration: float) -> void:
+	if not alive:
+		return
+	_sniff_t = maxf(_sniff_t, duration)
+	_sniff_mark = _mark_quad(_sniff_mark, SNIFF_TINT)
+
+
+func is_sniffed() -> bool:
+	return alive and _sniff_t > 0.0
+
+
+func unsniff() -> void:
+	_sniff_t = 0.0
+	if is_instance_valid(_sniff_mark):
+		_sniff_mark.visible = false
+
+
+## Kleines Fadenkreuz (Bild von Mister Smoking, eingefärbt) über der Körpermitte
+func _mark_quad(q: MeshInstance3D, tint_: Color) -> MeshInstance3D:
+	if not is_instance_valid(q):
+		q = AgentFx.cross_quad(false, _cross_size() * 0.8)
+		q.set_instance_shader_parameter("tint", tint_)
+		q.position.y = size * 0.55
+		add_child(q)
+	q.visible = true
+	return q
+
+
+func _update_bark(delta: float) -> void:
+	_bark_t = maxf(0.0, _bark_t - delta)
+	_sniff_t = maxf(0.0, _sniff_t - delta)
+	for pair in [[_bark_mark, _bark_t], [_sniff_mark, _sniff_t]]:
+		var q: MeshInstance3D = pair[0]
+		if is_instance_valid(q):
+			q.visible = float(pair[1]) > 0.0
+			if q.visible:
+				q.set_instance_shader_parameter("angle", -_t * 1.4 + _phase)
+				q.set_instance_shader_parameter("alpha", minf(1.0, float(pair[1]) / 0.4))
+
+
 func is_slowed() -> bool:
 	return _slow_t > 0.0 and _slow > 0.0
 
@@ -366,6 +434,8 @@ func _update_effects(delta: float) -> void:
 		_update_cross(delta)
 	if _stun_t > 0.0:
 		_update_stun(delta)
+	if _bark_t > 0.0 or _sniff_t > 0.0:
+		_update_bark(delta)
 	if _burn_t > 0.0:
 		_burn_t -= delta
 		var dmg := _burn_dps * delta
@@ -458,6 +528,9 @@ func _die() -> void:
 		_cross.visible = false
 	if is_instance_valid(_stun_ring):
 		_stun_ring.visible = false
+	for q in [_bark_mark, _sniff_mark]:
+		if is_instance_valid(q):
+			(q as MeshInstance3D).visible = false
 	Sfx.play("boom" if is_boss() else "pop", 0.15)
 	battle.on_enemy_died(self)
 	var tw := create_tween()

@@ -47,6 +47,8 @@ const SKILLS := {
 		["Zwillingsstern", "Jeder %s. Schuss sind zwei Splitter auf einmal."]],
 	"pistol": [["Agentenuhr", "Beim Nachladen schießt die Uhr einen Betäubungspfeil: Der vorderste Gegner steht %s still."],
 		["Schwachstelle", "Gegner im Fadenkreuz verlieren %s %% ihrer Panzerung, für alle Helden."]],
+	"bark": [["Kläffer", "Jedes Bellen kommt %s %% schneller als das davor, bis Bello Luft holt."],
+		["Wachhund", "Gegner nah an der Mauer schrecken vom Bellen %s zurück. Bosse bleiben stehen."]],
 }
 
 
@@ -149,11 +151,13 @@ static func _skill_base(fam: String, n: int, lvl: int) -> float:
 		["crossbow", 2]: return 6 - lvl           # jeder 5./4./3. Schuss
 		["pistol", 1]: return 0.5 + 0.5 * lvl     # 1/1,5/2 Sekunden still
 		["pistol", 2]: return 25 + 25 * lvl       # 50/75/100 % der Panzerung
+		["bark", 1]: return 6 + 2 * lvl           # jedes Bellen 8/10/12 % schneller als das davor
+		["bark", 2]: return 0.3 + 0.2 * lvl       # 0,5/0,7/0,9 Felder zurück
 	return 0.0
 
 
 ## Obergrenzen, damit hohe Fähigkeitsstufen nichts sprengen (Verlangsamung, Mauerschaden, Panzerung)
-const SKILL_CAP := {"cryo1": 60.0, "cannon1": 35.0, "gravity2": 50.0, "pistol2": 100.0, "petal1": 60.0}
+const SKILL_CAP := {"cryo1": 60.0, "cannon1": 35.0, "gravity2": 50.0, "pistol2": 100.0, "petal1": 60.0, "bark1": 20.0, "bark2": 1.5}
 
 
 ## Wert der Kampfkarte als Zahl: Kampfstufe lvl (★1–3) und Stärke der Fähigkeitsstufe aus dem Heldenmenü (mult).
@@ -176,7 +180,7 @@ static func num_text(v: float) -> String:
 static func skill_value(fam: String, n: int, lvl: int, mult := 1.0) -> String:
 	var v := skill_num(fam, n, lvl, mult)
 	match [fam, n]:
-		["rocket", 2]: return "1 Feld" if absf(v - 1.0) < 0.05 else num_text(v) + " Felder"
+		["rocket", 2], ["bark", 2]: return "1 Feld" if absf(v - 1.0) < 0.05 else num_text(v) + " Felder"
 		["drone", 1]:
 			var words := {"2": "doppelt", "2,5": "zweieinhalbmal", "3": "dreimal"}
 			return words.get(num_text(v), num_text(v) + "-mal")
@@ -245,6 +249,7 @@ const ULTS := {
 	"chain": ["Vollgas", "Die Kette glüht: dreifach schnelle Hiebe, jeder Getroffene fliegt zurück.", 6.0],
 	"crossbow": ["Prachtstück", "Ihr größter Splitter fliegt in die Gegner, zerspringt und schickt 8 Splitter los, die dreimal weiterspringen.", 0.0],
 	"pistol": ["Zugriff", "Ein Laser aus seiner Uhr fährt dreimal quer über die ganze Brücke. Jeder Durchgang trifft alle Gegner wie ein Volltreffer und setzt das Fadenkreuz.", 0.0],
+	"bark": ["Ausraster", "6 Sekunden lang hüpft Bello aufgeregt herum und kläfft etwa viermal so schnell.", 6.0],
 }
 const ULT_CD := 30.0
 const ULT_MAX := 3
@@ -354,6 +359,8 @@ func activate_ult() -> bool:
 			_prachtstueck(from, dmg, lvl)
 		"pistol":
 			_zugriff(dmg, lvl)
+		"bark":
+			pass   # Ausraster läuft über die Dauer: viermal so schnelles Bellen (siehe _process), Hüpfen in _bark_anim
 		"sniper":
 			var strong: Array = battle.enemies.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.alive)
 			strong.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.hp > b.hp)
@@ -445,7 +452,7 @@ const FACE_CAMERA := false
 const SHOT_SOUND := {"revolver": "shot", "mg": "shot_light", "rocket": "launch", "tesla": "zap",
 	"cryo": "frost", "shotgun": "shot_heavy", "sniper": "shot_heavy", "flamer": "flame",
 	"beam": "zap", "drone": "shot_light", "cannon": "shot_heavy", "gravity": "whoosh", "petal": "whoosh",
-	"code": "zap", "chain": "whoosh", "crossbow": "shot_light", "pistol": "shot_light"}
+	"code": "zap", "chain": "whoosh", "crossbow": "shot_light", "pistol": "shot_light", "bark": "bark"}
 
 
 func setup(id_: String, battle_: Battle) -> void:
@@ -558,7 +565,7 @@ func _process(delta: float) -> void:
 			_aim_at(t2.global_position, delta)
 			if _shot_cd <= 0.0:
 				_fire(t2)
-				_shot_cd = interval() / 3.0
+				_shot_cd = interval() / (RAGE_RATE if family() == "bark" else 3.0)
 		return
 	if reloading:
 		reload_left -= delta * (8.0 if battle.overdrive_left > 0.0 else 1.0)
@@ -575,7 +582,7 @@ func _process(delta: float) -> void:
 	_aim_at(target.global_position, delta)
 	if _shot_cd <= 0.0:
 		_fire(target)
-		_shot_cd = interval()
+		_shot_cd = interval() * _yap_factor()
 
 
 ## Ziel dieses Helden: der vorderste Gegner. Symbiose „Auftragsziel“: Lynx nimmt zuerst Gegner im Fadenkreuz.
@@ -584,6 +591,10 @@ func _pick_target() -> Enemy:
 		var marked := battle.front_in_cross()
 		if marked:
 			return marked
+	if family() == "sniper" and sym("spuernase"):
+		var sniffed := battle.sniffed_target()   # Spürnase: Lynx nimmt den Gegner, den Bello gewittert hat
+		if sniffed:
+			return sniffed
 	return battle.pick_target()
 
 
@@ -609,6 +620,7 @@ func _try_reload() -> void:
 	_pipe_glow = 1.0
 	if family() == "pistol" and skill(1) > 0:
 		_stun_dart()
+	_yaps = 0   # Bello hat Luft geholt: Kläffer beginnt von vorn
 
 
 func _fire(target: Enemy) -> void:
@@ -644,6 +656,13 @@ func _fire(target: Enemy) -> void:
 		dmg *= 1.0 + sval(2) / 100.0   # Überspannung
 	if skill(2) > 0 and family() == "revolver" and battle.wave_age < sval(2):
 		note("Schnellzieher")
+	if family() == "mg" and sym("wachdienst") and target.is_barked():
+		note("Wachdienst")
+		dmg *= 1.0 + WATCH_BONUS   # Wachdienst: Iskas Kugeln treffen angebellte Gegner stärker
+	if family() == "sniper" and sym("spuernase") and target.is_sniffed():
+		note("Spürnase")
+		dmg *= 2.0   # Spürnase: der Schuss auf den gewitterten Gegner trifft doppelt
+		target.unsniff()
 	var from := _muzzle.global_position
 	Sfx.play(SHOT_SOUND.get(family(), "shot"))
 	var style := str(FX_STYLE.get(family(), ""))
@@ -653,6 +672,8 @@ func _fire(target: Enemy) -> void:
 		"revolver":
 			battle.fire_bullet(from, target, dmg, crit, ammo_type, 0, 30.0, 1.0)
 			_ricochet(from, target, dmg, ammo_type, 30.0, style)
+			if sym("huetehund"):
+				_herd_shot(from, dmg, ammo_type)
 			if skill(1) > 0 and _shot_n % int(sval(1)) == 0:
 				note("Fächerschuss")
 				for other in battle.spread_targets(2, target):   # Fächerschuss
@@ -706,6 +727,8 @@ func _fire(target: Enemy) -> void:
 				note("Kettenblitz")
 			battle.fire_chain(from, target, dmg, crit, t_ammo, jumps, Color(0, 0, 0, 0), 1.3 if sym("kettenexplosion") else 0.0,
 				sm(1) if skill(1) > 0 else 1.0)
+			if sym("donnerwetter"):
+				_thunder(target, dmg, t_ammo)
 		"cryo":
 			# Frost-Strahl: immer Eismunition, springt mit der Spezialkarte auf Nachbarn über
 			battle.fire_chain(from, target, dmg, crit, "ice", sp(), Color(0.55, 0.95, 1.0))
@@ -859,6 +882,17 @@ func _fire(target: Enemy) -> void:
 				_recoil = 1.0
 				_flash_t = 0.06
 				_shot_anim())
+		"bark":
+			# Bellen: Schallstrahl vom Maul zum Ziel, am Ziel eine Druckwelle, die alle Gegner im Kreis trifft.
+			# Ausraster: wild zwischen den drei vordersten Gegnern hin und her.
+			var t := target
+			if ult_active():
+				var front := battle.spread_targets(2, target)
+				front.push_front(target)
+				t = front[randi() % front.size()]
+			else:
+				_yaps += 1
+			_bark(t, Vector3.INF, dmg, crit, ammo_type, ult_active(), false)
 	# Meisterfähigkeit „Doppelschuss“: jeder 3. Schuss trifft zusätzlich einen zweiten Gegner
 	if meister("rate") and _shot_n % 3 == 0 and not ult_active():
 		for other in battle.spread_targets(1, target):
@@ -879,10 +913,13 @@ func _fire(target: Enemy) -> void:
 			if family() == "pistol":
 				_tap(from, other, maxf(dmg, damage()) * 0.8, false, ammo_type)
 				continue
+			if family() == "bark":
+				_bark(other, Vector3.INF, maxf(dmg, damage()) * 0.8, false, ammo_type, false, false)
+				continue
 			battle.fire_bullet(from, other, maxf(dmg, damage()) * 0.8, false, ammo_type, 0, 34.0, 0.8)
 	battle.shot_style = ""
 	_recoil = 1.0
-	_flash_t = 0.0 if FxSprite.has(style + "_muendung") or family() in ["petal", "code", "chain", "crossbow"] else 0.06
+	_flash_t = 0.0 if FxSprite.has(style + "_muendung") or family() in ["petal", "code", "chain", "crossbow", "bark"] else 0.06
 	_shot_anim()
 
 
@@ -1053,6 +1090,222 @@ func zugriff_hit(e: Enemy, dmg: float) -> void:
 func zugriff_done() -> void:
 	_laser = null
 	_watch_t = minf(_watch_t, 0.01)
+
+
+# --- Bello: Bellen, Großes Wuff, Ausraster, Kläffer, Wachhund, Symbiosen ------
+
+## Ausraster: so viel schneller bellt Bello (0,7 s / 4,1 ≈ 0,17 s, wie im Mockup)
+const RAGE_RATE := 4.1
+## Wachhund: so nah an der Mauer (in Feldern) schrecken Gegner vom Bellen zurück
+const WATCH_ZONE := 3.0
+## Symbiosen: Dauer der Wirkungen (Sekunden), Bremsen (Schlittenhund), Zusatzschaden an Angebellten (Wachdienst),
+## Sog zur Mitte (Hütehund), Witterung (Spürnase), Anteil des überspringenden Blitzes (Donnerwetter)
+const BARK_T := 2.5
+const SLED_SLOW := 0.3
+const WATCH_BONUS := 0.25
+const HERD_PULL := 0.6
+const SNIFF_T := 4.0
+const THUNDER_SHARE := 0.8
+## Großes Wuff ab Stufe 3: so viel breiter wird die Druckwelle zur Seite (auf Stufe 3: 2,4 Felder zur Seite × 1,6 ≈ 3,8 Felder)
+const BARK_WIDE := 1.6
+## Maul im Raum des Kopfknochens (Modell 2,0 hoch, Kopf bei 1,3; Maul 1,30–1,36 und 0,33 vor der Schädelmitte,
+## tools/heroes/fliegerhund_premium.py); etwas davor, damit der Strahl vor der Schnauze beginnt
+const MOUTH_OFFSET := Vector3(0.0, 0.02, 0.44)
+## Bellen seit dem letzten Luftholen (Kläffer)
+var _yaps := 0
+var _bark_pose: BarkFx.Pose
+
+
+## Halbmesser des Trefferkreises in Feldern: Grundwert, mit „Großes Wuff“ 20 % je Stufe größer
+func bark_radius() -> float:
+	return float(data.get("radius", 1.5)) * (1.0 + 0.2 * sp())
+
+
+## Großes Wuff ab Stufe 3: Die Druckwelle reicht zur Seite bis in die Nachbarbahnen (Kreis wird zum breiten Oval)
+func bark_wide() -> float:
+	return BARK_WIDE if sp() >= 3 else 1.0
+
+
+## Kläffer: Jedes Bellen kommt so viel schneller als das davor, bis Bello Luft holt (höchstens doppelt so schnell)
+func _yap_factor() -> float:
+	if family() != "bark" or skill(1) <= 0 or _yaps <= 0:
+		return 1.0
+	note("Kläffer")
+	return maxf(0.5, pow(1.0 - sval(1) / 100.0, _yaps))
+
+
+## Farbe des Bellens: Ausraster zackig in Gelb und Rot, sonst die Farbe einer Symbiose (Frost, Feuer, Blitz)
+func _bark_kind(rage: bool) -> String:
+	if rage:
+		return "wut"
+	if sym("schlittenhund"):
+		return "eis"
+	if sym("feueralarm"):
+		return "feuer"
+	if sym("donnerwetter"):
+		return "blitz"
+	return "norm"
+
+
+## Ein Bellen auf ein Ziel oder (at) auf eine feste Stelle; die Wirkung kommt, wenn der Strahl ankommt (bark_burst)
+func _bark(target: Enemy, at: Vector3, dmg: float, crit: bool, ammo_type: String, rage: bool, fast: bool) -> void:
+	var fx := BarkFx.new()
+	battle.add_child(fx)
+	fx.dmg = dmg
+	fx.crit = crit
+	fx.ammo_type = ammo_type
+	fx.wide = bark_wide()
+	fx.start(self, target, at, bark_radius(), _bark_kind(rage), rage, fast)
+	if _bark_pose:
+		_bark_pose.kick(rage)
+
+
+## Symbiose „Beifahrer“ (mit dem Biker): Nach jedem Kettenschlag bellt Bello sofort hinterher, auf dieselbe Stelle,
+## ohne Wartezeit und ohne einen Schuss aus dem Magazin
+func bark_now(at: Vector3) -> void:
+	if battle == null or not battle.running or not is_instance_valid(_muzzle):
+		return
+	note("Beifahrer")
+	Sfx.play("bark", 0.05)
+	var crit := randf() < crit_chance()
+	_bark(null, at, damage() * (_crit_mult(null) if crit else 1.0), crit, "normal", false, true)
+
+
+## Beifahrer, von der Kette des Bikers aus gerufen
+func _side_bark(at: Vector3) -> void:
+	if not sym("beifahrer"):
+		return
+	var dog := battle.dog()
+	if dog:
+		dog.bark_now(at)
+
+
+## Die Druckwelle ist am Ziel (BarkFx): Sie trifft alle Gegner im Kreis. Dazu Wachhund und die Symbiosen.
+func bark_burst(fx: BarkFx, center: Vector3) -> void:
+	if battle == null or not battle.running:
+		return
+	var r := fx.radius
+	var hits: Array[Enemy] = []
+	for e in battle.enemies:
+		if not is_instance_valid(e) or not e.alive:
+			continue
+		var d := e.global_position - center
+		if Vector2(d.x / fx.wide, d.z / battle.z_scale).length() <= r + e.radius() * 0.5:
+			hits.append(e)
+	if hits.is_empty():
+		return
+	if sp() > 0:
+		note("Großes Wuff")
+	var near := Battle.FENCE_Z - WATCH_ZONE * battle.z_scale
+	var sniff: Enemy = null
+	var herd: Array[Enemy] = []
+	for e in hits:
+		if sym("huetehund"):
+			e.pull_to(center, HERD_PULL)   # Hütehund: die Druckwelle treibt die Gegner zur Mitte zusammen
+		battle.apply_hit(e, fx.dmg, fx.crit, fx.ammo_type)
+		BarkFx.sparks(battle, e.aim_point(), 9 if not fx.rage else 5, 2.6, 1.0)
+		if not is_instance_valid(e) or not e.alive:
+			continue
+		e.barked(center, r, BARK_T, sym("wachdienst"))
+		if skill(2) > 0 and not e.is_boss() and e.position.z > near:
+			note("Wachhund")
+			e.knockback(sval(2) * battle.z_scale)
+		if sym("schlittenhund"):
+			note("Schlittenhund")
+			e.apply_slow(SLED_SLOW, BARK_T)
+		if sym("feueralarm"):
+			note("Feueralarm")
+			e.apply_burn(fx.dmg * 0.35 * (1.0 + battle.burn_bonus), BARK_T)
+		if sym("spuernase") and (sniff == null or e.hp > sniff.hp):
+			sniff = e
+		herd.append(e)
+	if sniff:
+		sniff.sniff(SNIFF_T)   # Spürnase: der stärkste Gegner im Kreis ist gewittert, Lynx nimmt ihn sich vor
+	if sym("huetehund") and herd.size() >= 2:
+		battle.set_herd(herd)
+	var main := instance_from_id(fx.main_id) as Enemy if fx.main_id != 0 else null
+	if not fx.rage and main != null and is_instance_valid(main) and main.alive:
+		FxSprite.play(battle, "bello_einschlag", main.aim_point())
+
+
+## Symbiose „Hütehund“ (Dusty mit Bello): Dustys nächste Kugel nach dem Zusammentreiben durchschlägt die ganze Gruppe
+func _herd_shot(from: Vector3, dmg: float, ammo_type: String) -> void:
+	var group := battle.take_herd()
+	if group.size() < 2:
+		return
+	note("Hütehund")
+	var c := Vector3.ZERO
+	for e in group:
+		c += e.aim_point()
+	c /= float(group.size())
+	BarkFx.beam(battle, from, c + (c - from).normalized() * 2.2, Color("#ffd76a"), 0.06, 0.16)
+	var ids: Array[int] = []
+	for e in group:
+		ids.append(e.get_instance_id())
+	get_tree().create_timer(from.distance_to(c) / 30.0, false).timeout.connect(func() -> void:
+		if battle == null:
+			return
+		for eid in ids:
+			var e := instance_from_id(eid) as Enemy
+			if e != null and is_instance_valid(e) and e.alive:
+				battle.apply_hit(e, dmg, false, ammo_type)
+				BarkFx.sparks(battle, e.aim_point(), 5, 2.0, 0.8, 0.0, [Color("#ffd76a"), Color("#fff3d6")]))
+
+
+## Symbiose „Donnerwetter“ (Volta mit Bello): Trifft Voltas Blitz einen angebellten Gegner, springt er auf alle anderen
+## Gegner in dessen Bellkreis über
+func _thunder(target: Enemy, dmg: float, ammo_type: String) -> void:
+	if not is_instance_valid(target) or not target.is_barked():
+		return
+	var c := target.bark_center
+	var others: Array[Enemy] = []
+	for e in battle.enemies:
+		if e != target and is_instance_valid(e) and e.alive and battle.field_dist(e.global_position, c) <= target.bark_r + e.radius() * 0.5:
+			others.append(e)
+	if others.is_empty():
+		return
+	note("Donnerwetter")
+	others.sort_custom(func(a: Enemy, b: Enemy) -> bool:
+		return a.global_position.distance_squared_to(target.global_position) < b.global_position.distance_squared_to(target.global_position))
+	var from := target.aim_point()
+	for e in others:
+		var at := e.aim_point()
+		battle.fire_chain(from, e, dmg * THUNDER_SHARE, false, ammo_type, 0, Color(0.56, 0.42, 1.0))
+		from = at
+
+
+## Bello im Kampf bewegen: beim Ausraster hüpft er (Bewegung „Victory“, doppelt so schnell), sonst läuft „Idle“; beim
+## Bellen ruckt er nach vorn (BarkFx.Pose bewegt Kopf und Brust), beim Ausraster wackelt er dazu hin und her
+func _bark_anim() -> void:
+	if _anim:
+		var want := "Victory" if ult_active() else "Idle"
+		if _anim.has_animation(want) and _anim.current_animation != want:
+			_anim.play(want, 0.12)
+		_anim.speed_scale = 2.0 if want == "Victory" else 1.0
+	if _bark_pose and _model:
+		var k: float = _model.get_meta("model_scale", 0.775)
+		_model.position.z = -0.12 * k * _bark_pose.amount()
+		_model.rotation.y = sin(_t * 26.0) * 0.07 if ult_active() else 0.0
+
+
+## Bello: Maul als Mündung (am Kopfknochen, folgt jeder Bewegung) und die Bell-Bewegung
+func _setup_bark_model() -> void:
+	var sk := Models.skeleton(_model)
+	if sk == null:
+		return
+	_bark_pose = BarkFx.Pose.new()
+	sk.add_child(_bark_pose)
+	if sk.find_bone("Head") >= 0:
+		var att := BoneAttachment3D.new()
+		att.bone_name = "Head"
+		sk.add_child(att)
+		var mouth := Node3D.new()
+		mouth.name = "Maul"
+		att.add_child(mouth)
+		mouth.position = MOUTH_OFFSET
+		_glb_muzzle = mouth
+	if _anim and _anim.has_animation("Victory"):
+		_anim.get_animation("Victory").loop_mode = Animation.LOOP_LINEAR
 
 
 # --- Nerd: Bitstrom ---------------------------------------------------------
@@ -1263,6 +1516,7 @@ func _whip(main: Enemy, dmg: float, crit: bool, ammo_type: String) -> void:
 			var exclude: Array[Enemy] = [t]
 			var next := battle._nearest_enemy(at, WHIP_GRAZE_REACH + t.radius(), exclude)
 			battle.apply_hit(t, dmg * _swing_bonus(t), crit, ammo_type)
+			_side_bark(at)   # Beifahrer: Bello bellt sofort hinterher
 			if is_instance_valid(t) and t.alive:
 				if hot:
 					t.knockback(1.3 * battle.z_scale)   # Vollgas: jeder Getroffene fliegt zurück
@@ -1296,6 +1550,9 @@ func _chain_sweep(dmg: float, ammo_type: String) -> void:
 					if hot and is_instance_valid(e) and e.alive:
 						e.knockback(1.3 * battle.z_scale)
 			battle.add_shake(0.12)
+			var front := battle.pick_target()
+			if front:
+				_side_bark(front.global_position)   # Beifahrer: Bello bellt sofort hinterher
 		w.sweep(battle, _muzzle, minf(reach, 7.0), rotation.y, hot))
 
 
@@ -1344,6 +1601,8 @@ func _aim_at(target_pos: Vector3, delta: float) -> void:
 
 func _animate(delta: float) -> void:
 	_settle_anim()
+	if family() == "bark":
+		_bark_anim()
 	if _glb_muzzle and is_instance_valid(_glb_muzzle):
 		_muzzle.global_position = _glb_muzzle.global_position
 	_body.position.y = 0.22 + sin(_t * 2.2) * 0.015
@@ -1784,6 +2043,8 @@ func _build_model() -> void:
 	if Models.is_v2(id):
 		_glb_muzzle = _model.find_child("Muzzle", true, false)
 		_glb_watch = _model.find_child("Watch", true, false)
+	if family() == "bark":
+		_setup_bark_model()
 	# Lilli schwebt: zwischen den Würfen läuft „Idle“ mit Flügelschlag weiter (statt in der Zielhaltung zu stehen)
 	_idle_loop = bool(Models.hero_info(id).get("idle", false)) and _anim != null and _anim.has_animation("Idle")
 	if _idle_loop:
@@ -1794,6 +2055,8 @@ func _build_model() -> void:
 ## Zielhaltung: Schuss-Animation an der Stelle mit ausgestrecktem Arm anhalten.
 ## Kleine Schussbewegung: ein Stück der Schuss-Animation abspielen, dann zurück in die Zielhaltung.
 func _shot_anim() -> void:
+	if family() == "bark":
+		return   # Bello hat keine Schussbewegung: das Bellen bewegt Kopf und Brust (BarkFx.Pose, _bark_anim)
 	if _anim == null or _watch_t > 0.0:
 		return   # solange der Arm mit der Uhr vorn ist, bleibt die Haltung stehen (die Pistole ist dabei im Anschlag)
 	if _glb_muzzle:

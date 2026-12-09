@@ -38,6 +38,7 @@ const SKILL_GROW := {
 	"chain": ["Der Gegner steht länger still", "Mehr Schaden je Hieb"],
 	"crossbow": ["Mehr Schaden je Sprung", "Mehr Schaden für den zweiten Splitter"],
 	"pistol": ["Der Gegner steht länger still", "Gegner verlieren mehr Panzerung (höchstens 100 %)"],
+	"bark": ["Jedes Bellen kommt noch schneller (höchstens 20 %)", "Gegner schrecken weiter zurück (höchstens 1,5 Felder)"],
 }
 const GOLD_TEXT := "rgb(255, 211, 77)"
 const PANEL := Color(74 / 255.0, 69 / 255.0, 114 / 255.0)
@@ -60,6 +61,7 @@ const ULT_TEXT := {
 	"biker": ["Die Kette glüht ", "6 Sekunden", " lang: dreifach schnelle Hiebe, jeder Getroffene fliegt zurück.", "Mit dem 3. Stern glüht sie 8 Sekunden"],
 	"jaspa": ["Ihr größter Splitter fliegt in die Gegner, zerspringt und schickt ", "8 Splitter", " los, die dreimal weiterspringen.", "Mit dem 3. Stern springen 12 Splitter los"],
 	"agent": ["Ein Laser aus seiner Uhr fährt ", "dreimal", " quer über die ganze Brücke. Jeder Durchgang trifft alle Gegner wie ein Volltreffer und setzt das Fadenkreuz.", "Mit dem 3. Stern hält das Fadenkreuz danach 8 Sekunden"],
+	"bello": ["Bello rastet aus: ", "6 Sekunden", " lang hüpft er aufgeregt herum und kläfft etwa viermal so schnell.", "Mit dem 3. Stern rastet er 8 Sekunden aus"],
 }
 ## Zwei Kampfkarten je Held: Name, Text vor, hervorgehoben, nach (aus dem Mockup)
 const CARDS := {
@@ -81,6 +83,7 @@ const CARDS := {
 	"biker": [["Festgezurrt", "Jeder 3. Hieb wickelt die Kette um den Gegner: Er steht ", "1,5 Sekunden", " still."], ["Schwungmasse", "Jeder weitere Hieb auf denselben Gegner ", "+10 %", " Schaden."]],
 	"jaspa": [["Scharfe Kanten", "Mit jedem Sprung wird der Splitter schärfer: ", "+10 %", " Schaden je Sprung."], ["Zwillingsstern", "Jeder ", "5.", " Schuss sind zwei Splitter auf einmal."]],
 	"agent": [["Agentenuhr", "Beim Nachladen schießt die Uhr einen Betäubungspfeil: Der vorderste Gegner steht ", "1 Sekunde", " still."], ["Schwachstelle", "Gegner im Fadenkreuz verlieren ", "50 %", " ihrer Panzerung, für alle Helden."]],
+	"bello": [["Kläffer", "Jedes Bellen kommt ", "8 %", " schneller als das davor, bis Bello Luft holt."], ["Wachhund", "Gegner nah an der Mauer schrecken vom Bellen ", "0,5 Felder", " zurück. Bosse bleiben stehen."]],
 }
 const TEXT_SHADOW := "rgb(29, 107, 42) 0px 2px 0px"
 ## Fähigkeiten-Fenster und Symbolfeld darüber (Mockup-Punkte)

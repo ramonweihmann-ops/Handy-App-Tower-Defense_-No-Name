@@ -4,7 +4,7 @@ extends RefCounted
 ## Namen und Werte sind Arbeitsstände und werden beim Balancing angepasst.
 
 const HERO_IDS := ["dusty", "iska", "brocken", "volta", "kalle", "margot", "lynx", "fritzi",
-	"fuenkchen", "pip", "rollo", "nova", "lilli", "nerd", "biker", "jaspa", "agent"]
+	"fuenkchen", "pip", "rollo", "nova", "lilli", "nerd", "biker", "jaspa", "agent", "bello"]
 
 ## Heldentyp: Start-Helden tragen den Anfang eines Kampfes. Verstärkungs-Helden sind als erster
 ## Held schwächer, werden aber stark, wenn sie im Kampf per Karte dazugerufen werden:
@@ -19,7 +19,9 @@ const HERO_TYPE := {"dusty": "start", "iska": "start", "brocken": "start", "kall
 	# Jaspa (06.12.2026): verstärkt, wie Pip und Nova, die man auch über einen Modus freispielt
 	"jaspa": "verstaerkung",
 	# Mister Smoking (07.12.2026): verstärkt; sein Fadenkreuz hilft dem ganzen Team
-	"agent": "verstaerkung"}
+	"agent": "verstaerkung",
+	# Bello (09.12.2026): trägt den Anfang, seine Druckwelle trifft gleich mehrere Gegner
+	"bello": "start"}
 const REINFORCE_DAMAGE := 0.3
 const TEAM_AURA := 0.06
 
@@ -247,6 +249,22 @@ const HEROES := {
 		"skin": Color(1.0, 0.8, 0.66),
 		"damage": 14.0, "interval": 0.8, "mag": 4, "reload": 1.5, "cost": 4,
 		"tap_gap": 0.14, "cross_t": 4.0, "cross_crit": 0.05,
+	},
+	# Bello (Kennung „bello“, der Fliegerhund; freigegeben 09.12.2026, Mockup „Hundeangriff“): Modell
+	# tools/heroes/fliegerhund_premium.py, Angriff in battle/hero.gd („bark“), Strahl und Druckwelle in battle/bark_fx.gd.
+	# Bellen: ein Schallstrahl vom Maul zum vordersten Gegner, am Ziel eine Druckwelle, die jeden Gegner im Kreis
+	# (radius Felder Halbmesser) mit dem vollen Schaden trifft. Sechsmal bellen, dann Luft holen.
+	# Premium-Held für 550 Edelsteine (MetaData.HERO_PREMIUM).
+	"bello": {
+		"name": "Bello",
+		"role": "Fliegerhund",
+		"weapon": "Bellen",
+		"blurb": "Ein kräftiges Wuff, und die Druckwelle wirbelt alle Gegner im Kreis durcheinander.",
+		"family": "bark",
+		"color": Color(0.95, 0.55, 0.2),
+		"skin": Color(1.0, 0.8, 0.6),
+		"damage": 30.0, "interval": 0.7, "mag": 6, "reload": 1.4, "cost": 4,
+		"radius": 1.5,
 	},
 }
 

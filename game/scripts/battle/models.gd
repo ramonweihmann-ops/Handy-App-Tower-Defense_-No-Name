@@ -31,6 +31,9 @@ const HEROES := {
 	# Mister Smoking (07.12.2026): tools/heroes/agent_premium.py, Pistole im Anschlag (Knoten „Muzzle“), Uhr am linken
 	# Handgelenk (Knoten „Watch“), Bewegung „Watch“ für Laser und Betäubungspfeil
 	"agent": {"file": "heroes_v2/agent", "gun": "", "v2": true},
+	# Bello (09.12.2026): tools/heroes/fliegerhund_premium.py, ohne Waffe und ohne Schussbewegung. Zwischen dem Bellen
+	# läuft „Idle“ (Rotor dreht sich), beim Ausraster „Victory“ (Hüpfen); das Maul sitzt am Kopfknochen (Hero.MOUTH_OFFSET)
+	"bello": {"file": "heroes_v2/bello", "gun": "", "v2": true, "idle": true},
 }
 
 

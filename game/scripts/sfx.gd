@@ -4,16 +4,16 @@ extends Node
 ## nicht zu einem Rauschen werden und das Handy nicht überlastet.
 
 const SOUNDS := ["shot", "shot_light", "shot_heavy", "launch", "boom", "zap", "frost", "flame",
-	"pop", "clack", "ding", "spring", "click", "whoosh", "levelup", "win", "lose"]
+	"pop", "clack", "ding", "spring", "click", "whoosh", "levelup", "win", "lose", "bark"]
 ## Mindestabstand in Sekunden zwischen zwei gleichen Tönen.
 const GAP := {"shot": 0.07, "shot_light": 0.06, "shot_heavy": 0.12, "launch": 0.15, "boom": 0.09,
 	"zap": 0.1, "frost": 0.12, "flame": 0.18, "pop": 0.05, "clack": 0.04, "ding": 0.06,
-	"spring": 0.2, "click": 0.03, "whoosh": 0.1}
+	"spring": 0.2, "click": 0.03, "whoosh": 0.1, "bark": 0.09}
 ## Lautstärke je Ton in dB.
 const VOLUME := {"shot": -14.0, "shot_light": -15.0, "shot_heavy": -11.0, "launch": -10.0,
 	"boom": -9.0, "zap": -13.0, "frost": -13.0, "flame": -15.0, "pop": -12.0, "clack": -20.0,
 	"ding": -14.0, "spring": -9.0, "click": -10.0, "whoosh": -9.0, "levelup": -6.0, "win": -5.0,
-	"lose": -5.0}
+	"lose": -5.0, "bark": -11.0}
 const POOL := 10
 
 var _streams := {}

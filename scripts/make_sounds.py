@@ -56,6 +56,25 @@ def zap(dur=0.25, f0=1800, f1=300):
     return out
 
 
+def bark(dur=0.2, f0=560, f1=240):
+    """Kurzes „Wuff“ für Bello: Grundton fällt schnell ab, darüber zwei Formanten und ein Hauch Rauschen.
+    Eigener Zufall, damit die übrigen Klänge beim Neuerzeugen gleich bleiben."""
+    rnd = random.Random(11)
+    n = int(RATE * dur)
+    out, ph, y = [], 0.0, 0.0
+    for i in range(n):
+        t = i / RATE
+        u = i / n
+        f = f1 + (f0 - f1) * math.exp(-u * 5.0) + 60 * math.sin(math.pi * min(1.0, u * 3))
+        ph += 2 * math.pi * f / RATE
+        # Sägezahn-artiger Grundton mit zwei Obertönen (Stimme), Tiefpass glättet
+        s = math.sin(ph) + 0.55 * math.sin(2 * ph + 0.4) + 0.35 * math.sin(3 * ph + 1.1) + 0.18 * math.sin(5 * ph)
+        y += 0.35 * (s - y)
+        breath = rnd.uniform(-1, 1) * 0.25 * math.exp(-t / 0.03)
+        out.append((y + breath) * env(t, 0.006, 0.07) * (1.0 - u) ** 0.5)
+    return out
+
+
 def tone(freqs, dur, decay, wave_kind="sine", vib=0.0):
     n = int(RATE * dur)
     out = []
@@ -128,4 +147,5 @@ if __name__ == "__main__":
     write("win", seq([note(n) for n in (67, 72, 76, 79, 84, 88)], 0.12, 0.3))
     write("lose", seq([note(n) for n in (64, 60, 57, 52)], 0.22, 0.35, "saw"))
     write("music", music())
+    write("bark", bark())
     print("Klänge erzeugt in", os.path.abspath(OUT))

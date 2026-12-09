@@ -215,6 +215,29 @@ func _run() -> bool:
 			print("SMOKE mister smoking: name ", a_name, " karten ", a_karten, " symbiosen ", a_sym, " premium 1200 ", a_preis)
 			if not (a_name and a_karten and a_sym and a_preis):
 				print("SMOKE FEHLER: mister smoking")
+			# Bello: Premium-Held für 550 Edelsteine, Start-Held, Bellen mit Druckwelle, zwei Talente, sieben Symbiosen
+			var b_zu: bool = not save.hero_unlocked("bello") and not save.unlock_with_gems("bello") and save.gems() == g0
+			save.data["gems"] = g0 + 600
+			var b_kauf: bool = save.unlock_with_gems("bello") and save.gems() == g0 + 50 and save.hero_unlocked("bello")
+			save.data["unlocked"].erase("bello")
+			save.data["gems"] = g0
+			var bh: Dictionary = GameData.HEROES["bello"]
+			var b_werte: bool = bh["family"] == "bark" and is_equal_approx(float(bh["damage"]), 30.0) and is_equal_approx(float(bh["interval"]), 0.7) \
+				and int(bh["mag"]) == 6 and is_equal_approx(float(bh["reload"]), 1.4) and is_equal_approx(float(bh["radius"]), 1.5)
+			var b_typ: bool = GameData.is_starter("bello") and not GameData.is_reinforcer("bello") and MetaData.is_premium("bello") \
+				and int(MetaData.HERO_PREMIUM["bello"]) == 550
+			var b_karten: bool = Hero.ULTS.has("bark") and Hero.SKILLS.has("bark") and str(Hero.skill_value("bark", 1, 1)) == "8" \
+				and str(Hero.skill_value("bark", 2, 1)) == "0,5 Felder"
+			var b_sym := true
+			for sid in ["huetehund", "wachdienst", "feueralarm", "spuernase", "schlittenhund", "donnerwetter", "beifahrer"]:
+				b_sym = b_sym and CardRules.SYMBIOSES.has(sid) and CardRules.SYMBIOSES[sid]["a"] == "bark" and CardRules.SYMBIOSE_SHORT.has(sid) \
+					and ResourceLoader.exists("res://ui/karten/sym_%s.webp" % sid)
+			var b_bild: bool = ResourceLoader.exists("res://ui/portraits/bello.webp") and ResourceLoader.exists("res://models/heroes_v2/bello.glb") \
+				and WeaponIcons.texture("bark", 44) != null
+			print("SMOKE bello: gesperrt ", b_zu, " kauf für 550 ", b_kauf, " werte ", b_werte, " typ ", b_typ, " karten ", b_karten,
+				" symbiosen ", b_sym, " bilder ", b_bild)
+			if not (b_zu and b_kauf and b_werte and b_typ and b_karten and b_sym and b_bild):
+				print("SMOKE FEHLER: bello")
 			# Fähigkeiten-Stufen (Held aufleveln): bis 5 oder 8, Gold, Sperre über die Heldenstufe, Stärke und Kartentext
 			var sk_hero: Dictionary = save.data["heroes"]["dusty"].duplicate(true)
 			var sk_gold := save.gold()
