@@ -215,6 +215,17 @@ func _run() -> bool:
 			print("SMOKE mister smoking: name ", a_name, " karten ", a_karten, " symbiosen ", a_sym, " premium 1200 ", a_preis)
 			if not (a_name and a_karten and a_sym and a_preis):
 				print("SMOKE FEHLER: mister smoking")
+			# Neue Symbiosen vom 09.12.2026: Biker, Lilli und Nerd mit Gratis-Helden; beide Waffenfamilien gibt es
+			var fams := {}
+			for hid in GameData.HEROES:
+				fams[str(GameData.HEROES[hid]["family"])] = true
+			var n_sym := true
+			for sid in ["ankerkette", "brummbande", "feuerlilie", "eisblume", "bipbop", "kurzschluss"]:
+				n_sym = n_sym and CardRules.SYMBIOSES.has(sid) and CardRules.SYMBIOSE_SHORT.has(sid) \
+					and fams.has(CardRules.SYMBIOSES[sid]["a"]) and fams.has(CardRules.SYMBIOSES[sid]["b"])
+			print("SMOKE neue symbiosen: ", n_sym)
+			if not n_sym:
+				print("SMOKE FEHLER: neue symbiosen")
 			# Fähigkeiten-Stufen (Held aufleveln): bis 5 oder 8, Gold, Sperre über die Heldenstufe, Stärke und Kartentext
 			var sk_hero: Dictionary = save.data["heroes"]["dusty"].duplicate(true)
 			var sk_gold := save.gold()

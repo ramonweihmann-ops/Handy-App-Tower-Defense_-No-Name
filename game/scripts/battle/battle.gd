@@ -870,7 +870,7 @@ func fire_rocket(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type
 
 ## jump_mult: Stärke der Sprünge (Kettenblitz-Stufe aus dem Heldenmenü)
 func fire_chain(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type: String, jumps: int, color := Color(0, 0, 0, 0), boom := 0.0,
-		jump_mult := 1.0) -> void:
+		jump_mult := 1.0, vulnerable := 0.0) -> void:
 	var hit: Array[Enemy] = [target]
 	var points: Array[Vector3] = [from, target.aim_point()]
 	var current := target
@@ -887,6 +887,11 @@ func fire_chain(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type:
 		boom_at.append(nxt.global_position)
 		apply_hit(nxt, d * jump_mult, false, ammo_type)
 		current = nxt
+	# Symbiose „Kurzschluss“ (Volta mit Nerd): jeder getroffene Gegner nimmt 2 Sekunden lang mehr Schaden
+	if vulnerable > 0.0:
+		for e in hit:
+			if is_instance_valid(e) and e.alive:
+				e.mark_vulnerable(vulnerable, 2.0)
 	# Symbiose „Explosiver Kettenblitz“: jeder getroffene Gegner explodiert
 	if boom > 0.0:
 		for p in boom_at:

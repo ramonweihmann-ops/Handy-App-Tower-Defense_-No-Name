@@ -580,3 +580,21 @@ Spielstand in `game/scripts/save_game.gd` (`skill_level`, `skill_block`, `level_
 `game/scripts/ui/screens/board_artboard-seqx-c6i2.gd`. Prüfung: Block „SMOKE fähigkeiten-stufen“ in
 `game/tests/menu_smoke.gd`. Die Balance-Profile bekommen Fähigkeitsstufen (anfaenger 1, durchschnitt eine unter der
 Grenze, zahlend bis zur Grenze der Heldenstufe).
+
+## Neue Symbiosen für Biker, Lilli und Nerd (freigegeben 09.12.2026)
+
+Biker, Lilli und Nerd bekommen je zwei Symbiosen mit Gratis-Helden. Nur Wirkungen, die es im Spiel schon gibt
+(Festhalten, Stoß, Brand, Goldstaub, Hack, Verwundbar). Der Vorteil liegt bewusst eher beim Gratis-Partner.
+
+| Symbiose | Paar (Familien) | Wirkung | Code |
+|---|---|---|---|
+| Ankerkette | Biker + Margot (`chain`/`shotgun`) | jeder 4. Hieb hält den Gegner mindestens 1 s fest (Bosse und starke Gegner kürzer, `Enemy.hold`); Margots Schrot trifft festgehaltene Gegner mit 50 % mehr Schaden | `Hero._whip`, Zweig `shotgun` |
+| Brumm-Brumm-Bande | Biker + Rollo (`chain`/`cannon`) | Rollos Wuchtschuss trifft beim Aufprall auch den nächsten Gegner daneben (bis 2 Felder) mit halbem Schaden und halbem Stoß | Zweig `cannon` |
+| Feuerlilie | Lilli + Fritzi (`petal`/`flamer`) | normale Blätter werden Feuermunition: Getroffene brennen | Zweig `petal` |
+| Eisblume | Lilli + Kalle (`petal`/`cryo`) | der Goldstaub bremst immer mindestens 25 %, auch ohne das Talent „Goldstaub“; steht Kalles Ziel im Goldstaub, springt sein Frost auf 1 Gegner mehr | `Hero._throw_petals`, Zweig `cryo` |
+| Bip-Bop-Update | Nerd + Pip (`code`/`drone`) | jeder 5. Schraubentreffer von Pip hackt den Gegner: 1,5 s rückwärts (Bosse und starke Gegner kürzer, `Enemy.hack`) | Zweig `drone` |
+| Kurzschluss | Nerd + Volta (`code`/`tesla`) | jeder vom Kettenblitz getroffene Gegner nimmt 2 s lang 15 % mehr Schaden (`Enemy.mark_vulnerable`) | `Battle.fire_chain(…, vulnerable)` |
+
+Motive fehlen noch; bis dahin zeigt die Karte beide Spezialmotive. Auftrag:
+`Vorlage_Raw/SYMBIOSEN_BIKER_LILLI_NERD_FUER_CHATGPT.md`. Probekämpfe Level 40 mit `--symbiosen=<id>` und dem
+passenden Paar: alle sechs gewonnen, keine Fehler.

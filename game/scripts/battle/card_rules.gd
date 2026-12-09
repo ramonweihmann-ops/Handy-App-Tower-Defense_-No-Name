@@ -97,6 +97,8 @@ const SYMBIOSE_SHORT := {
 	"sternenfeuer": "Sternenfeuer",
 	"polarstern": "Polarstern", "abpraller": "Abpraller", "sternenwirbel": "Sternenwirbel", "funkensprung": "Funkensprung",
 	"eiskalt": "Eiskalt", "auftragsziel": "Auftragsziel", "datenleck": "Datenleck", "rosenkavalier": "Rosenkavalier",
+	"ankerkette": "Ankerkette", "brummbande": "Brumm-Bande", "feuerlilie": "Feuerlilie", "eisblume": "Eisblume",
+	"bipbop": "Bip-Bop", "kurzschluss": "Kurzschluss",
 }
 ## Symbiosen: zwei Waffenfamilien im Team, mindestens einer der beiden hat seine Spezialfähigkeit (Entscheidung 16.11.2026)
 const SYMBIOSES := {
@@ -132,4 +134,17 @@ const SYMBIOSES := {
 		"desc": "Fällt ein Gegner im Fadenkreuz, springt das Fadenkreuz auf den nächsten Gegner."},
 	"rosenkavalier": {"a": "pistol", "b": "petal", "title": "Rosenkavalier",
 		"desc": "Jeder Volltreffer aus seiner Pistole zerplatzt in drei Rosenblätter, die Nachbarn mit 30 % treffen."},
+	# Biker, Lilli und Nerd mit den Gratis-Helden (freigegeben 09.12.2026)
+	"ankerkette": {"a": "chain", "b": "shotgun", "title": "Ankerkette",
+		"desc": "Die Kette vom Biker hält wie eine Ankerkette: Jeder 4. Hieb hält den Gegner 1 Sekunde fest, und Margots Schrot trifft festgehaltene Gegner mit 50 % mehr Schaden."},
+	"brummbande": {"a": "chain", "b": "cannon", "title": "Brumm-Brumm-Bande",
+		"desc": "Rollo fährt im Windschatten des Bikers: Jeder Wuchtschuss trifft auch den Gegner daneben mit halbem Schaden und schiebt ihn ein Stück zurück."},
+	"feuerlilie": {"a": "petal", "b": "flamer", "title": "Feuerlilie",
+		"desc": "Lillis Blütenblätter fangen Feuer wie Fritzis Flammen: Getroffene Gegner brennen."},
+	"eisblume": {"a": "petal", "b": "cryo", "title": "Eisblume",
+		"desc": "Lillis Goldstaub glitzert wie Raureif: Gegner darin sind 25 % langsamer, und Kalles Frost springt dort auf einen Gegner mehr über."},
+	"bipbop": {"a": "code", "b": "drone", "title": "Bip-Bop-Update",
+		"desc": "Nerd spielt Pip ein Update auf: Jeder 5. Schraubentreffer lässt den Gegner 1,5 Sekunden rückwärts laufen."},
+	"kurzschluss": {"a": "code", "b": "tesla", "title": "Kurzschluss",
+		"desc": "Voltas Blitz trägt Nerds Code: Jeder getroffene Gegner nimmt 2 Sekunden lang 15 % mehr Schaden."},
 }

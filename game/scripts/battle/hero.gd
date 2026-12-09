@@ -705,10 +705,13 @@ func _fire(target: Enemy) -> void:
 			if skill(1) > 0:
 				note("Kettenblitz")
 			battle.fire_chain(from, target, dmg, crit, t_ammo, jumps, Color(0, 0, 0, 0), 1.3 if sym("kettenexplosion") else 0.0,
-				sm(1) if skill(1) > 0 else 1.0)
+				sm(1) if skill(1) > 0 else 1.0, 0.15 if sym("kurzschluss") else 0.0)   # Kurzschluss: +15 % Schaden, 2 s
 		"cryo":
 			# Frost-Strahl: immer Eismunition, springt mit der Spezialkarte auf Nachbarn über
-			battle.fire_chain(from, target, dmg, crit, "ice", sp(), Color(0.55, 0.95, 1.0))
+			var c_jumps := sp()
+			if sym("eisblume") and battle.in_gold_dust(target):
+				c_jumps += 1   # Eisblume (mit Lilli): im Goldstaub springt der Frost auf 1 Gegner mehr
+			battle.fire_chain(from, target, dmg, crit, "ice", c_jumps, Color(0.55, 0.95, 1.0))
 			if skill(1) > 0:
 				note("Frostmantel")
 				target.apply_slow(sval(1) / 100.0 + 0.45, 2.5)   # Frostmantel: stärker und länger
@@ -716,12 +719,14 @@ func _fire(target: Enemy) -> void:
 			var pellets := int(data["pellets"]) + sp()
 			if sym("brandschrot") and ammo_type == "normal":
 				ammo_type = "fire"
-			battle.fire_bullet(from, target, dmg, crit, ammo_type, 0, 32.0, 0.7)
+			# Ankerkette (mit dem Biker): festgehaltene Gegner trifft das Schrot mit 50 % mehr Schaden
+			var anchor := sym("ankerkette")
+			battle.fire_bullet(from, target, dmg * (1.5 if anchor and target.is_held() else 1.0), crit, ammo_type, 0, 32.0, 0.7)
 			if skill(1) > 0 and _shot_n % int(sval(1)) == 0:
 				note("Enterhaken")
 				battle.hook_front(2.0 * sm(1) * battle.z_scale)   # Enterhaken
 			for other in battle.spread_targets(pellets - 1, target):
-				battle.fire_bullet(from, other, dmg, false, ammo_type, 0, 30.0, 0.7)
+				battle.fire_bullet(from, other, dmg * (1.5 if anchor and other.is_held() else 1.0), false, ammo_type, 0, 30.0, 0.7)
 		"sniper":
 			var extra_pierce := int(sval(1)) if skill(1) > 0 else 0   # Durchschuss
 			if extra_pierce > 0:
@@ -754,6 +759,16 @@ func _fire(target: Enemy) -> void:
 					battle.fire_bullet(from, other, dmg * (sm(2) if comet and not ult_active() else 1.0), false, ammo_type, pierce, 60.0, 1.3)
 		"drone":
 			battle.fire_bullet(from, target, dmg, crit, ammo_type, 0, 34.0, 0.8)
+			if sym("bipbop"):
+				_bipbop_n += 1
+				if _bipbop_n % 5 == 0:
+					# Bip-Bop-Update (mit Nerd): jeder 5. Schraubentreffer hackt den Gegner, er läuft 1,5 s rückwärts
+					var eid_h := target.get_instance_id()
+					get_tree().create_timer(from.distance_to(target.aim_point()) / 34.0, false).timeout.connect(func() -> void:
+						var e := instance_from_id(eid_h) as Enemy
+						if battle and e and is_instance_valid(e) and e.alive:
+							note("Bip-Bop-Update")
+							e.hack(1.5))
 			var fix := float(data["repair"]) * (1.0 + 0.5 * sp())
 			if skill(1) > 0 and battle.fence_hp < battle.fence_max * 0.3:
 				fix *= sval(1)   # Notreparatur: doppelt / zweieinhalbmal / dreimal
@@ -774,9 +789,18 @@ func _fire(target: Enemy) -> void:
 			var eid := target.get_instance_id()
 			var travel := from.distance_to(target.aim_point()) / 30.0
 			var twice := skill(2) > 0 and _shot_n % int(sval(2)) == 0
+			var bande := sym("brummbande")
 			get_tree().create_timer(travel, false).timeout.connect(func() -> void:
 				var e := instance_from_id(eid) as Enemy
 				if e and e.alive:
+					if bande and battle:
+						# Brumm-Brumm-Bande (mit dem Biker): der Nachbar bekommt halben Schaden und halben Stoß
+						var excl: Array[Enemy] = [e]
+						var nb := battle._nearest_enemy(e.global_position, 2.0 + e.radius(), excl)
+						if nb:
+							battle.apply_hit(nb, dmg * 0.5, false, ammo_type)
+							if is_instance_valid(nb) and nb.alive:
+								nb.knockback(push * 0.5)
 					e.knockback(push)
 					if twice:
 						note("Doppelwumms")
@@ -804,6 +828,8 @@ func _fire(target: Enemy) -> void:
 			# Blütenwirbel: drei Blätter je Wurf, jedes sucht sich einen eigenen Gegner (bei weniger Gegnern treffen
 			# mehrere denselben). Spezial „Blütenregen“: jeder 4. Wurf hat 2 (3, 4) Blätter mehr.
 			var n_petals := int(data["pellets"])
+			if sym("feuerlilie") and ammo_type == "normal":
+				ammo_type = "fire"   # Feuerlilie (mit Fritzi): die Blätter setzen Gegner in Brand
 			if sp() > 0 and _shot_n % 4 == 0:
 				n_petals += 1 + sp()
 				note("Blütenregen")
@@ -896,6 +922,8 @@ func _throw_petals(main: Enemy, n: int, dmg: float, crit: bool, ammo_type: Strin
 	for other in battle.spread_targets(n - 1, main):
 		ids.append(other.get_instance_id())
 	var slow := sval(1) / 100.0 if skill(1) > 0 else 0.0
+	if sym("eisblume"):
+		slow = maxf(slow, 0.25)   # Eisblume (mit Kalle): der Goldstaub bremst auch ohne das Talent
 	var bonus := sval(2) / 100.0 if skill(2) > 0 else 0.0
 	get_tree().create_timer(PETAL_RELEASE, false).timeout.connect(func() -> void:
 		if battle == null or not is_instance_valid(_muzzle):
@@ -1220,6 +1248,8 @@ const WHIP_GRAZE_REACH := 2.4
 var _swing_id := 0
 var _swing_n := 0
 var _whip_n := 0
+## Symbiose „Bip-Bop-Update“ (Pip mit Nerd): Zähler der Schraubentreffer
+var _bipbop_n := 0
 
 
 ## Schwungmasse: jeder Hieb auf denselben Gegner macht mehr Schaden (bis zum Fünffachen des Zuwachses)
@@ -1243,6 +1273,10 @@ func _whip(main: Enemy, dmg: float, crit: bool, ammo_type: String) -> void:
 	_whip_n += 1
 	var wrap := skill(1) > 0 and _whip_n % 3 == 0
 	var hold_t := sval(1) if wrap else 0.0
+	# Ankerkette (mit Margot): jeder 4. Hieb hält den Gegner mindestens 1 Sekunde fest
+	var anchor := sym("ankerkette") and _whip_n % 4 == 0
+	if anchor:
+		hold_t = maxf(hold_t, 1.0)
 	get_tree().create_timer(WHIP_RELEASE, false).timeout.connect(func() -> void:
 		if battle == null or not is_instance_valid(_muzzle):
 			return
@@ -1266,8 +1300,8 @@ func _whip(main: Enemy, dmg: float, crit: bool, ammo_type: String) -> void:
 			if is_instance_valid(t) and t.alive:
 				if hot:
 					t.knockback(1.3 * battle.z_scale)   # Vollgas: jeder Getroffene fliegt zurück
-				if wrap:
-					note("Festgezurrt")
+				if wrap or anchor:
+					note("Festgezurrt" if wrap else "Ankerkette")
 					t.hold(hold_t)
 			if next:
 				battle.apply_hit(next, dmg * WHIP_GRAZE, false, ammo_type)
