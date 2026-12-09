@@ -1,0 +1,67 @@
+# Google Play: Texte für den Store-Eintrag (Entwurf, 09.12.2026)
+
+Zum Durchsehen. Noch nichts hochgeladen. Der Spielname ist ein **Arbeitstitel** (`docs/KONZEPT.md`); sobald der
+endgültige Name feststeht, hier ersetzen. Grenzen von Google: Name 30 Zeichen, Kurzbeschreibung 80, Beschreibung 4.000.
+
+## App-Name (höchstens 30 Zeichen)
+
+    Station am Wurmloch
+
+(19 Zeichen)
+
+## Kurzbeschreibung (höchstens 80 Zeichen)
+
+    Verteidige die Raumstation mit 17 Comic-Helden gegen bunte Monsterwellen!
+
+(73 Zeichen)
+
+Andere Fassungen zur Auswahl:
+- `Comic-Helden, Monsterwellen, ein Wurmloch: Halte deine Raumstation!` (67)
+- `Tower Defense im Weltall: Helden wählen, Karten ziehen, Monster stoppen!` (72)
+
+## Beschreibung (höchstens 4.000 Zeichen)
+
+    Aus dem Wurmloch quillt es: Schleimlinge, Käfer, Golems, Geister und noch viel Seltsameres. Zwischen ihnen und
+    deiner Raumstation steht nur noch ein leuchtender Energiezaun – und deine Crew aus Comic-Helden!
+
+    ⭐ SO SPIELT SICH'S
+    Deine Helden stehen hinter dem Zaun und feuern, was das Zeug hält. Die Munitionsmaschine liefert Nachschub, du
+    entscheidest, wer ihn bekommt. Nach jeder Welle ziehst du Karten: neue Helden, stärkere Schüsse, verrückte
+    Kombinationen. Jeder Lauf spielt sich anders.
+
+    🚀 160 LEVEL AUF 16 PLANETEN
+    Von der Raumstation über Eiswelt, Lava-Asteroid, Dschungelmond und Geistermond bis in die Schlangenhöhle: Jeder Planet hat
+    eigene Monster, und jedes fünfte Level wartet ein dicker Boss.
+
+    🤠 17 HELDEN MIT EIGENEM STIL
+    Cowboy Dusty Jo mit dem Revolver, Iska mit dem MG, Brocken mit dem Raketenwerfer, die Blütenfee Lilli, der Nerd mit
+    seinem Bitstrom, Mister Smoking mit Betäubungspfeil und viele mehr. Jeder Held hat eine Superfähigkeit und eigene
+    Kampfkarten. Level deine Helden auf und verbessere ihre Fähigkeiten Stufe um Stufe.
+
+    ♾️ ÜBERLEBEN
+    Wie lange hält deine Station? Im Modus Überleben wird es Minute um Minute härter. Sammle Sternensplitter, baue
+    deine Werkstatt aus und schalte die Kristallsammlerin Jaspa frei.
+
+    ⚔️ 4 KOMMANDANTEN
+    Fünf Minuten, vier Stationen, ein Sieger: Wer hält am längsten durch und besiegt die meisten Monster? Steige in
+    den Ligen auf.
+
+    🏗️ UND NOCH MEHR
+    Basislager, Tech-Baum und Talente, Booster, tägliche Missionen, Glücksrad, wöchentliche Events und ein Battle Pass.
+
+    Keine Werbung. Kein Blut. Nur Monster, die mit einem „Plopp“ verschwinden.
+
+(etwa 1.600 Zeichen)
+
+## Vor dem Hochladen klären
+
+- **„4 Kommandanten“:** Solange der Spielserver nicht angebunden ist, sind die drei anderen Kommandanten
+  Computergegner. Dann darf der Text nicht nach echten Mitspielern klingen; Vorschlag für diese Zeit: „Fünf Minuten,
+  vier Stationen, ein Sieger: Tritt gegen drei andere Kommandanten an …“ mit dem Zusatz „(in der Testphase gegen
+  Computergegner)“ oder den Absatz bis zum Serverstart weglassen.
+- **„Keine Werbung“** stimmt heute. Im Shop gibt es aber „Werbefrei“ und „Werbefrei Plus“ zu kaufen. Solange es keine
+  Werbung gibt, sollten diese Angebote nicht verkauft werden (Google sieht das als irreführend); der Satz in der
+  Beschreibung muss weg, sobald freiwillige Belohnungs-Videos kommen.
+- **Weltraumschlacht** („kommt bald“) steht absichtlich nicht drin: Google erlaubt keine Funktionen, die es noch
+  nicht gibt.
+- Kategorie: **Spiele → Strategie** (Tower Defense). Tags z. B. Tower Defense, Casual, Science-Fiction.
