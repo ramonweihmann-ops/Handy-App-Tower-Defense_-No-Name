@@ -47,6 +47,8 @@ fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Star
 - **Eigener Upload-Schlüssel.** Als Secrets `PLAY_KEYSTORE_BASE64`, `PLAY_KEYSTORE_USER`, `PLAY_KEYSTORE_PASSWORD` im
   GitHub-Projekt hinterlegen; nie ins Projekt legen. Ohne sie signiert der Pilot-Testschlüssel, das Bundle heißt dann
   „NUR-ZUM-PRUEFEN“ und darf nicht hochgeladen werden.
+- **Prime-Karte im Shop** (entschieden am 09.12.2026): Im geschlossenen Test bleibt „Keine Werbung + 5 Vorteile“.
+  Vor dem offenen Verkauf muss dort „5 Vorteile jeden Tag“ stehen.
 - **Echtes Bezahlen** gibt es noch nicht: Käufe bleiben geschenkt („Testphase: Alle Käufe sind geschenkt.“). Für den
   geschlossenen Test ist das in Ordnung, für den offenen Verkauf nicht.
 - **Store-Eintrag:** Spielbilder, Beschreibung, Datenschutzerklärung, Angaben zu Daten und Alterseinstufung.
