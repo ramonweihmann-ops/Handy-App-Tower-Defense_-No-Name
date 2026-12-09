@@ -323,6 +323,9 @@ func _parse_args() -> void:
 		elif arg == "--zellencheck":
 			var zc: Node = load("res://tests/cells_check.gd").new()
 			add_child.call_deferred(zc)
+		elif arg == "--chancencheck":
+			var cc: Node = load("res://tests/chest_odds_check.gd").new()
+			add_child.call_deferred(cc)
 		elif arg == "--geschenkcheck":
 			var gc: Node = load("res://tests/gift_check.gd").new()
 			add_child.call_deferred(gc)
@@ -948,6 +951,14 @@ func _process(delta: float) -> void:
 						Save.base()[bid2] = {"level": 2, "stock": 3.0, "time": Time.get_unix_time_from_system()}
 					menu.show_tab(parts[1])
 					menu.open_building(bid2)
+				elif parts.size() > 2 and parts[2].begins_with("chancen:"):
+					# Chancen einer Truhe über der Shop-Seite „Truhen“, z. B. --menushot=bild.png,shop,chancen:gold
+					# (gratis, held, silber, gold); mit Level dahinter für die Gratis-Truhe, z. B. chancen:gratis:12
+					if parts[2].get_slice_count(":") > 2:
+						Save.data["max_level"] = clampi(int(parts[2].get_slice(":", 2)), 1, GameData.LEVEL_COUNT)
+					menu.sub_tab[parts[1]] = "truhen"
+					menu.show_tab(parts[1])
+					menu.open_board("Truhen-Chancen-%s.dc.html" % parts[2].get_slice(":", 1).capitalize())
 				elif parts.size() > 2 and parts[2].begins_with("board:"):
 					# beliebiges Fenster fürs Bild, z. B. --menushot=bild.png,kampf,board:Spielmodi.dc.html[:test]
 					menu.show_tab(parts[1])

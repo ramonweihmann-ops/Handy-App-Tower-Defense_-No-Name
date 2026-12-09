@@ -1,0 +1,12 @@
+{"board": "Truhen-Chancen-Gold.dc.html", "out": "out/truhen_chancen", "script": ["fenster.js", "truhen_chancen.js"],
+ "only": ["[data-m2g-frame]"],
+ "states": [
+  {"name": "gratis", "board": "Truhen-Chancen-Gratis.dc.html", "eval": "m2gChancen(true)"},
+  {"name": "held", "board": "Truhen-Chancen-Held.dc.html", "eval": "m2gChancen(false)"},
+  {"name": "silber", "board": "Truhen-Chancen-Silber.dc.html", "eval": "m2gChancen(true)"},
+  {"name": "gold", "eval": "m2gChancen(false)"}
+ ],
+ "live": [
+  {"sel": ".m2g-rows", "id": "rows"},
+  {"sel": ".m2g-intro", "id": "intro"}
+ ]}

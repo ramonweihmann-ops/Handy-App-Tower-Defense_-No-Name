@@ -112,8 +112,8 @@ async function shootLive(p, data, pre) {
 
 (async () => {
   const cfg = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-  // script: Hilfs-Skript (Pfad relativ zur Konfiguration), läuft vor jedem eval, z. B. für Zusatz-Zustände
-  const helper = cfg.script ? fs.readFileSync(path.resolve(path.dirname(process.argv[2]), cfg.script), 'utf8') : '';
+  // script: Hilfs-Skript (Pfad relativ zur Konfiguration, auch eine Liste), läuft vor jedem eval, z. B. für Zusatz-Zustände
+  const helper = [].concat(cfg.script || []).map((f) => fs.readFileSync(path.resolve(path.dirname(process.argv[2]), f), 'utf8')).join('\n');
   // eval_file: JavaScript aus einer Datei neben der Konfiguration (statt eval als Zeichenkette)
   for (const st of [...(cfg.states || []), ...(cfg.overlays || [])]) if (st.eval_file) st.eval = fs.readFileSync(path.join(path.dirname(process.argv[2]), st.eval_file), 'utf8');
   const scale = cfg.scale || 3;

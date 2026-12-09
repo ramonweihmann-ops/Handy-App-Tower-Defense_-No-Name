@@ -63,6 +63,10 @@ dem Kauf** angezeigt werden. Vor dem Verkauf echter Edelsteine also bei Goldtruh
 „Inhalt und Chancen“ einbauen (z. B. „15–30 Booster-Teile, jede Menge gleich wahrscheinlich“). In der geschlossenen
 Testphase ohne echte Käufe ist das noch nicht nötig.
 
+Eingebaut am 09.12.2026: Jede der vier Truhen im Shop (Seite „Truhen“) hat ein „i“, das ihre Chancen zeigt
+(`game/scripts/ui/screens/chest_odds_board.gd`, Mockups „Truhen-Chancen-Gratis/-Held/-Silber/-Gold“). Die Prozente
+rechnet das Spiel aus denselben Werten, mit denen es verlost; `--chancencheck` in `scripts/test.sh` prüft das.
+
 ## 3. Zielgruppe und Inhalte
 
 - **Zielgruppe:** Vorschlag „13 bis 15“, „16 bis 17“ und „18 und älter“. Wer „unter 13“ ankreuzt, fällt unter die
@@ -79,6 +83,6 @@ Testphase ohne echte Käufe ist das noch nicht nötig.
 1. Datenschutzerklärung mit Anbieter-Angaben ausfüllen und unter einer öffentlichen Adresse ablegen.
 2. Zielgruppe festlegen (Abschnitt 3).
 3. ~~„Werbefrei“-Angebote ausblenden~~ – erledigt am 09.12.2026 (Mockup und Spiel).
-4. Vor echten Käufen: Chancen bei Gold- und Heldentruhe anzeigen (Mockup „Truhen-Chancen-Gold/-Held“ vom 09.12.2026
-   im Design-Projekt, wartet auf Freigabe), Google Play Billing einbauen.
+4. Vor echten Käufen: ~~Chancen der Truhen anzeigen~~ (eingebaut am 09.12.2026, alle vier Truhen, wartet auf
+   Freigabe der Spielbilder), Google Play Billing einbauen.
 5. Vor dem Serverstart: Knopf „Konto löschen“, Web-Adresse für Löschanfragen, Datensicherheit auf Fassung 2.

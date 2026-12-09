@@ -384,6 +384,9 @@ func handle(b: Dictionary) -> bool:
 		"#paket0", "#paket1", "#paket2", "#paket3", "#paket4", "#paket5":
 			_gift(href.trim_prefix("#"))
 			return true
+	if href.begins_with("Truhen-Chancen-"):
+		menu.open_board(href)   # „i“ auf einer Truhe: Chancen (ChestOddsBoard)
+		return true
 	if href.begins_with("#gold"):
 		_buy_gold(int(href.right(1)))
 		return true

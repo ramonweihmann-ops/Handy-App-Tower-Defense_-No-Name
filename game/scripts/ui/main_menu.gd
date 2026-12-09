@@ -473,6 +473,12 @@ func open_board(href: String) -> void:
 	if href == "Main.dc.html":
 		show_tab("kampf")
 		return
+	if href.begins_with("Truhen-Chancen-"):
+		# Chancen einer Truhe (ein Fenster, ein Zustand je Truhe)
+		var cb := ChestOddsBoard.new(self, href.trim_prefix("Truhen-Chancen-").trim_suffix(".dc.html").to_lower())
+		_boards.append(cb)
+		add_child(cb)
+		return
 	var slug := href.trim_suffix(".dc.html").to_lower()
 	var path := "res://scripts/ui/screens/board_%s.gd" % slug
 	if not ResourceLoader.exists(path):

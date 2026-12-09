@@ -46,7 +46,9 @@ Zustand „leer“ von `cfg/kampfzellen.json`). Die Standardwerte des Mockups (`
 
 Fenster im Comic-Stil (Dezember 2026, Spielseite `scripts/ui/screens/comic_window.gd`): `cfg/profil.json`,
 `kontoname.json`, `einstellungen.json`, `zuruecksetzen.json`, `energie.json`, `kampfzellen.json`,
-`hinweis.json`, `hinweis_lang.json`, `pause.json`, `testkarte.json`. Sie nehmen mit `only` nur den
+`hinweis.json`, `hinweis_lang.json`, `pause.json`, `testkarte.json`. Dazu `truhen_chancen.json` (ein Zustand je Truhe, die Zeilen mit
+den Chancen zeichnet das Spiel, `cfg/truhen_chancen.js`). `script` darf auch eine Liste sein (z. B. `["fenster.js",
+"truhen_chancen.js"]`). Sie nehmen mit `only` nur den
 goldenen Rahmen auf (der Hintergrund bleibt durchsichtig, das Spiel legt das weichgezeichnete Menü darunter).
 `cfg/fenster.js` hilft dabei: `m2gFit()` macht den Rahmen so hoch wie sein Inhalt (nach dem Entfernen von
 Teilen, die erst mit dem Online-Modus kommen) und markiert ihn mit `data-m2g-frame` (dann `"only":
