@@ -1,6 +1,22 @@
-# Store-Titelbilder – Fassungen A und B
+# Store-Titelbild – freigegebene Endfassung
 
-Noch keine Fassung ausgewählt. Beide Varianten sind zur Auswahl freigegeben; keine automatische Änderung an Spiel oder Store-Eintrag.
+Am 09.12.2026 vom Nutzer freigegeben: Raumstadt im Hintergrund, alle drei Helden hinter dem Schutzschild, Dustys vollständiger Revolver und zwei gerade hintereinander fliegende Schüsse.
+
+## Für Claude: diese Dateien verwenden
+
+- **titelbild_1024x500.png**: fertige Datei für das Google-Play-Titelbild, 789.670 Byte, unter 1 MB.
+- **titelbild_2048x1000.png**: große Arbeitsfassung.
+- Beide PNG, RGB ohne Transparenz, eingebettetes sRGB-Profil. Prüfung: DATEIPRUEFUNG_FREIGABE.json.
+- Dateien mit `_A` oder `_B` sind ältere Entwürfe und nicht die ausgewählte Endfassung.
+- Keine Schrift, Logos oder Bedienelemente hinzufügen. Nicht strecken. Die Spielgrafiken werden durch diese Bereitstellung nicht verändert; kein Store-Upload vorgenommen.
+
+Die freigegebene Bildquelle hatte 1774 × 887 Pixel. Die große Arbeitsfassung wurde proportional hochskaliert und oben/unten geringfügig mittig auf 2048 × 1000 beschnitten; anschließend wurde die kleine Datei daraus verkleinert. Keine native Generierung in 2048 × 1000.
+
+Die vom Nutzer gewünschte nähere Ansicht mit Raumstadt weicht von den ursprünglichen strengen 15-Prozent-Rändern ab: Stadtgebäude, Iskas Haar und der äußere Portalbereich reichen in Randzonen. Deshalb beim Store-Einbau den tatsächlichen Beschnitt prüfen und keine weitere Vergrößerung vornehmen. Die finale Auswahl des Nutzers hat Vorrang vor den früheren Varianten.
+
+## Dokumentation der älteren Entwürfe A und B
+
+Die folgenden Angaben betreffen nur die archivierten A-/B-Dateien.
 
 ## Dateien
 

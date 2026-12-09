@@ -1,0 +1,28 @@
+{
+  "titelbild_2048x1000.png": {
+    "Groesse": [
+      2048,
+      1000
+    ],
+    "Bytes": 2520161,
+    "RGB": true,
+    "sRGB": true,
+    "Quelle": [
+      1774,
+      887
+    ]
+  },
+  "titelbild_1024x500.png": {
+    "Groesse": [
+      1024,
+      500
+    ],
+    "Bytes": 789670,
+    "RGB": true,
+    "sRGB": true,
+    "Quelle": [
+      1774,
+      887
+    ]
+  }
+}
