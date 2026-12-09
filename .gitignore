@@ -5,3 +5,4 @@ game/.godot/
 # Builds entstehen lokal
 build/
 __pycache__/
+.claude/worktrees/
