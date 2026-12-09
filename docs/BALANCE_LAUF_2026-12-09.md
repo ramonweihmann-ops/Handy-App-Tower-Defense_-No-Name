@@ -39,7 +39,17 @@ Gegnerwerte unverändert seit dem 08.12. (Bosse 130–155 schwerer, `GameData.BO
 - In der Nachmessung der Mitte fehlt ein Kampf (191 statt 192): Während des Laufs war das Spiel einige Minuten wegen
   eines Fehlers in neuem Code nicht startbar.
 
-**Offen (Entscheidung Ramon):** Bosse 55, 85, 95 und 120 schwerer machen und mit 24 Kämpfen nachmessen?
+**Entschieden und umgesetzt (09.12.2026):** Bosse 55, 85, 95 und 120 schwerer, erst in einer Kopie des Spiels gemessen
+(`GAME_DIR`), dann nach Freigabe übernommen. 24 Kämpfe je Level und Profil:
+
+| Boss | Faktor vorher | 1. Probe | Ergebnis 1. Probe (durchschnitt / zahlend) | übernommen | Ergebnis (durchschnitt / zahlend) |
+|---|---|---|---|---|---|
+| 55 | 1,0 | 1,6 | 33 % ↓ / 71 % | **1,45** | 46 % ✓ / 88 % ✓ |
+| 85 | 1,0 | 1,5 | 42 % ✓ / 92 % ✓ | **1,5** | 42 % ✓ / 92 % ✓ |
+| 95 | 1,0 | 1,3 | 33 % ↓ / 88 % | **1,2** | 42 % ✓ / 88 % ✓ |
+| 120 | 0,85 | 1,5 | 21 % ↓ / 54 % ↓ | **1,25** | 46 % ✓ / 79 % ✓ |
+
+Boss 140 (62 % bei „durchschnitt“) bleibt, die Abweichung liegt in der Streuung von 24 Kämpfen.
 
 ## Nachmessung: 24 Kämpfe je Level und Profil
 
