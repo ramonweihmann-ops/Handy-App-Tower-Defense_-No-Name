@@ -567,7 +567,7 @@ können nichts verbessern.
 100 %, Blüte 1 60 %.
 
 **Anzeige:** Auf jeder Fähigkeitskarte im Heldenbildschirm ein Abzeichen „3/8“ und darunter der Preis der nächsten
-Stufe (oder „MAX“). Im Fenster „STUFE x VON y“ mit Punkten, der Text mit dem Wert der aktuellen Stufe, der Kasten
+Stufe (oder „MAX“; braucht die nächste Stufe eine höhere Heldenstufe, ein Schloss mit „ab Stufe N“). Im Fenster „STUFE x VON y“ mit Punkten, der Text mit dem Wert der aktuellen Stufe, der Kasten
 „STÄRKE +a % ▶ +b %“ und unten der Knopf „VERBESSERN“ mit Preis, grau mit „ab Heldenstufe N“ oder gold „HÖCHSTE STUFE“.
 
 **Kampfkraft (Mehrspieler):** Je 3 Fähigkeitsstufen über Stufe 1 zählen wie eine Heldenstufe. Die Tabelle des

@@ -346,6 +346,9 @@ func _draw_card_level(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
 	if lvl >= mx:
 		MockPaint.text(self, ci, "MAX", pill, "Fredoka", 700, 14, GOLD_TEXT, "rgba(20, 10, 60, 0.55) 0px 1.5px 0px", 0.0, origin)
 		return
+	if Save.skill_block(hero, kind) == "hero":
+		_draw_card_gate(ci, pill, MetaData.skill_hero_level(lvl + 1), origin)
+		return
 	var cost := MockScreen.num(MetaData.skill_gold(lvl + 1))
 	var wn := MockPaint.text_width(cost, "Fredoka", 700, 14)
 	var cx := pill.get_center().x - (16.0 + 4.0 + wn) * 0.5
@@ -355,6 +358,22 @@ func _draw_card_level(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
 	var col := "rgb(255, 255, 255)" if Save.skill_block(hero, kind) == "" else "rgb(185, 179, 224)"
 	MockPaint.text(self, ci, cost, Rect2(cx + 20.0, pill.position.y, wn, pill.size.y), "Fredoka", 700, 14, col,
 		"rgba(20, 10, 60, 0.55) 0px 1.5px 0px", 0.0, origin)
+
+
+## Nächste Fähigkeitsstufe braucht eine höhere Heldenstufe: kleines Schloss und „ab Stufe N“ statt des Preises
+func _draw_card_gate(ci: CanvasItem, pill: Rect2, need: int, origin: Vector2) -> void:
+	var t := "ab Stufe %d" % need
+	var wt := MockPaint.text_width(t, "Fredoka", 700, 12)
+	var x := pill.get_center().x - (10.0 + 4.0 + wt) * 0.5
+	var cy := pill.get_center().y
+	var col := Color(185 / 255.0, 179 / 255.0, 224 / 255.0)
+	# Bügel und Körper des Schlosses
+	ci.draw_arc(origin + Vector2(x + 5.0, cy - 1.5) * s, 3.2 * s, PI, TAU, 12, col, 1.8 * s, true)
+	ci.draw_line(origin + Vector2(x + 1.8, cy - 1.5) * s, origin + Vector2(x + 1.8, cy) * s, col, 1.8 * s, true)
+	ci.draw_line(origin + Vector2(x + 8.2, cy - 1.5) * s, origin + Vector2(x + 8.2, cy) * s, col, 1.8 * s, true)
+	MockPaint.rrect(ci, Rect2(origin + Vector2(x, cy - 0.5) * s, Vector2(10, 7.5) * s), 2 * s, col)
+	MockPaint.text(self, ci, t, Rect2(x + 14.0, pill.position.y, wt, pill.size.y), "Fredoka", 700, 12,
+		"rgb(185, 179, 224)", "rgba(20, 10, 60, 0.55) 0px 1.5px 0px", 0.0, origin)
 
 
 func _draw_level_button(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
