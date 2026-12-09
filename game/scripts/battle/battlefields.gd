@@ -43,6 +43,11 @@ const FIELDS := {
 	# Schlangenhöhle (Vorlage_Raw/Schlangenhoehle_v1, geliefert 27.11.2026): Planet 16, Level 151–160, im Spiel seit 30.11.2026
 	"snake_cave": {"name": "Schlangenhöhle", "file": "res://fields/snake_cave.webp", "fallback": "black_hole", "rim": Color(1.0, 0.45, 0.9), "accent": Color("#e86ae0"), "dark": Color("#7a2a8a"),
 		"desc": "Tief im Dunkelkristall winden sich steinerne Schlangen. Hier herrschen Königin und Zauberin."},
+	# Wüste (Vorlage_Raw/Wueste_Planet_v1, geliefert 09.12.2026): Bild, Symbol und Mauer liegen bereit. Planet 17
+	# (Level 161–170) wird sie, sobald Monster, Bosse (Mumie, Sandkoloss) und Freigabe da sind; bis dahin nur über
+	# die Testkarte und den Labor-Schalter --feld=desert_dunes zu sehen.
+	"desert_dunes": {"name": "Wüste", "file": "res://fields/desert_dunes.webp", "fallback": "desert_outpost", "rim": Color(1.0, 0.78, 0.4), "accent": Color("#3a6ae8"), "dark": Color("#a8641a"),
+		"desc": "Zwei Sonnen brennen über endlosen Dünen. Mumie und Sandkoloss bewachen die alten Ruinen."},
 	# Arenen (Vorlage Arena_Karten_v1, 977 × 1610): auf 1688 hoch skaliert, links und rechts je 122 Punkte
 	# Tribüne abgeschnitten; Brücke und Plattform liegen dann wie bei den Planeten.
 	"universums_arena": {"name": "Universums-Arena", "file": "res://fields/universums_arena.webp", "rim": Color(0.85, 0.55, 1.0)},
@@ -53,7 +58,7 @@ const ADVENTURE := ["space_dock", "ice_world", "desert_outpost", "lava_asteroid"
 	"jungle_moon", "ocean_world", "crystal_planet", "storm_giant", "scrap_world",
 	"cloud_city", "spore_world", "ghost_moon", "temple_planet", "black_hole", "snake_cave"]
 ## Fertige Felder, deren Planet noch nicht geöffnet ist (Auswahl in der Testkarte)
-const PREVIEW := []
+const PREVIEW := ["desert_dunes"]
 ## Felder der Spielmodi („universe“: Universumsode, sobald es den Modus gibt)
 const MODES := {"mp": "multiplayer_arena", "universe": "universums_arena"}
 
