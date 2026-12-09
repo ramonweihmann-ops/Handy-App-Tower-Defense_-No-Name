@@ -1,0 +1,67 @@
+{
+  "Datei": "desert_dunes.png",
+  "Groesse": [
+    780,
+    1688
+  ],
+  "Modus": "RGB",
+  "Ecken": [
+    {
+      "Ecke": "oben links",
+      "Soll": [
+        280,
+        294
+      ],
+      "Rasterkante_gemessen": [
+        282,
+        294
+      ],
+      "Abweichung_Pixel": 2,
+      "Messzeile": 296,
+      "Kantenfund_x": 282
+    },
+    {
+      "Ecke": "oben rechts",
+      "Soll": [
+        500,
+        294
+      ],
+      "Rasterkante_gemessen": [
+        500,
+        294
+      ],
+      "Abweichung_Pixel": 0,
+      "Messzeile": 296,
+      "Kantenfund_x": 500
+    },
+    {
+      "Ecke": "unten links",
+      "Soll": [
+        64,
+        1158
+      ],
+      "Rasterkante_gemessen": [
+        60,
+        1158
+      ],
+      "Abweichung_Pixel": 4,
+      "Messzeile": 1154,
+      "Kantenfund_x": 61
+    },
+    {
+      "Ecke": "unten rechts",
+      "Soll": [
+        716,
+        1158
+      ],
+      "Rasterkante_gemessen": [
+        717,
+        1158
+      ],
+      "Abweichung_Pixel": 1,
+      "Messzeile": 1154,
+      "Kantenfund_x": 716
+    }
+  ],
+  "Hinweis": "Lokaler RGB-Kontrastvergleich mit Abstand 2 px; x-Kanten an y=296 bzw.1154 gemessen und entlang der Sollsteigung zur oberen/unteren Abschlusszeile extrapoliert. Abschlusszeilen 294 und1158 sind die verifizierten Montagegrenzen. Unschaerfe der Messung etwa2px; kein Subpixel-Messverfahren."
+}
