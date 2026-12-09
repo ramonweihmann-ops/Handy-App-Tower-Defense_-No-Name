@@ -6,16 +6,18 @@ extends MockScreen
 ##
 ## Mit echter Spiellogik: Tagesangebote (Heldenkarten für drei eigene Helden, jeden Tag neu, das erste
 ## gratis), Gratis-Truhe und Heldentruhe, Energie, Gold-Shop (zwei Gratis-Pakete am Tag, dann Gold gegen
-## Edelsteine). Echtgeld-Angebote (Prime, Werbefrei, 3× Tempo, Edelstein-Pakete …) sind in der Testphase
+## Edelsteine). Echtgeld-Angebote (Prime, 3× Tempo, Edelstein-Pakete …) sind in der Testphase
 ## geschenkt: Tippen auf den Preis übergibt das Angebot sofort (menu.gift, MetaData.TEST_OFFERS; einmal oder
 ## einmal am Tag). Die Preise bleiben stehen. „Gratis“ braucht in der Testphase kein Werbevideo.
+## „Werbefrei“ und „Werbefrei Plus“ sind seit 09.12.2026 aus dem Mockup und dem Shop genommen: Solange es keine
+## Werbung gibt, darf so etwas nicht verkauft werden (Google Play). Die Angebote bleiben in MetaData.TEST_OFFERS.
 
 const PAGES := ["angebote", "truhen", "aufladen", "event"]
 ## Zeile unter den Angeboten (im Mockup „Echte Käufe kommen, wenn die App im Play Store ist.“)
 const TEST_LINE := "Testphase: Alle Käufe sind geschenkt."
 ## Knöpfe mit Preis in Euro auf der Seite „Angebote“: Knopf -> Angebot (MetaData.TEST_OFFERS)
 const GIFTS := {"#prime": "prime", "Angebot-Lynx.dc.html": "lynx", "sonder": "sonder", "#talentsterne": "talentsterne",
-	"#werbefrei": "werbefrei", "#werbefrei-plus": "werbefrei-plus", "#tempo0": "tempo0", "#tempo1": "tempo1", "#tempo2": "tempo2"}
+	"#tempo0": "tempo0", "#tempo1": "tempo1", "#tempo2": "tempo2"}
 ## Inhaltsbereich zwischen Kopfleiste und Reitern (Mockup-Punkte des Rahmens)
 const AREA := Rect2(0, 64, 390, 668)
 ## Höhe unter dem Inhalt (Reiter und Menü) auf den langen Seiten
@@ -378,7 +380,7 @@ func handle(b: Dictionary) -> bool:
 		"#tages0", "#tages1", "#tages2":
 			_buy_daily(int(href.right(1)))
 			return true
-		"#prime", "#talentsterne", "#werbefrei", "#werbefrei-plus", "#tempo0", "#tempo1", "#tempo2", \
+		"#prime", "#talentsterne", "#tempo0", "#tempo1", "#tempo2", \
 		"#paket0", "#paket1", "#paket2", "#paket3", "#paket4", "#paket5":
 			_gift(href.trim_prefix("#"))
 			return true

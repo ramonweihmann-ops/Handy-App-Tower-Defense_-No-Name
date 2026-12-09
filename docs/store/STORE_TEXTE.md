@@ -42,9 +42,9 @@ Andere Fassungen zur Auswahl:
     Wie lange hält deine Station? Im Modus Überleben wird es Minute um Minute härter. Sammle Sternensplitter, baue
     deine Werkstatt aus und schalte die Kristallsammlerin Jaspa frei.
 
-    ⚔️ 4 KOMMANDANTEN
-    Fünf Minuten, vier Stationen, ein Sieger: Wer hält am längsten durch und besiegt die meisten Monster? Steige in
-    den Ligen auf.
+    ⚔️ KOMMANDANTEN-DUELL
+    Fünf Minuten, vier Stationen, ein Sieger: Tritt gegen drei Computer-Kommandanten an. Wer hält am längsten durch
+    und besiegt die meisten Monster? Steige in den Ligen auf.
 
     🏗️ UND NOCH MEHR
     Basislager, Tech-Baum und Talente, Booster, tägliche Missionen, Glücksrad, wöchentliche Events und ein Battle Pass.
@@ -55,13 +55,12 @@ Andere Fassungen zur Auswahl:
 
 ## Vor dem Hochladen klären
 
-- **„4 Kommandanten“:** Solange der Spielserver nicht angebunden ist, sind die drei anderen Kommandanten
-  Computergegner. Dann darf der Text nicht nach echten Mitspielern klingen; Vorschlag für diese Zeit: „Fünf Minuten,
-  vier Stationen, ein Sieger: Tritt gegen drei andere Kommandanten an …“ mit dem Zusatz „(in der Testphase gegen
-  Computergegner)“ oder den Absatz bis zum Serverstart weglassen.
-- **„Keine Werbung“** stimmt heute. Im Shop gibt es aber „Werbefrei“ und „Werbefrei Plus“ zu kaufen. Solange es keine
-  Werbung gibt, sollten diese Angebote nicht verkauft werden (Google sieht das als irreführend); der Satz in der
-  Beschreibung muss weg, sobald freiwillige Belohnungs-Videos kommen.
+- **Kommandanten (geändert 09.12.):** Solange der Spielserver nicht angebunden ist, sind die drei anderen
+  Kommandanten Computergegner; der Absatz sagt das jetzt ausdrücklich. Sobald echte Mitspieler dazukommen, wird daraus
+  „Tritt gegen drei andere Kommandanten an“ (und Datensicherheit auf Fassung 2, siehe `DATENSICHERHEIT_UND_ALTER.md`).
+- **„Keine Werbung“** stimmt. „Werbefrei“ und „Werbefrei Plus“ sind seit 09.12. aus dem Shop genommen (Mockup und
+  Spiel). Der Satz in der Beschreibung muss weg, sobald freiwillige Belohnungs-Videos kommen. Noch offen: Die
+  Prime-Karte wirbt mit „Keine Werbung + 5 Vorteile“; das sollte vor dem Verkauf „5 Vorteile jeden Tag“ heißen.
 - **Weltraumschlacht** („kommt bald“) steht absichtlich nicht drin: Google erlaubt keine Funktionen, die es noch
   nicht gibt.
 - Kategorie: **Spiele → Strategie** (Tower Defense). Tags z. B. Tower Defense, Casual, Science-Fiction.

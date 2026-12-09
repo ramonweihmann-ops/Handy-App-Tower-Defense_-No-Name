@@ -78,6 +78,6 @@ Testphase ohne echte Käufe ist das noch nicht nötig.
 
 1. Datenschutzerklärung mit Anbieter-Angaben ausfüllen und unter einer öffentlichen Adresse ablegen.
 2. Zielgruppe festlegen (Abschnitt 3).
-3. „Werbefrei“-Angebote ausblenden, solange es keine Werbung gibt.
+3. ~~„Werbefrei“-Angebote ausblenden~~ – erledigt am 09.12.2026 (Mockup und Spiel).
 4. Vor echten Käufen: Chancen bei Gold- und Heldentruhe anzeigen, Google Play Billing einbauen.
 5. Vor dem Serverstart: Knopf „Konto löschen“, Web-Adresse für Löschanfragen, Datensicherheit auf Fassung 2.
