@@ -45,5 +45,9 @@ fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Star
   „NUR-ZUM-PRUEFEN“ und darf nicht hochgeladen werden.
 - **Echtes Bezahlen** gibt es noch nicht: Käufe bleiben geschenkt („Testphase: Alle Käufe sind geschenkt.“). Für den
   geschlossenen Test ist das in Ordnung, für den offenen Verkauf nicht.
-- **Store-Eintrag:** Titelbild (`Vorlage_Raw/STORE_TITELBILD_FUER_CHATGPT.md`), Spielbilder, Beschreibung,
-  Datenschutzerklärung, Angaben zu Daten und Alterseinstufung.
+- **Store-Eintrag:** Spielbilder, Beschreibung, Datenschutzerklärung, Angaben zu Daten und Alterseinstufung.
+  **Titelbild fertig** (freigegeben am 09.12.2026: Raumstadt, alle drei Helden hinter dem Schild, zwei Schüsse):
+  `Vorlage_Raw/Store_Titelbild_v1/titelbild_1024x500.png` für Google Play (1024 × 500, PNG ohne Transparenz, sRGB,
+  790 KB), große Fassung `titelbild_2048x1000.png`. Die Dateien mit `_A` oder `_B` sind ältere Entwürfe. Keine Schrift
+  oder Logos darüberlegen, nicht strecken; nach dem Hochladen in der Play-Konsole prüfen, wie der Store das Bild
+  beschneidet (Stadt und Portal reichen bis in die Ränder). Auftrag an ChatGPT: `Vorlage_Raw/STORE_TITELBILD_FUER_CHATGPT.md`.
