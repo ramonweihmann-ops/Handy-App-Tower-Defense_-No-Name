@@ -88,11 +88,11 @@ Play-Konsole → deine App → **App-Inhalte** (bzw. „Richtlinien und Programm
 
 ## 9. Kleine Entscheidungen
 
-- **Texte zur Testphase:** Mein Vorschlag für den geschlossenen Test: „Testphase: Alle Käufe sind geschenkt.“ bleibt
-  stehen, die Preise bleiben sichtbar. Ein „Ja“ genügt.
+- **Texte zur Testphase:** entschieden am 09.12.2026: Alle Texte bleiben, wie sie sind („Testphase: Alle Käufe sind
+  geschenkt.“, „Testphase · geschenkt“, „In der Testphase gibt es keine Werbung …“); die Preise bleiben sichtbar.
 - **Zahlendes Profil ab Level 149:** kommt mit dem Bericht zum Balance-Lauf (heute).
-- **Doppeltes Artefakt „Livegang 15.12.“:** Es gibt zwei Seiten mit diesem Namen. Sag mir, welche weg kann, oder ich
-  vergleiche beide und schlage eine vor.
+- **Doppeltes Artefakt „Livegang 15.12.“:** erledigt am 09.12.2026. Die ältere Seite vom 08.12. morgens ist gelöscht,
+  gültig ist nur noch https://claude.ai/artifact/VHcbWohVTCNtWkHZu5Ymgy.
 - **Server auf dem Mini-PC:** Schritt für Schritt in `server/README.md` (Docker Desktop, Code holen, Cloudflare
   Tunnel, `.env`, starten, prüfen; etwa eine Stunde). Eilt nicht: Die Play-Ausgabe verbindet sich heute noch mit
   keinem Server; nötig wird er erst für echte Mitspieler im Mehrspieler.
