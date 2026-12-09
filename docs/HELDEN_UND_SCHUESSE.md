@@ -570,7 +570,9 @@ können nichts verbessern.
 Stufe (oder „MAX“). Im Fenster „STUFE x VON y“ mit Punkten, der Text mit dem Wert der aktuellen Stufe, der Kasten
 „STÄRKE +a % ▶ +b %“ und unten der Knopf „VERBESSERN“ mit Preis, grau mit „ab Heldenstufe N“ oder gold „HÖCHSTE STUFE“.
 
-**Kampfkraft (Mehrspieler):** Je 3 Fähigkeitsstufen über Stufe 1 zählen wie eine Heldenstufe.
+**Kampfkraft (Mehrspieler):** Je 3 Fähigkeitsstufen über Stufe 1 zählen wie eine Heldenstufe. Die Tabelle des
+typischen Spielers (`MpData.POWER_TYPICAL`, gleich in `server/src/rules.ts`) ist neu gemessen; „zahlend“ liegt damit bei
+etwa 1,5 statt 1,3 (die Prüfung erlaubt 1,2–1,6), die Fairness-Prüfung bleibt grün.
 
 **Code:** Regeln in `game/scripts/meta_data.gd` (`skill_max`, `skill_gold`, `skill_hero_level`, `skill_mult`),
 Spielstand in `game/scripts/save_game.gd` (`skill_level`, `skill_block`, `level_skill`), Werte und Texte in

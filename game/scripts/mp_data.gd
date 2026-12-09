@@ -71,9 +71,9 @@ const NAMES := ["Nebula-Nia", "Kosmo-K", "Orion-X", "Sternfuchs", "Sternenwolf",
 const POWER_HEROES := 3
 ## Kampfkraft eines typischen Spielers je Station (Profil „durchschnitt“ aus tests/balance_profiles.gd), gemessen mit
 ## „godot --headless --path game -- --kkcheck“; der Test meldet, wenn die Tabelle nicht mehr zur Formel passt.
-const POWER_TYPICAL := {1: 100, 2: 100, 3: 103, 4: 122, 5: 126, 7: 143, 10: 167, 15: 228, 20: 299, 25: 380, 30: 454, 35: 541, 40: 631, 45: 727,
-	50: 847, 60: 1146, 70: 1515, 80: 2009, 90: 2691, 100: 3623, 110: 4788, 120: 6348, 130: 8723, 140: 11434,
-	150: 15279, 160: 15600}
+const POWER_TYPICAL := {1: 100, 2: 100, 3: 103, 4: 122, 5: 126, 7: 143, 10: 167, 15: 228, 20: 320, 25: 407, 30: 520, 35: 619, 40: 773, 45: 891,
+	50: 1111, 60: 1572, 70: 2173, 80: 2883, 90: 3860, 100: 5197, 110: 6869, 120: 9107,
+	130: 12513, 140: 16402, 150: 21918, 160: 22379}
 ## Gegnersuche nach Kampfkraft (Stufe C): Die Computergegner haben eine Kampfkraft höchstens so weit (±10 %) um die
 ## des Spielers (erste Stufe der Suche, docs/WETTBEWERB.md 1.) …
 const POWER_RANGE := 0.10
