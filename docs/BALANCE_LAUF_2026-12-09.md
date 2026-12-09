@@ -28,8 +28,32 @@ Gegnerwerte unverändert seit dem 08.12. (Bosse 130–155 schwerer, `GameData.BO
   Als dazugerufene Helden liegen sie bei 74–83 %. Kalle schneidet in beiden Rollen am schwächsten ab (72 % / 62 %).
   Die Tabelle der Starthelden enthält auch die Kämpfe von „anfaenger“ bis Level 30, die alle gewonnen werden.
 
-**Offen (Entscheidung Ramon):** Nachmessung mit 24 Kämpfen für die Bosse 130, 135, 140, 145, 155 und die Mitte
-(55, 85, 95, 120), danach nachstimmen oder so lassen.
+**Nachmessung mit 24 Kämpfen (09.12. abends, Entscheidung Ramon):**
+- Das Ende ist doch im Ziel: Boss 130 und 135 gewinnt „durchschnitt“ wie am 08.12. zu 46 % und 42 %, 145 zu 46 %,
+  155 zu 54 %. Die schlechten Werte aus acht Kämpfen waren Zufall der ersten acht Startwerte. Nur Boss 140 liegt mit
+  62 % (15 von 24) einen Sieg über dem Ziel. „zahlend“ liegt bei 67–88 %, Boss 145 mit 67 % knapp darunter (gilt am
+  Ende nicht streng, Entscheidung 08.12.).
+- Die Mitte ist wirklich zu leicht: Boss 55 (88 %), 85 (83 %), 95 (70 %) und 120 (96 %) für „durchschnitt“, Ziel
+  35–55 %. Hier lohnt es, die Bosse schwerer zu machen (`GameData.BOSS_TUNE`, heute 55/85/95 ohne Eintrag = ×1,0,
+  120 ×0,85).
+- In der Nachmessung der Mitte fehlt ein Kampf (191 statt 192): Während des Laufs war das Spiel einige Minuten wegen
+  eines Fehlers in neuem Code nicht startbar.
+
+**Offen (Entscheidung Ramon):** Bosse 55, 85, 95 und 120 schwerer machen und mit 24 Kämpfen nachmessen?
+
+## Nachmessung: 24 Kämpfe je Level und Profil
+
+| Level | durchschnitt | zahlend | Ø Schild übrig (Sieg) | Ø Warten auf Munition |
+|---|---|---|---|---|
+| 55 (Boss) | 88% ↑ | 100% ✓ | 93% | 0% |
+| 85 (Boss) | 83% ↑ | 96% ✓ | 95% | 0% |
+| 95 (Boss) | 70% ↑ | 75% ✓ | 95% | 0% |
+| 120 (Boss) | 96% ↑ | 100% ✓ | 90% | 0% |
+| 130 (Boss) | 46% ✓ | 88% ✓ | 93% | 0% |
+| 135 (Boss) | 42% ✓ | 83% ✓ | 88% | 0% |
+| 140 (Boss) | 62% ↑ | 71% ✓ | 88% | 0% |
+| 145 (Boss) | 46% ✓ | 67% ↓ | 83% | 0% |
+| 155 (Boss) | 54% ✓ | 71% ✓ | 87% | 0% |
 
 ## Alle Level, Profile „durchschnitt“ und „zahlend“ (8 Kämpfe je Level und Profil)
 
