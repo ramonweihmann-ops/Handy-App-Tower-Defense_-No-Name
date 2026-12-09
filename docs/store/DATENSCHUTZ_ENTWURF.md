@@ -1,4 +1,4 @@
-# Datenschutzerklärung „Station am Wurmloch“ (Entwurf, 09.12.2026)
+# Datenschutzerklärung „Wormhole Heroes“ (Entwurf, 09.12.2026)
 
 **Entwurf zum Durchsehen, keine Rechtsberatung.** Vor dem Veröffentlichen von einer fachkundigen Person prüfen lassen.
 Google verlangt für jede App eine öffentlich erreichbare Adresse (URL) der Datenschutzerklärung, also z. B. eine Seite
@@ -24,7 +24,7 @@ auf dem Gerät (`user://spielstand.cfg`), Android-Datensicherung aus.
 
 ### 2. Kurz gesagt
 
-„Station am Wurmloch“ sammelt keine personenbezogenen Daten. Die App enthält keine Werbung, keine Analyse- oder
+„Wormhole Heroes“ sammelt keine personenbezogenen Daten. Die App enthält keine Werbung, keine Analyse- oder
 Tracking-Werkzeuge und keine Werkzeuge für Absturzberichte. Sie verlangt kein Konto, keine E-Mail-Adresse und keinen
 Zugriff auf Kontakte, Fotos, Mikrofon, Kamera oder Standort.
 

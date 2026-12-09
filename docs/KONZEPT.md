@@ -29,7 +29,8 @@ Hochformat, Helden hinter einer Barrikade, eine Munitions-Maschine, Kartenauswah
 
 ## 2. Rahmen und Thema: Weltraum
 
-**„Station am Wurmloch“** (Arbeitstitel, der endgültige Name kommt später und wird vorher auf Markenrechte geprüft)
+**„Station am Wurmloch“** (Arbeitstitel im Piloten). Name im Store seit 09.12.2026: **„Wormhole Heroes: Tower Defense“**
+(vor dem ersten Hochladen noch auf Markenrechte prüfen)
 
 - Eine kleine, etwas heruntergekommene Raumstation am Rand der Galaxie bewacht ein **instabiles Wurmloch**.
 - Alle 5 Level verbindet es sich mit einer anderen Welt, und deren Wesen strömen auf die Station: Dschungelplanet, Zombie-Kolonie, Schleim-Aliens, Mutanten-Ratten aus dem Frachtraum, Eisplanet, Lavamond, Roboterfriedhof …

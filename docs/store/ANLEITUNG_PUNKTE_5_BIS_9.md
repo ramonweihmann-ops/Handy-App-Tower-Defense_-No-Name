@@ -17,9 +17,9 @@ darf nicht zu Google hochgeladen werden. Er zeigt aber, ob der Bau mit Zielversi
 
 **a) Name und Kennung festlegen** (nach dem ersten Hochladen bei Google nie mehr änderbar)
 
-- Vorschlag: Name **„Station am Wurmloch“**, Kennung **`com.homipoint.wurmloch`** (so ist es heute eingestellt).
-- Vorher im Play Store nach dem Namen suchen, ob es ihn schon gibt.
-- Mir den endgültigen Namen und die Kennung schreiben; ich trage sie ein.
+- Entschieden am 09.12.2026: Store-Titel **„Wormhole Heroes: Tower Defense“**, Kennung **`com.wormholeheroes.game`**
+  (eingetragen in der Vorgabe „Android Play“).
+- Vor dem ersten Hochladen noch im Play Store und bei der Markenrecherche (DPMA, EUIPO) nach dem Namen suchen.
 
 **b) Upload-Schlüssel erzeugen** (auf deinem Rechner, einmalig)
 

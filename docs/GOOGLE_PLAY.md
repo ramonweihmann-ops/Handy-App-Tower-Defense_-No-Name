@@ -6,7 +6,8 @@ Das Spiel gibt es in zwei Android-Ausgaben aus demselben Projekt:
 |---|---|---|
 | Export-Vorgabe | „Android“ | „Android Play“ (Merkmal `play`) |
 | Datei | APK, von unserer Seite | App-Bundle (.aab), über den Store |
-| App-Kennung | `com.homipoint.wurmloch.pilot` | `com.homipoint.wurmloch` (**vorläufig**, siehe unten) |
+| Name unter dem Symbol | Station am Wurmloch | Wormhole Heroes |
+| App-Kennung | `com.homipoint.wurmloch.pilot` | `com.wormholeheroes.game` (festgelegt 09.12.2026) |
 | Aktualisierung | Selbst-Updater in der App | Google Play; kein Updater, kein Recht, Apps zu installieren |
 | Testwerkzeuge | sichtbar | versteckt (siebenmal auf die Versionszeile tippen, `game/README.md`) |
 | „Nach Updates suchen“ | in den Einstellungen | fehlt |
@@ -39,7 +40,10 @@ fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Star
 - **Erster Lauf des Ablaufs „Android-Play“.** Er ist geschrieben, aber noch nie gelaufen (im Arbeits-Container gibt es
   weder Android-SDK noch Exportvorlagen). Ob Godot 4.7.2 mit Zielversion 36 und dem SDK des GitHub-Rechners baut, zeigt
   erst dieser Lauf.
-- **Endgültige App-Kennung.** Nach dem ersten Hochladen bei Google nie mehr änderbar. Hängt am endgültigen Namen.
+- **Name und App-Kennung** (entschieden am 09.12.2026): Store-Titel „Wormhole Heroes: Tower Defense“ (30 Zeichen),
+  unter dem Symbol „Wormhole Heroes“, Kennung `com.wormholeheroes.game` (ohne Firmen- oder Domainnamen, damit die App
+  für sich steht; eine Domain braucht es dafür nicht). Nach dem ersten Hochladen bei Google nie mehr änderbar. Der Pilot
+  behält seine Kennung, sonst bekämen die Tester keine Updates mehr.
 - **Eigener Upload-Schlüssel.** Als Secrets `PLAY_KEYSTORE_BASE64`, `PLAY_KEYSTORE_USER`, `PLAY_KEYSTORE_PASSWORD` im
   GitHub-Projekt hinterlegen; nie ins Projekt legen. Ohne sie signiert der Pilot-Testschlüssel, das Bundle heißt dann
   „NUR-ZUM-PRUEFEN“ und darf nicht hochgeladen werden.

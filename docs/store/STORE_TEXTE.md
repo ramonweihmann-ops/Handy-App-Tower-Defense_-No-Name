@@ -1,13 +1,13 @@
 # Google Play: Texte für den Store-Eintrag (Entwurf, 09.12.2026)
 
-Zum Durchsehen. Noch nichts hochgeladen. Der Spielname ist ein **Arbeitstitel** (`docs/KONZEPT.md`); sobald der
-endgültige Name feststeht, hier ersetzen. Grenzen von Google: Name 30 Zeichen, Kurzbeschreibung 80, Beschreibung 4.000.
+Zum Durchsehen. Noch nichts hochgeladen. Der Spielname ist seit 09.12.2026 festgelegt:
+„Wormhole Heroes: Tower Defense“. Grenzen von Google: Name 30 Zeichen, Kurzbeschreibung 80, Beschreibung 4.000.
 
 ## App-Name (höchstens 30 Zeichen)
 
-    Station am Wurmloch
+    Wormhole Heroes: Tower Defense
 
-(19 Zeichen)
+(30 Zeichen; unter dem Symbol auf dem Handy steht kurz „Wormhole Heroes“)
 
 ## Kurzbeschreibung (höchstens 80 Zeichen)
 
