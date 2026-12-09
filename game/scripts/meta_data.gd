@@ -162,6 +162,45 @@ static func hero_gold_needed(level: int) -> int:
 	return int(round(60 * level * hero_cost_mult(level) / 10.0)) * 10
 
 
+# --- Fähigkeiten-Stufen (Held aufleveln, abgestimmt 09.12.2026) -------------------------------------------------
+## Jede Fähigkeit eines Helden (Superfähigkeit „supe“, Kampfkarte 1 „kett“, Kampfkarte 2 „luft“) hat eine Stufe,
+## die im Heldenmenü mit Gold verbessert wird. Sie ist die Grundstärke im Kampf; dort steigen die Karten weiter ★1–3.
+## Bis Stufe 8: Superfähigkeiten und Karten mit Prozent oder Sekunden, +6 % je Stufe auf die hervorgehobene Zahl.
+## Bis Stufe 5: Karten mit „jeder 4. Schuss“ oder einer Anzahl; die Zahl bleibt, die ausgelöste Wirkung +10 % je Stufe.
+const SKILL_KINDS := ["supe", "kett", "luft"]
+const SKILL_MOD := {"supe": "ult", "kett": "skill1", "luft": "skill2"}
+## Kampfkarten bis Stufe 5, je Waffenfamilie die Nummer der Karte (1 = kett, 2 = luft)
+const SKILL_MAX5 := {"revolver": [1], "mg": [1], "rocket": [1], "tesla": [1], "cryo": [2], "shotgun": [1], "sniper": [1],
+	"flamer": [2], "beam": [2], "drone": [2], "cannon": [2], "code": [1, 2], "crossbow": [2]}
+## Goldpreis, um diese Stufe zu erreichen (Index = Zielstufe)
+const SKILL_GOLD := [0, 0, 200, 500, 1500, 2500, 3500, 5000, 7000]
+
+
+static func skill_card(kind: String) -> int:
+	return {"kett": 1, "luft": 2}.get(kind, 0)
+
+
+## Höchste Stufe einer Fähigkeit (5 oder 8)
+static func skill_max(family: String, kind: String) -> int:
+	var n := skill_card(kind)
+	return 5 if n > 0 and n in SKILL_MAX5.get(family, []) else 8
+
+
+static func skill_gold(target: int) -> int:
+	return int(SKILL_GOLD[clampi(target, 0, SKILL_GOLD.size() - 1)])
+
+
+## Heldenstufe, ab der diese Fähigkeitsstufe möglich ist: Stufe 2 ab 3, dann alle 4 Heldenstufen eine mehr (8 ab 27)
+static func skill_hero_level(target: int) -> int:
+	return 4 * target - 5
+
+
+## Stärke einer Fähigkeit auf dieser Stufe (1,0 auf Stufe 1)
+static func skill_mult(family: String, kind: String, lvl: int) -> float:
+	var mx := skill_max(family, kind)
+	return 1.0 + (0.10 if mx == 5 else 0.06) * float(clampi(lvl, 1, mx) - 1)
+
+
 ## Höchste Heldenstufe bei dieser Stufe der Kommandozentrale (Basislager, Gebäude 01)
 static func hero_cap(hq_level: int) -> int:
 	return mini(HERO_MAX_LEVEL, 2 * maxi(1, hq_level) + 10)

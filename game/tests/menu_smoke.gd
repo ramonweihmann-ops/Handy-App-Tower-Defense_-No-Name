@@ -215,6 +215,35 @@ func _run() -> bool:
 			print("SMOKE mister smoking: name ", a_name, " karten ", a_karten, " symbiosen ", a_sym, " premium 1200 ", a_preis)
 			if not (a_name and a_karten and a_sym and a_preis):
 				print("SMOKE FEHLER: mister smoking")
+			# Fähigkeiten-Stufen (Held aufleveln): bis 5 oder 8, Gold, Sperre über die Heldenstufe, Stärke und Kartentext
+			var sk_hero: Dictionary = save.data["heroes"]["dusty"].duplicate(true)
+			var sk_gold := save.gold()
+			save.data["heroes"]["dusty"].erase("skills")
+			save.data["heroes"]["dusty"]["level"] = 2
+			save.data["gold"] = 100000
+			var sk_max: bool = save.skill_max("dusty", "supe") == 8 and save.skill_max("dusty", "kett") == 5 \
+				and save.skill_max("dusty", "luft") == 8 and save.skill_max("nerd", "luft") == 5 and save.skill_level("dusty", "supe") == 1
+			var sk_sperre: bool = save.skill_block("dusty", "supe") == "hero" and not save.level_skill("dusty", "supe")
+			save.data["heroes"]["dusty"]["level"] = 3
+			var sk_kauf: bool = save.level_skill("dusty", "supe") and save.skill_level("dusty", "supe") == 2 and save.gold() == 100000 - 200
+			save.data["heroes"]["dusty"]["level"] = 60
+			var sk_n := 0
+			while save.level_skill("dusty", "kett"):
+				sk_n += 1
+			var sk_bis5: bool = sk_n == 4 and save.skill_level("dusty", "kett") == 5 and save.skill_block("dusty", "kett") == "max"
+			save.data["gold"] = 0
+			var sk_gold_fehlt: bool = save.skill_block("dusty", "luft") == "gold" and not save.level_skill("dusty", "luft")
+			var sk_staerke: bool = is_equal_approx(MetaData.skill_mult("revolver", "supe", 8), 1.42) \
+				and is_equal_approx(MetaData.skill_mult("revolver", "kett", 5), 1.4) and is_equal_approx(save.skill_mult("dusty", "kett"), 1.4)
+			var sk_text: bool = Hero.skill_value("revolver", 2, 1, 1.42) == "7,1" and Hero.skill_value("revolver", 1, 1, 1.4) == "4" \
+				and Hero.skill_value("pistol", 2, 3, 1.42) == "100" and Hero.skill_value("drone", 1, 1) == "doppelt" \
+				and Hero.skill_parts("revolver", 2, 1, 1.0)[0] == "In den ersten "
+			save.data["heroes"]["dusty"] = sk_hero
+			save.data["gold"] = sk_gold
+			print("SMOKE fähigkeiten-stufen: höchststufen ", sk_max, " sperre ", sk_sperre, " kauf ", sk_kauf, " bis 5 ", sk_bis5,
+				" gold fehlt ", sk_gold_fehlt, " stärke ", sk_staerke, " text ", sk_text)
+			if not (sk_max and sk_sperre and sk_kauf and sk_bis5 and sk_gold_fehlt and sk_staerke and sk_text):
+				print("SMOKE FEHLER: fähigkeiten-stufen")
 			# Ranglisten von Überleben: in je sieben Zeilen hintereinander kein Kopf doppelt, die eigene Zeile genau einmal
 			var koepfe_ok := true
 			for board in [save.survival_week_board(), save.survival_best_board()]:

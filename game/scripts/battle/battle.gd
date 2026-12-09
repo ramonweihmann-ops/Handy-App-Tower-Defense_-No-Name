@@ -100,6 +100,8 @@ var ult_rate_bonus := 0.0
 ## Talent „Schwerefeld“ (Nova): alle Gegner laufen um diesen Anteil langsamer
 var enemy_slow := 0.0
 var hero_damage := {}
+## Fähigkeiten-Stufen aus dem Heldenmenü: Held -> {"ult", "skill1", "skill2"} -> Stärke (MetaData.skill_mult)
+var hero_skills := {}
 ## Schadensbonus für alle Helden durch dazugerufene Verstärkungs-Helden.
 var team_aura := 0.0
 ## Für Auswertungen: Heldensekunden ohne Munition und Heldensekunden insgesamt.
@@ -611,7 +613,7 @@ func on_enemy_died(e: Enemy) -> void:
 			if is_instance_valid(h) and h.family() == "cryo" and h.skill(2) > 0:
 				var near: Array[Enemy] = []
 				var ex: Array[Enemy] = [e]
-				for k in int(Hero.skill_value("cryo", 2, h.skill(2))):
+				for k in int(h.sval(2)):
 					var n := _nearest_enemy(e.global_position, 2.5, ex)
 					if n == null:
 						break
@@ -619,7 +621,7 @@ func on_enemy_died(e: Enemy) -> void:
 					near.append(n)
 				for n in near:
 					Hero.note("Eissplitter")
-					apply_hit(n, h.damage() * 0.6, false, "ice")
+					apply_hit(n, h.damage() * 0.6 * h.sm(2), false, "ice")
 				if not near.is_empty():
 					Fx.burst(self, e.aim_point(), Color(0.7, 0.95, 1.0), 12, 4.0, 0.07, 0.4)
 				break
@@ -639,8 +641,8 @@ func on_enemy_died(e: Enemy) -> void:
 	for h in heroes:
 		if is_instance_valid(h) and h.family() == "drone" and h.skill(2) > 0:
 			_parts_n += 1
-			if _parts_n % int(Hero.skill_value("drone", 2, h.skill(2))) == 0:
-				repair_fence(0.02, 0.0)
+			if _parts_n % int(h.sval(2)) == 0:
+				repair_fence(0.02 * h.sm(2), 0.0)
 				Hero.note("Ersatzteile")
 				fence_heal_fx("pip_reparatur", [e.position.x])
 			break
@@ -654,13 +656,13 @@ func damage_fence(amount: float) -> void:
 		_fence_flash = minf(1.0, _fence_flash + amount * 0.02)
 		return
 	# Panzerplatte (Rollo): die Mauer nimmt weniger Schaden
-	var plate := 0
+	var plate := 0.0
 	for h in heroes:
-		if is_instance_valid(h) and h.family() == "cannon":
-			plate = maxi(plate, h.skill(1))
-	if plate > 0:
+		if is_instance_valid(h) and h.family() == "cannon" and h.skill(1) > 0:
+			plate = maxf(plate, h.sval(1))
+	if plate > 0.0:
 		Hero.note("Panzerplatte")
-		amount *= 1.0 - float(Hero.skill_value("cannon", 1, plate)) / 100.0
+		amount *= 1.0 - plate / 100.0
 	# Überleben: in der Endphase schlagen die Gegner jede Minute härter zu (SurvivalData.END_DMG_PER_MIN)
 	if mode == "survival":
 		amount *= SurvivalData.dmg_factor(elapsed)
@@ -817,7 +819,7 @@ func cross_armor_cut() -> float:
 	var h := agent()
 	if h == null or h.skill(2) <= 0:
 		return 0.0
-	return float(Hero.skill_value("pistol", 2, h.skill(2))) / 100.0
+	return h.sval(2) / 100.0
 
 
 ## Vorderster Gegner im Fadenkreuz (Symbiose „Auftragsziel“: Lynx nimmt ihn zuerst aufs Korn)
@@ -849,10 +851,11 @@ func spread_targets(n: int, main: Enemy) -> Array[Enemy]:
 
 
 func fire_bullet(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type: String,
-		pierce: int, speed: float, size: float) -> void:
+		pierce: int, speed: float, size: float, pierce_mult := 1.0) -> void:
 	var p := Projectile.new()
 	add_child(p)
 	p.pierce = pierce
+	p.pierce_mult = pierce_mult
 	p.style = shot_style
 	p.launch(self, "bullet", from, target, dmg, crit, ammo_type, speed, size)
 
@@ -865,7 +868,9 @@ func fire_rocket(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type
 	p.launch(self, "rocket", from, target, dmg, crit, ammo_type, ROCKET_SPEED, 1.0)
 
 
-func fire_chain(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type: String, jumps: int, color := Color(0, 0, 0, 0), boom := 0.0) -> void:
+## jump_mult: Stärke der Sprünge (Kettenblitz-Stufe aus dem Heldenmenü)
+func fire_chain(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type: String, jumps: int, color := Color(0, 0, 0, 0), boom := 0.0,
+		jump_mult := 1.0) -> void:
 	var hit: Array[Enemy] = [target]
 	var points: Array[Vector3] = [from, target.aim_point()]
 	var current := target
@@ -880,7 +885,7 @@ func fire_chain(from: Vector3, target: Enemy, dmg: float, crit: bool, ammo_type:
 		hit.append(nxt)
 		points.append(nxt.aim_point())
 		boom_at.append(nxt.global_position)
-		apply_hit(nxt, d, false, ammo_type)
+		apply_hit(nxt, d * jump_mult, false, ammo_type)
 		current = nxt
 	# Symbiose „Explosiver Kettenblitz“: jeder getroffene Gegner explodiert
 	if boom > 0.0:

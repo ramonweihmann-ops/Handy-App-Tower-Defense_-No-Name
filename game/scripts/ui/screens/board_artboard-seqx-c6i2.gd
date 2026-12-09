@@ -5,8 +5,9 @@ extends MockScreen
 ## Schaden/Nachladen/Magazin mit Vorschau auf die nächste Stufe und der Aufleveln-Knopf mit
 ## echtem Goldpreis (Save.level_hero). Pfeile blättern durch die freigeschalteten Helden, das X
 ## schließt. Die drei Fähigkeiten-Karten (Superfähigkeit und zwei Kampfkarten) öffnen das
-## Fähigkeiten-Fenster. Fähigkeiten-Stufen (Sterne) kennt das Spiel noch nicht: Sterne und
-## Preise stehen wie im Mockup, „Verbessern“ gibt einen Hinweis.
+## Fähigkeiten-Fenster. Jede Fähigkeit hat eine Stufe (bis 5 oder bis 8, MetaData.skill_max): Die Karte zeigt
+## „3/8“ und den Goldpreis der nächsten Stufe, das Fenster die Stufe als Kästchen, die Stärke jetzt und danach
+## und „Verbessern“ (Save.level_skill). Gesperrt bis zur nötigen Heldenstufe, ausgebaut „Höchste Stufe“.
 ##
 ## Je Held gibt es einen Zustand im Export (Symbole auf den Karten, Talent); gemeinsame Bilder
 ## liegen nur einmal vor. Zahlen und Balken zeichnet das Spiel selbst.
@@ -18,9 +19,28 @@ static var hero_order: Array[String] = []
 
 const NAV := {"Shop": "shop", "Helden": "sammlung", "Kampf": "kampf", "Upgrades": "upgrades", "Basis": "basis"}
 const SKILLS := ["supe", "kett", "luft"]
-## Sterne und Preise der Fähigkeiten wie im Mockup (das Spiel kennt noch keine Fähigkeiten-Stufen)
-const SKILL_STARS := {"supe": 2, "kett": 2, "luft": 1}
-const SKILL_COST := {"supe": "250", "kett": "400", "luft": "250"}
+## Was mit der Fähigkeitsstufe wächst (Hinweis im Fähigkeiten-Fenster), je Waffenfamilie [Kampfkarte 1, Kampfkarte 2]
+const SKILL_GROW := {
+	"revolver": ["Mehr Schaden für die Fächerkugeln", "Längeres schnelles Feuer"],
+	"mg": ["Mehr Schaden für die Explosion", "Stärkere erste Schüsse"],
+	"rocket": ["Mehr Schaden für die Splitter", "Größere Gegner fliegen weiter zurück"],
+	"tesla": ["Mehr Schaden für die Sprünge", "Mehr Schaden gegen Bosse"],
+	"cryo": ["Gegner werden langsamer (höchstens 60 %)", "Mehr Schaden für die Splitter"],
+	"shotgun": ["Der Haken zieht weiter zurück", "Mehr Schaden am Rand"],
+	"sniper": ["Mehr Schaden beim Durchschlagen", "Öfter Volltreffer gegen Bosse"],
+	"flamer": ["Die Feuerspur brennt länger", "Mehr Schaden für die Welle"],
+	"beam": ["Gegner nehmen mehr Schaden", "Mehr Schaden für die Nachbarreihen"],
+	"drone": ["Pip repariert schneller", "Größere Schildstücke"],
+	"cannon": ["Weniger Schaden an der Mauer (höchstens 35 %)", "Der zweite Stoß wirft weiter"],
+	"gravity": ["Stärkerer Sog", "Gegner werden langsamer (höchstens 50 %)"],
+	"petal": ["Gegner werden langsamer", "Mehr Schaden im Goldstaub"],
+	"code": ["Gehackte Gegner laufen länger rückwärts", "Mehr Schaden für die Kopie"],
+	"chain": ["Der Gegner steht länger still", "Mehr Schaden je Hieb"],
+	"crossbow": ["Mehr Schaden je Sprung", "Mehr Schaden für den zweiten Splitter"],
+	"pistol": ["Der Gegner steht länger still", "Gegner verlieren mehr Panzerung (höchstens 100 %)"],
+}
+const GOLD_TEXT := "rgb(255, 211, 77)"
+const PANEL := Color(74 / 255.0, 69 / 255.0, 114 / 255.0)
 ## Superfähigkeit: Text vor, hervorgehoben, nach; Hinweis auf den 3. Stern (aus dem Mockup)
 const ULT_TEXT := {
 	"dusty": ["Dreifach schnelles Feuer, jeder Schuss fächert auf ", "2", " weitere Gegner. Kein Nachladen.", "Mit dem 3. Stern fächert jeder Schuss auf 3 Gegner"],
@@ -82,6 +102,7 @@ var _portrait: TextureRect
 var _portrait_id := ""
 var _feet := 0.0
 var _skill_view: MockView
+var _skill_layer: Control
 var _skill := ""
 var _level_view: MockView
 var _tex := {}
@@ -195,6 +216,10 @@ func bind() -> void:
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return str(t["text"]).begins_with("STUFE ")), "STUFE %d" % lvl)
 	# Silberne Sterne (Währung für Fähigkeiten) gibt es im Spiel noch nicht
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return int(t["i"]) == 0), "0")
+	# Preise unter den Fähigkeitenkarten zeichnet das Spiel selbst (Gold der nächsten Stufe)
+	for t in data.get("texts", []):
+		if int(t.get("button", -1)) in [0, 1, 2] and float(t["size"]) == 14.0:
+			hide_text(int(t["i"]))
 	var up := _btn("levelUp")
 	if up:
 		for t in up.texts():
@@ -291,8 +316,45 @@ func draw_deco(ci: CanvasItem, b: MockButton) -> void:
 				var ir := Rect2(r[0], r[1], r[2], r[3])
 				if br.encloses(ir):
 					draw_img_at(ci, _skill_icon(hero, _skill_kind(b)), ir, origin)
+		_draw_card_level(ci, b, origin)
 	elif on == "levelUp":
 		_draw_level_button(ci, b, origin)
+
+
+## Fähigkeitenkarte: Stufe „3/8“ oben links statt der Sterne, darunter der Goldpreis der nächsten Stufe oder MAX
+func _draw_card_level(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
+	var kind := _skill_kind(b)
+	var hit: Array = b.info["rect"]
+	var x0 := float(hit[0])
+	var y0 := float(hit[1])
+	var lvl := Save.skill_level(hero, kind)
+	var mx := Save.skill_max(hero, kind)
+	var tab := Rect2(x0 + 2, y0 + 1.5, 46, 13.5)
+	MockPaint.rrect(ci, Rect2(origin + tab.position * s, tab.size * s), 6 * s, Color(40 / 255.0, 33 / 255.0, 105 / 255.0))
+	var a := str(lvl)
+	var c := "/%d" % mx
+	var wa := MockPaint.text_width(a, "Fredoka", 700, 12)
+	var wc := MockPaint.text_width(c, "Fredoka", 700, 9.5)
+	var x := tab.get_center().x - (wa + wc) * 0.5
+	MockPaint.text(self, ci, a, Rect2(x, tab.position.y, wa, tab.size.y), "Fredoka", 700, 12,
+		GOLD_TEXT if lvl >= mx else "rgb(255, 255, 255)", "rgba(20, 10, 60, 0.55) 0px 1.5px 0px", 0.0, origin)
+	MockPaint.text(self, ci, c, Rect2(x + wa, tab.position.y + 1.2, wc, tab.size.y), "Fredoka", 700, 9.5,
+		"rgb(185, 179, 224)", "", 0.0, origin)
+	var pill := Rect2(x0 + 2, y0 + 91.5, 80, 21)
+	MockPaint.rrect(ci, Rect2(origin + pill.position * s, pill.size * s), 6 * s, Color(47 / 255.0, 64 / 255.0, 112 / 255.0),
+		Color(54 / 255.0, 68 / 255.0, 116 / 255.0))
+	if lvl >= mx:
+		MockPaint.text(self, ci, "MAX", pill, "Fredoka", 700, 14, GOLD_TEXT, "rgba(20, 10, 60, 0.55) 0px 1.5px 0px", 0.0, origin)
+		return
+	var cost := MockScreen.num(MetaData.skill_gold(lvl + 1))
+	var wn := MockPaint.text_width(cost, "Fredoka", 700, 14)
+	var cx := pill.get_center().x - (16.0 + 4.0 + wn) * 0.5
+	var coin := _coin()
+	if not coin.is_empty():
+		draw_img_at(ci, coin, Rect2(cx, pill.get_center().y - 8, 16, 16), origin)
+	var col := "rgb(255, 255, 255)" if Save.skill_block(hero, kind) == "" else "rgb(185, 179, 224)"
+	MockPaint.text(self, ci, cost, Rect2(cx + 20.0, pill.position.y, wn, pill.size.y), "Fredoka", 700, 14, col,
+		"rgba(20, 10, 60, 0.55) 0px 1.5px 0px", 0.0, origin)
 
 
 func _draw_level_button(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
@@ -401,7 +463,7 @@ func handle(b: Dictionary) -> bool:
 		if float(b["rect"][3]) >= H - 1.0 and (DIALOG.has_point(p) or DIALOG_ICON.has_point(p)):
 			return true
 		if float(b["rect"][1]) > 500.0 and float(b["rect"][3]) < 200.0:
-			menu.toast("Fähigkeiten verbessern kommt bald")
+			return _upgrade_skill()
 		_close_skill()
 		return true
 	if on.begins_with("pick_"):
@@ -461,6 +523,44 @@ func _level_up() -> void:
 	tw.tween_callback(_level_view.queue_free)
 
 
+## „Verbessern“ im Fähigkeiten-Fenster: Stufe kaufen; das Fenster bleibt offen und zeigt die neue Stufe.
+## Ganz ausgebaut heißt der Knopf „Höchste Stufe“ und schließt nur.
+func _upgrade_skill() -> bool:
+	var kind := _skill
+	var lvl := Save.skill_level(hero, kind)
+	match Save.skill_block(hero, kind):
+		"max":
+			_close_skill()
+		"locked":
+			menu.toast("Schalte %s zuerst frei" % GameData.HEROES[hero]["name"])
+		"hero":
+			menu.toast("Stufe %d gibt es ab Heldenstufe %d" % [lvl + 1, MetaData.skill_hero_level(lvl + 1)])
+		"gold":
+			menu.toast("Dafür fehlen noch %s Gold" % MockScreen.num(MetaData.skill_gold(lvl + 1) - Save.gold()))
+		_:
+			if Save.level_skill(hero, kind):
+				Sfx.play("levelup")
+				refresh()
+				_refresh_skill()
+	return true
+
+
+## Knopf-Texte des Fensters je nach Zustand (Kaufen: VERBESSERN aus dem Mockup, Preis zeichnet das Spiel)
+func _refresh_skill() -> void:
+	if not is_instance_valid(_skill_view):
+		return
+	var ov := _skill_view
+	var buy := Save.skill_block(hero, _skill) in ["", "gold"]
+	for t in ov.data.get("texts", []):
+		if int(t["button"]) >= 0:
+			ov.hide_text(int(t["i"]), not (buy and str(t["text"]) == "VERBESSERN"))
+	if is_instance_valid(_skill_layer):
+		_skill_layer.queue_redraw()
+	for b in ov.buttons():
+		for c in b.get_children():
+			(c as CanvasItem).queue_redraw()
+
+
 func _open_skill(kind: String) -> void:
 	_close_skill()
 	_skill = kind
@@ -480,34 +580,114 @@ func _open_skill(kind: String) -> void:
 	ov.set_text(_text_where(ov.data, func(t: Dictionary) -> bool: return float(t["size"]) == 20.0 and int(t["button"]) < 0),
 		"SUPERFÄHIGKEIT" if kind == "supe" else "KAMPFKARTE")
 	ov.set_text(_text_where(ov.data, func(t: Dictionary) -> bool: return float(t["size"]) == 24.0 and int(t["button"]) < 0), title.to_upper())
-	ov.set_text(_text_where(ov.data, func(t: Dictionary) -> bool: return float(t["size"]) == 12.0),
-		String(ULT_TEXT[hero][3]) if kind == "supe" else "Wird im Kampf als Karte gezogen")
-	ov.set_text(_text_where(ov.data, func(t: Dictionary) -> bool: return int(t["button"]) >= 0 and str(t["text"]) != "VERBESSERN"), SKILL_COST[kind])
+	# Hinweiszeile des Mockups lag unter dem Knopf: das Spiel zeichnet den Hinweis selbst über dem Knopf
+	ov.hide_text(_text_where(ov.data, func(t: Dictionary) -> bool: return float(t["size"]) == 12.0))
 	var layer := SkillLayer.new()
 	layer.board = self
 	layer.view = ov
 	ov.place_at(layer, Rect2(0, 0, W, H))
+	_skill_layer = layer
+	for b in ov.buttons():
+		if float(b.info["rect"][1]) > 500.0 and float(b.info["rect"][3]) < 200.0:
+			var deco := SkillButtonDeco.new()
+			deco.board = self
+			deco.btn = b
+			b.add_child(deco)
+	_refresh_skill()
 
 
 func _close_skill() -> void:
 	if is_instance_valid(_skill_view):
 		_skill_view.queue_free()
 	_skill_view = null
+	_skill_layer = null
 	_skill = ""
 
 
-## Fähigkeiten-Fenster: Symbol, Sterne und Beschreibung (mit hervorgehobenem Teil, umbrochen)
+## Fähigkeiten-Fenster: Symbol, Stufe mit Kästchen, Beschreibung (mit hervorgehobenem Wert), Stärke jetzt und nach dem
+## Verbessern, Hinweis, was wächst, und der Knopf je nach Zustand
 func draw_skill(ci: CanvasItem, ov: MockView) -> void:
 	draw_img_at(ci, _skill_icon(hero, _skill), ov.live_rect("sk_icon"), Vector2.ZERO)
-	var sr := ov.live_rect("sk_stars")
-	var n: int = SKILL_STARS.get(_skill, 0)
-	var x0 := sr.get_center().x - (3 * 40.0 + 2 * 8.0) * 0.5
-	for k in 3:
-		var on := k < n
-		MockPaint.star(ci, Rect2(Vector2(x0 + k * 48.0, sr.position.y) * s, Vector2(40, 40) * s),
-			Color("#ffd34d") if on else Color("#2e2a52"), Color("#a86a00") if on else Color("#24203f"), 1.4 * 40.0 / 24.0 * s)
-	var parts: Array = ULT_TEXT[hero].slice(0, 3) if _skill == "supe" else CARDS[hero][0 if _skill == "kett" else 1].slice(1, 4)
-	_draw_rich(ci, ov.live_rect("sk_text"), parts)
+	var fam := str(GameData.HEROES[hero]["family"])
+	var lvl := Save.skill_level(hero, _skill)
+	var mx := Save.skill_max(hero, _skill)
+	var full := lvl >= mx
+	var shadow := "rgba(20, 10, 60, 0.55) 0px 1.5px 0px"
+	MockPaint.text(self, ci, "HÖCHSTE STUFE" if full else "STUFE %d VON %d" % [lvl, mx], Rect2(0, 384, W, 18),
+		"Fredoka", 700, 15, GOLD_TEXT, shadow, 0.5)
+	# Kästchen: erreicht (gold), nächste (grün gestrichelt), offen (dunkel)
+	var bw := 26.0 if mx <= 5 else 20.0
+	var gap := 6.0 if mx <= 5 else 4.5
+	var x0 := W * 0.5 - (mx * bw + (mx - 1) * gap) * 0.5
+	for k in mx:
+		var r := Rect2((x0 + k * (bw + gap)) * s, 406.0 * s, bw * s, 13.0 * s)
+		if k < lvl:
+			MockPaint.rrect(ci, r, 4.5 * s, Color("#ffd34d"), Color("#f0a21a"))
+			MockPaint.border(ci, r, 4.5 * s, Color("#a86a00"), 1.5 * s)
+		else:
+			MockPaint.rrect(ci, r, 4.5 * s, Color("#2e2a52"))
+			MockPaint.border(ci, r, 4.5 * s, Color("#7dff8a") if k == lvl else Color("#24203f"), 1.5 * s)
+	var n := MetaData.skill_card(_skill)
+	var now := MetaData.skill_mult(fam, _skill, lvl)
+	var parts: Array = ULT_TEXT[hero].slice(0, 3) if _skill == "supe" else Hero.skill_parts(fam, n, 1, now)
+	_draw_rich(ci, Rect2(51, 428, 288, 70), parts)
+	# Stärke wie die Werte unten auf dem Heldenbildschirm
+	MockPaint.text(self, ci, "STÄRKE", Rect2(0, 499, W, 13), "Fredoka", 700, 11, "rgb(104, 207, 185)", "", 0.5)
+	var box := Rect2(115, 514, 160, 27)
+	MockPaint.rrect(ci, Rect2(box.position * s, box.size * s), 7 * s, Color(20 / 255.0, 16 / 255.0, 56 / 255.0))
+	var a := "+%d %%" % roundi((now - 1.0) * 100.0)
+	if full:
+		MockPaint.text(self, ci, a, box, "Fredoka", 700, 15, "rgb(255, 255, 255)")
+	else:
+		var b := "+%d %%" % roundi((MetaData.skill_mult(fam, _skill, lvl + 1) - 1.0) * 100.0)
+		var wa := MockPaint.text_width(a, "Fredoka", 700, 15)
+		var wb := MockPaint.text_width(b, "Fredoka", 700, 15)
+		var x := box.get_center().x - (wa + 20.0 + wb) * 0.5
+		MockPaint.text(self, ci, a, Rect2(x, box.position.y, wa, box.size.y), "Fredoka", 700, 15, "rgb(255, 255, 255)")
+		var cy := box.get_center().y
+		x += wa + 6.0
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(x, cy - 5) * s, Vector2(x + 8, cy) * s, Vector2(x, cy + 5) * s]), Color("#3a7dff"))
+		MockPaint.text(self, ci, b, Rect2(x + 14.0, box.position.y, wb, box.size.y), "Fredoka", 700, 15, "rgb(125, 255, 138)")
+	var grow := "Mehr Schaden, länger aktiv" if _skill == "supe" else String(SKILL_GROW.get(fam, ["", ""])[n - 1])
+	MockPaint.text(self, ci, grow, Rect2(40, 545, W - 80, 15), "Fredoka", 600, 11, "rgb(185, 179, 224)")
+
+
+## Knopf unten im Fenster: Kaufen (grün, Münze und Preis), gesperrt (grau, ab Heldenstufe) oder ausgebaut (gold)
+func draw_skill_button(ci: CanvasItem, b: MockButton) -> void:
+	var hit: Array = b.info["rect"]
+	var o := -Vector2(hit[0], hit[1]) * s
+	var lvl := Save.skill_level(hero, _skill)
+	var block := Save.skill_block(hero, _skill)
+	var btn := Rect2(95, 566, 200, 84)
+	if block in ["", "gold"]:
+		# untere Hälfte des Mockup-Knopfs: Kartensymbol und Preis durch Münze und Goldpreis ersetzen
+		ci.draw_rect(Rect2(o + Vector2(100, 604) * s, Vector2(190, 40) * s), Color(62 / 255.0, 191 / 255.0, 59 / 255.0))
+		var cost := MockScreen.num(MetaData.skill_gold(lvl + 1))
+		var wn := MockPaint.text_width(cost, "Fredoka", 700, 24)
+		var x := btn.get_center().x - (24.0 + 8.0 + wn) * 0.5
+		var coin := _coin()
+		if not coin.is_empty():
+			draw_img_at(ci, coin, Rect2(x, 612, 24, 24), o)
+		MockPaint.text(self, ci, cost, Rect2(x + 32.0, 609, wn, 30), "Fredoka", 700, 24,
+			"rgb(255, 255, 255)" if block == "" else "rgb(214, 255, 205)", "rgba(18, 90, 24, 0.9) 0px 2px 0px", 0.0, o)
+		return
+	var top := Color("#ffe27a") if block == "max" else Color("#b9b6cf")
+	var bot := Color("#e9a722") if block == "max" else Color("#8d89a8")
+	var r := Rect2(o + btn.position * s, btn.size * s)
+	MockPaint.rrect(ci, Rect2(r.position + Vector2(0, 4) * s, r.size), 13 * s, Color(0, 0, 0, 0.35))
+	MockPaint.rrect(ci, r, 13 * s, bot)
+	MockPaint.rrect(ci, Rect2(r.position, Vector2(r.size.x, r.size.y * 0.45)), 13 * s, top)
+	ci.draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.3), Vector2(r.size.x, r.size.y * 0.15)), top)
+	var t1 := "HÖCHSTE STUFE" if block == "max" else "VERBESSERN"
+	var t2 := "voll ausgebaut"
+	if block == "hero":
+		t2 = "ab Heldenstufe %d" % MetaData.skill_hero_level(lvl + 1)
+	elif block == "locked":
+		t2 = "Held noch gesperrt"
+	MockPaint.text(self, ci, t1, Rect2(btn.position.x, 574, btn.size.x, 26), "Fredoka", 700, 20, "rgb(255, 255, 255)",
+		"rgba(31, 42, 107, 0.6) 0px 2px 0px", 0.0, o)
+	MockPaint.text(self, ci, t2, Rect2(btn.position.x, 612, btn.size.x, 22), "Fredoka", 700, 15, "rgb(255, 255, 255)",
+		"rgba(0, 0, 0, 0.3) 0px 1.5px 0px", 0.0, o)
 
 
 ## Absatz mittig umbrechen; der mittlere Teil ist grün hervorgehoben
@@ -570,6 +750,19 @@ class ButtonDeco:
 
 	func _draw() -> void:
 		board.draw_deco(self, btn)
+
+
+class SkillButtonDeco:
+	extends Control
+	var board: HeroBoard
+	var btn: MockView.MockButton
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	func _draw() -> void:
+		board.draw_skill_button(self, btn)
 
 
 class SkillLayer:

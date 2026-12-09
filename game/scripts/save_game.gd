@@ -675,6 +675,51 @@ func level_hero(id: String) -> bool:
 	return true
 
 
+# --- Fähigkeiten-Stufen (MetaData.SKILL_KINDS: supe, kett, luft) -----------------------------------------------
+
+func skill_level(id: String, kind: String) -> int:
+	if _neutral() or not data["heroes"].has(id):
+		return 1
+	var s: Dictionary = data["heroes"][id].get("skills", {})
+	return clampi(int(s.get(kind, 1)), 1, skill_max(id, kind))
+
+
+func skill_max(id: String, kind: String) -> int:
+	return MetaData.skill_max(str(GameData.HEROES[id]["family"]), kind)
+
+
+## Stärke der Fähigkeit im Kampf (1,0 auf Stufe 1)
+func skill_mult(id: String, kind: String) -> float:
+	return MetaData.skill_mult(str(GameData.HEROES[id]["family"]), kind, skill_level(id, kind))
+
+
+## Warum die Fähigkeit gerade nicht verbessert werden kann: "" (es geht), "max", "locked" (Held nicht freigeschaltet),
+## "hero" (Heldenstufe zu klein) oder "gold"
+func skill_block(id: String, kind: String) -> String:
+	var lvl := skill_level(id, kind)
+	if lvl >= skill_max(id, kind):
+		return "max"
+	if not hero_unlocked(id):
+		return "locked"
+	if hero_level(id) < MetaData.skill_hero_level(lvl + 1):
+		return "hero"
+	if gold() < MetaData.skill_gold(lvl + 1):
+		return "gold"
+	return ""
+
+
+func level_skill(id: String, kind: String) -> bool:
+	if skill_block(id, kind) != "":
+		return false
+	var lvl := skill_level(id, kind)
+	data["gold"] = gold() - MetaData.skill_gold(lvl + 1)
+	var s: Dictionary = data["heroes"][id].get("skills", {})
+	s[kind] = lvl + 1
+	data["heroes"][id]["skills"] = s
+	save_game()
+	return true
+
+
 ## Karten zufällig auf die Helden der Aufstellung verteilen (Heldentruhe): {Held: Anzahl}
 func add_squad_cards(n: int) -> Dictionary:
 	var ids := squad()
@@ -1481,7 +1526,11 @@ func mp() -> Dictionary:
 func power() -> int:
 	var lv: Array = []
 	for id in squad():
-		lv.append(hero_level(id))
+		# Fähigkeiten-Stufen zählen mit: je 3 Stufen über der ersten wie 1 Heldenstufe (8/8/8: wie gut 6 Stufen)
+		var sk := 0
+		for k in MetaData.SKILL_KINDS:
+			sk += skill_level(id, k) - 1
+		lv.append(float(hero_level(id)) + sk / 3.0)
 	lv.sort()
 	lv.reverse()
 	var top: Array = lv.slice(0, MpData.POWER_HEROES)

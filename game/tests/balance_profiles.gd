@@ -5,6 +5,7 @@ extends RefCounted
 ##
 ##   anfaenger    – spielt ohne Käufe, wertet wenig auf
 ##   durchschnitt – spielt ohne Käufe, wertet nach jedem Level auf, was das Gold hergibt
+##                  Fähigkeiten-Stufen: anfaenger 1, durchschnitt eine Stufe hinter der Heldenstufen-Sperre, zahlend an ihr
 ##   zahlend      – wie durchschnitt, dazu gekaufte Helden (alle frei), +4 Heldenstufen (≈ +30 % Kampfkraft, gleichbleibend
 ##                  in jedem Level, nicht wachsend), Booster +1,
 ##                  Prime (4 statt 3 Karten bei der Kartenwahl)
@@ -62,7 +63,18 @@ static func _apply(save: Node, profile: String, level: int) -> void:
 		d["unlocked"] = GameData.HERO_IDS.duplicate()
 		d["prime"] = true
 	for id in GameData.HERO_IDS:
-		d["heroes"][id]["level"] = clampi(hero_lvl, 1, MetaData.HERO_MAX_LEVEL)
+		var hl := clampi(hero_lvl, 1, MetaData.HERO_MAX_LEVEL)
+		d["heroes"][id]["level"] = hl
+		# Fähigkeiten-Stufen (Held aufleveln): anfaenger bleibt auf Stufe 1; durchschnitt eine Stufe hinter dem, was die
+		# Heldenstufe erlaubt (das Gold reicht nicht für alles); zahlend so weit die Heldenstufe erlaubt
+		var sk := {}
+		for k in MetaData.SKILL_KINDS:
+			var allowed := 1
+			while allowed < 8 and hl >= MetaData.skill_hero_level(allowed + 1):
+				allowed += 1
+			var lv := 1 if profile == "anfaenger" else (allowed if profile == "zahlend" else allowed - 1)
+			sk[k] = clampi(lv, 1, MetaData.skill_max(str(GameData.HEROES[id]["family"]), k))
+		d["heroes"][id]["skills"] = sk
 	d["tech"] = clampi(tech, 0, MetaData.TECH.size())
 	var ups := {}
 	for u in MetaData.AMMO_UPGRADES:

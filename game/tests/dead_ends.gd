@@ -7,13 +7,7 @@ extends Node
 ## Nicht erfasst: Flächen, die ein Bildschirm selbst zeichnet (Heldenkarten, Gebäude im Basislager, Stufen im Battle Pass).
 
 ## Erlaubte Sackgassen (Ort · Knopf); leer halten. Ein Eintrag braucht einen Grund als Kommentar.
-const ALLOWED: Array[String] = [
-	# „Verbessern“ im Fähigkeiten-Fenster meldet „Fähigkeiten verbessern kommt bald“: Fähigkeiten-Sterne sind noch
-	# nicht gebaut. Entscheidung offen seit 08.12.2026 (Fenster nur als Erklärung zeigen oder die Funktion bauen).
-	"Held aufleveln · Fähigkeit supe · „VERBESSERN“",
-	"Held aufleveln · Fähigkeit kett · „VERBESSERN“",
-	"Held aufleveln · Fähigkeit luft · „VERBESSERN“",
-]
+const ALLOWED: Array[String] = []
 ## Nicht drücken: fragt den Server im Netz
 const SKIP: Array[String] = ["Nach Updates suchen"]
 

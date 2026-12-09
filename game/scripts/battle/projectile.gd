@@ -16,6 +16,8 @@ var crit := false
 var ammo_type := "normal"
 var kind := "bullet"
 var pierce := 0
+## Stärke der Durchschüsse (Durchschuss-Stufe aus dem Heldenmenü)
+var pierce_mult := 1.0
 var splash := 0.0
 var speed := 45.0
 ## Effekt-Stil des Helden (Bildfolgen <style>_geschoss / _einschlag); leer = einfache Kugel
@@ -230,5 +232,5 @@ func _impact() -> void:
 				return
 		battle.apply_hit(target, dmg, crit, ammo_type)
 		if pierce > 0:
-			battle.pierce_behind(target, pierce, dmg * 0.6, ammo_type)
+			battle.pierce_behind(target, pierce, dmg * 0.6 * pierce_mult, ammo_type)
 	queue_free()

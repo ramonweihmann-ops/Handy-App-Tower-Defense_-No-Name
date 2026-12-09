@@ -1337,6 +1337,10 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	battle.hero_damage = {}
 	for id in GameData.HERO_IDS:
 		battle.hero_damage[id] = MetaData.hero_damage_mult(Save.hero_level(id)) * (1.0 + float(bonus["damage"]))
+		var sk := {}
+		for k in MetaData.SKILL_KINDS:
+			sk[MetaData.SKILL_MOD[k]] = Save.skill_mult(id, k)
+		battle.hero_skills[id] = sk
 	battle.fence_max *= 1.0 + float(bonus["shield"]) + (Save.survival_effect("schild") if survival else 0.0)
 	battle.fence_hp = battle.fence_max
 	plasma.reset()
@@ -1698,7 +1702,7 @@ func _hero_cards(h: Hero) -> Array:
 		for n in [1, 2]:
 			var sk: Array = Hero.SKILLS[h.family()][n - 1]
 			var next := mini(h.skill(n) + 1, 3)
-			stats.append(["skill%d" % n, sk[0], String(sk[1]) % Hero.skill_value(h.family(), n, next), 3])
+			stats.append(["skill%d" % n, sk[0], String(sk[1]) % Hero.skill_value(h.family(), n, next, h.sm(n)), 3])
 	stats.append(["ult", ult[0], ult_desc, Hero.ULT_MAX])
 	for s in stats:
 		var mod: String = s[0]

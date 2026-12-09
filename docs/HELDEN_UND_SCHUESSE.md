@@ -543,3 +543,38 @@ Fadenkreuz, Betäubungspfeil, Laser auf heller und dunkler Brücke, Rosenblätte
 (Fähigkeits- und Symbiosekarten, seit dem 08.12. mit den Logos von ChatGPT) und aus den Menüs (Sammlung, Heldenfenster, „Held aufleveln“).
 Auf einem echten Handy noch nicht gemessen.
 
+
+## Fähigkeiten-Stufen im Heldenmenü (09.12.2026)
+
+Freigegeben am 09.12. nach dem Mockup „Fähigkeiten-Stufen“ („passt so, gold ist ok, bau es ein“). Jede der drei
+Fähigkeiten eines Helden (Superfähigkeit, Spezial 1, Spezial 2) hat eine **Grundstufe**, die man im Fenster
+„Held aufleveln“ mit Gold dauerhaft verbessert. Im Kampf wählt man die Karten wie bisher pro Lauf (★1–3); die
+Grundstufe macht jede gewählte Karte stärker.
+
+| | bis Stufe 8 (37 Fähigkeiten) | bis Stufe 5 (14 Fähigkeiten) |
+|---|---|---|
+| Welche | alle 17 Superfähigkeiten, alle Karten mit Prozent- oder Sekundenwert | Karten mit „jeder N.“ oder einer Anzahl |
+| Wirkung je Stufe | +6 % auf die hervorgehobene Zahl (bis +42 %) | die Zahl bleibt, der ausgelöste Effekt +10 % (bis +40 %) |
+
+Karten bis Stufe 5 (`MetaData.SKILL_MAX5`): Revolver 1, MG 1, Raketen 1, Tesla 1, Kryo 2, Schrot 1, Scharfschütze 1,
+Flammen 2, Strahl 2, Drohne 2, Kanone 2, Code 1 und 2, Armbrust 2.
+
+**Preis und Freischaltung:** Stufe 2: 200 · 3: 500 · 4: 1.500 · 5: 2.500 · 6: 3.500 · 7: 5.000 · 8: 7.000 Gold.
+Stufe L gibt es ab Heldenstufe 4·L − 5 (Stufe 2 ab Heldenstufe 3, Stufe 5 ab 15, Stufe 8 ab 27). Gesperrte Helden
+können nichts verbessern.
+
+**Obergrenzen**, damit Prozentwerte nicht kippen: Kryo 1 höchstens 60 %, Kanone 1 35 %, Gravitation 2 50 %, Pistole 2
+100 %, Blüte 1 60 %.
+
+**Anzeige:** Auf jeder Fähigkeitskarte im Heldenbildschirm ein Abzeichen „3/8“ und darunter der Preis der nächsten
+Stufe (oder „MAX“). Im Fenster „STUFE x VON y“ mit Punkten, der Text mit dem Wert der aktuellen Stufe, der Kasten
+„STÄRKE +a % ▶ +b %“ und unten der Knopf „VERBESSERN“ mit Preis, grau mit „ab Heldenstufe N“ oder gold „HÖCHSTE STUFE“.
+
+**Kampfkraft (Mehrspieler):** Je 3 Fähigkeitsstufen über Stufe 1 zählen wie eine Heldenstufe.
+
+**Code:** Regeln in `game/scripts/meta_data.gd` (`skill_max`, `skill_gold`, `skill_hero_level`, `skill_mult`),
+Spielstand in `game/scripts/save_game.gd` (`skill_level`, `skill_block`, `level_skill`), Werte und Texte in
+`game/scripts/battle/hero.gd` (`skill_num`, `skill_value`, `skill_parts`, `sm`, `um`, `sval`), Anzeige in
+`game/scripts/ui/screens/board_artboard-seqx-c6i2.gd`. Prüfung: Block „SMOKE fähigkeiten-stufen“ in
+`game/tests/menu_smoke.gd`. Die Balance-Profile bekommen Fähigkeitsstufen (anfaenger 1, durchschnitt eine unter der
+Grenze, zahlend bis zur Grenze der Heldenstufe).
