@@ -613,7 +613,7 @@ func draw_skill(ci: CanvasItem, ov: MockView) -> void:
 	var mx := Save.skill_max(hero, _skill)
 	var full := lvl >= mx
 	var shadow := "rgba(20, 10, 60, 0.55) 0px 1.5px 0px"
-	MockPaint.text(self, ci, "HÖCHSTE STUFE" if full else "STUFE %d VON %d" % [lvl, mx], Rect2(0, 384, W, 18),
+	MockPaint.text(self, ci, "HÖCHSTE STUFE" if full else "STUFE %d  VON %d" % [lvl, mx], Rect2(0, 384, W, 18),
 		"Fredoka", 700, 15, GOLD_TEXT, shadow, 0.5)
 	# Kästchen: erreicht (gold), nächste (grün gestrichelt), offen (dunkel)
 	var bw := 26.0 if mx <= 5 else 20.0
