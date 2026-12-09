@@ -68,9 +68,13 @@ Danach Punkt 5 noch einmal starten: Jetzt entsteht das echte Bundle zum Hochlade
    entweder selbst auf GitHub (Datei öffnen → Stift) oder du schickst mir die Angaben und ich trage sie ein.
    Hinweis: Die Seite ist öffentlich; Name und ladungsfähige Anschrift verlangt das Gesetz ohnehin (Impressum).
    Statt der Wohnanschrift geht auch eine Geschäfts- oder Impressums-Adresse (z. B. ein Impressum-Service).
-2. Danach stelle ich sie als Seite unter
-   **https://ramonweihmann-ops.github.io/Handy-App-Tower-Defense_-No-Name/datenschutz/** bereit (dieselben
-   GitHub-Seiten wie der Pilot-Download, kostenlos).
+2. Danach stelle ich sie als Seite unter **https://wormholeheroes.github.io/datenschutz/** bereit (entschieden am
+   09.12.2026: eigene, kostenlose GitHub-Organisation statt des privaten Kontos, damit die App für sich steht).
+   Dafür einmalig von dir:
+   - github.com → oben rechts dein Bild → „Your organizations“ → „New organization“ → Plan „Free“, Name
+     `wormholeheroes` (ist er vergeben: z. B. `wormholeheroes-game`, dann ändert sich der Link entsprechend).
+   - In der Organisation ein öffentliches Projekt `wormholeheroes.github.io` anlegen.
+   - Der Claude-App auf GitHub Zugriff auf dieses Projekt geben und mir Bescheid sagen.
 3. Diese Adresse trägst du in der Play-Konsole unter **App-Inhalte → Datenschutzerklärung** ein.
 
 ## 8. Zielgruppe und Formulare in der Play-Konsole
