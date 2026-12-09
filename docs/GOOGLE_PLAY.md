@@ -51,3 +51,8 @@ fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Star
   790 KB), große Fassung `titelbild_2048x1000.png`. Die Dateien mit `_A` oder `_B` sind ältere Entwürfe. Keine Schrift
   oder Logos darüberlegen, nicht strecken; nach dem Hochladen in der Play-Konsole prüfen, wie der Store das Bild
   beschneidet (Stadt und Portal reichen bis in die Ränder). Auftrag an ChatGPT: `Vorlage_Raw/STORE_TITELBILD_FUER_CHATGPT.md`.
+  **Spielbilder fertig** (Auswahl freigegeben am 09.12.2026): acht Handy-Bilder in `docs/store/spielbilder/`, je
+  844 × 1688 (genau 2 : 1, PNG), in dieser Reihenfolge hochladen: 1 Kampf, 2 Bosskampf, 3 Kartenwahl, 4 Held,
+  5 Fähigkeit, 6 Sammlung, 7 Überleben, 8 Kampfmenü. Die Liga ist bewusst nicht dabei (Wartebildschirm, Mehrspieler-Server
+  noch nicht in Betrieb). Bei den Kampfbildern sind die 32 Pixel breiten Seitenränder weich aus dem Bild verlängert.
+  **Texte, Datenschutz-Entwurf, Datensicherheit und Alterseinstufung:** `docs/store/` (alles noch zum Durchsehen).
