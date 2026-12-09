@@ -28,6 +28,7 @@ const STRENGTH := {
 	"chain": "Trifft zwei · hält fest",
 	"crossbow": "Springt von Gegner zu Gegner",
 	"pistol": "Zwei Schüsse · Fadenkreuz fürs Team",
+	"bark": "Druckwelle trifft alle im Kreis",
 }
 ## Werte rechtsbündig in den Zeilen (rechter Innenrand) und Zeilenmitten (Mockup-Punkte)
 const VALUE_RIGHT := 338.0

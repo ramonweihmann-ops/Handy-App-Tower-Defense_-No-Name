@@ -3,7 +3,7 @@
 // Wert anders ist als hier: Spiel und Server müssen dieselben Regeln haben.
 
 export const HERO_IDS = ["dusty", "iska", "brocken", "volta", "kalle", "margot", "lynx", "fritzi",
-  "fuenkchen", "pip", "rollo", "nova", "lilli", "nerd", "biker", "jaspa", "agent"];
+  "fuenkchen", "pip", "rollo", "nova", "lilli", "nerd", "biker", "jaspa", "agent", "bello"];
 export const LEVEL_COUNT = 160;
 
 // --- Mehrspieler-Kampf (MpData) ---

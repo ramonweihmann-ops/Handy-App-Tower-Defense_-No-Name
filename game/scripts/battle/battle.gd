@@ -302,7 +302,7 @@ func clear() -> void:
 			h.queue_free()
 	heroes.clear()
 	for c in get_children():
-		if c is Projectile or c is PetalShot or c is CodeShot or c is ChainWhip or c is StarShot or c is AgentFx or c is CPUParticles3D:
+		if c is Projectile or c is PetalShot or c is CodeShot or c is ChainWhip or c is StarShot or c is AgentFx or c is BarkFx or c is CPUParticles3D:
 			c.queue_free()
 	_dust.clear()
 	_wells.clear()
@@ -831,6 +831,53 @@ func front_in_cross() -> Enemy:
 			best = e
 			best_z = e.position.z
 	return best
+
+
+# --- Bello: Hund im Team, Spürnase, Hütehund ----------------------------------
+
+## Bello, wenn er im Team steht (Waffenfamilie „bark“)
+func dog() -> Hero:
+	for h in heroes:
+		if is_instance_valid(h) and h.family() == "bark":
+			return h
+	return null
+
+
+## Symbiose „Spürnase“: der vorderste Gegner, den Bello gewittert hat (Lynx nimmt ihn zuerst aufs Korn)
+func sniffed_target() -> Enemy:
+	var best: Enemy = null
+	var best_z := -INF
+	for e in enemies:
+		if e.ready_as_target() and e.is_sniffed() and e.position.z > best_z:
+			best = e
+			best_z = e.position.z
+	return best
+
+
+## Symbiose „Hütehund“: die Gruppe, die Bellos Druckwelle zuletzt zusammengetrieben hat (Kennungen), und wie lange
+## Dustys nächste Kugel sie noch durchschlagen kann
+var _herd: Array[int] = []
+var _herd_until := 0.0
+const HERD_T := 3.0
+
+
+func set_herd(group: Array[Enemy]) -> void:
+	_herd.clear()
+	for e in group:
+		_herd.append(e.get_instance_id())
+	_herd_until = elapsed + HERD_T
+
+
+## Gruppe für Dustys Kugel abholen (danach ist sie weg): nur Gegner, die noch leben
+func take_herd() -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	if elapsed <= _herd_until:
+		for eid in _herd:
+			var e := instance_from_id(eid) as Enemy
+			if e != null and is_instance_valid(e) and e.alive:
+				out.append(e)
+	_herd.clear()
+	return out
 
 
 ## Weitere Ziele für Streuschüsse, möglichst nicht das Hauptziel.

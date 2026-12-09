@@ -38,6 +38,7 @@ const BG := {
 	"lynx": "violett", "dusty": "gold", "iska": "cyan", "margot": "rosa", "brocken": "cyan", "kalle": "cyan",
 	"fritzi": "gold", "volta": "cyan", "nova": "violett", "pip": "cyan", "rollo": "gold", "fuenkchen": "rosa",
 	"lilli": "violett", "nerd": "cyan", "biker": "violett", "jaspa": "violett", "agent": "rosa",
+	"bello": "gold",
 }
 
 var _open: Array[String] = []

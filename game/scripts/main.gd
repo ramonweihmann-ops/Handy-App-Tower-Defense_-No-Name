@@ -1691,6 +1691,7 @@ func _hero_cards(h: Hero) -> Array:
 		"chain": ["Rundumschlag", "Jeder 4. Hieb trifft alle Gegner vor ihm (je Stufe weiter)", 3],
 		"crossbow": ["Querschläger", "Der Splitter springt 1 Gegner weiter", 3],
 		"pistol": ["Im Visier", "Das Fadenkreuz bringt dem Team +5 % Volltreffer mehr", 3],
+		"bark": ["Großes Wuff", "Strahl, Druckwelle und Trefferkreis 20 % größer (je Stufe), ab Stufe 3 bis in die Nachbarbahnen", 3],
 	}
 	var sp: Array = special[h.family()]
 	stats.append(["special", sp[0], sp[1], sp[2]])

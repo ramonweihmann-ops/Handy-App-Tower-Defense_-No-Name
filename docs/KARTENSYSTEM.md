@@ -89,6 +89,10 @@ Nach jeder geschafften Welle wählt man eine Karte. Vorschlag des Nutzers vom 14
 
 Dusty Jo hat noch keine Symbiose.
 
+Nachtrag 09.12.2026: Bello (Familie `bark`) bringt sieben Symbiosen mit, je eine mit Dusty Jo (Hütehund), Iska
+(Wachdienst), Fritzi (Feueralarm), Lynx (Spürnase), Kalle (Schlittenhund), Volta (Donnerwetter) und dem Biker
+(Beifahrer). Wirkungen und Werte: `docs/HELDEN_UND_SCHUESSE.md`, Abschnitt „Bello“.
+
 ## Ergebnis Balance-Labor (16.11.2026)
 
 Level 3–50, je Level und Profil 5 Läufe, Siegquote beim ersten Versuch (durchschnitt / zahlend):

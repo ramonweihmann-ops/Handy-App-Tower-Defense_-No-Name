@@ -80,6 +80,7 @@ const MEISTER_SPECIAL := {
 	"chain": "der Rundumschlag reicht noch einmal ein Stück weiter.",
 	"crossbow": "der Splitter springt noch 2 Gegner weiter.",
 	"pistol": "das Fadenkreuz bringt dem Team noch einmal +10 % Volltreffer.",
+	"bark": "noch einmal +40 % Trefferkreis.",
 }
 
 
@@ -99,6 +100,8 @@ const SYMBIOSE_SHORT := {
 	"eiskalt": "Eiskalt", "auftragsziel": "Auftragsziel", "datenleck": "Datenleck", "rosenkavalier": "Rosenkavalier",
 	"ankerkette": "Ankerkette", "brummbande": "Brumm-Bande", "feuerlilie": "Feuerlilie", "eisblume": "Eisblume",
 	"bipbop": "Bip-Bop", "kurzschluss": "Kurzschluss",
+	"huetehund": "Hütehund", "wachdienst": "Wachdienst", "feueralarm": "Feueralarm", "spuernase": "Spürnase",
+	"schlittenhund": "Schlittenhund", "donnerwetter": "Donnerwetter", "beifahrer": "Beifahrer",
 }
 ## Symbiosen: zwei Waffenfamilien im Team, mindestens einer der beiden hat seine Spezialfähigkeit (Entscheidung 16.11.2026)
 const SYMBIOSES := {
@@ -147,4 +150,19 @@ const SYMBIOSES := {
 		"desc": "Nerd spielt Pip ein Update auf: Jeder 5. Schraubentreffer lässt den Gegner 1,5 Sekunden rückwärts laufen."},
 	"kurzschluss": {"a": "code", "b": "tesla", "title": "Kurzschluss",
 		"desc": "Voltas Blitz trägt Nerds Code: Jeder getroffene Gegner nimmt 2 Sekunden lang 15 % mehr Schaden."},
+	# Bello (freigegeben 09.12.2026)
+	"huetehund": {"a": "bark", "b": "revolver", "title": "Hütehund",
+		"desc": "Bellos Druckwelle treibt die Gegner zur Mitte zusammen. Dustys nächste Kugel durchschlägt die ganze Gruppe."},
+	"wachdienst": {"a": "bark", "b": "mg", "title": "Wachdienst",
+		"desc": "Angebellte Gegner sind 2,5 Sekunden markiert. Iskas Kugeln machen an ihnen 25 % mehr Schaden."},
+	"feueralarm": {"a": "bark", "b": "flamer", "title": "Feueralarm",
+		"desc": "Bellos Schallstrahl trägt Fritzis Feuer: Alle Gegner im Kreis brennen 2,5 Sekunden."},
+	"spuernase": {"a": "bark", "b": "sniper", "title": "Spürnase",
+		"desc": "Bello wittert den stärksten Gegner im Kreis. Lynx' nächster Schuss auf ihn trifft doppelt."},
+	"schlittenhund": {"a": "bark", "b": "cryo", "title": "Schlittenhund",
+		"desc": "Bellos Schallstrahl trägt Kalles Frost: Alle Gegner im Kreis sind 2,5 Sekunden lang 30 % langsamer."},
+	"donnerwetter": {"a": "bark", "b": "tesla", "title": "Donnerwetter",
+		"desc": "Trifft Voltas Blitz einen angebellten Gegner, springt er auf alle anderen im Kreis über."},
+	"beifahrer": {"a": "bark", "b": "chain", "title": "Beifahrer",
+		"desc": "Nach jedem Kettenschlag des Bikers bellt Bello sofort hinterher, auf dieselbe Stelle und ohne Wartezeit."},
 }

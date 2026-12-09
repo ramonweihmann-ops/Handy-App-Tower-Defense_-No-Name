@@ -544,6 +544,56 @@ Fadenkreuz, Betäubungspfeil, Laser auf heller und dunkler Brücke, Rosenblätte
 Auf einem echten Handy noch nicht gemessen.
 
 
+## Bello, der Fliegerhund: Premium-Held (09.12.2026)
+
+Achtzehnter Held, Kennung `bello`, ein Corgi mit Fliegerbrille. Vom Nutzer am 09.12.2026 freigegeben: Name „Bello“,
+Typ Start-Held, Preis **550 Edelsteine** (`MetaData.HERO_PREMIUM`, kein Level schaltet ihn frei), Angriff nach dem
+bewegten Mockup „Hundangriff“, vier Fähigkeiten und sieben Symbiosen. Er steht als eigener Held in der Liste.
+
+| Was | Bello |
+|---|---|
+| Daten (`GameData.HEROES`) | Fliegerhund, Waffe „Bellen“, Familie `bark`, 30 Schaden je Gegner, Abstand 0,7 s, Magazin 6, 1,4 s Luft holen (Nachladen), Trefferkreis 1,5 Felder Halbmesser (`radius`) |
+| Typ | Start-Held (`GameData.HERO_TYPE`) |
+| Modell | `models/heroes_v2/bello.glb` (Form unverändert übernommen). Es hat nur die Bewegungen `Idle`, `Pose` und `Victory`: im Kampf läuft `Idle` als Schleife, beim Ausraster `Victory` doppelt so schnell. Das Bellen selbst bewegt Kopf und Brust per `BarkFx.Pose` (SkeletonModifier3D nach der Bewegung) und schiebt die Figur kurz nach hinten. Das Maul sitzt als `BoneAttachment3D` am Knochen `Head` (`Hero.MOUTH_OFFSET`) |
+| Angriff | `Hero._fire` (Familie `bark`), `Hero._bark`, `Hero.bark_burst`; Bild `battle/bark_fx.gd` (`BarkFx`), Shader `shaders/bello_ring|kante|licht|boden.gdshader` |
+| Ton | `audio/bark.wav` (kurzes „Wuff“, `scripts/make_sounds.py`, Funktion `bark`) |
+| Bilder | Ringe `fx/bello_ring_norm|wut|eis|feuer|blitz.png` (`tools/fx/bello_ringe.py`), Einschlag `fx/bello_einschlag.webp/.json` aus `Vorlage_Raw/Schusseffekte_fliegerhund_v1/` (ChatGPT) |
+| Menübilder | `Vorlage_Raw/Agent_Fliegerhund_v1/FLIEGERHUND_VORN.png`, freigestellt mit `tools/heroes/bello_freistellen.py`; daraus `ui/portraits/bello.webp` (800 px hoch), `ui/heroes2d/bello.png` (418 px hoch), `ui/avatars/bello.png` (256 px, Kopfausschnitt) |
+| Logos | elf Motive aus `Vorlage_Raw/Faehigkeiten_Fliegerhund_v1/`, 320 px WebP verlustfrei mit Transparenz: `ui/karten/bark_special|ult|skill1|skill2.webp`, `ui/karten/sym_huetehund|wachdienst|feueralarm|spuernase|schlittenhund|donnerwetter|beifahrer.webp` |
+
+**Bellen:** Aus dem Maul fliegen fünf Schallringe (0,17 s Abstand) mit einem hellen Lichtkegel zum Ziel, am Maul
+zucken drei kleine Bögen. Am Ziel breitet sich die Druckwelle aus: Bodenkreis, zwei Wellenringe, eine flache Kuppel
+und ein Funkenring, wie im Mockup. Der Kreis ist in der Tiefe gestreckt wie das gemalte Schlachtfeld (`z_scale`), so
+sieht er auf dem Bild rund aus und deckt genau den Trefferkreis ab. Getroffen wird jeder Gegner, dessen Rand im Kreis
+liegt, jeder mit vollem Schaden. Am Hauptziel spielt zusätzlich der gemalte Einschlag von ChatGPT. Der Strahl fliegt
+mit 18 m/s (im Mockup 8,5), höchstens 1,1 s, damit er auf der langen Brücke nicht nachhinkt.
+
+| Fähigkeit | Wirkung (Stufe 1 / 2 / 3) |
+|---|---|
+| Spezial „Großes Wuff“ | Strahl, Druckwelle und Trefferkreis +20 / +40 / +60 %; ab Stufe 3 reicht die Druckwelle zur Seite 1,6-mal so weit, bis in die Nachbarbahnen (`Hero.bark_wide`). Meisterfähigkeit: noch einmal +40 % |
+| Super „Ausraster“ | 6 / 7 / 8 s lang hüpft Bello aufgeregt herum und bellt etwa alle 0,17 s (4,1-mal so schnell), ohne Luft zu holen; zackige Ringe in Gelb und Rot, jedes Bellen auf einen der drei vordersten Gegner |
+| Talent „Kläffer“ | jedes Bellen kommt 8 / 10 / 12 % schneller als das davor, bis Bello Luft holt (höchstens halbe Pause; Fähigkeitsstufe bis 20 %) |
+| Talent „Wachhund“ | Gegner in den letzten 3 Feldern vor der Mauer schrecken vom Bellen 0,5 / 0,7 / 0,9 Felder zurück (Fähigkeitsstufe bis 1,5 Felder); Bosse bleiben stehen |
+
+| Symbiose (`CardRules.SYMBIOSES`) | mit | Wirkung |
+|---|---|---|
+| Hütehund | Dusty Jo | die Druckwelle treibt die Gegner zur Mitte zusammen; trifft sie mindestens zwei, durchschlägt Dustys nächste Kugel (innerhalb von 3 s) die ganze Gruppe (goldener Strahl) |
+| Wachdienst | Iska | angebellte Gegner tragen 2,5 s einen cyanfarbenen Ring; Iskas Kugeln machen an ihnen +25 % Schaden |
+| Feueralarm | Fritzi | alle Gegner im Kreis brennen 2,5 s (35 % des Bellschadens je Sekunde); die Ringe werden orange |
+| Spürnase | Lynx | der stärkste Gegner im Kreis ist 4 s gewittert (grüner Ring); Lynx nimmt ihn zuerst, sein nächster Schuss auf ihn trifft doppelt |
+| Schlittenhund | Kalle | alle Gegner im Kreis sind 2,5 s lang 30 % langsamer; die Ringe werden eisblau |
+| Donnerwetter | Volta | trifft Voltas Blitz einen angebellten Gegner, springt er auf alle anderen im selben Bellkreis über (80 % Schaden); violette Ringe |
+| Beifahrer | Biker | nach jedem Kettenschlag bellt Bello sofort hinterher, auf dieselbe Stelle, ohne Wartezeit und ohne Schuss aus dem Magazin |
+
+**Testschalter:** wie bei Mister Smoking (`--start=bello --squad=bello,…`,
+`--symbiosen=huetehund,wachdienst,feueralarm,spuernase,schlittenhund,donnerwetter,beifahrer`, `--faehigkeiten=3`,
+`--spezial=3`, `--super=1`). Die Zeile `FAEHIGKEITEN {…}` zählt jede Wirkung.
+
+**Geprüft (09.12.2026):** Level 45, Seed 1, Profil „zahlend“, `--start=bello --squad=bello,dusty`: Sieg in 199 s, Schild
+voll. Alle Wirkungen im Kampf ausgelöst (Level 45, je ein Lauf mit Stufe 3): Kläffer 306–444, Großes Wuff 697–1054,
+Wachhund 43–144, Hütehund 214, Wachdienst 2.747, Feueralarm 1.264, Spürnase 115, Schlittenhund 1.436,
+Donnerwetter 41, Beifahrer 359. Auf einem echten Handy noch nicht gemessen; eine Balance-Stichprobe steht noch aus.
+
 ## Fähigkeiten-Stufen im Heldenmenü (09.12.2026)
 
 Freigegeben am 09.12. nach dem Mockup „Fähigkeiten-Stufen“ („passt so, gold ist ok, bau es ein“). Jede der drei
