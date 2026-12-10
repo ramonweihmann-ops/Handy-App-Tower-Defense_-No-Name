@@ -12,14 +12,14 @@
 #   Zipfeln, im Nacken hoch und eng. Darunter das rostrote Tuch: aus der Körperfläche (Schulterkugeln, Brust, Rücken)
 #   im festen Abstand abgeleitet, fällt über die Schulterrundung und hängt am Rand senkrecht; rechts länger und
 #   dicker mit zwei Faltenrücken schräg über die Brust, ausgefranster Saum. An der Hüfte von innen nach außen: Rumpf,
-#   ockerfarbene Zackenschürze (seitlich über den Beinen kürzer), heller Saum, roter Lappen (vorn und hinten, unten
-#   zum Körper hin angelegt), braunes Gürtelband, Schnalle mit Raute (Gürtel, Schnalle und Lappen starr am Becken).
-#   Unterarme aus drei facettierten Steinbändern (Sand, Beige, Sand), dazwischen und der Faust eine gezackte
-#   Leuchtfuge; runde Findlingsfäuste. Unterarm, Fuge und Faust werden rechts gebaut und links als genaues Spiegelbild
-#   übernommen (die linken Armknochen haben eine um 180 Grad gedrehte Rolle, siehe mirror_hand_roll). Beine: dunkles
-#   Steinbein (unten tief im Fußblock) mit Kniestein vorn, darum drei Steinbänder: oben breit und hoch (ocker),
-#   darunter zurückgesetzt hell, unten ocker mit ausgebrochenen Ecken; jedes ein unregelmäßiges Vieleck mit gestuftem
-#   Profil, leicht schief, mit tiefer Kerbe und aufgesetztem Steinbrocken, starr am Unterschenkel. Facettierte
+#   ockerfarbene Zackenschürze (seitlich über den Beinen kürzer), roter Lappen mit hellem Farbrand (vorn und
+#   hinten, liegt an der Schürze an und hängt darunter gerade), braunes Gürtelband, Schnalle mit Raute (Gürtel,
+#   Schnalle und Lappen starr am Becken). Unterarme aus drei facettierten Steinbändern (Sand, Beige, Sand), dazwischen
+#   und der Faust eine gezackte Leuchtfuge; runde Findlingsfäuste. Unterarm, Fuge und Faust werden rechts gebaut und
+#   links als genaues Spiegelbild übernommen (die linken Armknochen haben eine um 180 Grad gedrehte Rolle, siehe
+#   mirror_hand_roll). Beine in derselben Bauart wie die Unterarme: drei massive Steinringe direkt aufeinander (ocker
+#   unten am breitesten, hell zurückgesetzt, ocker), breit gefast, obere Fase heller, untere dunkler, je zwei
+#   ausgebrochene Ecken und eine dunkle Rissfuge, starr am Unterschenkel; darin das dunkle Steinbein. Facettierte
 #   Blockfüße mit Kerbe und Abplatzern, zwei verschiedenen Zehensteinen und Fersenstein.
 #   Lagenregel (docs/MONSTER_EINBAU.md, „Lagen immer prüfen“): jede Lage liegt mit Luft über der darunter. Mit
 #   PRUEFEN=1 zählt das Skript Flächenpaare verschiedener Teile, die sich schneiden (BVHTree.overlap), in Ruhe und in
@@ -67,6 +67,10 @@ def sand_tones():
         "sand": tone("Sand", (0.92, 0.53, 0.2), var=0.05, edge=0.16, ao=0.3, shade=(0.6, 0.35, 0.17)),
         "sand_dunkel": tone("Sand_dunkel", (0.8, 0.44, 0.17), var=0.05, edge=0.14, ao=0.3, shade=(0.5, 0.29, 0.14)),
         "beige": tone("Beige", (0.86, 0.69, 0.5), var=0.04, edge=0.12, ao=0.3, shade=(0.58, 0.44, 0.34)),
+        # Fasen der Beinringe: oben heller, unten dunkler (Abstufung über die Farbe)
+        "sand_hell": tone("Sand_hell", (1.0, 0.68, 0.34), var=0.04, edge=0.16, ao=0.25, shade=(0.66, 0.4, 0.2)),
+        "beige_hell": tone("Beige_hell", (0.96, 0.82, 0.64), var=0.04, edge=0.12, ao=0.25, shade=(0.64, 0.5, 0.4)),
+        "beige_dunkel": tone("Beige_dunkel", (0.66, 0.5, 0.36), var=0.04, edge=0.1, ao=0.3, shade=(0.44, 0.32, 0.24)),
         "ocker": tone("Ocker", (0.95, 0.6, 0.16), kind="haut", var=0.04, edge=0.12, ao=0.4, shade=(0.6, 0.34, 0.11)),
         "rot": tone("Rost", (0.8, 0.31, 0.21), kind="haut", var=0.05, edge=0.12, ao=0.45, shade=(0.42, 0.12, 0.08)),
         "rot_hell": tone("Rost_hell", (0.92, 0.5, 0.27), kind="haut", var=0.04, edge=0.1, ao=0.3, shade=(0.55, 0.22, 0.1)),
@@ -1090,9 +1094,9 @@ def build_cloth(M, obst, arm):
 
 
 # ---------------------------------------------------------------- Gürtel, Schürze, Lappen
-#   Lagen an der Hüfte von innen nach außen (Kommentar Runde 4): Rumpf -> ockerfarbene Zackenschürze -> heller Saum
-#   -> roter Lappen (mittig, vorn und hinten) -> Gürtel -> Schnalle mit Raute. Schürze, Saum und Lappen beginnen
-#   unter dem Gürtel (je eigene Ellipse, mit Luft dazwischen) und kommen unten unter ihm hervor.
+#   Lagen an der Hüfte von innen nach außen: Rumpf -> ockerfarbene Zackenschürze -> roter Lappen mit hellem Farbrand
+#   (mittig, vorn und hinten) -> Gürtel -> Schnalle mit Raute. Schürze und Lappen beginnen unter dem Gürtel und kommen
+#   unten unter ihm hervor.
 
 RX, RY = 0.4, 0.31                    # Gürtel (Außenseite)
 HIP = {"rumpf": (0.25, 0.17), "rock": (0.285, 0.205), "saum": (0.31, 0.228), "lappen": (0.335, 0.255)}
@@ -1114,8 +1118,7 @@ def rock_r(a, z):
 
 ROCK_Z = (0.84, 0.675, 0.655, 0.62, 0.585)
 SKIRT_LIFT = 0.045                   # Runde 5b: über den Beinen (seitlich) kürzer, damit mehr Bein zu sehen ist
-LAP_IN = 0.6                         # so weit legt sich der Lappen unter der Schürze nach innen (je Meter Höhe)
-LAP_GAP = 0.011                       # Luft zwischen Schürze, Saum und Lappen (senkrecht zur Fläche)
+LAP_GAP = 0.015                       # Luft zwischen Schürze und Lappen (senkrecht zur Fläche)
 
 
 def lap_hem(x, k=1.0):
@@ -1171,27 +1174,32 @@ def build_belt(M):
             return {"mixamorig:Hips": 1 - f, "mixamorig:%sUpLeg" % side: f - g, "mixamorig:%sLeg" % side: g}
         tag(give(sk, M["ocker"]), rock_w)
         st.append(sk)
-    # roter Lappen vorn und hinten mit hellem Saum dahinter: beginnt unter dem Gürtel, liegt unten über der Schürze
+    # roter Lappen vorn und hinten (Runde 5c): EIN Stück Stoff, der helle Saum ist ein Farbrand an seinen Kanten
+    # (keine eigene Schale, von der Seite keine Doppellinie). Er liegt LAP_GAP vor der Schürze an, folgt ihr bis zu
+    # ihrem Saum und hängt darunter gerade nach unten (nicht nach innen gekrümmt).
+    half, thick = 22.0, 0.016
     for nm, a_c, k_hem in (("vorn", 0.0, 1.0), ("hinten", 180.0, 1.12)):
-        for part, half, lay, thick, kk, m in (("Saum", 23.5, "saum", 0.014, 1.06, "rot_hell"), ("", 20.5, "lappen", 0.016, 1.0, "rot")):
-            # Saum und Lappen folgen der Schürze im festen Abstand senkrecht zur Fläche (keine Stufe, die schneidet)
-            off = LAP_GAP + 0.018 + (0.0 if part else LAP_GAP + thick)
-            def prof(a, off=off, kk=kk, a_c=a_c, k_hem=k_hem):
-                x = (a - a_c) / 20.5 * 0.11 * (1 if a_c == 0 else -1)
-                zb = lap_hem(x, kk * k_hem)
-                B = [(rock_r(a, ROCK_Z[0]), 0.85)] + [(rock_r(a, z), z) for z in ROCK_Z[1:-1]]
-                rh = rock_r(a, 0.52)
-                B += [(rh, ROCK_Z[-1]), (rh + 0.008, 0.53), (rh + 0.018, 0.45)]
-                P = offset_pts(B, -off)
-                P = [(r, z) for r, z in P[:-2]] + [(r + (P[-1][0] - r) * 0.0, max(z, zb + 0.02)) for r, z in P[-2:]]
-                P.append((P[-1][0] + 0.004, zb))
-                # unter der Schürze legt sich der Lappen zum Körper hin (hängt nicht frei vor den Beinen); Saum und
-                # Lappen um dasselbe Maß je Höhe, damit sie sich nicht kreuzen
-                return [(r - LAP_IN * max(0.0, ROCK_Z[-1] - 0.03 - z), z) for r, z in P]
-            keys = [a_c + (x / 0.11) * 20.5 * (1 if a_c == 0 else -1) for x, _ in LAP_OUT[2:]]
-            lp = cloth("Lappen_%s%s" % (nm, "_" + part if part else ""), a_c - half, a_c + half, 21.0, prof, thick, keys=keys)
-            tag(give(lp, M[m]), lambda co: {"mixamorig:Hips": 1.0})
-            st.append(lp)
+        sg = 1 if a_c == 0 else -1
+        def prof(a, a_c=a_c, k_hem=k_hem, sg=sg):
+            x = (a - a_c) / 20.5 * 0.11 * sg
+            zb = lap_hem(x, 1.03 * k_hem)
+            B = [(rock_r(a, ROCK_Z[0]), 0.85)] + [(rock_r(a, z), z) for z in ROCK_Z[1:-1]] + [(rock_r(a, 0.52), ROCK_Z[-1])]
+            P = offset_pts(B, -(LAP_GAP + thick))
+            r_ = max(P[-1][0], B[-1][0] + LAP_GAP + thick)   # unter der Schürze waagrecht gemessen dieselbe Luft
+            return P[:-1] + [(r_, ROCK_Z[-1] - 0.002), (r_, 0.5 * (ROCK_Z[-1] + zb)), (r_, zb)]
+        keys = [a_c + (x / 0.11) * 20.5 * sg for x, _ in LAP_OUT[2:]]
+        lp = cloth("Lappen_" + nm, a_c - half, a_c + half, 21.0, prof, thick, keys=keys)
+        give(lp, M["rot"])
+        lp.data.materials.append(M["rot_hell"])
+        for pl in lp.data.polygons:                          # Farbrand: Seitenkanten und gezackte Unterkante
+            c_ = pl.center
+            a_f = math.degrees(math.atan2(c_.x, -(c_.y - CY)))
+            da = ((a_f - a_c + 180.0) % 360.0) - 180.0
+            zb = lap_hem(da / 20.5 * 0.11 * sg, 1.03 * k_hem)
+            if abs(da) > half - 3.2 or c_.z < zb + 0.035:
+                pl.material_index = 1
+        tag(lp, lambda co: {"mixamorig:Hips": 1.0})
+        st.append(lp)
     return st
 
 
@@ -1283,55 +1291,75 @@ def stone_band(name, a, b, t0, t1, r0, r1, seed, n=8, chamfer=0.035):
     return hull(name, pts, 0.016)
 
 
-# Beine (Runde 5b): dunkles Steinbein (Kern vom Fuß bis unter die Schürze, unten tief im Fußblock, damit beim
-# angehobenen Fuß kein Spalt aufgeht) mit Kniestein vorn; darum drei klar verschiedene Steinbänder nach der Vorlage:
-# oben breit und hoch (ocker), darunter zurückgesetzt schmaler (hell), unten ocker mit ausgebrochenen Ecken.
-# (z0, z1, Außenradius, Material, Neigung (Grad um x, um y), Ecken, ausgebrochene Ecken)
-LEG_BANDS = ((0.29, 0.34, 0.215, "sand", (4.0, -2.0), 8, 3), (0.355, 0.415, 0.183, "beige", (3.0, 0.0), 8, 0),
-             (0.434, 0.525, 0.205, "sand", (3.0, -2.0), 7, 1))
+# Beine (Runde 5c): Bauart wie die Unterarmbänder, auf das Bein skaliert: drei massive Steinringe direkt aufeinander
+# (nur eine schmale Schattenfuge), unten ocker und am breitesten, in der Mitte hell und zurückgesetzt, oben ocker.
+# Jeder Ring ein dicker Block mit kräftiger Fase oben und unten, unregelmäßiges Achteck, leicht gekippt; obere Fase
+# heller, untere dunkler, je Ring zwei ausgebrochene Ecken und eine senkrechte, innen dunkle Rissfuge.
+# Innen steckt das dunkle Steinbein (sichtbar nur am Knöchel und oben unter der Schürze), unten tief im Fußblock.
+# (z0, z1, Außenradius, Material, Neigung (Grad um x, um y))
+LEG_BANDS = ((0.28, 0.358, 0.214, "sand", (3.0, -2.0)), (0.365, 0.433, 0.186, "beige", (2.6, -1.6)),
+             (0.44, 0.518, 0.195, "sand", (3.4, -2.4)))
 LEG_CORE = (0.19, 0.52, 0.152)     # Steinbein: von, bis, Radius
-LEG_RI = 0.17                     # Loch der Bänder (Kern hat Luft, auch wenn das Band schief sitzt)
+LEG_RI = 0.16                      # Innenseite der Ringe (liegt verdeckt im Steinbein)
+LEG_FASE = 0.015
+LEG_TONE = {"sand": ("sand_hell", "sand_dunkel"), "beige": ("beige_hell", "beige_dunkel")}
 
 
-def leg_band(name, c, z0, z1, ro, ri, seed, n, tilt, broken):
-    """Steinband ums Bein: unregelmäßiges n-Eck mit gestuftem Profil (unten gefast, oben eine zweite, kleinere
-    Lippe), broken Ecken ausgebrochen, dazu eine tiefe, breite Kerbe; innen ein Loch für das Steinbein"""
+def leg_band(name, c, z0, z1, ro, ri, seed, tilt, M, m, n=8):
+    """massiver Steinring ums Bein: unregelmäßiges Achteck (Ecken ±1,5 cm), oben und unten breit gefast, zwei
+    ausgebrochene Ecken (Keil), eine senkrechte Rissfuge; Flächenfarben: obere Fase hell, untere dunkel, Fuge Stein"""
     rnd = random.Random(seed)
-    rot = rnd.uniform(0, 1)
-    h = z1 - z0
-    lip = min(0.02, 0.25 * h)
-    chips = set(rnd.sample(range(n), broken))
-    ck = rnd.randrange(n)
-    frames = []
+    rot = rnd.uniform(0, 2 * math.pi)
+    corners = [Vector((math.cos(rot + k * 2 * math.pi / n), math.sin(rot + k * 2 * math.pi / n), 0.0)) *
+               (ro + rnd.uniform(-0.015, 0.015)) for k in range(n)]
+    chips = rnd.sample(range(n), 2)
+    chip_top = {chips[0]: True, chips[1]: rnd.random() < 0.5}
+    ck = rnd.choice([k for k in range(n) if k not in chips])
+    F_ = LEG_FASE
 
-    def frame(ang, k, cut=0.0):
-        R = ro * (1 + rnd.uniform(-0.04, 0.04)) if cut == 0.0 else ro
-        zt = z1 - rnd.uniform(0.0, 0.006)
-        zm = zt - lip
-        prof = [(z0, R - 0.014), (z0 + 0.011, R), (zm - 0.01, R + 0.004)]
-        if k in chips and cut == 0.0:                       # Ecke ausgebrochen: Oberkante tief schräg weg
-            prof += [(zm - 0.03, R - 0.03), (zm - 0.005, R - 0.045)]
-        else:
-            prof += [(zm - 0.002, R - 0.012), (zm, R - 0.024)]
-        prof += [(zt - 0.007, R - 0.028), (zt, R - 0.042)]
-        prof = [(z, max(r, ri + 0.008)) for z, r in prof] + [(zt, ri), (z0, ri)]
-        if cut:
-            prof = [(z, r - cut * (0.5 if i in (0, 6) else 1.0)) if i < 7 else (z, r) for i, (z, r) in enumerate(prof)]
-        d = Vector((math.cos(ang), math.sin(ang), 0.0))
+    def frame(pos, cut=0.0, chip=None):
+        R = pos.length
+        d = pos / R
+        R -= cut
+        prof = [(z0, R - F_), (z0 + F_, R), (z1 - F_, R), (z1, R - F_)]
+        if chip is True:                                   # obere Ecke als Keil ausgebrochen
+            prof[2:] = [(z1 - 0.032, R), (z1, R - 0.03)]
+        elif chip is False:                                # untere Ecke ausgebrochen
+            prof[:2] = [(z0, R - 0.03), (z0 + 0.032, R)]
+        prof = [(z, max(r, ri + 0.006)) for z, r in prof] + [(z1, ri), (z0, ri)]
         return [Vector((c.x, c.y, 0.0)) + d * r + Vector((0, 0, z)) for z, r in prof]
 
-    step = 2 * math.pi / n
+    frames = []
     for k in range(n):
-        ang = rot + k * step
-        frames.append(frame(ang, k))
-        if k == ck:                                         # Kerbe: schmal, tief
-            frames.append(frame(ang + step * 0.38, k, cut=0.0))
-            frames.append(frame(ang + step * 0.5, k, cut=0.04))
-            frames.append(frame(ang + step * 0.62, k, cut=0.0))
-    m = Vector((c.x, c.y, (z0 + z1) / 2))
-    R_ = Euler((RAD(tilt[0]), RAD(tilt[1]), 0.0)).to_matrix()
-    frames = [[m + R_ @ (p - m) for p in fr] for fr in frames]
-    return flat_normals(sweep(name, frames, closed=True, bevel=0.0), angle=26.0), (rot + (ck + 0.5) * step)
+        P0, P1 = corners[k], corners[(k + 1) % n]
+        frames.append(frame(P0, chip=chip_top.get(k)))
+        if k == ck:                                        # senkrechte Rissfuge, 1,5 cm breit und tief
+            L = (P1 - P0).length
+            w, e = 0.0075 / L, 0.0015 / L
+            for t, cut in ((0.5 - w, 0.0), (0.5 - w + e, 0.015), (0.5 + w - e, 0.015), (0.5 + w, 0.0)):
+                frames.append(frame(P0.lerp(P1, t), cut=cut))
+    o = sweep(name, frames, closed=True, bevel=0.0)
+    # Flächen einfärben: oben hell, unten dunkel, Rissfuge (Boden und Wände) dunkler Stein
+    hell, dunkel = LEG_TONE[m]
+    o.data.materials.clear()
+    for mm in (M[m], M[hell], M[dunkel], M["stein"]):
+        o.data.materials.append(mm)
+    Pc0, Pc1 = corners[ck], corners[(ck + 1) % n]
+    mid = Pc0.lerp(Pc1, 0.5)
+    for pl in o.data.polygons:
+        cc = Vector((pl.center.x - c.x, pl.center.y - c.y, 0.0))
+        if (cc - mid).length < 0.02 and abs(pl.normal.z) < 0.5 and cc.length > ri + 0.01:
+            pl.material_index = 3
+        elif pl.normal.z > 0.35 and cc.length > ri + 0.004:
+            pl.material_index = 1
+        elif pl.normal.z < -0.35 and cc.length > ri + 0.004:
+            pl.material_index = 2
+        else:
+            pl.material_index = 0
+    m_ = Vector((c.x, c.y, (z0 + z1) / 2))
+    R_ = Euler((RAD(tilt[0]), RAD(tilt[1]), 0.0)).to_matrix().to_4x4()
+    o.data.transform(Matrix.Translation(m_) @ R_ @ Matrix.Translation(-m_))
+    return flat_normals(o, angle=26.0)
 
 
 def build_limbs(arm, M):
@@ -1353,7 +1381,7 @@ def build_limbs(arm, M):
     st += fa + fs + mirror_left(fa + fs)
     pl += glow + fp + mirror_left(glow + fp)
     for side, s_ in (("Left", 1), ("Right", -1)):
-        # Unterschenkel: Steinbein mit Kniestein, darum drei Steinbänder (siehe LEG_BANDS); alles starr am
+        # Unterschenkel: Steinbein, darum drei massive Steinringe (siehe LEG_BANDS); alles starr am
         # Unterschenkelknochen (kippt nie gegeneinander)
         knee, ank = bone_pt(arm, side + "Leg"), bone_pt(arm, side + "Foot")
         kx = Vector((s_ * KX, 0, 0))
@@ -1361,20 +1389,11 @@ def build_limbs(arm, M):
         at_z = lambda z: a.lerp(b, (a.z - z) / (a.z - b.z))
         lg = []
         rnd = random.Random(7 + s_)
-        for i, (z0, z1, ro, m, tl, n, br) in enumerate(LEG_BANDS):
+        for i, (z0, z1, ro, m, tl) in enumerate(LEG_BANDS):
             c_ = at_z((z0 + z1) / 2)
-            band, ang = leg_band("Schienbein_Band%d" % i + side, c_, z0, z1, ro, LEG_RI, seed=11 + 3 * i + s_, n=n,
-                                 tilt=(tl[0], s_ * tl[1]), broken=br)
-            lg.append(give(band, M[m]))
-            # aufgesetzter Steinbrocken (Niete) außen auf dem Band, nicht an der Kerbe
-            a_ = ang + math.pi * (0.7 + 0.3 * rnd.random())
-            d = Vector((math.cos(a_), math.sin(a_), 0.0))
-            p0 = c_ + d * (ro - 0.012)
-            q = [p0 + d * rnd.uniform(0.0, 0.03) + Vector((rnd.uniform(-0.024, 0.024), rnd.uniform(-0.024, 0.024), rnd.uniform(-0.022, 0.022)))
-                 for _ in range(9)]
-            lg.append(give(hull("Beinniet%d" % i + side, q, 0.0), M["sand_dunkel" if m == "sand" else "sand"]))
-        # Steinbein: dunkler Kern im Loch der Bänder, unten tief im Fußblock; vorn ein Kniestein zwischen hellem und
-        # oberem Band
+            lg.append(leg_band("Schienbein_Band%d" % i + side, c_, z0, z1, ro, LEG_RI, 11 + 3 * i + 5 * s_,
+                               (tl[0], s_ * tl[1]), M, m))
+        # Steinbein: dunkler Kern in den Ringen, unten tief im Fußblock (kein Spalt beim angehobenen Fuß)
         z0, z1, rc = LEG_CORE
         core = []
         for z in (z0, (z0 + z1) / 2, z1):
@@ -1383,10 +1402,6 @@ def build_limbs(arm, M):
                 ang = k * 2 * math.pi / 7 + z * 3.0
                 core.append(cz + Vector((math.cos(ang), math.sin(ang), 0.0)) * rc * (1 + rnd.uniform(-0.06, 0.03)))
         lg.append(give(hull("Steinbein" + side, core, 0.012, segs=1), M["stein"]))
-        kz = at_z(0.42)
-        kn = [kz + Vector((x, y, z)) for x in (-0.08, 0.08) for y in (-0.225, -0.13) for z in (-0.04, 0.04)]
-        kn += [kz + Vector((0.0, -0.25, 0.0)), kz + Vector((0.02, -0.238, 0.05)), kz + Vector((-0.01, -0.24, -0.045))]
-        lg.append(give(hull("Kniestein" + side, kn, 0.014, segs=1), M["stein"]))
         st += rigid(lg, "mixamorig:%sLeg" % side)
     return st, pl
 
@@ -1401,7 +1416,7 @@ ANSATZ = (("Stirnstein", "Stirnraute"), ("Stirnfluegel", "Stirnraute"), ("Stirnh
           ("Schnallenstein", "Schnalle"),
           ("Glut", "Band_Handgelenk"), ("Glut", "Faust"), ("Band_Handgelenk", "Faust"),     # Handgelenk
           ("Band_Ellenbogen", "Oberarm"), ("Band_Ellenbogen", "Schulter"), ("Band_beige", "Oberarm"),   # Ellenbogen
-          ("Beinniet", "Schienbein_Band"), ("Kniestein", "Schienbein_Band"), ("Steinbein", "Schienbein_Band"),          # Bein: aufgesetzte Steine
+          ("Steinbein", "Schienbein_Band"), ("Fuss", "Schienbein_Band0"),   # Bein: Ringe ums Steinbein, unterer minimal im Fuß
           )
 
 

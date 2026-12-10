@@ -27,9 +27,10 @@
 #   sich ab. Kopf: Nacken-, Mund-, Mittel-, Ober-, zwei Scheitel- und Stirnband, darauf der Goldreif. Beine: breite
 #   Binden wie Dachziegel, die Bandenden heben sich etwas ab. Hüfte von innen nach außen: drei Bindenstufen, roter Lendenschurz vorn und
 #   hinten, als oberste Lage ein glattes Lederband als Gürtel. Schal (Runde 5, „straff ziehen, kein Luftspalt“):
-#   Schultertuch, das vorn als V eng auf der Brust liegt und unten in Zacken endet; oben der dicke, rundum geschlossene
-#   Kragen direkt unter dem Kopf und eine flache Falte, die schräg über ihn läuft (der frühere zweite Wulst entfällt,
-#   er stand ab). Gesicht, Augenschlitz und Mundbinde bleiben frei. Hinten geht es in den Umhang über, der eng am
+#   Schultertuch, das vorn als V eng auf der Brust liegt und unten in Zacken endet; darauf der Kragen (Runde 5c, „steht
+#   wie ein flacher Teller ab“): ein dicker, gerollter Wulst (Querschnitt etwa 9 × 17 cm, rundlich), oben eng unter dem
+#   Kopf, nach außen gekippt, liegt mit der Unterseite auf Tuch, Schultern, Brust und Nacken auf (vorn flacher auf dem
+#   V, ohne Stufe); eine schmalere Falte läuft schräg über ihn. Gesicht, Augenschlitz und Mundbinde bleiben frei. Hinten geht es in den Umhang über, der eng am
 #   Rücken liegt; sein linker Zipfel hängt bis etwa zum Knie.
 # - Arme und Rumpf (Runde 5b, „der Arm IST aus dicken beigen Wickeln“): Schindel-Wickel (shingle) statt dünner
 #   Streifen. Jeder Arm hat von der Schulter bis unter den Armreif sieben dicke Bänder um eine Mittellinie (Spine, am
@@ -1348,11 +1349,10 @@ def lerp_table(tab, th):
 
 
 def scarf(M, stack, head_stack, base):
-    """Schal wie in der Vorlage: ein dicker, faltiger Kragen sitzt eng unter dem Kopf rund um den Hals, darunter liegt
-    ein Tuch auf Schultern, Brust und Rücken, das vorn als V mit ausgefranster Zackenkante auf die obere Brust hängt.
-    Über dem Tuch hängt vorn ein zweiter, weiterer Wulst zum V durch, über den Kragen läuft schräg eine Falte. Alles
-    endet an den Schultergelenken (Arme frei), das Gesicht mit der Binde unter den Augen bleibt frei. Jede Lage liegt
-    über der vorigen; gebunden an Brustkorb und Hals."""
+    """Schal wie in der Vorlage: ein Tuch auf Schultern, Brust und Rücken, das vorn als V mit ausgefranster Zackenkante
+    auf die obere Brust hängt; darauf ein dicker, gerollter Kragen eng unter dem Kopf rund um den Hals, der nach außen
+    auf Schultern, Brust und Nacken herabkippt, und eine Falte schräg über ihm. Das Gesicht mit der Binde unter den
+    Augen bleibt frei. Jede Lage liegt über der vorigen; gebunden an Brustkorb und Hals."""
     out = []
     both = Stack(base.objs + head_stack.objs)                       # Unterlage ohne Arme: Rumpf, Binden, Kopf
     # 1) Tuch rundum: oben eng um den Hals, über die Schultern bis an die Schultergelenke, vorn als V herab, Zackenkante
@@ -1386,55 +1386,71 @@ def scarf(M, stack, head_stack, base):
     o = solid_sheet(drape("Schultertuch", G, stack, 0.0, gap=0.005, reach=0.32, closed=True), 0.02)
     out.append((give(o, M["schal_lo"]), "schal")); stack.add(o); both.add(o)
 
-    def wulst(name, n, span, zb_t, zt_t, T_t, K=8, twist=0.0, gap=0.012):
-        """dicker Stoffwulst um den Hals: je Richtung liegt die Innenseite auf jeder Höhe knapp über der obersten Lage
-        (Hals, Unterseite des Kopfes, Tuch, Kragen) und füllt so die Kehle unter dem Kopf; außen wölbt er sich rund
-        (konvex) um T über die beiden Innenkanten hinaus. Offen (span) läuft er an den Enden flach aus. Danach
-        Prüfung gegen alle Lagen: wo er streift, wird er dort flacher und liegt etwas weiter weg."""
+    def roll(name, n, span, rc_t, tilt_t, a_t, b_t, m=11, gap_u=0.005, gap_h=0.008):
+        """dicker, gerollter Stoffwulst um den Hals (Runde 5c): je Richtung ein rundlicher Querschnitt (Ellipse mit den
+        Halbachsen a entlang und b quer), um tilt nach außen-unten gekippt. Die Unterseite liegt auf Tuch, Schultern,
+        Brust und Nacken auf (höchstens gut 1 cm Luft: wo die Unterlage tiefer liegt, sinkt sie bis 3 cm nach), die
+        Oberseite liegt eng unter dem Kopf. Offen (span) läuft er an den Enden dünn aus. Danach Prüfung gegen alle
+        Lagen: wo er streift, liegt er dort etwas weiter weg."""
         closed = span is None
         TH = [360.0 * i / n for i in range(n)] if closed else [span[0] + (span[1] - span[0]) * i / (n - 1) for i in range(n)]
         ix = (lambda j: j % n) if closed else (lambda j: min(max(j, 0), n - 1))
-        lift = [0.0] * n; tsc = [1.0] * n; gapx = [0.0] * n
+        gu = [gap_u] * n; gh = [gap_h] * n; rx = [0.0] * n
+        up = Vector((0, 0, 1))
+
+        def zu(th, r):                                                 # oberste Lage darunter (rundum etwas breiter)
+            z = 0.3
+            for dth in (-4.0, 0.0, 4.0):
+                for dr in (-0.015, 0.0, 0.015):
+                    d = Vector((math.sin(RAD(th + dth)), -math.cos(RAD(th + dth)), 0.0))
+                    q = Vector((0, 0.03, 0.9)) + d * (r + dr)
+                    z = max(z, 0.9 + stack.top(q, up, 0.6))
+            return z
+
+        def zh(th, r):                                                 # Unterseite des Kopfes darüber
+            z = 3.0
+            for dth in (-4.0, 0.0, 4.0):
+                for dr in (-0.015, 0.0, 0.015):
+                    d = Vector((math.sin(RAD(th + dth)), -math.cos(RAD(th + dth)), 0.0))
+                    q = Vector((0, 0.03, 1.7)) + d * (r + dr)
+                    t = head_stack.top(q, -up, 0.7)
+                    z = min(z, 1.7 - t if t > -0.7 else 3.0)
+            return z
 
         def section(i):
             th = TH[i]
-            e = 1.0 if closed else smooth01(min(i, n - 1 - i) / (0.2 * (n - 1)))
-            zb, zt = zb_t(th), zt_t(th)
-            zb = min(zb + lift[i], zt - 0.05)
-            zm = (zb + zt) / 2; hz = (zt - zb) / 2 * (0.6 + 0.4 * e)
-            zs = [zm - hz + 2 * hz * k / (K - 1) for k in range(K)]
-            rin = []
-            for z in zs:
-                r = 0.05
-                for dth in (-0.6, -0.3, 0.0, 0.3, 0.6):
-                    a_ = RAD(th + dth * 360.0 / n)
-                    d = Vector((math.sin(a_), -math.cos(a_), 0.0))
-                    r = max(r, both.top(Vector((0, 0.03, z)), d, 0.8))
-                rin.append(r + gap + gapx[i])
-            rin = [max(rin[max(0, k - 1):k + 2]) for k in range(K)]
-            return [th, zs, rin, T_t(th) * (0.35 + 0.65 * e) * tsc[i]]
+            e = 1.0 if closed else smooth01(min(i, n - 1 - i) / (0.25 * (n - 1)))
+            rc, al = rc_t(th) + rx[i], RAD(tilt_t(th))
+            a, b = a_t(th) * (0.45 + 0.55 * e), b_t(th) * (0.3 + 0.7 * e)
+            e1 = (math.cos(al), -math.sin(al)); e2 = (math.sin(al), math.cos(al))
+            phis = [2 * math.pi * k / m for k in range(m)]
+            pts = [(rc + a * math.cos(f) * e1[0] + b * math.sin(f) * e2[0], a * math.cos(f) * e1[1] + b * math.sin(f) * e2[1]) for f in phis]
+            low = [k for k in range(m) if math.sin(phis[k]) < 0.0]       # Unterseite (zur Unterlage)
+            zc = max(zu(th, pts[k][0]) + gu[i] - pts[k][1] for k in low)   # liegt auf dem höchsten Punkt auf
+            zc = max(zc, 1.1)                                          # nie tiefer als die Schultern
+            out_ = []
+            for k, (r, dz) in enumerate(pts):
+                z = zc + dz
+                if k in low:                                           # Unterseite sinkt auf die Unterlage nach
+                    z = max(zu(th, r) + gu[i], z - 0.03)
+                else:                                                  # Oberseite eng unter dem Kopf
+                    z = min(z, zh(th, r) - gh[i])
+                out_.append((r, z))
+            # Ober- und Unterseite nie enger als 1,5 cm (Querschnitt bleibt rund und dick)
+            for k in range(m):
+                if k not in low:
+                    k2 = (m - k) % m                                   # gegenüberliegender Punkt der Unterseite
+                    if k2 in low:
+                        out_[k] = (out_[k][0], max(out_[k][1], out_[k2][1] + 0.015))
+            return th, out_
 
         def build():
             secs = [section(i) for i in range(n)]
-            for _ in range(2):                                         # rundum glatt (nie enger als nötig)
-                for k in range(K):
-                    col = [sc[2][k] for sc in secs]
-                    col = [max(col[ix(i + d)] - 0.025 * abs(d) for d in range(-1, 2)) for i in range(n)]
-                    for i in range(n):
-                        secs[i][2][k] = col[i]
             bm = bmesh.new()
             ring = []
-            for i, (th, zs, rin, T) in enumerate(secs):
+            for th, pts in secs:
                 d = Vector((math.sin(RAD(th)), -math.cos(RAD(th)), 0.0))
-                base = max(rin[0], rin[-1])
-                pts = [(rin[k], zs[k]) for k in range(K)]              # innen von unten nach oben
-                for k in range(K - 2, 0, -1):                          # außen von oben nach unten, konvex gewölbt
-                    sk = 2.0 * k / (K - 1) - 1.0
-                    w = math.sqrt(max(0.0, 1.0 - sk * sk))
-                    ro = max(rin[k] + 0.35 * T * w, base + T * w ** 0.8)
-                    pts.append((ro, zs[k] + twist * math.sin(RAD(2 * th)) * sk))
                 ring.append([bm.verts.new(Vector((0, 0.03, z)) + d * r) for r, z in pts])
-            m = len(ring[0])
             for i in range(n if closed else n - 1):
                 r0, r1 = ring[i], ring[(i + 1) % n]
                 for k in range(m):
@@ -1447,59 +1463,45 @@ def scarf(M, stack, head_stack, base):
             for pl in o.data.polygons:
                 pl.use_smooth = True
             return o
-        # dieselbe Flächenprüfung wie layer_report (Vierecke, nicht Dreiecke): beide müssen frei sein
-        pv, pf, pown = [], [], []
-        for ob in stack.objs:
+        pv, pf = [], []                                                # dieselbe Flächenprüfung wie layer_report
+        for ob in stack.objs + head_stack.objs:
             b0 = len(pv); pv += [ob.matrix_world @ v.co for v in ob.data.vertices]; pf += [[b0 + q for q in pl.vertices] for pl in ob.data.polygons]
-            pown += [ob.name] * len(ob.data.polygons)
+        nst = sum(len(ob.data.polygons) for ob in stack.objs)
         tpoly = BVHTree.FromPolygons(pv, pf)
-        for it in range(30):
+        for it in range(25):
             o = build()
             vs = [v.co.copy() for v in o.data.vertices]
-            o.data.calc_loop_triangles()
-            tris = [tuple(lt.vertices) for lt in o.data.loop_triangles]
-            ot = BVHTree.FromPolygons(vs, tris)
-            hit, under = set(), set()                                  # streift Arme/Schultern bzw. die Unterlage
-            for t, own in ((stack.tree(), stack._own), (head_stack.tree(), head_stack._own)):
-                if t is None:
-                    continue
-                for fa, fb in ot.overlap(t):
-                    c = sum((vs[q] for q in tris[fa]), Vector()) / 3
-                    th = math.degrees(math.atan2(c.x, -(c.y - 0.03)))
-                    k = min(range(n), key=lambda i: abs((TH[i] - th + 180) % 360 - 180))
-                    arm_ = own[fb].startswith(ARM_PARTS + ("Mumie_Koerper",))
-                    (hit if arm_ else under).update({ix(k - 1), k, ix(k + 1)})
             opoly = BVHTree.FromPolygons(vs, [list(pl.vertices) for pl in o.data.polygons])
+            hu, hh = set(), set()
             for fa, fb in opoly.overlap(tpoly):
                 c = o.data.polygons[fa].center
                 th = math.degrees(math.atan2(c.x, -(c.y - 0.03)))
                 k = min(range(n), key=lambda i: abs((TH[i] - th + 180) % 360 - 180))
-                arm_ = fb < len(pown) and pown[fb].startswith(ARM_PARTS + ("Mumie_Koerper",))
-                (hit if arm_ else under).update({ix(k - 1), k, ix(k + 1)})
-            if not hit and not under:
+                (hu if fb < nst else hh).update({ix(k - 1), k, ix(k + 1)})
+            if not hu and not hh:
                 return o
-            for i in hit:                                              # an Armen und Schultern: flacher, unten kürzer
-                tsc[i] *= 0.9; lift[i] += 0.01
-            for i in under:                                            # an der Unterlage: etwas mehr Abstand
-                gapx[i] += 0.003
+            for i in hu:
+                gu[i] += 0.003
+            for i in hh:                                               # am Kopf: etwas weiter nach außen, wo mehr Platz ist
+                gh[i] += 0.002; rx[i] += 0.005
+            if closed:                                                 # links und rechts gleich weit (symmetrisch)
+                rx = [max(rx[i], rx[(n - i) % n]) for i in range(n)]
+                gh = [max(gh[i], gh[(n - i) % n]) for i in range(n)]
             bpy.data.objects.remove(o, do_unlink=True)
-        print("HINWEIS", name, "streift nach 30 Versuchen noch (Schnitte zählt layer_report)")
+        print("HINWEIS", name, "streift nach 25 Versuchen noch (Schnitte zählt layer_report)")
         return build()
 
-    # 3) dicker Kragen rundum eng unter dem Kopf: vorn und hinten gut ein Drittel der Kopfhöhe hoch, über den
-    #    Schultern (die hier fast bis an den Kopf reichen) schmaler; vorn endet er unter der Mundbinde
-    o = wulst("Kragen", 24, None,
-              lambda th: lerp_table([(0, 1.1), (30, 1.13), (55, 1.21), (90, 1.23), (125, 1.21), (150, 1.13), (180, 1.1)], abs(th)),
-              lambda th: lerp_table([(0, 1.325), (45, 1.34), (90, 1.38), (135, 1.39), (180, 1.39)], abs(th)),
-              lambda th: lerp_table([(0, 0.09), (45, 0.08), (90, 0.07), (135, 0.08), (180, 0.085)], abs(th)),
-              K=7, twist=0.012, gap=0.006)
+    # 3) Kragen: dicker, gerollter Wulst eng um den Hals unter dem Kopf, nach außen auf Schultern, Brust und Nacken
+    #    herabgekippt; vorn liegt er flacher auf dem V-Tuch auf (Übergang ohne Stufe)
+    o = roll("Kragen", 28, None,
+             lambda th: lerp_table([(0, 0.325), (45, 0.335), (90, 0.34), (135, 0.33), (180, 0.315)], abs(th)) + 0.006 * math.sin(RAD(2 * th)),
+             lambda th: lerp_table([(0, 40.0), (45, 32.0), (90, 22.0), (135, 36.0), (180, 45.0)], abs(th)),
+             lambda th: 0.085, lambda th: 0.045)
     out.append((give(o, M["schal_lo"]), "kragen")); stack.add(o); both.add(o)
-    # 4) Falte, die schräg über den Kragen läuft: vorn rechts tief, über die linke Schulter nach hinten hoch
-    o = wulst("Kragen_Falte", 11, (-25.0, 140.0),
-              lambda th: lerp_table([(-25, 1.15), (0, 1.17), (45, 1.24), (90, 1.3), (140, 1.31)], th),
-              lambda th: lerp_table([(-25, 1.22), (0, 1.25), (45, 1.33), (90, 1.39), (140, 1.4)], th),
-              lambda th: 0.05,
-              K=7, gap=0.008)
+    # 4) Falte, die schräg über den Kragen läuft: vorn rechts tief außen, über die linke Schulter nach hinten hoch
+    o = roll("Kragen_Falte", 12, (-10.0, 120.0),
+             lambda th: 0.375 + 0.025 * (1 - smooth01((th + 10.0) / 130.0)),
+             lambda th: 32.0, lambda th: 0.035, lambda th: 0.026, m=9, gap_u=0.004)
     out.append((give(o, M["schal"]), "kragen")); stack.add(o)
     return out
 
