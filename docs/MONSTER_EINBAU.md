@@ -240,6 +240,11 @@ Regeln, die sich dabei ergeben haben:
   der Mitte auf die fünf Flügelknochen verteilt, Beine starr je Knochen.
 - **Prüfen:** Vergleich deckungsgleich zur Vorlage (Blender), dazu ein Bild aus Godot (`game/tests/boss_portrait.gd`)
   und Kampfbilder mit `--monster-aussehen=` / `--boss-aussehen=`. Für Farben gilt das Kampfbild.
+- **Lagen immer prüfen (Regel seit 10.12.2026):** Wo Teile übereinander liegen (Binden, Tücher, Bänder, Riemen,
+  Rüstungsplatten), liegt jedes Teil klar über dem darunter. Keines sticht durch ein anderes, auch nicht an
+  Kreuzungen. Vor jedem Prüfbild für die Freigabe zählen, wie viele Flächen verschiedener Teile sich schneiden
+  (zum Beispiel mit `mathutils.bvhtree.BVHTree.overlap` je Teilepaar, vor dem Zusammenfügen): Das muss 0 sein,
+  Ausnahmen ausdrücklich nennen. Dazu Nahbilder aus mehreren Richtungen ansehen, auch in den Bewegungen.
 
 **Im Spiel (02.12.2026):** Nach neun Abstimmungsrunden im Mockup sind alle zwölf Figuren den Welten zugeordnet
 (`GameData.WORLDS`: `boss_looks`, `monster_looks`, `monster_names`; `Models.LOOK_DATA`). Die zwei Welten eines Planeten
