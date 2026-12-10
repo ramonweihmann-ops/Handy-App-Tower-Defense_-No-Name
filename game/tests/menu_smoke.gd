@@ -411,6 +411,25 @@ func _run() -> bool:
 			print("SMOKE fenster: ", ", ".join(PackedStringArray(opened)))
 			if "FEHLT" in opened:
 				print("SMOKE FEHLER: Fenster")
+			# Tagesangebot (10.12.2026): einmal am Tag von selbst, nicht wenn es heute schon geholt ist
+			Save.data.erase(MainMenu.DAILY_OFFER_KEY)
+			var to_was := Tutorial.enabled
+			var to_tut = Save.data.get("tut")
+			Save.data["tut"] = {"done": true}
+			Tutorial.enabled = true
+			var to_due := m.daily_offer_due()
+			var to_open: bool = m.maybe_show_daily_offer() and m._boards.size() == 1 and m._boards[-1].get_script().resource_path.ends_with("board_kartenpaket.gd")
+			m.close_all_boards()
+			var to_again := not m.maybe_show_daily_offer() and m._boards.is_empty()
+			Tutorial.enabled = to_was
+			if to_tut == null:
+				Save.data.erase("tut")
+			else:
+				Save.data["tut"] = to_tut
+			var to_name: bool = str(MetaData.test_offer("kartentruhe").get("name", "")) == "Tagesangebot"
+			print("SMOKE tagesangebot: fällig ", to_due, " öffnet ", to_open, " nur einmal ", to_again, " name ", to_name)
+			if not (to_due and to_open and to_again and to_name):
+				print("SMOKE FEHLER: tagesangebot")
 			m.open_energy()
 		7:
 			m.close_all_boards()

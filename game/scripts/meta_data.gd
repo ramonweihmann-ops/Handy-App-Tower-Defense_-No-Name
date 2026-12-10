@@ -493,7 +493,7 @@ const TEST_OFFERS := {
 		"items": [{"type": "gems", "amount": 750}, {"type": "cards", "amount": 60}]},
 	"volta": {"name": "Champion-Angebot Volta", "price": "9,99 €", "limit": "once", "unlock": "volta",
 		"items": [{"type": "gems", "amount": 300}, {"type": "cards", "amount": 30}]},
-	"kartentruhe": {"name": "Kartentruhe", "price": "4,99 €", "limit": "daily",
+	"kartentruhe": {"name": "Tagesangebot", "price": "4,99 €", "limit": "daily",
 		"items": [{"type": "cards", "amount": 80}, {"type": "gold", "amount": 5000}, {"type": "gems", "amount": 100}]},
 	# Starterpaket: einmal holen, dann an drei Tagen je eine Belohnung (STARTER_DAYS)
 	"starter": {"name": "Starterpaket Brocken", "price": "1,99 €", "limit": "starter", "unlock": "brocken"},

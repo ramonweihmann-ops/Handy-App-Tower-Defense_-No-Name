@@ -1197,6 +1197,7 @@ func show_menu() -> void:
 	# Zurück im Menü: der Abenteuer-Pfad zeigt immer das aktuelle (höchste freie) Level, nicht das zuletzt gewählte
 	menu.selected_level = Save.max_level()
 	menu.refresh()
+	menu.maybe_show_daily_offer()   # Tagesangebot einmal am Tag
 
 
 ## Alter Startbildschirm (nicht mehr verwendet).

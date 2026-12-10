@@ -376,12 +376,15 @@ stehen, damit Tester sehen, was ein Angebot später kosten soll; in der Erfolgsm
 - **Einmal** (was man auch später nur einmal kauft): Prime, Premium-Pass, Werbefrei, Werbefrei Plus,
   Champion-Angebote Lynx und Volta, Level-10-Geschenkpaket, Starterpaket Brocken (Tag 1 sofort, Tag 2
   und 3 an den folgenden Tagen). **Einmal am Tag:** jedes Edelstein-Paket (beim ersten Mal doppelt),
-  Talentstern-Angebot, Kartentruhe.
+  Talentstern-Angebot, Tagesangebot (früher „Kartentruhe“).
+- **Tagesangebot** (vom Nutzer am 10.12.2026 festgelegt): Das Kartenpaket (4,99 €, 80 Karten, 5.000 Gold,
+  100 Edelsteine) öffnet sich beim ersten Öffnen der App am Tag von selbst – nicht während der Einführung
+  für neue Spieler und nicht, wenn es heute schon gekauft wurde.
 - **Preise ohne Mockup-Vorgabe**, vom Nutzer am 07.12.2026 festgelegt: Prime 2,99 € für 30 Tage ohne
   automatische Verlängerung (also kein Abo), Premium-Pass 4,99 € je Saison.
 - **Premium-Pass:** Stufen, die schon abgeholt sind, bekommen ihre Premium-Belohnung nachträglich.
 - **Heldenkarten ohne festen Helden** gehen wie bei der Heldentruhe an die Helden der Aufstellung. Das
-  Fenster der Kartentruhe sagt das auch so (im Mockup steht „verteilst du selbst“; das gibt es noch nicht).
+  Fenster des Tagesangebots sagt das auch so (im Mockup steht „verteilst du selbst“; das gibt es noch nicht).
 - **Zähler:** `Save.gifts()["count"]` merkt im Spielstand, welches Angebot wie oft geholt wurde. Er liegt
   auf dem Gerät; auslesen lässt er sich erst mit dem Spieleserver oder einer eigenen Anzeige.
 - **Zum richtigen Start fangen alle neu an** (Entscheidung vom 07.12.2026): Geschenke aus dem Test

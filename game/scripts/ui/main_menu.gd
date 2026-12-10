@@ -492,6 +492,23 @@ func open_board(href: String) -> void:
 	add_child(screen)
 
 
+## Tagesangebot (Kartentruhe, Entscheidung 10.12.2026): einmal am Tag beim ersten Öffnen des Menüs zeigen,
+## nicht während der Führung für neue Spieler, nicht in Tests und Prüfbildern, nicht wenn es heute schon geholt ist.
+const DAILY_OFFER_KEY := "offer_popup_date"
+
+
+func daily_offer_due() -> bool:
+	return not Tutorial.active() and Save.daily_ready(DAILY_OFFER_KEY) and Save.gift_block("kartentruhe") == ""
+
+
+func maybe_show_daily_offer() -> bool:
+	if not Tutorial.enabled or not _boards.is_empty() or not daily_offer_due():
+		return false
+	Save.mark_daily(DAILY_OFFER_KEY)
+	open_board("Kartenpaket.dc.html")
+	return true
+
+
 ## Hinweis-Fenster (Mockups „Hinweis“ und „Hinweis mit langem Text“, HintBoard): icon = Symbol (cells, energy, gems,
 ## gold, stars, cards, liga, pokal; leer = ein „i“), sub = Unterzeile (dann das lange Fenster). „**…**“ hebt hervor.
 func info(title: String, text: String, icon := "", sub := "") -> void:
