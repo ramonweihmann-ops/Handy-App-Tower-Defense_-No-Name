@@ -1,0 +1,76 @@
+Gestaltung vom Nutzer am 10.12.2026 freigegeben; Bereitstellung auf GitHub für Claude ausdrücklich beauftragt. Die Freigabe umfasst fünf Bilder und die Bauanleitung, keine bereits gebauten oder getesteten Blender-Modelle.
+
+ZWEITE WÜSTENWELT – GEFOLGE DES SANDKOLOSSES
+Entwurfsstand: 10.12.2026. Namensvorschlag für die Welt: Sonnengruft.
+Neue Gestaltungsvorschläge, noch keine Blender-Modelle und noch keine geprüfte Skelettanpassung. Die Monster verwenden als Entwurfsannahme Krabbler, Zombie und Brecher. Vor Modellierung die tatsächlich im Projekt zugeordneten Vorlagen kontrollieren.
+
+LIEFERUNG
+01_uebersicht.png: drei Monster und rechts der bestehende Sandkoloss als Größenvergleich.
+02_duenenflitzer_ansichten_details.png: leicht, Krabbler.
+03_siegelwandler_ansichten_details.png: mittel, Zombie.
+04_stampfwaechter_ansichten_details.png: stark, Brecher.
+Blätter 02–04: oben von links Vorderansicht, Dreiviertelansicht, Seite, Rückseite. Unten Kopf, Brust/Gürtel, Hand, Fuß. Die Bilder sind gemalte Modellbauhilfen, keine maßhaltigen orthografischen Renderings.
+05_spielansicht_vorne_oben.png: zusätzliche stark erhöhte Vorderansicht aller drei Monster; angenäherte Spielkamera, nicht die vermessene tatsächliche Kamera des Projekts.
+BILDANWEISUNGEN.txt: verwendete Prompts. Ausschließlich eingebaute Bildgenerierung.
+
+VERBINDLICHE PRIORITÄTEN BEI UNTERSCHIEDEN ZWISCHEN BILDERN
+1. Vorhandenes Skelett, Gelenke und Animationen des jeweiligen Körpertyps erhalten.
+2. Genau zwei Arme und zwei Beine mit Füßen, keine Flügel oder zusätzlichen Gliedmaßen.
+3. Silhouette und große Farbflächen der Ganzkörperansichten erhalten; Einzelheiten gemäß den nachstehenden Festlegungen vereinheitlichen.
+4. Detailbilder erläutern die Form, dürfen keine zusätzlichen Bauteile erzwingen.
+5. Keine Krone, keine Hörner, keine Waffen, kein schwebender Sand. Der Boss bleibt größer und deutlich aufwendiger.
+
+GRÖSSEN UND PROPORTIONEN
+Entwurfsrichtwerte relativ zur gesamten Bosshöhe einschließlich Krone: Dünenflitzer 0,38; Siegelwandler 0,55; Stampfwächter 0,70. Nicht anhand der Pixelhöhen einer Perspektivzeichnung skalieren. Erst Boss und Monster als einfache Volumen nebeneinander aus derselben Kamera prüfen. Kein Monster darf den Boss überragen.
+Dünenflitzer: großer Kopf mit Kapuze ungefähr 45 Prozent der Gesamthöhe, kurzer Rumpf, kurze kräftige Beine; flink und frech.
+Siegelwandler: schlanke aufrechte Figur; Kopf einschließlich Maske ungefähr 30 Prozent der Höhe; Arme lang genug für die vorhandene vorgestreckte Zombie-Bewegung.
+Stampfwächter: breite Schultern, niedriger Kopf, schwere Unterarme; etwa 65–75 Prozent der Bossbreite als Ausgangspunkt. Faust- und Schultervolumen dürfen Armbewegung und Blick auf die Augen nicht verdecken.
+
+ALLGEMEINER AUFBAU
+Zuerst vorhandenes Referenzmodell samt Skelett duplizieren. Knochenorientierung, Ursprung und Skalierung des Projekts übernehmen; keine willkürliche neue Achsenkonvention oder Gelenkposition einführen. Grundkörper in wenigen Volumen aufbauen und vor Details Lauf- und Angriffsschleifen prüfen.
+Breite flache Wicklungen als geschlossene flache Streifen mit kleiner Dicke und weichen Kanten modellieren. Nicht als runde Schläuche oder lose Seile bauen. Wicklungen jeweils an einem Gliedmaßensegment halten, nicht starr über Ellbogen oder Knie ziehen.
+Stoff als einfache geschlossene Oberflächen mit wenigen breiten Falten. Keine Stoffsimulation erforderlich. Gelenknahe Kleidung mit dem Körper gewichten. Starre Panzerteile an passenden Knochen befestigen, Durchdringungen gesondert prüfen.
+Hände nach vorhandener Handstruktur bauen. Wenn frei modellierbar: vier Finger plus Daumen; bei unveränderlichem vereinfachtem Hand-Rig eine zusammenhängende Fingergruppe mit Rillen und getrenntem Daumen verwenden. Bildlich verdeckte oder unvollständig gezeichnete Finger nicht als neue Anatomie interpretieren.
+
+DÜNENFLITZER – BAUTEILE
+Kopf: dunkelbraunes abgerundetes Ellipsoid, vorn leicht abgeflacht. Augen als zwei flache gelbe Flächen auf der Gesichtsfront, mit schräger Oberkante und weicher Rundung unten. Kein Mund notwendig.
+Kapuze: geschlossene rostrote Kappe mit einer breiten weichen seitlichen Falte und dickem ockerfarbenem umgeschlagenem Saum. Die in der Seite sichtbare Öffnung unten folgt dem Gesicht, hinten ist die Kappe geschlossen. Kein langes Zipfelende. Der Saum darf die Augen aus erhöhter Kamera nicht verdecken.
+Hals: kurzes ockerfarbenes Tuch, eng anliegend, eine breite Falte, keine frei stehenden Enden.
+Rumpf: runder brauner Körper; vorn drei bis vier breite beige überlappende Bauchwicklungen. Kurze rostrote Weste mit zwei offenen Vorderteilen und einem geschlossenen Rückenteil, ockerfarbener Rand als schmaler Materialstreifen oder flaches Relief.
+Arme: kurze braune Arme; zwei breite Wicklungen am Oberarm. Hände klein und kräftig. Keine zusätzlichen Handgelenksbänder aus der Hand-Nahaufnahme übernehmen.
+Beine/Füße: kurze freie braune Beine und braune Ferse mit honigfarbener Sandsteinkappe vorne. Kappe als eine Form mit zwei flachen Längsrillen, nicht drei lose Zehensteine. KEINE Knöchelbandagen: Die Fuß-Nahaufnahme in Blatt 02 fügt solche hinzu, die Ganzkörperbilder sind hier maßgeblich.
+
+SIEGELWANDLER – BAUTEILE
+Kopf: ovaler dunkelbrauner Grundkopf. Maske als länglich-ovale gewölbte Sandsteinschale mit weichem Rand, Stärke ungefähr 4–6 Prozent der Kopfbreite. Zwei Augenmulden mit gelbem Einsatz; eine kurze flache waagerechte Mundrille, kein realistisches Gebiss.
+Maskenband: ein breites braunes Band auf halber Kopfhöhe, um den Hinterkopf geführt. Keine Kopfkrone und keine Spitzen. Die Maske bedeckt nur die Vorderseite.
+Tunika: rostrot, eng anliegend und ärmellos; Saum höchstens bis zum oberen Oberschenkel. Zwei breite Seitenschlitze geben den Beinen Bewegungsfreiheit. Keine lange Robe und keine Stoffbahn zwischen den Knien.
+Schärpe: breites beiges Band von der anatomisch linken Schulter zur rechten Hüfte. Es setzt sich auf dem Rücken entsprechend diagonal fort. Goldener runder Siegelknopf oben links auf der Brust; anatomisch links erscheint in der Vorderansicht rechts. Siegel aus flacher Scheibe und einem einfachen erhöhten Rand, keine Gravuren.
+Gürtel: glatter breiter dunkelbrauner Ring an der Taille.
+Arme/Beine: brauner Grundkörper; am Oberarm eine breite beige Wicklung, an Unterarm und Schienbein je zwei breite Wicklungen, schmaler ockerfarbener Abschluss. Ellbogen und Knie frei beweglich. Füße mit derselben einfachen vorderen Steinkappe wie beim kleinen Monster.
+Animation: neutrale Bauhaltung aus Blatt 03 ist keine neue Laufpose. Vorhandene Zombie-Bewegung mit vorgestreckten Armen übernehmen; Maske und Schärpe fest am Körper halten.
+
+STAMPFWÄCHTER – BAUTEILE
+Kopf: kleiner dunkelbrauner Rundkopf mit leicht abgeflachter Gesichtsfront, tief im runden Brustkragen. Zwei große schräge gelbe Augen. Kein Helm, kein Kopfschmuck, keine Hörner.
+Brust: eine große gewölbte honigfarbene Sandsteinplatte mit breitem rundem Halsausschnitt. Sonnenzeichen als flaches ERHABENES Relief: ein Kreis und acht kurze breite Strahlen. Kein stark glühender Brustkern. Für kleine Darstellung kann das Relief in eine Normalen- oder Farbtextur übernommen werden.
+Schultern: zwei große abgerundete Kappen mit einer einfachen Randstufe. Von oben dominiert ihre ruhige Form. Kappen separat an Oberarmen befestigen, mit genügend Abstand zu Kopf und Brustplatte für die vollständige Angriffsschleife.
+Rücken: schlichte kleinere gewölbte Sandsteinplatte ohne Sonnenzeichen; zwei breite braune seitliche Befestigungsstreifen. Kein Rucksack und kein zusätzlicher Mechanismus.
+Unterarme: dicke braune Grundkörper mit zwei bis drei breiten beigen Wicklungen. Fäuste als massive honigfarbene Handvolumen, vier abgerundete Fingersegmente und ein klar seitlich angesetzter Daumen. Nicht als lose Brocken stapeln; keine Lavarisse.
+Hüfte: breiter brauner Gürtel, kurzer rostroter Lappen vorn und hinten. Maximale Länge bis oberes Oberschenkeldrittel; breite stumpfe Saumkerben, keine Fransen.
+Beine: kurze dicke braune Beine, breite beige Schienbeinwicklungen, breite Füße mit vorderer Sandsteinkappe. Die goldenen Flächen sind überwiegend Sandstein, kein Ganzkörper-Metallpanzer.
+
+MATERIALSTARTWERTE – AN DAS SPIEL ANPASSEN
+Rostroter Stoff #B95239, Sandstein #DFAB61, Bandagen #E6C79E, Körper #654237, Gold für Siegel #DFA33B, Augen #FFD64A. Farben sind Vorschläge, keine aus den Bildern vermessenen Werte.
+Stoff/Bandagen: nicht metallisch, Rauheit etwa 0,7–0,85. Körper: nicht metallisch, Rauheit 0,55–0,7. Sandstein: nicht metallisch, Rauheit 0,6–0,75, nur sanfte Farbvariation. Goldsiegel: metallisch, Rauheit etwa 0,35–0,5. Augen: mäßige Emission; Glow darf weder Augenform noch Brauenkontrast auslöschen.
+Keine feine Stoffwebung oder Poren modellieren. Schmale Nähte und Oberflächenvariation als Textur; große Silhouette, Kapuzensaum, Maskenrand und Panzerkanten als Geometrie.
+
+SPIELKAMERA UND ABNAHME
+Vorrang: von vorne oben. Die zusätzliche Ansicht 05 zeigt diese Absicht, ersetzt aber nicht die tatsächliche Spielkamera. Eine feste Kamera im bestehenden Spielprojekt verwenden und dort rendern.
+Bei 30, 40 und 60 Pixeln Figurhöhe prüfen: kleine rote Kapuze; längliche helle Maske; breite helle Schultern müssen sofort unterscheidbar sein. Augen müssen sichtbar bleiben. Bei Bedarf Kopfwinkel oder Kapuzenöffnung geringfügig anpassen, nicht die ganze Figur rückwärts kippen.
+Lauf-, Treffer- und Angriffsschleifen auf Knie-/Ellbogendurchdringungen, Bodenberührung, Maskenband, Schulterkappen und Hüftstoff prüfen. Vorhandene Kollisionskörper zunächst behalten. Keine neuen Animationsnamen oder Exporteinstellungen erfinden; bestehende Projektkonvention verwenden.
+Ein gemeinsamer Vergleich mit Sandkoloss aus derselben Kamera muss bestätigen, dass alle drei kleiner bleiben. Die Größenangaben oben sind Entwurfsziele, keine bereits geprüften Spielmessungen.
+
+BEKANNTE GRENZEN DER BILDER
+Generierte Ansichten variieren leicht bei Wicklungszahl, Saumkerben, Fingerteilung und Neigung der Kapuze. Die schriftlichen Festlegungen lösen diese Unterschiede. Blatt 02 zeigt in der Fuß-Nahaufnahme zusätzliche Wicklungen, die entfallen. Das Sonnenrelief wird einheitlich erhaben gebaut, obwohl der erste Entwurfstext eine Vertiefung vorsah. Die zusätzliche Spielansicht ist gestalterisch angenähert; Maßhaltigkeit und Skelettverträglichkeit wurden nicht in Blender überprüft.
+
+VORLAGEN
+Vorlage_Raw/Wueste_Referenz/monster_blatt.png und lokale Datei ausgabe/wuestenbosse_vorlagen/grosser_boss_ansichten.png. Bestehende graue Hornköpfe, türkisfarbene Tempelwesen und stachelige Käfer wurden bewusst nicht übernommen.
