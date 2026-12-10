@@ -38,6 +38,7 @@ var page_h := H
 static var safe_top := 0.0
 ## Größte Breite je Text (Mockup-Punkte): längere Werte werden kleiner geschrieben (Zahlen in der Kopfleiste)
 var _fit_w := {}
+var _centered := {}   # Texte, die um die Mitte ihres Mockup-Feldes stehen (auch wenn das Mockup sie links ausrichtet)
 
 static var _layouts := {}
 
@@ -217,6 +218,15 @@ func fit_text(key: Variant, max_w: float) -> void:
 	_redraw_texts()
 
 
+## Ersetzten Text um die Mitte seines Mockup-Feldes setzen (statt links an den alten Wortlaut), z. B. Namen auf Karten
+func center_text(key: Variant) -> void:
+	var i := _find_text(key)
+	if i < 0:
+		return
+	_centered[i] = true
+	_redraw_texts()
+
+
 func set_text_color(key: Variant, col: Color) -> void:
 	var i := _find_text(key)
 	if i < 0:
@@ -312,7 +322,7 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 			continue
 		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var x := rect.position.x + (rect.size.x - tw) * 0.5
-		if not in_button and _overrides.has(i):
+		if not in_button and _overrides.has(i) and not _centered.has(i):
 			if align in ["start", "left"]:
 				x = rect.position.x
 			elif align in ["end", "right"]:
