@@ -1,0 +1,31 @@
+WÜSTE – ERSTE WELT: GEFOLGE DER MUMIE
+
+Namensvorschläge: leicht Wickelwuschel, mittel Krugflatterer, stark Schatzkrabbler. Welt: Wickelgruft.
+
+Vier neue Bildvorlagen, noch keine Blender-Modelle und kein geprüfter Skelettimport. Die Ansichtsbilder sind gemalte Modellreferenzen, keine maßhaltigen technischen Zeichnungen. Unterschiedliche Bildgrößen der Einzelblätter nicht als unterschiedliche Spielgrößen übernehmen. Gültige Grundanatomie und Proportionen zuerst am vorhandenen Skelett prüfen; Skelett und Bewegungen bleiben erhalten.
+
+01_uebersicht.png: drei neue Monster schräg von vorne, rechts die bereits entworfene Mumie nur als Größenreferenz. Boss nicht erneut modellieren. Die Mumie ist in der Übersicht ungefähr 3,8-mal so hoch wie der Wickelwuschel. Zielbereich 3–4-mal beibehalten; keine der neuen Figuren darf den Boss überragen.
+02_wickelwuschel.png: vorn, schräg vorn, seitlich, hinten, nebeneinander.
+03_krugflatterer.png: oben links vorn, oben rechts schräg vorn, unten links seitlich, unten rechts hinten.
+04_schatzkrabbler.png: gleiche Anordnung wie Blatt 03.
+
+VERBINDLICHER KÖRPERBAU
+Leicht: Schleimling, keine Arme, Beine oder Füße. Breite weiche Unterseite und rundlicher gedrungener Rumpf; vorhandene Hüpf-/Quetschbewegung übernehmen. Das obere Bandagenende zählt als kurzer Stoffzipfel, nicht als Horn. Bei der Übernahme darf der Körper seitlich breiter gemacht werden, falls das Original-Schleimling-Skelett dies erfordert; nicht in einen aufrechten Zweibeiner umwandeln.
+Mittel: Tentakler. Genau zwei Flügel mit den Ansatzpositionen des vorhandenen Modells; Körper hängt darunter. Die zwei kurzen Greifarme entsprechen den Scherenarmen der Vorlage. Keine zusätzlichen Beine. Flügelschlag und Körperbewegung des vorhandenen Tentaklers übernehmen. Stoffflächen als Membranen mit wenigen Flächen, nicht als frei simulierte lose Tücher. Der Goldrand ist die fest verbundene Gefäßlippe, kein schwebender Ring oder Stirnreif.
+Stark: Panzerkäfer. Genau vier kurze Beine, zwei je Seite. Niedriger breiter Rumpf, Rückendeckel fest auf dem Körper. Der Kopf sitzt mittig vorne unter dem Panzer; Stein und Fassung gehören zur Truhenschließe, nicht als Stirnreif an den Kopf. Keine Hörner, Stacheln, Fühler oder zusätzlichen Arme. Vorhandene Laufbewegung übernehmen, Deckel nicht zum Angriff aufklappen, solange dafür keine Animation vorgesehen ist.
+
+BAUTEILE UND MODELLIERUNG
+Wickelwuschel: ein weicher Grundkörper, dunkle Gesichtsmulde, zwei flache gelbe Augenflächen, etwa fünf breite Bandagen, ein kurzer dicker Stoffzipfel und ein rostroter Seitenflicken. Bandagen als flache geschlossene Streifen mit kleiner Dicke und weichen Kanten. Flicken auf anatomisch linker Seite festlegen; das entspricht rechts in der Vorderansicht. Kleine Unterschiede der gezeichneten Wicklung oder Stichanzahl nicht als zusätzliche Details nachbauen. Drei bis vier große Befestigungsstiche genügen.
+Krugflatterer: bauchiges Gefäß aus einer Rotationsgrundform mit geschlossener dunkler Innenmulde; goldene Lippe, zwei gekreuzte breite Bauchbandagen, feste kleine Lapisfassung vorn. Flügel links/rechts spiegeln, pro Flügel ein kräftiger Bogen und zwei breite Membranfelder. Je Greifarm ein kurzer geschwungener Grundkörper mit wenigen flachen Wicklungen. Keine glasartigen Körperteile oder frei fliegenden Sandpartikel.
+Schatzkrabbler: niedriger abgerundeter Deckel aus einem breiten Grundkörper, zwei große Goldbänder, schmaler Randbeschlag und eine Frontfassung. Rückseite hat ein breites flaches Scharnier ohne beweglichen Detailmechanismus. Dunkler Rumpf und vier kurze Glieder mit jeweils wenigen Wicklungen. In Seitenbildern verdeckte Beine trotzdem als vollständiges symmetrisches Paar bauen. Nicht anhand jeder sichtbaren Bandagenkante ein weiteres Gelenk erfinden.
+
+MATERIAL UND LESBARKEIT
+Beige Bandagen, Dunkelbraun, Rostrot als große Farbflächen; Gold und Lapis nur klein als Schmuck. Gelbe Augen als kontrollierbarer Leuchtakzent. Keine feine Stoffwebung und keine kleinteiligen Kratzer nötig. Sanfte Glanzlichter und breite Schatten erzeugen die Tiefe. Wickelwuschel benötigt weder Gold noch einen blauen Stein: seine helle Form und der Stoffflicken reichen als Familienmerkmal.
+
+PRÜFREIHENFOLGE
+Zuerst vorhandenes Referenzmodell und Skelett laden, dann neue Volumen darauf aufbauen. Gelenkpositionen nicht aus perspektivischen Bildern schätzen, sondern am vorhandenen Rig belassen. Anschließend bestehende Bewegungen testen: Hüpfen und Quetschen, Flügelschlag mit Greifarmen, vierbeiniger Gang. Auf Durchdringungen und Flügelkontakt achten. Zum Schluss aus der tatsächlichen Spielkamera von schräg vorn oben bei 30–60 Pixeln rendern. Die Körperumrisse, zwei Augen und wichtigste Farbflächen müssen dort erkennbar bleiben. Diese Rig- und Spieltests sind noch auszuführen.
+
+GESTALTERISCHE ABGRENZUNG
+Keine grauen Hornköpfe, kein stacheliger Sandpanzer, keine türkisfarbenen Tempelwesen. Monster tragen keine Krone und keinen Stirnreif. Alles sitzt fest an der Figur; nur das gesamte Flugmonster schwebt durch seine Flugbewegung. Der neutrale graue Bildhintergrund ist ausschließlich Präsentationsfläche und gehört nicht zu den Materialien.
+
+Quelle: Vorlage_Raw/Wueste_Referenz/monster_blatt.png im Branch claude/amazing-hypatia-yl59v4. Ausschließlich eingebaute Bildgenerierung verwendet. Die Entwürfe Wickelwuschel, Krugflatterer und Schatzkrabbler wurden vom Nutzer bestätigt und am 10.12.2026 zur Bereitstellung für Claude auf GitHub freigegeben. Monster- und Weltname bleiben Namensvorschläge. Die Freigabe betrifft die Gestaltung; ein gebautes Blender-Modell und eine abgeschlossene Rig- oder Animationsprüfung sind nicht Bestandteil dieser Lieferung.
