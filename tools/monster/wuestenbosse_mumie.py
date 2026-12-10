@@ -15,41 +15,59 @@
 #   Kopf; damit Arme und Hände nicht durch Kopf, Kragen und Schal fahren, werden die Oberarme in diesen Bildern so weit
 #   gedreht, bis sie frei sind (keep_arms_clear, rechnet die Schlüsselbilder neu; Unterarm, Armreif und Hand halten
 #   Abstand zum echten Tuch). Im Angriff gehen Hals und Kopf mit dem Brustkorb, die Schlüsselbeine nur zu 15 %
-#   (ATTACK_DAEMPFEN): der große Kopf sitzt fest im Kragen. In allen Bewegungen stehen die Oberarme ARM_AUS weiter
-#   außen (Gürtel und Hüfte bleiben von vorn frei), in Walk und Run die Oberschenkel BEIN_AUS (Beine streifen sich nicht).
+#   (ATTACK_DAEMPFEN): der große Kopf sitzt fest im Kragen; Rumpf, Ellenbogen und Handgelenke beugen sich im Angriff
+#   weniger. In allen Bewegungen stehen die Oberarme ARM_AUS weiter außen, in Walk und Run schwingen sie weniger
+#   (ARM_DAEMPFEN: die Schulterkappe bleibt unter dem Kragen) und die Oberschenkel stehen BEIN_AUS weiter außen.
 # - Maße aus der Vorderansicht der Vorlage (VORN, px_map): Figur 2,2 hoch, schlanke Beine mit Lücke, breite Füße.
 # - Weiche Formen (Clay/Vinyl): dunkler Grundkörper aus Metaballs, mit Bone Heat auf das Skelett gewichtet.
 # - Lagen (Runde 4, Kommentar 10.12.: „locker, nicht straff … die Leinen dürfen nicht ineinanderlaufen“): jede Binde
 #   und jedes Tuch wird mit drape() über die schon liegenden Lagen gelegt (Stack): je Fläche Strahlen etwa alle 1 cm,
 #   jeder Punkt liegt um einen kleinen Abstand über der obersten Lage darunter. Feste Reihenfolge, jede Binde über der
 #   vorigen, mit sichtbarer Stärke, gerundeten Rändern, leicht wechselnder Breite und Schräge; einzelne Ränder heben
-#   sich ab. Kopf: Nacken-, Mund-, Mittel-, Ober-, zwei Scheitel- und Stirnband, darauf der Goldreif. Rumpf, Arme und
-#   Beine: breite Binden wie Dachziegel, dicht (Rumpf, Brustkreuz, Armkappen über den Schultern, Ober- und Unterarme),
-#   die Bandenden heben sich etwas ab. Hüfte von innen nach außen: drei Bindenstufen, roter Lendenschurz vorn und
-#   hinten, als oberste Lage ein glattes Lederband als Gürtel. Schal (Runde 5, „dicker, faltiger Kragen eng unter dem
-#   Kopf“): Schultertuch, das vorn als V auf die Brust hängt und unten in Zacken endet; darüber ein weiterer Wulst, der
-#   vorn durchhängt; oben der dicke, rundum geschlossene Kragen direkt unter dem Kopf und eine Falte, die schräg über
-#   ihn läuft. Gesicht, Augenschlitz und Mundbinde bleiben frei. Hinten geht es in den Umhang über, dessen linker
-#   Zipfel bis etwa zum Knie hängt.
+#   sich ab. Kopf: Nacken-, Mund-, Mittel-, Ober-, zwei Scheitel- und Stirnband, darauf der Goldreif. Beine: breite
+#   Binden wie Dachziegel, die Bandenden heben sich etwas ab. Hüfte von innen nach außen: drei Bindenstufen, roter Lendenschurz vorn und
+#   hinten, als oberste Lage ein glattes Lederband als Gürtel. Schal (Runde 5, „straff ziehen, kein Luftspalt“):
+#   Schultertuch, das vorn als V eng auf der Brust liegt und unten in Zacken endet; oben der dicke, rundum geschlossene
+#   Kragen direkt unter dem Kopf und eine flache Falte, die schräg über ihn läuft (der frühere zweite Wulst entfällt,
+#   er stand ab). Gesicht, Augenschlitz und Mundbinde bleiben frei. Hinten geht es in den Umhang über, der eng am
+#   Rücken liegt; sein linker Zipfel hängt bis etwa zum Knie.
+# - Arme und Rumpf (Runde 5b, „der Arm IST aus dicken beigen Wickeln“): Schindel-Wickel (shingle) statt dünner
+#   Streifen. Jeder Arm hat von der Schulter bis unter den Armreif sieben dicke Bänder um eine Mittellinie (Spine, am
+#   Ellenbogen weich gerundet): kurze, leicht konische Ringe mit 12 Seiten, der untere Rand greift wie eine Dachschindel
+#   über das nächste Band (sichtbare Stufe gut 1 cm, Kante gefast), abwechselnd 5 bis 10 Grad schräg. Das oberste ist
+#   eine runde Kappe über der Schulter, die zwei obersten bleiben zur Achsel hin offen. Der Rumpf hat von unter dem
+#   Gürtel bis unter Schal und Kragen fünf solche Wickel, deren Querschnitt dem (angehobenen) Brustkorb folgt; der
+#   oberste nur vorn und hinten, darüber das Brustkreuz. Der dunkle Grundkörper ist an Armen und Schultern dünn und
+#   liegt überall unter den Wickeln.
+# - Armreif: dickes, enges Goldband (Wand gut 3,5 cm, Höhe knapp 10 cm) direkt auf dem untersten Armband, außen etwa
+#   1,25 × so weit wie das Handgelenk. Hand (nach kleiner_boss_details.png): breite, flache, abgerundete Pranke in
+#   Dunkelbraun (1,3 × so breit wie der Reif), vier dicke beige Finger mit runder Kuppe und der Daumen, leicht gespreizt
+#   und gekrümmt; eine Binde kommt aus dem Reif und läuft schräg über die Handwurzel.
+# - Brust (Runde 5): ein flaches Ellipsoid hebt die Brust an und wölbt sie vor, die Rumpfwickel folgen ihr.
+# - Bewegung ohne Schnitte (Runde 5): der Grundkörper wird unter allen deckenden Lagen um KOERPER_EIN eingezogen
+#   (shrink_under), seine Bone-Heat-Gewichte werden an Taille und Hüfte bereinigt (clean_weights: keine Arm- und
+#   Schenkelanteile im Rumpf). In Walk und Run sind Knie und Hüfte gedämpft (KNIE_DAEMPFEN, HUEFT_DAEMPFEN), damit
+#   Schenkelbinden, Hüftstufen und Fußreife einander nicht durchdringen.
 # - Vor dem Zusammenfügen zählt layer_report() je Teilepaar die sich schneidenden Flächen (BVHTree.overlap); gewollte
-#   Verbindungen (ANBAU: Bandenenden im Knoten, Fassungen auf Reif und Gürtel, Gelenke von Kopf, Hand und Fuß, Kuppen,
+#   Verbindungen (ANBAU: Bandenenden im Knoten, Fassungen auf Reif und Gürtel, Gelenke von Kopf, Hand und Fuß, Finger,
 #   Zehen, Augen) werden getrennt genannt. MUMIE_BEWEGUNG=1 prüft dasselbe in Walk, Run und Attack (motion_report).
 # - Goldreife sind starr an genau einem Knochen, glatt, mit gleichmäßigem gerundetem Querschnitt: an Hand und Fuß
-#   breite, dicke Manschetten (20 Teilstücke, Höhe etwa der Armradius, Wand gut 3 cm, Kanten gerundet), die innen
-#   je Höhe knapp über den Binden darunter liegen (kein Luftspalt); die Fußreife sitzen tief über dem Fuß, wo das
-#   Bein schmal ist. An der Stirn ein Bogen über das Stirnband.
+#   breite, dicke Manschetten mit gerundeten Kanten, die innen je Höhe knapp über den Binden darunter liegen (kein
+#   Luftspalt); die Fußreife sitzen tief über dem Fuß, wo das Bein schmal ist, unter ihrem oberen Rand liegt ein
+#   Polster (round_ring pad), das die Öffnung schließt. An der Stirn ein Bogen über das Stirnband.
 # - Gewichte: Binden übernehmen die des Körpers darunter. Starr: Kopf mit Reif, Stein und Bandenenden (Head), Gürtel mit
 #   Schnalle und Stufen (Hips), Armreifen (ForeArm), Hände (Hand), Fußreifen (Leg), Füße (Foot). Kragen am Brustkorb
-#   (etwas mit Hals und Kopf), Schultertuch nah am Hals am Brustkorb, außen wie die Schultern darunter; Armkappen
-#   am Brustkorb mit etwas Schulter (sie streifen so den Schal nicht); Rumpfbinden unten mit weichem Übergang zur
-#   Hüfte; Umhang mit weichem Übergang den Rücken hinunter, sein Zipfel links unten mit dem Oberschenkel; Lendenschurz
-#   unten halb mit den Oberschenkeln.
+#   (etwas mit Hals und Kopf), Schultertuch nah am Hals am Brustkorb, außen wie die Schultern darunter. Armwickel nur
+#   nach der Lage entlang des Arms (arm_w: alle Lagen an einer Stelle gehen gleich mit): oben mit dem Brustkorb, dann
+#   starr am Oberarm, am Ellenbogen weich, unten starr am Unterarm. Rumpfwickel und Brustkreuz nach der Höhe wie der
+#   Umhang, unten mit weichem Übergang zur Hüfte; Umhang mit weichem Übergang den Rücken hinunter, sein Zipfel links
+#   unten mit dem Oberschenkel; Lendenschurz unten halb mit den Oberschenkeln.
 # - Farben je Ecke (tone()/bake_tones() aus kantig.py, auf das Kampflicht abgestimmt), keine Textur. Augen leuchten
 #   über ein eigenes Material „Mumie_Augen“ (Stärke im Spiel getrennt einstellbar).
 # - Die zwei Bandenenden sitzen links hinten am Kopf, so wie die Vorlage sie von vorn zeigt (Bildseite links = rechte
-#   Körperseite, −x). Der Umhang folgt Haupt- und Seitenansicht (kurz, bis zur Mitte der Oberschenkel).
+#   Körperseite, −x). Der Umhang folgt Haupt- und Seitenansicht (links bis etwa zum Knie).
 # - Budget Boss: höchstens 14 000 Dreiecke.
-import os, sys
+import os, sys, bisect
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kantig import *
 from kantig import _outward
@@ -63,8 +81,9 @@ H = 2.2                   # Höhe der Figur (Scheitel)
 BEIN_DX = 0.08            # Beine im Skelett nach außen versetzt
 ARM_HEBEN = 19.0          # Oberarme im Skelett weiter abgespreizt (Grad): Hände neben der Hüfte, nicht davor
 BEIN_AUS = 5.0            # in Walk und Run die Oberschenkel etwas nach außen (Grad): die Fußreife streifen sich nicht
-ARM_AUS = 8.0             # in Walk, Attack und Run die Oberarme zusätzlich nach außen (Grad): Gürtel und Hüfte bleiben frei
+ARM_AUS = 2.0             # in Walk, Attack und Run die Oberarme zusätzlich nach außen (Grad): Gürtel und Hüfte bleiben frei
 ELLENBOGEN = 35.0         # Unterarme im Skelett nach vorn gebeugt (Grad)
+KOERPER_EIN = 0.045       # Grundkörper unter deckenden Lagen so tief eingezogen (m): in Bewegung kommt er nicht durch
 
 # Vorderansicht der Vorlage (Ausschnitt 750..1140 × 60..450, doppelt vergrößert): Mitte x 383, Boden y 755, Höhe 737 px
 VORN = px_map(383, 755, H / 737.0)
@@ -149,17 +168,15 @@ def body_shape(arm):
     mb_ell(R, (0, 0.04, 0.74), (0.26, 0.2, 0.14))               # Becken (endet höher: mehr Bein sichtbar)
     mb_ell(R, (0, 0.03, 0.88), (0.25, 0.185, 0.14))             # Taille, leicht eingezogen (Hüfte lesbar)
     mb_ell(R, (0, 0.04, 1.02), (0.32, 0.22, 0.16))              # Brust
-    mb_ell(R, (0, 0.05, 1.08), (0.36, 0.2, 0.09))               # Schulterpartie (tief: Platz für Schal und Kragen)
+    mb_ell(R, (0, -0.03, 1.07), (0.25, 0.17, 0.11))             # Brustkorb vorn angehoben (Runde 5: „Brust anheben“)
+    mb_ell(R, (0, 0.05, 1.08), (0.31, 0.19, 0.085))             # Schulterpartie (schmal: die Kappen bilden die Schulter)
     mb_caps(R, (0, 0.05, 1.08), (0, 0.04, 1.14), 0.12)          # Hals: endet unter dem Kopf (verschwindet im Kragen)
-    for s in (1, -1):
-        mb_ell(R, (0.37 * s, 0.03, 1.08), (0.125, 0.125, 0.12))  # Schulterkugel
     parts = [R]
     for side, s in (("Left", 1), ("Right", -1)):
         A_ = mb_family("Arm" + side)
         sh, el, wr = BP(arm, side + "Arm"), BP(arm, side + "ForeArm"), BP(arm, side + "Hand")
-        mb_caps(A_, sh + (el - sh).normalized() * 0.08, el, 0.125)                 # Oberarm setzt etwas außen an
-        mb_caps(A_, el, wr, 0.12)
-        c, semi, q = along(el, wr, 0.135, 0.14, 0.6); mb_ell(A_, c, semi, q)       # Unterarm zum Handgelenk hin kräftig
+        mb_caps(A_, sh + (el - sh).normalized() * 0.1, el, 0.065)                  # dünn: die dicken Wickel geben die Form
+        mb_caps(A_, el, wr - (wr - el).normalized() * 0.02, 0.07)
         parts.append(A_)
         L_ = mb_family("Bein" + side)
         hp, kn, an = BP(arm, side + "UpLeg"), BP(arm, side + "Leg"), BP(arm, side + "Foot")
@@ -172,7 +189,7 @@ def body_shape(arm):
     body = join_parts(meshes, "Mumie_Koerper")
     remesh(body, 0.014)
     md = body.modifiers.new("Glatt", 'SMOOTH'); md.factor = 0.5; md.iterations = 4; apply_mod(body, md)
-    decimate_to(body, 760)
+    decimate_to(body, 650)
     return body
 
 
@@ -659,53 +676,374 @@ def head_tails(M, stack):
 # ---------------------------------------------------------------- Bandagen auf Rumpf, Armen und Beinen
 
 def wraps(prefix, S, t0, t1, n, part, tones, steps, M, stack, tilt=0.025, overlap=1.08, T=0.011, phase=0.0, seed=0, reach=0.07,
-          prof=None):
+          prof=None, open_top=None):
     """Wicklung entlang eines Glieds: n breite Binden von t0 bis t1, leicht schräg (abwechselnd) und leicht wellig,
     wie Dachziegel übereinander: die Binde am Ende t1 liegt zuunterst, jede weitere liegt über der vorigen (drape).
-    Wo die Schräge zwei Binden auseinanderführt, bleibt eine schmale dunkle Fuge."""
+    Wo die Schräge zwei Binden auseinanderführt, bleibt eine schmale dunkle Fuge. open_top = (a, b): die Binden laufen
+    nicht ganz herum, zwischen den Winkeln a und b (zum Rumpf hin, Achsel) bleiben sie offen."""
     out = []
     step = (t1 - t0) / n
     for i in reversed(range(n)):
         c = t0 + step * (i + 0.5); sl = tilt if i % 2 == 0 else -tilt
         ph = 70.0 * (i + seed)
-        G = band_grid(S, steps, lambda th, c=c, sl=sl, ph=ph: c + sl * math.sin(RAD(th + phase)) + 0.006 * math.sin(RAD(2 * th + ph)),
-                      lambda th, ph=ph: step * overlap / 2 * (1 + 0.07 * math.sin(RAD(3 * th + ph))), prof or PROF_WRAP, closed=True)
-        o = give(drape("%s%d" % (prefix, i), G, stack, T, gap=0.003, reach=reach, closed=True), M[tones[i % len(tones)]])
+        op = open_top is not None
+        ths = degs(open_top[1], open_top[0] + 360, 20) if op else steps
+        G = band_grid(S, ths, lambda th, c=c, sl=sl, ph=ph: c + sl * math.sin(RAD(th + phase)) + 0.006 * math.sin(RAD(2 * th + ph)),
+                      lambda th, ph=ph: step * overlap / 2 * (1 + 0.07 * math.sin(RAD(3 * th + ph))), prof or PROF_WRAP, closed=not op,
+                      taper=0.12)
+        o = give(drape("%s%d" % (prefix, i), G, stack, T, gap=0.0045, reach=reach, closed=not op), M[tones[i % len(tones)]])
         stack.add(o)
         out.append((o, part))
     return out
 
 
+# ---------------------------------------------------------------- Schindel-Wickel (Runde 5b)
+
+class Spine:
+    """Mittellinie eines Glieds oder des Rumpfs: dicht abgetastete Polylinie mit mitgeführtem Rahmen (der Rahmen wird
+    von Punkt zu Punkt nur so weit gedreht wie die Tangente, er verdreht sich nicht). s = Bogenlänge ab dem ersten
+    Punkt; vor dem Anfang und hinter dem Ende geht es gerade weiter. Winkel th: 0 = U, 90 = V."""
+    def __init__(self, pts, up, mirror=1.0):
+        self.P = [Vector(p) for p in pts]
+        self.S = [0.0]
+        for a, b in zip(self.P, self.P[1:]):
+            self.S.append(self.S[-1] + (b - a).length)
+        n = len(self.P)
+        self.T = [(self.P[min(i + 1, n - 1)] - self.P[max(i - 1, 0)]).normalized() for i in range(n)]
+        u = Vector(up) - self.T[0] * Vector(up).dot(self.T[0])
+        self.U = [u.normalized()]
+        for i in range(1, n):
+            u = self.T[i - 1].rotation_difference(self.T[i]) @ self.U[-1]
+            self.U.append((u - self.T[i] * u.dot(self.T[i])).normalized())
+        self.V = [mirror * t.cross(u) for t, u in zip(self.T, self.U)]
+        self.L = self.S[-1]
+
+    def frame(self, s):
+        if s <= 0.0:
+            return self.P[0] + self.T[0] * s, self.T[0], self.U[0], self.V[0]
+        if s >= self.L:
+            return self.P[-1] + self.T[-1] * (s - self.L), self.T[-1], self.U[-1], self.V[-1]
+        k = max(0, min(bisect.bisect_right(self.S, s) - 1, len(self.S) - 2))
+        f = (s - self.S[k]) / max(self.S[k + 1] - self.S[k], 1e-9)
+        T = self.T[k].lerp(self.T[k + 1], f).normalized()
+        U = self.U[k].lerp(self.U[k + 1], f); U = (U - T * U.dot(T)).normalized()
+        V = self.V[k].lerp(self.V[k + 1], f); V = (V - T * V.dot(T) - U * V.dot(U)).normalized()
+        return self.P[k].lerp(self.P[k + 1], f), T, U, V
+
+    def pt(self, s, th, r):
+        P, T, U, V = self.frame(s)
+        return P + r * (math.cos(RAD(th)) * U + math.sin(RAD(th)) * V)
+
+    def project(self, co):
+        """Bogenlänge des nächsten Punkts der Mittellinie"""
+        co = Vector(co)
+        best, bs = 1e9, 0.0
+        for k in range(len(self.P) - 1):
+            a, b = self.P[k], self.P[k + 1]
+            ab = b - a
+            f = min(max((co - a).dot(ab) / max(ab.length_squared, 1e-12), 0.0), 1.0)
+            d = (a + ab * f - co).length
+            if d < best:
+                best, bs = d, self.S[k] + f * (self.S[k + 1] - self.S[k])
+        return bs
+
+
+def shingle(name, sp, ths, top, bot, R, flare, step, rows=2, bevel=0.005, tuck=0.0, dome=None, under=None, closed=True,
+            end_tuck=0.012, under_gap=0.003, lift=None, seat=False):
+    """eine dicke Binde als Schindel um die Mittellinie sp: von der Oberkante top(th) bis zur Unterkante bot(th)
+    (Bogenlänge, top < bot). Außen leicht konisch: Radius R(s, th) + flare·u (u = 0 oben, 1 unten), unten eine
+    sichtbare Stufe mit gefaster Kante, die bis R + flare − step nach innen geht. Die Oberkante liegt unter der
+    vorigen Binde: under = {th: (Unterkante, Innenradius)} der vorigen, dort bleibt diese Binde um under_gap darunter.
+    tuck: Oberkante so weit nach innen gezogen. dome = Höhe einer runden Kappe über der Oberkante (Schulter).
+    lift: Stapel, über den sich die Binde legt, wo er höher liegt (bis 5 cm, z. B. die Rumpfwickel an der Schulter).
+    seat: eine Reihe mehr gleich unter der Kante der vorigen Binde (bei stark schräger Kante).
+    closed=False: offen zwischen dem letzten und ersten Winkel, die Enden tauchen um end_tuck ein.
+    Gibt (Objekt, {th: (Unterkante, Innenradius)}) zurück."""
+    bm = bmesh.new()
+    cols, info = [], {}
+    n = len(ths)
+
+    def lifted(s, th, r):
+        if lift is None:
+            return r
+        P, T, U, V = sp.frame(s)
+        d = math.cos(RAD(th)) * U + math.sin(RAD(th)) * V
+        t = lift.top(P, d, 0.35)
+        return t + 0.008 if r - 0.008 < t < r + 0.05 else r
+    for j, th in enumerate(ths):
+        a, b = top(th), bot(th)
+        endk = 0.0 if closed else (1.0 if j in (0, n - 1) else 0.0)
+        col = []
+        if dome:
+            for phi in (25.0, 55.0, 75.0):
+                r0 = R(a, th) - (tuck(th) if callable(tuck) else tuck)
+                sd = a - dome * math.cos(RAD(phi))
+                col.append(sp.pt(sd, th, lifted(sd, th, max(r0 * math.sin(RAD(phi)) - endk * end_tuck, 0.01))))
+        sr = []
+        for i in range(rows):
+            u = i / (rows - 1)
+            s = a + (b - a) * u
+            tk = tuck(th) if callable(tuck) else tuck
+            sr.append([s, R(s, th) + flare * u - (tk * (1 - u) if i == 0 and not dome else 0.0)])
+        if seat:                                                       # in jeder Spalte gleich viele Reihen
+            pb = under[th][0] if under is not None and th in under else a + ARM_UEBER
+            s = min(max(pb + 0.004, a + 0.002), b - 0.01)
+            sr.insert(1, [s, R(s, th) + flare * (s - a) / (b - a)])
+        if under is not None and th in under:                          # unter der vorigen Binde bleiben, auch zwischen
+            pb, lim = under[th][0], under[th][1] - under_gap             # den Reihen (gerade Verbindung bis zur nächsten)
+            for i in range(len(sr) - 1):
+                (s0, r0), (s1, r1) = sr[i], sr[i + 1]
+                if s0 <= pb + 0.002:
+                    sr[i][1] = min(r0, lim)
+                    if s1 > pb:
+                        f = (pb + 0.002 - s0) / (s1 - s0)
+                        sr[i][1] = min(sr[i][1], (lim - r1 * f) / max(1.0 - f, 0.05))
+        for i in range(len(sr)):
+            sr[i][1] = lifted(sr[i][0], th, sr[i][1])
+        for i, (s, r) in enumerate(sr):
+            if i == len(sr) - 1:
+                s -= bevel
+            col.append(sp.pt(s, th, r - endk * end_tuck))
+        ro = max(R(b, th) + flare, sr[-1][1]) - endk * end_tuck
+        col.append(sp.pt(b, th, ro - bevel))
+        col.append(sp.pt(b, th, ro - step))
+        info[th] = (b, ro - step)
+        cols.append([bm.verts.new(p) for p in col])
+    m = len(cols[0])
+    for j in range(n if closed else n - 1):
+        c0, c1 = cols[j], cols[(j + 1) % n]
+        for i in range(m - 1):
+            bm.faces.new([c0[i], c1[i], c1[i + 1], c0[i + 1]])
+    if dome:
+        pole = bm.verts.new(sp.pt(top(ths[0]) - dome, 0.0, 0.0))
+        for j in range(n if closed else n - 1):
+            bm.faces.new([pole, cols[(j + 1) % n][0], cols[j][0]])
+    bm.normal_update()
+    # außen = vom Mittelpunkt weg
+    tot = 0.0
+    for f in bm.faces:
+        c = f.calc_center_median()
+        P, T, U, V = sp.frame(sp.project(c))
+        tot += f.normal.dot((c - P) - T * (c - P).dot(T))
+    if tot < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = link(bpy.data.objects.new(name, me))
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o, info
+
+
+def settle(o, prev, sp, step=0.003, tries=8):
+    """wo die neue Binde o eine schon liegende (prev) doch noch schneidet (zwischen den Stützstellen), die betroffenen
+    Punkte ein paar Millimeter zur Mittelachse ziehen, bis nichts mehr schneidet"""
+    if not prev:
+        return 0
+    vs, fs = [], []
+    for q in prev:
+        b = len(vs); vs += [v.co.copy() for v in q.data.vertices]; fs += [[b + i for i in p.vertices] for p in q.data.polygons]
+    tp = BVHTree.FromPolygons(vs, fs)
+    moved = 0
+    for _ in range(tries):
+        to = BVHTree.FromPolygons([v.co for v in o.data.vertices], [list(p.vertices) for p in o.data.polygons])
+        hit = {i for fa, fb in to.overlap(tp) for i in o.data.polygons[fa].vertices}
+        if not hit:
+            break
+        for i in hit:
+            co = o.data.vertices[i].co
+            P, T, U, V = sp.frame(sp.project(co))
+            d = (co - P) - T * (co - P).dot(T)
+            o.data.vertices[i].co = co - d.normalized() * step
+        moved += len(hit)
+    o.data.update()
+    return moved
+
+
+def table_f(tab):
+    """weiche Funktion aus [(x, y), ...] (x aufsteigend), außerhalb konstant"""
+    def f(x):
+        if x <= tab[0][0]:
+            return tab[0][1]
+        for (x0, y0), (x1, y1) in zip(tab, tab[1:]):
+            if x <= x1:
+                return y0 + (y1 - y0) * smooth01((x - x0) / max(x1 - x0, 1e-9))
+        return tab[-1][1]
+    return f
+
+
+ARM_SEITEN = [30.0 * k for k in range(12)]      # 12 Seiten je Armbinde
+ARM_FLARE, ARM_STUFE, ARM_UEBER = 0.017, 0.011, 0.013   # Kegel (außen unten weiter), sichtbare Stufe, Überlappung
+
+
+def arm_spine(arm, side):
+    """Mittellinie des Arms: Schulter – Ellenbogen (weich gerundet) – Handgelenk; an der Schulter etwas tiefer als der
+    Knochen (die Kappe sitzt auf der Schulter, nicht darüber). Liefert (Spine, Bogenlänge am Ellenbogen)."""
+    s_ = 1.0 if side == "Left" else -1.0
+    sh, el, wr = BP(arm, side + "Arm"), BP(arm, side + "ForeArm"), BP(arm, side + "Hand")
+    d1 = (el - sh).normalized(); d2 = (wr - el).normalized()
+    A = el - d1 * 0.09; B = el + d2 * 0.09
+    pts = []
+    n1 = max(int((A - sh).length / 0.01), 2)
+    pts += [sh.lerp(A, i / n1) for i in range(n1)]
+    pts += [(1 - t) ** 2 * A + 2 * (1 - t) * t * el + t * t * B for t in (i / 16 for i in range(16))]
+    n2 = max(int((wr - B).length / 0.01), 2)
+    pts += [B.lerp(wr, i / n2) for i in range(n2 + 1)]
+    up = Vector((0, 0, 1)); uw = (up - d1 * up.dot(d1)).normalized()
+    acc, out = 0.0, []
+    for i, p in enumerate(pts):
+        if i:
+            acc += (pts[i] - pts[i - 1]).length
+        out.append(p - uw * 0.05 * (1.0 - smooth01(acc / 0.22)))
+    sp = Spine(out, up, mirror=s_)
+    return sp, sp.project(el)
+
+
+def arm_shingles(M, arm, side, torso_stack):
+    """Arm aus sieben dicken Wickeln von der Schulter bis unter den Armreif, wie Dachschindeln: jede Binde ist ein
+    kurzer, leicht konischer Ring, ihr unterer Rand greift über die nächste (sichtbare Stufe gut 1 cm), abwechselnd
+    schräg (gut 5 bis 10 Grad). Die oberste ist eine runde Kappe über der Schulter. Zur Achsel hin bleiben die zwei
+    obersten offen (dort ist der Rumpf). Liefert ([(Objekt, Spine, s_Ellenbogen)], Spine)."""
+    sp, s_el = arm_spine(arm, side)
+    L = sp.L
+    Rs = table_f([(0.0, 0.112), (0.07, 0.128), (0.2, 0.124), (s_el, 0.127), (s_el + 0.13, 0.134), (L - 0.07, 0.12), (L, 0.112)])
+    Rf = lambda s, th: Rs(s)
+    c = [0.115 + (L - 0.205) * k / 5.0 for k in range(6)] + [L - 0.012]  # Unterkanten; die letzte liegt im Armreif
+    amp = [0.008, 0.02, 0.016, 0.02, 0.017, 0.013, 0.003]
+    phi = [0.0, 70.0, 215.0, 340.0, 120.0, 260.0, 0.0]
+    tones = ("bandage_hi", "bandage", "bandage_lo", "bandage_hi", "bandage", "bandage_hi", "bandage_lo")
+    out, under = [], None
+    for k in range(7):
+        bot = lambda th, k=k: c[k] + amp[k] * math.cos(RAD(th - phi[k]))
+        if k == 0:
+            top = lambda th: 0.03
+        else:
+            top = lambda th, k=k: c[k - 1] + amp[k - 1] * math.cos(RAD(th - phi[k - 1])) - ARM_UEBER
+        elbow = abs((c[k] + (c[k - 1] if k else 0.0)) / 2 - s_el) < 0.09
+        rows = 4 if elbow else (3 if k <= 1 else 2)
+        if k <= 1:                                                     # zur Achsel offen (Winkel 180 = unten innen)
+            op = 60.0 if k == 0 else 30.0
+            ths = [th for th in ARM_SEITEN if not 180.0 - op < th < 180.0 + op]
+            ths = sorted(ths, key=lambda t: (t - 180.0 - op) % 360.0)
+            closed = False
+        else:
+            ths, closed = ARM_SEITEN, True
+        und = None if under is None else {th: v for th, v in under.items()}
+        if und is not None and not closed:
+            und = {th: und[th] for th in ths if th in und}
+        nm = ("Schulterkappe%s" % side) if k == 0 else ("Armbinde%s%d" % (side, k))
+        last = k == 6                                                  # unter dem Reif: flach, eng am Handgelenk
+        lift = Stack([o for o in torso_stack.objs if o.name.startswith(("Rumpf", "Brustkreuz"))]) if k <= 1 else None
+        o, info = shingle(nm, sp, ths, top, bot, Rf, 0.006 if last else ARM_FLARE, 0.004 if last else ARM_STUFE, rows=rows, lift=lift, dome=0.07 if k == 0 else None,
+                          under=und, closed=closed, under_gap=0.006 if elbow else (0.008 if k == 1 else (0.005 if k == 2 else 0.003)))
+        settle(o, out[-1:], sp)                                       # Reste zwischen den Stützstellen
+        if not closed:                                                 # offene Stelle: wie die Nachbarn (die nächste
+            for th in ARM_SEITEN:                                        # Binde bleibt auch dort darunter)
+                if th not in info:
+                    nb = [info[t] for t in ARM_SEITEN if t in info and min(abs(t - th), 360 - abs(t - th)) <= 60]
+                    info[th] = (bot(th), min(v[1] for v in nb))
+        under = info
+        give(o, M[tones[k]])
+        out.append(o)
+    return out, sp, s_el
+
+
+def arm_w(sp, s_el, side):
+    """Gewichte der Armwickel nur nach der Lage entlang des Arms (alle Lagen an derselben Stelle gehen gleich mit,
+    so bleibt jede Binde über der nächsten): oben an der Schulter mit dem Brustkorb wie Schal und Tuch, dann starr am
+    Oberarm, am Ellenbogen weich zum Unterarm, unten starr am Unterarm."""
+    def f(co):
+        s = sp.project(co)
+        a = smooth01((s - 0.02) / 0.2)
+        e = smooth01((s - (s_el - 0.06)) / 0.12)
+        return blend_w([("Spine2", 0.8 * (1 - a)), (side + "Shoulder", 0.2 * (1 - a)), (side + "Arm", a * (1 - e)),
+                        (side + "ForeArm", a * e)])
+    return f
+
+
+TORSO_SEITEN = [18.0 * k for k in range(20)]
+
+
+def torso_shingles(M, body):
+    """Rumpf von unter dem Gürtel bis unter Schal und Kragen in fünf breiten Wickeln, gleiche Schindel-Logik wie an
+    den Armen (jede Bahn greift über die nächste darunter), leicht schräg. Der Querschnitt folgt dem Körper (Strahlen
+    von der Mittelachse, je Höhe und Winkel), an den Seiten unter den Schultern bleibt er im Rumpf."""
+    bvh = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+    z_hi, z_lo = 1.22, 0.70
+    sp = Spine([(0.0, 0.03, z_hi - 0.01 * i) for i in range(int(round((z_hi - z_lo) / 0.01)) + 1)], (0, -1, 0), mirror=-1.0)
+    zs = [z_lo + 0.01 * i for i in range(int(round((z_hi - z_lo) / 0.01)) + 1)]
+    raw = {}
+    for th in TORSO_SEITEN:
+        for z in zs:
+            P, T, U, V = sp.frame(z_hi - z)
+            d = math.cos(RAD(th)) * U + math.sin(RAD(th)) * V
+            hit = bvh.ray_cast(P, d, 0.6)
+            lim = 1.0 / math.sqrt((math.cos(RAD(th)) / 0.27) ** 2 + (math.sin(RAD(th)) / 0.36) ** 2)
+            raw[(th, z)] = min(hit[3] if hit[0] is not None else 0.25, lim)
+    R = {}
+    for j, th in enumerate(TORSO_SEITEN):
+        for i, z in enumerate(zs):
+            m = max(raw[(th, zz)] for zz in zs[max(0, i - 3):i + 4])
+            R[(th, z)] = m
+    Rs = {}
+    for j, th in enumerate(TORSO_SEITEN):
+        for z in zs:
+            Rs[(th, z)] = max(R[(th, z)], 0.5 * R[(th, z)] + 0.25 * (R[(TORSO_SEITEN[j - 1], z)] + R[(TORSO_SEITEN[(j + 1) % 20], z)]))
+
+    def Rf(s, th):
+        z = min(max(z_hi - s, z_lo), z_hi)
+        i = min(int((z - z_lo) / 0.01), len(zs) - 2)
+        f = (z - zs[i]) / 0.01
+        return Rs[(th, zs[i])] * (1 - f) + Rs[(th, zs[i + 1])] * f + 0.008
+    zc = [1.07, 1.0, 0.93, 0.86, 0.79]
+    amp = [0.016, 0.008, 0.014, 0.018, 0.006]
+    ph = [20.0, 200.0, 40.0, 210.0, 0.0]
+    tones = ("bandage", "bandage_hi", "bandage_lo", "bandage_hi", "bandage")
+    out, under = [], None
+    front = [th for th in TORSO_SEITEN if th <= 72.0 or th >= 288.0]
+    front = sorted(front, key=lambda t: (t - 288.0) % 360.0)
+    back = [th for th in TORSO_SEITEN if 108.0 <= th <= 252.0]
+    for k in range(5):
+        bot = lambda th, k=k: z_hi - (zc[k] + amp[k] * math.sin(RAD(th + ph[k])))
+        if k == 0:                                                     # oben nur vorn und hinten (seitlich die Schulter)
+            top = lambda th: z_hi - 1.165
+            info = {}
+            for part, ths in (("", front), ("b", back)):
+                o, inf = shingle("Rumpf0" + part, sp, ths, top, bot, Rf, 0.016, 0.011, rows=3, tuck=0.02, closed=False,
+                                 end_tuck=0.008)
+                info.update(inf); give(o, M[tones[0]]); out.append(o)
+            under = info
+            continue
+        top = lambda th, k=k: z_hi - (zc[k - 1] + amp[k - 1] * math.sin(RAD(th + ph[k - 1]))) - ARM_UEBER
+        if k == 1:                                                     # seitlich unter der Schulter tiefer, eingesteckt
+            top = lambda th, u=under, t0=top: t0(th) if th in u else z_hi - 1.065
+        tk = (lambda th, u=under: 0.0 if th in u else 0.015) if k == 1 else 0.0
+        o, under = shingle("Rumpf%d" % k, sp, TORSO_SEITEN, top, bot, Rf, 0.016, 0.011, rows=3, tuck=tk, under=under,
+                           under_gap=0.008 if k == 1 else 0.005)
+        settle(o, out[-2:] if k == 1 else out[-1:], sp)
+        give(o, M[tones[k]])
+        out.append(o)
+    return out
+
+
 def body_bands(M, body, arm, stack):
-    """breite, ruhige Binden auf dem Grundkörper: Rumpf (darüber zwei über der Brust gekreuzte), Arme 2 + 2, Beine
-    2 + 2; jede liegt über den früheren. Liefert (Teil, Körperseite) für die Gewichte."""
+    """Binden auf dem Grundkörper: Rumpf in fünf Schindel-Wickeln, darüber zwei über der Brust gekreuzte Binden, Arme
+    in je sieben Schindel-Wickeln, Beine 2 + 2; jede liegt über den früheren. Liefert (Teil, Körperseite bzw. Angaben
+    für die Armgewichte) für die Gewichte."""
     bvh = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
     out = []
     tor = ell_S(0.13, 0.08)
-    out += wraps("Rumpf", tor, 0.835, 0.925, 2, "torso", ("bandage_lo", "bandage", "bandage_hi"), ring_degs(20), M, stack, tilt=0.015,
-                 overlap=1.12, T=0.012, reach=0.25, prof=PROF_TORSO)       # dicht bis unter die Achseln
+    for o in torso_shingles(M, body):                                  # Rumpf: fünf dicke Wickel
+        stack.add(o); out.append((o, "torso"))
     # zwei breite Binden über der Brust gekreuzt, die zweite liegt über der ersten
     for k, sl in ((2, 1), (3, -1)):
-        G = band_grid(tor, degs(-68, 68, 9.7), lambda th, sl=sl: 1.005 + sl * 0.1 * RAD(th) + 0.008 * math.sin(RAD(3 * th)),
-                      lambda th: 0.062 * (1 + 0.06 * math.sin(RAD(2 * th + 40 * k))), PROF_CLOTH, taper=0.12)
-        o = give(drape("Brustkreuz%d" % k, G, stack, 0.013, gap=0.003, reach=0.3), M["bandage_hi" if sl > 0 else "bandage"])
+        G = band_grid(tor, degs(-60, 60, 10), lambda th, sl=sl: 1.005 + sl * 0.1 * RAD(th) + 0.008 * math.sin(RAD(3 * th)),
+                      lambda th: 0.074 * (1 + 0.06 * math.sin(RAD(2 * th + 40 * k))), PROF_CLOTH, taper=0.12)
+        o = give(drape("Brustkreuz%d" % k, G, stack, 0.015, gap=0.003 if k == 2 else 0.007, reach=0.3), M["bandage_hi" if sl > 0 else "bandage"])
         stack.add(o); out.append((o, "torso"))
     for side, s in (("Left", 1), ("Right", -1)):
-        sh, el, wr = BP(arm, side + "Arm"), BP(arm, side + "ForeArm"), BP(arm, side + "Hand")
-        up_ = Axis(bvh, sh + (sh - el).normalized() * 0.1, el, ref=(0, -1, 0), mirror=s < 0, maxr=0.18, fallback=0.13)
-        fo_ = Axis(bvh, el, wr, ref=(0, 0, 1), mirror=s < 0, maxr=0.18, fallback=0.13)
-        ra = ring_degs(20)
-        out += wraps("Unterarm" + side, fo_, 0.04, fo_.L - 0.035, 2, "arm" + side, ("bandage_hi", "bandage"), ra, M, stack, phase=90,
-                     reach=0.1, tilt=0.012)                            # vom Ellenbogen bis unter den Armreif
-        out += wraps("Oberarm" + side, up_, 0.22, up_.L - 0.05, 2, "arm" + side, ("bandage", "bandage_lo"), ra, M, stack, seed=2,
-                     reach=0.12)                           # von der Schulter bis über den Ellenbogen
-        # Schulter: zwei Binden über die Schulterkugel, vorn und hinten, leicht schräg (die zweite liegt über der ersten)
-        sho = Axis(bvh, (0.37 * s, -0.24, 1.1), (0.37 * s, 0.28, 1.1), ref=(0, 0, 1), mirror=s < 0, maxr=0.24, fallback=0.13)
-        for k, (tc, sl, tn) in enumerate(((0.34, 0.0005, "bandage_lo"), (0.22, -0.0004, "bandage_hi"))):
-            G = band_grid(sho, degs(-60, 50, 15.7), lambda th, tc=tc, sl=sl: tc + sl * th + 0.006 * math.sin(RAD(3 * th + 40 * k)),
-                          lambda th: 0.075 * (1 + 0.06 * math.sin(RAD(2 * th + 30 * k))), PROF_CLOTH, taper=0.14)
-            o = give(drape("Armkappe%s%d" % (side, k), G, stack, 0.012, gap=0.003, reach=0.12), M[tn])
-            stack.add(o); out.append((o, "kappe" + side))                # fest am Brustkorb, etwas mit der Schulter
+        objs, sp, s_el = arm_shingles(M, arm, side, stack)               # Arme: sieben Schindel-Wickel je Seite
+        for o in objs:
+            stack.add(o); out.append((o, ("armw", sp, s_el, side)))
         hp, kn, an = BP(arm, side + "UpLeg"), BP(arm, side + "Leg"), BP(arm, side + "Foot")
         top = Vector((hp.x + 0.01 * s, 0.03, 0.72))
         th_ = Axis(bvh, top, kn, ref=(0, -1, 0), mirror=s < 0, maxr=0.2, fallback=0.15)
@@ -713,16 +1051,18 @@ def body_bands(M, body, arm, stack):
         rl = ring_degs(20)
         out += wraps("Schienbein" + side, sn_, -0.01, sn_.L - 0.115, 1, "leg" + side, ("bandage_hi",), rl, M, stack, phase=60, seed=1,
                      reach=0.1, tilt=0.012, overlap=1.0)                # eine breite Binde bis unter den Fußreif
-        out += wraps("Schenkel" + side, th_, 0.17, th_.L + 0.03, 2, "leg" + side, ("bandage", "bandage_hi"), rl, M, stack, seed=3,
+        out += wraps("Schenkel" + side, th_, 0.21, th_.L - 0.04, 2, "leg" + side, ("bandage", "bandage_hi"), rl, M, stack, seed=3,
                      reach=0.1)
     return out, bvh
 
 
-def round_ring(name, c, ax, hh, thick, stack, segs=20, gap=0.006, ref=(0, -1, 0), reach=0.25):
+def round_ring(name, c, ax, hh, thick, stack, segs=20, gap=0.006, ref=(0, -1, 0), reach=0.25, pad=None, pad_ends=(-1, 1)):
     """starrer, kreisrunder Goldreif um die Achse ax durch c: breite Manschette (halbe Höhe hh entlang der Achse) mit
     weich gerundeten Kanten. Innen liegt sie auf jeder Höhe knapp (gap) über der höchsten Lage darunter, also eng
     anliegend ohne Luftspalt; außen ist sie gerade, die Wand ist an der dünnsten Stelle thick stark. Jeder Schnitt
-    quer zur Achse ist ein Kreis."""
+    quer zur Achse ist ein Kreis. pad: an den Enden pad_ends (t in -1..1) liegt je ein flacher Ring aus Binde
+    („<name>Polster“) knapp im Reif, der die Öffnung zwischen Reif und Binden darunter zudeckt (pad = Abstand über den
+    Binden). Gibt (Reif, Polster oder None) zurück."""
     ax = Vector(ax).normalized(); u = Vector(ref) - ax * Vector(ref).dot(ax); u.normalize(); v = ax.cross(u)
     c = Vector(c)
     ts = [-1.1 + 0.275 * k for k in range(9)]
@@ -733,6 +1073,8 @@ def round_ring(name, c, ax, hh, thick, stack, segs=20, gap=0.006, ref=(0, -1, 0)
             d = math.cos(2 * math.pi * k / 48) * u + math.sin(2 * math.pi * k / 48) * v
             r = max(r, stack.top(c + ax * (t * hh), d, reach))
         rt.append(r + gap)
+    ok = [r for r in rt if r > 2 * gap]                                # wo nichts darunter liegt: so eng wie der Rest
+    rt = [r if r > 2 * gap else min(ok) for r in rt]
     rt = [max(rt[max(0, k - 1):k + 2]) for k in range(len(rt))]       # zwischen den Proben nie enger
 
     def inner(t):
@@ -766,25 +1108,55 @@ def round_ring(name, c, ax, hh, thick, stack, segs=20, gap=0.006, ref=(0, -1, 0)
         p.use_smooth = True
     print("REIF %-14s innen %.3f .. %.3f (Binden darunter %.3f .. %.3f), außen %.3f, Höhe %.3f" %
           (name, min(rt), max(rt), min(rt) - gap, max(rt) - gap, outer, 2 * hh))
-    return o
+    o["aussen"] = outer
+    if pad is None:
+        return o
+    # Polster: an beiden Öffnungen ein Bindenring, der den Raum zwischen Reif und dem, was darunter liegt (Binde,
+    # Handgelenk), schließt: außen knapp unter dem Reif, innen je Richtung knapp über der Lage darunter. Starr wie der
+    # Reif, so sieht man in keinem Bild in den Reif hinein.
+    bm = bmesh.new()
+    for t in (0.95 * e for e in pad_ends):
+        ring_o, ring_i = [], []
+        P = c + ax * (t * hh)
+        dirs = lambda a: math.cos(a) * u + math.sin(a) * v
+        for i in range(segs):
+            ang = 2 * math.pi * i / segs
+            d = dirs(ang)
+            ri = max(stack.top(P + ax * (dt * hh), dirs(ang + da), reach) for da in (-math.pi / segs, 0.0, math.pi / segs)
+                     for dt in (-0.06, 0.0, 0.06)) + pad
+            ring_o.append(bm.verts.new(P + d * (inner(t) - 0.002)))
+            ring_i.append(bm.verts.new(P + d * min(ri * k_in, inner(t) - 0.004)))
+        for i in range(segs):
+            j = (i + 1) % segs
+            f = bm.faces.new([ring_i[i], ring_i[j], ring_o[j], ring_o[i]])
+            f.normal_update()
+            if f.normal.dot(ax) * t < 0:                               # Vorderseite zeigt aus dem Reif hinaus
+                f.normal_flip()
+    me = bpy.data.meshes.new(name + "Polster"); bm.to_mesh(me); bm.free()
+    po = link(bpy.data.objects.new(name + "Polster", me))
+    for p in po.data.polygons:
+        p.use_smooth = True
+    return o, po
 
 
 def limb_rings(M, stack, arm):
-    """breite, runde Goldreifen an den Handgelenken (starr am Unterarm) und über den Knöcheln (starr am Schienbein),
-    als oberste Lage über den Binden"""
+    """runde Goldreifen an den Handgelenken (eng auf dem untersten Armwickel, starr am Unterarm) und über den Knöcheln
+    (starr am Schienbein), als oberste Lage über den Binden"""
     out = []
     for side, s in (("Left", 1), ("Right", -1)):
-        el, wr = BP(arm, side + "ForeArm"), BP(arm, side + "Hand")
-        d = (wr - el).normalized()
-        own = Stack([o for o in stack.objs if o.name in ("Mumie_Koerper", "Hand" + side) or o.name.startswith(("Unterarm" + side, "Oberarm" + side))])
-        o = give(round_ring("Armreif" + side, wr - d * 0.08, d, 0.07, 0.034, own, reach=0.26), M["gold"])
+        sp, s_el = arm_spine(arm, side)
+        P, T, U, V = sp.frame(sp.L - 0.02)
+        own = Stack([o for o in stack.objs if o.name.startswith("Armbinde" + side)])
+        o = round_ring("Armreif" + side, P, T, 0.048, 0.036, own, segs=20, gap=0.003, reach=0.3)   # eng auf dem Handgelenk
+        give(o, M["gold"])
         stack.add(o); out.append((o, "mixamorig:%sForeArm" % side))
         kn, an = BP(arm, side + "Leg"), BP(arm, side + "Foot")
         c = kn.lerp(an, (kn.z - 0.31) / (kn.z - an.z))                  # tief, knapp über dem Fuß
         own = Stack([o for o in stack.objs if o.name in ("Mumie_Koerper", "Fuss" + side, "Spannband" + side)
                      or o.name.startswith("Schienbein" + side)])
-        o = give(round_ring("Fussreif" + side, c, kn - an, 0.06, 0.036, own), M["gold"])
-        stack.add(o); out.append((o, "mixamorig:%sLeg" % side))
+        o, po = round_ring("Fussreif" + side, c, kn - an, 0.06, 0.036, own, pad=0.006, pad_ends=(0.75,))   # nur oben (sichtbar), etwas tiefer im Reif
+        give(o, M["gold"]); give(po, M["bandage_lo"])
+        stack.add(o); out.append((o, "mixamorig:%sLeg" % side)); out.append((po, "mixamorig:%sLeg" % side))
     return out
 
 
@@ -800,31 +1172,126 @@ def rbox(name, c, axes, half, p=0.38, segs=(8, 6)):
     return finish(name, bm, smooth=True)
 
 
-def hand_parts(M, arm, side):
-    """Kralle wie in der Vorlage: flacher, breiter dunkler Handteller (Fäustling), daran drei dicke Finger und ein
-    Daumen, gespreizt; jeder Finger etwa ein Drittel der Handbreite dick und fast so lang wie der Teller, ab dem
-    Mittelgelenk beige mit großer, kantig-runder Kuppe, vorn wie eine Kralle nach vorn gebogen"""
-    s = 1.0 if side == "Left" else -1.0
+def capsule(name, pts, frames, radii, tip, sides=8):
+    """runde Röhre durch pts (je Punkt ein Rahmen (e1, e2) quer zur Richtung und ein Radius), am Ende eine runde
+    Kuppe aus zwei Ringen und einem Pol; der Anfang bleibt offen (steckt in der Hand)"""
+    bm = bmesh.new()
+    rings = []
+    for p, (e1, e2), r in zip(pts, frames, radii):
+        rings.append([bm.verts.new(p + r * (math.cos(2 * math.pi * k / sides) * e1 + math.sin(2 * math.pi * k / sides) * e2))
+                      for k in range(sides)])
+    p, (e1, e2), r = pts[-1], frames[-1], radii[-1]
+    for phi in (45.0, 75.0):
+        rings.append([bm.verts.new(p + tip * r * math.sin(RAD(phi)) + r * math.cos(RAD(phi)) *
+                                   (math.cos(2 * math.pi * k / sides) * e1 + math.sin(2 * math.pi * k / sides) * e2))
+                      for k in range(sides)])
+    pole = bm.verts.new(p + tip * r)
+    for a, b in zip(rings, rings[1:]):
+        for k in range(sides):
+            bm.faces.new([a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]])
+    for k in range(sides):
+        bm.faces.new([rings[-1][k], rings[-1][(k + 1) % sides], pole])
+    bm.normal_update()
+    if sum(f.normal.dot(f.calc_center_median() - pts[0]) for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = link(bpy.data.objects.new(name, me))
+    for pl in o.data.polygons:
+        pl.use_smooth = True
+    return o
+
+
+def finger(name, base, d0, n, length, r, curl=25.0):
+    """dicker Finger: Röhre mit 8 Seiten, leicht zur Handfläche (n) gekrümmt, runde Kuppe"""
+    pts, frames, radii = [], [], []
+    ts = (0.0, 0.45, 1.0)
+    p = Vector(base)
+    prev = 0.0
+    for t in ts:
+        dt = t - prev
+        dm = (d0 * math.cos(RAD(curl * (prev + t) / 2)) + n * math.sin(RAD(curl * (prev + t) / 2))).normalized()
+        p = p + dm * length * dt
+        prev = t
+        d = (d0 * math.cos(RAD(curl * t)) + n * math.sin(RAD(curl * t))).normalized()
+        e1 = (n - d * n.dot(d)).normalized(); e2 = d.cross(e1)
+        pts.append(p.copy()); frames.append((e1, e2)); radii.append(r * (0.96 if t == 0.0 else 1.0))
+    return capsule(name, pts, frames, radii, d)
+
+
+def hand_parts(M, arm, side, ring_r):
+    """Pranke wie in der Vorlage (kleiner_boss_details.png): breite, flache, abgerundete Handfläche in Dunkelbraun
+    (etwa 1,3 × der Armreif breit, ein Drittel so dick, zur Handwurzel etwas schmaler), am vorderen Rand vier dicke
+    beige Finger mit runder Kuppe, leicht gespreizt und zur Handfläche gekrümmt, seitlich der Daumen. Ein beiges Band
+    kommt aus dem Reif und läuft schräg über die Handwurzel (auf dem Handrücken weiter hinauf). Die Handfläche zeigt
+    nach vorn, der Daumen nach oben."""
     w = BP(arm, side + "Hand"); t = BP(arm, side + "Hand", 1.0)
-    ax = (t - w).normalized()
-    fwd = Vector((0, -1, 0)); out_ = Vector((s, 0, 0)); up = Vector((0, 0, 1))
-    c = w + ax * 0.09 + fwd * 0.02                                     # Mitte des Handtellers
-    core = [sphere("Teller", tuple(c), 1.0, (0.18, 0.075, 0.165), segs=(16, 10)),
-            sphere("Gelenk", tuple(w + ax * 0.01), 1.0, (0.13, 0.135, 0.14), segs=(12, 8))]
-    tips = []
-    for i, a in enumerate((-58, -12, 34, 125)):                        # Winkel ab waagerecht nach außen; letzter = Daumen
-        thumb = i == 3
-        d = (out_ * math.cos(RAD(a)) + up * math.sin(RAD(a))).normalized()
-        if thumb:                                                      # Daumen quer zum Unterarm, Kuppe zur Hand hin
-            d = (d - ax * d.dot(ax)).normalized()
-        k0 = c + d * (0.17 if not thumb else 0.11)                     # Mittelgelenk
-        core += roll("Finger%d" % i, c + d * 0.08, k0, 0.058)
-        dd = (d * 0.85 + fwd * 0.55).normalized() if not thumb else (d * 0.5 + ax * 0.85).normalized()   # Kuppe gebogen
-        e = fwd.cross(dd).normalized(); f = dd.cross(e).normalized()
-        L = 0.085 if not thumb else 0.075
-        tips.append(give(rbox("Kuppe%d%s" % (i, side), k0 + dd * (L * 0.7), (dd, e, f), (L, 0.064, 0.065)), M["bandage_hi"]))
-    palm = give(soft_union("Hand" + side, core, voxel=0.012, smooth=3, tris=290), M["koerper"])
-    return [palm] + tips
+    a = (t - w).normalized()
+    fwd = Vector((0, -1, 0))
+    n = (fwd - a * fwd.dot(a)).normalized()                            # Handfläche zeigt nach vorn
+    l = a.cross(n)
+    if l.z < 0:
+        l = -l                                                         # zur Daumenseite (oben)
+    W = 2.6 * ring_r; Tk = W / 3.0; Lp = 0.74 * W
+    pc = w + a * (0.04 + Lp / 2)
+    palm = rbox("Hand" + side, pc, (l, n, a), (W / 2, Tk / 2, Lp / 2), p=0.5, segs=(10, 6))
+    for v in palm.data.vertices:                                       # zur Handwurzel schmaler
+        q = v.co - pc
+        u = q.dot(a) / (Lp / 2)
+        kl = 0.74 + 0.26 * smooth01((u + 1.0) / 1.2)
+        kn = 0.82 + 0.18 * smooth01((u + 1.0) / 1.2)
+        v.co = pc + a * q.dot(a) + l * (q.dot(l) * kl) + n * (q.dot(n) * kn)
+    palm.data.update()
+    give(palm, M["koerper"])
+    parts = [palm]
+    rf = 0.125 * W; Lf = 0.36 * W
+    for i, (o_, sg) in enumerate(((-0.385, -17.0), (-0.13, -6.0), (0.13, 6.0), (0.385, 17.0))):
+        base = pc + a * (Lp / 2 - 0.045) + l * (o_ * W) + n * 0.004
+        d0 = (a * math.cos(RAD(sg)) + l * math.sin(RAD(sg))).normalized()
+        parts.append(give(finger("Finger%d%s" % (i, side), base, d0, n, Lf + 0.045, rf), M["bandage_hi"]))
+    base = pc + a * (-0.22 * Lp) + l * (W / 2 - 0.05)
+    d0 = (l * math.cos(RAD(38)) + a * math.sin(RAD(38))).normalized()
+    parts.append(give(finger("Daumen%s" % side, base, d0, n, 0.8 * Lf + 0.045, 1.05 * rf, curl=20.0), M["bandage_hi"]))
+    # Binde aus dem Reif über die Handwurzel: im Reif eng um das Handgelenk, dann um die Wurzel der Handfläche, auf
+    # dem Handrücken weiter hinauf als auf der Handfläche (schräg); das Ende liegt flach auf der Hand
+    pe = 0.5
+
+    def palm_half(z):                                                  # halbe Breite und Dicke der Handfläche bei z
+        rho = max(1.0 - abs(z) ** (2 / pe), 0.0) ** (pe / 2)
+        kl = 0.74 + 0.26 * smooth01((z + 1.0) / 1.2); kn = 0.82 + 0.18 * smooth01((z + 1.0) / 1.2)
+        return W / 2 * kl, Tk / 2 * kn, rho
+    fa = (w - BP(arm, side + "ForeArm")).normalized()
+    nf = (n - fa * n.dot(fa)).normalized(); lf = fa.cross(nf)
+    if lf.dot(l) < 0:
+        lf = -lf
+    sides = 12
+    bm = bmesh.new()
+    cols = []
+    for k in range(sides):
+        ph = 2 * math.pi * k / sides
+        c_, s_ = math.cos(ph), math.sin(ph)
+        col = []
+        for x, (rl, rn) in ((0.016, (0.1, 0.088)), (0.034, (0.105, 0.09))):        # im Reif: entlang des Unterarms
+            col.append(w + fa * x + lf * (c_ * rl) + nf * (s_ * rn))
+        for z, lift in ((-0.86 + 0.26 * max(0.0, -s_), 0.007), (-0.8 + 0.26 * max(0.0, -s_), -0.003)):
+            hx, hy, rho = palm_half(z)
+            X = math.copysign(abs(c_) ** pe, c_) * rho; Y = math.copysign(abs(s_) ** pe, s_) * rho
+            q = Vector((X * hx, Y * hy)); nn = Vector((X / hx, Y / hy)).normalized()
+            q = q + nn * lift
+            col.append(pc + a * (z * Lp / 2) + l * q.x + n * q.y)
+        cols.append([bm.verts.new(p_) for p_ in col])
+    for k in range(sides):
+        c0, c1 = cols[k], cols[(k + 1) % sides]
+        for j in range(3):
+            bm.faces.new([c0[j], c1[j], c1[j + 1], c0[j + 1]])
+    bm.normal_update()
+    if sum(f.normal.dot(f.calc_center_median() - (w + a * a.dot(f.calc_center_median() - w))) for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("Handgelenk" + side); bm.to_mesh(me); bm.free()
+    band = link(bpy.data.objects.new("Handgelenk" + side, me))
+    for pl in band.data.polygons:
+        pl.use_smooth = True
+    parts.append(give(band, M["bandage"]))
+    return parts
 
 
 def foot_parts(M, arm, side, body):
@@ -889,16 +1356,16 @@ def scarf(M, stack, head_stack, base):
     out = []
     both = Stack(base.objs + head_stack.objs)                       # Unterlage ohne Arme: Rumpf, Binden, Kopf
     # 1) Tuch rundum: oben eng um den Hals, über die Schultern bis an die Schultergelenke, vorn als V herab, Zackenkante
-    ths = ring_degs(15)
+    ths = ring_degs(20)
     rows = 4
 
     def nominal(th, v, j=None):
         a = RAD(th); sd = math.sin(a) ** 2; f = math.cos(a)
-        r1 = 0.3 * sd + (0.27 if f > 0 else 0.33) * (1 - sd)             # seitlich bis an die Schulterbinden
+        r1 = 0.3 * sd + (0.25 if f > 0 else 0.28) * (1 - sd)             # seitlich bis an die Schulterbinden
         zf = 0.9 + 0.17 * abs(math.sin(a)) ** 1.3                        # vorn V: in der Mitte am tiefsten
-        z1 = 1.15 * sd + (zf if f > 0 else 0.94) * (1 - sd)
+        z1 = 1.15 * sd + (zf if f > 0 else 1.06) * (1 - sd)             # hinten nur ein kurzer Rand unter dem Kragen
         if j is not None and j == rows:                                    # Zackenkante: Zacken abwechselnd lang und kurz
-            k = int(round(th / 15.0))
+            k = int(round(th / 20.0))
             z1 -= (0.045 if k % 2 == 0 else 0.0) * (0.6 + 0.4 * abs(math.sin(k * 1.9))) * (1 - 0.7 * sd)
         r = 0.2 + (r1 - 0.2) * v ** 0.75
         z = 1.16 + (z1 - 1.16) * v ** 1.3
@@ -914,7 +1381,7 @@ def scarf(M, stack, head_stack, base):
             N = t2.cross(t1).normalized()
             if N.dot(Q - Vector((0, 0.03, 1.0))) < 0:
                 N = -N
-            row.append([Q - N * 0.15, N, 0.0, 0.0, 0.15 + 0.01 * v])
+            row.append([Q - N * 0.15, N, 0.0, 0.0, 0.08 + 0.01 * v])   # darf bis 7 cm einsinken: liegt straff auf
         G.append(row)
     o = solid_sheet(drape("Schultertuch", G, stack, 0.0, gap=0.005, reach=0.32, closed=True), 0.02)
     out.append((give(o, M["schal_lo"]), "schal")); stack.add(o); both.add(o)
@@ -1019,27 +1486,20 @@ def scarf(M, stack, head_stack, base):
         print("HINWEIS", name, "streift nach 30 Versuchen noch (Schnitte zählt layer_report)")
         return build()
 
-    # 2) weiterer Wulst über dem Tuch: hängt vorn tiefer zum V durch, läuft seitlich unter den Kragen
-    o = wulst("Kragen_unten", 10, (-50.0, 50.0),
-              lambda th: lerp_table([(0, 0.99), (25, 1.01), (50, 1.06)], abs(th)),
-              lambda th: lerp_table([(0, 1.07), (25, 1.1), (50, 1.15)], abs(th)),
-              lambda th: 0.07,
-              K=6, twist=0.01)
-    out.append((give(o, M["schal"]), "kragen")); stack.add(o); both.add(o)
     # 3) dicker Kragen rundum eng unter dem Kopf: vorn und hinten gut ein Drittel der Kopfhöhe hoch, über den
     #    Schultern (die hier fast bis an den Kopf reichen) schmaler; vorn endet er unter der Mundbinde
     o = wulst("Kragen", 24, None,
-              lambda th: lerp_table([(0, 1.04), (30, 1.1), (55, 1.21), (90, 1.23), (125, 1.21), (150, 1.13), (180, 1.08)], abs(th)),
+              lambda th: lerp_table([(0, 1.1), (30, 1.13), (55, 1.21), (90, 1.23), (125, 1.21), (150, 1.13), (180, 1.1)], abs(th)),
               lambda th: lerp_table([(0, 1.325), (45, 1.34), (90, 1.38), (135, 1.39), (180, 1.39)], abs(th)),
-              lambda th: lerp_table([(0, 0.11), (45, 0.09), (90, 0.07), (135, 0.09), (180, 0.1)], abs(th)),
-              K=7, twist=0.012)
+              lambda th: lerp_table([(0, 0.09), (45, 0.08), (90, 0.07), (135, 0.08), (180, 0.085)], abs(th)),
+              K=7, twist=0.012, gap=0.006)
     out.append((give(o, M["schal_lo"]), "kragen")); stack.add(o); both.add(o)
     # 4) Falte, die schräg über den Kragen läuft: vorn rechts tief, über die linke Schulter nach hinten hoch
-    o = wulst("Kragen_Falte", 11, (-45.0, 140.0),
-              lambda th: lerp_table([(-45, 1.1), (0, 1.15), (45, 1.24), (90, 1.3), (140, 1.31)], th),
-              lambda th: lerp_table([(-45, 1.19), (0, 1.24), (45, 1.33), (90, 1.39), (140, 1.4)], th),
+    o = wulst("Kragen_Falte", 11, (-25.0, 140.0),
+              lambda th: lerp_table([(-25, 1.15), (0, 1.17), (45, 1.24), (90, 1.3), (140, 1.31)], th),
+              lambda th: lerp_table([(-25, 1.22), (0, 1.25), (45, 1.33), (90, 1.39), (140, 1.4)], th),
               lambda th: 0.05,
-              K=7, gap=0.012)
+              K=7, gap=0.008)
     out.append((give(o, M["schal"]), "kragen")); stack.add(o)
     return out
 
@@ -1057,15 +1517,15 @@ def cape(M, stack):
             row = []
             for j in range(nr + 1):
                 v = j / nr
-                a0, a1 = 46 + 10 * v, 62 + 34 * v ** 1.2                   # Winkel ab hinten Mitte: oben hinter der Schulter
+                a0, a1 = 46 + 10 * v, 56 + 26 * v ** 1.2                   # Winkel ab hinten Mitte: oben hinter der Schulter
                 th = RAD(180 - side * (a0 + (a1 - a0) * u))
                 notch = 0.07 * max(0.0, math.cos(u * math.pi * 2.0)) ** 0.7
                 z_bot = 0.5 + notch + 0.08 * (1 - u)
                 if side > 0:                                               # hinten links ein Zipfel bis etwa Kniehöhe
-                    z_bot -= 0.17 * smooth01((u - 0.25) / 0.5) * (1.0 - 0.6 * smooth01((u - 0.85) / 0.15))
+                    z_bot -= 0.08 * smooth01((u - 0.25) / 0.5) * (1.0 - 0.6 * smooth01((u - 0.85) / 0.15))
                 z = 1.17 + (z_bot - 1.17) * v
                 d = Vector((math.sin(th), -math.cos(th), 0.0))
-                row.append([Vector((0, 0.05, z)), d, 0.0, 0.0, 0.3 + 0.2 * v ** 1.1])
+                row.append([Vector((0, 0.05, z)), d, 0.0, 0.0, 0.3 + 0.09 * v ** 1.1])   # liegt nah an (kein Flügel)
             G.append(row)
         o = solid_sheet(drape("Umhang%d" % side, G, stack, 0.0, gap=0.006, reach=0.7, soften=False), 0.02)
         out.append(give(o, M["schal_lo"])); stack.add(o)
@@ -1113,14 +1573,14 @@ def hip_parts(M, bvh, stack):
     for k, (zc, hw, fl, tn) in enumerate(((0.655, 0.058, 0.02, "bandage"), (0.72, 0.058, 0.014, "bandage_hi"),
                                            (0.785, 0.052, 0.006, "bandage_lo"))):
         for s_ in (1, -1):
-            ths = degs(40 * s_, 132 * s_, 11.5)
+            ths = degs((62 if k == 0 else 40) * s_, 132 * s_, 11.5)       # unterste Stufe vorn etwas kürzer (Schritt)
             G = band_grid(tor, ths, lambda th, k=k: zc + 0.008 * math.sin(RAD(3 * th + 50 * k)), hw, PROF_TIER, taper=0.1,
                           curl=lambda th, s, fl=fl: fl * smooth01((0.3 - s) / 1.3) ** 1.5)
-            o = give(drape("Stufe%d_%d" % (k, s_), G, stack, 0.012, gap=0.003, reach=0.45), M[tn])
+            o = give(drape("Stufe%d_%d" % (k, s_), G, stack, 0.012, gap=0.038 if k == 0 else 0.003, reach=0.45), M[tn])
             stack.add(o); out.append((o, "hips"))
     xs = [-0.22 + 0.44 * i / 8 for i in range(9)]
     f = hanging_sheet("Schurz_vorn", xs, 0.86, lambda x: 0.4 + 0.1 * (0.5 - 0.5 * math.cos(math.pi * x / 0.11)) + 0.05 * abs(x) / 0.22,
-                      -1, stack, wrap=0.5, fall=0.09, widen=0.22)          # drei Spitzen, die mittlere am tiefsten
+                      -1, stack, wrap=0.5, fall=0.09, widen=0.22, gap=0.008)   # drei Spitzen, die mittlere am tiefsten
     xb = [-0.2 + 0.4 * i / 8 for i in range(9)]                         # oben schmal, unten breiter
     b = hanging_sheet("Schurz_hinten", xb, 0.86, lambda x: 0.44 + 0.06 * (0.5 + 0.5 * math.cos(math.pi * (x + 0.2) / 0.1))
                       + 0.1 * (abs(x) / 0.2) ** 2, 1, stack, wrap=0.45, fall=0.06, widen=0.45)
@@ -1138,7 +1598,7 @@ def hip_parts(M, bvh, stack):
     for x in (-0.25, -0.19, 0.19, 0.25):
         th = math.degrees(math.atan2(x / 0.14, 0.2 / 0.09))
         P, N = top(th, 0.835)
-        out.append((give(sphere("Loch", tuple(P - N * 0.004), 1.0, (0.016, 0.016, 0.016), segs=(6, 4)), M["loch"]), "hips"))
+        out.append((give(sphere("Loch", tuple(P - N * 0.004), 1.0, (0.016, 0.016, 0.016), segs=(5, 3)), M["loch"]), "hips"))
     return out
 
 
@@ -1171,6 +1631,87 @@ def heat_weights(body, arm):
         body.modifiers.remove(md)
     body.parent = None; body.matrix_world = mw
     print("GEWICHTE", len(body.vertex_groups), "Gruppen,", sum(1 for v in body.data.vertices if not v.groups), "Punkte ohne Gewicht")
+
+
+def clean_weights(body):
+    """Bone Heat gibt der Taille etwas Schulter, Arm und Oberschenkel mit: dort gehen Körper und Binden in der Bewegung
+    auseinander. Unter der Brust (z < 1,0) und innerhalb der Schultern zählen Schulter und Arm nicht, über dem
+    Hüftgelenk geht der Oberschenkel weich in die Hüfte über."""
+    gi = {g.index: g.name for g in body.vertex_groups}
+    vg = {g.name: g for g in body.vertex_groups}
+    n = 0
+    for v in body.data.vertices:
+        w = {gi[g.group]: g.weight for g in v.groups}
+        co = v.co
+        arm_k = smooth01((co.z - 1.0) / 0.08) if abs(co.x) < 0.4 else 1.0
+        leg_k = smooth01((0.78 - co.z) / 0.12)
+        new = {}
+        for b, x in w.items():
+            if any(t in b for t in ("Shoulder", "Arm", "Hand")):
+                x *= arm_k
+            elif "UpLeg" in b:
+                new["mixamorig:Hips"] = new.get("mixamorig:Hips", 0.0) + x * (1 - leg_k)
+                x *= leg_k
+            new[b] = new.get(b, 0.0) + x
+        tot = sum(new.values())
+        if tot < 1e-6 or all(abs(new.get(b, 0) - w.get(b, 0)) < 1e-4 for b in set(new) | set(w)):
+            continue
+        n += 1
+        for b, x in new.items():
+            if b not in vg:
+                vg[b] = body.vertex_groups.new(name=b)
+            if x / tot > 1e-4:
+                vg[b].add([v.index], x / tot, 'REPLACE')
+            else:
+                vg[b].remove([v.index])
+    print("GEWICHTE bereinigt an %d Punkten (Taille ohne Schulter und Arm, Hüfte ohne Oberschenkel)" % n)
+
+
+def shrink_under(body, covers, depth=0.02, reach=0.14):
+    """Grundkörper unter dicht deckenden Lagen etwas einziehen: Binden, Stufen, Schurz und Gürtel verformen sich in der
+    Bewegung nicht genau wie der Körper darunter (andere Gewichte, Abstand zur Haut). Wo eine Lage den Körper deckt
+    (Strahl entlang der Normale trifft sie), liegt die Haut um bis zu depth tiefer, mit weichem Übergang zu freien
+    Stellen; dort bleibt sie, wie sie ist. Der Körper ist darunter unsichtbar."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    verts, polys = [], []
+    for o in covers:
+        mw = o.matrix_world
+        base = len(verts)
+        verts += [mw @ v.co for v in o.data.vertices]
+        polys += [[base + i for i in p.vertices] for p in o.data.polygons]
+    tree = BVHTree.FromPolygons(verts, polys)
+    me = body.data
+    mw = body.matrix_world
+    mask, poke = [], []
+    for v in me.vertices:
+        co = mw @ v.co
+        n = (mw.to_3x3() @ v.normal).normalized()
+        hit = tree.ray_cast(co + n * 0.002, n, reach)
+        back = tree.ray_cast(co, -n, 0.07)                                # sticht schon durch: ganz darunter
+        poke.append(back[3] + 0.025 if back[0] is not None else (0.02 if hit[0] is not None and hit[3] < 0.006 else 0.0))
+        mask.append(1.0 if hit[0] is not None or poke[-1] > 0 else 0.0)
+    nb = [[] for _ in me.vertices]
+    for e in me.edges:
+        a, b = e.vertices
+        nb[a].append(b); nb[b].append(a)
+    for _ in range(2):                                                   # weicher Rand, freie Stellen bleiben stehen
+        mask = [min(m, sum(mask[j] for j in nb[i]) / max(len(nb[i]), 1)) if m > 0 else 0.0 for i, m in enumerate(mask)]
+    for _ in range(2):
+        mask = [0.5 * m + 0.5 * sum(mask[j] for j in nb[i]) / max(len(nb[i]), 1) for i, m in enumerate(mask)]
+    for v, m, pk in zip(me.vertices, mask, poke):
+        co = mw @ v.co                                                   # Schultern und Arme: ganz unter Kappe und Wickeln
+        sh = smooth01((abs(co.x) - 0.25) / 0.06) * smooth01((co.z - 0.95) / 0.05)
+        v.co -= v.normal * max(depth * m, pk, 0.03 * sh)
+    me.update()
+    for _ in range(6):                                                   # Reste (zwischen den Ecken): Stück für Stück tiefer
+        tb = BVHTree.FromPolygons([mw @ v.co for v in me.vertices], [list(p.vertices) for p in me.polygons])
+        hit = {i for fa, fb in tb.overlap(tree) for i in me.polygons[fa].vertices}
+        if not hit:
+            break
+        for i in hit:
+            me.vertices[i].co -= me.vertices[i].normal * 0.006
+        me.update()
+    print("EINGEZOGEN %d von %d Punkten des Körpers (bis %.3f)" % (sum(1 for m in mask if m > 0.5), len(mask), depth))
 
 
 class WeightSource:
@@ -1218,7 +1759,11 @@ def blend_w(pairs):
 # ---------------------------------------------------------------- Bewegungen: Arme weg vom Kopf
 
 # Attack: Kopf und Schultern schwingen weniger stark gegen den Brustkorb (der große Kopf bleibt über dem Schal)
-ATTACK_DAEMPFEN = {"Neck": 0.0, "Head": 0.0, "LeftShoulder": 0.15, "RightShoulder": 0.15}
+ATTACK_DAEMPFEN = {"Neck": 0.0, "Head": 0.0, "LeftShoulder": 0.15, "RightShoulder": 0.15, "Spine": 0.5, "Spine1": 0.5, "Spine2": 0.5,
+                   "LeftForeArm": 0.6, "RightForeArm": 0.6, "LeftHand": 0.3, "RightHand": 0.3}
+KNIE_DAEMPFEN = {"Walk": 0.35, "Run": 0.55}   # steifbeiniger Gang: die Knie beugen sich weniger (Binden am Knie)
+HUEFT_DAEMPFEN = {"Walk": 0.7, "Run": 0.8}    # kürzere Schritte: der Oberschenkel hebt die Bindenstufen nicht an
+ARM_DAEMPFEN = {"Walk": 0.55, "Run": 0.7}     # Arme schwingen weniger: die Schulterkappe bleibt unter dem Kragen
 
 
 def damp_bones(arm, factors, prefix="Attack"):
@@ -1288,7 +1833,8 @@ def legs_apart(arm, deg=BEIN_AUS, prefixes=("Walk", "Run")):
 
 def keep_arms_clear(arm, margin=0.035, out_deg=ARM_AUS, cloth=()):
     """In allen Bildern den Oberarm um out_deg nach außen drehen (Hand neben der Hüfte, Gürtel frei); wo Arm oder Hand
-    dann noch in den großen Kopf (samt Schal) fahren würden, im Schultergelenk weiter nach außen und hinten drehen, bis
+    dann noch in den großen Kopf (samt Schal) oder in Hüfte, Gürtel und Schurz fahren würden (Runde 5b: beim Angriff
+    hängen die Arme sonst mit Reif und Hand in den Schurz), im Schultergelenk weiter nach außen und hinten drehen, bis
     alles frei ist; Schlüsselbilder werden neu gesetzt (wie pose_hands)."""
     sc = bpy.context.scene
     ad = arm.animation_data
@@ -1301,8 +1847,10 @@ def keep_arms_clear(arm, margin=0.035, out_deg=ARM_AUS, cloth=()):
              (HEAD_C + Vector((0, -0.7, -0.1)), Vector((0.56, 0.6, 0.4)), "h"),         # vor dem Gesicht: Augen frei halten
              (Vector((0, 0.04, 1.25)), Vector((0.42, 0.36, 0.1)), "s"),                # Schal am Hals
              (Vector((0, -0.04, 1.32)), Vector((0.58, 0.5, 0.09)), "s"),               # Kragen um den Kopfansatz
-             (Vector((0, -0.25, 1.08)), Vector((0.3, 0.12, 0.14)), "s")]               # Schal-V vorn auf der Brust
+             (Vector((0, -0.25, 1.08)), Vector((0.3, 0.12, 0.14)), "s"),               # Schal-V vorn auf der Brust
+             (Vector((0, -0.02, 0.66)), Vector((0.3, 0.3, 0.26)), "b")]                # Hüfte, Gürtel und Schurz
     sp_rest_inv = arm.data.bones["mixamorig:Spine2"].matrix_local.inverted()
+    hip_rest_inv = arm.data.bones["mixamorig:Hips"].matrix_local.inverted()
     # Schal und Kragen als Punktwolke (Ruhelage = Raum des Brustkorbs): Unterarm und Hand halten Abstand zum echten Tuch
     pts = [o.matrix_world @ v.co for o in cloth for v in o.data.vertices] + \
           [o.matrix_world @ p.center for o in cloth for p in o.data.polygons]
@@ -1327,10 +1875,12 @@ def keep_arms_clear(arm, margin=0.035, out_deg=ARM_AUS, cloth=()):
         """wie tief die Arm-Punkte in Kopf/Schal stecken (> 0: Berührung)"""
         Mh = PB["mixamorig:Head"].matrix @ head_rest_inv
         Ms = PB["mixamorig:Spine2"].matrix @ sp_rest_inv
+        Mb = PB["mixamorig:Hips"].matrix @ hip_rest_inv
+        Mz = {"h": Mh, "s": Ms, "b": Mb}
         worst = 0.0
         for p, r in samples(side):
             for C, Rr, k in zones:
-                q = (Mh if k == "h" else Ms).inverted() @ p - C
+                q = Mz[k].inverted() @ p - C
                 e = math.sqrt((q.x / (Rr.x + r)) ** 2 + (q.y / (Rr.y + r)) ** 2 + (q.z / (Rr.z + r)) ** 2)
                 worst = max(worst, 1.0 - e)
         if pts:
@@ -1418,7 +1968,7 @@ def keep_arms_clear(arm, margin=0.035, out_deg=ARM_AUS, cloth=()):
 # ---------------------------------------------------------------- Lagenprüfung
 
 # feste Teile (keine Stofflagen): Grundkörper, Kopf, Hände, Füße, Augen, Fassungen, Löcher, Knoten
-SOLID = ("Mumie_Koerper", "Kopf", "Mulde", "Hand", "Kuppe", "Fuss", "Zehen", "Auge", "Stirn_", "Schnalle_", "Loch",
+SOLID = ("Mumie_Koerper", "Kopf", "Mulde", "Hand", "Finger", "Daumen", "Fuss", "Zehen", "Auge", "Stirn_", "Schnalle_", "Loch",
          "Bandenknoten")
 # Teile, die bewusst in einem anderen stecken (Anbau): (Teil, Unterlage, Grund)
 ANBAU = [("Bandenende", "Bandenknoten", "Bandenenden stecken im Knoten"),
@@ -1427,14 +1977,15 @@ ANBAU = [("Bandenende", "Bandenknoten", "Bandenenden stecken im Knoten"),
          ("Schnalle_", "Schnalle_", "Schnalle in sich"),
          ("Schnalle_", "Guertel", "Schnalle sitzt auf dem Gürtel"),
          ("Loch", "Guertel", "Löcher sind in den Gürtel gesenkt"),
-         ("Kuppe", "Hand", "Fingerkuppen stecken im Finger"),
+         ("Finger", "Hand", "Finger stecken in der Handfläche"),
+         ("Daumen", "Hand", "Daumen steckt in der Handfläche"),
+         ("Handgelenk", "Hand", "Handgelenkbinde endet auf der Handwurzel"),
          ("Zehen", "Fuss", "Zehenblock steckt im Fuß"),
          ("Auge", "Mulde", "Augen liegen in der Mulde"),
          ("Auge", "Kopf", "Augen liegen in der Mulde"),
          ("Mulde", "Kopf", "Augenmulde ist in den Kopf gesenkt"),
          ("Kopf", "Mumie_Koerper", "Kopf sitzt auf dem Hals (Gelenk)"),
          ("Hand", "Mumie_Koerper", "Hand sitzt am Handgelenk (Gelenk)"),
-         ("Kuppe3", "Mumie_Koerper", "Daumen liegt am Handgelenk an"),
          ("Fuss", "Mumie_Koerper", "Fuß sitzt am Knöchel (Gelenk)")]
 
 
@@ -1504,9 +2055,9 @@ def layer_report(objs, label="Ruhe"):
     return sums
 
 LEG_PARTS = ("Bein", "Schenkel", "Schienbein", "Fuss", "Zehen", "Spannband")
-ARM_PARTS = ("Oberarm", "Unterarm", "Armreif", "Hand", "Kuppe", "Arm")
+ARM_PARTS = ("Armbinde", "Schulterkappe", "Armreif", "Hand", "Finger", "Daumen", "Arm")
 SCARF_PARTS = ("Schultertuch", "Schalbahn", "Kragen")
-UPPER_PARTS = ("Rumpf", "Brustkreuz", "Armkappe", "Oberarm", "Unterarm", "Armreif")   # Binden an Brust, Schultern, Armen
+UPPER_PARTS = ("Rumpf", "Brustkreuz", "Schulterkappe", "Armbinde", "Armreif")   # Binden an Brust, Schultern, Armen
 HEAD_PARTS = ("Kopf", "Mulde", "Auge", "Stirn", "Nackenband", "Mundband", "Mittelband", "Oberband", "Scheitelband", "Banden")
 
 
@@ -1558,7 +2109,7 @@ def motion_report(objs, arm, frames=None):
             print("BEWEGUNG %-18s Bild %3d: Bein/Bein %d, Schal/Kopf+Arme %d, Rumpf- und Armbinden %d, sonst neu %d" %
                   (act.name, f, legs, sca, up_n, rest_n))
             top = sorted(res.items(), key=lambda kv: -kv[1])
-            show = top[:4] + [kv for kv in top[4:] if (is_(kv[0][0], SCARF_PARTS) and is_(kv[0][1], HEAD_PARTS + ARM_PARTS))
+            show = (top[:40] if not act.name.startswith("Attack") else top[:4]) + [kv for kv in top[4:] if (is_(kv[0][0], SCARF_PARTS) and is_(kv[0][1], HEAD_PARTS + ARM_PARTS))
                               or (is_(kv[0][1], SCARF_PARTS) and is_(kv[0][0], HEAD_PARTS + ARM_PARTS))
                               or (is_(kv[0][0], LEG_PARTS) and is_(kv[0][1], LEG_PARTS) and ("Left" in kv[0][0]) != ("Left" in kv[0][1]))
                               or (kv in upper and not act.name.startswith("Attack"))]
@@ -1587,6 +2138,7 @@ def mumie(arm, body):
     body = body_shape(arm)
     head, mulde, head_bvh = head_shape()
     heat_weights(body, arm)
+    clean_weights(body)
     if STUFE == "form":
         grey = look("Grau", (0.6, 0.6, 0.6), rough=0.7)
         for o in [body, head, mulde]:
@@ -1604,29 +2156,37 @@ def mumie(arm, body):
     hp, hplain = head_parts(M, head_bvh, head_stack)
     toned += rigid([head, mulde] + hp, "mixamorig:Head")
     plain += rigid(hplain, "mixamorig:Head")
-    # Hände und Füße (starr) liegen zuerst; dann alles, was auf dem Körper liegt, von innen nach außen
+    # Füße (starr) liegen zuerst; dann alles, was auf dem Körper liegt, von innen nach außen; die Hände nach den Reifen
     stack = Stack([body])
     for side in ("Left", "Right"):
-        for o in rigid(hand_parts(M, arm, side), "mixamorig:%sHand" % side) + rigid(foot_parts(M, arm, side, body), "mixamorig:%sFoot" % side):
+        for o in rigid(foot_parts(M, arm, side, body), "mixamorig:%sFoot" % side):
             toned.append(o); stack.add(o)
     bands, bvh = body_bands(M, body, arm, stack)                           # Binden auf Rumpf, Armen, Beinen (dehnen mit)
     for o, part in bands:
-        if part.startswith("kappe"):                                       # Schulterbinden: wie der Kragen am Brustkorb
-            tag(o, lambda co, sd=part[5:]: blend_w([("Spine2", 0.8), (sd + "Shoulder", 0.2)]))
-        elif o.name.startswith(("Rumpf", "Brustkreuz")):                   # unten fest an der Hüfte wie Gürtel, Stufen
+        if isinstance(part, tuple):                                        # Armwickel: nach der Lage entlang des Arms
+            tag(o, arm_w(part[1], part[2], part[3]))
+        elif part.startswith("kappe"):                                       # Schulterbinden: wie der Kragen am Brustkorb
+            tag(o, lambda co, sd=part[5:]: blend_w([("Spine2", 0.8 * (1 - smooth01((abs(co.x) - 0.42) / 0.1))),
+                                                    (sd + "Shoulder", 0.2), (sd + "Arm", 0.8 * smooth01((abs(co.x) - 0.42) / 0.1))]))
+        elif o.name.startswith(("Rumpf", "Brustkreuz", "Ruecken")):                   # unten fest an der Hüfte wie Gürtel, Stufen
             wt = ws("torso")                                               # und Schurz, die darüber liegen
 
-            def low_w(co, wt=wt):
-                a = smooth01((co.z - 0.84) / 0.07)
-                w = {b: x * a for b, x in wt(co).items()}
-                w["mixamorig:Hips"] = w.get("mixamorig:Hips", 0.0) + 1.0 - a
-                return w
+            def low_w(co, wt=wt):                                          # nach der Höhe wie der Umhang darüber; unten fest
+                a = smooth01((co.z - 0.9) / 0.25)                          # an der Hüfte wie Gürtel und Stufen
+                b = smooth01((co.z - 0.62) / 0.3)
+                lo = smooth01((co.z - 0.93) / 0.08)
+                return blend_w([("Spine2", a * lo), ("Spine1", b * (1 - a) * lo), ("Spine", (1 - b) * (1 - a) * lo),
+                                ("Hips", 1.0 - lo)])
             tag(o, low_w)
         else:
             tag(o, ws(part))
         toned.append(o)
     for o, bone in limb_rings(M, stack, arm):                              # Goldreifen, je an einem Knochen
         toned += rigid([o], bone)
+        if o.name.startswith("Armreif"):                                   # Hand passend zum Reif (breiter als er)
+            side = o.name[len("Armreif"):]
+            for h in rigid(hand_parts(M, arm, side, o["aussen"]), "mixamorig:%sHand" % side):
+                toned.append(h); stack.add(h)
     # Rumpf ohne Arme: Hüfte und Umhang legen sich nur über den Rumpf, nicht über die daneben hängenden Arme
     trunk = body.copy(); trunk.data = body.data.copy(); link(trunk)
     gi = {g.index: g.name for g in trunk.vertex_groups}
@@ -1637,12 +2197,17 @@ def mumie(arm, body):
                                or (sum(armw[v.index] for v in f.verts) / len(f.verts) > 0.5 and abs(f.calc_center_median().x) > 0.42)],
                      context='FACES')
     bm.to_mesh(trunk.data); bm.free()
-    no_arms = Stack([trunk] + [o for o in stack.objs[1:] if not o.name.startswith(("Oberarm", "Unterarm", "Armkappe", "Armreif", "Hand", "Kuppe"))])
+    no_arms = Stack([trunk] + [o for o in stack.objs[1:] if not o.name.startswith(("Armbinde", "Armreif", "Hand", "Finger", "Daumen"))])
     for o, kind in hip_parts(M, bvh, no_arms):                             # Stufen, Lendenschurz, Gürtel
         stack.add(o)
         if kind == "schurz":
-            tag(o, lambda co: blend_w([("Hips", 1.0 - 0.6 * smooth01((0.72 - co.z) / 0.3)),
-                                       ("LeftUpLeg", 0.3 * smooth01((0.72 - co.z) / 0.3)), ("RightUpLeg", 0.3 * smooth01((0.72 - co.z) / 0.3))]))
+            def schurz_w(co):                                              # unten mit dem Bein der eigenen Seite,
+                L = 0.75 * smooth01((0.62 - co.z) / 0.2)                   # ganz unten auch etwas mit dem Schienbein
+                d = 0.5 * smooth01((0.55 - co.z) / 0.1)
+                f = smooth01((co.x + 0.1) / 0.2)
+                return blend_w([("Hips", 1.0 - L), ("LeftUpLeg", L * f * (1 - d)), ("LeftLeg", L * f * d),
+                                ("RightUpLeg", L * (1 - f) * (1 - d)), ("RightLeg", L * (1 - f) * d)])
+            tag(o, schurz_w)
             toned.append(o)
         else:
             toned += rigid([o], "mixamorig:Hips")
@@ -1651,7 +2216,11 @@ def mumie(arm, body):
         a = smooth01((co.z - 0.9) / 0.25)                                    # oben ganz am Brustkorb
         b = smooth01((co.z - 0.62) / 0.3)
         k = 0.55 * smooth01((0.6 - co.z) / 0.15) * smooth01((co.x - 0.05) / 0.1)   # Zipfel links geht mit dem Bein
-        return blend_w([("Spine2", a), ("Spine1", b * (1 - a)), ("Spine", (1 - b) * (1 - k)), ("LeftUpLeg", (1 - b) * k)])
+        d = 0.5 * smooth01((0.5 - co.z) / 0.1)                              # ganz unten auch mit dem Schienbein
+        h = smooth01((0.85 - co.z) / 0.2)                                    # unten über Stufen und Gürtel mit der Hüfte
+        return blend_w([("Spine2", a), ("Spine1", b * (1 - a)), ("Spine", (1 - b) * (1 - k) * (1 - h)), ("Hips", (1 - b) * (1 - k) * h),
+                        ("LeftUpLeg", (1 - b) * k * (1 - d)),
+                        ("LeftLeg", (1 - b) * k * d)])
     for cp in cape(M, no_arms):                                            # Umhang (über Rücken, Binden, Gürtel)
         tag(cp, cape_w); toned.append(cp); stack.add(cp)
     for o, kind in scarf(M, stack, head_stack, no_arms):                            # Schal: Tuch, Bahnen, Kragen
@@ -1668,12 +2237,21 @@ def mumie(arm, body):
             tag(o, sheet_w)
         toned.append(o)
     bpy.data.objects.remove(trunk, do_unlink=True)
+    shrink_under(body, [o for o in toned[1:] + plain if not o.name.startswith(HEAD_PARTS + ("Hand", "Finger", "Daumen", "Fuss", "Zehen"))],
+                 depth=KOERPER_EIN)
     layer_report(toned + plain)
     damp_bones(arm, ATTACK_DAEMPFEN)
+    for pre, k in KNIE_DAEMPFEN.items():
+        damp_bones(arm, {"LeftLeg": k, "RightLeg": k}, prefix=pre)
+    for pre, k in HUEFT_DAEMPFEN.items():
+        damp_bones(arm, {"LeftUpLeg": k, "RightUpLeg": k}, prefix=pre)
+    for pre, k in ARM_DAEMPFEN.items():
+        damp_bones(arm, {"LeftArm": k, "RightArm": k}, prefix=pre)
     legs_apart(arm)
     keep_arms_clear(arm, cloth=[o for o in toned if o.name.startswith(SCARF_PARTS)])
     if os.environ.get("MUMIE_BEWEGUNG"):                                    # Prüfung in Bewegung (dauert, nur auf Wunsch)
-        motion_report(toned + plain, arm, lambda n, a0, a1: range(a0, a1 + 1, 1 if n.startswith("Attack") else 5))
+        every = os.environ["MUMIE_BEWEGUNG"] == "alle"                    # „alle“: jedes Bild, sonst Walk/Run jedes fünfte
+        motion_report(toned + plain, arm, lambda n, a0, a1: range(a0, a1 + 1, 1 if every or n.startswith("Attack") else 5))
     for o in toned + plain:                                                # doppelte Flächen (Verschmelzen) entfernen
         if o.data.validate():
             print("BEREINIGT", o.name)
@@ -1694,3 +2272,4 @@ def mumie(arm, body):
 
 if __name__ == "__main__":
     run(VAR, OUT)
+
