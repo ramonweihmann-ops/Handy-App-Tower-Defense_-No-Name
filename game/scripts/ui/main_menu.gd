@@ -1134,7 +1134,7 @@ func _hero_card(id: String) -> Control:
 		v.add_child(bar)
 	if unlocked and Save.can_level_hero(id):
 		_mark(b)
-	var typ := UiKit.label("Verstärkung" if GameData.HERO_TYPE.get(id, "start") == "verstaerkung" else "Start-Held", 14, UiKit.C_GOLD)
+	var typ := UiKit.label(GameData.hero_type_name(id), 14, UiKit.C_GOLD)
 	v.add_child(typ)
 	if unlocked:
 		var in_team := UiKit.label("Im Team" if Save.in_squad(id) else "Reserve", 15, Color(0.45, 1.0, 0.55) if Save.in_squad(id) else UiKit.C_MUTED)

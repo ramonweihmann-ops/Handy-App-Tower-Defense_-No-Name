@@ -9,7 +9,7 @@ const HERO_IDS := ["dusty", "iska", "brocken", "volta", "kalle", "margot", "lynx
 ## Heldentyp: Start-Helden tragen den Anfang eines Kampfes. Verstärkungs-Helden sind als erster
 ## Held schwächer, werden aber stark, wenn sie im Kampf per Karte dazugerufen werden:
 ## eigener Schaden +30 %, das ganze Team +6 % (je Verstärkung).
-const HERO_TYPE := {"dusty": "start", "iska": "start", "brocken": "start", "kalle": "start", "fritzi": "start",
+const HERO_TYPE := {"dusty": "start", "iska": "start", "brocken": "start", "kalle": "hybrid", "fritzi": "start",
 	"volta": "verstaerkung", "margot": "verstaerkung", "lynx": "verstaerkung",
 	"fuenkchen": "start", "rollo": "start", "pip": "verstaerkung", "nova": "verstaerkung",
 	# Hybrid (Lilli, entschieden 30.11.2026): zählt als Start-Heldin und bekommt den Verstärkungs-Bonus, wenn sie dazugerufen wird
@@ -94,7 +94,7 @@ const HEROES := {
 		"family": "tesla",
 		"color": Color(0.62, 0.36, 0.95),
 		"skin": Color(0.9, 0.72, 0.58),
-		"damage": 16.0, "interval": 0.55, "mag": 8, "reload": 1.6, "cost": 4, "chain": 2,
+		"damage": 19.0, "interval": 0.5, "mag": 8, "reload": 1.6, "cost": 4, "chain": 2,
 	},
 	"kalle": {
 		"name": "Kalle",
@@ -104,7 +104,7 @@ const HEROES := {
 		"family": "cryo",
 		"color": Color(0.35, 0.8, 0.95),
 		"skin": Color(0.92, 0.74, 0.6),
-		"damage": 18.0, "interval": 0.6, "mag": 6, "reload": 1.5, "cost": 3,
+		"damage": 22.0, "interval": 0.6, "mag": 6, "reload": 1.5, "cost": 3,
 	},
 	"margot": {
 		"name": "Käpt'n Margot",
@@ -114,7 +114,7 @@ const HEROES := {
 		"family": "shotgun",
 		"color": Color(0.2, 0.3, 0.55),
 		"skin": Color(0.95, 0.8, 0.68),
-		"damage": 13.0, "interval": 0.85, "mag": 2, "reload": 1.4, "cost": 3, "pellets": 4,
+		"damage": 13.0, "interval": 0.85, "mag": 3, "reload": 1.4, "cost": 3, "pellets": 4,
 	},
 	"lynx": {
 		"name": "Lynx",

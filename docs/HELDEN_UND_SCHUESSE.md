@@ -648,3 +648,29 @@ Biker, Lilli und Nerd bekommen je zwei Symbiosen mit Gratis-Helden. Nur Wirkunge
 Motive fehlen noch; bis dahin zeigt die Karte beide Spezialmotive. Auftrag:
 `Vorlage_Raw/SYMBIOSEN_BIKER_LILLI_NERD_FUER_CHATGPT.md`. Probekämpfe Level 40 mit `--symbiosen=<id>` und dem
 passenden Paar: alle sechs gewonnen, keine Fehler.
+
+## Kalle, Volta und Margot gestärkt (10.12.2026)
+
+Freigegeben am 09.12.2026 („ziehe den Plan durch“). Vorschlag und Rechnung: K1+K2, V1+V2, M1.
+
+| Held | Änderung |
+|---|---|
+| Kalle | Typ Start-Held → **Start + Verstärkung** (wie Lilli: dazugerufen +30 % eigener Schaden, Team +6 %); Schaden 18 → **22** |
+| Volta | Schaden 16 → **19**, Abstand zwischen Schüssen 0,55 → **0,5 s** |
+| Käpt'n Margot | Magazin 2 → **3** Schuss (Munitionskosten je Magazin gleich) |
+
+Das Heldenfenster im Hauptmenü zeigt den Typ jetzt über `GameData.hero_type_name` (auch „Start + Verstärkung“).
+
+**Labor** (`scripts/balance-lab.py`, Level 30, 45, 65, 83, 105, 130, Profil durchschnitt, 16 Seeds, Start mit Dusty,
+der Held wird im Kampf dazugerufen). Siegquote der Kämpfe, in denen der Held dazukam:
+
+| Held | vorher | nachher | Ø Schild übrig vorher → nachher |
+|---|---|---|---|
+| Kalle | 66 % | **76 %** | 61 % → 71 % |
+| Volta | 78 % | **79 %** | 65 % → 72 % |
+| Käpt'n Margot | 74 % | **75 %** | 66 % → 68 % |
+| zum Vergleich: Brocken / Fritzi / Biker | 92 % / 90 % / 91 % | – | 84 % / 83 % / 86 % |
+
+Kalle holt deutlich auf; Volta und Margot gewinnen vor allem mehr Schild, ihre Siegquote kaum. Weitere Schritte,
+falls der Abstand zu Brocken, Fritzi und Biker kleiner werden soll: V3 (Kette 2 → 3) und M2 (Schaden je Schrotkugel 13 → 15), beide
+vorher im Labor messen.
