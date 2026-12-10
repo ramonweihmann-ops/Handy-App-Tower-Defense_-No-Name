@@ -81,6 +81,12 @@ func _fit_top() -> void:
 ## dort ist sie Teil des Hintergrunds)
 func _use_shared_nav() -> void:
 	if self is HomeScreen:
+		# die Leiste gehört hier zum Bild; nur ihre Enden bis zum Bildschirmrand ergänzen (NavBar._draw_sides)
+		if _nav_bar == null:
+			_nav_bar = NavBar.new()
+			_nav_bar.screen = self
+			_nav_bar.edges_only = true
+			place_at(_nav_bar, Rect2(0, NAV_TOP, W, H - NAV_TOP), true)
 		return
 	var own := false
 	var top := 999.0
@@ -321,22 +327,28 @@ class NavBar:
 	var screen: MockScreen
 	var badges := {}
 	var cover_from := 0.0
+	## nur die Enden in den Randstreifen zeichnen (Kampf-Bildschirm: Leiste und Knöpfe kommen dort aus dem Mockup)
+	var edges_only := false
 	var _tex: Texture2D = preload("res://ui/nav_bar.webp")
 
 	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_STOP
+		mouse_filter = Control.MOUSE_FILTER_IGNORE if edges_only else Control.MOUSE_FILTER_STOP
 
 	func _p(v: Vector2) -> Vector2:
 		return (v - Vector2(0, NAV_TOP)) * screen.s
 
 	func _draw() -> void:
 		var bg: Texture2D = screen._bg.texture if screen._bg else null
+		if edges_only:
+			_draw_sides(bg)
+			return
 		if cover_from > 0.0 and bg:
 			# Hintergrund knapp über der alten Leiste nach unten ziehen, damit deren Rand verschwindet
 			var k := bg.get_width() / W
 			var src := Rect2(0, (cover_from - 1.0) * k, bg.get_width(), 1.0)
 			draw_texture_rect_region(bg, Rect2(_p(Vector2(0, cover_from)), Vector2(size.x, 16.0 * screen.s)), src)
 		draw_texture_rect(_tex, Rect2(Vector2.ZERO, size), false)
+		_draw_sides(bg)
 		var cur := str(screen.menu.current_tab) if screen.menu else ""
 		for href in NAV_HITS:
 			if TAB_OF[href] == cur and href != "#kampf":
@@ -349,6 +361,42 @@ class NavBar:
 				var p := _p(NAV_BADGES[href])
 				draw_circle(p, 6.0 * screen.s, Color(1, 1, 1))
 				draw_circle(p, 4.0 * screen.s, Color(1.0, 0.23, 0.19))
+
+	## Schmale Streifen neben dem Mockup (Handys mit Kamera-Aussparung, MockView.FillBands): Die Leiste reicht bis zum
+	## Bildschirmrand. Ihr Eckstück (die äußersten CORNER Mockup-Punkte) rückt an den Rand, dazwischen läuft die
+	## Leiste glatt weiter; über der Leiste setzt der Hintergrund die alte Leiste des Bildes nicht fort.
+	const CORNER := 12.0
+	## Himmel im Streifen neben der runden Ecke: ab hier (knapp über der Leiste) bis unter die Ecke (Mockup-Punkte)
+	const EDGE_SKY := 770.0
+	const EDGE_TO := 790.0
+
+	func _draw_sides(bg: Texture2D) -> void:
+		if screen._fill == null or not screen._fill.seamless_sides():
+			return
+		var k := _tex.get_width() / W
+		var th := float(_tex.get_height())
+		var cw := CORNER * screen.s
+		for side in 2:
+			var gap := screen.off.x if side == 0 else screen.size.x - screen.off.x - W * screen.s
+			if gap <= 0.5:
+				continue
+			# x in der Leiste gerechnet: „outer“ ist der Bildschirmrand, „left“ die linke Kante des Streifens
+			var outer := -gap if side == 0 else size.x + gap
+			var left := -gap if side == 0 else size.x
+			if bg and screen._bg_rows.rows.is_empty():
+				# im Streifen steht sonst der gespiegelte Rand der Leiste aus dem Bild: bis unter die runde Ecke
+				# mit dem Himmel knapp über der Leiste überdecken
+				var kb := bg.get_width() / W
+				var col := 1.0 if side == 0 else bg.get_width() - 2.0
+				var from := cover_from if cover_from > 0.0 else EDGE_SKY
+				draw_texture_rect_region(bg, Rect2(left, _p(Vector2(0, from)).y, gap, (EDGE_TO - from) * screen.s),
+					Rect2(col, (from - 1.0) * kb, 1.0, 1.0))
+			# gerade Spalte der Leiste (bei CORNER) über das alte Eckstück und den Streifen ziehen …
+			var col_x := CORNER * k if side == 0 else _tex.get_width() - CORNER * k - 1.0
+			draw_texture_rect_region(_tex, Rect2(left + cw if side == 0 else left - cw, 0, gap, size.y), Rect2(col_x, 0, 1.0, th))
+			# … und das Eckstück an den Bildschirmrand setzen
+			var src_x := 0.0 if side == 0 else _tex.get_width() - CORNER * k
+			draw_texture_rect_region(_tex, Rect2(outer if side == 0 else outer - cw, 0, cw, size.y), Rect2(src_x, 0, CORNER * k, th))
 
 	func _gui_input(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:

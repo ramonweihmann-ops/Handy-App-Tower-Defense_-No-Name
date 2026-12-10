@@ -120,14 +120,16 @@ func _frame_camera() -> void:
 ## Porträt mit dem freigegebenen Entwurfsbild: kein 3D-Fenster, sondern das Bild selbst, auf den
 ## Kopf ausgeschnitten (Shader held_kopf). Augenmitte und Gesichtsbreite je Held aus FACE.
 ## Gibt false zurück, wenn es für den Helden kein Entwurfsbild gibt (dann 3D wie bisher).
+## Am 10.12.2026 nachgemessen: Fünkchen (Bild seit dem Sternenschuppen-Modell anders herum, Kopf links), Nerd, Biker
+## und Jaspa hatten geschätzte Werte und saßen deshalb links im Kartenfenster.
 const FACE := {
 	"dusty": Vector3(0.506, 0.283, 0.375), "iska": Vector3(0.55, 0.256, 0.45), "brocken": Vector3(0.755, 0.233, 0.40),
 	"volta": Vector3(0.61, 0.245, 0.41), "kalle": Vector3(0.55, 0.242, 0.46), "margot": Vector3(0.55, 0.286, 0.35),
 	"lynx": Vector3(0.475, 0.228, 0.40), "fritzi": Vector3(0.41, 0.222, 0.33), "nova": Vector3(0.50, 0.20, 0.33),
-	"pip": Vector3(0.62, 0.298, 0.40), "rollo": Vector3(0.59, 0.267, 0.42), "fuenkchen": Vector3(0.66, 0.24, 0.45),
+	"pip": Vector3(0.62, 0.298, 0.40), "rollo": Vector3(0.59, 0.267, 0.42), "fuenkchen": Vector3(0.30, 0.29, 0.45),
 	"lilli": Vector3(0.585, 0.19, 0.42),
-	"nerd": Vector3(0.6, 0.2, 0.42), "biker": Vector3(0.62, 0.2, 0.42),
-	"jaspa": Vector3(0.6, 0.2, 0.42),
+	"nerd": Vector3(0.49, 0.2, 0.42), "biker": Vector3(0.54, 0.2, 0.42),
+	"jaspa": Vector3(0.44, 0.2, 0.42),
 	"agent": Vector3(0.6, 0.2, 0.42),
 	"bello": Vector3(0.70, 0.28, 0.44),
 }

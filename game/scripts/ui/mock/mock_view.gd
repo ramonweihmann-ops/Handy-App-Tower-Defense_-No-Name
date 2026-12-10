@@ -112,6 +112,8 @@ func show_state(state_name: String) -> void:
 	_bg_rows.visible = not _bg_rows.rows.is_empty()
 	_bg.visible = not _bg_rows.visible
 	if overlay == "":
+		_fill.rows = _bg_rows.rows
+		_fill.page_h = page_h
 		_fill.texture = tex
 	for b in _buttons:
 		b.queue_free()
@@ -463,16 +465,28 @@ func place_at(c: Control, r: Rect2, front := false) -> void:
 ## Hintergrund für die Ränder, die das Mockup bei anderem Seitenverhältnis frei lässt: dasselbe Bild
 ## bildschirmfüllend, aber nur in den Streifen außerhalb des Mockups gezeichnet (nicht noch einmal unter
 ## dem ganzen Bild – das kostet auf dem Handy eine volle Bildschirmfläche pro Bild).
+## Schmale Streifen links und rechts (bis SEAMLESS des Bildschirms) setzen stattdessen den Rand des Bildes fort,
+## ohne Abdunklung: Auf Handys mit Kamera-Aussparung wird das Mockup etwas schmaler als der Bildschirm, und die
+## abgedunkelte Kopie stand dort wie ein zweiter Hintergrund hinter dem ersten (Meldung 10.12.2026).
 class FillBands:
 	extends Control
+	const SEAMLESS := 0.07
 	var texture: Texture2D:
 		set(v):
 			texture = v
 			queue_redraw()
 	var inner := Rect2()
+	## Streifen-Hintergrund (RowBands): [[oben, unten, Lage im Bild, Höhe im Bild], …] in Mockup-Punkten, leer = ganzes Bild
+	var rows: Array = []
+	var page_h := H
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	## Sind die Streifen links und rechts so schmal, dass der Bildrand einfach weiterlaufen kann?
+	func seamless_sides() -> bool:
+		var gap := maxf(inner.position.x, size.x - inner.end.x)
+		return inner.size != Vector2.ZERO and gap > 0.5 and gap <= size.x * SEAMLESS
 
 	func _draw() -> void:
 		if texture == null or size.x <= 0.0 or size.y <= 0.0:
@@ -481,6 +495,7 @@ class FillBands:
 		var k := maxf(size.x / ts.x, size.y / ts.y)
 		var cover := Rect2((size - ts * k) * 0.5, ts * k)
 		var bands: Array[Rect2] = []
+		var seamless := seamless_sides()
 		if inner.size == Vector2.ZERO:
 			bands.append(Rect2(Vector2.ZERO, size))
 		else:
@@ -488,12 +503,60 @@ class FillBands:
 				_draw_top(ts, inner.position.y + 1.0)
 			if inner.end.y < size.y - 0.5:
 				bands.append(Rect2(0, inner.end.y - 1.0, size.x, size.y - inner.end.y + 1.0))
-			if inner.position.x > 0.5:
-				bands.append(Rect2(0, inner.position.y, inner.position.x + 1.0, inner.size.y))
-			if inner.end.x < size.x - 0.5:
-				bands.append(Rect2(inner.end.x - 1.0, inner.position.y, size.x - inner.end.x + 1.0, inner.size.y))
+			if seamless:
+				_draw_sides(ts)
+			else:
+				if inner.position.x > 0.5:
+					bands.append(Rect2(0, inner.position.y, inner.position.x + 1.0, inner.size.y))
+				if inner.end.x < size.x - 0.5:
+					bands.append(Rect2(inner.end.x - 1.0, inner.position.y, size.x - inner.end.x + 1.0, inner.size.y))
 		for b in bands:
 			draw_texture_rect_region(texture, b, Rect2((b.position - cover.position) / k, b.size / k))
+
+	## Schmale Streifen links und rechts: den Bildrand gespiegelt fortsetzen (bei Streifen-Hintergründen je Streifen),
+	## Kante an Kante ohne Sprung, damit Himmel und Planeten bis zum Bildschirmrand laufen. Gespiegelt werden nur die
+	## äußersten EDGE Mockup-Punkte, bei breiteren Streifen hin und her: Knöpfe und Felder, die im Bild weiter innen
+	## liegen, erscheinen so nie doppelt. (Die Randspalte bloß zu verlängern zieht Planeten zu Schlieren.)
+	const EDGE := 8.0
+
+	func _draw_sides(ts: Vector2) -> void:
+		var undim := Color(1.0 / modulate.r, 1.0 / modulate.g, 1.0 / modulate.b, 1.0)
+		var parts: Array = []   # [oben auf dem Bildschirm, Höhe, oben im Bild, Höhe im Bild]
+		if rows.is_empty():
+			parts.append([inner.position.y, inner.size.y, 0.0, ts.y])
+		else:
+			var kx := ts.x / W
+			var sc := inner.size.y / page_h
+			for r in rows:
+				var y0 := float(r[0])
+				var y1 := float(r[1])
+				var src_y := float(r[2]) if r.size() > 2 else y0
+				var src_h := float(r[3]) if r.size() > 3 else y1 - y0
+				parts.append([inner.position.y + y0 * sc, (y1 - y0) * sc, src_y * kx, src_h * kx])
+		var px := inner.size.x / W        # Bildschirmpunkte je Mockup-Punkt
+		var tw := EDGE * ts.x / W         # Breite des Randstücks im Bild
+		var step := EDGE * px             # … und auf dem Bildschirm
+		for side in 2:
+			var gap := inner.position.x if side == 0 else size.x - inner.end.x
+			if gap <= 0.5:
+				continue
+			var n := int(ceil(gap / step))
+			for i in n:
+				# Stück i liegt i Schritte außerhalb des Mockups; gerade Stücke gespiegelt, ungerade wie im Bild
+				var flip := i % 2 == 0
+				var near := (inner.position.x - i * step) if side == 0 else (inner.end.x + i * step)
+				var dir := -1.0 if side == 0 else 1.0
+				# x-Achse des Stücks: 0 = Bildrand (Spalte 0 bzw. die letzte), step = EDGE Punkte weiter innen
+				var origin := near if flip else near + dir * step
+				var sx := -1.0 if flip else 1.0
+				draw_set_transform(Vector2(origin, 0), 0.0, Vector2(sx, 1))
+				var src_x := 0.0 if side == 0 else ts.x - tw
+				for p in parts:
+					if side == 0:
+						draw_texture_rect_region(texture, Rect2(0, p[0], step + 0.5, p[1]), Rect2(src_x, p[2], tw, p[3]), undim)
+					else:
+						draw_texture_rect_region(texture, Rect2(-step - 0.5, p[0], step + 0.5, p[1]), Rect2(src_x, p[2], tw, p[3]), undim)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	## Streifen über dem Mockup (Kamera-Aussparung, MockView.safe_top): die oberste Bildzeile nach oben verlängern,
 	## damit der Hintergrund dort einfach weiterläuft. Nicht das Bild selbst, sonst stünde die Kopfleiste des

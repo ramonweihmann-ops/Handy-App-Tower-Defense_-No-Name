@@ -13,7 +13,9 @@ const PART := "res://ui/helden_v2/%s.webp"
 const SHARD := preload("res://ui/ueberleben/sternensplitter.webp")
 ## Augenmitte im Kartenbild (Anteil der Breite), wo die Figur sonst angeschnitten wäre: Brocken trägt den
 ## Raketenwerfer links über der Schulter, sein Gesicht sitzt weit rechts im Bild (Rückmeldung 26.11.)
-const CARD_FACE_X := {"brocken": 0.62}
+## Fünkchen und Rollo haben den Kopf seitlich an der Figur: Dort wird die ganze Figur mittig gesetzt statt der Augen
+## (Meldung 10.12.: Fünkchen saß weit links im Fenster)
+const CARD_FACE_X := {"brocken": 0.62, "fuenkchen": 0.35, "rollo": 0.55}
 ## Bänder (Breite, Höhe) und Lage des ersten Bands
 const BANNER_TOP := 32.0
 const BANNER_OK := Vector2(316.5, 50.1)
