@@ -32,6 +32,8 @@ func _run() -> bool:
 			if save.account != "normal":
 				save.switch_account("normal")
 			save.reset()
+			# Das Tagesangebot kann sich beim Start schon geöffnet haben (erstes Öffnen am Tag)
+			m.close_all_boards()
 			save.data["gold"] = 5000
 			save.data["gems"] = 500
 			save.data["stars"] = 3

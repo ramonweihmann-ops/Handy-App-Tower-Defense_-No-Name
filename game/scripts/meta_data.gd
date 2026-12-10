@@ -493,8 +493,9 @@ const TEST_OFFERS := {
 		"items": [{"type": "gems", "amount": 750}, {"type": "cards", "amount": 60}]},
 	"volta": {"name": "Champion-Angebot Volta", "price": "9,99 €", "limit": "once", "unlock": "volta",
 		"items": [{"type": "gems", "amount": 300}, {"type": "cards", "amount": 30}]},
-	"kartentruhe": {"name": "Tagesangebot", "price": "4,99 €", "limit": "daily",
-		"items": [{"type": "cards", "amount": 80}, {"type": "gold", "amount": 5000}, {"type": "gems", "amount": 100}]},
+	# Tagesangebot: Preis und Inhalt wechseln je Tag nach dem Monatsplan (daily_deal_tier, DAILY_DEAL_TIERS)
+	"kartentruhe": {"name": "Tagesangebot", "price": "1,99 €", "limit": "daily",
+		"items": [{"type": "cards", "amount": 40}, {"type": "gold", "amount": 3000}, {"type": "gems", "amount": 50}]},
 	# Starterpaket: einmal holen, dann an drei Tagen je eine Belohnung (STARTER_DAYS)
 	"starter": {"name": "Starterpaket Brocken", "price": "1,99 €", "limit": "starter", "unlock": "brocken"},
 }
@@ -508,6 +509,10 @@ const STARTER_DAYS := [
 
 ## Angebot der Testphase zu seinem Kürzel (auch die Edelstein-Pakete paket0 … paket5); leer = gibt es nicht
 static func test_offer(id: String) -> Dictionary:
+	if id == "kartentruhe":
+		var deal: Dictionary = TEST_OFFERS[id].duplicate(true)
+		deal.merge(DAILY_DEAL_TIERS[daily_deal_tier()], true)
+		return deal
 	if TEST_OFFERS.has(id):
 		return TEST_OFFERS[id]
 	if id.begins_with("paket") and id.length() == 6 and id.right(1).is_valid_int():
@@ -517,6 +522,74 @@ static func test_offer(id: String) -> Dictionary:
 			return {"name": "%s Edelsteine" % dots(int(pack["gems"])), "price": str(pack["price"]), "limit": "daily",
 				"first_double": true, "items": [{"type": "gems", "amount": int(pack["gems"])}]}
 	return {}
+
+
+## Tagesangebot (Entscheidung des Nutzers vom 10.12.2026): immer ein kleiner Kauf, mal 1,99 €, mal 2,99 €.
+## Der Preis hängt nur vom Tag ab, nie vom Spieler: Alle sehen am selben Tag dasselbe Angebot. Jeder Inhalt ist
+## etwa 1,4× so viel wert wie ein Edelstein-Paket zum gleichen Geld (1 Karte ≈ 2, 5.000 Gold = 250 Edelsteine).
+const DAILY_DEAL_TIERS := [
+	{"price": "1,99 €", "items": [{"type": "cards", "amount": 40}, {"type": "gold", "amount": 3000}, {"type": "gems", "amount": 50}]},
+	{"price": "2,99 €", "items": [{"type": "cards", "amount": 60}, {"type": "gold", "amount": 5000}, {"type": "gems", "amount": 80}]},
+]
+
+
+## Monatsplan des Tagesangebots: Stufe (Index in DAILY_DEAL_TIERS) für jeden Tag des Monats. Jeder Monat wird
+## mit Jahr und Monat als Startwert neu gemischt, also auf jedem Gerät gleich und ohne Server. Etwa ⅓ der Tage
+## kosten 2,99 €; höchstens 2 Tage am Stück 2,99 € und höchstens 3 Tage am Stück 1,99 €.
+static func daily_deal_plan(year: int, month: int) -> Array:
+	var cache_key := year * 100 + month
+	if not _deal_plans.has(cache_key):
+		_deal_plans[cache_key] = _make_deal_plan(year, month)
+	return _deal_plans[cache_key]
+
+
+## Schon gemischte Monate (das Mischen braucht ein paar Hundert Versuche, der Shop fragt oft)
+static var _deal_plans := {}
+
+
+static func _make_deal_plan(year: int, month: int) -> Array:
+	var n := days_in_month(year, month)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = year * 100 + month
+	for attempt in 20000:
+		var days: Array = []
+		for k in n:
+			days.append(1 if k < n / 3 else 0)
+		for k in range(n - 1, 0, -1):   # Mischen (Fisher-Yates)
+			var j := rng.randi_range(0, k)
+			var t = days[k]
+			days[k] = days[j]
+			days[j] = t
+		if _deal_runs_ok(days):
+			return days
+	# Ersatz, falls das Mischen nie passt (kommt praktisch nicht vor): 1,99 · 1,99 · 2,99 im Wechsel
+	var fixed: Array = []
+	for k in n:
+		fixed.append(1 if k % 3 == 2 else 0)
+	return fixed
+
+
+static func _deal_runs_ok(days: Array) -> bool:
+	var run := 0
+	for k in days.size():
+		run = run + 1 if k > 0 and days[k] == days[k - 1] else 1
+		if run > (2 if days[k] == 1 else 3):
+			return false
+	return true
+
+
+## Stufe des Tagesangebots an einem Tag („JJJJ-MM-TT“, leer = heute)
+static func daily_deal_tier(date: String = "") -> int:
+	if date == "":
+		date = Time.get_date_string_from_system()
+	var p := date.split("-")
+	return int(daily_deal_plan(int(p[0]), int(p[1]))[int(p[2]) - 1])
+
+
+static func days_in_month(year: int, month: int) -> int:
+	if month == 2:
+		return 29 if (year % 4 == 0 and year % 100 != 0) or year % 400 == 0 else 28
+	return 30 if month in [4, 6, 9, 11] else 31
 
 
 ## Gold-Shop: zwei Gratis-Pakete am Tag, dann Gold gegen Edelsteine

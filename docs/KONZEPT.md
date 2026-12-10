@@ -377,9 +377,13 @@ stehen, damit Tester sehen, was ein Angebot später kosten soll; in der Erfolgsm
   Champion-Angebote Lynx und Volta, Level-10-Geschenkpaket, Starterpaket Brocken (Tag 1 sofort, Tag 2
   und 3 an den folgenden Tagen). **Einmal am Tag:** jedes Edelstein-Paket (beim ersten Mal doppelt),
   Talentstern-Angebot, Tagesangebot (früher „Kartentruhe“).
-- **Tagesangebot** (vom Nutzer am 10.12.2026 festgelegt): Das Kartenpaket (4,99 €, 80 Karten, 5.000 Gold,
-  100 Edelsteine) öffnet sich beim ersten Öffnen der App am Tag von selbst – nicht während der Einführung
-  für neue Spieler und nicht, wenn es heute schon gekauft wurde.
+- **Tagesangebot** (vom Nutzer am 10.12.2026 festgelegt): Das Kartenpaket öffnet sich beim ersten Öffnen der
+  App am Tag von selbst – nicht während der Einführung für neue Spieler und nicht, wenn es heute schon gekauft
+  wurde. Es ist immer ein kleiner Kauf: an etwa ⅔ der Tage 1,99 € (40 Karten, 3.000 Gold, 50 Edelsteine), an
+  etwa ⅓ 2,99 € (60 Karten, 5.000 Gold, 80 Edelsteine), jeweils rund 1,4× so viel wert wie ein Edelstein-Paket.
+  Der Preis hängt nur vom Tag ab, nie vom Spieler oder davon, was jemand schon bezahlt hat. Jeden Monat wird
+  neu gemischt (Startwert Jahr und Monat, auf jedem Gerät gleich): höchstens 2 Tage am Stück 2,99 €, höchstens
+  3 Tage am Stück 1,99 € (`MetaData.daily_deal_plan`).
 - **Preise ohne Mockup-Vorgabe**, vom Nutzer am 07.12.2026 festgelegt: Prime 2,99 € für 30 Tage ohne
   automatische Verlängerung (also kein Abo), Premium-Pass 4,99 € je Saison.
 - **Premium-Pass:** Stufen, die schon abgeholt sind, bekommen ihre Premium-Belohnung nachträglich.

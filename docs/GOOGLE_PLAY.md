@@ -50,7 +50,8 @@ fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Star
 - **Prime-Karte im Shop** (entschieden am 09.12.2026): Im geschlossenen Test bleibt „Keine Werbung + 5 Vorteile“.
   Vor dem offenen Verkauf muss dort „5 Vorteile jeden Tag“ stehen.
 - **Echtes Bezahlen** gibt es noch nicht: Käufe bleiben geschenkt („Testphase: Alle Käufe sind geschenkt.“). Für den
-  geschlossenen Test ist das in Ordnung, für den offenen Verkauf nicht.
+  geschlossenen Test ist das in Ordnung, für den offenen Verkauf nicht. Das Tagesangebot braucht dann zwei
+  Produkte in der Play-Konsole (1,99 € und 2,99 €); welches gilt, sagt der Monatsplan (`MetaData.daily_deal_tier`).
 - **Store-Eintrag:** Spielbilder, Beschreibung, Datenschutzerklärung, Angaben zu Daten und Alterseinstufung.
   **Titelbild fertig** (freigegeben am 09.12.2026: Raumstadt, alle drei Helden hinter dem Schild, zwei Schüsse):
   `Vorlage_Raw/Store_Titelbild_v1/titelbild_1024x500.png` für Google Play (1024 × 500, PNG ohne Transparenz, sRGB,

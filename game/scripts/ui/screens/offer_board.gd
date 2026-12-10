@@ -12,6 +12,8 @@ var offer := ""
 var timer_text := ""
 ## Vorsatz vor der Restzeit (z. B. „Nur heute · “)
 var timer_prefix := ""
+## Preis, wie er im Mockup steht, wenn das Angebot heute einen anderen Preis hat ("" = wie im Angebot)
+var mock_price := ""
 ## Länge eines Angebotszeitraums in Stunden (ab Mitternacht gezählt); 24 = endet um Mitternacht
 var period_hours := 24
 
@@ -25,8 +27,9 @@ func bind() -> void:
 		set_text(timer_text, timer_prefix + time_left())
 	var price := str(MetaData.test_offer(offer).get("price", ""))
 	if price != "":
-		set_text(price, price_text())
-		var btn := button(price)
+		var key := mock_price if mock_price != "" else price
+		set_text(key, price_text())
+		var btn := button(key)
 		if btn:
 			btn.modulate.a = 1.0 if Save.gift_block(offer) == "" else 0.55
 

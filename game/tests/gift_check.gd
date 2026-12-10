@@ -127,10 +127,25 @@ func _run() -> void:
 	got = Save.gift_take("volta")
 	_check(got.size() == 2 and Save.data["unlocked"].count("volta") == 1, "Volta doppelt freigeschaltet")
 
-	# Kartentruhe: einmal am Tag
+	# Tagesangebot: einmal am Tag, Preis und Inhalt nach dem Monatsplan
 	cards = _cards()
+	var deal: Dictionary = MetaData.DAILY_DEAL_TIERS[MetaData.daily_deal_tier()]
+	_check(MetaData.test_offer("kartentruhe")["price"] == deal["price"], "Tagesangebot: falscher Preis für heute")
 	Save.gift_take("kartentruhe")
-	_check(_cards() == cards + 80 and Save.gift_block("kartentruhe") == "today", "Kartentruhe falsch verbucht")
+	_check(_cards() == cards + _sum(deal["items"], "cards") and Save.gift_block("kartentruhe") == "today", "Tagesangebot falsch verbucht")
+	# Monatsplan: für alle gleich (gleicher Startwert = gleicher Plan), etwa ⅓ der Tage 2,99 €,
+	# höchstens 2 Tage am Stück 2,99 € und 3 Tage am Stück 1,99 €
+	var plan_ok := MetaData.daily_deal_plan(2027, 1) == MetaData.daily_deal_plan(2027, 1)
+	var differs := false
+	for y in range(2026, 2036):
+		for mo in range(1, 13):
+			var plan := MetaData.daily_deal_plan(y, mo)
+			var n := MetaData.days_in_month(y, mo)
+			plan_ok = plan_ok and plan.size() == n and plan.count(1) == n / 3 and MetaData._deal_runs_ok(plan)
+			differs = differs or plan != MetaData.daily_deal_plan(2027, 1)
+	_check(plan_ok and differs, "Monatsplan des Tagesangebots hält die Regeln nicht ein")
+	_check(MetaData.days_in_month(2028, 2) == 29 and MetaData.days_in_month(2027, 2) == 28, "Februar falsch")
+	print("GIFT tagesangebot heute ", deal["price"], " plan ", plan_ok)
 
 	# Starterpaket: drei Tage, je Tag eine Belohnung, Brocken kommt mit
 	_check(Save.starter_days() == 0 and not Save.hero_unlocked("brocken"), "Starterpaket startet nicht bei null")

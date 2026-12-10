@@ -532,7 +532,9 @@ func _gift_state(v: MockView, key: String, id: String) -> void:
 	for t in v.texts_of_button(int(b.info["i"])):
 		# nur der Preis (bei Prime bleibt der Knopftext „JETZT BEITRETEN“)
 		if str(t["text"]).ends_with("€"):
-			v.set_text(int(t["i"]), {"once": "GEHOLT", "today": "MORGEN", "active": "AKTIV"}.get(block, str(t["text"])))
+			# Tagesangebot: Preis wechselt je Tag (MetaData.daily_deal_tier), sonst der Preis aus dem Mockup
+			var price := str(MetaData.test_offer(id).get("price", t["text"])) if id == "kartentruhe" else str(t["text"])
+			v.set_text(int(t["i"]), {"once": "GEHOLT", "today": "MORGEN", "active": "AKTIV"}.get(block, price))
 
 
 # --- Hilfen --------------------------------------------------------------------------------
