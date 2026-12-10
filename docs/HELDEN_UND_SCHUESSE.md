@@ -674,3 +674,5 @@ der Held wird im Kampf dazugerufen). Siegquote der Kämpfe, in denen der Held da
 Kalle holt deutlich auf; Volta und Margot gewinnen vor allem mehr Schild, ihre Siegquote kaum. Weitere Schritte,
 falls der Abstand zu Brocken, Fritzi und Biker kleiner werden soll: V3 (Kette 2 → 3) und M2 (Schaden je Schrotkugel 13 → 15), beide
 vorher im Labor messen.
+
+**Entscheidung des Nutzers (10.12.2026):** Über 75 % reicht; V3 und M2 werden nicht eingebaut.

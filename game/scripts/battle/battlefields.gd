@@ -43,7 +43,7 @@ const FIELDS := {
 	# Schlangenhöhle (Vorlage_Raw/Schlangenhoehle_v1, geliefert 27.11.2026): Planet 16, Level 151–160, im Spiel seit 30.11.2026
 	"snake_cave": {"name": "Schlangenhöhle", "file": "res://fields/snake_cave.webp", "fallback": "black_hole", "rim": Color(1.0, 0.45, 0.9), "accent": Color("#e86ae0"), "dark": Color("#7a2a8a"),
 		"desc": "Tief im Dunkelkristall winden sich steinerne Schlangen. Hier herrschen Königin und Zauberin."},
-	# Wüste (Vorlage_Raw/Wueste_Planet_v1, geliefert 09.12.2026): Bild, Symbol und Mauer liegen bereit. Planet 17
+	# Wüste (Vorlage_Raw/Wueste_Planet_v1, geliefert 09.12.2026): Bild, Symbol und Mauer vom Nutzer freigegeben (10.12.). Planet 17
 	# (Level 161–170) wird sie, sobald Monster, Bosse (Mumie, Sandkoloss) und Freigabe da sind; bis dahin nur über
 	# die Testkarte und den Labor-Schalter --feld=desert_dunes zu sehen.
 	"desert_dunes": {"name": "Wüste", "file": "res://fields/desert_dunes.webp", "fallback": "desert_outpost", "rim": Color(1.0, 0.78, 0.4), "accent": Color("#3a6ae8"), "dark": Color("#a8641a"),
