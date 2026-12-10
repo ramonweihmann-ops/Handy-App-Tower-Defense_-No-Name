@@ -261,8 +261,17 @@ func _split_rail() -> void:
 	for r in _bg_rows.rows:
 		if float(r[0]) <= SHIELD_FRAME.position.y and float(r[1]) > SHIELD_FRAME.position.y:
 			_shield_src = (float(r[2]) if r.size() > 2 else float(r[0])) + SHIELD_FRAME.position.y - float(r[0])
-	_bg_rows.rows = _rows_rail
+	_set_rows(_rows_rail)
+
+
+## Bildstreifen der Anzeige setzen; die Randstreifen links/rechts (FillBands) bekommen dieselben, sonst zeigen sie
+## die alte Mauerleiste mit ihren grauen Endstücken neben der Mauer (Meldung 10.12.2026)
+func _set_rows(rows: Array) -> void:
+	_bg_rows.rows = rows
 	_bg_rows.queue_redraw()
+	if _fill:
+		_fill.rows = rows
+		_fill.queue_redraw()
 
 
 func _cut_rows(src_rows: Array, top: float, remember: bool) -> Array:
@@ -355,8 +364,7 @@ func _field_wall() -> Texture2D:
 	elif f != "" and ResourceLoader.exists("res://ui/mauern/%s.webp" % f):
 		_wall_tex = load("res://ui/mauern/%s.webp" % f)
 	if not _rows_rail.is_empty():
-		_bg_rows.rows = _rows_wall if _wall_tex else _rows_rail
-		_bg_rows.queue_redraw()
+		_set_rows(_rows_wall if _wall_tex else _rows_rail)
 	return _wall_tex
 
 
