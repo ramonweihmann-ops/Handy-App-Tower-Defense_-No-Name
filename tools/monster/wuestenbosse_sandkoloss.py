@@ -1,26 +1,25 @@
 # Wüstenwelt, großer Boss „Sandkoloss“ (Neubau nach der Vorlage Vorlage_Raw/Wuestenbosse_Referenz_v1:
 # grosser_boss_ansichten.png – die große Hauptansicht links bestimmt Silhouette, Proportionen und Farben –,
 # grosser_boss_details.png und BLENDER_HINWEISE.txt, Abschnitte GROSSER BOSS, MATERIALIEN, ANIMATION, KAMERAS).
-#   Steinriese aus dunkelbraunem, grob facettiertem Stein, präsenter Oberkörper (alles über dem Becken um GROW
-#   vergrößert, Arme und Beine behalten ihre Größe), riesige Unterarme und Fäuste. Ein echter Steinbauch verbindet Brust
-#   und Becken und füllt den Gürtel; davor zwei Reihen gewölbter Bauchplatten. Kopf zwischen den Schultern, Gesicht und
-#   Augen ganz über dem Schalrand. Dunkle Gesichtsmulde mit gelben Augen; darüber als Braue eine hohe sandfarbene
-#   Stirnplatte mit großer orangegelber Raute, seitlich je ein nach oben und außen gebogenes Horn; dahinter drei hohe
-#   dunkle Fortsätze (der mittlere am höchsten). Ockerfarbener Schal als EINE gewickelte Stoffhülle (Cowl): oben eng
-#   am Kopf knapp unter den Augen, nach unten bauchig und fallend, der Saum läuft mit Luft tangential auf Brust,
-#   Schultern und Tuch aus (keine Krempe); zwei schräge Wickelfalten, vorn ein tiefer, breiter V-Saum mit gerissenen
-#   Zipfeln, im Nacken hoch und eng. Darunter das rostrote Tuch: aus der Körperfläche (Schulterkugeln, Brust, Rücken)
-#   im festen Abstand abgeleitet, fällt über die Schulterrundung und hängt am Rand senkrecht; rechts länger und
-#   dicker mit zwei Faltenrücken schräg über die Brust, ausgefranster Saum. An der Hüfte von innen nach außen: Rumpf,
-#   ockerfarbene Zackenschürze (seitlich über den Beinen kürzer), roter Lappen mit hellem Farbrand (vorn und
-#   hinten, liegt an der Schürze an und hängt darunter gerade), braunes Gürtelband, Schnalle mit Raute (Gürtel,
-#   Schnalle und Lappen starr am Becken). Unterarme aus drei facettierten Steinbändern (Sand, Beige, Sand), dazwischen
-#   und der Faust eine gezackte Leuchtfuge; runde Findlingsfäuste. Unterarm, Fuge und Faust werden rechts gebaut und
-#   links als genaues Spiegelbild übernommen (die linken Armknochen haben eine um 180 Grad gedrehte Rolle, siehe
-#   mirror_hand_roll). Beine in derselben Bauart wie die Unterarme: drei massive Steinringe direkt aufeinander (ocker
-#   unten am breitesten, hell zurückgesetzt, ocker), breit gefast, obere Fase heller, untere dunkler, je zwei
-#   ausgebrochene Ecken und eine dunkle Rissfuge, starr am Unterschenkel; darin das dunkle Steinbein. Facettierte
-#   Blockfüße mit Kerbe und Abplatzern, zwei verschiedenen Zehensteinen und Fersenstein.
+#   Stand 6 (weicher, nach Kommentar zu Stand 5c). Steinriese aus dunkelbraunem Stein, präsenter Oberkörper (alles
+#   über dem Becken um GROW vergrößert, Arme und Beine behalten ihre Größe), riesige Unterarme und Fäuste.
+#   Rumpf: EIN glattes Netz von den Schultern bis in den Gürtel (build_torso); Brust- und Bauchmuskeln sind flache
+#   Kissen im selben Netz (TORSO_PADS), keine aufgesetzten Platten. Kopf zwischen den Schultern, dunkle Gesichtsmulde
+#   mit gelben Augen. Krone (build_head): Stirnreif mit heller Leiste, große Stirnraute mit breitem hellem Rahmen und
+#   leuchtendem, facettiertem Stein (oben „Leuchten“, unten „Leuchten_tief“) samt Leuchtfeld dahinter, je Seite zwei
+#   Flügelplatten mit Kerbe und ein nach innen gebogenes Horn, hinten zwei Fortsätze, in der Mitte ein hoher dunkler
+#   Dorn. Ockerfarbener Schal (cowl): lockerer dicker Wurf aus drei weichen Wülsten, die schräg umeinander laufen,
+#   weite Öffnung um den Kopf, vorn ein runder Bogen auf der Brust (kein V, keine Zacken). Darunter das rostrote Tuch
+#   als dicke Lage mit Wulstrücken (tuch): rechte Schulter hoher Wulst, fällt schräg über die Brust, hinten gezackter
+#   Saum; unter dem Tuch auf der Brust ockerfarbene Kragenzipfel. An der Hüfte von innen nach außen: Rumpf,
+#   ockerfarbene Schürze (runde Schulter unter dem Gürtel, fällt dann fast senkrecht, weicher Zackensaum), roter
+#   Lappen mit hellem Farbrand (vorn und hinten), braunes Gürtelband, Schnalle mit Raute (Gürtel, Schnalle und Lappen
+#   starr am Becken). Unterarme aus drei facettierten Steinbändern (Sand, Beige, Sand), dazwischen und der Faust eine
+#   gezackte Leuchtfuge; runde Findlingsfäuste. Unterarm, Fuge und Faust werden rechts gebaut und links als genaues
+#   Spiegelbild übernommen (die linken Armknochen haben eine um 180 Grad gedrehte Rolle, siehe mirror_hand_roll).
+#   Beine: drei gewickelte Bänder als EIN weiches Netz je Bein (leg_bands; ocker unten am breitesten, hell, ocker),
+#   runde Kanten, kleiner Absatz mit Kehle statt Schattenfuge, leicht keilförmig geneigt, starr am Unterschenkel;
+#   darin das dunkle Steinbein. Facettierte Blockfüße mit Kerbe und Abplatzern, Zehensteinen und Fersenstein.
 #   Lagenregel (docs/MONSTER_EINBAU.md, „Lagen immer prüfen“): jede Lage liegt mit Luft über der darunter. Mit
 #   PRUEFEN=1 zählt das Skript Flächenpaare verschiedener Teile, die sich schneiden (BVHTree.overlap), in Ruhe und in
 #   Bildern von Walk, Attack und Run; erlaubte Ansatzstellen stehen in ANSATZ. SC_MASS=1 gibt die Maße der Teile in
@@ -33,11 +32,16 @@
 # und Platten am jeweiligen Glied, das Tuch über den Schultern teils am Oberarm, damit das Heben der Fäuste es nicht
 # durchstößt). Arme gekürzt und abgespreizt, Ellenbogen nach außen; im Angriff die Oberarme weiter vom Rumpf; Fußspitzen
 # in allen Clips gerade nach vorn (2 Grad nach außen).
-# Leuchten (Augen, Handgelenke) hat ein eigenes Material „Leuchten“ (Stärke im Spiel anpassbar).
+# Leuchten (Augen, Handgelenke, Stirnstein) hat ein eigenes Material „Leuchten“ (Stärke im Spiel anpassbar); die
+# unteren Facetten des Stirnsteins und sein Leuchtfeld haben das dunklere „Leuchten_tief“.
+# Diagnose zusätzlich: TEILE=1 (Dreiecke je Teil), SC_BONES=1 (Knochenlagen).
 # Aufruf: blender -b -P tools/monster/wuestenbosse_sandkoloss.py -- wueste_sandkoloss <ziel.glb>
 import os, sys
 sys.dont_write_bytecode = True                  # keine .pyc-Dateien im Repo hinterlassen
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _HERE)
+if not os.path.exists(os.path.join(_HERE, "kantig.py")):   # Arbeitskopie außerhalb des Repos: Baukasten aus dem Repo
+    sys.path.insert(0, os.environ.get("MONSTER_TOOLS", "/home/user/Handy-App-Tower-Defense_-No-Name/tools/monster"))
 import kantig
 from kantig import *
 from tempelplanet import tslab, rigid, finish_armor
@@ -77,6 +81,8 @@ def sand_tones():
         "leder": tone("Leder", (0.5, 0.27, 0.13), kind="haut", var=0.05, edge=0.14, ao=0.3, shade=(0.22, 0.11, 0.07)),
         "edel": tone("Edelstein", (1.0, 0.72, 0.1), kind="glanz", var=0.03, edge=0.32, ao=0.12, shade=(0.88, 0.42, 0.02)),
         "glut": look("Leuchten", (1.0, 0.82, 0.2), rough=0.4, emit=(1.0, 0.76, 0.14), strength=2.4),
+        # tieferes Orange für die Fassung der Rauten und die unteren Facetten (Runde 6: Rauten leuchten wie in der Vorlage)
+        "glut_tief": look("Leuchten_tief", (1.0, 0.5, 0.08), rough=0.4, emit=(1.0, 0.42, 0.04), strength=2.0),
     }
 
 
@@ -286,7 +292,7 @@ TW_UP, TW_Z0, TW_ZS = 0.2, 0.05, 0.1
 def tuch_w(co):
     """rotes Tuch: Grundgewichte wie die Brust; der Fall über der Schulterkugel geht ganz mit dem Oberarm (sonst
     stößt der gehobene Arm hindurch), zum Schal hin weich auslaufend; vorn die Schärpe bleibt am Rumpf"""
-    w = chest_w(co)
+    w = body_w(co)
     side = "Left" if co.x > 0 else "Right"
     d = (co - JOINT[side]).length
     reach, soft, x0, xs, y0, ys = TW
@@ -299,6 +305,12 @@ def tuch_w(co):
         w["mixamorig:%sArm" % side] = w.get("mixamorig:%sArm" % side, 0) + k
         w["mixamorig:%sShoulder" % side] = w.get("mixamorig:%sShoulder" % side, 0) + up
     return w
+
+
+def body_w(co):
+    """Gewichte von Brust und Bauch (ein Netz) – auch für die Lagen, die darauf liegen (Zipfel, Tuch): gleiche
+    Gewichte heißt keine Bewegung gegeneinander"""
+    return chest_w(co) if co.z >= 1.04 else belly_w(co)
 
 
 def chest_w(co):
@@ -476,37 +488,39 @@ def facet_limb(name, a, b, radii, n=7, seed=0, jitter=0.1, bevel=0.025):
     return hull(name, pts, bevel)
 
 
-# Rumpfquerschnitte (z, rx, ry, dy) – auch für Tuch und Band, die darauf liegen
-CHEST = [(1.41, 0.2, 0.17, 0.03), (1.36, 0.34, 0.23, 0.02), (1.25, 0.45, 0.29, 0.02), (1.08, 0.48, 0.32, 0.0), (0.95, 0.4, 0.29, -0.01)]
-
-
 KX = 0.11         # Beine weiter außen als die Knochen (breiter Stand)
 
 
-# Bauch (z, rx, ry, dy): oben in der Brust, vorn gewölbt, im Gürtel knapp innerhalb (Gürtel innen etwa 0,365 x 0,275)
-BELLY = [(1.07, 0.45, 0.31, -0.01), (0.99, 0.43, 0.315, -0.02), (0.93, 0.405, 0.3, -0.018), (0.885, 0.352, 0.262, -0.008),
-         (0.87, 0.232, 0.158, 0.0), (0.83, 0.225, 0.15, 0.0)]
+# Rumpf (Runde 6, Kommentar: „Die Bauchmuskeln sind etwas steif und sehen aus wie aufgeklebte Platten“): Brust und
+# Bauch sind EIN weich modellierter Steinkörper; Brust- und Bauchmuskeln sind flache Kissen IN dieser Fläche mit runden
+# Schultern und flachen Fugen (nichts ist aufgesetzt, nichts hat einen eigenen helleren Ton). Vorn zwei Brustkissen
+# und zwei Reihen mit je vier Bauchkissen, in der Mitte eine durchgehende Rinne; hinten zwei Reihen Rückenkissen
+# beiderseits der Wirbelrinne. Querschnitte (z, rx, ry, dy) von oben nach unten: oben schmal im Schal, Brust am
+# breitesten, Bauch vorn leicht gewölbt, im Gürtel knapp innerhalb seiner Innenseite, darunter schlank (dort liegen
+# Schürze und Lappen in eigenen Lagen).
+TORSO = [(1.41, 0.2, 0.17, 0.03), (1.36, 0.325, 0.23, 0.02), (1.3, 0.392, 0.262, 0.02), (1.245, 0.445, 0.29, 0.02),
+         (1.21, 0.465, 0.3, 0.014), (1.1, 0.478, 0.318, 0.0), (1.07, 0.468, 0.316, -0.006), (1.042, 0.457, 0.315, -0.012),
+         (1.0, 0.442, 0.315, -0.02), (0.975, 0.43, 0.31, -0.02), (0.95, 0.418, 0.304, -0.019), (0.92, 0.399, 0.29, -0.015),
+         (0.895, 0.376, 0.27, -0.009), (0.872, 0.3, 0.2, 0.0), (0.83, 0.225, 0.15, 0.0)]
+# Spalten (Winkel, 0 = vorn; gespiegelt): Fugen bei 0, 33 und 58 Grad, Kissenschultern daneben; hinten Wirbelrinne
+TORSO_A = (0.0, 8.0, 25.0, 33.0, 41.0, 51.0, 58.0, 74.0, 92.0, 110.0, 126.0, 138.0, 155.0, 171.0, 180.0)
+# Kissen: (Winkel von, bis, z von, bis, Höhe) – je Körperseite
+TORSO_PADS = ((0.0, 58.0, 1.07, 1.245, 0.025),                                       # Brust
+              (0.0, 33.0, 0.975, 1.07, 0.021), (33.0, 58.0, 0.975, 1.07, 0.017),     # Bauch, obere Reihe
+              (0.0, 33.0, 0.895, 0.975, 0.02), (33.0, 58.0, 0.895, 0.975, 0.016),   # Bauch, untere Reihe
+              (126.0, 180.0, 1.07, 1.245, 0.014), (126.0, 180.0, 0.92, 1.07, 0.014))  # Rücken
 
 
-def belly_r(x, z):
-    """Vorderseite des Bauchs: y an der Stelle x in der Höhe z (Ellipse aus BELLY)"""
-    R = BELLY
-    for (z0, x0, y0, d0), (z1, x1, y1, d1) in zip(R, R[1:]):
-        if z1 <= z <= z0:
-            t = (z0 - z) / (z0 - z1)
-            rx, ry, dy = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, d0 + (d1 - d0) * t
-            break
-    else:
-        z0, rx, ry, dy = R[0] if z > R[0][0] else R[-1]
-    u = min(abs(x) / rx, 0.999)
-    return CY + dy - ry * math.sqrt(1 - u * u), rx, ry
-
-
-def belly_pt(x, z, d):
-    """Punkt auf der Bauchoberfläche (vorn) um d entlang der Flächennormale nach außen versetzt"""
-    y, rx, ry = belly_r(x, z)
-    n = Vector((x / (rx * rx), (y - CY) / (ry * ry), 0.0)).normalized()
-    return Vector((x, y, z)) + n * d
+def torso_pad(a, z):
+    """Höhe des Reliefs (Muskelkissen) unter dem Winkel a in der Höhe z"""
+    a = abs(((a + 180.0) % 360.0) - 180.0)
+    d = 0.0
+    for a0, a1, z0, z1, h in TORSO_PADS:
+        if a0 <= a <= a1 and z0 <= z <= z1:
+            ta, tz = (a - a0) / (a1 - a0), (z - z0) / (z1 - z0)
+            ea, ez = 7.5 / (a1 - a0), 0.024 / (z1 - z0)
+            d = max(d, h * smooth(ta / ea) * smooth((1 - ta) / ea) * smooth(tz / ez) * smooth((1 - tz) / ez))
+    return d
 
 
 def belly_w(co):
@@ -517,25 +531,27 @@ def belly_w(co):
     return w
 
 
-
-
-def surf(a, z):
-    """Abstand der Rumpfoberfläche von der Körperachse unter dem Winkel a in der Höhe z"""
-    R = CHEST
-    if z >= R[0][0]:
-        return ell_r(a, R[0][1], R[0][2])
-    if z <= R[-1][0]:
-        return ell_r(a, R[-1][1], R[-1][2])
-    for (z0, x0, y0, _), (z1, x1, y1, _) in zip(R, R[1:]):
-        if z1 <= z <= z0:
-            t = (z0 - z) / (z0 - z1)
-            return ell_r(a, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)
+def build_torso(M):
+    """Brust und Bauch als ein glatt schattiertes Netz um die Körperachse (Spalten TORSO_A, Ringe TORSO), Relief
+    radial nach außen; oben und unten zu einem Punkt geschlossen (liegt im Schal bzw. im Gürtel)"""
+    angs = [-a for a in TORSO_A[:0:-1]] + list(TORSO_A[:-1])           # −180 … 171
+    frames = []
+    for a in angs:
+        d = Vector((math.sin(RAD(a)), -math.cos(RAD(a)), 0.0))
+        fr = [Vector((0.0, CY + TORSO[0][3], TORSO[0][0] + 0.012))]
+        for z, rx, ry, dy in TORSO:
+            fr.append(Vector((0.0, CY + dy, z)) + d * (ell_r(a, rx, ry) + torso_pad(a, z)))
+        fr.append(Vector((0.0, CY, TORSO[-1][0] - 0.01)))
+        frames.append(fr)
+    o = sweep("Rumpf", frames, closed=True, bevel=0.0)
+    return tag(give(o, M["stein"]), body_w)
 
 
 def build_body(arm, M):
     st = []
     segs(1)
-    # Rumpf: Brust sehr breit, Bauch, Becken; unregelmäßige Hüllen -> wenige große Facetten
+    # Brust und Bauch: ein weicher Steinkörper mit eingelassenem Muskelrelief (build_torso); Taille und Becken
+    # darunter bleiben kantige Hüllen (verdeckt von Gürtel, Schürze und Lappen)
     def facet_rings(name, rings, n, seed, jit, zj=0.02):
         rnd = random.Random(seed)
         pts = []
@@ -545,39 +561,10 @@ def build_body(arm, M):
                 f = 1 + rnd.uniform(-jit, jit)
                 pts.append((rx * f * math.sin(a_), CY + dy - ry * f * math.cos(a_), z + rnd.uniform(-zj, zj)))
         return hull(name, pts, 0.03)
-    chest = facet_rings("Brust", CHEST, 10, 5, 0.06)
-    # Bauch (Kommentar Runde 5: „von der Brust zum Unterkörper geht nichts“): ein voller Steinkörper von der Brust bis
-    # in den Gürtel, oben so breit wie die Brust, vorn leicht gewölbt; im Gürtel knapp innerhalb seiner Innenseite,
-    # darunter schlank (dort liegen Schürze, Saum und Lappen in eigenen Lagen)
-    belly = facet_rings("Bauch", BELLY, 10, 6, 0.02, zj=0.004)
     waist = facet_rings("Taille", [(0.885, 0.235, 0.155, 0.0), (0.72, 0.235, 0.155, 0.0)], 8, 8, 0.03)
     pelvis = facet_rings("Becken", [(0.76, 0.235, 0.155, 0.0), (0.64, 0.25, 0.2, 0.0), (0.57, 0.12, 0.11, 0.0)], 8, 7, 0.04)
-    tag(give(waist, M["stein"]), torso_w); st.append(waist)
-    tag(give(chest, M["stein"]), chest_w); tag(give(belly, M["stein"]), belly_w); tag(give(pelvis, M["stein"]), torso_w)
-    st += [chest, belly, pelvis]
-    # zwei große Brustplatten (dunkler Stein, etwas heller, facettiert)
-    for s_ in (-1, 1):
-        for nm, (z0, z1, x0, x1, y0) in (("Brustplatte", (0.98, 1.16, 0.03, 0.3, CY - 0.33)),):
-            q = [(s_ * x0, z0), (s_ * x1, z0 + 0.02), (s_ * (x1 - 0.02), z1), (s_ * (x0 + 0.01), z1 - 0.01)]
-            if s_ < 0:
-                q = q[::-1]
-            o = tslab(nm + ("L" if s_ > 0 else "R"), q, y0, y0 + 0.18, 0.9, bevel=0.018, dome=0.02)
-            tag(give(o, M["stein_hell"]), torso_w); st.append(o)
-    # Bauchplatten: zwei Reihen gewölbter Steinplatten, die der Bauchform folgen (kein Spalt, nicht abstehend);
-    # Fugen dazwischen, jede Platte etwas anders geneigt
-    rnd = random.Random(17)
-    for row, (z0, z1) in enumerate(((0.9, 0.963), (0.972, 1.04))):
-        for col, (x0, x1) in enumerate(((0.012, 0.175), (0.185, 0.31))):
-            for s_ in (-1, 1):
-                pts = []
-                for x in (x0, (x0 + x1) / 2, x1):
-                    for z in (z0, (z0 + z1) / 2, z1):
-                        bulge = 0.012 if (x, z) == ((x0 + x1) / 2, (z0 + z1) / 2) else 0.0
-                        ex = 0.006 if x in (x0, x1) and z in (z0, z1) else 0.0      # Ecken gebrochen
-                        for d in (-0.02, 0.014 + bulge - ex + rnd.uniform(-0.003, 0.003)):
-                            pts.append(belly_pt(s_ * x, z, d))
-                o = hull("Bauchplatte%d%d%s" % (row, col, "L" if s_ > 0 else "R"), pts, 0.008, segs=1)
-                tag(give(o, M["stein_hell"]), belly_w); st.append(o)
+    tag(give(waist, M["stein"]), torso_w); tag(give(pelvis, M["stein"]), torso_w)
+    st += [waist, pelvis, build_torso(M)]
     # Schulterkugel (dreht um das Gelenk, deckt es in jeder Haltung) und Oberarm: rechts gebaut, links gespiegelt
     side, s_ = "Right", -1
     sh, el = bone_pt(arm, side + "Arm"), bone_pt(arm, side + "ForeArm")
@@ -733,45 +720,113 @@ DZH = 0.08 + 0.06   # Kopf sitzt höher (Kommentar Runde 4 und 5): Gesicht und A
 HS = 1.06 / 1.15   # Größe wie Stand 4; der Oberkörper wächst danach um GROW (grow_upper)
 
 
+def glow_gem(name, outline, y, depth, M, field=None):
+    """leuchtende Raute (Runde 6): geschliffener Stein mit vier Facetten, die oberen hell (Leuchten), die unteren
+    tiefer orange (Leuchten_tief); field = Umriss des Leuchtfelds dahinter (Fuge zwischen Stein und Rahmen).
+    outline = (x, z) von vorn, y = Ebene der Rückseite, depth = Höhe der Spitze. Liefert Teile mit festen Farben."""
+    cx = sum(p_[0] for p_ in outline) / len(outline); cz = sum(p_[1] for p_ in outline) / len(outline)
+    g = pyramid_gem(name, [(x, y, z) for x, z in outline], (cx, y - depth, cz + 0.004), 0.008, bevel=0.0)
+    give(g, M["glut"], M["glut_tief"])
+    for pl_ in g.data.polygons:
+        pl_.material_index = 1 if pl_.normal.z < -0.05 else 0
+        pl_.use_smooth = False
+    out = [g]
+    if field:
+        out.append(give(tslab(name + "_Feld", field, y - 0.004, y + 0.01, 1.0, bevel=0.0), M["glut_tief"]))
+    return out
+
+
 def build_head(M):
+    """Kopf (Runde 6: näher an der Vorlage): breiterer dunkler Schädel mit Gesichtsmulde; Stirnplatte mit breitem,
+    gefastem Rahmen um die leuchtende Raute, links und rechts ein Kronenband als schräge Braue mit heller Leiste an
+    der Unterkante (drei Stücke, dazwischen Kerben), außen je ein kurzes dickes Horn, dessen Spitze nach INNEN biegt;
+    dahinter ein hoher dunkler Dorn, ein kleinerer daneben und zwei sandfarbene Blöcke (Hauptansicht der Vorlage)."""
     st, pl = [], []
     segs(2)
-    # dunkler Schädel und Gesichtsmulde
-    skull = rock("Schaedel", tuple(HC + Vector((0, 0.03, 0.02))), (0.2, 0.19, 0.21), seed=21, n=20, bevel=0.03)
-    face = tslab("Gesicht", [(-0.15, 1.5), (0.15, 1.5), (0.17, 1.42), (0.12, 1.36), (-0.12, 1.36), (-0.17, 1.42)], HC.y - 0.175, HC.y + 0.0, 0.9, bevel=0.03, dome=0.02)
+    # dunkler Schädel (breiter als hoch, wie in der Vorlage) und Gesichtsmulde
+    skull = rock("Schaedel", tuple(HC + Vector((0, 0.03, 0.02))), (0.232, 0.195, 0.21), seed=21, n=20, bevel=0.03)
+    face = tslab("Gesicht", [(-0.172, 1.5), (0.172, 1.5), (0.194, 1.42), (0.14, 1.36), (-0.14, 1.36), (-0.194, 1.42)], HC.y - 0.175, HC.y + 0.0, 0.9, bevel=0.03, dome=0.02)
     st += [give(skull, M["stein"]), give(face, M["gesicht"])]
     cc = (0.0, HC.y + 0.02)
-    yf = cc[1] - 0.255
-    # Stirnplatte = Braue über der Gesichtsmulde: hohe Raute in der Mitte (unten spitz zwischen den Augen, oben spitz),
-    # links und rechts breite Flügel, die außen als Hörner nach oben biegen (Lippe nach außen); kein Ring um den Kopf
-    st.append(give(tslab("Stirnraute", [(0.0, 1.455), (0.145, 1.625), (0.0, 1.85), (-0.145, 1.625)], yf - 0.045, yf + 0.09, 0.85, bevel=0.022, dome=0.045), M["sand"]))
-    st.append(give(pyramid_gem("Stirnstein", [(0.0, yf - 0.08, 1.54), (0.07, yf - 0.08, 1.645), (0.0, yf - 0.08, 1.76), (-0.07, yf - 0.08, 1.645)], (0.0, yf - 0.135, 1.65), 0.03), M["edel"]))
+    yf = cc[1] - 0.262
+    cr = lambda a: ell_r(a, 0.318, 0.282)                    # Außenseite des Kronenbands (folgt dem breiteren Kopf)
+    zb = lambda a: 1.49 + 0.0011 * abs(a)                    # Unterkante steigt nach außen (Braue)
+    zt = lambda a: 1.608 + 0.0003 * abs(a)
+
+    def block(name, a0, a1, z0, z1, depth, n=3, grow=0.0, bevel=0.016, zin=0.0):
+        """Block auf dem Kronenband: Winkel a0..a1, Höhe z0(a)..z1(a), Außenseite cr + grow, Stärke nach innen;
+        zin: die Innenkante liegt so viel höher (Oberseite fällt nach außen ab)"""
+        f0 = z0 if callable(z0) else (lambda a, v=z0: v)
+        f1 = z1 if callable(z1) else (lambda a, v=z1: v)
+        pts = []
+        for i in range(n):
+            a = a0 + (a1 - a0) * i / (n - 1)
+            d = Vector((math.sin(RAD(a)), -math.cos(RAD(a)), 0))
+            for r_, zf, dz in ((cr(a) + grow, f0, 0.0), (cr(a) + grow, f1, 0.0), (cr(a) + grow - depth, f0, 0.0), (cr(a) + grow - depth, f1, zin)):
+                pts.append(Vector((cc[0], cc[1], zf(a) + dz)) + d * r_)
+        return hull(name, pts, bevel)
+
+    # Stirnplatte: Grundplatte (unten spitz zwischen den Augen, oben spitz), darauf ein breiter Rahmen mit Fase,
+    # darin vertieft das Leuchtfeld und der geschliffene Stein
+    KITE = [(0.0, 1.45), (0.112, 1.565), (0.146, 1.668), (0.0, 1.868), (-0.146, 1.668), (-0.112, 1.565)]
+    kc = (0.0, 1.655)
+    kite = lambda k: [(kc[0] + (x - kc[0]) * k, kc[1] + (z - kc[1]) * k) for x, z in KITE]
+    yb = yf - 0.03
+    st.append(give(tslab("Stirnraute", KITE, yb, yb + 0.062, 0.9, bevel=0.02, dome=0.006), M["sand"]))   # hinten frei vor dem Gesicht
+    fr = [[Vector((xo, yb + 0.006, zo)), Vector((xm, yb - 0.034, zm)), Vector((xn, yb - 0.034, zn)), Vector((xi, yb + 0.006, zi))]
+          for (xo, zo), (xm, zm), (xn, zn), (xi, zi) in zip(kite(0.93), kite(0.83), kite(0.62), kite(0.52))]
+    st.append(give(sweep("Stirnrahmen", fr, closed=True, bevel=0.007, segs=1), M["sand_hell"]))
+    pl += glow_gem("Stirnstein", [(0.0, 1.572), (0.058, 1.658), (0.0, 1.756), (-0.058, 1.658)], yb - 0.008, 0.042, M, field=kite(0.56))
     for s_ in (-1, 1):
-        wing = arc_block("Stirnfluegel%d" % s_, s_ * 8, s_ * 50, 0.275, 0.085, lambda a: 1.488 + 0.0007 * abs(a), lambda a: 1.615 - 0.0005 * abs(a), cc, n=4, bevel=0.02)
-        # Horn: ein Stück, unten schmal am Flügel, oben nach außen gebogen
-        hp = []
-        for a_, z_, ro in ((40, 1.5, 0.282), (58, 1.5, 0.282), (42, 1.7, 0.29), (52, 1.785, 0.305), (72, 1.79, 0.318), (74, 1.73, 0.314), (60, 1.68, 0.296)):
-            dd = Vector((math.sin(RAD(s_ * a_)), -math.cos(RAD(s_ * a_)), 0))
-            for r_ in (ro, ro - 0.085):
-                hp.append(Vector((cc[0], cc[1], z_)) + dd * r_)
-        horn = hull("Stirnhorn%d" % s_, hp, 0.024)
-        st += [give(wing, M["sand"]), give(horn, M["sand"])]
-        # dunkler Fortsatz hinten seitlich: hoher dicker Dorn, nach oben verjüngt (von vorn hinter der Stirnplatte)
-        a = s_ * 122
-        d = Vector((math.sin(RAD(a)), -math.cos(RAD(a)), 0)); c = Vector((cc[0], cc[1], 0)) + d * 0.16
+        # Kronenband als schräge Braue: innen ein gebogener Block neben der Stirnplatte, außen ein dickerer Block, der
+        # das Horn trägt; dazwischen eine Kerbe (die beiden Blöcke stoßen mit gebrochenen Kanten aneinander)
+        def stone(name, rows, bevel):
+            """Hülle aus (Winkel, z, Überstand, Stärke): je Zeile ein Punkt außen und einer innen"""
+            pts = []
+            for a_, z_, g_, dp in rows:
+                dd = Vector((math.sin(RAD(s_ * a_)), -math.cos(RAD(s_ * a_)), 0))
+                pts += [Vector((cc[0], cc[1], z_)) + dd * r_ for r_ in (cr(a_) + g_, cr(a_) + g_ - dp)]
+            return hull(name, pts, bevel)
+        st.append(give(block("Stirnfluegel%d" % s_, s_ * 7, s_ * 36.5, zb, zt, 0.088, n=4, bevel=0.012), M["sand"]))
+        segs(1)
+        st.append(give(stone("Stirnfluegel_aussen%d" % s_, [(38, zb(38), 0.01, 0.1), (53, zb(53), 0.01, 0.1), (68, zb(68), 0.01, 0.1),
+                                                           (38, 1.63, 0.01, 0.1), (53, 1.645, 0.01, 0.1), (68, 1.65, 0.01, 0.1)], 0.012), M["sand"]))
+        # Horn: EIN gebogenes Stück (vier Querschnitte von unten nach oben): dicker Schaft auf dem äußeren Block, die
+        # Spitze biegt nach INNEN (zur Stirnplatte), Oberseite schräg (innen höher)
+        hf = []
+        for a0, a1, z0, z1, g_, dp in ((53.5, 68, 1.63, 1.63, 0.014, 0.085), (53.5, 68, 1.745, 1.74, 0.016, 0.085), (50, 65, 1.81, 1.795, 0.013, 0.08),
+                                       (44.5, 58, 1.868, 1.832, 0.008, 0.074)):
+            fr_ = []
+            for a_, z_, r_ in ((a0, z0, g_), (a1, z1, g_), (a1, z1, g_ - dp), (a0, z0, g_ - dp)):
+                dd = Vector((math.sin(RAD(s_ * a_)), -math.cos(RAD(s_ * a_)), 0))
+                fr_.append(Vector((cc[0], cc[1], z_)) + dd * (cr(a_) + r_))
+            hf.append(fr_ if s_ > 0 else fr_[::-1])
+        st.append(give(sweep("Stirnhorn%d" % s_, hf, bevel=0.011, segs=1), M["sand"]))
+        # helle Leiste entlang der Unterkante (Rahmen der Braue), ein durchgehendes Stück
+        st.append(give(block("Stirnleiste%d" % s_, s_ * 7.5, s_ * 68, lambda a: zb(a) - 0.014, lambda a: zb(a) + 0.024, 0.05, n=5, grow=0.022, bevel=0.01),
+                       M["sand_hell"]))
+        segs(2)
+        # sandfarbener Block hinten seitlich (Vorlage: helle Fortsätze neben den dunklen Dornen): dick, nach oben
+        # verjüngt, oben flach, leicht nach außen geneigt
+        a = s_ * 132
+        d = Vector((math.sin(RAD(a)), -math.cos(RAD(a)), 0)); c = Vector((cc[0], cc[1], 0)) + d * 0.17
         t_ = Vector((-d.y, d.x, 0))
         base = [c + d * dr + t_ * dt + Vector((0, 0, 1.55)) for dr in (-0.09, 0.09) for dt in (-0.1, 0.1)]
-        top = [c + d * (dr + 0.04) + t_ * dt + Vector((0, 0, 1.95 + 0.3 * dr)) for dr in (-0.03, 0.03) for dt in (-0.03, 0.03)]
-        st.append(give(hull("Fortsatz%d" % s_, base + top, 0.022), M["dorn"]))
+        top = [c + d * (dr + 0.07) + t_ * dt + Vector((0, 0, 1.86 + 0.5 * dr)) for dr in (-0.045, 0.045) for dt in (-0.045, 0.045)]
+        st.append(give(hull("Fortsatz%d" % s_, base + top, 0.022), M["sand_dunkel"]))
         # Augen: flach, schräg (innen tief, außen hoch), unten rund – leuchtend
         ex = [(0.022, 1.44), (0.066, 1.412), (0.116, 1.412), (0.15, 1.438), (0.154, 1.487), (0.138, 1.497)]
         segs(1)
         e = tslab("Auge%d" % s_, [(s_ * x, z) for x, z in (ex if s_ > 0 else ex[::-1])], HC.y - 0.205, HC.y - 0.16, 0.95, bevel=0.006)
         pl.append(give(e, M["glut"]))
         segs(2)
-    # mittlerer Fortsatz: dicker dunkler Steindorn hinter der Stirnplatte
+    # mittlerer Dorn: dicker dunkler Steindorn hinter der Stirnplatte; daneben (hinten links) ein kleinerer
     b0 = Vector((0.0, HC.y + 0.09, 1.5)); tip = Vector((0.0, HC.y + 0.14, 2.0))
     st.append(give(limb("Dorn", [tuple(b0), tuple(b0.lerp(tip, 0.55)), tuple(tip)], [(0.15, 0.13), (0.1, 0.09), 0.02], segs=6, roll=0, bevel=0.018), M["dorn"]))
+    b0 = Vector((0.085, HC.y + 0.16, 1.52)); tip = Vector((0.14, HC.y + 0.24, 1.86))
+    segs(1)
+    st.append(give(limb("Dorn_klein", [tuple(b0), tuple(b0.lerp(tip, 0.55)), tuple(tip)], [(0.1, 0.09), (0.07, 0.06), 0.018], segs=5, roll=20, bevel=0.016), M["dorn"]))
+    segs(2)
     piv = Vector((0.0, HC.y, HC.z))
     T = Matrix.Translation(piv + Vector((0, 0, DZH))) @ Matrix.Scale(HS, 4) @ Matrix.Translation(-piv)
     for o in st + pl:
@@ -835,26 +890,34 @@ def ray_radius(objs):
     return lambda a, z: max(one(a + da, z) for da in (-6.0, 0.0, 6.0))
 
 
-# Rotes Tuch und Schal (Runde 5b): Stoffstärke, Luft zur Unterlage, Winkelschritt; Saumhöhe je Winkel (rechts, −x,
-# länger und schräg über die Brust, links kürzer)
-TUCH_T = 0.024
-TUCH_GAP = 0.012
-TUCH_STEP = 12.0
-TUCH_HEM = [(-180, 0.99), (-135, 1.04), (-108, 1.24), (-78, 1.23), (-55, 0.98), (-25, 1.02), (0, 1.08), (25, 1.14),
-            (55, 1.18), (78, 1.25), (108, 1.25), (135, 1.09), (180, 0.99)]
-# Schal: oberer Rand (knapp unter den Augen, im Nacken höher), unterer Rand ohne Zipfel (vorn breites V auf der
-# Brust, seitlich auf der Schulter, hinten hoch), Stoffstärke, Abstand zur Unterlage, Volumen (vorn, Seite, hinten),
-# Zipfel vorn (bis |Winkel|, Teilung, Tiefe), Faltenrücken (Höhe, Anzahl über die Höhe, Umläufe, Phase)
-COWL_TOP = [(-180, 1.62), (-90, 1.6), (-40, 1.555), (0, 1.55), (40, 1.555), (90, 1.6), (180, 1.62)]
-COWL_HEM = [(-180, 1.38), (-120, 1.38), (-80, 1.37), (-50, 1.31), (0, 1.2), (50, 1.31), (80, 1.37), (120, 1.38), (180, 1.38)]
+# Rotes Tuch (Runde 6: dicker, weicher): Stoffstärke, Luft zur Unterlage, Winkelschritt; Saumhöhe je Winkel: von der
+# rechten Schulter (−x) fällt es schräg über die Brust bis zum tiefsten Punkt links der Mitte (+x), steigt von dort
+# steil zur linken Schulter; hinten ein kurzer Umhang. Drei dicke Faltenwülste laufen dem Saum nach (TUCH_ROLLS:
+# Grenzen der Wülste als Anteil der Stofflänge vom Schal bis zum Saum), der letzte ist der dicke, eingerollte Saum.
+TUCH_T = 0.03
+TUCH_GAP = 0.02
+TUCH_STEP = 15.0
+TUCH_HEM = [(-180, 1.0), (-135, 1.04), (-108, 1.205), (-78, 1.195), (-50, 1.14), (-20, 1.08), (10, 1.03), (30, 1.005),
+            (48, 1.09), (64, 1.2), (80, 1.27), (108, 1.27), (135, 1.09), (180, 1.0)]
+# Form einer Tuchfalte: flach ansteigende Bahn, die mit einem runden Rücken über der nächsten endet (Falten liegen wie
+# Lagen übereinander, keine aufgesetzten Würste)
+DRAPE = ((0.22, 0.25), (0.5, 0.58), (0.78, 1.0), (0.93, 0.74))
+TUCH_ROLLS = (0.2, 0.47, 0.74, 1.0)
+# Schal (Runde 6, Kommentar: „Der goldene Schalpart sieht aus wie ein Bart. Dieser muss lockerer und weicher werden
+# mit den Rundungen.“): statt einer Hülle mit spitzem V und Zipfeln unter dem Gesicht ein lockerer, dicker Stoffwurf
+# aus drei runden Wülsten übereinander, nach unten breiter (liegt auf Schultern, Tuch und Brust auf), vorn ein runder
+# Bogen (kein V, keine Zacken). COWL_TOP: oberer Rand (vorn knapp unter den Augen, im Nacken höher); COWL_HEM: tiefste
+# Unterkante (vorn rund auf der Brust; seitlich und hinten liegt der Schal früher auf); COWL_R: Außenradius des
+# untersten Wulstes vorn, seitlich, hinten; COWL_OPEN: Luft zwischen Kopf und Rand (weite Öffnung).
+COWL_TOP = [(-180, 1.635), (-90, 1.61), (-40, 1.56), (0, 1.552), (40, 1.56), (90, 1.61), (180, 1.635)]
+COWL_HEM = [(-180, 1.385), (-110, 1.375), (-82, 1.35), (-56, 1.298), (-30, 1.267), (0, 1.262), (30, 1.267), (56, 1.298), (82, 1.35), (110, 1.375), (180, 1.385)]
 COWL_T = 0.02
-COWL_RMAX = (0.6, 0.4, 0.36)
+COWL_R = (0.45, 0.42, 0.385)
 COWL_CL = 0.01
-COWL_VOL = (0.06, 0.10, 0.09)
-COWL_TIPS = (55.0, 27.5, 0.06)
-COWL_FOLDS = ((0.055, 2.0, 2.0, 0.0), (0.018, 3.0, -1.0, 0.5))
-COWL_STEP = 15.0
-NR = 12
+COWL_OPEN = 0.028
+COWL_STEP = 12.0
+# Form eines Wulstes: (Anteil der Höhe, Anteil der Wölbung) – hängt leicht durch (dickste Stelle unter der Mitte)
+ROLL = ((0.17, 0.52), (0.44, 0.9), (0.7, 1.0), (0.9, 0.7))
 
 
 def build_cloth(M, obst, arm):
@@ -871,7 +934,7 @@ def build_cloth(M, obst, arm):
             fs += [tuple(off + i for i in p.vertices) for p in o.data.polygons]
         return BVHTree.FromPolygons(vs, fs)
 
-    torso = [o for o in obst if o.name.startswith(("Brust", "Bauch", "Schulter", "Oberarm"))]
+    torso = [o for o in obst if o.name.startswith(("Rumpf", "Schulter", "Oberarm"))]
     headp = [o for o in obst if o.name.startswith(("Schaedel", "Gesicht"))]
     btree = tree_of(torso)
 
@@ -897,12 +960,13 @@ def build_cloth(M, obst, arm):
         return [(t * math.cos(ph), cz + t * math.sin(ph)) for t, ph in zip(T, phis)]
 
     def resample(pts, n):
+        """Kurve neu abtasten: n gleiche Abschnitte oder eine Liste von Anteilen der Länge (0..1)"""
         L = [0.0]
         for (r0, z0), (r1, z1) in zip(pts, pts[1:]):
             L.append(L[-1] + math.hypot(r1 - r0, z1 - z0))
         out = []
-        for i in range(n + 1):
-            s_ = L[-1] * i / n
+        for fr in ([i / n for i in range(n + 1)] if isinstance(n, int) else n):
+            s_ = L[-1] * fr
             k = min(max(j for j in range(len(L)) if L[j] <= s_ + 1e-9), len(pts) - 2)
             t = (s_ - L[k]) / ((L[k + 1] - L[k]) or 1.0)
             out.append((pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t))
@@ -950,43 +1014,66 @@ def build_cloth(M, obst, arm):
         """Unterkante des Schals ohne Zipfel: vorn breites V tief auf der Brust, seitlich auf der Schulter, im Nacken hoch"""
         return pick(COWL_HEM, A)
 
-    N = 12
+    # ------------------------------------------------ ockerfarbene Zipfel des inneren Kragens
+    # Vorlage (Detailblatt und Hauptansicht): unter dem roten Tuch schauen links der Mitte gerissene ockerfarbene
+    # Zipfel auf die Brust heraus. Sie gehören nicht mehr an den Schal unter dem Gesicht („Bart“), sondern liegen als
+    # eigene dünne Lage direkt auf dem Rumpf UNTER dem Tuch (das Tuch wird danach über Rumpf und Zipfel gelegt).
+    ZA0, ZA1, ZT = -14.0, 66.0, 0.016
+
+    def zipfel(a):
+        hem = pick(TUCH_HEM, a)
+        win = smooth((a - ZA0) / 14.0) * smooth((ZA1 - a) / 14.0)
+        zb = max(hem + 0.03 - win * (0.055 + notch(a, 26.0, 0.075, 5.0)), 0.918)   # endet über dem Gürtel
+        P = outline([btree], a, 1.12, PHI, ZT + 0.014)
+        return resample(cut(P, hem + 0.07, zb), 4)
+
+    zp = cloth("Kragenzipfel", ZA0, ZA1, 80.0, zipfel, ZT, keys=[-11.5 + 6.5 * k_ for k_ in range(12)])   # Stützwinkel treffen Spitzen und Kerben (Teilung 26 Grad)
+    tag(give(zp, M["ocker"]), body_w)
+    st.append(zp)
+    btree = tree_of(torso + [zp])                            # das Tuch liegt auch über den Zipfeln
+    curves.clear()
+
+    # Stützstellen entlang des Stoffs: oben glatt (liegt unter dem Schal), dann je Wulst Kehle – ROLL – Kehle
+    def tuch_t(A):
+        b = list(TUCH_ROLLS)
+        b[1] += 0.035 * math.sin(RAD(2.0 * A + 30.0)); b[2] += 0.03 * math.sin(RAD(3.0 * A - 40.0))
+        T_, D_ = [0.0, b[0] * 0.5, b[0]], [0.0, 0.0, 0.0]
+        for (t0, t1), g in zip(zip(b, b[1:]), (0.8, 1.0, 0.9)):
+            for f, w in DRAPE:
+                T_.append(t0 + (t1 - t0) * f); D_.append(w * g)
+            T_.append(t1); D_.append(0.0)
+        return T_, D_
 
     def tuch(a):
         A = ((a + 180) % 360) - 180
         zh = pick(TUCH_HEM, A)
-        zt = min(cowl_hem(A) + 0.07, 1.42)                   # oberer Rand liegt verdeckt unter dem Schal, unter der
-                                                             # Oberkante der Brust (sonst knickt er hinein)
-        P = resample(cut(body_curve(A), zt, zh), N)
-        # Faltenrücken (nur nach außen): rechts (−x) zwei kräftige, schräg von der Schulter zur Brust laufende,
-        # links und hinten weiche
-        rt = smooth((-A - 5.0) / 30.0) * smooth((165.0 + A) / 30.0)
-        Q = list(P)
-        for i in range(2, len(P)):
-            t = i / N
-            (r0, z0), (r1, z1) = P[i - 1], P[min(i + 1, len(P) - 1)]
+        zt = 1.42                                            # oberer Rand liegt verdeckt unter dem Schal
+        # ausgerissener Saum: hinten breite Zacken (Umhang), vorn nur wenige flache Risse
+        back = smooth((abs(A) - 105.0) / 25.0)
+        zh -= notch(a, 2 * TUCH_STEP, 0.045 * back + 0.012 * (1 - back) * (1 + math.sin(RAD(a) * 5.0)))
+        T_, D_ = tuch_t(A)
+        P = resample(cut(body_curve(A), zt, zh), T_)
+        # Höhe der Wülste: vorn über der Brust am dicksten, über der rechten Schulter (−x) ein hoher Wulst, hinten flacher
+        amp = 0.014 + 0.014 * smooth((math.cos(RAD(A + 15.0)) + 0.35) / 0.9) + 0.03 * math.exp(-((A + 88.0) / 30.0) ** 2)
+        Q = []
+        for i, (r, z) in enumerate(P):
+            (r0, z0), (r1, z1) = P[max(i - 1, 0)], P[min(i + 1, len(P) - 1)]
             l = math.hypot(r1 - r0, z1 - z0) or 1.0
-            k = 0.052 * rt * max(0.0, math.sin(math.pi * (2.0 * t + A / 70.0 + 0.2))) ** 4 * smooth((t - 0.15) / 0.15)
-            k += 0.014 * (1 - rt) * max(0.0, math.sin(RAD(A * 4))) * t
-            Q[i] = (P[i][0] + k * max(0.0, -(z1 - z0) / l), P[i][1])
-        P = Q
-        # gerissener Saum: abwechselnd tiefe und flache Zacken
-        fray = notch(a, 2 * TUCH_STEP, 0.03 + 0.018 * math.sin(RAD(a) * 3.0))
-        if fray > 0:
-            full = cut(body_curve(A), zt, zh - fray)
-            P[-1] = (max(P[-1][0], full[-1][0]), full[-1][1])
-            P[-2] = (P[-2][0], P[-2][1] - 0.3 * fray)
-        return P
+            nr, nz = max(0.0, -(z1 - z0) / l), max(0.0, (r1 - r0) / l)      # nach außen bzw. oben, nie in die Unterlage
+            k = amp * D_[i]
+            Q.append((r + k * nr, z + k * nz))
+        return Q
 
-    td = cloth("Tuch", -180, 180, TUCH_STEP, tuch, TUCH_T, closed=True, simple=3)   # Innenseite liegt verdeckt auf
+    td = cloth("Tuch", -180, 180, TUCH_STEP, tuch, TUCH_T, closed=True, simple=4)   # Innenseite liegt verdeckt auf
     tag(give(td, M["rot"]), tuch_w)
     st.append(td)
 
-    # ------------------------------------------------ Schal: eine geschlungene Stoffhülle (Cowl)
-    # Je Winkel: oberer Rand knapp unter den Augen 1 cm vor dem Kopf, unterer Rand auf Tuch/Brust/Schulter 1 cm über
-    # der Unterlage (dort tangential auslaufend, kein Überstand). Dazwischen eine Kurve (kubisch), die nach außen
-    # gewölbt ist (Volumen) und überall mindestens 1 cm vor Kopf, Rumpf und Tuch liegt; darauf zwei schräg umlaufende
-    # Faltenrücken. Vorn fällt der Saum als breites V tief auf die Brust und reißt in vier Zipfeln aus.
+    # ------------------------------------------------ Schal: lockerer Stoffwurf aus drei Wülsten
+    # Je Winkel ein Querschnitt von innen oben nach außen unten: Lippe am Kopf (COWL_OPEN Luft), runder oberer Rand,
+    # drei Wülste, jeder weiter außen als der darüber, dazwischen Kehlen; der unterste liegt auf Tuch und Schulter auf
+    # (Höhe aus der Unterlage gemessen) bzw. hängt vorn als runder Bogen auf die Brust (COWL_HEM) und schließt unten
+    # zur Unterlage. Die Kehlen laufen schräg um den Hals (gegenläufig geneigt), dadurch sind die Wülste ungleich dick
+    # wie bei einem gewickelten Tuch. Alles liegt mindestens COWL_CL über Kopf, Rumpf und Tuch.
     ctree = tree_of(torso + [td])
     head_r = ray_radius(headp)
     low_r = ray_radius(torso + [td])
@@ -999,64 +1086,43 @@ def build_cloth(M, obst, arm):
             ccurves[A] = outline([ctree], A, 1.12, CPHI, COWL_CL, nb=(-4.0, 0.0, 4.0))
         return ccurves[A]
 
-    def tip(A):
-        """vorn vier gerissene Zipfel (Tiefe nach unten)"""
-        if abs(A) > COWL_TIPS[0]:
-            return 0.0
-        return notch(A, COWL_TIPS[1], COWL_TIPS[2], COWL_TIPS[1] / 2) * smooth((COWL_TIPS[0] - abs(A)) / 15.0)
-
     def cowl(a):
         A = ((a + 180) % 360) - 180
         zt = pick(COWL_TOP, A)
-        zb = cowl_hem(A) - tip(A)
+        R3 = fsb(COWL_R, A) * (1 + 0.02 * math.sin(RAD(2.0 * A + 40.0)))
+        # Auflage: Höhe, in der die Unterlage (von oben kommend) den Radius unter dem untersten Wulst erreicht
         U = under_curve(A)
-        # unterer Rand: erster Punkt der Unterlage (von oben) unter zb, mit Richtung der Fläche
-        # (seitlich höchstens bis COWL_RMAX hinaus: er liegt um den Hals, nicht als Krempe auf der Schulter)
-        rm = fsb(COWL_RMAX, A)
-        i = next((k for k in range(1, len(U)) if U[k][1] <= zb or U[k][0] >= rm), len(U) - 1)
-        (r0, z0), (r1, z1) = U[i - 1], U[i]
-        if U[i][1] <= zb:
-            t = (z0 - zb) / ((z0 - z1) or 1.0)
-        else:
-            t = (rm - r0) / ((r1 - r0) or 1.0)
-        t = min(max(t, 0.0), 1.0)
-        P1 = Vector((r0 + (r1 - r0) * t, z0 + (z1 - z0) * t))
-        T1 = Vector((r1 - r0, z1 - z0)).normalized()
-        P0 = Vector((head_r(A, zt) + COWL_CL, zt))
-        L = (P1 - P0).length
-        B0, B1 = P0 + Vector((0.25, -1.0)).normalized() * 0.45 * L, P1 - T1 * 0.4 * L
-        P = []
-        for j in range(NR + 1):
-            u = j / NR
-            q = (1 - u) ** 3 * P0 + 3 * (1 - u) ** 2 * u * B0 + 3 * (1 - u) * u * u * B1 + u ** 3 * P1
-            r_min = max(head_r(A, q.y), low_r(A, q.y)) + COWL_CL
-            P.append(Vector((max(q.x, r_min), q.y)))
-        # Volumen und Faltenrücken entlang der Flächennormale (nur nach außen), am unteren Rand null mit waagrechter
-        # Tangente (der Stoff legt sich an)
-        V = fsb(COWL_VOL, A)
+        rq = R3 - 0.075 - COWL_T
+        zu = U[-1][1]
+        for (r0, z0), (r1, z1) in zip(U, U[1:]):
+            if r1 >= rq:
+                zu = z0 + (z1 - z0) * min(max((rq - r0) / ((r1 - r0) or 1.0), 0.0), 1.0)
+                break
+        zb = max(pick(COWL_HEM, A), zu + COWL_T + 0.004)
+        H = zt - zb
+        r_in = max(head_r(A, zt), head_r(A, zt - 0.045)) + COWL_CL + COWL_OPEN
+        R1 = max(r_in + 0.06, R3 - 0.1)
+        R3 = max(R3, R1 + 0.05)
+        R2 = (R1 + R3) / 2 + 0.006
+        # locker gelegt: jeder Wulst ist um den Hals herum etwas ungleich dick
+        R1 += 0.012 * math.sin(RAD(3.0 * A + 70.0)); R2 += 0.014 * math.sin(RAD(2.0 * A - 60.0)) + 0.006 * math.sin(RAD(5.0 * A))
+        c1 = zt - H * (0.31 + 0.12 * math.cos(RAD(A + 50.0)))
+        c2 = zt - H * (0.65 + 0.11 * math.cos(RAD(A - 130.0)))
+        pts = [(r_in, zt - 0.045), (r_in + 0.008, zt - 0.01), (R1 - 0.034, zt + 0.006)]
+        for (ra, za), (rb, zb_), R in (((R1 - 0.034, zt + 0.006), (R1 - 0.02, c1), R1), ((R1 - 0.02, c1), (R2 - 0.02, c2), R2),
+                                       ((R2 - 0.02, c2), (0.0, zb), R3)):
+            if rb == 0.0:                                    # unten: zur Unterlage hin schließen (nicht bis unter den Kopf)
+                rb = max(max(head_r(A, zb_), low_r(A, zb_)) + COWL_CL + COWL_T + 0.002, R3 - 0.1)
+            for f, w in ROLL:
+                rbase = ra + (rb - ra) * f
+                pts.append((rbase + (R - rbase) * w, za + (zb_ - za) * f))
+            pts.append((rb, zb_))
         out = []
-        for j, p in enumerate(P):
-            u = j / NR
-            pa, pb = P[max(j - 1, 0)], P[min(j + 1, NR)]
-            tg = (pb - pa).normalized()
-            n = Vector((-tg.y, tg.x))
-            if n.x < 0:
-                n = -n
-            env = smooth(u / 0.12) * smooth((1.0 - u) / 0.3)
-            b = V * 6.75 * u * (1 - u) ** 2
-            f = 0.0
-            for i_, (amp, m, k, ph) in enumerate(COWL_FOLDS):
-                ph_ = (m * u + k * A / 360.0 + ph) % 1.0
-                if i_ == 0:                                  # Wicklagen: jede Lage wölbt sich nach unten vor und
-                    f += amp * ph_ ** 1.4                    # endet mit einer Kante über der nächsten
-                else:
-                    f += amp * math.sin(math.pi * ph_) ** 2
-            q = p + n * COWL_T + Vector((b + f * env, 0.0))   # Volumen und Falten waagrecht nach außen (kein Deckel)
-            out.append((q.x, q.y))
+        for r, z in pts:                                     # nirgends näher als COWL_CL an Kopf, Rumpf und Tuch
+            out.append((max(r, max(head_r(A, z), low_r(A, z)) + COWL_CL + COWL_T), z))
         return out
 
-    keys = [k_ * COWL_TIPS[1] / 2 for k_ in range(-int(COWL_TIPS[0] * 2 / COWL_TIPS[1]), int(COWL_TIPS[0] * 2 / COWL_TIPS[1]) + 1)]
-    sc_ = cloth("Schal", -180, 180, COWL_STEP, cowl, COWL_T, closed=True, keys=keys, simple=2)
+    sc_ = cloth("Schal", -180, 180, COWL_STEP, cowl, COWL_T, closed=True, simple=True)
     # Gewichte: oben mit dem Hals, unten mit der Brust; über den Schultern genau wie das Tuch darunter (Gewichte der
     # Tuchfläche am nächsten Punkt, baryzentrisch gemittelt)
     tv = [td.matrix_world @ v.co for v in td.data.vertices]
@@ -1098,17 +1164,23 @@ def build_cloth(M, obst, arm):
 #   (mittig, vorn und hinten) -> Gürtel -> Schnalle mit Raute. Schürze und Lappen beginnen unter dem Gürtel und kommen
 #   unten unter ihm hervor.
 
-RX, RY = 0.4, 0.31                    # Gürtel (Außenseite)
-HIP = {"rumpf": (0.25, 0.17), "rock": (0.285, 0.205), "saum": (0.31, 0.228), "lappen": (0.335, 0.255)}
+RX, RY = 0.42, 0.31                   # Gürtel (Außenseite); Runde 6: 2 cm breiter, die Schürze kommt weiter außen hervor
+HIP = {"rumpf": (0.25, 0.17), "saum": (0.31, 0.228), "lappen": (0.335, 0.255)}
 LAP_OUT = [(-0.11, 0.75), (0.11, 0.75), (0.105, 0.44), (0.08, 0.32), (0.05, 0.39), (0.015, 0.28), (-0.022, 0.36), (-0.06, 0.3), (-0.1, 0.42)]
+
+# Schürze (Runde 6, Kommentar: „Der Rock wirkt etwas horizontal und nicht weich nach unten fallend“): statt einer
+# Krempe, die unter dem Gürtel waagrecht absteht, ein Stoff, der sich über die Hüfte legt und fällt. Querschnitt
+# (z, rx, ry) der Außenseite: unter dem Gürtel eng am Becken, direkt darunter eine runde Schulter über den Beinansatz
+# (die Beine stehen 9 cm weiter außen als der Gürtel), ab z = 0,61 hängt der Stoff fast senkrecht bis in die Zacken.
+ROCK_PTS = [(0.86, 0.345, 0.213), (0.725, 0.352, 0.22), (0.695, 0.39, 0.248), (0.66, 0.44, 0.282), (0.61, 0.474, 0.308),
+            (0.55, 0.488, 0.322), (0.45, 0.492, 0.326)]
 
 
 def rock_r(a, z):
     """Außenseite der Schürze (Abstand von der Achse) in der Höhe z"""
-    rx, ry = HIP["rock"]
-    pts = [(0.86, rx, ry), (0.675, rx + 0.005, ry + 0.005), (0.655, 0.39, 0.25), (0.62, 0.47, 0.29), (0.52, 0.55, 0.34)]
+    pts = ROCK_PTS
     if z >= pts[0][0]:
-        return ell_r(a, rx, ry)
+        return ell_r(a, pts[0][1], pts[0][2])
     for (z0, x0, y0), (z1, x1, y1) in zip(pts, pts[1:]):
         if z1 <= z <= z0:
             t = (z0 - z) / (z0 - z1)
@@ -1116,8 +1188,10 @@ def rock_r(a, z):
     return ell_r(a, pts[-1][1], pts[-1][2])
 
 
-ROCK_Z = (0.84, 0.675, 0.655, 0.62, 0.585)
-SKIRT_LIFT = 0.045                   # Runde 5b: über den Beinen (seitlich) kürzer, damit mehr Bein zu sehen ist
+ROCK_Z = (0.845, 0.725, 0.695, 0.66, 0.61, 0.578)   # Stützhöhen des Querschnitts; darunter der Saum mit den Zacken
+ROCK_HEM = 0.562                     # Saumlinie in den Kerben; die Zacken hängen tiefer
+ROCK_T = 0.026                       # Stoffstärke (Runde 6: dicker, weicher Rand)
+SKIRT_LIFT = 0.012                   # über den Beinen (seitlich) etwas kürzer, damit das dunkle Bein zu sehen ist
 LAP_GAP = 0.015                       # Luft zwischen Schürze und Lappen (senkrecht zur Fläche)
 
 
@@ -1153,18 +1227,27 @@ def build_belt(M):
         st.append(k)
     for o in st:
         tag(o, lambda co: {"mixamorig:Hips": 1.0})
-    # ockerfarbene Zackenschürze links und rechts (reicht unter die Lappen), wenige große Zacken; unten geht sie
-    # etwas mit dem Bein
+    # ockerfarbene Zackenschürze links und rechts (reicht unter die Lappen): fällt von der Hüfte nach unten (ROCK_PTS),
+    # weiche senkrechte Falten (Wellen, zum Saum hin stärker), wenige große, verschieden lange Zacken; unten geht
+    # sie mit dem Bein mit. Über den Beinen (seitlich) sind die Zacken kurz, damit sie über den Beinbändern enden.
     EV, PH = 36, 9
+    def tip_depth(a):
+        side_ = smooth((abs(math.sin(RAD(a))) - 0.3) / 0.3)
+        return (0.075 + 0.02 * math.sin(RAD(a * 2.3 + 50.0))) * (1.0 - side_) + (0.05 + 0.012 * math.sin(RAD(a * 3.1))) * side_
     for side, s_ in (("Left", 1), ("Right", -1)):
         lo, hi = (1, 179) if s_ > 0 else (-179, -1)
         def prof(a):
-            P = [(rock_r(a, z), z) for z in ROCK_Z]
-            r, z = P[-1]
-            P[-1] = (rock_r(a, 0.52), z - notch(a, EV, 0.046, PH))
             lift = SKIRT_LIFT * smooth((abs(math.sin(RAD(a))) - 0.35) / 0.3)
-            return [(r_, z_ + lift * min(1.0, max(0.0, (0.635 - z_) / 0.05))) for r_, z_ in P]
-        sk = cloth("Rock" + side, lo, hi, 36, prof, 0.02, keys=notch_keys(lo, hi, EV, PH))
+            zs = list(ROCK_Z) + [ROCK_HEM - notch(a, EV, tip_depth(a), PH)]
+            wav = smooth((abs(math.sin(RAD(a))) - 0.42) / 0.12)     # unter den Lappen (vorn/hinten) glatt: dort liegen sie an
+            P = []
+            for z in zs:
+                k = min(1.0, max(0.0, (0.67 - z) / 0.1))
+                wave = (0.011 * math.sin(RAD(a * 5.0 + 40.0)) + 0.006 * math.sin(RAD(a * 11.0 + 15.0))) * k * wav
+                P.append((rock_r(a, z) + wave, z + lift * min(k, 1.0)))
+            return P
+        sgn = 1 if s_ > 0 else -1
+        sk = cloth("Rock" + side, lo, hi, 180, prof, ROCK_T, keys=[sgn * 9 * k_ for k_ in range(1, 20)], simple=2)
         def rock_w(co, side=side, s_=s_):
             # vorn/hinten bleibt die Schürze unter dem Gürtel länger am Becken (sonst hebt der Oberschenkel sie in den
             # Gürtel), seitlich über dem Bein geht sie früher mit (sonst stößt das obere Beinband hinein)
@@ -1183,7 +1266,7 @@ def build_belt(M):
         def prof(a, a_c=a_c, k_hem=k_hem, sg=sg):
             x = (a - a_c) / 20.5 * 0.11 * sg
             zb = lap_hem(x, 1.03 * k_hem)
-            B = [(rock_r(a, ROCK_Z[0]), 0.85)] + [(rock_r(a, z), z) for z in ROCK_Z[1:-1]] + [(rock_r(a, 0.52), ROCK_Z[-1])]
+            B = [(rock_r(a, ROCK_Z[0]), 0.85)] + [(rock_r(a, z), z) for z in ROCK_Z[1:]]
             P = offset_pts(B, -(LAP_GAP + thick))
             r_ = max(P[-1][0], B[-1][0] + LAP_GAP + thick)   # unter der Schürze waagrecht gemessen dieselbe Luft
             return P[:-1] + [(r_, ROCK_Z[-1] - 0.002), (r_, 0.5 * (ROCK_Z[-1] + zb)), (r_, zb)]
@@ -1291,75 +1374,96 @@ def stone_band(name, a, b, t0, t1, r0, r1, seed, n=8, chamfer=0.035):
     return hull(name, pts, 0.016)
 
 
-# Beine (Runde 5c): Bauart wie die Unterarmbänder, auf das Bein skaliert: drei massive Steinringe direkt aufeinander
-# (nur eine schmale Schattenfuge), unten ocker und am breitesten, in der Mitte hell und zurückgesetzt, oben ocker.
-# Jeder Ring ein dicker Block mit kräftiger Fase oben und unten, unregelmäßiges Achteck, leicht gekippt; obere Fase
-# heller, untere dunkler, je Ring zwei ausgebrochene Ecken und eine senkrechte, innen dunkle Rissfuge.
-# Innen steckt das dunkle Steinbein (sichtbar nur am Knöchel und oben unter der Schürze), unten tief im Fußblock.
-# (z0, z1, Außenradius, Material, Neigung (Grad um x, um y))
-LEG_BANDS = ((0.28, 0.358, 0.214, "sand", (3.0, -2.0)), (0.365, 0.433, 0.186, "beige", (2.6, -1.6)),
-             (0.44, 0.518, 0.195, "sand", (3.4, -2.4)))
-LEG_CORE = (0.19, 0.52, 0.152)     # Steinbein: von, bis, Radius
-LEG_RI = 0.16                      # Innenseite der Ringe (liegt verdeckt im Steinbein)
-LEG_FASE = 0.015
-LEG_TONE = {"sand": ("sand_hell", "sand_dunkel"), "beige": ("beige_hell", "beige_dunkel")}
+# Beine (Runde 6, Kommentar: „Die Beine sehen aus wie verschiedene Scheiben, die aufeinander liegen. Das muss auch etwas
+# weicher werden.“): die drei Bänder sind EIN weiches Netz je Bein statt dreier harter Achteckscheiben mit Fase und
+# Schattenfuge. Jedes Band hat eine ruhige, fast gerade Außenfläche mit rund gebrochenen Kanten; das nächste Band
+# sitzt knapp 1 cm schmaler darauf und wird selbst nach oben schmaler (durchgehender Kegel wie im Detailblatt der
+# Vorlage: unten ocker, am breitesten und höchsten, Mitte hell, oben ocker und niedrig). Zwischen zwei Bändern liegt nur ein kleiner Absatz mit Kehle, kein Spalt. Jedes Band ist leicht anders
+# geneigt und etwas unrund (gewickelt, nicht gedreht). Glatt schattiert, 14 Ecken im Umfang.
+# (z unten, z oben, Radius unten, Radius oben, Ton, Neigung: Höhenversatz je Meter quer (x) und tief (y))
+LEG_BANDS = ((0.262, 0.35, 0.227, 0.213, "sand", (0.11, -0.08)), (0.35, 0.425, 0.206, 0.194, "beige", (0.03, -0.12)),
+             (0.425, 0.478, 0.186, 0.177, "sand", (0.1, -0.02)))
+LEG_CORE = (0.19, 0.556, 0.15)     # Steinbein: von, bis, Radius (oben rund und zur Hüfte geneigt, unter der Schürze)
+LEG_RI = 0.135                     # Innenseite der Bänder (liegt verdeckt im Steinbein)
+LEG_N = 14
 
 
-def leg_band(name, c, z0, z1, ro, ri, seed, tilt, M, m, n=8):
-    """massiver Steinring ums Bein: unregelmäßiges Achteck (Ecken ±1,5 cm), oben und unten breit gefast, zwei
-    ausgebrochene Ecken (Keil), eine senkrechte Rissfuge; Flächenfarben: obere Fase hell, untere dunkel, Fuge Stein"""
+def leg_bands(name, at_z, M, seed):
+    """die drei Beinbänder als ein weiches Netz: Querschnitt je Band Schulter – Außenfläche – Schulter – runde
+    Oberkante – Absatz mit Kehle zum nächsten Band; at_z(z) = Beinachse in der Höhe z. Farben je Fläche nach dem Band."""
     rnd = random.Random(seed)
-    rot = rnd.uniform(0, 2 * math.pi)
-    corners = [Vector((math.cos(rot + k * 2 * math.pi / n), math.sin(rot + k * 2 * math.pi / n), 0.0)) *
-               (ro + rnd.uniform(-0.015, 0.015)) for k in range(n)]
-    chips = rnd.sample(range(n), 2)
-    chip_top = {chips[0]: True, chips[1]: rnd.random() < 0.5}
-    ck = rnd.choice([k for k in range(n) if k not in chips])
-    F_ = LEG_FASE
+    nb = len(LEG_BANDS)
+    prof = []                                               # (z, r, Band; x,5 = Kehle zwischen zwei Bändern)
+    for i, (z0, z1, r0, r1, m, tl) in enumerate(LEG_BANDS):
+        if i == 0:
+            prof += [(z0, r0 - 0.05, 0.0), (z0 + 0.004, r0 - 0.016, 0.0)]    # Unterseite rund eingezogen (keine Krempe)
+        prof += [(z0 + 0.016 if i == 0 else z0 + 0.013, r0, i), (z1 - 0.013, r1, i), (z1 - 0.003, r1 - 0.006, i)]
+        # Neigung: an jeder Stoßkante das Mittel der beiden Bänder (sonst kreuzen sich gegenläufig geneigte Bänder);
+        # die Bänder werden dadurch keilförmig wie gewickelt
+        prof.append((z1 + 0.004, LEG_BANDS[i + 1][2] - 0.011, i + 0.5) if i < nb - 1 else (z1, r1 - 0.03, float(i)))
+    tilt_b = []                                             # je Querschnittspunkt: Band(-mittel) für die Neigung
+    for j, (z, r, bb) in enumerate(prof):
+        i = int(bb)
+        if bb != i:
+            tilt_b.append(bb)
+        elif i < nb - 1 and z > (LEG_BANDS[i][0] + LEG_BANDS[i][1]) / 2:
+            tilt_b.append(i + 0.5)
+        elif i > 0 and z < (LEG_BANDS[i][0] + LEG_BANDS[i][1]) / 2:
+            tilt_b.append(i - 0.5)
+        else:
+            tilt_b.append(float(i))
+    ph = [(rnd.uniform(0, 6.28), rnd.uniform(0, 6.28), Vector((rnd.uniform(-0.006, 0.006), rnd.uniform(-0.006, 0.006), 0.0))) for _ in range(nb)]
 
-    def frame(pos, cut=0.0, chip=None):
-        R = pos.length
-        d = pos / R
-        R -= cut
-        prof = [(z0, R - F_), (z0 + F_, R), (z1 - F_, R), (z1, R - F_)]
-        if chip is True:                                   # obere Ecke als Keil ausgebrochen
-            prof[2:] = [(z1 - 0.032, R), (z1, R - 0.03)]
-        elif chip is False:                                # untere Ecke ausgebrochen
-            prof[:2] = [(z0, R - 0.03), (z0 + 0.032, R)]
-        prof = [(z, max(r, ri + 0.006)) for z, r in prof] + [(z1, ri), (z0, ri)]
-        return [Vector((c.x, c.y, 0.0)) + d * r + Vector((0, 0, z)) for z, r in prof]
+    def band_val(b, fn):
+        """Wert je Band; in der Kehle das Mittel der beiden Nachbarn"""
+        if b != int(b):
+            return (fn(int(b)) + fn(int(b) + 1)) * 0.5
+        return fn(int(b))
 
     frames = []
-    for k in range(n):
-        P0, P1 = corners[k], corners[(k + 1) % n]
-        frames.append(frame(P0, chip=chip_top.get(k)))
-        if k == ck:                                        # senkrechte Rissfuge, 1,5 cm breit und tief
-            L = (P1 - P0).length
-            w, e = 0.0075 / L, 0.0015 / L
-            for t, cut in ((0.5 - w, 0.0), (0.5 - w + e, 0.015), (0.5 + w - e, 0.015), (0.5 + w, 0.0)):
-                frames.append(frame(P0.lerp(P1, t), cut=cut))
+    for k in range(LEG_N):
+        ang = k * 2 * math.pi / LEG_N
+        d = Vector((math.cos(ang), math.sin(ang), 0.0))
+        fr = []
+        for (z, r, b), tb in zip(prof, tilt_b):
+            f = band_val(b, lambda i: 1 + 0.03 * math.sin(2 * ang + ph[i][0]) + 0.018 * math.sin(3 * ang + ph[i][1]))
+            off = band_val(b, lambda i: ph[i][2])
+            q = d * r * f + off
+            tx = band_val(tb, lambda i: LEG_BANDS[i][5][0]); ty = band_val(tb, lambda i: LEG_BANDS[i][5][1])
+            c = at_z(z)
+            fr.append(Vector((c.x, c.y, z)) + q + Vector((0, 0, tx * q.x + ty * q.y)))
+        zt, zb = prof[-1][0], prof[0][0]
+        ct, cb = at_z(zt), at_z(zb)
+        fr += [Vector((ct.x, ct.y, zt)) + d * LEG_RI, Vector((cb.x, cb.y, zb)) + d * LEG_RI]
+        frames.append(fr)
     o = sweep(name, frames, closed=True, bevel=0.0)
-    # Flächen einfärben: oben hell, unten dunkel, Rissfuge (Boden und Wände) dunkler Stein
-    hell, dunkel = LEG_TONE[m]
     o.data.materials.clear()
-    for mm in (M[m], M[hell], M[dunkel], M["stein"]):
-        o.data.materials.append(mm)
-    Pc0, Pc1 = corners[ck], corners[(ck + 1) % n]
-    mid = Pc0.lerp(Pc1, 0.5)
-    for pl in o.data.polygons:
-        cc = Vector((pl.center.x - c.x, pl.center.y - c.y, 0.0))
-        if (cc - mid).length < 0.02 and abs(pl.normal.z) < 0.5 and cc.length > ri + 0.01:
-            pl.material_index = 3
-        elif pl.normal.z > 0.35 and cc.length > ri + 0.004:
-            pl.material_index = 1
-        elif pl.normal.z < -0.35 and cc.length > ri + 0.004:
-            pl.material_index = 2
+    names = []
+    for z0, z1, r0, r1, m, tl in LEG_BANDS:
+        if m not in names:
+            names.append(m); o.data.materials.append(M[m])
+    def band_dist(c, i_):
+        """wie weit liegt die Flächenmitte c außerhalb der Bandmitte (Neigung des Bandes herausgerechnet; 1 = Bandkante)"""
+        z0, z1, tl = LEG_BANDS[i_][0], LEG_BANDS[i_][1], LEG_BANDS[i_][5]
+        ax = at_z(c.z)
+        z = c.z - tl[0] * (c.x - ax.x - ph[i_][2].x) - tl[1] * (c.y - ax.y - ph[i_][2].y)
+        return abs(z - (z0 + z1) / 2) / ((z1 - z0) / 2)
+
+    key = lambda v: (round(v.x, 4), round(v.y, 4), round(v.z, 4))
+    row = {key(fr[j]): j for fr in frames for j in range(len(prof))}
+    miss = 0
+    for pl in o.data.polygons:                              # Farbe je Fläche nach ihrem Abschnitt im Querschnitt
+        js = [row.get(key(o.data.vertices[v].co)) for v in pl.vertices]
+        if None in js:                                      # Innenseite (verdeckt) oder unbekannt: nach der Höhe
+            miss += 1
+            i = min(range(nb), key=lambda i_: band_dist(pl.center, i_))
         else:
-            pl.material_index = 0
-    m_ = Vector((c.x, c.y, (z0 + z1) / 2))
-    R_ = Euler((RAD(tilt[0]), RAD(tilt[1]), 0.0)).to_matrix().to_4x4()
-    o.data.transform(Matrix.Translation(m_) @ R_ @ Matrix.Translation(-m_))
-    return flat_normals(o, angle=26.0)
+            b_lo = prof[min(js)][2]
+            i = min(int(b_lo) + (1 if b_lo != int(b_lo) else 0), nb - 1)
+        pl.material_index = names.index(LEG_BANDS[i][4])
+    if os.environ.get("TEILE"):
+        print("BEINBAND %s: %d von %d Flächen nach Höhe gefärbt" % (name, miss, len(o.data.polygons)))
+    return o
 
 
 def build_limbs(arm, M):
@@ -1381,27 +1485,24 @@ def build_limbs(arm, M):
     st += fa + fs + mirror_left(fa + fs)
     pl += glow + fp + mirror_left(glow + fp)
     for side, s_ in (("Left", 1), ("Right", -1)):
-        # Unterschenkel: Steinbein, darum drei massive Steinringe (siehe LEG_BANDS); alles starr am
+        # Unterschenkel: Steinbein, darum die drei weichen Bänder als ein Netz (siehe LEG_BANDS); alles starr am
         # Unterschenkelknochen (kippt nie gegeneinander)
         knee, ank = bone_pt(arm, side + "Leg"), bone_pt(arm, side + "Foot")
         kx = Vector((s_ * KX, 0, 0))
         a, b = knee + kx, ank + kx + Vector((0, -0.01, 0.0))
         at_z = lambda z: a.lerp(b, (a.z - z) / (a.z - b.z))
-        lg = []
+        lg = [leg_bands("Schienbein_Baender" + side, at_z, M, 23 + 5 * s_)]
         rnd = random.Random(7 + s_)
-        for i, (z0, z1, ro, m, tl) in enumerate(LEG_BANDS):
-            c_ = at_z((z0 + z1) / 2)
-            lg.append(leg_band("Schienbein_Band%d" % i + side, c_, z0, z1, ro, LEG_RI, 11 + 3 * i + 5 * s_,
-                               (tl[0], s_ * tl[1]), M, m))
-        # Steinbein: dunkler Kern in den Ringen, unten tief im Fußblock (kein Spalt beim angehobenen Fuß)
+        # Steinbein: dunkler Kern in den Bändern, unten tief im Fußblock (kein Spalt beim angehobenen Fuß); oben
+        # schaut es als kurzer Oberschenkel aus den Bändern, läuft rund aus und neigt sich zur Hüfte (unter die Schürze)
         z0, z1, rc = LEG_CORE
         core = []
-        for z in (z0, (z0 + z1) / 2, z1):
-            cz = at_z(z)
+        for z, f in ((z0, 1.0), (0.5, 1.0), (0.535, 0.88), (z1, 0.56)):
+            cz = at_z(z) + Vector((-s_ * 0.6 * max(0.0, z - 0.48), 0.0, 0.0))
             for k in range(7):
                 ang = k * 2 * math.pi / 7 + z * 3.0
-                core.append(cz + Vector((math.cos(ang), math.sin(ang), 0.0)) * rc * (1 + rnd.uniform(-0.06, 0.03)))
-        lg.append(give(hull("Steinbein" + side, core, 0.012, segs=1), M["stein"]))
+                core.append(Vector((cz.x, cz.y, z)) + Vector((math.cos(ang), math.sin(ang), 0.0)) * rc * f * (1 + rnd.uniform(-0.06, 0.03)))
+        lg.append(give(hull("Steinbein" + side, core, 0.014, segs=1), M["stein"]))
         st += rigid(lg, "mixamorig:%sLeg" % side)
     return st, pl
 
@@ -1409,14 +1510,14 @@ def build_limbs(arm, M):
 # ---------------------------------------------------------------- Lagenprüfung (docs/MONSTER_EINBAU.md, „Lagen immer prüfen“)
 
 # Teile, die übereinander liegen (Stoff, Gürtel, Bänder, Platten): sie dürfen kein anderes Teil schneiden
-LAYER = ("Schal", "Brustkante", "Band", "Tuch", "Guertel", "Schnalle", "Schlaufe", "Rock", "Lappen", "Schienbein_",
+LAYER = ("Schal", "Kragenzipfel", "Band", "Tuch", "Guertel", "Schnalle", "Schlaufe", "Rock", "Lappen", "Schienbein_",
          "Glut", "Stirn")
 # bewusste Ansatzstellen: ein Teil wächst aus seinem Träger (Paare von Namensanfängen)
-ANSATZ = (("Stirnstein", "Stirnraute"), ("Stirnfluegel", "Stirnraute"), ("Stirnhorn", "Stirnfluegel"),   # Stirnplatte
+ANSATZ = (("Stirn", "Stirn"),      # Stirnplatte: Rahmen, Raute, Band, Leisten und Hörner sind ein Stück (starr am Kopf)
           ("Schnallenstein", "Schnalle"),
           ("Glut", "Band_Handgelenk"), ("Glut", "Faust"), ("Band_Handgelenk", "Faust"),     # Handgelenk
           ("Band_Ellenbogen", "Oberarm"), ("Band_Ellenbogen", "Schulter"), ("Band_beige", "Oberarm"),   # Ellenbogen
-          ("Steinbein", "Schienbein_Band"), ("Fuss", "Schienbein_Band0"),   # Bein: Ringe ums Steinbein, unterer minimal im Fuß
+          ("Steinbein", "Schienbein_"), ("Fuss", "Schienbein_"),   # Bein: Bänder ums Steinbein, das untere minimal im Fuß
           )
 
 
@@ -1504,6 +1605,11 @@ def sandkoloss(arm, body):
     fix_feet(arm)
     mirror_hand_roll(arm)
     M = sand_tones()
+    if os.environ.get("SC_BONES"):                         # Diagnose: Lage der Knochen in Ruhe
+        for b in arm.data.bones:
+            if not any(k in b.name for k in ("Hand", "Toe")) or b.name.endswith("Hand"):
+                h, t = arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local
+                print("BONE %-28s %6.3f %6.3f %6.3f -> %6.3f %6.3f %6.3f" % (b.name, *h, *t))
     st, pl = build_body(arm, M), []
     st += build_feet(arm, M)
     hs, hp = build_head(M)
@@ -1532,7 +1638,7 @@ def sandkoloss(arm, body):
                 off = len(vs); vs += [o.matrix_world @ v.co for v in o.data.vertices]
                 fs += [tuple(off + i for i in p_.vertices) for p_ in o.data.polygons]
             return BVHTree.FromPolygons(vs, fs)
-        torso_ = [o for o in st + pl if o.name.startswith(("Brust", "Bauch", "Schulter", "Oberarm"))]
+        torso_ = [o for o in st + pl if o.name.startswith(("Rumpf", "Schulter", "Oberarm"))]
         for nm, base_ in (("Schal", torso_ + [o for o in st + pl if o.name == "Tuch"]), ("Tuch", torso_)):
             o = next(o for o in st + pl if o.name == nm)
             bt = tree(base_)
