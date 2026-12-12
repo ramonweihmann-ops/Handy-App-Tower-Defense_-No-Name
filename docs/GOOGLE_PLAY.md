@@ -35,6 +35,12 @@ fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Star
 - Größe: höchstens 4 GB gepackter Download für das Grundmodul (developer.android.com/guide/app-bundle). Der Pilot hat
   166 MB.
 
+## Stand
+
+- **Geschlossener Test „Alpha“ veröffentlicht am 12.12.2026, 22:10** (Version 1.0.0, Code 497599, mit Upload-Schlüssel
+  signiert; Store-Eintrag und App-Inhalte freigegeben). Link zur Teilnahme in der Konsole unter Geschlossener Test →
+  Tester. Die 14 Tage laufen ab dem 12. Tester. Mustertexte für die Einladung: Artefakt „Tester einladen“.
+
 ## Offen
 
 - **Größen-Diät** (vereinbart am 12.12.2026, während des geschlossenen Tests): Version 1.0.0 lädt 187 MB bei
