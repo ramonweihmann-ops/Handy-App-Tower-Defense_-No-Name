@@ -37,6 +37,9 @@ fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Star
 
 ## Offen
 
+- **Größen-Diät** (vereinbart am 12.12.2026, während des geschlossenen Tests): Version 1.0.0 lädt 187 MB bei
+  Neuinstallation. Ungenutzte Modelle und Bilder entfernen, 3D-Modelle stärker packen; Ziel etwa 130–150 MB. Kein
+  Nachladen an Google Play vorbei (Regeln zu nachgeladenem Code), Play Asset Delivery kann Godot nicht von Haus aus.
 - **Knopf „Belohnung verdoppeln“** (besprochen am 12.12.2026, vorerst so gelassen): Er verdoppelt sofort ohne Video,
   trägt aber den Text „Kurzes Video · noch 5× heute“ (`game/scripts/ui/result_screen.gd`). In der Play-Konsole steht
   „Keine Werbung“, weil kein Werbeanbieter eingebaut ist. Falls ein Prüfer nachfragt: Text für die Play-Ausgabe z. B.
