@@ -37,6 +37,11 @@ fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Star
 
 ## Offen
 
+- **Knopf „Belohnung verdoppeln“** (besprochen am 12.12.2026, vorerst so gelassen): Er verdoppelt sofort ohne Video,
+  trägt aber den Text „Kurzes Video · noch 5× heute“ (`game/scripts/ui/result_screen.gd`). In der Play-Konsole steht
+  „Keine Werbung“, weil kein Werbeanbieter eingebaut ist. Falls ein Prüfer nachfragt: Text für die Play-Ausgabe z. B.
+  in „Testphase: gratis verdoppeln“ ändern und das Bundle neu bauen. Mit echten Belohnungsvideos die Angaben zu Werbung,
+  Datensicherheit und Datenschutz umstellen.
 - **Erster Lauf des Ablaufs „Android-Play“.** Er ist geschrieben, aber noch nie gelaufen (im Arbeits-Container gibt es
   weder Android-SDK noch Exportvorlagen). Ob Godot 4.7.2 mit Zielversion 36 und dem SDK des GitHub-Rechners baut, zeigt
   erst dieser Lauf.
