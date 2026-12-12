@@ -48,8 +48,14 @@
 #   Finger müssen etwas steiniger wirken“; nach kleiner_boss_details.png, Feld „Hand“): breite, klobige Pranke als
 #   dunkelbrauner Block mit gefasten Kanten (knapp 1,4 × so breit wie der Reif), wie im Feld „Hand“ drei kurze, dicke,
 #   kantige beige Finger und der Daumen (bisher vier Finger), wie aus Stein gehauen: ebene Seiten, gefaste Kanten, ein harter Knick mit flacher Fuge statt
-#   weicher Krümmung, stumpfe ebene Kuppe, je eine abgeschlagene Ecke. Eine Binde kommt aus dem Reif und läuft schräg
-#   über die Handwurzel.
+#   weicher Krümmung, stumpfe ebene Kuppe, je eine abgeschlagene Ecke. Das Handgelenk ist eine gewickelte Kugelzone um
+#   das Gelenk (HAND_KUGEL): sie steckt im Ende des untersten Armwickels und dreht sich darin, ohne ihn zu schneiden.
+# - Fuß (Runde 6b, Kommentar 12.12.: „Die Leinen an den Fußspitzen sitzt locker, das sieht man von vorne … straffer an
+#   den Fuß setzen. Die Goldringe sollen ebenfalls ordentlich am Arm und Bein sitzen.“): kompakte Schuhform aus einem
+#   Stück (foot_field: Fersenkugel um das Fußgelenk, Fersenblock, breiter Block über Spann und Zehenansatz, ebene
+#   Sohle). Die Wickel sind schräge Stufen in dieser Form, liegen also ohne Abstand an; der vorderste bildet den glatten
+#   Rand, der rundum in die dunkle Zehenkappe (Block mit drei Zehen) taucht. Kein loses Band mehr. Die Schienbeinbinde
+#   endet mit waagrechtem Rand 5,5 mm über der Fersenkugel und gleitet bei jeder Drehung des Fußes auf ihr.
 # - Brust (Runde 5): ein flaches Ellipsoid hebt die Brust an und wölbt sie vor, die Rumpfwickel folgen ihr.
 # - Bewegung ohne Schnitte (Runde 5): der Grundkörper wird unter allen deckenden Lagen um KOERPER_EIN eingezogen
 #   (shrink_under), seine Bone-Heat-Gewichte werden an Taille und Hüfte bereinigt (clean_weights: keine Arm- und
@@ -58,10 +64,14 @@
 # - Vor dem Zusammenfügen zählt layer_report() je Teilepaar die sich schneidenden Flächen (BVHTree.overlap); gewollte
 #   Verbindungen (ANBAU: Bandenenden im Knoten, Fassungen auf Reif und Gürtel, Gelenke von Kopf, Hand und Fuß, Finger,
 #   Zehen, Augen) werden getrennt genannt. MUMIE_BEWEGUNG=1 prüft dasselbe in Walk, Run und Attack (motion_report).
-# - Goldreife sind starr an genau einem Knochen, glatt, mit gleichmäßigem gerundetem Querschnitt: an Hand und Fuß
-#   breite, dicke Manschetten mit gerundeten Kanten, die innen je Höhe knapp über den Binden darunter liegen (kein
-#   Luftspalt); die Fußreife sitzen tief über dem Fuß, wo das Bein schmal ist, unter ihrem oberen Rand liegt ein
-#   Polster (round_ring pad), das die Öffnung schließt. An der Stirn ein Bogen über das Stirnband.
+# - Goldreife (Runde 6b): glatt, mit gleichmäßigem gerundetem Querschnitt, an Hand und Fuß breite, dicke Manschetten
+#   (Wand 3,6 cm, Höhe 9,6 cm). Jeder Reif sitzt eng auf der Binde darunter (fit_ring): seine Innenwand folgt ihr je
+#   Richtung und Höhe mit 2,5 mm Abstand, die Richtungen sind die Ecken der Binde; der Abstand wird an Zwischenpunkten
+#   nachgemessen und ausgegeben (REIF …). Der Fußreif liegt waagrecht tief über dem Fuß, seine Wand folgt der Neigung
+#   des Beins; die Schienbeinbinde ist unter ihm ein gerader Kegel, je Richtung so eng wie Körper und Fersenkugel es
+#   zulassen. Reif und Binde darunter gehen gleich mit (share_weights: der Reif bekommt die gemittelten Gewichte der
+#   Bindenpunkte unter ihm; die Binde ist dort starr am Unterarm bzw. Schienbein, also ist auch der Reif starr). An
+#   der Stirn ein Bogen über das Stirnband.
 # - Gewichte: Binden übernehmen die des Körpers darunter. Starr: Kopf mit Reif, Stein und Bandenenden (Head), Gürtel mit
 #   Schnalle und Stufen (Hips), Armreifen (ForeArm), Hände (Hand), Fußreifen (Leg), Füße (Foot). Kragen am Brustkorb
 #   (etwas mit Hals und Kopf), Schultertuch nah am Hals am Brustkorb, außen wie die Schultern darunter. Armwickel nur
@@ -75,6 +85,7 @@
 #   Körperseite, −x). Der Umhang folgt Haupt- und Seitenansicht (links bis etwa zum Knie).
 # - Budget Boss: höchstens 14 000 Dreiecke.
 # - MUMIE_TEILE=<datei.blend> sichert die Einzelteile vor dem Zusammenfügen (zum Nachmessen von Querschnitten).
+#   MUMIE_PAARE=1 nennt bei MUMIE_BEWEGUNG auch im Angriff alle Teilepaare je Bild (sonst nur die vier größten).
 import os, sys, bisect, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kantig import *
@@ -926,7 +937,8 @@ def arm_shingles(M, arm, side, torso_stack):
     L = sp.L
     Rs = table_f([(0.0, 0.112), (0.07, 0.128), (0.2, 0.124), (s_el, 0.127), (s_el + 0.13, 0.134), (L - 0.07, 0.12), (L, 0.112)])
     Rf = lambda s, th: Rs(s)
-    c = [0.115 + (L - 0.205) * k / 5.0 for k in range(6)] + [L - 0.012]  # Unterkanten; die letzte liegt im Armreif
+    c = [0.115 + (L - 0.205) * k / 5.0 for k in range(6)] + [L + 0.013]  # Unterkanten; die letzte schaut knapp aus dem Armreif
+    c[5] -= 0.01                                                     # die vorletzte endet vor dem Reif (er liegt ganz auf der letzten)
     amp = [0.008, 0.02, 0.016, 0.02, 0.017, 0.013, 0.003]
     phi = [0.0, 70.0, 215.0, 340.0, 120.0, 260.0, 0.0]
     tones = ("bandage_hi", "bandage", "bandage_lo", "bandage_hi", "bandage", "bandage_hi", "bandage_lo")
@@ -1044,6 +1056,66 @@ def torso_shingles(M, body):
     return out
 
 
+def shin_band(M, sn_, side, body, an):
+    """breite Binde ums Schienbein vom Knie bis auf die Fersenkugel (Runde 6b): oben wie bisher leicht schräg, unter
+    dem Fußreif ein gerades, glattes Stück (der Reif liegt rundum gleich eng darauf), der untere Rand endet knapp
+    unter dem Reif und liegt auf der Kugel des Fußes (FUSS_KUGEL um das Gelenk): dreht sich der Fuß, gleitet die
+    Kugel unter dem Rand, es entsteht weder Spalt noch Schnitt."""
+    ball = sphere("Fusskugel", tuple(an), FUSS_KUGEL, (1, 1, 1), segs=(40, 20))
+    st = Stack([body, ball])
+    t0 = -0.01
+    step = sn_.L - 0.115 - t0
+
+    def at_z(th, z):                                                   # Punkt der Unterlage in Richtung th auf Höhe z
+        t = (sn_.a.z - z) / -sn_.ax.z
+        for _ in range(4):
+            t += (sn_(th, t)[0].z - z) / -sn_.ax.z
+        return sn_(th, t)
+    G = []
+    for th in ring_degs(20):
+        top = t0 + step / 2 + 0.012 * math.sin(RAD(th + 60)) + 0.006 * math.sin(RAD(2 * th + 70)) \
+            - step / 2 * (1 + 0.07 * math.sin(RAD(3 * th + 70)))
+        row = [sn_(th, top) + (0.0, 0.0), sn_(th, top + 0.014) + (0.9, 0.0)]
+        for z, h in ((FUSSREIF_Z + FUSSREIF_H + 0.008, 1.0), (FUSSREIF_Z - FUSSREIF_H - 0.0035, 1.0), (FUSSREIF_Z - FUSSREIF_H - 0.0115, 0.0)):
+            row.append(at_z(th, z) + (h, 0.0))
+        G.append(row)
+    o = give(drape("Schienbein%s0" % side, G, st, 0.011, gap=0.0045, reach=0.1, closed=True), M["bandage_hi"])
+    # unter dem Reif: je Richtung die engste Gerade, die noch über Körper und Kugel liegt (statt beide Enden gleich
+    # weit abzuheben): die Binde liegt so eng an wie möglich, der Reif darauf wird nicht weiter als nötig
+    kn = sn_.a
+    cx = lambda z: kn.lerp(an, (kn.z - z) / (kn.z - an.z))             # Mitte je Höhe: auf der Beinachse (der Reif ist waagrecht,
+    z_hi, z_lo = FUSSREIF_Z + FUSSREIF_H + 0.008, FUSSREIF_Z - FUSSREIF_H - 0.0035   # seine Wand folgt der Neigung des Beins)
+    dirs, r_lo, r_hi = [], [], []
+    for i in range(len(G)):
+        v3 = o.data.vertices[i * 5 + 3]
+        e = Vector((v3.co.x - cx(z_lo).x, v3.co.y - cx(z_lo).y, 0.0)).normalized()
+        pts = [(z, st.top(cx(z), e, 0.3) + 0.0045 + 0.011) for z in (z_lo + (z_hi - z_lo) * j / 12 for j in range(13))]
+        best = (2 * max(r for z, r in pts), max(r for z, r in pts), z_lo, 0.0)
+        for a in range(13):
+            for b in range(a + 1, 13):
+                (za, ra), (zb, rb_) = pts[a], pts[b]
+                m_ = (rb_ - ra) / (zb - za)
+                if all(ra + m_ * (z - za) >= r - 1e-6 for z, r in pts):
+                    val = 2 * ra + m_ * (z_lo + z_hi - 2 * za)
+                    if val < best[0]:
+                        best = (val, ra, za, m_)
+        dirs.append(e); r_lo.append(best[1] + best[3] * (z_lo - best[2])); r_hi.append(best[1] + best[3] * (z_hi - best[2]))
+    kk = sorted(h_ / l_ for h_, l_ in zip(r_hi, r_lo))[len(r_lo) // 2]      # echter Kegel (oben überall im selben Verhältnis
+    r_lo = [max(l_, h_ / kk) for h_, l_ in zip(r_hi, r_lo)]               # weiter): ebene Flächen, der Reif liegt gleichmäßig auf
+    r_lo = ring_smooth(r_lo, passes=3)                                    # rundum weich (nie enger)
+    for i in range(len(G)):
+        for k_, z, r in ((2, z_hi, kk * r_lo[i]), (3, z_lo, r_lo[i])):
+            o.data.vertices[i * 5 + k_].co = cx(z) + dirs[i] * r
+    print("BINDE %-16s unter dem Reif: Radius unten %.3f .. %.3f, oben das %.3f-fache" % (o.name, min(r_lo), max(r_lo), kk))
+    bpy.data.objects.remove(ball, do_unlink=True)
+    for i in range(len(G)):                                            # Rand: rundum knapp auf der Kugel (auch wo der
+        v = o.data.vertices[i * 5 + 4]                                 # Grundkörper dicker ist; er wird später eingezogen)
+        h = v.co.z - an.z
+        e = Vector((v.co.x - an.x, v.co.y - an.y, 0.0)).normalized()
+        v.co = an + Vector((0.0, 0.0, h)) + e * math.sqrt((FUSS_KUGEL + 0.0055) ** 2 - h * h)
+    return o
+
+
 def body_bands(M, body, arm, stack):
     """Binden auf dem Grundkörper: Rumpf in fünf Schindel-Wickeln, darüber zwei über der Brust gekreuzte Binden, Arme
     in je sieben Schindel-Wickeln, Beine 2 + 2; jede liegt über den früheren. Liefert (Teil, Körperseite bzw. Angaben
@@ -1068,56 +1140,74 @@ def body_bands(M, body, arm, stack):
         th_ = Axis(bvh, top, kn, ref=(0, -1, 0), mirror=s < 0, maxr=0.2, fallback=0.15)
         sn_ = Axis(bvh, kn, an, ref=(0, -1, 0), mirror=s < 0, maxr=0.22, fallback=0.13)
         rl = ring_degs(20)
-        out += wraps("Schienbein" + side, sn_, -0.01, sn_.L - 0.115, 1, "leg" + side, ("bandage_hi",), rl, M, stack, phase=60, seed=1,
-                     reach=0.1, tilt=0.012, overlap=1.0)                # eine breite Binde bis unter den Fußreif
+        o = shin_band(M, sn_, side, body, an)                           # eine breite Binde bis auf die Fersenkugel
+        stack.add(o); out.append((o, "leg" + side))
         out += wraps("Schenkel" + side, th_, 0.21, th_.L - 0.04, 2, "leg" + side, ("bandage", "bandage_hi"), rl, M, stack, seed=3,
                      reach=0.1)
     return out, bvh
 
 
-def round_ring(name, c, ax, hh, thick, stack, segs=20, gap=0.006, ref=(0, -1, 0), reach=0.25, pad=None, pad_ends=(-1, 1)):
-    """starrer, kreisrunder Goldreif um die Achse ax durch c: breite Manschette (halbe Höhe hh entlang der Achse) mit
-    weich gerundeten Kanten. Innen liegt sie auf jeder Höhe knapp (gap) über der höchsten Lage darunter, also eng
-    anliegend ohne Luftspalt; außen ist sie gerade, die Wand ist an der dünnsten Stelle thick stark. Jeder Schnitt
-    quer zur Achse ist ein Kreis. pad: an den Enden pad_ends (t in -1..1) liegt je ein flacher Ring aus Binde
-    („<name>Polster“) knapp im Reif, der die Öffnung zwischen Reif und Binden darunter zudeckt (pad = Abstand über den
-    Binden). Gibt (Reif, Polster oder None) zurück."""
-    ax = Vector(ax).normalized(); u = Vector(ref) - ax * Vector(ref).dot(ax); u.normalize(); v = ax.cross(u)
-    c = Vector(c)
-    ts = [-1.1 + 0.275 * k for k in range(9)]
-    rt = []
-    for t in ts:                                                       # je Höhe: höchste Lage rundum
-        r = 0.0
-        for k in range(48):
-            d = math.cos(2 * math.pi * k / 48) * u + math.sin(2 * math.pi * k / 48) * v
-            r = max(r, stack.top(c + ax * (t * hh), d, reach))
-        rt.append(r + gap)
-    ok = [r for r in rt if r > 2 * gap]                                # wo nichts darunter liegt: so eng wie der Rest
-    rt = [r if r > 2 * gap else min(ok) for r in rt]
-    rt = [max(rt[max(0, k - 1):k + 2]) for k in range(len(rt))]       # zwischen den Proben nie enger
+RING_PROF = [(0.97, 0.84), (0.68, 0.985), (-0.68, 0.985), (-0.97, 0.84), (-0.985, 0.1), (-0.8, 0.0), (0.8, 0.0), (0.985, 0.1)]
 
-    def inner(t):
-        x = min(max((t + 1.1) / 0.275, 0.0), len(ts) - 1.0)
-        k = min(int(x), len(ts) - 2)
-        return rt[k] + (rt[k + 1] - rt[k]) * (x - k)
-    outer = max(rt) + thick
-    k_in = 1.0 / math.cos(math.pi / segs)                              # Sehnen liegen innen tiefer: ausgleichen
-    prof = []
-    for j in range(8):                                                 # Querschnitt: gerundetes Rechteck
-        w = 2 * math.pi * (j + 0.5) / 8
-        cw, sw = math.cos(w), math.sin(w)
-        t = math.copysign(abs(cw) ** 0.4, cw)
-        prof.append((hh * t, inner(t), 0.5 + 0.5 * math.copysign(abs(sw) ** 0.4, sw)))
+
+def fit_ring(name, c, ax, hh, thick, band, angs, u, v, gap=0.0025, reach=0.3, lean=None):
+    """starrer Goldreif um die Achse ax durch c, eng auf der Binde darunter (Kommentar 12.12.: „Die Goldringe sollen
+    ordentlich am Arm und Bein sitzen“): breite Manschette (halbe Höhe hh) mit weich gerundeten Kanten, Wand thick
+    stark. Der Querschnitt der Binde (Stapel band) wird je Richtung angs (Grad, um ax ab u nach v) an beiden Enden
+    der Innenfläche gemessen; die Innenfläche liegt dort um gap darüber und läuft dazwischen gerade, folgt der Binde
+    also rundum und der Länge nach. Zwischen den Richtungen und Höhen wird nachgemessen und nur dort angehoben, wo
+    der Abstand sonst kleiner als gap − 1 mm würde. Die Richtungen sind die Ecken der Binde darunter (gleiche
+    Teilung): so bleibt der Spalt auch zwischen den Ecken gleich. lean = waagrechte Drift der Mitte je Höhe (der
+    Fußreif liegt waagrecht, seine Wand folgt dem geneigten Bein)."""
+    ax = Vector(ax).normalized(); c = Vector(c)
+    n = len(angs)
+    ctr = lambda t: c + (ax + (lean if lean is not None else Vector())) * (t * hh)   # lean: die Mitte wandert mit der Höhe
+    dr = lambda a: math.cos(RAD(a)) * u + math.sin(RAD(a)) * v
+
+    def rb(a, t):                                                      # Außenradius der Binde in Richtung a auf Höhe t
+        for tt in (t, 0.9 * t, 0.8 * t, 0.6 * t, 0.3 * t, 0.0):        # über das Ende der Binde hinaus: wie davor
+            r = band.top(ctr(tt), dr(a), reach)
+            if r > 0.01:
+                return r
+        return 0.0
+    lo = [rb(a, -0.8) + gap for a in angs]; hi = [rb(a, 0.8) + gap for a in angs]
+    line = lambda i, t: lo[i] + (hi[i] - lo[i]) * (t + 0.8) / 1.6
+    TT = (-0.985, -0.8, -0.4, 0.0, 0.4, 0.8, 0.985)
+    gaps = []
+    for it in range(8):
+        worst = 0.0; gaps = []; where = []
+        for i in range(n):
+            j = (i + 1) % n
+            a0 = angs[i]; a1 = angs[j] if j else angs[j] + 360.0
+            for f in (0.0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6):
+                a = a0 + (a1 - a0) * f
+                e = (math.cos(RAD(a)), math.sin(RAD(a)))
+                for t in TT:
+                    A = (line(i, t) * math.cos(RAD(a0)), line(i, t) * math.sin(RAD(a0)))
+                    B = (line(j, t) * math.cos(RAD(a1)), line(j, t) * math.sin(RAD(a1)))
+                    den = (B[0] - A[0]) * e[1] - (B[1] - A[1]) * e[0]
+                    s_ = -(A[0] * e[1] - A[1] * e[0]) / den if abs(den) > 1e-9 else 0.0
+                    r = (A[0] + s_ * (B[0] - A[0])) * e[0] + (A[1] + s_ * (B[1] - A[1])) * e[1]
+                    g = r - rb(a, t)
+                    gaps.append(g); where.append((g, a, t))
+                    lack = gap - 0.001 - g
+                    if lack > 0:
+                        worst = max(worst, lack)
+                        for k in (i, j):
+                            lo[k] += lack * 1.05; hi[k] += lack * 1.05
+        if worst <= 0:
+            break
+    outer = [max(lo[i], hi[i]) + thick for i in range(n)]
     bm = bmesh.new()
     rows = []
-    for i in range(segs):
-        ang = 2 * math.pi * i / segs
-        d = math.cos(ang) * u + math.sin(ang) * v
-        rows.append([bm.verts.new(c + ax * a_ + d * (ri * k_in + (outer - ri * k_in) * f)) for a_, ri, f in prof])
-    for i in range(segs):
-        r0, r1 = rows[i], rows[(i + 1) % segs]
-        for j in range(len(prof)):
-            bm.faces.new([r0[j], r0[(j + 1) % len(prof)], r1[(j + 1) % len(prof)], r1[j]])
+    for i, a in enumerate(angs):
+        d = dr(a)
+        rows.append([bm.verts.new(ctr(t) + d * (line(i, t) + (outer[i] - line(i, t)) * f)) for t, f in RING_PROF])
+    m = len(RING_PROF)
+    for i in range(n):
+        r0, r1 = rows[i], rows[(i + 1) % n]
+        for j in range(m):
+            bm.faces.new([r0[j], r0[(j + 1) % m], r1[(j + 1) % m], r1[j]])
     bm.normal_update()
     if sum(f.normal.dot(f.calc_center_median() - c - ax * ax.dot(f.calc_center_median() - c)) for f in bm.faces) < 0:
         bmesh.ops.reverse_faces(bm, faces=bm.faces)
@@ -1125,58 +1215,65 @@ def round_ring(name, c, ax, hh, thick, stack, segs=20, gap=0.006, ref=(0, -1, 0)
     o = link(bpy.data.objects.new(name, me))
     for p in o.data.polygons:
         p.use_smooth = True
-    print("REIF %-14s innen %.3f .. %.3f (Binden darunter %.3f .. %.3f), außen %.3f, Höhe %.3f" %
-          (name, min(rt), max(rt), min(rt) - gap, max(rt) - gap, outer, 2 * hh))
-    o["aussen"] = outer
-    if pad is None:
-        return o
-    # Polster: an beiden Öffnungen ein Bindenring, der den Raum zwischen Reif und dem, was darunter liegt (Binde,
-    # Handgelenk), schließt: außen knapp unter dem Reif, innen je Richtung knapp über der Lage darunter. Starr wie der
-    # Reif, so sieht man in keinem Bild in den Reif hinein.
-    bm = bmesh.new()
-    for t in (0.95 * e for e in pad_ends):
-        ring_o, ring_i = [], []
-        P = c + ax * (t * hh)
-        dirs = lambda a: math.cos(a) * u + math.sin(a) * v
-        for i in range(segs):
-            ang = 2 * math.pi * i / segs
-            d = dirs(ang)
-            ri = max(stack.top(P + ax * (dt * hh), dirs(ang + da), reach) for da in (-math.pi / segs, 0.0, math.pi / segs)
-                     for dt in (-0.06, 0.0, 0.06)) + pad
-            ring_o.append(bm.verts.new(P + d * (inner(t) - 0.002)))
-            ring_i.append(bm.verts.new(P + d * min(ri * k_in, inner(t) - 0.004)))
-        for i in range(segs):
-            j = (i + 1) % segs
-            f = bm.faces.new([ring_i[i], ring_i[j], ring_o[j], ring_o[i]])
-            f.normal_update()
-            if f.normal.dot(ax) * t < 0:                               # Vorderseite zeigt aus dem Reif hinaus
-                f.normal_flip()
-    me = bpy.data.meshes.new(name + "Polster"); bm.to_mesh(me); bm.free()
-    po = link(bpy.data.objects.new(name + "Polster", me))
-    for p in po.data.polygons:
-        p.use_smooth = True
-    return o, po
+    wide = sorted(where)[-1]
+    print("REIF %-14s innen %.3f .. %.3f, außen %.3f .. %.3f, Höhe %.3f, Abstand zur Binde %.1f .. %.1f mm (Mittel %.1f, %d Messpunkte, "
+          "%d über 3,5 mm; größter bei %.0f Grad, Höhe %+.2f)" %
+          (name, min(lo + hi), max(lo + hi), min(outer), max(outer), 2 * hh, 1000 * min(gaps), 1000 * max(gaps),
+           1000 * sum(gaps) / len(gaps), len(gaps), sum(1 for g in gaps if g > 0.0035), wide[1], wide[2]))
+    o["aussen"] = max(outer)
+    return o
 
 
 def limb_rings(M, stack, arm):
-    """runde Goldreifen an den Handgelenken (eng auf dem untersten Armwickel, starr am Unterarm) und über den Knöcheln
-    (starr am Schienbein), als oberste Lage über den Binden"""
+    """Goldreifen an den Handgelenken (auf dem untersten Armwickel) und über den Knöcheln (auf der Schienbeinbinde),
+    je eng auf der Binde darunter (fit_ring). Liefert (Reif, Binden darunter, Mitte, Achse, halbe Höhe, Richtung des
+    freien Endes) für die gemeinsamen Gewichte."""
     out = []
     for side, s in (("Left", 1), ("Right", -1)):
         sp, s_el = arm_spine(arm, side)
-        P, T, U, V = sp.frame(sp.L - 0.02)
-        own = Stack([o for o in stack.objs if o.name.startswith("Armbinde" + side)])
-        o = round_ring("Armreif" + side, P, T, 0.048, 0.036, own, segs=20, gap=0.003, reach=0.3)   # eng auf dem Handgelenk
+        P, T, U, V = sp.frame(sp.L - 0.038)
+        own = [o for o in stack.objs if o.name.startswith("Armbinde" + side)]
+        o = fit_ring("Armreif" + side, P, T, 0.048, 0.036, Stack(own), [15.0 * k for k in range(24)], U, V)
         give(o, M["gold"])
-        stack.add(o); out.append((o, "mixamorig:%sForeArm" % side))
+        stack.add(o); out.append((o, own, P, T, 0.048, 1.0))
         kn, an = BP(arm, side + "Leg"), BP(arm, side + "Foot")
-        c = kn.lerp(an, (kn.z - 0.31) / (kn.z - an.z))                  # tief, knapp über dem Fuß
-        own = Stack([o for o in stack.objs if o.name in ("Mumie_Koerper", "Fuss" + side, "Spannband" + side)
-                     or o.name.startswith("Schienbein" + side)])
-        o, po = round_ring("Fussreif" + side, c, kn - an, 0.06, 0.036, own, pad=0.006, pad_ends=(0.75,))   # nur oben (sichtbar), etwas tiefer im Reif
-        give(o, M["gold"]); give(po, M["bandage_lo"])
-        stack.add(o); out.append((o, "mixamorig:%sLeg" % side)); out.append((po, "mixamorig:%sLeg" % side))
+        c = kn.lerp(an, (kn.z - FUSSREIF_Z) / (kn.z - an.z))            # tief, knapp über dem Fuß, waagrecht
+        ax = Vector((0.0, 0.0, 1.0)); u = Vector((0.0, -1.0, 0.0))
+        own = [o for o in stack.objs if o.name.startswith("Schienbein" + side)]
+        v = ax.cross(u)                                                # Richtungen = Ecken der Binde unter dem Reif
+        lean = (kn - an) / (kn.z - an.z) - ax                          # die Mitte folgt der Beinachse
+        n_ = len(own[0].data.vertices) // 5
+        q3 = [own[0].data.vertices[i * 5 + 3].co for i in range(n_)]
+        angs = sorted(math.degrees(math.atan2((q - c - lean * (q.z - c.z)).dot(v), (q - c - lean * (q.z - c.z)).dot(u))) for q in q3)
+        o = fit_ring("Fussreif" + side, c, ax, FUSSREIF_H, 0.036, Stack(own), angs, u, v, lean=lean)
+        give(o, M["gold"])
+        stack.add(o); out.append((o, own, c, ax, FUSSREIF_H, -1.0))
     return out
+
+
+def vertex_w(o):
+    """Gewichte je Punkt als {Knochen: w}"""
+    names = {g.index: g.name for g in o.vertex_groups}
+    return [{names[g.group]: g.weight for g in v.groups if g.weight > 1e-5} for v in o.data.vertices]
+
+
+def share_weights(ring, bands, c, ax, hh):
+    """Reif und Binde darunter gehen gleich mit (Kommentar 12.12.: beim Laufen darf kein Spalt aufgehen): der Reif
+    bekommt die gemittelten Gewichte der Bindenpunkte unter ihm (bis 2 cm über seine Ränder hinaus)."""
+    acc, cnt = {}, 0
+    W = {b.name: vertex_w(b) for b in bands}
+    for b in bands:
+        for v, w in zip(b.data.vertices, W[b.name]):
+            if abs((v.co - c).dot(ax)) <= hh + 0.02 and w:
+                s_ = sum(w.values()); cnt += 1
+                for k, x in w.items():
+                    acc[k] = acc.get(k, 0.0) + x / s_
+    tot = sum(acc.values()) or 1.0
+    mean = {k: x / tot for k, x in acc.items() if x / tot > 0.005}
+    tot = sum(mean.values()); mean = {k: x / tot for k, x in mean.items()}
+    tag(ring, lambda co: mean)
+    print("GEWICHTE %-14s wie die Binde darunter (%d Punkte): %s" %
+          (ring.name, cnt, ", ".join("%s %.2f" % (k[len("mixamorig:"):], x) for k, x in sorted(mean.items()))))
 
 
 # ---------------------------------------------------------------- Hände und Füße
@@ -1256,6 +1353,11 @@ def stone_finger(name, base, d0, n, length, hw, ht, kink=24.0, at=0.5, sink=0.04
     return stone_block(name, rings, soft=(len(rings) - 2,))
 
 
+HAND_REIF = 0.162        # Maß für die Hand (Außenradius des Armreifs im Stand 6; die Hand bleibt, wie sie freigegeben ist)
+HAND_KUGEL = 0.1065      # Handgelenk im Reif: Kugelzone um das Gelenk, kleiner als die engste Stelle des untersten Armwickels
+                         # (Seitenmitte seines Rands, 0,1087): bei jeder Drehung der Hand bleibt sie frei
+
+
 def hand_parts(M, arm, side, ring_r):
     """Pranke wie in der Vorlage (kleiner_boss_details.png, Feld „Hand“), aber wie aus Stein gehauen (Kommentar 11.12.:
     „Die Hände sehen etwas sehr menschlich aus“): breite, klobige Handfläche als dunkelbrauner Block mit gefasten
@@ -1299,36 +1401,30 @@ def hand_parts(M, arm, side, ring_r):
     d0 = (l * math.cos(RAD(40)) + a * math.sin(RAD(40))).normalized()
     parts.append(give(stone_finger("Daumen%s" % side, base, d0, n, 0.3 * W, hw, ht, kink=20.0, at=0.48, sink=0.05,
                                    seed=41 if side == "Left" else 43), M["finger"]))
-    # Binde aus dem Reif über die Handwurzel: im Reif eng um das Handgelenk, dann um die Wurzel der Handfläche, auf
-    # dem Handrücken weiter hinauf als auf der Handfläche (schräg); das Ende liegt flach auf der Hand
-    pe = 0.5
-
-    def palm_half(z):                                                  # halbe Breite und Dicke der Handfläche bei z
-        kl, kn = palm_k(z)
-        return W / 2 * kl, Tk / 2 * kn, 1.0
+    # Binde um das Handgelenk (Runde 6b): eine Kugelzone um das Gelenk, die den Reif und das Ende des untersten
+    # Armwickels von innen ausfüllt und über die Handwurzel reicht (ihr Ende steckt in der Handfläche). Weil sie um
+    # das Gelenk rund ist, bleibt sie bei jeder Drehung der Hand unter dem Rand des Armwickels, ohne Spalt und Schnitt.
     fa = (w - BP(arm, side + "ForeArm")).normalized()
     nf = (n - fa * n.dot(fa)).normalized(); lf = fa.cross(nf)
     if lf.dot(l) < 0:
         lf = -lf
     sides = 12
+    Pw, Tw, Uw, Vw = arm_spine(arm, side)[0].frame(arm_spine(arm, side)[0].L)
     bm = bmesh.new()
     cols = []
     for k in range(sides):
         ph = 2 * math.pi * k / sides
         c_, s_ = math.cos(ph), math.sin(ph)
         col = []
-        for x, (rl, rn) in ((0.016, (0.1, 0.088)), (0.034, (0.105, 0.09))):        # im Reif: entlang des Unterarms
-            col.append(w + fa * x + lf * (c_ * rl) + nf * (s_ * rn))
-        for z, lift in ((-0.9 + 0.2 * max(0.0, -s_), 0.011), (-0.7 + 0.3 * max(0.0, -s_), -0.003)):
-            hx, hy, rho = palm_half(z)
-            X = math.copysign(abs(c_) ** pe, c_) * rho; Y = math.copysign(abs(s_) ** pe, s_) * rho
-            q = Vector((X * hx, Y * hy)); nn = Vector((X / hx, Y / hy)).normalized()
-            q = q + nn * lift
-            col.append(pc + a * (z * Lp / 2) + l * q.x + n * q.y)
+        d_ = c_ * lf + s_ * nf                                         # im Reif: Kugelzone um das Handgelenk, Ecken in den
+        ang = round(math.degrees(math.atan2(d_.dot(Vw), d_.dot(Uw))) / 30.0) * 30.0   # Richtungen des Armwickels
+        dk = math.cos(RAD(ang)) * Uw + math.sin(RAD(ang)) * Vw
+        for x in (-0.03, 0.0, 0.03, 0.06, 0.082 + 0.01 * max(0.0, -s_)):   # auf dem Handrücken etwas weiter hinauf
+            col.append(w + Tw * x + dk * math.sqrt(HAND_KUGEL ** 2 - x * x))
         cols.append([bm.verts.new(p_) for p_ in col])
     for k in range(sides):
         c0, c1 = cols[k], cols[(k + 1) % sides]
-        for j in range(3):
+        for j in range(4):
             bm.faces.new([c0[j], c1[j], c1[j + 1], c0[j + 1]])
     bm.normal_update()
     if sum(f.normal.dot(f.calc_center_median() - (w + a * a.dot(f.calc_center_median() - w))) for f in bm.faces) < 0:
@@ -1341,25 +1437,170 @@ def hand_parts(M, arm, side, ring_r):
     return parts
 
 
+FUSS_KUGEL = 0.19                                 # Radius der Fersenkugel um das Fußgelenk (füllt das Ende der Beinbinde)
+FUSS_SCHRAEG = 0.27                               # die Wickel am Fuß laufen schräg: oben weiter vorn (Tangens)
+FUSS_NAEHTE = (-0.125, -0.035, 0.06, 0.16)        # Kanten der Wickel (q = y + FUSS_SCHRAEG · z), von vorn nach hinten
+FUSS_STUFE = 0.009                                # sichtbare Stufe an jeder Kante
+FUSS_FREI = 0.016                                 # so hoch über dem Gelenk ist der Fuß nur noch Kugel (Platz für den Bindenrand)
+FUSSREIF_Z, FUSSREIF_H = 0.298, 0.048             # Fußreif: Höhe der Mitte, halbe Höhe (waagrecht wie in der Vorlage; so hoch wie der Armreif)
+
+
+def _smin(a, b, k):
+    """weiche Vereinigung zweier Abstandsfelder (Übergang k breit)"""
+    h = max(k - abs(a - b), 0.0) / k
+    return min(a, b) - h * h * k * 0.25
+
+
+def _smax(a, b, k):
+    return -_smin(-a, -b, k)
+
+
+def _sd_box(p, c, h, r):
+    """Abstand zu einem Quader (Mitte c, halbe Maße h) mit Kantenradius r"""
+    q = [abs(p[i] - c[i]) - (h[i] - r) for i in range(3)]
+    return math.sqrt(sum(max(x, 0.0) ** 2 for x in q)) + min(max(q), 0.0) - r
+
+
+def foot_field(an, s):
+    """Form des gewickelten Fußes als Abstandsfeld (innen negativ): Fersenkugel um das Fußgelenk an (FUSS_KUGEL;
+    sie steckt im Ende der Beinbinde, deren Rand bei jeder Drehung des Fußes auf ihr gleitet), darunter ein gerader
+    Fersenblock bis zur Sohle, davor der breite Block über Spann und Zehenansatz mit schräg nach vorn geneigter
+    Stirnfläche (der Rand um die Zehenkappe), ebene Sohle. Darauf die Wickel als Relief: schräge Bahnen, jede greift
+    mit einer Stufe (FUSS_STUFE) über die nächste dahinter, die vorderste bildet den Rand um die Zehen; das Relief
+    geht nur nach innen, nie über die Kugel hinaus."""
+    k = FUSS_SCHRAEG; nk = math.sqrt(1.0 + k * k)
+    qf = -0.205; qr = 0.047; qc = 0.5 * (qf - 0.06 + qr)
+
+    def relief(q):
+        e = (qf,) + FUSS_NAEHTE + (an.y + k * an.z + FUSS_KUGEL * nk + 0.01,)
+        for j in range(1, len(e) - 1):
+            if e[j] <= q:
+                a, b = e[j], e[j + 1]
+                if q < b:
+                    return FUSS_STUFE * smooth01((q - a) / 0.005) * (1.0 - (q - a) / (b - a))
+        return 0.0
+
+    def f(p):
+        X = s * (p[0] - an.x); y = p[1]; z = p[2]
+        q = y + k * z
+        ball = math.sqrt(X * X + (y - an.y) ** 2 + (z - an.z) ** 2) - FUSS_KUGEL
+        cyl = max(math.hypot(X, y - an.y) - (FUSS_KUGEL - 0.01), z - (an.z - 0.066))
+        heel = _smin(ball, cyl, 0.012)
+        w = z - 0.05 * (q - qc)
+        box = _sd_box((X, q, w), (0.045, qc, 0.061), (0.235, 0.5 * (qr - qf + 0.06), 0.111), 0.08)   # Kanten weit gerundet: der Rand wölbt sich als Bogen über die Zehenkappe
+        box = _smax(box, (qf - q) / nk, 0.03)
+        d = _smin(heel, box, 0.02)
+        d = _smax(d, _smin(ball, z - an.z - FUSS_FREI, 0.01), 0.01) + relief(q)   # ab FUSS_FREI über dem Gelenk nur die Kugel
+        return _smax(d, -z, 0.015)
+    return f, qf
+
+
 def foot_parts(M, arm, side, body):
-    """breiter, kurzer Blockfuß mit ebener Sohle: beige gewickelte Ferse, vorn die dunkle Zehenpartie als ein Block
-    mit zwei flachen Rillen, beiges Band über den Fußrücken (Vorlage: Fuß 0,46 breit, 0,19 hoch)"""
+    """Fuß (Runde 6b, Kommentar 12.12.: „Die Leinen an den Fußspitzen sitzt locker … straffer an den Fuß setzen“):
+    kompakte Schuhform aus einem Stück, die Wickel sind Teil der Form (foot_field) und liegen damit ohne Abstand an;
+    kein loses Band mehr. Netz: Ringe in den schrägen Ebenen der Wickel von der Zehenkappe bis zur Ferse, an jeder
+    Wickelkante zwei Ringe (Stufe). Vorn steckt die dunkle Zehenkappe (ein Block mit drei Zehen) in der Stirnfläche,
+    der Rand der vordersten Bahn liegt rundum auf ihr."""
     s = 1.0 if side == "Left" else -1.0
     an = BP(arm, side + "Foot")
-    fx = an.x + 0.05 * s
-    base = [sphere("Ferse", (fx, 0.06, 0.1), 1.0, (0.21, 0.16, 0.12), segs=(14, 9)),
-            sphere("Mitte", (fx, -0.07, 0.1), 1.0, (0.23, 0.17, 0.115), segs=(14, 9)),
-            sphere("Knoechel", (an.x, 0.04, 0.17), 1.0, (0.17, 0.16, 0.12), segs=(12, 8))]
-    foot = give(soft_union("Fuss" + side, base, voxel=0.014, smooth=3, tris=300, floor=0.0), M["bandage"])
-    toes = [sphere("Block", (fx, -0.17, 0.085), 1.0, (0.235, 0.13, 0.09), segs=(14, 9))]
-    for i in range(3):
-        toes.append(sphere("Zehe%d" % i, (fx + (i - 1) * 0.118, -0.215, 0.083), 1.0, (0.088, 0.115, 0.085), segs=(10, 7)))
+    f, qf = foot_field(an, s)
+    k = FUSS_SCHRAEG; nk = math.sqrt(1.0 + k * k)
+    up = Vector((0.0, -k, 1.0)) / nk; ex = Vector((s, 0.0, 0.0))
+    qb = an.y + k * an.z                                               # Ebene durch die Kugelmitte
+    qs = [qf + 0.002, qf + 0.008, qf + 0.018, -0.165]                  # vorn drei Ringe: weich gerundeter Rand
+    edges = FUSS_NAEHTE + (None,)
+    mids = (-0.08, 0.012, 0.11)
+    for j, e in enumerate(FUSS_NAEHTE):
+        qs += [e, e + 0.005]
+        if j < len(mids):
+            qs.append(mids[j])
+    q_end = qb + FUSS_KUGEL * nk
+    n_fan = len(qs)                                                    # bis hier reichen die Ebenen bis zur Sohle
+    qs += [0.215, 0.25, q_end - 0.006]                                 # dahinter: volle Kreise um die Kugel
+    TH = (-112.0, -100.0, -85.0, -65.0, -42.0, -20.0, 0.0, 20.0, 42.0, 65.0, 85.0, 100.0, 112.0)
+
+    def origin(q, fan=True):
+        zo = 0.07 if fan else an.z + k * (q - qb) / (nk * nk)          # sonst: Kugelmitte, auf die Ebene gelotet
+        return Vector((an.x + s * 0.045 * (1.0 - smooth01((q + 0.03) / 0.13)), q - k * zo, zo))
+
+    def hit(O, d):
+        t = 0.46
+        while t > 0.0 and f(O + d * t) > 0.0:
+            t -= 0.01
+        a, b = max(t, 0.0), t + 0.01
+        for _ in range(14):
+            m_ = 0.5 * (a + b)
+            if f(O + d * m_) > 0.0:
+                b = m_
+            else:
+                a = m_
+        return O + d * a
+    bm = bmesh.new()
+    rings = []
+    for i, q in enumerate(qs):
+        O = origin(q, i < n_fan)
+        ths = list(TH) if i < n_fan else [-166.0 + 360.0 * j / len(TH) for j in range(len(TH))]
+        ray = lambda th: hit(O, math.cos(RAD(th)) * up + math.sin(RAD(th)) * ex)
+        if i < n_fan:                                                  # Kehle zwischen Kugel und Block: dort muss ein Punkt
+            for sg in (1.0, -1.0):                                     # sitzen, sonst überbrückt eine Fläche die Kehle und
+                fine = [ray(sg * a) for a in range(0, 113, 2)]         # steht beim Drehen des Fußes in den Bindenrand
+                best, at = 0.004, None
+                for n_ in range(4, len(fine) - 4):
+                    a, b, p = fine[n_ - 4], fine[n_ + 4], fine[n_]
+                    foot_ = a + (b - a) * ((p - a).dot(b - a) / max((b - a).length_squared, 1e-12))
+                    dep = (foot_ - p).dot((p - O).normalized())
+                    if dep > best:
+                        best, at = dep, 2.0 * n_
+                if at is not None:
+                    j = min(range(1, 6), key=lambda j_: abs(TH[6 + j_] - at))
+                    ths[6 + int(sg) * j] = sg * at
+                    print("FUSS %s Ring q %.3f Kehle bei %+.0f Grad (Tiefe %.1f mm), Punkt %d" % (side, q, sg * at, best * 1000.0, 6 + int(sg) * j))
+        rings.append([ray(th) for th in ths])
+    O0 = origin(qs[0])                                                 # Stirnfläche: der Rand taucht in die Zehenkappe
+    front = [p + (O0 - p).normalized() * 0.03 + Vector((0.0, 1.0, k)) * ((qf - 0.001 - (p.y + k * p.z)) / (nk * nk)) for p in rings[0]]
+    rings.insert(0, front)
+    V = [[bm.verts.new(p) for p in r] for r in rings]
+    m = len(TH)
+
+    def quad(a, b, c, d):
+        """Viereck; steht eine seiner Diagonalen über der Form (Kehle zwischen Kugel und Block), wird es entlang der
+        anderen geteilt, sonst stünde sie als Brücke über der Kehle und beim Drehen des Fußes im Bindenrand"""
+        fa, fb = f(0.5 * (a.co + c.co)), f(0.5 * (b.co + d.co))
+        if max(fa, fb) <= 0.002:
+            bm.faces.new([a, b, c, d])
+        elif fa <= fb:
+            bm.faces.new([a, b, c]); bm.faces.new([a, c, d])
+        else:
+            bm.faces.new([a, b, d]); bm.faces.new([b, c, d])
+        quad.n += max(fa, fb) > 0.002
+    quad.n = 0
+    for i in range(len(V) - 1):
+        for j in range(m - 1):
+            if i == 0:
+                bm.faces.new([V[i][j], V[i][j + 1], V[i + 1][j + 1], V[i + 1][j]])   # Stirnfläche (taucht in die Zehenkappe)
+            else:
+                quad(V[i][j], V[i][j + 1], V[i + 1][j + 1], V[i + 1][j])
+        bm.faces.new([V[i][m - 1], V[i][0], V[i + 1][0], V[i + 1][m - 1]])      # Sohle
+    print("FUSS %s: %d Vierecke in der Kehle geteilt" % (side, quad.n))
+    Cb = Vector((an.x, an.y, an.z)); nq = Vector((0.0, 1.0, k)) / nk
+    pole = bm.verts.new(hit(Cb, nq))
+    for j in range(m):
+        bm.faces.new([V[-1][j], V[-1][(j + 1) % m], pole])
+    bm.normal_update()
+    mid = Vector((an.x + s * 0.03, -0.02, 0.09))
+    if sum(fc.normal.dot(fc.calc_center_median() - mid) for fc in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("Fuss" + side); bm.to_mesh(me); bm.free()
+    foot = link(bpy.data.objects.new("Fuss" + side, me))
+    for p in foot.data.polygons:
+        p.use_smooth = True
+    give(foot, M["bandage"])
+    fx = an.x + 0.045 * s
+    toes = [sphere("Block", (fx, -0.175, 0.045), 1.0, (0.226, 0.13, 0.109), segs=(14, 9))]     # tief sitzend: ebene Sohle,
+    for i in range(3):                                                                         # steile Seiten (Block wie in der Vorlage)
+        toes.append(sphere("Zehe%d" % i, (fx + (i - 1) * 0.112, -0.222, 0.045), 1.0, (0.086, 0.115, 0.105), segs=(10, 7)))
     cap = give(soft_union("Zehen" + side, toes, voxel=0.012, smooth=2, tris=260, floor=0.0), M["zehen"])
-    fb = BVHTree.FromObject(foot, bpy.context.evaluated_depsgraph_get())
-    ax = Axis(fb, (fx, 0.25, 0.06), (fx, -0.4, 0.06), ref=(0, 0, 1), mirror=s < 0, maxr=0.4)
-    G = band_grid(ax, degs(-100, 100, 14), 0.5, 0.055, PROF_CLOTH, taper=0.12)
-    over = give(drape("Spannband" + side, G, Stack([foot, cap, body]), 0.02, gap=0.005, reach=0.2), M["bandage_hi"])
-    return [foot, cap, over]
+    return [foot, cap]
 
 
 # ---------------------------------------------------------------- Schal, Umhang, Gürtel, Lendenschurz
@@ -2119,7 +2360,7 @@ def layer_report(objs, label="Ruhe"):
           (label, sums["lage/lage"], sums["lage/fest"], sums["fest/fest"], sums["anbau"]))
     return sums
 
-LEG_PARTS = ("Bein", "Schenkel", "Schienbein", "Fuss", "Zehen", "Spannband")
+LEG_PARTS = ("Bein", "Schenkel", "Schienbein", "Fuss", "Zehen")
 ARM_PARTS = ("Armbinde", "Schulterkappe", "Armreif", "Hand", "Finger", "Daumen", "Arm")
 SCARF_PARTS = ("Schultertuch", "Schalbahn", "Kragen")
 UPPER_PARTS = ("Rumpf", "Brustkreuz", "Schulterkappe", "Armbinde", "Armreif")   # Binden an Brust, Schultern, Armen
@@ -2174,7 +2415,7 @@ def motion_report(objs, arm, frames=None):
             print("BEWEGUNG %-18s Bild %3d: Bein/Bein %d, Schal/Kopf+Arme %d, Rumpf- und Armbinden %d, sonst neu %d" %
                   (act.name, f, legs, sca, up_n, rest_n))
             top = sorted(res.items(), key=lambda kv: -kv[1])
-            show = (top[:40] if not act.name.startswith("Attack") else top[:4]) + [kv for kv in top[4:] if (is_(kv[0][0], SCARF_PARTS) and is_(kv[0][1], HEAD_PARTS + ARM_PARTS))
+            show = (top[:40] if not act.name.startswith("Attack") or os.environ.get("MUMIE_PAARE") else top[:4]) + [kv for kv in top[4:] if (is_(kv[0][0], SCARF_PARTS) and is_(kv[0][1], HEAD_PARTS + ARM_PARTS))
                               or (is_(kv[0][1], SCARF_PARTS) and is_(kv[0][0], HEAD_PARTS + ARM_PARTS))
                               or (is_(kv[0][0], LEG_PARTS) and is_(kv[0][1], LEG_PARTS) and ("Left" in kv[0][0]) != ("Left" in kv[0][1]))
                               or (kv in upper and not act.name.startswith("Attack"))]
@@ -2243,14 +2484,19 @@ def mumie(arm, body):
                 return blend_w([("Spine2", a * lo), ("Spine1", b * (1 - a) * lo), ("Spine", (1 - b) * (1 - a) * lo),
                                 ("Hips", 1.0 - lo)])
             tag(o, low_w)
+        elif o.name.startswith("Schienbein"):                             # unter dem Fußreif und bis zum Rand starr am
+            wt = ws(part)                                                  # Schienbein (der Rand gleitet auf der Fersenkugel,
+            tag(o, lambda co, wt=wt, b="mixamorig:%sLeg" % part[3:]:       # die sich um das Fußgelenk dreht); oben wie der Körper
+                {b: 1.0} if co.z <= FUSSREIF_Z + FUSSREIF_H + 0.012 else wt(co))
         else:
             tag(o, ws(part))
         toned.append(o)
-    for o, bone in limb_rings(M, stack, arm):                              # Goldreifen, je an einem Knochen
-        toned += rigid([o], bone)
-        if o.name.startswith("Armreif"):                                   # Hand passend zum Reif (breiter als er)
+    for o, own, rc, rax, rhh, rend in limb_rings(M, stack, arm):           # Goldreifen: Gewichte wie die Binde darunter
+        share_weights(o, own, rc, rax, rhh)
+        toned.append(o)
+        if o.name.startswith("Armreif"):                                   # Hand (Größe wie im Stand 6)
             side = o.name[len("Armreif"):]
-            for h in rigid(hand_parts(M, arm, side, o["aussen"]), "mixamorig:%sHand" % side):
+            for h in rigid(hand_parts(M, arm, side, HAND_REIF), "mixamorig:%sHand" % side):
                 toned.append(h); stack.add(h)
     # Rumpf ohne Arme: Hüfte und Umhang legen sich nur über den Rumpf, nicht über die daneben hängenden Arme
     trunk = body.copy(); trunk.data = body.data.copy(); link(trunk)
