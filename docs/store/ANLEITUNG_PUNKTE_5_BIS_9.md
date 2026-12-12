@@ -64,6 +64,11 @@ Danach Punkt 5 noch einmal starten: Jetzt entsteht das echte Bundle zum Hochlade
 
 ## 7. Datenschutzerklärung
 
+**Erledigt am 12.12.2026:** Die Seite ist online unter **https://wormholeheroes.github.io/datenschutz/** (Projekt
+`wormholeheroes/wormholeheroes.github.io`, veröffentlicht aus `main`). Kontaktadresse der App:
+`wormholeheroes.game@gmail.com`. Die ausgefüllte Fassung liegt nur dort; dieser Entwurf behält seine Platzhalter.
+Auch Punkt 5 (Probebau) und 6 (Upload-Schlüssel, Secrets, Bundle 1.0.0) sind am 12.12. erledigt.
+
 1. In `docs/store/DATENSCHUTZ_ENTWURF.md` (Teil A) die Platzhalter **[Name]**, **[Anschrift]**, **[E-Mail]** füllen,
    entweder selbst auf GitHub (Datei öffnen → Stift) oder du schickst mir die Angaben und ich trage sie ein.
    Hinweis: Die Seite ist öffentlich; Name und ladungsfähige Anschrift verlangt das Gesetz ohnehin (Impressum).
