@@ -16,6 +16,19 @@ Schussanimation von Dusty Jo gefällt. Die übrigen wirken wie Striche, Brockens
 Ursache: Dusty Jo war der Pilot. Die übrigen elf Champions wurden nie als Comic-Modell gebaut. Das Spiel lädt alles
 richtig, es gibt nur noch keine passenden Modelle.
 
+### Weg für neue Figuren (festgelegt 13.12.2026)
+
+1. **Idee und Vorlagen (ChatGPT):** Entwurf, dann Ansichten vorn, links, hinten im Comic-Stil.
+2. **3D-Grundform (Meshy, über ChatGPT):** Bild zu 3D aus den drei Ansichten, etwa 30 Credits je Figur. Zuerst
+   die vorhandenen Meshy-Credits aufbrauchen; ob danach Meshy oder Tripo, entscheidet der Nutzer.
+3. **Feinschliff (Claude, Blender):** Dreiecke aufs Handymaß (10.000–16.000), Fehler korrigieren (Beinzahl, Finger,
+   verschmolzene Teile), Skelett, Bewegungen, Waffe mit Mündungspunkt, Änderungswünsche aus den Kommentaren.
+4. **Mockup und Freigabe**, erst dann ins Spiel. Einfache Teile (Waffen, Geschosse, Schilde) baut Claude direkt in
+   Blender, dafür lohnt Meshy nicht.
+
+Die Premium-Helden vom 27.11. bis 12.12. (Fünkchen, Lilli, Nerd, Biker, Jaspa, Mister Smoking, Bello) sind ganz in
+Blender gebaut (`tools/heroes/*_premium.py`).
+
 ### Weg (wie bei Dusty Jo)
 
 1. **Vorlagen (ChatGPT, kostenlos):** je Champion drei Ansichten im Comic-Stil der Heldenbilder

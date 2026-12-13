@@ -10,8 +10,10 @@ stammt, dient er nur als Ideengeber; ChatGPT soll ihn dann nicht abmalen, sonder
 Das Referenzblatt zeigt alle 17 vorhandenen Champions als Maßstab für Stil und Proportionen, das freie Feld für den
 Wikinger und seine Merkmale. Es liegt in `Wikinger_Referenz/`.
 
-Ablauf wie bei Jaspa: W1 abschicken, ChatGPT zeichnet den Entwurf. Gefällt er, folgt W2 mit Ansichten und Details.
-Dann baut Claude den Wikinger in Blender nach, zeigt ihn zuerst im Mockup und baut ihn erst nach Freigabe ins Spiel.
+Ablauf (neu ab 13.12.2026): W1 abschicken, ChatGPT zeichnet den Entwurf. Gefällt er, folgt W2 mit Ansichten und
+Details. Danach erzeugt ChatGPT mit W3 bei Meshy die 3D-Grundform (etwa 30 Credits, aus den vorhandenen Credits).
+Claude macht in Blender den Feinschliff (Dreiecke, Skelett, Bewegungen, Axt und Schild, Korrekturen), zeigt den
+Wikinger zuerst im Mockup und baut ihn erst nach Freigabe ins Spiel.
 Angriff, Fähigkeiten, Preis und Name werden danach gemeinsam festgelegt. Kann ChatGPT den Link nicht öffnen, das Blatt
 herunterladen und an die Nachricht anhängen.
 
@@ -64,4 +66,36 @@ Bild 3: Detailblatt: der Kopf von vorn und von der Seite (Helm mit Hörnern, Haa
 Bild 4: die Ansicht wie im Spiel: der Wikinger klein von hinten oben, beim Wurf nach oben; die Axt fliegt drehend los und hinterlässt eine kurze, hellblaue Wirbelspur.
 
 Zum Schluss bitte eine kurze Bauanleitung als Text (wie bei unseren anderen Champions): Proportionen als Anteil der Körperhöhe (Knie, Hüfte, Schultern, Kinn, Kopfoberkante), Größe und Lage der Hörner, wo der Schild sitzt und wie die Axt gehalten wird.
+~~~~
+
+## W3: 3D-Grundform bei Meshy (erst nach Freigabe von W2)
+
+**Kosten:** etwa 30 Meshy-Credits aus dem vorhandenen Guthaben · **Abschicken:** nachdem W2 geliefert und freigegeben ist
+
+~~~~text
+Bitte aus den freigegebenen Wikinger-Ansichten (Vorlage_Raw/Wikinger_v1/, Bild 2) bei Meshy ein 3D-Modell erzeugen,
+genau wie damals bei Dusty Jo (Vorlage_Raw/Helden_Roh/dusty_jo_comic_v1/LIESMICH_CLAUDE.md). Repository
+Handy-App-Tower-Defense_-No-Name, Branch claude/amazing-hypatia-yl59v4.
+
+KOSTENRAHMEN: höchstens 1 Erzeugung, etwa 30 Credits, aus dem vorhandenen Guthaben. Misslingt sie, melden statt neu
+erzeugen. Kein Rigging und keine Bewegungen buchen: Skelett, Bewegungen, Axt und Schild baut Claude in Blender.
+
+VORBEREITUNG
+- Aus dem Turnaround drei Einzelbilder schneiden: vorn, links, hinten. Nur die Figur, ohne Axt und Schild, grauer
+  Hintergrund, gleiche Höhe und Fußlinie in allen drei Bildern.
+
+ERZEUGUNG
+- Meshy Bild zu 3D mit Multi-View aus den drei Einzelbildern (aktuelle Version, Standardauflösung), Texturen 2K, privat
+- danach die kostenlose 10K-Reduktion zusätzlich speichern
+
+VOR DEM HOCHLADEN PRÜFEN
+- Modell von vorn, von der Seite, von oben und von hinten rendern
+- zwei Arme, zwei Beine, je Hand fünf Finger, zwei Hörner am Helm, zwei Bartzöpfe
+- Rückseite passt zur Vorlage (Fellkragen, Haare), nichts verschmolzen oder fehlend
+
+ABLAGE in Vorlage_Raw/Wikinger_v1/meshy/:
+- wikinger_original_statisch.glb (unverändert), wikinger_reduziert_statisch.glb (10K)
+- die drei Eingabebilder wikinger_eingabe_vorn.png, _links.png, _hinten.png
+- wikinger_vorschau_vorn.png, _seite.png, _oben.png, _hinten.png
+- LIESMICH_CLAUDE.md: verbrauchte Credits, Einstellungen, Dreiecke, gezählte Teile, Auffälligkeiten
 ~~~~
