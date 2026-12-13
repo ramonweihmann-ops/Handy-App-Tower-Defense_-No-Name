@@ -6,6 +6,8 @@ extends Node
 ##    genau einen Spieler mit dem richtigen Titel laufen.
 ## 3. Kurz vor dem Ende eines Titels beginnt er von vorn (nahtlose Schleife).
 ## 4. Sieg/Niederlage macht die Musik kurz leiser, danach wieder normal.
+## 5. Menütöne: Klick zählt immer dazu, sonst alles außerhalb des Kampfs. Kampftöne: Schüsse und Treffer im
+##    Kampf, nicht Klick und nicht Sieg/Niederlage. Beide Schalter werden gespeichert.
 ## Den Titel wählt main.gd nach seinem Zustand; die Prüfung setzt den Zustand wie im Spiel.
 ## Ohne Fenster ist Sfx stumm; das Starten der Musik ruft die Prüfung deshalb direkt auf.
 ## Ausgabe „MUSIKCHECK ok“ oder „MUSIKCHECK FEHLER …“.
@@ -79,6 +81,31 @@ func _run() -> void:
 	p = _playing()
 	if p.size() != 1 or p[0].stream != Sfx._music_streams["menu"]:
 		_fail("zurück im Menü läuft nicht nur die Menümusik")
+	# Menütöne
+	var keep: bool = Sfx.menu_sound_on()
+	var no_write: bool = Save.no_write
+	Save.no_write = true
+	Sfx.set_menu_sound(false)
+	if Sfx.menu_sound_on():
+		_fail("Schalter Menütöne bleibt nicht aus")
+	if not Sfx.is_menu_sound("click") or not Sfx.is_menu_sound("ding"):
+		_fail("Klick und Shop-Ton zählen im Menü nicht zu den Menütönen")
+	Sfx.set_track("battle")
+	if Sfx.is_menu_sound("shot") or not Sfx.is_menu_sound("click"):
+		_fail("im Kampf werden Schüsse als Menütöne behandelt")
+	if not Sfx.is_battle_sound("shot") or not Sfx.is_battle_sound("pop") or Sfx.is_battle_sound("click") \
+			or Sfx.is_battle_sound("win"):
+		_fail("Kampftöne falsch abgegrenzt")
+	var keep_b: bool = Sfx.battle_sound_on()
+	Sfx.set_battle_sound(false)
+	if Sfx.battle_sound_on():
+		_fail("Schalter Kampftöne bleibt nicht aus")
+	Sfx.set_battle_sound(keep_b)
+	Sfx.set_track("menu")
+	if Sfx.is_battle_sound("ding"):
+		_fail("Shop-Ton zählt zu den Kampftönen")
+	Sfx.set_menu_sound(keep)
+	Save.no_write = no_write
 	Sfx._duck()
 	if absf(AudioServer.get_bus_volume_db(Sfx._bus) - Sfx.DUCK_DB) > 0.1:
 		_fail("Musik wird bei Sieg/Niederlage nicht leiser")

@@ -1,7 +1,7 @@
 class_name SettingsBoard
 extends ComicWindow
-## Fenster „Einstellungen“ nach dem freigegebenen Mockup „Einstellungen“ (Export ui_mock/einstellungen): Töne und Musik
-## (Schalter), Darstellung Hoch/Sparsam, Kampfeffekte Neu/Bisher, Testkonto (zwei getrennte Spielstände), Spielstand
+## Fenster „Einstellungen“ nach dem freigegebenen Mockup „Einstellungen“ (Export ui_mock/einstellungen): Musik, Kampftöne,
+## Menütöne und Alle Töne (Schalter, Kampf- und Menütöne seit 13.12.2026), Darstellung Hoch/Sparsam, Kampfeffekte Neu/Bisher, Testkonto (zwei getrennte Spielstände), Spielstand
 ## zurücksetzen, nach Updates suchen, Version. Die Schalter kommen aus zwei Export-Zuständen: „main“ (alles an bzw. die
 ## erste Wahl) und „aus“ (alles aus bzw. die zweite Wahl). „Datenschutz“ kommt erst mit dem Online-Modus.
 ## Der Abschnitt „Testphase“ (Testkonto) ist ein Testwerkzeug: ohne Save.dev_tools fehlt er, das Fenster ist entsprechend
@@ -10,8 +10,8 @@ extends ComicWindow
 ## Knopf, das Fenster ist auch dafür niedriger.
 
 ## Abschnitt „Testphase“ im Mockup: von über der Überschrift bis über die Überschrift „Konto“ (Mockup-Punkte)
-const TEST_TOP := 449.0
-const TEST_END := 556.0
+const TEST_TOP := 497.0
+const TEST_END := 604.0
 ## So oft auf die Versionszeile tippen, mit höchstens so viel Abstand (Sekunden)
 const SECRET_TAPS := 7
 const SECRET_GAP := 1.5
@@ -80,6 +80,8 @@ func secret_tap() -> void:
 func bind() -> void:
 	_look("sndFlip", bool(Save.data.get("sound", true)))
 	_look("musFlip", bool(Save.data.get("music", true)))
+	_look("kmpFlip", Sfx.battle_sound_on())
+	_look("mnuFlip", Sfx.menu_sound_on())
 	var high: bool = Save.data.get("quality", "hoch") == "hoch"
 	_look("gfxA", high)
 	_look("gfxB", high)
@@ -108,6 +110,10 @@ func handle(b: Dictionary) -> bool:
 			Sfx.set_sound(not bool(Save.data.get("sound", true)))
 		"musFlip":
 			Sfx.set_music(not bool(Save.data.get("music", true)))
+		"kmpFlip":
+			Sfx.set_battle_sound(not Sfx.battle_sound_on())
+		"mnuFlip":
+			Sfx.set_menu_sound(not Sfx.menu_sound_on())
 		"gfxA", "gfxB":
 			var want := "hoch" if str(b["on"]) == "gfxA" else "sparsam"
 			if Save.data.get("quality", "hoch") != want:

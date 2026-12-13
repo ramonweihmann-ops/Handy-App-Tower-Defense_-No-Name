@@ -106,6 +106,27 @@ func sound_on() -> bool:
 	return not _silent() and bool(Save.data.get("sound", true))
 
 
+## Menütöne (Einstellungen): Knopf-Klick überall und alle Töne außerhalb des Kampfs (Shop, Basis,
+## Bildwechsel). Sieg/Niederlage nach dem Kampf zählen nicht dazu: sie erklingen, bevor main.gd auf
+## die Menümusik wechselt.
+func menu_sound_on() -> bool:
+	return bool(Save.data.get("menu_sound", true))
+
+
+func is_menu_sound(name: String) -> bool:
+	return name == "click" or _track == "menu"
+
+
+## Kampftöne (Einstellungen): alles im Kampf außer Knopf-Klick und der Sieg-/Niederlagen-Melodie,
+## also Schüsse, Treffer, Explosionen und Wellenstart. Die Kampfmusik hat ihren eigenen Schalter.
+func battle_sound_on() -> bool:
+	return bool(Save.data.get("battle_sound", true))
+
+
+func is_battle_sound(name: String) -> bool:
+	return not is_menu_sound(name) and name != "win" and name != "lose"
+
+
 func music_on() -> bool:
 	return not _silent() and bool(Save.data.get("music", true))
 
@@ -113,6 +134,10 @@ func music_on() -> bool:
 ## Spielt einen kurzen Ton; pitch_var streut die Tonhöhe leicht, damit es lebendig klingt.
 func play(name: String, pitch_var: float = 0.08, volume: float = 0.0) -> void:
 	if not sound_on() or not _streams.has(name):
+		return
+	if not menu_sound_on() and is_menu_sound(name):
+		return
+	if not battle_sound_on() and is_battle_sound(name):
 		return
 	var gap: float = GAP.get(name, 0.0)
 	if _time - float(_last.get(name, -10.0)) < gap:
@@ -208,6 +233,16 @@ func _duck() -> void:
 
 func set_sound(on: bool) -> void:
 	Save.data["sound"] = on
+	Save.save_game()
+
+
+func set_battle_sound(on: bool) -> void:
+	Save.data["battle_sound"] = on
+	Save.save_game()
+
+
+func set_menu_sound(on: bool) -> void:
+	Save.data["menu_sound"] = on
 	Save.save_game()
 
 

@@ -74,6 +74,8 @@ func default_data() -> Dictionary:
 		"ammo_up": {},
 		"quality": "hoch",
 		"sound": true,
+		"menu_sound": true,
+		"battle_sound": true,
 		"music": true,
 		"boosters": {},
 		"booster_slots": ["luftangriff", "medipack"],

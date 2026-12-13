@@ -948,6 +948,8 @@ func _process(delta: float) -> void:
 				if parts[1].ends_with(":aus"):
 					Save.data["sound"] = false
 					Save.data["music"] = false
+					Save.data["menu_sound"] = false
+					Save.data["battle_sound"] = false
 					Save.data["quality"] = "sparsam"
 					Save.data["fx_stil"] = "bisher"
 				menu.open_settings()

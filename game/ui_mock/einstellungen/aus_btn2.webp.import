@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byjo0ddaiaulu"
-path="res://.godot/imported/main_btn10.webp-c5262802b7b57edcdedaa33043666063.ctex"
+uid="uid://b20fmljwwyybc"
+path="res://.godot/imported/aus_btn2.webp-92df63979066f60b39c049c9d47a0623.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui_mock/einstellungen/main_btn10.webp"
-dest_files=["res://.godot/imported/main_btn10.webp-c5262802b7b57edcdedaa33043666063.ctex"]
+source_file="res://ui_mock/einstellungen/aus_btn2.webp"
+dest_files=["res://.godot/imported/aus_btn2.webp-92df63979066f60b39c049c9d47a0623.ctex"]
 
 [params]
 

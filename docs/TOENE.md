@@ -52,3 +52,17 @@ Geprüft wird das alles mit `game/tests/music_check.gd` (`-- --musikcheck`, in `
 ## Google Play
 
 Die Töne sind mit KI erzeugt. Das gehört in der Play Console zur Angabe über KI-Inhalte.
+
+## Einstellungen
+
+Vier Schalter im Fenster „Einstellungen“ (`board_einstellungen.gd`, Spielstand-Schlüssel in Klammern):
+
+| Schalter | schaltet aus |
+|---|---|
+| Musik (`music`) | Menü- und Kampfmusik |
+| Kampftöne (`battle_sound`) | Schüsse, Treffer, Explosionen, Wellenstart (`Sfx.is_battle_sound`) |
+| Menütöne (`menu_sound`) | Knopf-Klick überall, alle Töne außerhalb des Kampfs (`Sfx.is_menu_sound`) |
+| Alle Töne (`sound`) | alle Töne, nicht die Musik |
+
+Sieg- und Niederlagen-Melodie nach dem Kampf zählen weder zu den Kampf- noch zu den Menütönen; sie verstummen nur
+mit „Alle Töne“. Die Pause zeigt weiter nur „Töne“ (= Alle Töne) und „Musik“.
