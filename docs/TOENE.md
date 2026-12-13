@@ -1,0 +1,54 @@
+# Töne und Musik
+
+Stand 13.12.2026. Alle Töne außer `spring` (wird nicht benutzt) kommen von ElevenLabs
+(Sound Effects und Music), erzeugt nach den Prompts der Seite „Töne für Wormhole Heroes“.
+Ramon hat sie auf der Hörprobe-Seite freigegeben. Die gelieferten Dateien liegen in
+`Vorlage_Raw/Toene_v1/`. `tools/toene_einbauen.py` macht daraus `game/audio/`:
+
+- **Kurze Töne:** Stille vorne entfernen, auf die Spiellänge kürzen (Tabelle `MAXLEN`),
+  die letzten 40 % weich ausblenden, auf -1 dBFS bringen. Gespeichert als WAV mono 44,1 kHz;
+  Godot packt sie beim Import (QOA).
+- **Musik:** Lautheit auf -16 LUFS, Ogg Vorbis stereo (Qualität 3), je etwa 2 MB.
+
+Für eine neue Fassung: Datei in `Vorlage_Raw/Toene_v1/` legen, in `FILES` eintragen,
+`python3 tools/toene_einbauen.py` ausführen und die Tests laufen lassen.
+
+## Wer welchen Ton benutzt
+
+| Ton | Wofür |
+|---|---|
+| `shot` | Dusty Jo |
+| `shot_light` | Iska, Pip, Jaspa, Mister Smoking |
+| `shot_heavy` | Käpt'n Margot, Lynx, Rollo |
+| `launch` | Brocken |
+| `shot_tesla` | Volta |
+| `shot_beam` | Fünkchen |
+| `zap` | Nerd, der Laser von Mister Smoking |
+| `frost` | Kalle |
+| `flame` | Fritzi |
+| `shot_gravity` | Nova |
+| `shot_petal` | Lilli |
+| `shot_chain` | Biker |
+| `clack` | Jaspas Sternsplitter beim Abprallen |
+| `bark` | Bello |
+| `pop` / `boom` | Monster besiegt / Boss besiegt, Explosionen |
+| `whoosh` | Wellenstart, vorbeifliegende Jets, Bildwechsel im Menü |
+| `click`, `ding`, `levelup`, `win`, `lose` | Knöpfe, Münzen und Käufe, Verbesserungen, Sieg, Niederlage |
+
+Die Zuordnung je Waffenfamilie steht in `Hero.SHOT_SOUND`, Lautstärke und Mindestabstand
+je Ton in `scripts/sfx.gd` (`VOLUME`, `GAP`).
+
+## Musik
+
+- `music_menu`: Hauptmenü, Shop, Helden und der Ergebnis-Bildschirm nach dem Kampf.
+- `music_battle`: im Kampf, auch in der Pause und bei der Kartenwahl.
+
+`main.gd` wählt den Titel in jedem Bild nach seinem Zustand (`Sfx.set_track`). Beim Wechsel
+blendet `Sfx` in 1,5 s über. Kurz vor dem Ende eines Titels (beide sind 150 s lang) setzt er
+4 s lang von vorn darüber ein, so gibt es keine Pause und keinen harten Schnitt. Während
+Sieg- oder Niederlagen-Melodie läuft die Musik 2,2 s lang 9 dB leiser (eigene Spur „Musik“).
+Geprüft wird das alles mit `game/tests/music_check.gd` (`-- --musikcheck`, in `scripts/test.sh`).
+
+## Google Play
+
+Die Töne sind mit KI erzeugt. Das gehört in der Play Console zur Angabe über KI-Inhalte.

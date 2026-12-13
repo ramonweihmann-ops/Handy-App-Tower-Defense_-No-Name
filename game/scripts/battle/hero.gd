@@ -449,10 +449,10 @@ const FACE_CAMERA := false
 
 
 ## Ton beim Schuss je Waffenfamilie.
-const SHOT_SOUND := {"revolver": "shot", "mg": "shot_light", "rocket": "launch", "tesla": "zap",
+const SHOT_SOUND := {"revolver": "shot", "mg": "shot_light", "rocket": "launch", "tesla": "shot_tesla",
 	"cryo": "frost", "shotgun": "shot_heavy", "sniper": "shot_heavy", "flamer": "flame",
-	"beam": "zap", "drone": "shot_light", "cannon": "shot_heavy", "gravity": "whoosh", "petal": "whoosh",
-	"code": "zap", "chain": "whoosh", "crossbow": "shot_light", "pistol": "shot_light", "bark": "bark"}
+	"beam": "shot_beam", "drone": "shot_light", "cannon": "shot_heavy", "gravity": "shot_gravity",
+	"petal": "shot_petal", "code": "zap", "chain": "shot_chain", "crossbow": "shot_light", "pistol": "shot_light", "bark": "bark"}
 
 
 func setup(id_: String, battle_: Battle) -> void:

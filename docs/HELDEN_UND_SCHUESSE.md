@@ -556,7 +556,7 @@ bewegten Mockup „Hundangriff“, vier Fähigkeiten und sieben Symbiosen. Er st
 | Typ | Start-Held (`GameData.HERO_TYPE`) |
 | Modell | `models/heroes_v2/bello.glb` (Form unverändert übernommen). Es hat nur die Bewegungen `Idle`, `Pose` und `Victory`: im Kampf läuft `Idle` als Schleife, beim Ausraster `Victory` doppelt so schnell. Das Bellen selbst bewegt Kopf und Brust per `BarkFx.Pose` (SkeletonModifier3D nach der Bewegung) und schiebt die Figur kurz nach hinten. Das Maul sitzt als `BoneAttachment3D` am Knochen `Head` (`Hero.MOUTH_OFFSET`) |
 | Angriff | `Hero._fire` (Familie `bark`), `Hero._bark`, `Hero.bark_burst`; Bild `battle/bark_fx.gd` (`BarkFx`), Shader `shaders/bello_ring|kante|licht|boden.gdshader` |
-| Ton | `audio/bark.wav` (kurzes „Wuff“, `scripts/make_sounds.py`, Funktion `bark`) |
+| Ton | `audio/bark.wav` (Hundebellen von ElevenLabs, seit 13.12.2026, siehe `docs/TOENE.md`) |
 | Bilder | Ringe `fx/bello_ring_norm|wut|eis|feuer|blitz.png` (`tools/fx/bello_ringe.py`), Einschlag `fx/bello_einschlag.webp/.json` aus `Vorlage_Raw/Schusseffekte_fliegerhund_v1/` (ChatGPT) |
 | Menübilder | `Vorlage_Raw/Agent_Fliegerhund_v1/FLIEGERHUND_VORN.png`, freigestellt mit `tools/heroes/bello_freistellen.py`; daraus `ui/portraits/bello.webp` (800 px hoch), `ui/heroes2d/bello.png` (418 px hoch), `ui/avatars/bello.png` (256 px, Kopfausschnitt) |
 | Logos | elf Motive aus `Vorlage_Raw/Faehigkeiten_Fliegerhund_v1/`, 320 px WebP verlustfrei mit Transparenz: `ui/karten/bark_special|ult|skill1|skill2.webp`, `ui/karten/sym_huetehund|wachdienst|feueralarm|spuernase|schlittenhund|donnerwetter|beifahrer.webp` |

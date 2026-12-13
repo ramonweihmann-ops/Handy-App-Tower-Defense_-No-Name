@@ -1,26 +1,45 @@
 extends Node
-## Töne und Musik (Autoload „Sfx“). Alle Klänge sind selbst erzeugt (scripts/make_sounds.py).
+## Töne und Musik (Autoload „Sfx“). Klänge aus Vorlage_Raw/Toene_v1, aufbereitet mit
+## tools/toene_einbauen.py (spring stammt noch aus scripts/make_sounds.py).
 ## Ein kleiner Pool von Spielern; gleiche Töne werden gedrosselt, damit Salven bei x2/x3
 ## nicht zu einem Rauschen werden und das Handy nicht überlastet.
 
 const SOUNDS := ["shot", "shot_light", "shot_heavy", "launch", "boom", "zap", "frost", "flame",
-	"pop", "clack", "ding", "spring", "click", "whoosh", "levelup", "win", "lose", "bark"]
+	"pop", "clack", "ding", "spring", "click", "whoosh", "levelup", "win", "lose", "bark",
+	"shot_tesla", "shot_beam", "shot_gravity", "shot_petal", "shot_chain"]
 ## Mindestabstand in Sekunden zwischen zwei gleichen Tönen.
 const GAP := {"shot": 0.07, "shot_light": 0.06, "shot_heavy": 0.12, "launch": 0.15, "boom": 0.09,
 	"zap": 0.1, "frost": 0.12, "flame": 0.18, "pop": 0.05, "clack": 0.04, "ding": 0.06,
-	"spring": 0.2, "click": 0.03, "whoosh": 0.1, "bark": 0.09}
+	"spring": 0.2, "click": 0.03, "whoosh": 0.1, "bark": 0.09, "shot_tesla": 0.1,
+	"shot_beam": 0.1, "shot_gravity": 0.12, "shot_petal": 0.12, "shot_chain": 0.1}
 ## Lautstärke je Ton in dB.
 const VOLUME := {"shot": -14.0, "shot_light": -15.0, "shot_heavy": -11.0, "launch": -10.0,
 	"boom": -9.0, "zap": -13.0, "frost": -13.0, "flame": -15.0, "pop": -12.0, "clack": -20.0,
 	"ding": -14.0, "spring": -9.0, "click": -10.0, "whoosh": -9.0, "levelup": -6.0, "win": -5.0,
-	"lose": -5.0, "bark": -11.0}
+	"lose": -5.0, "bark": -11.0, "shot_tesla": -13.0, "shot_beam": -13.0, "shot_gravity": -12.0,
+	"shot_petal": -12.0, "shot_chain": -12.0}
 const POOL := 10
+## Zwei Musiktitel: ruhig im Menü (auch Ergebnis-Bildschirm), treibend im Kampf.
+const MUSIC := {"menu": "res://audio/music_menu.ogg", "battle": "res://audio/music_battle.ogg"}
+const MUSIC_DB := -16.0
+## Überblenden beim Wechsel Menü/Kampf und am Ende eines Titels (nahtlose Schleife).
+const MUSIC_FADE := 1.5
+const LOOP_FADE := 4.0
+## Während Sieg- oder Niederlagen-Melodie wird die Musik so viel leiser (dB) und so lange.
+const DUCK_DB := -9.0
+const DUCK_TIME := 2.2
 
 var _streams := {}
 var _last := {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
-var _music: AudioStreamPlayer
+var _music_streams := {}
+var _mus: Array[AudioStreamPlayer] = []   # zwei Spieler zum Überblenden
+var _active := 0
+var _track := "menu"
+var _fades := {}                          # Spieler -> laufendes Überblenden
+var _bus := 0
+var _duck_tween: Tween
 var _time := 0.0
 ## Während des automatischen Tests stumm, damit nichts Zeit kostet.
 var muted := false
@@ -36,14 +55,23 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
-	_music = AudioStreamPlayer.new()
-	_music.volume_db = -16.0
-	add_child(_music)
-	if ResourceLoader.exists("res://audio/music.wav"):
-		_music.stream = load("res://audio/music.wav")
-	_music.finished.connect(func() -> void:
-		if music_on():
-			_music.play())
+	# Eigene Spur für die Musik, damit sie bei Sieg/Niederlage als Ganzes leiser werden kann
+	_bus = AudioServer.bus_count
+	AudioServer.add_bus(_bus)
+	AudioServer.set_bus_name(_bus, "Musik")
+	AudioServer.set_bus_send(_bus, "Master")
+	for k in MUSIC:
+		if ResourceLoader.exists(MUSIC[k]):
+			var st: AudioStream = load(MUSIC[k])
+			if st is AudioStreamOggVorbis:
+				(st as AudioStreamOggVorbis).loop = false   # Schleife über Überblenden
+			_music_streams[k] = st
+	for i in 2:
+		var m := AudioStreamPlayer.new()
+		m.bus = "Musik"
+		m.volume_db = MUSIC_DB
+		add_child(m)
+		_mus.append(m)
 	# Jeder Knopf im Spiel klickt beim Antippen, ohne dass jede Stelle daran denken muss
 	get_tree().node_added.connect(func(n: Node) -> void:
 		if n is BaseButton:
@@ -56,14 +84,17 @@ func _notification(what: int) -> void:
 		for p in _players:
 			p.stop()
 			p.stream = null
-		if _music:
-			_music.stop()
-			_music.stream = null
+		for m in _mus:
+			m.stop()
+			m.stream = null
 		_streams.clear()
+		_music_streams.clear()
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	# Überblenden in echter Zeit, auch bei Tempo x2/x3
+	_update_music(delta / maxf(0.01, Engine.time_scale))
 
 
 ## Ohne Fenster (automatische Tests) gibt es nichts zu hören.
@@ -93,15 +124,86 @@ func play(name: String, pitch_var: float = 0.08, volume: float = 0.0) -> void:
 	p.volume_db = float(VOLUME.get(name, -10.0)) + volume
 	p.pitch_scale = 1.0 + Fx.vis_rng.randf_range(-pitch_var, pitch_var)
 	p.play()
+	if name == "win" or name == "lose":
+		_duck()
+
+
+## Welcher Titel laufen soll: "menu" oder "battle". Wechselt mit weichem Überblenden.
+func set_track(track: String) -> void:
+	if track == _track or not MUSIC.has(track):
+		return
+	_track = track
+	if _mus[_active].playing:
+		_crossfade(MUSIC_FADE)
 
 
 func start_music() -> void:
-	if music_on() and _music.stream and not _music.playing:
-		_music.play()
+	if music_on() and _music_streams.has(_track) and not _mus[_active].playing:
+		_start_on(_active, 0.6)
 
 
 func stop_music() -> void:
-	_music.stop()
+	for m in _mus:
+		m.stop()
+	_fades.clear()
+
+
+func music_playing() -> bool:
+	return _mus.size() == 2 and (_mus[0].playing or _mus[1].playing)
+
+
+func current_track() -> String:
+	return _track
+
+
+## Startet den gewünschten Titel auf Spieler i von vorn und blendet ihn ein.
+func _start_on(i: int, fade: float) -> void:
+	var m := _mus[i]
+	m.stream = _music_streams.get(_track)
+	if m.stream == null:
+		return
+	m.volume_db = -60.0
+	m.play()
+	_fades[m] = {"from": 0.0, "to": 1.0, "t": 0.0, "len": fade}
+
+
+## Blendet den laufenden Titel aus und den gewünschten (von vorn) auf dem anderen Spieler ein.
+func _crossfade(fade: float) -> void:
+	var old := _mus[_active]
+	_fades[old] = {"from": db_to_linear(old.volume_db - MUSIC_DB), "to": 0.0, "t": 0.0, "len": fade}
+	_active = 1 - _active
+	_start_on(_active, fade)
+
+
+func _update_music(delta: float) -> void:
+	if _mus.size() < 2:
+		return
+	for m in _fades.keys():
+		var f: Dictionary = _fades[m]
+		f["t"] = float(f["t"]) + delta
+		var k := clampf(float(f["t"]) / maxf(0.01, float(f["len"])), 0.0, 1.0)
+		var lin := lerpf(float(f["from"]), float(f["to"]), k)
+		m.volume_db = MUSIC_DB + linear_to_db(maxf(lin, 0.001))
+		if k >= 1.0:
+			_fades.erase(m)
+			if float(f["to"]) <= 0.0:
+				m.stop()
+	# Kurz vor dem Ende eines Titels von vorn darüberblenden: keine Pause, kein harter Schnitt
+	var cur := _mus[_active]
+	if cur.playing and cur.stream and not _fades.has(cur):
+		if cur.stream.get_length() - cur.get_playback_position() < LOOP_FADE:
+			_crossfade(LOOP_FADE)
+
+
+## Musik kurz leiser, solange Sieg- oder Niederlagen-Melodie spielt.
+func _duck() -> void:
+	if _duck_tween:
+		_duck_tween.kill()
+	AudioServer.set_bus_volume_db(_bus, DUCK_DB)
+	_duck_tween = create_tween().set_ignore_time_scale(true)
+	_duck_tween.tween_interval(DUCK_TIME)
+	_duck_tween.tween_method(func(v: float) -> void: AudioServer.set_bus_volume_db(_bus, v),
+		DUCK_DB, 0.0, 1.2)
 
 
 func set_sound(on: bool) -> void:

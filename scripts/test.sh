@@ -30,6 +30,10 @@ echo "== Wöchentliches Event =="
 out=$("$GODOT" --headless --path game -- --eventcheck 2>&1)
 echo "$out" | grep -E "EVENTCHECK"
 if grep -qE "SCRIPT ERROR|ERROR:|EVENTCHECK FEHLER" <<< "$out" || ! grep -q "EVENTCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Töne und Musik =="
+out=$("$GODOT" --headless --path game -- --musikcheck 2>&1)
+echo "$out" | grep -E "MUSIKCHECK"
+if grep -qE "SCRIPT ERROR|ERROR:|MUSIKCHECK FEHLER" <<< "$out" || ! grep -q "MUSIKCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
 echo "== Kampfzellen (Ausdauer des Mehrspielers) =="
 out=$("$GODOT" --headless --path game -- --zellencheck 2>&1)
 echo "$out" | grep -E "ZELLENCHECK"

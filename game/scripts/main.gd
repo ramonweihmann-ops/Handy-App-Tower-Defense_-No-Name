@@ -323,6 +323,10 @@ func _parse_args() -> void:
 		elif arg == "--ligacheck":
 			var lc: Node = load("res://tests/league_check.gd").new()
 			add_child.call_deferred(lc)
+		elif arg == "--musikcheck":
+			var mc: Node = load("res://tests/music_check.gd").new()
+			mc.set("main", self)
+			add_child.call_deferred(mc)
 		elif arg == "--zellencheck":
 			var zc: Node = load("res://tests/cells_check.gd").new()
 			add_child.call_deferred(zc)
@@ -901,6 +905,8 @@ func _process(delta: float) -> void:
 	# Das Menü liegt bildschirmfüllend darüber: den Rand darunter nicht zeichnen
 	_side_bg.visible = not menu.visible
 	_watch_performance(delta)
+	# Kampfmusik nur im laufenden Kampf (auch Pause und Kartenwahl), sonst die ruhige Menümusik
+	Sfx.set_track("battle" if state in ["battle", "paused", "cards"] else "menu")
 	if state == "battle":
 		_update_boosters(delta)
 		if mp and mp_match:

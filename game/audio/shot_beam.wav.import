@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://e48bll1eqx0t"
-path="res://.godot/imported/music.wav-f70de144183aec913ba40436d959cfed.sample"
+uid="uid://b7hut2inxktcy"
+path="res://.godot/imported/shot_beam.wav-3197c91695a35eb65326df89106cf5df.sample"
 
 [deps]
 
-source_file="res://audio/music.wav"
-dest_files=["res://.godot/imported/music.wav-f70de144183aec913ba40436d959cfed.sample"]
+source_file="res://audio/shot_beam.wav"
+dest_files=["res://.godot/imported/shot_beam.wav-3197c91695a35eb65326df89106cf5df.sample"]
 
 [params]
 
