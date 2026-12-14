@@ -19,8 +19,8 @@ drei Monster seiner Welt (`<id>_monster_der_welt.png`) und zwei gelungene Meshy-
 und sie müssen weiter zu den Monstern ihrer Welt passen. Also: nachbessern, nicht neu erfinden.
 
 - **Teil A – neue Entwürfe:** kostenlos (Bildgenerierung von ChatGPT). Zuerst nur Teil A.
-- **Teil B – Meshy:** erst, wenn der Nutzer die Entwürfe freigegeben **und** die Credits freigegeben hat
-  (Schätzung: 5 Erzeugungen zu je etwa 30 Credits, zusammen etwa 150 Credits).
+- **Teil B – Meshy:** Entwürfe (Ordner `entwurf/`, hochgeladen 14.12.2026) und etwa 150 Credits vom Nutzer am
+  14.12.2026 freigegeben.
 
 ---
 
@@ -91,12 +91,12 @@ Claude dem Nutzer alle Entwürfe zur Freigabe. **Teil B erst nach dieser Freigab
 
 ---
 
-## Teil B: Meshy (erst nach Freigabe der Entwürfe und der Credits)
+## Teil B: Meshy (freigegeben am 14.12.2026, etwa 150 Credits)
 
 Bitte aus den freigegebenen Vorlagen in `Vorlage_Raw/Bosse_Nachbessern_v1/entwurf/` bei Meshy je ein 3D-Modell
 erzeugen.
 
-**Kostenrahmen: höchstens 5 Erzeugungen, etwa 150 Meshy-Credits, nur mit Freigabe des Nutzers.** Wenn Rigging
+**Kostenrahmen: höchstens 5 Erzeugungen, etwa 150 Meshy-Credits, vom Nutzer am 14.12.2026 freigegeben.** Wenn Rigging
 oder Bewegungen extra kosten, vorher melden und nicht ungefragt buchen. Je Boss nur ein Versuch; wenn er
 misslingt, melden statt sofort neu erzeugen.
 
