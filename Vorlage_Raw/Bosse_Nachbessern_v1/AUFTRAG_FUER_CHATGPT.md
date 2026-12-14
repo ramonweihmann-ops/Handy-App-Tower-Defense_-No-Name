@@ -11,8 +11,12 @@ von ChatGPT neu entwerfen lassen.
 | 22 | `pilz_riese` | Pilzriese | 24 Sporennebel | eigenes Blender-Skript |
 | 25 | `schlund_waechter` | Schlundwächter | 29–30 Schwarzes Loch | eigenes Blender-Skript |
 
-Die heutigen Modelle (von vorn und schräg) liegen in `Vorlage_Raw/Bosse_Nachbessern_v1/bisher/`, dazu zwei
-gelungene Meshy-Bosse als Stilvorbild: `stil_urwaldriese_*.png` und `stil_tiefseekrake_*.png`.
+Die heutigen Modelle (von vorn und schräg) liegen in `Vorlage_Raw/Bosse_Nachbessern_v1/bisher/`, dazu je Boss die
+drei Monster seiner Welt (`<id>_monster_der_welt.png`) und zwei gelungene Meshy-Bosse als Stilvorbild:
+`stil_urwaldriese_*.png` und `stil_tiefseekrake_*.png`.
+
+**Wichtig (Nutzer, 14.12.2026):** Die Bosse sollen nicht zu fremd werden, sondern sich an das Bestehende anlehnen,
+und sie müssen weiter zu den Monstern ihrer Welt passen. Also: nachbessern, nicht neu erfinden.
 
 - **Teil A – neue Entwürfe:** kostenlos (Bildgenerierung von ChatGPT). Zuerst nur Teil A.
 - **Teil B – Meshy:** erst, wenn der Nutzer die Entwürfe freigegeben **und** die Credits freigegeben hat
@@ -26,33 +30,41 @@ Bitte für mein Handyspiel (Tower Defense, kindgerechter Comic-Stil) fünf Bosse
 für 3D-Modelle. Alles liegt auf GitHub: Repository `Handy-App-Tower-Defense_-No-Name`, Branch
 `claude/amazing-hypatia-yl59v4`, Ordner `Vorlage_Raw/Bosse_Nachbessern_v1/bisher/`.
 
-- `<id>_vorn.png` und `<id>_schraeg.png`: so sehen die fünf Bosse heute im Spiel aus. Idee, Farben und Thema
-  bleiben, aber die Figuren sollen deutlich hochwertiger, ausdrucksstärker und „bossiger“ werden.
+- `<id>_vorn.png` und `<id>_schraeg.png`: so sehen die fünf Bosse heute im Spiel aus. **Nachbessern, nicht neu
+  erfinden:** Körperbau, Grundform, Farben und die typischen Merkmale bleiben, so dass man jeden Boss sofort
+  wiedererkennt. Besser werden sollen Gesicht und Ausdruck, saubere Formen, mehr Plastizität und ein paar
+  passende Details, damit er hochwertiger und „bossiger“ wirkt.
+- `<id>_monster_der_welt.png`: die drei Monster, die in derselben Welt vor dem Boss kommen. Der Boss muss
+  erkennbar zu ihnen gehören, wie ihr großer Anführer: gleiche Farbwelt, gleiche Materialien (Warzen, Kristalle,
+  Blitz-Adern, Pilzhüte, lila Platten mit türkisen Leuchtstreifen) und gleicher Stil.
 - `stil_urwaldriese_*.png` und `stil_tiefseekrake_*.png`: so soll das Ergebnis wirken. Weiche, runde Comic-Formen,
   große ausdrucksstarke Augen, kräftige Farben, klare Silhouette, wenige große Details statt vieler kleiner.
 
 ### Die fünf Bosse
 
-1. **`gift_kroete` – Giftkröte (Giftsumpf).** Riesige, fette Sumpfkröte, giftgrün mit lila Flecken und Warzen,
-   gelbe Augen mit schweren Lidern, breites fieses Grinsen. Neu: blubbernde Giftblasen und Pilze auf dem Rücken,
-   kleine Krone oder Seerosenblatt als Hut, Giftsäcke an den Backen. Sitzt geduckt auf **vier Beinen**
-   (kräftige Hinterbeine, kurze Vorderbeine), Schwimmhäute an den Füßen.
-2. **`kristall_kaefer` – Kristallkäfer (Kristallhöhlen).** Großer Käfer mit dunkel-lila Panzer, aus dem rosa und
-   türkise Kristalle wachsen, leuchtende Adern im Panzer. Neu: mächtige Kristall-Kiefer vorn, deutlich
-   erkennbares Gesicht mit großen Augen, Kristalle als Krone auf dem Rücken. **Genau sechs Beine**, drei je Seite,
-   gut voneinander getrennt.
-3. **`donner_riese` – Donnerriese (Blitzfront).** Muskulöser Riese, Haut blau mit hellen Blitz-Adern, Kopf und
-   Schultern stecken in einer dunklen Gewitterwolke, aus der kleine gelbe Blitze zucken. Neu: ein echtes Gesicht
-   (wütende leuchtende Augen, Bart aus Wolken), Armschienen und Gürtel aus dunklem Metall mit gelbem Blitzzeichen.
-   **Zweibeiner**, zwei Arme, zwei Beine.
-4. **`pilz_riese` – Pilzriese (Sporennebel).** Wandelnder Riesenpilz: breiter beiger Hut mit orangen Lamellen und
-   Flecken, Körper ein dicker brauner Stiel mit Gesicht (breites Maul mit Zähnen). Neu: kleinere Pilze wachsen auf
-   Schultern und Armen, schwebende Sporen am Hutrand, mehr Ausdruck im Gesicht. **Zweibeiner**, zwei Arme, zwei
-   Beine.
-5. **`schlund_waechter` – Schlundwächter (Schwarzes Loch).** Gepanzerter Koloss in lila Sternen-Rüstung mit
-   türkisen Leuchtstreifen und goldenen Kanten, in der Brust ein wirbelndes Schwarzes Loch mit goldenem Ring.
-   Neu: Helm mit leuchtendem Visier und kleinen Hörnern, Sternenmuster auf den Platten, Schulterplatten mit
-   schwebenden Gesteinsbrocken. **Zweibeiner**, zwei Arme, zwei Beine.
+Bei jedem Boss gilt: Was unter „bleibt“ steht, darf sich nicht ändern; „besser“ sind Vorschläge, keine Pflicht.
+
+1. **`gift_kroete` – Giftkröte (Giftsumpf).** Bleibt: fette, geduckt sitzende Kröte auf **vier Beinen**, giftgrün
+   mit lila Flecken und hellem Bauch, gelbe Augen mit schweren Lidern, breites Grinsen. Besser: ausdrucksstärkeres
+   Gesicht, Warzen und gelbe Giftpunkte wie bei der Giftkaulquappe, kleine lila Pilze auf dem Rücken wie beim
+   Pilzpanzer, Schwimmhäute an den Füßen.
+2. **`kristall_kaefer` – Kristallkäfer (Kristallhöhlen).** Bleibt: flacher, breiter Käfer mit dunkel-lila Panzer,
+   ein Kamm aus rosa und türkisen Kristallen auf dem Rücken, leuchtende lila Risse im Panzer, **genau sechs
+   Beine**, drei je Seite. Besser: deutlich erkennbares Gesicht mit großen Augen, kurze Kristall-Kiefer vorn,
+   Panzer mit dem gleichen Rissmuster wie Splitterwicht und Drusenbrecher, Beine sauber voneinander getrennt.
+3. **`donner_riese` – Donnerriese (Blitzfront).** Bleibt: kräftiger **Zweibeiner** mit blauem runden Kopf
+   (wie Funkenwicht und Blitzläufer), wütende gelbe Augen, weißer Wolkenkragen um die Schultern, dunkle Kleidung,
+   orange-brauner Gürtel und Armbänder, blaue Hände. Besser: breiterer, mächtigerer Körperbau, Blitz-Adern auf
+   Kopf und Armen, zwei kurze gezackte Blitze auf dem Kopf (fest, nicht schwebend), deutlicheres Gesicht.
+4. **`pilz_riese` – Pilzriese (Sporennebel).** Bleibt: brauner **Zweibeiner**, breiter beiger Pilzhut mit
+   orangen Lamellen, Gesicht mit breitem Maul und Zähnen. Besser: kleinere Pilze mit türkis leuchtenden Punkten auf
+   Schultern und Armen (wie bei Sporenwicht und Schwammbrecher), feine türkise Leuchtadern im Körper, mehr Ausdruck
+   im Gesicht, sauber getrennte Arme und Beine.
+5. **`schlund_waechter` – Schlundwächter (Schwarzes Loch).** Bleibt: gepanzerter **Zweibeiner** in lila
+   Plattenrüstung mit türkisen Leuchtstreifen und goldenen Kanten, in der Brust ein wirbelndes Schwarzes Loch mit
+   goldenem Ring. Besser: Helm mit türkis leuchtenden Augen und goldener Spitze wie bei Schattenkugel und
+   Leerenflügler, rundere und plastischere Platten mit denselben Leuchtrissen wie die Monster der Welt, mächtigere
+   Schultern.
 
 ### Je Boss drei Bilder
 
@@ -68,6 +80,8 @@ für 3D-Modelle. Alles liegt auf GitHub: Repository `Handy-App-Tower-Defense_-No
 - **Zweibeiner in A-Pose:** Arme etwa 40 Grad vom Körper abgespreizt, Ellbogen gestreckt, Beine gerade und
   hüftbreit, klare Lücken zwischen Armen und Körper und zwischen den Beinen. **Hände leer**, keine Waffe.
 - **Kröte und Käfer:** natürliche Stehhaltung, alle Beine gut sichtbar und voneinander getrennt, Maul geschlossen.
+- Jeden Boss neben seine drei Monster stellen (gedanklich oder als kleines Kontrollbild): er muss wie ihr
+  Anführer aussehen.
 - Keine dünnen, frei abstehenden Teile (lange Antennen, Fäden, Ketten), die beim 3D-Bau abbrechen.
 
 ### Ablage
