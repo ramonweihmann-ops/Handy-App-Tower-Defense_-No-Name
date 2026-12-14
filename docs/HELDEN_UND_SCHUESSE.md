@@ -116,10 +116,14 @@ ChatGPTs eigene Größen passen zu seiner Vorschau, nicht zu unserer Kamera.
 | `durchschuss` | Linie von der Mündung bis zum Ziel, endet auf dem Bildschirm genau dort (`FxSprite.span`) | Lynx |
 | `bogen` | Strahl über die ganze Strecke, auch beim Überspringen auf Nachbarn (battle.fire_chain) | Kalle |
 | `bogen` (Atem) | Drachenatem bis unten vorn an den Gegner; Flammenbögen legen sich um ihn (`freie_mitte` je Gegner, `laenge_anteil`), Wunsch 18.11.: den Gegner nicht verdecken | Fünkchen |
-| Blitzbogen | ein Bogen je Sprung der Kette (battle.gd) | Volta |
+| Blitzbogen (`bogen`) | ein Bogen je Sprung der Kette, gespannt wie der Durchschuss (`FxSprite.span`) | Volta |
 | Wirbel | Novas Schwerkraftfeld, läuft im Tempo aus der JSON (battle.gravity_well) | Nova |
 
 - Fliegende Geschosse werden nicht in die Tiefe verkürzt, sonst sind sie bei der flachen Kamera nur Punkte.
+- **Schüsse enden immer am Gegner (Regel 14.12.2026):** Jede Linie von der Waffe zum Ziel (Strahl, Blitz,
+  Durchschuss) wird mit `FxSprite.span` gespannt, nie mittig mit `FxSprite.play` und Länge gesetzt. `play` legt das
+  Bild flach an die Mitte der Strecke; bei weit entfernten Gegnern ragt es dann auf dem Bildschirm über sie hinaus
+  (Voltas Blitz reichte so bis ans Ende der Brücke). Prüfen mit `--shot-show=<ordner> --shot-far` (Gegner weit hinten).
 - **Voll deckend (Entscheidung 18.11.2026):** Gemalte Schusseffekte (`v2` oder `deckend` in der JSON) werden nicht
   mehr auf 80 % gedämpft. Das sieht kräftiger aus; die Explosionen bleiben dafür bewusst klein. Alle übrigen
   Effekte (Explosionen, Fähigkeiten, Strahlen) behalten die Dämpfung (`FxSprite.ALPHA`).

@@ -3,6 +3,7 @@ extends Node
 ## Aufruf (mit Fenster): godot --path game -- --autotest --level=12 --profile=zahlend --squad=<held>
 ##   --shot-show=<ordner>   → <ordner>/f_000.png … (etwa 3 s, 20 Bilder pro Sekunde)
 ## Drei zähe Gegner stehen mitten auf der Brücke, damit der Held durchgehend schießt.
+## Mit --shot-far stehen sie weit hinten (prüft, dass Schüsse am Gegner enden und nicht darüber hinaus).
 
 var main: Node
 var out_dir := ""
@@ -25,8 +26,10 @@ func _process(delta: float) -> void:
 			e.queue_free()
 		b.enemies.clear()
 		b.set_process(true)
+		var far := "--shot-far" in OS.get_cmdline_user_args()
 		for i in 3:
-			var e := b.spawn_enemy(GameData.world_kinds(b.level)[i % 3], Vector3(-1.6 + 1.6 * i, 0, b.spawn_z() * (0.45 + 0.06 * i)))
+			var depth := (0.82 + 0.04 * i) if far else (0.45 + 0.06 * i)
+			var e := b.spawn_enemy(GameData.world_kinds(b.level)[i % 3], Vector3(-1.6 + 1.6 * i, 0, b.spawn_z() * depth))
 			e.hp = 1e9
 			e.max_hp = 1e9
 		_t = 0.0

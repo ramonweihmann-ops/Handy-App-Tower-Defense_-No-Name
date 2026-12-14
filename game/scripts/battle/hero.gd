@@ -1266,7 +1266,12 @@ func _herd_shot(from: Vector3, dmg: float, ammo_type: String) -> void:
 	for e in group:
 		c += e.aim_point()
 	c /= float(group.size())
-	BarkFx.beam(battle, from, c + (c - from).normalized() * 2.2, Color("#ffd76a"), 0.06, 0.16)
+	# Strahl endet am hintersten Gegner der Gruppe, nicht dahinter (Schüsse enden immer an den Gegnern, 14.12.)
+	var last := c
+	for e in group:
+		if from.distance_to(e.aim_point()) > from.distance_to(last):
+			last = e.aim_point()
+	BarkFx.beam(battle, from, last, Color("#ffd76a"), 0.06, 0.16)
 	var ids: Array[int] = []
 	for e in group:
 		ids.append(e.get_instance_id())
