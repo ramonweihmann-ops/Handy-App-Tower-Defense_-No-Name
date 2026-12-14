@@ -40,6 +40,9 @@ fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Star
 - **Geschlossener Test „Alpha“ veröffentlicht am 12.12.2026, 22:10** (Version 1.0.0, Code 497599, mit Upload-Schlüssel
   signiert; Store-Eintrag und App-Inhalte freigegeben). Link zur Teilnahme in der Konsole unter Geschlossener Test →
   Tester. Die 14 Tage laufen ab dem 12. Tester. Mustertexte für die Einladung: Artefakt „Tester einladen“.
+- **Update 1.0.2 im Alpha-Test veröffentlicht am 14.12.2026** (Code 500738, Upload-Schlüssel): Töne und Musik,
+  Toneinstellungen, ausführlicheres Tutorial, neue Schusstöne, Sieg-Melodie und Belohnungston. Version 1.0.1 wurde
+  gebaut, aber nie hochgeladen.
 
 ## Offen
 
