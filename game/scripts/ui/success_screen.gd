@@ -153,7 +153,7 @@ func _ready() -> void:
 	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(self, "scale", Vector2.ONE, 0.35)
 	tw.tween_property(self, "modulate:a", 1.0, 0.2)
-	Sfx.play("win", 0.0)
+	Sfx.play("reward", 0.0)
 
 
 func _kind() -> String:

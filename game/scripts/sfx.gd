@@ -5,29 +5,31 @@ extends Node
 ## nicht zu einem Rauschen werden und das Handy nicht überlastet.
 
 const SOUNDS := ["shot", "shot_light", "shot_heavy", "launch", "boom", "zap", "frost", "flame",
-	"pop", "clack", "ding", "spring", "click", "whoosh", "levelup", "win", "lose", "bark",
+	"pop", "clack", "ding", "spring", "click", "whoosh", "levelup", "win", "reward", "lose", "bark",
 	"shot_tesla", "shot_beam", "shot_gravity", "shot_petal", "shot_chain"]
 ## Mindestabstand in Sekunden zwischen zwei gleichen Tönen.
 const GAP := {"shot": 0.07, "shot_light": 0.06, "shot_heavy": 0.12, "launch": 0.15, "boom": 0.09,
 	"zap": 0.1, "frost": 0.12, "flame": 0.18, "pop": 0.05, "clack": 0.04, "ding": 0.06,
-	"spring": 0.2, "click": 0.03, "whoosh": 0.1, "bark": 0.09, "shot_tesla": 0.1,
+	"spring": 0.2, "click": 0.03, "reward": 0.3, "whoosh": 0.1, "bark": 0.09, "shot_tesla": 0.1,
 	"shot_beam": 0.1, "shot_gravity": 0.12, "shot_petal": 0.12, "shot_chain": 0.1}
 ## Lautstärke je Ton in dB.
 const VOLUME := {"shot": -14.0, "shot_light": -15.0, "shot_heavy": -11.0, "launch": -10.0,
 	"boom": -9.0, "zap": -13.0, "frost": -13.0, "flame": -15.0, "pop": -12.0, "clack": -20.0,
 	"ding": -14.0, "spring": -9.0, "click": -10.0, "whoosh": -9.0, "levelup": -6.0, "win": -5.0,
-	"lose": -5.0, "bark": -11.0, "shot_tesla": -13.0, "shot_beam": -13.0, "shot_gravity": -12.0,
-	"shot_petal": -12.0, "shot_chain": -12.0}
+	"reward": -8.0, "lose": -5.0, "bark": -11.0, "shot_tesla": -13.0, "shot_beam": -13.0,
+	"shot_gravity": -12.0, "shot_petal": -12.0, "shot_chain": -12.0}
 const POOL := 10
+## Längere Melodien: senken die Musik kurz ab und zählen nicht zu den Kampftönen.
+const MELODIES := ["win", "lose", "reward"]
 ## Zwei Musiktitel: ruhig im Menü (auch Ergebnis-Bildschirm), treibend im Kampf.
 const MUSIC := {"menu": "res://audio/music_menu.ogg", "battle": "res://audio/music_battle.ogg"}
 const MUSIC_DB := -16.0
 ## Überblenden beim Wechsel Menü/Kampf und am Ende eines Titels (nahtlose Schleife).
 const MUSIC_FADE := 1.5
 const LOOP_FADE := 4.0
-## Während Sieg- oder Niederlagen-Melodie wird die Musik so viel leiser (dB) und so lange.
+## Während Sieg-, Niederlagen- oder Belohnungs-Melodie wird die Musik so viel leiser (dB) und so lange.
 const DUCK_DB := -9.0
-const DUCK_TIME := 2.2
+const DUCK_TIME := 2.4
 
 var _streams := {}
 var _last := {}
@@ -117,14 +119,14 @@ func is_menu_sound(name: String) -> bool:
 	return name == "click" or _track == "menu"
 
 
-## Kampftöne (Einstellungen): alles im Kampf außer Knopf-Klick und der Sieg-/Niederlagen-Melodie,
+## Kampftöne (Einstellungen): alles im Kampf außer Knopf-Klick, Sieg-/Niederlagen- und Belohnungs-Melodie,
 ## also Schüsse, Treffer, Explosionen und Wellenstart. Die Kampfmusik hat ihren eigenen Schalter.
 func battle_sound_on() -> bool:
 	return bool(Save.data.get("battle_sound", true))
 
 
 func is_battle_sound(name: String) -> bool:
-	return not is_menu_sound(name) and name != "win" and name != "lose"
+	return not is_menu_sound(name) and not name in MELODIES
 
 
 func music_on() -> bool:
@@ -149,7 +151,7 @@ func play(name: String, pitch_var: float = 0.08, volume: float = 0.0) -> void:
 	p.volume_db = float(VOLUME.get(name, -10.0)) + volume
 	p.pitch_scale = 1.0 + Fx.vis_rng.randf_range(-pitch_var, pitch_var)
 	p.play()
-	if name == "win" or name == "lose":
+	if name in MELODIES:
 		_duck()
 
 
@@ -220,7 +222,7 @@ func _update_music(delta: float) -> void:
 			_crossfade(LOOP_FADE)
 
 
-## Musik kurz leiser, solange Sieg- oder Niederlagen-Melodie spielt.
+## Musik kurz leiser, solange eine der Melodien (MELODIES) spielt.
 func _duck() -> void:
 	if _duck_tween:
 		_duck_tween.kill()

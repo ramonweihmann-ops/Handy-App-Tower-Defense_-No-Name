@@ -1,6 +1,6 @@
 # Töne und Musik
 
-Stand 13.12.2026. Alle Töne außer `spring` (wird nicht benutzt) kommen von ElevenLabs
+Stand 14.12.2026. Alle Töne außer `spring` (wird nicht benutzt) kommen von ElevenLabs
 (Sound Effects und Music), erzeugt nach den Prompts der Seite „Töne für Wormhole Heroes“.
 Ramon hat sie auf der Hörprobe-Seite freigegeben. Die gelieferten Dateien liegen in
 `Vorlage_Raw/Toene_v1/`. `tools/toene_einbauen.py` macht daraus `game/audio/`:
@@ -11,7 +11,13 @@ Ramon hat sie auf der Hörprobe-Seite freigegeben. Die gelieferten Dateien liege
 - **Musik:** Lautheit auf -16 LUFS, Ogg Vorbis stereo (Qualität 3), je etwa 2 MB.
 
 Für eine neue Fassung: Datei in `Vorlage_Raw/Toene_v1/` legen, in `FILES` eintragen,
-`python3 tools/toene_einbauen.py` ausführen und die Tests laufen lassen.
+`python3 tools/toene_einbauen.py` ausführen und die Tests laufen lassen. Nur einzelne Töne neu
+(ohne die Musik neu zu kodieren): `python3 tools/toene_einbauen.py shot win`.
+
+**Runde 2 (14.12.2026):** neue Fassungen von `shot` (Dusty Jo), `shot_beam` (Fünkchen) und `win`
+(Sieg, jetzt gut 2 s lang) sowie der neue Belohnungston `reward`. Bisher lief bei Belohnungen
+die Sieg-Melodie; jetzt hat der Sieg nach dem Kampf seine eigene Melodie und alle Belohnungen
+klingen nach `reward`.
 
 ## Wer welchen Ton benutzt
 
@@ -33,10 +39,13 @@ Für eine neue Fassung: Datei in `Vorlage_Raw/Toene_v1/` legen, in `FILES` eintr
 | `bark` | Bello |
 | `pop` / `boom` | Monster besiegt / Boss besiegt, Explosionen |
 | `whoosh` | Wellenstart, vorbeifliegende Jets, Bildwechsel im Menü |
-| `click`, `ding`, `levelup`, `win`, `lose` | Knöpfe, Münzen und Käufe, Verbesserungen, Sieg, Niederlage |
+| `click`, `ding`, `levelup` | Knöpfe, Münzen und Käufe, Verbesserungen |
+| `win`, `lose` | Sieg, Niederlage am Ende eines Kampfs (auch Mehrspieler und Überleben) |
+| `reward` | Belohnungen: Erfolgsmeldung „ABGEHOLT!“, Glücksrad, Truhen, Teile, Event, Tagesangebot, Testangebot |
 
 Die Zuordnung je Waffenfamilie steht in `Hero.SHOT_SOUND`, Lautstärke und Mindestabstand
-je Ton in `scripts/sfx.gd` (`VOLUME`, `GAP`).
+je Ton in `scripts/sfx.gd` (`VOLUME`, `GAP`). Die drei Melodien `win`, `lose` und `reward`
+(`MELODIES`) senken die Musik kurz ab und zählen nicht zu den Kampftönen.
 
 ## Musik
 

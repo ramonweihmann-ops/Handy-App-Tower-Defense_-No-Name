@@ -330,7 +330,7 @@ func claim_event(k: int) -> void:
 	var r := Save.event_claim(k)
 	if r.is_empty():
 		return
-	Sfx.play("win")
+	Sfx.play("reward")
 	if str(r["type"]) == "parts":
 		menu.celebrate("parts", "+%d Booster-Teile" % int(r["amount"]), Color(1.0, 0.65, 0.25))
 	else:
@@ -418,7 +418,7 @@ func _buy_chest() -> void:
 		_missing_gems(cost)
 		return
 	Save.add_squad_cards(cards)   # nur Helden der Aufstellung
-	Sfx.play("win")
+	Sfx.play("reward")
 	menu.reward_success([{"type": "cards", "amount": cards}], "Heldentruhe")
 	refresh()
 
@@ -440,7 +440,7 @@ func _gold_chest() -> void:
 
 func _got_parts(n: int) -> void:
 	Save.add_booster_parts(n)
-	Sfx.play("win")
+	Sfx.play("reward")
 	menu.celebrate("parts", "+%d Booster-Teile" % n, Color(1.0, 0.65, 0.25))
 	refresh()
 
@@ -453,7 +453,7 @@ func _free_chest() -> void:
 	var cards := randi_range(ceili(top * 0.5), top)
 	Save.mark_daily("shop_chest_date")
 	Save.add("cards", cards)
-	Sfx.play("win")
+	Sfx.play("reward")
 	menu.reward_success([{"type": "cards", "amount": cards}], "Gratis-Truhe")
 	refresh()
 
@@ -489,7 +489,7 @@ func _buy_daily(k: int) -> void:
 	var got := Save.shop_daily_buy(k)
 	if got.is_empty():
 		return
-	Sfx.play("win")
+	Sfx.play("reward")
 	menu.reward_success([{"type": "hero", "hero": got["hero"], "amount": got["amount"]}], "Tägliches Angebot")
 	refresh()
 

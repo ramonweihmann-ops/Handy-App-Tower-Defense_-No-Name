@@ -710,7 +710,7 @@ func gift(id: String) -> bool:
 			return false
 	var o := MetaData.test_offer(id)
 	var items := Save.gift_take(id)
-	Sfx.play("win")
+	Sfx.play("reward")
 	var later := "Später im Play Store: %s" % str(o["price"])
 	if o.has("term"):
 		later += " " + str(o["term"])

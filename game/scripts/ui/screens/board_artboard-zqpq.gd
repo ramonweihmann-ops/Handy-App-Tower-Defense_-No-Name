@@ -116,7 +116,7 @@ func _finish() -> void:
 	angle = _target
 	_set_phase("done")
 	_show_win()
-	Sfx.play("win")
+	Sfx.play("reward")
 
 
 func _set_phase(p: String) -> void:
