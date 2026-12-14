@@ -183,7 +183,8 @@ func _ready() -> void:
 func _tut_stage() -> void:
 	var stage := Tutorial.shot_stage
 	Tutorial.setup_stage(stage)
-	if stage in ["wahl", "plasma", "kern", "karte", "sieg", "tipp-luftangriff", "tipp-medipack"]:
+	if stage in ["wahl", "kern", "karte", "sieg", "super", "tipp-luftangriff", "tipp-medipack", "tipp-tempo"] \
+			or stage.begins_with("r-kampf"):
 		start_level(1)
 		return
 	show_menu()
@@ -199,6 +200,9 @@ func _tut_stage() -> void:
 			menu.show_tab("upgrades")
 		"basis":
 			menu.show_tab("basis")
+		"r-lager":
+			menu.show_tab("basis")
+			menu.open_building("01")
 		"bau":
 			menu.show_tab("basis")
 			menu.open_building("01")
@@ -206,6 +210,11 @@ func _tut_stage() -> void:
 			menu.show_tab("basis")
 		"tipp-munition", "tipp-talente":
 			menu.show_tab("upgrades")
+		_:
+			if stage.begins_with("r-upgrades"):
+				menu.show_tab("upgrades")
+			elif stage.begins_with("r-basis"):
+				menu.show_tab("basis")
 
 
 ## Setzt das Spieltempo (x1 oder x2). Die Physik bleibt bei 60 Schritten pro Spielsekunde,
@@ -1706,6 +1715,15 @@ func _roll_cards(n: int) -> Array:
 				continue
 			has_add = true
 		picked.append(chosen)
+	# Geführter Einstieg: bis die Superfähigkeit einmal gezeigt wurde, ist eine Superkarte dabei
+	# (Tutorial: Pflichtschritt beim ersten „TIPPEN!“)
+	if battle.mode != "mp" and Tutorial.ult_card_wanted() and not battle.heroes.any(func(h: Hero) -> bool: return h.ult_level() > 0) \
+			and not picked.any(func(c: Dictionary) -> bool: return str(c["key"]).ends_with(":ult")):
+		var ults: Array = pool.filter(func(c: Dictionary) -> bool: return str(c["key"]).ends_with(":ult"))
+		for k in range(picked.size() - 1, -1, -1):
+			if not ults.is_empty() and picked[k]["kind"] != "add_hero":
+				picked[k] = ults[0]
+				break
 	return picked
 
 

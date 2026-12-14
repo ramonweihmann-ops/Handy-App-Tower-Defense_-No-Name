@@ -40,15 +40,18 @@ func _run() -> bool:
 			save.add_hero_cards("dusty", 20)
 			print("SMOKE menü da, Reiter: ", m.current_tab)
 		1:
-			# Tutorial: nach „Spielstand zurücksetzen“ startet die Führung neu und zeigt auf „Spielen“
+			# Tutorial: nach „Spielstand zurücksetzen“ startet die Führung neu mit Pips Begrüßung
+			# (danach zeigt sie auf „Spielen“)
 			var tut: Tutorial = null
 			for c in main.get_children():
 				if c is Tutorial:
 					tut = c
 			var play_ok := false
-			if tut and tut._key == "play1":
+			if tut and tut._key.begins_with("tour:start"):
+				play_ok = tut._shade.mode == "tour"
+			elif tut and tut._key == "play1":
 				var b := tut._find(m._mock, "#kampf", 600.0, 740.0)
-				play_ok = b != null and tut._shade.hole.encloses(b.get_global_rect())
+				play_ok = b != null and not tut._shade.holes.is_empty() and (tut._shade.holes[0] as Rect2).encloses(b.get_global_rect())
 			print("SMOKE tutorial nach zurücksetzen: aktiv ", Tutorial.active(), " schritt ", tut._key if tut else "-", " spielen hervorgehoben ", play_ok,
 				" voll-konto erledigt ", bool(save.full_data()["tut"].get("done", false)))
 			if not Tutorial.active() or not play_ok:

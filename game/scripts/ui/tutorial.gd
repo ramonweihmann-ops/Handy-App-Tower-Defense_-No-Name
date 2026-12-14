@@ -18,6 +18,13 @@ extends CanvasLayer
 ## (Ziel angetippt) oder „Alles klar“ getippt hat; ignoriert erscheint er höchstens TIP_MAX_SHOWS-mal.
 ## Immer nur ein Tipp, nie während eines Pflichtschritts; im Kampf nach TIP_BATTLE_SECS wieder weg.
 ## Wer im Tutorial „Ohne Hilfe spielen“ wählt, bekommt auch keine Tipps.
+##
+## Rundgänge (freigegeben 14.12.2026, Seite „Tutorial-Leitfaden“): Bevor ein neuer Bereich geübt wird,
+## stellt Pip ihn in wenigen Stationen vor (Begrüßung, Kampfbildschirm vor der ersten Welle, Hauptmenü
+## nach Sieg 1, Upgrades nach Sieg 2, Basislager nach Sieg 3, Lager im Gebäudefenster). Mehrere Stellen
+## leuchten gemeinsam auf, alles andere ist gesperrt; weiter geht es mit dem grünen Knopf,
+## „Überspringen“ beendet nur den Rundgang. Die Superfähigkeit wird beim ersten „TIPPEN!“ über einem
+## Helden einmal als Pflichtschritt gezeigt; bis dahin ist in der Kartenwahl immer eine Superkarte dabei.
 
 const W := 390.0
 const H := 844.0
@@ -27,28 +34,30 @@ const GOLD := Color("ffd56a")
 const CREAM := Color("fff4d8")
 const LILAC := Color("d9d2f0")
 const DIM_A := 0.62
-## Plasma-Anzeige unten links in der Kampfanzeige (Mockup-Punkte)
-const PLASMA_RECT := Rect2(8, 718, 118, 58)
-const PLASMA_SECS := 4.0
+## Tempo-Feld oben rechts in der Kampfanzeige (Mockup-Punkte)
+const TEMPO_RECT := Rect2(334, 9, 50, 44)
 
 ## Aus in Prüfbildern und automatischen Tests (dort darf nichts den Bildschirm verdecken)
 static var enabled := true
-const TIP_ORDER := ["luftangriff", "medipack", "munition", "talente", "lager",
+const TIP_ORDER := ["luftangriff", "medipack", "tempo", "munition", "talente", "lager",
 	"taeglich", "gluecksrad", "missionen", "battlepass", "spielmodi"]
 const TIP_MAX_SHOWS := 2
 const TIP_BATTLE_SECS := 6.0
 ## Tipp „Luftangriff“: so viele Gegner gleichzeitig auf dem Feld (Prüfbilder setzen es herab)
 static var tip_crowd := 6
+## Tipp „Tempo“: frühestens nach so vielen Sekunden im Kampf (Prüfbilder setzen es herab)
+static var tip_tempo_secs := 25.0
 ## Prüfbild eines Schritts (--tutshot=pfad.png,abschnitt): Spielstand nachstellen, Bild speichern
 static var shot_path := ""
 static var shot_stage := ""
-const SHOT_KEY := {"start": "play1", "wahl": "pick", "plasma": "plasma", "kern": "core", "karte": "card",
+## Rundgänge: „r-<name>-<station>“, z. B. r-kampf-3 (siehe _shot_want)
+const SHOT_KEY := {"start": "play1", "wahl": "pick", "kern": "core", "karte": "card", "super": "ult",
 	"sieg": "result", "reiter": "nav#helden", "heldkarte": "herocard", "aufleveln": "levelup",
 	"kampf2": "play4", "tech": "tech", "basis": "base01", "bau": "build01", "fertig": "done",
 	"tipp-luftangriff": "tip:luftangriff", "tipp-medipack": "tip:medipack", "tipp-munition": "tip:munition",
 	"tipp-talente": "tip:talente", "tipp-lager": "tip:lager", "tipp-taeglich": "tip:taeglich",
 	"tipp-gluecksrad": "tip:gluecksrad", "tipp-missionen": "tip:missionen", "tipp-battlepass": "tip:battlepass",
-	"tipp-spielmodi": "tip:spielmodi"}
+	"tipp-spielmodi": "tip:spielmodi", "tipp-tempo": "tip:tempo"}
 
 var main: Node   # main.gd
 var _root: Control
@@ -60,7 +69,7 @@ var _key := ""
 var _t := 0.0
 var _fade := 0.0
 var _prev_state := ""
-var _plasma_t := 0.0
+var _tour_i := {}      # Rundgang -> aktuelle Station (nicht gespeichert: nach einem Neustart von vorn)
 var _paused := false   # Kampf für einen Hinweis angehalten
 var _focused := false  # Basislager einmal auf die Kommandozentrale gezoomt
 var _note := ""        # Geschenk zum aktuellen Schritt („Geschenk: +8 Karten“)
@@ -192,6 +201,8 @@ func _process(delta: float) -> void:
 		_flag("card")
 	_prev_state = st
 	var step := _resolve(delta) if on else {}
+	if step.is_empty():
+		step = _ult_step()
 	if step.is_empty() and tips_on():
 		step = _tip_step(delta)
 	elif _tip != "":
@@ -229,24 +240,83 @@ func _resolve(delta: float) -> Dictionary:
 	return {}
 
 
-func _battle_step(t: Dictionary, delta: float) -> Dictionary:
+func _battle_step(t: Dictionary, _delta: float) -> Dictionary:
 	var pl: PlasmaCore = main.plasma
 	var hud: BattleHud = main.hud
+	if not bool(t.get("tour_kampf", false)) and main.battle.running:
+		return _tour("kampf", _kampf_stops(hud), {"n": 2, "pause": true})
 	if not bool(t.get("core", false)) and pl.core_ready() and main.battle.running:
 		var b := _hud_core(hud)
 		if b:
 			return {"key": "core", "n": 2, "pose": "zeigen", "target": b.get_global_rect(), "circle": true,
 				"mode": "catch", "pause": true, "action": _core_tap,
 				"title": "Der Energiekern ist bereit!", "body": "Tippe darauf und hol dir Plasma."}
-	if not bool(t.get("plasma", false)) and main.battle.running and main.battle.elapsed > 1.5:
-		_plasma_t += delta
-		if _plasma_t > PLASMA_SECS:
-			_flag("plasma")
-			return {}
-		return {"key": "plasma", "n": 2, "pose": "zeigen", "target": _view_rect(hud, PLASMA_RECT), "mode": "none",
-			"dim": false, "hand": false,
-			"title": "Dein Plasma füllt sich wieder auf.", "body": "Damit schießen deine Helden."}
 	return {}
+
+
+## Rundgang Kampfbildschirm (vor der ersten Welle, der Kampf wartet)
+func _kampf_stops(hud: BattleHud) -> Array:
+	return [
+		{"y": 300.0, "pose": "winken", "t": "Willkommen auf der Station!",
+			"b": "Monster kommen durch das Wurmloch, deine Helden halten sie auf. Ich zeige dir kurz, was wo ist."},
+		{"holes": [_hole(hud, 4, 526, 382, 32, 10)], "y": 340.0, "t": "Das ist dein Schild.",
+			"b": "Erreichen Monster die Mauer, verliert er Kraft. Ist er leer, ist der Kampf verloren."},
+		{"holes": [_hole(hud, 52, 8, 286, 44, 12)], "y": 86.0, "t": "Oben siehst du die Wellen.",
+			"b": "Übersteh alle Wellen, dann hast du das Level geschafft."},
+		{"holes": [_hole(hud, 7, 9, 42, 42, 21), _hole(hud, 334, 9, 50, 44, 12)], "y": 86.0, "t": "Pause und Tempo.",
+			"b": "Links hältst du das Spiel an, dort stellst du auch Musik und Töne ein. Rechts schaltest du auf doppeltes Tempo."},
+		{"holes": [_hole(hud, 5, 713, 380, 66, 12)], "y": 500.0, "t": "Plasma ist eure Munition.",
+			"b": "Jeder Held verbraucht etwas davon. Rechts siehst du, wie schnell es von selbst nachlädt."},
+		{"holes": [_hole(hud, 160, 775, 70, 70, 35)], "y": 500.0, "t": "Das ist der Energiekern.",
+			"b": "Er lädt sich langsam auf. Ist er voll, tippe darauf: Er füllt dein Plasma und deine Helden feuern kurz viel schneller."},
+		{"holes": [_hole(hud, 91, 785, 54, 54, 27), _hole(hud, 245, 785, 54, 54, 27)], "y": 500.0, "t": "Wird es mal eng?",
+			"b": "Links wirft der Luftschlag Bomben auf die Bahn. Rechts heilt die Reparatur deinen Schild. Danach laden beide wieder auf.",
+			"go": "Los geht's!"},
+	]
+
+
+## Superfähigkeit: sobald zum ersten Mal „TIPPEN!“ über einem Helden steht, einmal als Pflichtschritt
+## (Kampf hält an). Auch nach dem Tutorial, außer nach „Ohne Hilfe spielen“.
+func _ult_step() -> Dictionary:
+	if str(main.state) != "battle" or bool(main.get("mp")) or bool(_tut().get("ult", false)) \
+			or bool(_tut().get("no_help", false)) or not main.battle.running or main.battle.enemies.is_empty():
+		return {}
+	var vs := _root.size
+	var s := minf(vs.x / W, vs.y / H)
+	for h in main.battle.heroes:
+		if not (h as Hero).ult_ready():
+			continue
+		# Held mit „TIPPEN!“ darüber (Schild wie in battle_hud gezeichnet)
+		var cam: Camera3D = main.battle.camera
+		var o: Vector2 = main._world_container.global_position
+		var foot := o + cam.unproject_position(h.global_position)
+		var head := o + cam.unproject_position(h.global_position + Vector3(0, h.top_height() + 0.2, 0))
+		var top := head.y - 46.0 * s
+		var box := Rect2(foot.x - 48.0 * s, top, 96.0 * s, maxf(foot.y + 14.0 * s - top, 96.0 * s))
+		var d := {"key": "ult", "pose": "zeigen", "target": box,
+			"mode": "catch", "pause": true, "action": _ult_tap.bind(h),
+			"title": "Dein Held ist bereit für seine Superfähigkeit!", "body": "Tippe auf ihn."}
+		if active():
+			d["n"] = clampi(_wins() + 2, 2, 5)
+		else:
+			d["chip"] = "Neu"
+		return d
+	return {}
+
+
+func _ult_tap(h: Hero) -> void:
+	_unpause()
+	_flag("ult")
+	if is_instance_valid(h) and h.activate_ult():
+		main.hud.show_banner(Hero.ULTS[h.family()][0] + "!")
+
+
+## Kartenwahl: bis die Superfähigkeit einmal gezeigt wurde, soll eine Superkarte dabei sein (main._roll_cards)
+static func ult_card_wanted() -> bool:
+	if not enabled or Save.test_mode:
+		return false
+	var t = Save.data.get("tut", {})
+	return t is Dictionary and not bool(t.get("ult", false)) and not bool(t.get("no_help", false))
 
 
 func _hud_core(hud: BattleHud) -> MockView.MockButton:
@@ -272,7 +342,10 @@ func _result_step(wins: int) -> Dictionary:
 		return {}
 	var n := 3 if wins == 1 else (4 if wins == 2 else 5)
 	return {"key": "result%d" % wins, "n": n, "pose": "freuen", "target": b.get_global_rect(), "mode": "pass",
-		"title": "Geschafft! Das ist deine Beute.", "body": "Tippe auf Zum Menü."}
+		"title": "Geschafft! Das ist deine Beute.", "body": "Tippe auf Zum Menü."} if wins > 1 else \
+		{"key": "result1", "n": 3, "pose": "freuen", "target": b.get_global_rect(), "mode": "pass", "y": 570.0,
+		"title": "Geschafft! Die Sterne zeigen, wie gut es lief.",
+		"body": "Darunter deine Beute: Gold, Sterne, Pass-Punkte und Heldenkarten. Tippe auf Zum Menü."}
 
 
 func _menu_step(wins: int) -> Dictionary:
@@ -283,9 +356,16 @@ func _menu_step(wins: int) -> Dictionary:
 	for b in menu._boards:
 		if is_instance_valid(b) and not b.is_queued_for_deletion():
 			top = b
+	var t := _tut()
 	if wins == 0:
+		if not bool(t.get("tour_start", false)) and top == null and menu._mock is HomeScreen:
+			return _tour("start", [{"y": 300.0, "pose": "winken", "t": "Willkommen auf der Station!",
+				"b": "Monster kommen durch das Wurmloch. Deine Helden halten sie auf.", "go": "Los geht's"}],
+				{"n": 1, "link": "Ohne Hilfe spielen", "skip_all": true})
 		return _play_step(menu, top, 1, "Bereit für deinen ersten Einsatz?", "Tippe auf Spielen.", "winken")
 	if not _held_done():
+		if wins == 1 and not bool(t.get("tour_menu", false)) and top == null and menu._mock is HomeScreen:
+			return _tour("menu", _menu_stops(menu._mock), {"n": 3, "after": menu.show_tab.bind("sammlung")})
 		return _hero_step(menu, top)
 	if wins == 1:
 		return _play_step(menu, top, 4, "Teste deinen stärkeren Helden.", "Tippe auf Spielen.", "zeigen")
@@ -295,6 +375,10 @@ func _menu_step(wins: int) -> Dictionary:
 		return _play_step(menu, top, 5, "Die Station ist stärker geworden.", "Starte den nächsten Kampf.", "zeigen")
 	if not _base_done():
 		return _base_step(menu, top)
+	if top is BuildingWindow and not bool(t.get("tour_lager", false)):
+		var lager := _lager_step(top as BuildingWindow)
+		if not lager.is_empty():
+			return lager
 	if top != null:
 		return {}
 	return {"key": "done", "n": 5, "pose": "freuen", "mode": "close", "done": true, "y": 150.0, "h": 128.0,
@@ -366,6 +450,8 @@ func _tech_step(menu: MainMenu, top: Control) -> Dictionary:
 		var u := menu._mock as UpgradesTab
 		if u.talents or is_instance_valid(u._ammo):
 			return {}
+		if not bool(_tut().get("tour_upgrades", false)):
+			return _tour("upgrades", _upgrade_stops(u), {"n": 4})
 		if Save.tech_state(u.selected) != "open":
 			# ein ausbaubares Modul vorauswählen (das günstigste offene)
 			for a in MetaData.TECH_AREAS:
@@ -396,15 +482,139 @@ func _base_step(menu: MainMenu, top: Control) -> Dictionary:
 		var map := (menu._mock as BaseTab).map
 		if map == null or not map._layout.has("01"):
 			return {}
-		var area := map.get_global_rect()
-		var lr: Array = map._layout["01"]["rect"]
-		var r := Rect2(area.position + map._to_screen(Vector2(float(lr[0]), float(lr[1]))), Vector2(float(lr[2]), float(lr[3])) * map._zoom)
 		if not _focused:
 			_focused = true
 			map.focus("01")
+		if not bool(_tut().get("tour_basis", false)):
+			return _tour("basis", _basis_stops(menu._mock as BaseTab, map), {"n": 5})
+		var r := _building_rect(map, "01")
 		return {"key": "base01", "n": 5, "pose": "zeigen", "target": r, "mode": "pass",
 			"title": "Tippe auf die Kommandozentrale.", "body": "Hier versorgst du deine Station."}
 	return _nav_step(menu, "#basis", 5, "Zeit für dein Basislager.", "Öffne den Reiter Basis.")
+
+
+## Rundgang Hauptmenü (nach Sieg 1, vor dem Helden)
+func _menu_stops(home: MockView) -> Array:
+	return [
+		{"holes": [_hole(home, 64, 14, 280, 42, 14)], "y": 118.0, "t": "Deine Vorräte.",
+			"b": "Jeder Kampf kostet %d Energie, sie lädt sich mit der Zeit wieder auf. Gold und Edelsteine brauchst du für Verbesserungen." % MetaData.ENERGY_COST},
+		{"holes": [_hole(home, 8, 62, 374, 46, 14)], "y": 122.0, "t": "Der Battle Pass.",
+			"b": "Mit jedem Sieg sammelst du Pass-Punkte und schaltest hier Belohnungen frei."},
+		{"holes": [_hole(home, 318, 192, 66, 304, 16)], "y": 520.0, "t": "Täglich vorbeischauen lohnt sich.",
+			"b": "Rechts: tägliche Belohnung, Glücksrad, Missionen, Shop und weitere Spielmodi."},
+		{"holes": [_hole(home, 9, 198, 64, 292, 16)], "y": 520.0, "t": "Angebote.",
+			"b": "Links stehen Sonderangebote. Darunter siehst du, wie lange sie noch gelten."},
+		{"holes": [_hole(home, 6, 762, 378, 82, 16)], "y": 520.0, "t": "Unten wechselst du die Bereiche.",
+			"b": "Shop, Helden, Kampf, Upgrades und Basis. Schauen wir uns zuerst deinen Helden an!", "go": "Zu den Helden"},
+	]
+
+
+## Rundgang Upgrades (nach Sieg 2, vor dem Ausbauen)
+func _upgrade_stops(u: UpgradesTab) -> Array:
+	return [
+		{"holes": [_hole(u, 18, 100, 354, 40, 14)], "y": 160.0, "t": "Das ist die Tech-Werft.",
+			"b": "Hier verbesserst du die Station dauerhaft, in drei Bereichen: Angriff, Schutz und Technik."},
+		{"holes": [_hole(u, 193, 620, 141, 44, 14)], "y": 400.0, "t": "Talente.",
+			"b": "Für Sterne aus deinen Siegen bekommst du Talente. Sie helfen dir in jedem Kampf."},
+		{"holes": [_hole(u, 55, 670, 138, 42, 14), _hole(u, 197, 670, 138, 42, 14)], "y": 400.0, "t": "Munition und Booster.",
+			"b": "Bei Munition machst du dein Plasma stärker. Bei Booster wählst und verbesserst du Helfer wie Luftschlag und Reparatur.",
+			"go": "Jetzt ausbauen"},
+	]
+
+
+## Rundgang Basislager (nach Sieg 3, Karte auf die Kommandozentrale gezoomt); Gebäude aus der Karte
+func _basis_stops(tab: BaseTab, map: BaseMap) -> Array:
+	var s := tab.s
+	var b := func(id: String, rad: float) -> Array:
+		return [_building_rect(map, id), rad * s]
+	return [
+		{"holes": [_hole(tab, 90, 52, 210, 70, 16)], "y": 150.0, "pose": "winken", "t": "Willkommen im Basislager!",
+			"b": "Hier stehen deine Gebäude. Sie arbeiten für dich, auch wenn du gerade nicht spielst."},
+		{"holes": [b.call("01", 26.0)], "y": 150.0, "t": "Die Kommandozentrale.",
+			"b": "Sie sammelt Gold. Ihre Stufe bestimmt auch, wie weit du alle anderen Gebäude ausbauen kannst."},
+		{"holes": [b.call("04", 22.0), b.call("05", 22.0), b.call("02", 22.0)], "y": 120.0, "t": "Zwei Arten von Gebäuden.",
+			"b": "Erzeuger sammeln etwas für dich, etwa Gold, Heldenkarten oder Energie. Verstärker machen dich im Kampf stärker."},
+		{"holes": [b.call("07", 20.0), b.call("08", 20.0)], "y": 470.0, "t": "Neue Bauplätze.",
+			"b": "Mit weiteren Champions und höheren Leveln schaltest du neue Gebäude frei, %d sind es insgesamt." % BaseData.BUILDINGS.size()},
+		{"holes": [b.call("01", 26.0)], "y": 150.0, "pose": "freuen", "t": "Einsammeln und ausbauen.",
+			"b": "Tippe auf ein Gebäude: Dort holst du den Nachschub ab und baust es aus. Probier es gleich mit der Kommandozentrale!",
+			"go": "Ausprobieren"},
+	]
+
+
+## Gebäude der Basiskarte auf dem Bildschirm, auf den sichtbaren Kartenteil beschnitten
+func _building_rect(map: BaseMap, id: String) -> Rect2:
+	var area := map.get_global_rect()
+	var lr: Array = map._layout[id]["rect"]
+	var r := Rect2(area.position + map._to_screen(Vector2(float(lr[0]), float(lr[1]))), Vector2(float(lr[2]), float(lr[3])) * map._zoom)
+	return r.intersection(area)
+
+
+## Hinweis im Gebäudefenster nach dem Ausbauen: Lager und Abholen (kein Pflichtklick)
+func _lager_step(w: BuildingWindow) -> Dictionary:
+	var col := w._collect_button()
+	if w.id != "01" or col == null:
+		return {}
+	var s := w.s
+	return _tour("lager", [{"holes": [[_view_rect(w, BuildingWindow.BOX).grow(4.0 * s), 14.0 * s],
+		[col.get_global_rect().grow(4.0 * s), 14.0 * s]], "y": 230.0,
+		"t": "Hier siehst du, wie viel schon im Lager liegt.", "b": "Mit Abholen sammelst du es ein.", "go": "Alles klar"}],
+		{"n": 5, "link": ""})
+
+
+## Loch eines Rundgangs: Rechteck in Mockup-Punkten einer Ansicht und Eckenradius
+func _hole(v: MockView, x: float, y: float, w: float, h: float, r: float) -> Array:
+	return [_view_rect(v, Rect2(x, y, w, h)), r * v.s]
+
+
+# --- Rundgänge -------------------------------------------------------------------------------
+
+## Station eines Rundgangs als Schritt. stops: [{holes: [[Rect2, Radius]], y, t, b, pose?, go?}];
+## extra ergänzt den Schritt (n, pause, link, after = was nach der letzten Station passiert)
+func _tour(tour: String, stops: Array, extra := {}) -> Dictionary:
+	var i := clampi(int(_tour_i.get(tour, 0)), 0, stops.size() - 1)
+	var st: Dictionary = stops[i]
+	var last := i == stops.size() - 1
+	var holes: Array = st.get("holes", [])
+	var d := {"key": "tour:%s:%d" % [tour, i], "tour": tour, "idx": i, "count": stops.size(), "mode": "tour",
+		"holes": holes, "hand": not holes.is_empty(), "y": float(st["y"]), "title": st["t"], "body": st["b"],
+		"pose": str(st.get("pose", "freuen" if last and stops.size() > 1 else "zeigen")),
+		"go": str(st.get("go", "Fertig" if last else "Weiter"))}
+	d.merge(extra, true)
+	return d
+
+
+## Grüner Knopf: nächste Station, nach der letzten ist der Rundgang erledigt
+func tour_next() -> void:
+	var tour := str(_step.get("tour", ""))
+	if tour == "":
+		return
+	Sfx.play("click")
+	var i := int(_step.get("idx", 0)) + 1
+	if i < int(_step.get("count", 1)):
+		_tour_i[tour] = i
+		return
+	var after = _step.get("after")
+	_tour_end(tour)
+	if after is Callable:
+		(after as Callable).call()
+
+
+## „Überspringen“: nur dieser Rundgang ist erledigt (bei der Begrüßung: „Ohne Hilfe spielen“)
+func tour_skip() -> void:
+	var tour := str(_step.get("tour", ""))
+	if tour == "":
+		return
+	if bool(_step.get("skip_all", false)):
+		finish(true)
+		return
+	_tour_end(tour)
+
+
+func _tour_end(tour: String) -> void:
+	_tour_i.erase(tour)
+	_flag("tour_" + tour)
+	_show({})
 
 
 ## Rechteck in Mockup-Punkten einer Ansicht -> Bildschirm
@@ -516,6 +726,16 @@ func _tip_def(id: String, keep: bool) -> Dictionary:
 			d["battle"] = true
 			d["followed"] = not ready
 			return d
+	if id == "tempo":
+		if st != "battle" or bool(main.get("mp")) or _wins() < 1 or not main.battle.running:
+			return {}
+		var fast := int(main.tempo) > 1
+		if not keep and (fast or main.battle.elapsed < tip_tempo_secs):
+			return {}
+		var dt := _tip_dict(id, _view_rect(main.hud, TEMPO_RECT), "Zu langsam?", "Oben rechts geht's doppelt so schnell.")
+		dt["battle"] = true
+		dt["followed"] = fast
+		return dt
 	# alle weiteren Tipps erst nach dem Tutorial, im Menü und ohne offenes Fenster
 	if active() or st != "menu":
 		return {}
@@ -623,6 +843,11 @@ static func setup_stage(stage: String) -> void:
 		_setup_tip(stage.trim_prefix("tipp-"))
 		return
 	var wins := 0
+	var tour := ""   # Rundgang, der im Bild zu sehen sein soll (alle anderen gelten als gesehen)
+	if stage.begins_with("r-"):
+		tour = stage.get_slice("-", 1)
+		stage = {"start": "start", "kampf": "kern", "menu": "reiter", "upgrades": "tech", "basis": "basis",
+			"lager": "fertig"}.get(tour, stage)
 	match stage:
 		"reiter", "heldkarte", "aufleveln", "kampf2":
 			wins = 1
@@ -635,26 +860,29 @@ static func setup_stage(stage: String) -> void:
 	Save.data["max_level"] = wins + 1
 	var hero: String = Save.squad()[0]
 	var t := {"hero": hero}
+	for k in ["start", "kampf", "menu", "upgrades", "basis", "lager"]:
+		if k != tour:
+			t["tour_" + k] = true
 	if stage not in ["start", "wahl"]:
 		t.merge({"picked": true})
-	if stage in ["kern", "karte", "sieg"] or wins > 0:
-		t.merge({"plasma": true})
 	if stage in ["karte", "sieg"] or wins > 0:
 		t.merge({"core": true})
-	if stage == "sieg" or wins > 0:
+	if stage in ["karte", "sieg"] or wins > 0:
 		t.merge({"card": true})
+	if stage != "super":
+		t["ult"] = true
 	Save.data["tut"] = t
 	if stage == "kampf2" or wins >= 2:
 		Save.data["heroes"][hero]["level"] = 2
 	if wins >= 3:
 		Save.data["tech"] = ["shield1"]
 	if stage == "fertig":
-		Save.base()["01"] = {"level": 2, "stock": 0.0, "time": int(Time.get_unix_time_from_system())}
+		Save.base()["01"] = {"level": 2, "stock": 40.0, "time": int(Time.get_unix_time_from_system())}
 
 
 ## Tipp-Prüfbild: Tutorial erledigt, alle anderen Tipps schon gesehen, Auslöser erfüllt
 static func _setup_tip(id: String) -> void:
-	var wins := 1 if id in ["luftangriff", "medipack"] else 5
+	var wins := 1 if id in ["luftangriff", "medipack", "tempo"] else 5
 	for n in range(1, wins + 1):
 		Save.data["won_levels"].append("N%d" % n)
 	Save.data["max_level"] = wins + 1
@@ -662,8 +890,9 @@ static func _setup_tip(id: String) -> void:
 	for o in TIP_ORDER:
 		if o != id:
 			tips[o] = -1
-	Save.data["tut"] = {"done": true, "tips": tips}
+	Save.data["tut"] = {"done": true, "tips": tips, "ult": true}
 	tip_crowd = 1
+	tip_tempo_secs = 1.0
 	match id:
 		"lager":
 			Save.base()["01"] = {"level": 1, "stock": 999.0, "time": int(Time.get_unix_time_from_system())}
@@ -692,12 +921,22 @@ func _shot(delta: float) -> void:
 				main._open_card_pick()
 			"sieg":
 				main._on_level_won()
+			"super":
+				var h: Hero = main.battle.heroes[0]
+				h.mods["ult"] = 1
+				h._ult_cd = 0.0
 			"tipp-luftangriff", "tipp-medipack":
 				for i in main._booster_cd.size():
 					main._booster_cd[i] = 0.0
 				if shot_stage == "tipp-medipack":
 					main.battle.fence_hp = minf(main.battle.fence_hp, main.battle.fence_max * 0.5)
 	var want: String = SHOT_KEY.get(shot_stage, "?")
+	if shot_stage.begins_with("r-"):
+		# Rundgang: gleich zur gewünschten Station springen
+		var tour := shot_stage.get_slice("-", 1)
+		var idx := maxi(0, int(shot_stage.get_slice("-", 2)) - 1) if shot_stage.get_slice_count("-") > 2 else 0
+		_tour_i[tour] = idx
+		want = "tour:%s:%d" % [tour, idx]
 	if (_key.begins_with(want) and _t > 0.6) or _shot_t > 60.0:
 		get_viewport().get_texture().get_image().save_png(shot_path)
 		print("BILD gespeichert: ", shot_path, "" if _key.begins_with(want) else " (Schritt %s nicht erreicht, jetzt: %s)" % [want, _key])
@@ -797,19 +1036,24 @@ func _show(step: Dictionary) -> void:
 	var s := minf(vs.x / W, vs.y / H)
 	var off := (vs - Vector2(W, H) * s) * 0.5
 	var target: Rect2 = step.get("target", Rect2())
-	var has_target := target.size != Vector2.ZERO
 	var circle := bool(step.get("circle", false))
-	var hole := Rect2()
-	if has_target:
+	# Löcher: im Rundgang mehrere vorgegeben ([Rechteck, Eckenradius]), sonst das Ziel mit Rand
+	var holes: Array = []
+	if step.has("holes"):
+		holes = step["holes"]
+		if target.size == Vector2.ZERO and not holes.is_empty():
+			target = holes[0][0]
+	elif target.size != Vector2.ZERO:
 		if circle:
 			var rr := target.size.x * 0.5 + PAD * s
-			hole = Rect2(target.get_center() - Vector2(rr, rr), Vector2(rr, rr) * 2.0)
+			var hole := Rect2(target.get_center() - Vector2(rr, rr), Vector2(rr, rr) * 2.0)
+			holes = [[hole, rr]]
 		else:
-			hole = target.grow(PAD * s)
+			holes = [[target.grow(PAD * s), 24.0 * s]]
+	var has_target := target.size != Vector2.ZERO
 	_shade.mode = str(step.get("mode", "pass"))
-	_shade.hole = hole
-	_shade.set_box(hole, (hole.size.x * 0.5) if circle else 24.0 * s,
-		DIM_A * (0.75 if _shade.mode == "close" else 1.0) if bool(step.get("dim", true)) else 0.0, has_target, 2.0 * s,
+	_shade.set_holes(holes,
+		DIM_A * (0.75 if _shade.mode == "close" else 1.0) if bool(step.get("dim", true)) else 0.0, 2.0 * s,
 		s if bool(step.get("tip", false)) else 0.0)
 	# Hinweisblase: über dem Ziel, wenn es in der unteren Hälfte liegt, sonst darunter
 	var d := Rect2((target.position - off) / s, target.size / s)
@@ -861,22 +1105,22 @@ func _animate() -> void:
 	_bubble._front.queue_redraw()
 
 
-## Abdunklung mit Lichtkegel (Shader: abgerundetes Loch und Goldring). Fängt alle Eingaben ab,
-## außer im Loch (mode "pass"); "catch": Antippen im Loch ruft die Aktion des Schritts auf;
-## "close": Antippen irgendwo schließt (Abschluss); "none": sperrt nichts.
+## Abdunklung mit Lichtkegel (Shader: bis zu drei abgerundete Löcher mit Goldring). Fängt alle Eingaben ab,
+## außer in den Löchern (mode "pass"); "catch": Antippen in einem Loch ruft die Aktion des Schritts auf;
+## "close": Antippen irgendwo schließt (Abschluss); "tour": sperrt alles, weiter geht es nur über die
+## Blase (Rundgang); "none": sperrt nichts.
 class Shade:
 	extends ColorRect
 
 	const CODE := """
 shader_type canvas_item;
 uniform vec2 px_size = vec2(1.0);
-uniform vec2 box_pos;
-uniform vec2 box_size;
-uniform float radius = 0.0;
+uniform vec4 boxes[3];   // je Loch: Lage (xy) und Größe (zw) in Pixeln
+uniform float radii[3];
+uniform int count = 0;
 uniform float dim_a = 0.62;
 uniform float ring_a = 1.0;
 uniform float ring_w = 2.0;
-uniform float has_box = 0.0;
 uniform float glow = 0.0;   // Glanz außen (Tipps): Pixel je Mockup-Punkt, 0 = aus
 float sd(vec2 p, vec2 b, float r) {
 	vec2 q = abs(p) - b + r;
@@ -884,7 +1128,14 @@ float sd(vec2 p, vec2 b, float r) {
 }
 void fragment() {
 	vec2 p = UV * px_size;
-	float d = sd(p - (box_pos + box_size * 0.5), box_size * 0.5, radius);
+	float d = 1e6;
+	for (int i = 0; i < 3; i++) {
+		if (i < count) {
+			vec4 b = boxes[i];
+			d = min(d, sd(p - (b.xy + b.zw * 0.5), b.zw * 0.5, radii[i]));
+		}
+	}
+	float has_box = count > 0 ? 1.0 : 0.0;
 	float outside = mix(1.0, smoothstep(-0.75, 0.75, d), has_box);
 	float ring = has_box * smoothstep(-ring_w - 0.75, -ring_w + 0.75, d) * (1.0 - smoothstep(-0.75, 0.75, d));
 	vec4 dimc = vec4(0.043, 0.027, 0.11, dim_a * outside);
@@ -901,7 +1152,7 @@ void fragment() {
 
 	var tut: Tutorial
 	var mode := "none"
-	var hole := Rect2()
+	var holes: Array = []   # Rect2 auf dem Bildschirm
 	var ring_a := 1.0
 	var _mat: ShaderMaterial
 
@@ -914,17 +1165,35 @@ void fragment() {
 		material = _mat
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
-	func set_box(r: Rect2, radius: float, dim_a: float, has_box: bool, ring_w: float, glow := 0.0) -> void:
+	## Löcher setzen: je Loch [Rect2 (Bildschirm), Eckenradius (Pixel)], höchstens drei
+	func set_holes(list: Array, dim_a: float, ring_w: float, glow := 0.0) -> void:
+		holes = []
+		var boxes := PackedVector4Array()
+		var radii := PackedFloat32Array()
+		for i in 3:
+			var r := Rect2()
+			var rad := 0.0
+			if i < list.size():
+				r = list[i][0]
+				rad = minf(float(list[i][1]), minf(r.size.x, r.size.y) * 0.5)
+				holes.append(r)
+			var p := r.position - global_position
+			boxes.append(Vector4(p.x, p.y, r.size.x, r.size.y))
+			radii.append(rad)
 		_mat.set_shader_parameter("glow", glow)
-		var p := r.position - global_position
 		_mat.set_shader_parameter("px_size", size)
-		_mat.set_shader_parameter("box_pos", p)
-		_mat.set_shader_parameter("box_size", r.size)
-		_mat.set_shader_parameter("radius", minf(radius, minf(r.size.x, r.size.y) * 0.5))
+		_mat.set_shader_parameter("boxes", boxes)
+		_mat.set_shader_parameter("radii", radii)
+		_mat.set_shader_parameter("count", mini(list.size(), 3))
 		_mat.set_shader_parameter("dim_a", dim_a)
-		_mat.set_shader_parameter("has_box", 1.0 if has_box else 0.0)
 		_mat.set_shader_parameter("ring_w", ring_w)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE if mode == "none" else Control.MOUSE_FILTER_STOP
+
+	func in_hole(p: Vector2) -> bool:
+		for r in holes:
+			if (r as Rect2).has_point(p):
+				return true
+		return false
 
 	func update_ring() -> void:
 		_mat.set_shader_parameter("ring_a", ring_a)
@@ -933,7 +1202,7 @@ void fragment() {
 		if mode == "none":
 			return false
 		if mode == "pass":
-			return not hole.has_point(p + global_position)
+			return not in_hole(p + global_position)
 		return true
 
 	func _gui_input(e: InputEvent) -> void:
@@ -942,7 +1211,7 @@ void fragment() {
 		accept_event()
 		if not e.pressed:
 			return
-		if mode == "catch" and hole.has_point(get_global_mouse_position()):
+		if mode == "catch" and in_hole(get_global_mouse_position()):
 			var a = tut._step.get("action")
 			if a is Callable:
 				(a as Callable).call()
@@ -1002,6 +1271,11 @@ void fragment() {
 	var _text: Label
 	var _front: Control
 	var _link := Rect2()
+	var _go := Rect2()   # Rundgang: Knopf „Weiter“
+
+	## Höhe der unteren Zeile (Mockup-Punkte): im Rundgang mit Knopf, sonst nur der Link
+	func _row_h() -> float:
+		return 46.0 if _step.has("tour") else 26.0
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1076,7 +1350,7 @@ void fragment() {
 	## Nötige Höhe der Blase (Mockup-Punkte): Text plus Rand oben und die Zeile unten
 	func needed_h() -> float:
 		var w := _text_w()
-		return (_text_h(_title, w) + 4.0 * _s + _text_h(_text, w)) / _s + 26.0 + 24.0
+		return (_text_h(_title, w) + 4.0 * _s + _text_h(_text, w)) / _s + _row_h() + 24.0
 
 	func _fit() -> void:
 		if _body == null:
@@ -1103,7 +1377,7 @@ void fragment() {
 		_title.size = Vector2(w, th)
 		_text.size = Vector2(w, bh2)
 		var gap := 4.0 * s
-		var top := (size.y - 26.0 * s - (th + gap + bh2)) * 0.5
+		var top := (size.y - _row_h() * s - (th + gap + bh2)) * 0.5
 		_title.position = Vector2(x, top)
 		_text.position = Vector2(x, top + th + gap)
 		_front.queue_redraw()
@@ -1114,7 +1388,12 @@ void fragment() {
 		# „Schritt N von 5“
 		var done := bool(_step.get("done", false))
 		var is_tip := bool(_step.get("tip", false))
+		var tour := _step.has("tour")
+		var count := int(_step.get("count", 1))
 		var chip := "Tipp" if is_tip else "Schritt %d von 5%s" % [int(_step.get("n", 1)), " ✓" if done else ""]
+		if tour and count > 1:
+			chip = "%d / %d" % [int(_step.get("idx", 0)) + 1, count]
+		chip = str(_step.get("chip", chip))
 		var f := MockFonts.font("Nunito", 800)
 		var fs := roundi(11.5 * s)
 		var tw := f.get_string_size(chip, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -1142,8 +1421,46 @@ void fragment() {
 		var lf := MockFonts.font("Nunito", 700)
 		var ls := roundi(10.5 * s)   # wie im Mockup (10,5 pt)
 		var link := "Alles klar" if is_tip else ("Tippen zum Weiterspielen" if done else "Ohne Hilfe spielen")
+		if tour:
+			link = str(_step.get("link", "Überspringen"))
+			ls = roundi(12.0 * s)
 		var lw := lf.get_string_size(link, HORIZONTAL_ALIGNMENT_LEFT, -1, ls).x
 		var base := Vector2(96.0 * s, size.y - 8.0 * s - 3.0 * s)
+		_go = Rect2()
+		if tour:
+			# Rundgang wie im Mockup: links „Überspringen“, Punkte, rechts der grüne Knopf
+			var gf := MockFonts.font("Fredoka", 700)
+			var gs := roundi(15.0 * s)
+			var go := str(_step.get("go", "Weiter"))
+			var gw := gf.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, gs).x + 30.0 * s
+			var gh := 32.0 * s
+			_go = Rect2(size.x - 14.0 * s - gw, size.y - 12.0 * s - gh, gw, gh)
+			var sh := StyleBoxFlat.new()
+			sh.bg_color = Color("1f7a1f")
+			sh.set_corner_radius_all(roundi(9.0 * s))
+			ci.draw_style_box(sh, Rect2(_go.position + Vector2(0, 3.0 * s), _go.size))
+			var gb := StyleBoxFlat.new()
+			gb.bg_color = Color("5fd04c")
+			gb.set_corner_radius_all(roundi(9.0 * s))
+			ci.draw_style_box(gb, _go)
+			var hi := StyleBoxFlat.new()
+			hi.bg_color = Color(0.55, 0.94, 0.43, 0.9)
+			hi.corner_radius_top_left = roundi(9.0 * s)
+			hi.corner_radius_top_right = roundi(9.0 * s)
+			ci.draw_style_box(hi, Rect2(_go.position, Vector2(_go.size.x, _go.size.y * 0.48)))
+			ci.draw_string(gf, Vector2(_go.position.x + 15.0 * s, _go.get_center().y + gs * 0.36), go,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, gs, Color("0e3a10"))
+			base.y = _go.get_center().y + ls * 0.36
+			# Fortschritt als Punkte zwischen Link und Knopf
+			# (nur wenn Platz ist; bei langen Knopftexten fallen sie weg)
+			var room := _go.position.x - (base.x + lw) - 16.0 * s
+			var step_x := minf(11.0 * s, room / maxf(1.0, count))
+			if count > 1 and step_x >= 8.0 * s:
+				var dr := 3.4 * s
+				var x0 := (base.x + lw + _go.position.x) * 0.5 - step_x * (count - 1) * 0.5
+				for k in count:
+					ci.draw_circle(Vector2(x0 + k * step_x, _go.get_center().y), dr,
+						Tutorial.GOLD if k == int(_step.get("idx", 0)) else Color("5b4a8f"))
 		ci.draw_string(lf, base, link, HORIZONTAL_ALIGNMENT_LEFT, -1, ls, Tutorial.LILAC)
 		if not done:
 			ci.draw_line(base + Vector2(0, 2.0 * s), base + Vector2(lw, 2.0 * s), Tutorial.LILAC, maxf(1.0, 1.0 * s))
@@ -1160,6 +1477,9 @@ void fragment() {
 			var pts := PackedVector2Array([c + Vector2(-7, 0.5) * q, c + Vector2(-2.5, 5) * q, c + Vector2(7, -4.5) * q])
 			ci.draw_polyline(pts, Color("14320e"), 3.4 * q, true)
 
+	func link_on() -> bool:
+		return str(_step.get("link", "Überspringen")) != ""
+
 	## Bei Tipps lässt die Blase alles durch außer „Alles klar“ (nichts wird gesperrt)
 	func _has_point(p: Vector2) -> bool:
 		if bool(_step.get("tip", false)):
@@ -1171,6 +1491,13 @@ void fragment() {
 			return
 		accept_event()
 		if e.pressed:
+			return
+		if _step.has("tour"):
+			var lp := get_local_mouse_position()
+			if _go.grow(6.0 * _s).has_point(lp):
+				tut.tour_next()
+			elif link_on() and _link.has_point(lp):
+				tut.tour_skip()
 			return
 		if bool(_step.get("done", false)):
 			tut.finish()

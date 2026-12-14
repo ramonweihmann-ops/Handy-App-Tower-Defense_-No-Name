@@ -1,5 +1,17 @@
 # Tutorial – geführter Einstieg über drei erfolgreiche Kämpfe
 
+> **Überarbeitung 14.12.2026 (freigegeben und eingebaut, `game/scripts/ui/tutorial.gd`):** Vor jedem neuen Bereich stellt Pip ihn in einem kurzen **Rundgang** vor: mehrere Stellen leuchten gemeinsam auf, alles andere ist gesperrt, weiter mit dem grünen Knopf, „Überspringen“ beendet nur den Rundgang (Merker `tut.tour_<name>`).
+> - **Begrüßung** beim ersten Start (1 Station, „Los geht's“; „Ohne Hilfe spielen“ bleibt möglich).
+> - **Kampfbildschirm** nach der Heldenwahl, vor der ersten Welle, Kampf wartet (7 Stationen: Begrüßung, Schild, Wellen, Pause + Tempo, Plasma, Energiekern, Luftschlag + Reparatur). Ersetzt den bisherigen Schritt 3 (`kampf_plasma`).
+> - **Superfähigkeit** (neu, Pflicht): beim ersten „TIPPEN!“ über einem Helden hält der Kampf an, „Dein Held ist bereit für seine Superfähigkeit! Tippe auf ihn.“ (Merker `tut.ult`; gilt auch nach dem Tutorial, außer nach „Ohne Hilfe spielen“). Bis dahin ist in jeder Kartenwahl eine Superkarte dabei.
+> - **Sieg 1:** „Geschafft! Die Sterne zeigen, wie gut es lief. Darunter deine Beute: Gold, Sterne, Pass-Punkte und Heldenkarten. Tippe auf Zum Menü.“
+> - **Hauptmenü** nach Sieg 1 (5 Stationen: Vorräte, Battle Pass, rechte Leiste, Angebote, Reiter; „Zu den Helden“ öffnet den Reiter Helden).
+> - **Upgrades** nach Sieg 2 (3 Stationen: Tech-Werft mit drei Bereichen, Talente, Munition + Booster), dann der Pflicht-Ausbau.
+> - **Basislager** nach Sieg 3 (5 Stationen: Basislager, Kommandozentrale, Erzeuger/Verstärker, neue Bauplätze, Einsammeln und Ausbauen), dann der Pflicht-Ausbau der Kommandozentrale und im Gebäudefenster ein Hinweis auf Lager und Abholen („Alles klar“, kein Pflichtklick).
+> - **Neuer freiwilliger Tipp** ab Kampf 2: „Zu langsam? Oben rechts geht's doppelt so schnell.“
+>
+> Prüfbilder: `--tutshot=pfad.png,r-<rundgang>-<station>` (z. B. `r-kampf-4`, `r-basis-2`, `r-lager`), `super`, `tipp-tempo`. Ablaufprüfung: `--tutflow`.
+
 **Empfehlung:** fünf kurze Lernabschnitte, verteilt auf drei Siege. Niederlagen können daraus mehr Versuche machen; keinen Sieg garantieren oder neue Kampfwerte einführen. Nach jedem Sieg wird genau ein neuer Bereich praktisch ausprobiert: Helden, Tech-Werft, Basis. Munition und spätere Zusatzangebote bleiben kurze freiwillige Hinweise.
 
 Pip führt als freundlicher Stationshelfer durch den Einstieg. Das schaltet Pip nicht als Kampfheld frei. Die Bilder zeigen seine Erklärrolle, keinen neuen Charakter oder neue Spielmechanik.
