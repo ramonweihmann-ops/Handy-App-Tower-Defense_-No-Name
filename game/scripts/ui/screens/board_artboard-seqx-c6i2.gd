@@ -95,8 +95,14 @@ const VIEW_SIZE := 300.0
 var hero := ""
 var _info: InfoLayer
 var _max: MaxLevelButton
-## Knopf „Maximales Level“ rechts neben dem Reiter „STUFE“ (Mockup-Punkte)
-const MAX_RECT := Rect2(262, 570, 106, 28)
+## Knopf „MAX LEVELN“ rechts neben dem Aufleveln (Wunsch 15.12.2026): nur, wenn mindestens zwei Stufen gehen.
+## Dann wird der grüne Knopf schmaler (Mockup-Punkte); sonst bleibt alles wie im Mockup.
+const LEVEL_FULL := Rect2(76, 706, 300, 46)
+const LEVEL_SPLIT := Rect2(76, 706, 158, 46)
+const MAX_RECT := Rect2(240, 706, 136, 46)
+## Ränder des Knopfbilds (Schatten und Rundung), die beim Schmalermachen nicht gestaucht werden
+const LEVEL_CAP := 38.0
+var _split := false
 var _view3d: HeroView3D
 ## Gemaltes Porträt (ChatGPT, Vorlage_Raw/Champion_Portraets_v1 und _v2) statt der 3D-Figur, wo es eines gibt:
 ## ui/portraits/<id>.webp, schon auf das Motiv zugeschnitten. Unterkante auf der Standlinie (Podest).
@@ -232,8 +238,9 @@ func bind() -> void:
 			hide_text(int(t["i"]))
 		up.modulate = Color.WHITE if Save.can_level_hero(hero) or lvl >= MetaData.HERO_MAX_LEVEL else Color(0.82, 0.82, 0.88)
 	if _max:
-		_max.set_plan(Save.hero_max_plan(hero))
-		_max.visible = lvl < MetaData.HERO_MAX_LEVEL
+		var plan := Save.hero_max_plan(hero)
+		_max.set_plan(plan)
+		_set_split(lvl < MetaData.HERO_MAX_LEVEL and int(plan["levels"]) >= 2)
 	var order := _order()
 	for on in ["prev", "next"]:
 		var b := _btn(on)
@@ -253,10 +260,16 @@ func _ult_name(id: String) -> String:
 
 ## Zeichnungen auf Knöpfen (wandern beim Antippen mit): Symbole der Fähigkeiten, Aufleveln
 func _decorate() -> void:
-	# „Maximales Level“ rechts neben dem Reiter „STUFE“ (Wunsch 15.12.2026)
+	# „MAX LEVELN“ rechts neben dem Aufleveln (Wunsch 15.12.2026)
 	_max = MaxLevelButton.new()
+	_max.big = true
+	_max.visible = false
 	_max.tapped.connect(_level_max)
 	place_at(_max, MAX_RECT, true)
+	var up := _btn("levelUp")
+	if up:
+		up.info = up.info.duplicate()   # Lage wird je nach Plan geändert, das Mockup selbst bleibt unberührt
+		up.draw_body = _draw_level_body
 	for b in buttons():
 		var on := str(b.info.get("on", ""))
 		if on.begins_with("pick_") or on == "levelUp":
@@ -398,6 +411,17 @@ func _draw_level_button(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
 		MockPaint.text(self, ci, t, Rect2(hit[0], cy, hit[2], 24), "Fredoka", 700, 20, "rgb(255, 255, 255)", TEXT_SHADOW, 0.0, origin)
 		return
 	var cost := MockScreen.num(MetaData.hero_gold_needed(lvl))
+	if _split:
+		# Schmal: zwei Zeilen, oben „AUFLEVELN“, darunter der Preis dieser einen Stufe
+		var cx := float(hit[0]) + float(hit[2]) * 0.5
+		MockPaint.text(self, ci, "AUFLEVELN", Rect2(hit[0], 710, hit[2], 22), "Fredoka", 700, 18, "rgb(255, 255, 255)", TEXT_SHADOW, 0.0, origin)
+		var wc := MockPaint.text_width(cost, "Fredoka", 700, 15)
+		var x0 := cx - (18.0 + 3.0 + wc) * 0.5
+		var c1 := _coin()
+		if not c1.is_empty():
+			draw_img_at(ci, c1, Rect2(x0, 731, 18, 18), origin)
+		MockPaint.text(self, ci, cost, Rect2(x0 + 21.0, 730, wc, 20), "Fredoka", 700, 15, "rgb(255, 246, 192)", TEXT_SHADOW, 0.0, origin)
+		return
 	var w1 := MockPaint.text_width("AUFLEVELN", "Fredoka", 700, 20)
 	var w2 := MockPaint.text_width(cost, "Fredoka", 700, 20)
 	var total := w1 + 12.0 + 24.0 + 4.0 + w2
@@ -409,6 +433,39 @@ func _draw_level_button(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
 		draw_img_at(ci, coin, Rect2(x, cy, 24, 24), origin)
 	x += 28.0
 	MockPaint.text(self, ci, cost, Rect2(x, cy, w2, 24), "Fredoka", 700, 20, "rgb(255, 246, 192)", TEXT_SHADOW, 0.0, origin)
+
+
+## Aufleveln schmal (daneben „MAX LEVELN“) oder in voller Breite wie im Mockup
+func _set_split(on: bool) -> void:
+	_max.visible = on
+	var up := _btn("levelUp")
+	if up == null or _split == on:
+		return
+	_split = on
+	var r := LEVEL_SPLIT if on else LEVEL_FULL
+	up.info["rect"] = [r.position.x, r.position.y, r.size.x, r.size.y]
+	up.fit()
+	for c in up.get_children():
+		(c as CanvasItem).queue_redraw()
+
+
+## Grünes Knopfbild in der aktuellen Breite: Ränder unverändert, nur die Mitte gestreckt oder gestaucht
+func _draw_level_body(b: MockButton, origin: Vector2) -> void:
+	var ir: Array = b.info["img_rect"]
+	var hit: Array = b.info["rect"]
+	var tex := b.texture
+	if tex == null:
+		return
+	var w := float(ir[2]) - (LEVEL_FULL.size.x - float(hit[2]))
+	var k := tex.get_width() / float(ir[2])
+	var cap := LEVEL_CAP
+	var y := float(ir[1])
+	var h := float(ir[3])
+	var parts := [[0.0, cap, 0.0, cap], [cap, float(ir[2]) - 2.0 * cap, cap, w - 2.0 * cap], [float(ir[2]) - cap, cap, w - cap, cap]]
+	for p in parts:
+		var src := Rect2(p[0] * k, 0, p[1] * k, tex.get_height())
+		var dst := Rect2(origin + Vector2(float(ir[0]) + p[2], y) * s, Vector2(p[3], h) * s)
+		b.draw_texture_rect_region(tex, dst, src)
 
 
 func _coin() -> Array:

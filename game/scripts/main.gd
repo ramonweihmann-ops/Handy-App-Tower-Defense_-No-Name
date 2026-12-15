@@ -1075,8 +1075,13 @@ func _process(delta: float) -> void:
 						Save.base()["01"] = {"level": 6, "stock": 0.0, "time": Time.get_unix_time_from_system()}
 						Save.data["heroes"][HeroBoard.start_hero]["cards"] = 120
 						Save.data["gold"] = 5000
+					elif parts[2].get_slice(":", 2) == "eins":
+						# aufleveln:<held>:eins = genau eine Stufe bezahlbar (kein Knopf „MAX LEVELN“)
+						var hl := Save.hero_level(HeroBoard.start_hero)
+						Save.data["heroes"][HeroBoard.start_hero]["cards"] = MetaData.hero_cards_needed(hl)
+						Save.data["gold"] = MetaData.hero_gold_needed(hl) + 10
 					menu.open_board("Artboard-seqx-c6i2.dc.html")
-					if parts[2].get_slice_count(":") > 2 and parts[2].get_slice(":", 2) != "reich":
+					if parts[2].get_slice_count(":") > 2 and not parts[2].get_slice(":", 2) in ["reich", "eins"]:
 						(menu._boards[-1] as HeroBoard)._open_skill(parts[2].get_slice(":", 2))
 				elif parts.size() > 2 and parts[2].begins_with("talentinfo:"):
 					# Talent-Fenster fürs Bild, z. B. --menushot=bild.png,upgrades,talentinfo:schnelllader:3

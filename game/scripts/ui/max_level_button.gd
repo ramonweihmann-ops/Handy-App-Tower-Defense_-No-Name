@@ -12,6 +12,8 @@ var gold := 0
 var stars := 0
 ## Langer Text („MAXIMALES LEVEL“) statt „MAX“, wenn genug Platz ist
 var long_label := false
+## Großer goldener Knopf in zwei Zeilen („MAX LEVELN“, darunter +n und Preis), neben dem Aufleveln im Heldenfenster
+var big := false
 
 var _coin: Texture2D = preload("res://ui/icons/gold.webp")
 var _star: Texture2D = preload("res://ui/icons/stars.webp")
@@ -52,6 +54,9 @@ func _gui_input(e: InputEvent) -> void:
 
 
 func _draw() -> void:
+	if big:
+		_draw_big()
+		return
 	var on := levels > 0
 	var r := Rect2(Vector2.ZERO, size)
 	if _press:
@@ -107,3 +112,55 @@ func _draw() -> void:
 func _text(f: Font, p: Vector2, t: String, fs: int, c: Color) -> void:
 	draw_string_outline(f, p + Vector2(0, size.y * 0.03), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(1, roundi(fs * 0.18)), Color(0, 0, 0, 0.45))
 	draw_string(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c)
+
+
+## Goldener Knopf wie „Ausbauen“: dunklerer Sockel unten, helle Kante oben, Schrift dunkelbraun
+func _draw_big() -> void:
+	var r := Rect2(Vector2.ZERO, size)
+	if _press:
+		r = r.grow(-size.y * 0.04)
+	var rad := roundi(r.size.y * 0.5)
+	var lip := r.size.y * 0.09
+	var sb := StyleBoxFlat.new()
+	sb.set_corner_radius_all(rad)
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = roundi(size.y * 0.1)
+	sb.shadow_offset = Vector2(0, size.y * 0.06)
+	sb.bg_color = Color("#c26a0a")
+	draw_style_box(sb, r)
+	var top := StyleBoxFlat.new()
+	top.set_corner_radius_all(rad)
+	top.bg_color = Color("#ffc928")
+	top.border_color = Color("#fff0a8")
+	top.border_width_top = maxi(1, roundi(size.y * 0.05))
+	draw_style_box(top, Rect2(r.position, r.size - Vector2(0, lip)))
+	var shine := StyleBoxFlat.new()
+	shine.set_corner_radius_all(rad)
+	shine.bg_color = Color(1, 1, 0.85, 0.35)
+	draw_style_box(shine, Rect2(r.position + Vector2(r.size.y * 0.3, r.size.y * 0.08), Vector2(r.size.x - r.size.y * 0.6, r.size.y * 0.3)))
+	var f := MockFonts.font("Fredoka", 700)
+	var ink := Color("#5a2a00")
+	var cx := r.get_center().x
+	var fs1 := maxi(6, roundi(r.size.y * 0.37))
+	var fs2 := maxi(6, roundi(r.size.y * 0.32))
+	var l1 := "MAX LEVELN"
+	var w1 := f.get_string_size(l1, HORIZONTAL_ALIGNMENT_LEFT, -1, fs1).x
+	if w1 > r.size.x - r.size.y * 0.5:
+		fs1 = maxi(6, roundi(fs1 * (r.size.x - r.size.y * 0.5) / w1))
+		w1 = f.get_string_size(l1, HORIZONTAL_ALIGNMENT_LEFT, -1, fs1).x
+	var y1 := r.position.y + r.size.y * 0.42
+	draw_string(f, Vector2(cx - w1 * 0.5, y1), l1, HORIZONTAL_ALIGNMENT_LEFT, -1, fs1, ink)
+	var plus := "+%d" % levels
+	var cost := MockScreen.num(gold)
+	var ic := r.size.y * 0.34
+	var gap := r.size.y * 0.12
+	var wp := f.get_string_size(plus, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x
+	var wc := f.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x
+	var total := wp + gap + ic + 3.0 + wc
+	var x := cx - total * 0.5
+	var y2 := r.position.y + r.size.y * 0.78
+	draw_string(f, Vector2(x, y2), plus, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color("#1f7a1f"))
+	x += wp + gap
+	draw_texture_rect(_coin, Rect2(x, y2 - ic * 0.85, ic, ic), false)
+	x += ic + 3.0
+	draw_string(f, Vector2(x, y2), cost, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, ink)

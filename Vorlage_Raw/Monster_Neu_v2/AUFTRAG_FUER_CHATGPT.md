@@ -213,20 +213,37 @@ Schrift, kein Boden. Zwei Entwürfe A und B.
 
 ---
 
-## Prompt 6 – drei Ansichten (nach der Auswahl des Nutzers)
+## Prompt 6 – drei Ansichten aller fünf Bosse (nach der Auswahl des Nutzers)
 
-Für jeden Boss mit dem gewählten Entwurf einzeln senden:
+Der Nutzer hat ChatGPT die gewählten Entwürfe schon genannt (15.12.2026). Ein Prompt für alle fünf:
 
 ```text
-Bitte von Entwurf [A/B] des Bosses „[Name]“ drei einzelne Bilder als Vorlage für Meshy:
-1. von vorn, 2. von der linken Seite, 3. von hinten.
-Gleiche Figur, gleiche Farben, gleiche Proportionen und gleiche Details in allen drei Bildern, ganzer Körper,
-schlichter heller Hintergrund, keine Schrift, kein Boden, kein Schatten.
-Zweibeiner in A-Pose, Hände offen und leer. Bei der Wolkeneule beide Flügel in allen Ansichten gleich weit
-ausgebreitet, die Füße sichtbar.
-Ablage im Repo: Vorlage_Raw/Monster_Neu_v2/entwurf/<id>_vorn.png, <id>_links.png, <id>_hinten.png
-(zombie_koloss, kristall_riese, wolken_eule, frost_yeti, magma_golem)
+Danke! Jetzt bitte von allen fünf Bossen den jeweils freigegebenen Entwurf als Vorlage für Meshy (Bild zu 3D),
+je drei einzelne Bilder: 1. von vorn, 2. von der linken Seite (Profil, Blick nach links), 3. von hinten.
+Bitte einen Boss nach dem anderen, in dieser Reihenfolge, jedes Bild einzeln (keine Collage):
+
+1. Zombie-Koloss  – zombie_koloss_vorn.png, zombie_koloss_links.png, zombie_koloss_hinten.png
+2. Kristallriese  – kristall_riese_vorn.png, kristall_riese_links.png, kristall_riese_hinten.png
+3. Wolkeneule     – wolken_eule_vorn.png, wolken_eule_links.png, wolken_eule_hinten.png
+4. Frost-Yeti     – frost_yeti_vorn.png, frost_yeti_links.png, frost_yeti_hinten.png
+5. Magma-Golem    – magma_golem_vorn.png, magma_golem_links.png, magma_golem_hinten.png
+
+Für alle Bilder gilt:
+- exakt der freigegebene Entwurf: gleiche Figur, gleiche Farben, gleiche Proportionen, gleiche Details in allen
+  drei Ansichten; auf dem Rücken nichts erfinden, was vorn nicht angelegt ist (Platten, Kristalle, Risse und
+  Leuchtlinien dürfen hinten weiterlaufen)
+- ganzer Körper, mittig, gleich groß in allen drei Bildern, schlichter heller Hintergrund, keine Schrift,
+  kein Boden, kein Schatten, nichts schwebt frei in der Luft
+- Zweibeiner (Zombie-Koloss, Kristallriese, Frost-Yeti, Magma-Golem) in A-Pose: Arme etwa 40 Grad abgespreizt,
+  Hände offen und leer mit klar getrennten Fingern, Beine hüftbreit, klare Lücken zwischen Armen, Beinen und
+  Körper – in der Seitenansicht Arme und Beine nicht vor dem Körper verdeckt
+- Wolkeneule: beide Flügel in allen drei Ansichten gleich weit ausgebreitet, Krallenfüße sichtbar
+- Magma-Golem: glatte, saubere Steinplatten mit klaren Kanten, Lava nur in den Fugen und Rissen
+
+Wenn du nicht alle 15 Bilder auf einmal schaffst, mach nach jedem Boss weiter, sobald ich „weiter“ schreibe.
 ```
+
+Ablage im Repo: `Vorlage_Raw/Monster_Neu_v2/entwurf/` unter den Dateinamen oben.
 
 ## Danach (Claude, Meshy über die Schnittstelle)
 

@@ -610,6 +610,8 @@ class MockButton:
 	## Beschriftung aus einem anderen Export-Zustand (z. B. Schalter „Aus“ statt „An“, ComicWindow.look_like); leer = die
 	## Texte des gezeigten Zustands
 	var alt_texts: Array = []
+	## Eigene Zeichnung des Knopfbilds (Knopf, origin) statt des Bilds aus dem Mockup, z. B. schmaler (HeroBoard)
+	var draw_body := Callable()
 	var _down := false
 
 	func _ready() -> void:
@@ -628,7 +630,9 @@ class MockButton:
 	func _draw() -> void:
 		var hit: Array = info["rect"]
 		var origin := -Vector2(hit[0], hit[1]) * view.s
-		if texture and info.has("img_rect"):
+		if draw_body.is_valid():
+			draw_body.call(self, origin)
+		elif texture and info.has("img_rect"):
 			var ir: Array = info["img_rect"]
 			draw_texture_rect(texture, Rect2(origin + Vector2(ir[0], ir[1]) * view.s, Vector2(ir[2], ir[3]) * view.s), false)
 		for t in texts():
