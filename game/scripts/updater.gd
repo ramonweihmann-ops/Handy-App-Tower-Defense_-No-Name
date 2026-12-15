@@ -12,6 +12,10 @@ extends Node
 ## Ausgabe für Google Play (Export-Merkmal „play“): kein Laden, kein Installieren. Die App fragt stattdessen play.json
 ## ab (liegt neben version.json, wird erst eingetragen, wenn die neue Version in der Play Console freigegeben ist) und
 ## zeigt denselben Hinweis; „Jetzt aktualisieren“ öffnet dann nur die Seite des Spiels im Play Store.
+## Seit 1.0.4 fragt sie zusätzlich den Play Store selbst (Googles In-App-Update, Bibliothek
+## com.google.android.play:app-update, eingebunden über addons/play_update). Meldet Google eine neuere Version,
+## öffnet sich einmal pro Start Googles Update-Fenster; „Jetzt aktualisieren“ im Hinweis öffnet es erneut.
+## play.json bleibt als zweiter Weg (Google meldet neue Versionen manchmal erst Stunden später).
 ##
 ## iPhone-Ausgabe (TestFlight, Merkmal „ios“): ganz aus. Über neue Versionen informiert die TestFlight-App die Tester
 ## selbst; ein Verweis auf eine Download-Seite oder APK wäre auf dem iPhone nutzlos (und ist dort nicht erlaubt).
@@ -43,6 +47,17 @@ var store := false
 var _check_req: HTTPRequest
 var _dl_req: HTTPRequest
 var _last_check := -1000.0
+
+## Googles In-App-Update (nur Play-Ausgabe auf Android): Manager, laufende Abfrage, letzte Antwort
+const PLAY_PKG := "com.google.android.play.core.appupdate."
+const PLAY_UPDATE_AVAILABLE := 2          # UpdateAvailability.UPDATE_AVAILABLE
+const PLAY_UPDATE_IN_PROGRESS := 3        # UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
+const PLAY_TYPE_IMMEDIATE := 1            # AppUpdateType.IMMEDIATE
+var _play_mgr = null
+var _play_task = null
+var _play_info = null
+var _play_poll := 0.0
+var _play_prompted := false
 
 
 func _ready() -> void:
@@ -90,6 +105,8 @@ func check(force := false) -> void:
 	_check_req.cancel_request()
 	var url := BASE_URL + (STORE_FILE if store else "version.json") + "?t=%d" % int(Time.get_unix_time_from_system())
 	_check_req.request(url, ["Cache-Control: no-cache"])
+	if store:
+		_play_check()
 
 
 func has_update() -> bool:
@@ -118,8 +135,74 @@ func download_url() -> String:
 
 ## Ausgabe für Google Play: Seite des Spiels im Play Store öffnen (dort auf „Aktualisieren“ tippen)
 func open_store() -> void:
-	if store:
-		OS.shell_open(STORE_URL)
+	if not store:
+		return
+	if _play_start_flow():
+		return
+	OS.shell_open(STORE_URL)
+
+
+func _android_activity():
+	if OS.get_name() != "Android" or not Engine.has_singleton("AndroidRuntime"):
+		return null
+	return Engine.get_singleton("AndroidRuntime").getActivity()
+
+
+## Fragt den Play Store, ob es eine neuere Version gibt. Die Antwort kommt später (Abfrage in _process).
+func _play_check() -> void:
+	var activity = _android_activity()
+	if activity == null:
+		return
+	if _play_mgr == null:
+		var factory = JavaClassWrapper.wrap(PLAY_PKG + "AppUpdateManagerFactory")
+		if factory == null:
+			return   # Bibliothek fehlt (z. B. Bau ohne addons/play_update)
+		_play_mgr = factory.create(activity)
+	if _play_mgr == null:
+		return
+	_play_task = _play_mgr.getAppUpdateInfo()
+
+
+func _play_poll_task() -> void:
+	if _play_task == null or not _play_task.isComplete():
+		return
+	var task = _play_task
+	_play_task = null
+	if not task.isSuccessful():
+		return   # z. B. nicht aus dem Play Store installiert
+	var info = task.getResult()
+	if info == null:
+		return
+	var avail := int(info.updateAvailability())
+	if avail != PLAY_UPDATE_AVAILABLE and avail != PLAY_UPDATE_IN_PROGRESS:
+		return
+	_play_info = info
+	var code := int(info.availableVersionCode())
+	if not has_update() or int(latest.get("code", 0)) < code:
+		latest = {"code": code, "name": "", "notes": ""}
+	update_available.emit(latest)
+	# Einmal pro Start Googles Update-Fenster von selbst öffnen (läuft ein Update schon, dort weitermachen)
+	if not _play_prompted:
+		_play_prompted = true
+		_play_start_flow()
+
+
+## Öffnet Googles Update-Fenster (sofortiges Update: laden, installieren, Spiel startet neu).
+func _play_start_flow() -> bool:
+	if _play_mgr == null or _play_info == null:
+		return false
+	if not bool(_play_info.isUpdateTypeAllowed(PLAY_TYPE_IMMEDIATE)):
+		return false
+	var activity = _android_activity()
+	var options_cls = JavaClassWrapper.wrap(PLAY_PKG + "AppUpdateOptions")
+	if activity == null or options_cls == null:
+		return false
+	var options = options_cls.defaultOptions(PLAY_TYPE_IMMEDIATE)
+	var started = _play_mgr.startUpdateFlow(_play_info, activity, options)
+	# Die Antwort von Google gilt nur für einen Aufruf: beim nächsten Mal frisch fragen
+	_play_info = null
+	_play_check()
+	return started != null
 
 
 func start_download() -> void:
@@ -136,7 +219,12 @@ func start_download() -> void:
 		download_failed.emit("Download konnte nicht starten.")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _play_task != null:
+		_play_poll += delta
+		if _play_poll >= 0.5:
+			_play_poll = 0.0
+			_play_poll_task()
 	if downloading:
 		var total := _dl_req.get_body_size()
 		if total > 0:

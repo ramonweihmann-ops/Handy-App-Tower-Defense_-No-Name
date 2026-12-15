@@ -345,7 +345,8 @@ func _on_update_available(info: Dictionary) -> void:
 	var notes := str(info.get("notes", ""))
 	if updater and updater.store:
 		# Ausgabe für Google Play: aktualisiert wird im Play Store
-		_banner_label.text = "Neue Version %s im Play Store%s" % [str(info.get("name", "")), ("\n" + notes) if notes != "" else ""]
+		var vname := str(info.get("name", ""))
+		_banner_label.text = "Neue Version %sim Play Store%s" % [(vname + " ") if vname != "" else "", ("\n" + notes) if notes != "" else ""]
 		return
 	_banner_label.text = "Neue Version verfügbar (Stand %s)%s" % [str(info.get("stamp", "")), ("\n" + notes) if notes != "" else ""]
 

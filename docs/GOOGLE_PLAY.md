@@ -27,6 +27,16 @@ nicht als Testfassung gebaut, signiert, Größe.
 
 So sieht man die Play-Ausgabe am Rechner: Startschalter `--ausgabe-play` (dazu `--update-vorschau` für den Hinweis).
 
+## Googles In-App-Update (seit 1.0.4, 15.12.2026)
+
+Zusätzlich zu `play.json` fragt die Play-Ausgabe beim Öffnen des Menüs den Play Store selbst (Bibliothek
+`com.google.android.play:app-update`, eingebunden über `game/addons/play_update/`, aufgerufen in
+`game/scripts/updater.gd` über `JavaClassWrapper`). Meldet Google eine neuere Version, öffnet sich einmal pro Start
+Googles eigenes Update-Fenster (sofortiges Update: laden, installieren, Spiel startet neu); wer es wegdrückt, sieht oben
+den Hinweis, „Jetzt aktualisieren“ öffnet das Fenster erneut. Funktioniert nur bei Installation aus dem Play Store
+(auch im geschlossenen Test). Ältere Versionen (bis 1.0.2 gar kein Hinweis, 1.0.3 nur `play.json`) erfahren davon nichts –
+die müssen einmal von Hand im Play Store aktualisiert werden.
+
 ## Update-Hinweis in der Play-Ausgabe (seit 1.0.3, 15.12.2026)
 
 Google Play meldet Updates nur zögerlich (oft erst nach Stunden, still im Hintergrund). Deshalb fragt die Play-Ausgabe
