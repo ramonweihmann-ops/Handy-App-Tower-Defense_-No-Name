@@ -2,6 +2,7 @@
 und keine Schleime sind. Schleime: build_schleim.py, Zweibeiner: build_zweibeiner.py.
 Aufruf: blender -b -P build_v8.py -- <art> <id>_statisch_roh.glb <ausgabe.glb>
 art: kaefer (Panzerkäfer, sechs Beine) · schlange (Schlüpfling) · kobra (Schlangenkönigin) · wolke (Sturmwolke)
+     · zauberin (Schlangenzauberin)
 
 Die Rohmodelle sind ein einziges zusammenhängendes Netz (Meshy-Remesh, 10.000 Dreiecke). Die Gewichte entstehen
 darum aus der Lage der Punkte (weich verlaufend, gleiche Lage = gleiches Gewicht, so reißen Textur-Nähte nicht auf).
@@ -17,6 +18,11 @@ Nach dem Übernehmen der Knotenlage: Blick −Y, oben +Z, linke Seite der Figur 
   atmen, Oberkörper wiegt sich, Kopf bleibt vorn. Attack: Schild nach hinten aufrichten, dann Biss nach vorn unten.
 - wolke: Root → Body (Wolke, Gesicht, Blitze), Fäuste links/rechts, Wirbel unten dreht sich eigenständig.
   Walk: schwebt auf und ab, Fäuste pendeln, Wirbel dreht. Attack: holt aus und stößt beide Fäuste nach vorn.
+- zauberin: Schwanzring (Tail) → Unterleib → Oberkörper → Kopf; Arme je Oberarm, Unterarm, Hand; sechs Schlangen
+  (je Hals und Kopf) hängen am Kopf. Walk: gleitet, Ring atmet, Oberkörper wiegt sich, Hände zaubern, Schlangen
+  wiegen sich versetzt. Attack: Schlangen ziehen zurück und beißen nacheinander nach vorn, Arme stoßen den Zauber
+  nach vorn. Eingabe ist die schon verkleinerte Fassung (14.000 Dreiecke, eigene Abwicklung, Farbe vom
+  hochaufgelösten Meshy-Modell übertragen: Vorlage_Raw/Monster_Roh/Modelltests_v8/werkzeug/zauberin_sauber.py).
 """
 import bpy, sys, math
 import numpy as np
@@ -161,6 +167,83 @@ elif ART == "wolke":
     bone("Vortex", (vc[0], vc[1], 0.3 * H), (vc[0], vc[1], 0.0), "Body")
     WT["Vortex"] = vw
     WT["Body"] = (1 - armw) * (1 - vw)
+elif ART == "zauberin":
+    x, y, z = V[:, 0], V[:, 1], V[:, 2]
+    ax = np.abs(x)
+    # Rumpf: Ring am Boden, Unterleib, Oberkörper, Kopf (weich überblendet)
+    TR = [("Tail", None, (0.14, 0.22)), ("Lower", (0.14, 0.22), (0.30, 0.38)), ("Spine", (0.30, 0.38), (0.60, 0.66)),
+          ("Head", (0.60, 0.66), None)]
+    trunk = {}
+    for nm, lo, hi in TR:
+        w = np.ones(len(V))
+        if lo:
+            w *= smooth(lo[0] * H, lo[1] * H, z)
+        if hi:
+            w *= 1 - smooth(hi[0] * H, hi[1] * H, z)
+        trunk[nm] = w
+    yc = lambda z0: float(centre(z0)[1])
+    bone("Root", (0, 0, 0), (0, 0, 0.1 * H))
+    bone("Tail", (0, yc(0.08 * H), 0.0), (0, yc(0.08 * H), 0.18 * H), "Root")
+    bone("Lower", (0, yc(0.2 * H), 0.18 * H), (0, yc(0.34 * H), 0.34 * H), "Tail")
+    bone("Spine", (0, yc(0.34 * H), 0.34 * H), (0, yc(0.62 * H), 0.62 * H), "Lower")
+    bone("Head", (0, yc(0.62 * H), 0.62 * H), (0, yc(0.85 * H), 0.95 * H), "Spine")
+    # Arme: seitlich außerhalb des Oberkörpers, zwischen Hüfte und Schulter
+    armw = smooth(0.34 * W, 0.42 * W, ax) * (1 - smooth(0.52 * H, 0.58 * H, z)) * smooth(0.24 * H, 0.3 * H, z)
+    SEG = {"Upper": (None, (0.58, 0.66)), "Fore": ((0.58, 0.66), (0.80, 0.86)), "Hand": ((0.80, 0.86), None)}
+    for side, s in (("L", -1), ("R", 1)):
+        A = (np.sign(x) == s) & (armw > 0.5)
+
+        def at(f):
+            P = V[A & (np.abs(ax - f * W) < 0.04 * W)]
+            return (s * f * W, float(np.median(P[:, 1])), float(np.median(P[:, 2])))
+        joints = [at(0.38), at(0.62), at(0.83), at(0.97)]
+        print("ARM", side, np.round(joints, 3))
+        for i, (nm, (lo, hi)) in enumerate(SEG.items()):
+            bone(nm + side, joints[i], joints[i + 1], "Spine" if i == 0 else list(SEG)[i - 1] + side)
+            w = armw * (np.sign(x) == s)
+            if lo:
+                w = w * smooth(lo[0] * W, lo[1] * W, ax)
+            if hi:
+                w = w * (1 - smooth(hi[0] * W, hi[1] * W, ax))
+            WT[nm + side] = w
+    # Schlangen: außerhalb des Kopfes oberhalb des Halsbands, je Seite drei (oben, Mitte, unten)
+    snw = smooth(0.36 * W, 0.44 * W, ax) * smooth(0.6 * H, 0.64 * H, z)
+    SNAKES = []
+    guess = {1: (0.6, 0.93), 2: (0.8, 0.8), 3: (0.72, 0.66)}
+    for side, s in (("L", -1), ("R", 1)):
+        P0 = V[(np.sign(x) == s) & (snw > 0.5)]
+        cen = np.array([[s * g[0] * W, 0.0, g[1] * H] for g in guess.values()])
+        for it in range(15):                       # k-Mittel in (x, z): drei Schlangen je Seite
+            lab = np.argmin(((P0[:, None, [0, 2]] - cen[None, :, [0, 2]]) ** 2).sum(2), 1)
+            cen = np.array([P0[lab == k].mean(0) for k in range(3)])
+        for k in range(3):
+            P = P0[lab == k]
+            out_ = P[np.argsort(-np.abs(P[:, 0]))[:max(10, len(P) // 4)]]
+            headc = out_.mean(0)
+            base = P[np.argmin(np.abs(P[:, 0]))]
+            nm = f"Snake{side}{k + 1}"
+            SNAKES.append((nm, s, k, base, headc))
+            print("SCHLANGE", nm, "Ansatz", np.round(base, 3), "Kopf", np.round(headc, 3))
+    # Punkte den Schlangen zuordnen: Abstand zur Linie Ansatz → Kopf, weich verteilt
+    D = []
+    for nm, s, k, base, headc in SNAKES:
+        d = headc - base
+        tt = np.clip(((V - base) @ d) / (d @ d), 0, 1)
+        dist = np.linalg.norm(V - (base + tt[:, None] * d), axis=1) + 1e3 * (np.sign(x) != s)
+        D.append((dist, tt))
+    dist = np.stack([d for d, _ in D], 1)
+    soft = np.exp(-((dist - dist.min(1, keepdims=True)) / (0.06 * W)) ** 2)
+    soft /= soft.sum(1, keepdims=True)
+    for i, (nm, s, k, base, headc) in enumerate(SNAKES):
+        tt = D[i][1]
+        hd = smooth(0.55, 0.75, tt)
+        bone(nm + "Neck", base, base + 0.65 * (headc - base), "Head")
+        bone(nm + "Bite", base + 0.65 * (headc - base), headc + 0.35 * (headc - base), nm + "Neck")
+        WT[nm + "Neck"] = snw * soft[:, i] * (1 - hd)
+        WT[nm + "Bite"] = snw * soft[:, i] * hd
+    rest = (1 - armw) * (1 - snw)
+    for nm in trunk:
+        WT[nm] = trunk[nm] * rest
 else:
     raise SystemExit("unbekannte Art " + ART)
 
@@ -342,6 +425,56 @@ elif ART == "wolke":
             rot("Arm" + side, Y, s * 15 * wind)
         spin(t, 2.0)
     make("Attack", 32, attack, steps=32)
+
+elif ART == "zauberin":
+    def snakes(t, back=0.0, strike=None):
+        for nm, s, k, base, headc in SNAKES:
+            ph = 0.17 * k + (0.5 if s > 0 else 0.0)
+            sw = math.sin(S2 * (t + ph))
+            if strike is None:                       # wiegen
+                rot(nm + "Neck", Z, -s * 7 * sw)
+                rot(nm + "Neck", X, 5 * math.sin(S2 * (t + ph) + 1.2))
+                rot(nm + "Bite", X, 6 * math.sin(S2 * (t + ph) + 2.0))
+            else:                                    # zurückziehen, dann nacheinander zubeißen
+                st = strike(k + (0 if s < 0 else 0.5))
+                rot(nm + "Neck", X, -12 * back + 10 * st)
+                rot(nm + "Neck", Z, s * 8 * back - s * 17 * st)
+                move(nm + "Neck", (0, -0.07 * W * st, 0))
+                rot(nm + "Bite", X, -14 * back + 24 * st)
+
+    def arms(lift, fwd, flick):
+        for side, s in (("L", -1), ("R", 1)):
+            rot("Upper" + side, Y, -s * lift)
+            rot("Upper" + side, Z, -s * fwd)
+            rot("Fore" + side, Z, -s * 0.5 * fwd)
+            rot("Hand" + side, Y, -s * flick)
+
+    def walk(t):
+        sn = math.sin(S2 * t)
+        move("Root", (0, 0, 0.015 * H * math.sin(S2 * 2 * t)))
+        scale("Tail", (1 + 0.03 * sn, 1 + 0.03 * sn, 1 - 0.04 * sn))
+        rot("Lower", Y, 4 * sn)
+        rot("Spine", Y, -3 * sn)
+        rot("Spine", X, 2)
+        rot("Head", Z, 4 * math.sin(S2 * (t - 0.3)))
+        snakes(t)
+        for side, s in (("L", -1), ("R", 1)):
+            p = math.sin(S2 * (t + (0 if s < 0 else 0.5)))
+            rot("Upper" + side, Y, -s * 8 * p)
+            rot("Hand" + side, Y, -s * 14 * math.sin(S2 * (t + 0.2 + (0 if s < 0 else 0.5))))
+    make("Walk", 32, walk)
+
+    def attack(t):
+        back = ease(t / 0.35) if t < 0.35 else (1 - ease((t - 0.35) / 0.1)) if t < 0.45 else 0.0
+        strike = lambda k: bump(t, 0.38 + 0.03 * k, 0.8 + 0.03 * k)
+        cast = bump(t, 0.4, 0.9)
+        rot("Lower", X, -3 * back + 5 * cast)
+        rot("Spine", X, -6 * back + 10 * cast)
+        move("Root", (0, -0.05 * W * cast, 0))
+        rot("Head", X, -4 * back + 6 * cast)
+        snakes(t, back, strike)
+        arms(18 * back - 6 * cast, -12 * back + 38 * cast, 20 * back - 25 * cast)
+    make("Attack", 32, attack)
 
 arm_ob.animation_data.action = None
 reset()

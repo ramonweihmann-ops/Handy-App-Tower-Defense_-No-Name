@@ -50,9 +50,10 @@ Farben im Workbench-Render wirken etwas dunkler und weniger satt als im Entwurf.
 | 3 Riggings (je 5) | 15 |
 | 3 Angriffe (je 3) | 9 |
 | Remesh-Versuch Zauberin | 5 |
-| **Summe** | **449** |
+| Zauberin neu ohne Remesh (15.12.) | 30 |
+| **Summe** | **479** |
 
-Stand danach: 761 Credits.
+Stand danach: 731 Credits (abgefragt 15.12.).
 
 ## Spielfassungen mit Skelett (Ordner `spiel/`, noch nicht im Spiel)
 
@@ -69,14 +70,21 @@ Alle mit den Bewegungen `Walk` und `Attack` (Schleife), wie das Spiel sie erwart
 | sturm_wolke | `build_v8.py wolke` (schwebt, Fäuste pendeln, Wirbel dreht sich eigenständig, Fausthieb) | 10.000 |
 | glitzer_krabbler, glitzer_brecher | Meshy-Rig → `tools/monsters/meshy_api_knochen.py` → `build_zweibeiner.py --meshy-angriff=0.5` | 7.000 / 9.000 |
 | edelstein_golem | wie oben, Angriff von `build_zweibeiner.py` (Hammerschlag) | 10.000 |
+| schlangen_zauberin | `werkzeug/zauberin_sauber.py` → `build_v8.py zauberin` (gleitet, Hände zaubern, sechs Schlangen wiegen sich und beißen nacheinander, Arme stoßen den Zauber nach vorn) | 14.000 |
 
 Gelernt: Bei der Sturmwolke darf der drehende Wirbel nur den schmalen Kegel tragen, sonst zieht er die Fäuste zu
 Spitzen. Die Knochen aus der Meshy-API heißen anders als aus der Oberfläche (ohne `mixamorig:`, Wirbelsäule von oben
 gezählt), darum vorher `meshy_api_knochen.py`.
 
-**Schlangenzauberin offen:** Die 10.000-Dreiecke-Fassung hat an Schnauzen und Zähnen der Schlangenköpfe kleine
-Zacken (Meshy-Remesh zu grob für sechs Köpfe). Meshys feinere Neuberechnung (Remesh 80.000, 5 Credits) war beulig
-und unscharf. Vorschlag: neu erzeugen ohne Remesh (30 Credits) und selbst auf 14.000 verkleinern.
+**Schlangenzauberin (15.12.):** Die 10.000-Dreiecke-Fassung (`schlangen_zauberin_statisch_roh.glb`, überholt) hatte
+an Schnauzen und Zähnen Zacken, Meshys Remesh 80.000 war beulig. Neu erzeugt ohne Remesh (Aufgabe
+01a27a15-1000-7142-965c-6209288af45b, 2,27 Mio. Dreiecke, 69 MB, darum nicht im Repo). Auch dieses feine Modell hatte
+kleine Stacheln an den Kopfseiten und helle Farbflecken neben den Augen. `werkzeug/zauberin_sauber.py` verbindet die
+Nähte, verkleinert auf 14.000, glättet abstehende Punkte, wickelt mit xatlas neu ab (77 % statt 19 % Bildfläche) und
+überträgt die Farbe Punkt für Punkt. Ergebnis `schlangen_zauberin_statisch_sauber.glb`; Vergleich fein/sauber:
+`zauberin_kopf_vergleich.png` (oben 2,27 Mio., unten 14.000), Bewegungen: `bewegung_zauberin.png` (Gehen vorn,
+Angriff vorn, Angriff seitlich). Gelernt: Blenders Backen lieferte nur Schwarz; gezieltes Sparen am Schwanzring
+machte den Ring fleckig.
 
 ## Nächste Schritte (Claude)
 
