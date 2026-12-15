@@ -328,7 +328,32 @@ Ablage: `Vorlage_Raw/Monster_Neu_v1/entwurf/` – zuerst `<id>_A.png` und `<id>_
 
 ---
 
-## Teil B: Meshy (erst nach Freigabe der Entwürfe und der Credits)
+## Stand 15.12.2026 abends: Auswahl steht
+
+Der Nutzer hat alle 14 Entwürfe in `entwurf/<id>_vorn.png` so freigegeben, wie ChatGPT sie abgelegt hat
+(Edelsteingolem = Variante B in `edelstein_golem_vorn.png`, Schlüpfling bleibt ohne Standfläche wie entworfen).
+
+Ansichten: Die Monster sieht man im Spiel fast nur von vorn und schräg oben, nie von hinten. Darum geht
+Meshy für zwölf Figuren nur mit der Vorderansicht. Drei Ansichten (vorn, links, hinten) nur für die zwei
+Figuren, bei denen Meshy sonst raten müsste, was das Modell kaputt macht:
+
+- `panzerkaefer` – die Zahl der Beine (genau sechs) ist von vorn nicht eindeutig
+- `schlangen_zauberin` – sechs Schlangenköpfe rund um den Kopf und die Schwanzwindung hinten
+
+Kleine Fehler an Rücken und Seiten der übrigen zwölf bessert Claude in Blender aus.
+
+```text
+Bitte von deinem Entwurf „[Panzerkäfer | Schlangenzauberin]“ (Datei entwurf/[panzerkaefer | schlangen_zauberin]_vorn.png
+im selben Repo) zwei weitere einzelne Bilder als Vorlage für Meshy: 1. von der linken Seite, 2. von hinten.
+Gleiche Figur, gleiche Farben, gleiche Proportionen wie die Vorderansicht, ganzer Körper, schlichter heller
+Hintergrund, keine Schrift, kein Boden, kein Schatten.
+Panzerkäfer: genau sechs Beine, drei je Seite, in der Seitenansicht alle drei einer Seite gut getrennt sichtbar.
+Schlangenzauberin: alle sechs Schlangenköpfe mit Lücken dazwischen, Arme in A-Pose, Hände offen mit fünf
+Fingern, die Schwanzwindung hinten sauber und ohne lose Spitze.
+Ablage: Vorlage_Raw/Monster_Neu_v1/entwurf/<id>_links.png und <id>_hinten.png
+```
+
+## Teil B: Meshy (erst nach Freigabe der Credits)
 
 | ID | Körperbau | Meshy-Rigging |
 |---|---|---|
@@ -339,7 +364,7 @@ Ablage: `Vorlage_Raw/Monster_Neu_v1/entwurf/` – zuerst `<id>_A.png` und `<id>_
 | `schlangen_zauberin` | Oberkörper mit Armen, Schlangenschwanz, Schlangenhaare | **nicht nötig** (Claude: Arme und Finger, Schwanz, jede Schlange einzeln; Meshys Rig braucht Beine) |
 | `glitzer_krabbler`, `glitzer_brecher`, `edelstein_golem` | Zweibeiner | humanoides Rigging mit `Walking` und `Attack` |
 
-- Meshy Bild-zu-3D, wenn möglich mit allen drei Ansichten, sonst nur `_vorn.png`
+- Meshy Bild-zu-3D mit `entwurf/<id>_vorn.png`; bei Panzerkäfer und Schlangenzauberin Mehrfachbild mit vorn, links und hinten
 - Smart Topology, Ziel 10.000 Polygone, Texturen an, Posekorrektur aus, privat
 - je Monster ein Versuch; misslingt er, melden statt neu erzeugen
 - Prüfen vor dem Hochladen: Panzerkäfer genau sechs Beine (Draufsicht), Glitzerwicht und Goldbrecher je zwei Arme und zwei Beine,
