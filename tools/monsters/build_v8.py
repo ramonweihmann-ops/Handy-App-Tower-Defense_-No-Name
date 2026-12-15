@@ -1,0 +1,351 @@
+"""Skelett und Bewegungen für die Meshy-Monster v8 (Vorlage_Raw/Monster_Roh/Modelltests_v8), die keine Zweibeiner
+und keine Schleime sind. Schleime: build_schleim.py, Zweibeiner: build_zweibeiner.py.
+Aufruf: blender -b -P build_v8.py -- <art> <id>_statisch_roh.glb <ausgabe.glb>
+art: kaefer (Panzerkäfer, sechs Beine) · schlange (Schlüpfling) · kobra (Schlangenkönigin) · wolke (Sturmwolke)
+
+Die Rohmodelle sind ein einziges zusammenhängendes Netz (Meshy-Remesh, 10.000 Dreiecke). Die Gewichte entstehen
+darum aus der Lage der Punkte (weich verlaufend, gleiche Lage = gleiches Gewicht, so reißen Textur-Nähte nicht auf).
+Verkleinern danach mit tools/modelle_verkleinern.py auf das Budget (docs/MONSTER_EINBAU.md).
+
+Nach dem Übernehmen der Knotenlage: Blick −Y, oben +Z, linke Seite der Figur −X. Bewegungen „Walk“ und „Attack“
+(Schleife), wie bei allen Gegnern (game/scripts/battle/models.gd).
+- kaefer: Root → Body → Head, sechs Beine (je ein Knochen von der Hüfte zur Spitze). Walk: Dreifuß-Gang (L1, R2, L3
+  gegen R1, L2, R3), Körper wippt. Attack: bäumt sich vorn auf, Vorderbeine heben sich, dann Stoß nach vorn unten.
+- schlange: Kette vom Schwanz zum Kopf entlang der Körpermitte. Walk: Welle läuft den Körper hinauf, Kopf bleibt
+  ruhiger und schaut nach vorn, leichtes Wippen. Attack: zurückziehen und zubeißen (Kopf schnellt nach vorn unten).
+- kobra: Schwanzringe unten bleiben am Boden (Coil), darüber Kette bis zum Kopf mit Schild und Krone. Walk: Ringe
+  atmen, Oberkörper wiegt sich, Kopf bleibt vorn. Attack: Schild nach hinten aufrichten, dann Biss nach vorn unten.
+- wolke: Root → Body (Wolke, Gesicht, Blitze), Fäuste links/rechts, Wirbel unten dreht sich eigenständig.
+  Walk: schwebt auf und ab, Fäuste pendeln, Wirbel dreht. Attack: holt aus und stößt beide Fäuste nach vorn.
+"""
+import bpy, sys, math
+import numpy as np
+from mathutils import Vector, Matrix, Quaternion
+
+args = sys.argv[sys.argv.index('--') + 1:]
+ART, src, out = args[0], args[1], args[2]
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=src)
+scene = bpy.context.scene
+body = [o for o in scene.objects if o.type == 'MESH'][0]
+body.name = ART.capitalize()
+me = body.data
+mw = body.matrix_world.copy()
+body.parent = None
+me.transform(mw)
+body.matrix_world = Matrix.Identity(4)
+for o in [o for o in scene.objects if o != body]:
+    bpy.data.objects.remove(o)
+V = np.array([v.co[:] for v in me.vertices])
+off = np.array([(V[:, 0].min() + V[:, 0].max()) / 2, (V[:, 1].min() + V[:, 1].max()) / 2, V[:, 2].min()])
+for v in me.vertices:
+    v.co -= Vector(off.tolist())
+me.update()
+V = V - off
+H = V[:, 2].max()
+W = V[:, 0].max()
+print("GROESSE", np.round(V.max(0) - V.min(0), 3))
+for img in bpy.data.images:
+    if img.size[0] > 1024:
+        img.scale(1024, 1024)
+        img.pack()
+
+
+def smooth(a, b, x):
+    k = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return k * k * (3 - 2 * k)
+
+
+BONES = []      # (name, head, tail, parent)
+WT = {}         # name -> Gewichte je Punkt
+
+
+def bone(name, h, t, parent=None):
+    BONES.append((name, Vector(h), Vector(t), parent))
+
+
+def centre(z0, band=None):
+    """Mitte der Punkte in einer Höhe (für Ketten entlang des Körpers)."""
+    band = band or 0.04 * H
+    S = V[np.abs(V[:, 2] - z0) < band]
+    return np.array([np.median(S[:, 0]), np.median(S[:, 1]), z0])
+
+
+def chain_weights(names, zs, sel):
+    """Zeltfunktionen in der Höhe: Knochen i trägt die Punkte um die Mitte seines Abschnitts, weich überblendet."""
+    mids = [(zs[i] + zs[i + 1]) / 2 for i in range(len(names))]
+    z = V[:, 2]
+    for i, n in enumerate(names):
+        w = np.ones(len(V))
+        if i > 0:
+            w *= smooth(mids[i - 1], mids[i], z)
+        if i < len(names) - 1:
+            w *= 1 - smooth(mids[i], mids[i + 1], z)
+        WT[n] = WT.get(n, 0) + w * sel
+
+
+# --- Skelett und Gewichte je Art ---------------------------------------------------------------------
+if ART == "kaefer":
+    hz = 0.3 * H
+    bone("Root", (0, 0, 0), (0, 0, 0.1 * H))
+    bone("Body", (0, 0.3 * W, 0.4 * H), (0, -0.3 * W, 0.4 * H), "Root")
+    bone("Head", (0, -0.55 * W, 0.35 * H), (0, -0.85 * W, 0.35 * H), "Body")
+    # Beinmitten in y (Querschnitt unten außen), drei je Seite
+    low = V[(V[:, 2] < 0.3 * H) & (np.abs(V[:, 0]) > 0.6 * W)]
+    hist, edges = np.histogram(low[:, 1], bins=36, range=(-W, W))
+    ys = []
+    for k in np.argsort(-hist):
+        y = (edges[k] + edges[k + 1]) / 2
+        if hist[k] > 0 and all(abs(y - q) > 0.25 * W for q in ys):
+            ys.append(y)
+        if len(ys) == 3:
+            break
+    ys = sorted(ys)
+    print("BEINE y", np.round(ys, 3))
+    legw = smooth(0.5 * W, 0.6 * W, np.abs(V[:, 0])) * (1 - smooth(0.45 * H, 0.55 * H, V[:, 2]))
+    near = np.argmin(np.abs(V[:, 1][:, None] - np.array(ys)[None, :]), axis=1)
+    LEGS = []
+    for side, s in (("L", -1), ("R", 1)):
+        for i, y in enumerate(ys):
+            n = f"Leg{side}{i + 1}"
+            P = V[(np.sign(V[:, 0]) == s) & (near == i) & (legw > 0.5)]
+            tip = P[np.argmax(np.abs(P[:, 0]))] if len(P) else np.array([s * 0.9 * W, y, 0])
+            bone(n, (s * 0.5 * W, y, hz), (tip[0], tip[1], max(0.02, tip[2])), "Body")
+            WT[n] = legw * (np.sign(V[:, 0]) == s) * (near == i)
+            LEGS.append((n, s, i))
+    headw = smooth(-0.55 * W, -0.68 * W, V[:, 1]) * (1 - legw)
+    WT["Head"] = headw
+    WT["Body"] = (1 - legw) * (1 - headw)
+
+elif ART in ("schlange", "kobra"):
+    coil = 0.0 if ART == "schlange" else 0.3 * H
+    n = 4
+    zs = [coil + (H - coil) * f for f in ((0, 0.22, 0.45, 0.66, 1.0) if ART == "schlange" else (0, 0.25, 0.5, 0.68, 1.0))]
+    bone("Root", (0, 0, 0), (0, 0, 0.1 * H))
+    parent = "Root"
+    if ART == "kobra":
+        bone("Coil", (0, 0, 0), (0, 0, coil), "Root")
+        parent = "Coil"
+    names = [f"Spine{i + 1}" for i in range(n - 1)] + ["Head"]
+    for i, nm in enumerate(names):
+        a = centre(zs[i] if i else zs[0] + 0.05 * H)
+        b = centre(min(zs[i + 1], H - 0.05 * H))
+        bone(nm, a, b, parent)
+        parent = nm
+    if ART == "kobra":
+        cw = 1 - smooth(coil - 0.05 * H, coil + 0.1 * H, V[:, 2])
+        WT["Coil"] = cw
+        chain_weights(names, zs, 1 - cw)
+    else:
+        chain_weights(names, zs, np.ones(len(V)))
+
+elif ART == "wolke":
+    bone("Root", (0, 0, 0), (0, 0, 0.1 * H))
+    bone("Body", (0, 0, 0.45 * H), (0, 0, H), "Root")
+    armw = smooth(0.43 * W, 0.5 * W, np.abs(V[:, 0])) * (1 - smooth(0.5 * H, 0.57 * H, V[:, 2]))
+    # Fäuste reichen unten weiter nach innen als die Schultern: dort auch innen ganz zur Faust
+    fist = smooth(0.3 * W, 0.36 * W, np.abs(V[:, 0])) * (1 - smooth(0.36 * H, 0.42 * H, V[:, 2])) * smooth(0.18 * H, 0.24 * H, V[:, 2])
+    armw = np.maximum(armw, fist)
+    for side, s in (("L", -1), ("R", 1)):
+        P = V[(np.sign(V[:, 0]) == s) & (armw > 0.5)]
+        sh = (s * 0.5 * W, float(np.median(P[:, 1])), 0.52 * H)
+        hand = (float(np.median(P[:, 0])), float(np.median(P[:, 1])) - 0.1 * W, float(P[:, 2].min()) + 0.05 * H)
+        bone("Arm" + side, sh, hand, "Body")
+        WT["Arm" + side] = armw * (np.sign(V[:, 0]) == s)
+    # Wirbel: nur der schmale Kegel unter dem Körper (rund um seine Achse), sonst reißt das Drehen die Fäuste mit
+    low = V[V[:, 2] < 0.15 * H]
+    vc = np.median(low[:, :2], axis=0)
+    r = np.hypot(V[:, 0] - vc[0], V[:, 1] - vc[1])
+    vw = (1 - smooth(0.22 * H, 0.3 * H, V[:, 2])) * (1 - smooth(0.2 * W, 0.27 * W, r)) * (1 - armw)
+    bone("Vortex", (vc[0], vc[1], 0.3 * H), (vc[0], vc[1], 0.0), "Body")
+    WT["Vortex"] = vw
+    WT["Body"] = (1 - armw) * (1 - vw)
+else:
+    raise SystemExit("unbekannte Art " + ART)
+
+bpy.ops.object.armature_add(enter_editmode=True, location=(0, 0, 0))
+arm_ob = bpy.context.object
+arm_ob.name = "Armature"
+eb = arm_ob.data.edit_bones
+eb.remove(eb[0])
+for nm, h, t, p in BONES:
+    b = eb.new(nm)
+    b.head, b.tail = h, t
+    if p:
+        b.parent = eb[p]
+bpy.ops.object.mode_set(mode='OBJECT')
+
+names = [nm for nm in WT]
+Wt = np.stack([np.broadcast_to(WT[nm], (len(V),)) for nm in names], 1).astype(float)
+Wt /= np.maximum(Wt.sum(1, keepdims=True), 1e-6)
+for gi, nm in enumerate(names):
+    g = body.vertex_groups.new(name=nm)
+    for vi in np.nonzero(Wt[:, gi] > 0.002)[0]:
+        g.add([int(vi)], float(Wt[vi, gi]), 'REPLACE')
+mod = body.modifiers.new("Armature", 'ARMATURE')
+mod.object = arm_ob
+body.parent = arm_ob
+
+# --- Bewegungen --------------------------------------------------------------------------------------
+pose = arm_ob.pose
+X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+
+
+def reset():
+    for pb in pose.bones:
+        pb.rotation_mode = 'QUATERNION'
+        pb.rotation_quaternion = Quaternion()
+        pb.location = (0, 0, 0)
+        pb.scale = (1, 1, 1)
+    bpy.context.view_layer.update()
+
+
+def rot(name, axis_, deg_):
+    """Knochen um eine Weltachse durch seinen Kopf drehen (Kinder drehen mit). +X: Vorderseite (−Y) nach unten."""
+    pb = pose.bones[name]
+    cur = arm_ob.matrix_world @ pb.matrix
+    q = Quaternion(Vector(axis_).normalized(), math.radians(deg_))
+    m = Matrix.Translation(cur.translation) @ q.to_matrix().to_4x4() @ Matrix.Translation(-cur.translation) @ cur
+    pb.matrix = arm_ob.matrix_world.inverted() @ m
+    bpy.context.view_layer.update()
+
+
+def move(name, offset):
+    pb = pose.bones[name]
+    cur = arm_ob.matrix_world @ pb.matrix
+    pb.matrix = arm_ob.matrix_world.inverted() @ (Matrix.Translation(Vector(offset)) @ cur)
+    bpy.context.view_layer.update()
+
+
+def scale(name, s):
+    pose.bones[name].scale = s
+    bpy.context.view_layer.update()
+
+
+def keyall(frame):
+    for pb in pose.bones:
+        pb.keyframe_insert("rotation_quaternion", frame=frame)
+        pb.keyframe_insert("location", frame=frame)
+        pb.keyframe_insert("scale", frame=frame)
+
+
+scene.render.fps = 30
+arm_ob.animation_data_create()
+
+
+def make(name, length, fn, steps=None):
+    act = bpy.data.actions.new(name)
+    act.use_fake_user = True
+    arm_ob.animation_data.action = act
+    steps = steps or length
+    for i in range(steps + 1):
+        t = i / steps
+        reset()
+        fn(t)
+        keyall(round(t * length))
+
+
+def ease(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def bump(t, a, b):
+    """0 außerhalb [a, b], dazwischen weicher Buckel bis 1."""
+    if t <= a or t >= b:
+        return 0.0
+    return math.sin(math.pi * (t - a) / (b - a))
+
+
+S2 = 2 * math.pi
+if ART == "kaefer":
+    def walk(t):
+        move("Root", (0, 0, 0.02 * H * abs(math.sin(S2 * 2 * t))))
+        rot("Body", Y, 2.0 * math.sin(S2 * t))
+        rot("Head", Z, 4 * math.sin(S2 * t))
+        for n, s, i in LEGS:
+            grp = (i % 2 == 0) == (s < 0)          # L1, R2, L3 gemeinsam
+            p = t + (0.0 if grp else 0.5)
+            fwd = math.cos(S2 * p)                   # 1 = ganz vorn
+            lift = max(0.0, -math.sin(S2 * p))       # gehoben, solange das Bein nach vorn schwingt
+            rot(n, Z, -s * 16 * fwd)
+            rot(n, Y, -s * 22 * lift)
+    make("Walk", 20, walk)
+
+    def attack(t):
+        up = ease(t / 0.4) if t < 0.4 else (1 - ease((t - 0.4) / 0.12)) if t < 0.52 else 0.0
+        hit = bump(t, 0.4, 0.8)
+        rot("Body", X, -16 * up + 10 * hit)
+        move("Root", (0, 0.04 * W * up - 0.08 * W * hit, 0))
+        rot("Head", X, -8 * up + 18 * hit)
+        for n, s, i in LEGS:
+            if i == 0:
+                rot(n, Y, -s * 35 * up)
+                rot(n, Z, -s * 20 * up)
+    make("Attack", 27, attack)
+
+elif ART in ("schlange", "kobra"):
+    chain = [nm for nm in names if nm.startswith("Spine")]
+    kob = ART == "kobra"
+
+    def walk(t):
+        if kob:
+            scale("Coil", (1 + 0.04 * math.sin(S2 * t), 1 + 0.04 * math.sin(S2 * t), 1 - 0.05 * math.sin(S2 * t)))
+        else:
+            move("Root", (0, 0, 0.03 * H * abs(math.sin(S2 * t))))
+        amp = 7 if kob else 11
+        total = 0.0
+        for i, nm in enumerate(chain):
+            a = amp * math.sin(S2 * (t - 0.18 * i))
+            rot(nm, Y, a)
+            rot(nm, X, (2 if kob else 3) * math.sin(S2 * 2 * t + i))
+            total += a
+        rot("Head", Y, -0.8 * total)                # Kopf bleibt nach vorn ausgerichtet
+        rot("Head", Z, (6 if kob else 8) * math.sin(S2 * (t - 0.6)))
+    make("Walk", 30 if kob else 24, walk)
+
+    def attack(t):
+        back = ease(t / 0.4) if t < 0.4 else (1 - ease((t - 0.4) / 0.1)) if t < 0.5 else 0.0
+        strike = bump(t, 0.42, 0.85)
+        for i, nm in enumerate(chain):
+            rot(nm, X, -(4 + 2 * i) * back + (4 + 3 * i) * strike)
+        rot("Head", X, -8 * back + 14 * strike)
+        if kob:
+            scale("Head", (1 + 0.08 * back, 1, 1 + 0.04 * back))   # Schild spreizt sich
+            scale("Coil", (1 + 0.03 * strike, 1 + 0.03 * strike, 1 - 0.04 * strike))
+        move("Root", (0, -0.05 * W * strike, 0))
+    make("Attack", 30 if kob else 27, attack)
+
+elif ART == "wolke":
+    def spin(t, turns=1.0):
+        # eigenständig drehender Wirbel: eine volle Umdrehung je Schleife (feine Schritte, sonst Rückwärtsdrehung)
+        rot("Vortex", Z, -360 * turns * t)
+
+    def walk(t):
+        move("Root", (0, 0, 0.04 * H * math.sin(S2 * t)))
+        rot("Body", Y, 3 * math.sin(S2 * t))
+        rot("Body", X, 3)
+        rot("ArmL", X, 12 * math.sin(S2 * t))
+        rot("ArmR", X, -12 * math.sin(S2 * t))
+        spin(t)
+    make("Walk", 32, walk, steps=32)
+
+    def attack(t):
+        wind = ease(t / 0.35) if t < 0.35 else (1 - ease((t - 0.35) / 0.1)) if t < 0.45 else 0.0
+        punch = bump(t, 0.38, 0.85)
+        move("Root", (0, -0.08 * W * punch, 0.02 * H * wind))
+        rot("Body", X, -8 * wind + 14 * punch)
+        for side, s in (("L", -1), ("R", 1)):
+            rot("Arm" + side, X, 12 * wind - 18 * punch)
+            move("Arm" + side, (0, -0.04 * W * punch, 0))
+            rot("Arm" + side, Y, s * 15 * wind)
+        spin(t, 2.0)
+    make("Attack", 32, attack, steps=32)
+
+arm_ob.animation_data.action = None
+reset()
+print("BEWEGUNGEN", sorted(a.name for a in bpy.data.actions), "KNOCHEN", [b[0] for b in BONES])
+bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_animations=True, export_animation_mode='ACTIONS',
+                          export_yup=True, export_apply=False, export_force_sampling=True)
+print("FERTIG", out)

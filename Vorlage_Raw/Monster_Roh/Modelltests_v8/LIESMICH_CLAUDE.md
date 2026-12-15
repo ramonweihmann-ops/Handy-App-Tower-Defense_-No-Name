@@ -49,9 +49,34 @@ Farben im Workbench-Render wirken etwas dunkler und weniger satt als im Entwurf.
 | 14 Modelle mit Textur (je 30) | 420 |
 | 3 Riggings (je 5) | 15 |
 | 3 Angriffe (je 3) | 9 |
-| **Summe** | **444** |
+| Remesh-Versuch Zauberin | 5 |
+| **Summe** | **449** |
 
-Stand danach: 766 Credits.
+Stand danach: 761 Credits.
+
+## Spielfassungen mit Skelett (Ordner `spiel/`, noch nicht im Spiel)
+
+Alle mit den Bewegungen `Walk` und `Attack` (Schleife), wie das Spiel sie erwartet, und auf ihr Budget verkleinert
+(`tools/modelle_verkleinern.py`). Bilder: `bewegung_monster.png`, `bewegung_zweibeiner_bosse.png` (je 4 × Gehen, 4 × Angriff).
+
+| id | Bau | Dreiecke |
+|---|---|---|
+| schleimling, frost_, gift_, nebel_, sturm_schleimling | `tools/monsters/build_schleim.py` (Hüpfen, Zuschnappen) | 5.000 |
+| schleimmutter_krone | `build_schleim.py`, Schwere 1,6 | 10.000 |
+| nest_schleimling | `tools/monsters/build_v8.py schlange` (Welle den Körper hinauf, Biss) | 5.000 |
+| panzerkaefer | `build_v8.py kaefer` (sechs Beine, Dreifuß-Gang, Aufbäumen) | 7.000 |
+| schlangen_koenigin | `build_v8.py kobra` (Ringe bleiben am Boden, Oberkörper wiegt, Biss) | 10.000 |
+| sturm_wolke | `build_v8.py wolke` (schwebt, Fäuste pendeln, Wirbel dreht sich eigenständig, Fausthieb) | 10.000 |
+| glitzer_krabbler, glitzer_brecher | Meshy-Rig → `tools/monsters/meshy_api_knochen.py` → `build_zweibeiner.py --meshy-angriff=0.5` | 7.000 / 9.000 |
+| edelstein_golem | wie oben, Angriff von `build_zweibeiner.py` (Hammerschlag) | 10.000 |
+
+Gelernt: Bei der Sturmwolke darf der drehende Wirbel nur den schmalen Kegel tragen, sonst zieht er die Fäuste zu
+Spitzen. Die Knochen aus der Meshy-API heißen anders als aus der Oberfläche (ohne `mixamorig:`, Wirbelsäule von oben
+gezählt), darum vorher `meshy_api_knochen.py`.
+
+**Schlangenzauberin offen:** Die 10.000-Dreiecke-Fassung hat an Schnauzen und Zähnen der Schlangenköpfe kleine
+Zacken (Meshy-Remesh zu grob für sechs Köpfe). Meshys feinere Neuberechnung (Remesh 80.000, 5 Credits) war beulig
+und unscharf. Vorschlag: neu erzeugen ohne Remesh (30 Credits) und selbst auf 14.000 verkleinern.
 
 ## Nächste Schritte (Claude)
 
