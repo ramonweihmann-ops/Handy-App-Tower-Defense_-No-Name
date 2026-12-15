@@ -62,8 +62,9 @@ jobs:
         run: |
           XC="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
           if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
-          xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
-          xcodebuild -version | grep -q "^Xcode 2[6-9]" || { echo "Xcode 26 oder neuer nötig"; exit 1; }
+          V="$(xcodebuild -version)"
+          echo "$V" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$V" =~ ^Xcode\ (2[6-9]|[3-9][0-9]) ]] || { echo "Xcode 26 oder neuer nötig"; exit 1; }
 
       - name: App-Store-Connect-Schlüssel bereitlegen (falls hinterlegt)
         id: key
