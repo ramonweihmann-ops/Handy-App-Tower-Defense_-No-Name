@@ -1,0 +1,100 @@
+# Baut die iPhone-Ausgabe auf einem Mac-Rechner von GitHub und lädt sie zu App Store Connect hoch (→ TestFlight).
+# Nur von Hand zu starten (Actions → „iOS-TestFlight“ → Run workflow); ändert nichts im Projekt.
+# Kosten: keine, solange das Projekt öffentlich ist (Actions-Minuten, auch auf Mac-Rechnern, sind dann frei).
+#
+# Hochladen nur, wenn alle vier Secrets gesetzt sind (Anleitung: docs/TESTFLIGHT.md):
+#   IOS_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64
+# Fehlt eines, läuft ein Probebau ohne Signatur: Er zeigt nur, dass alles für das iPhone kompiliert.
+name: iOS-TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versionsname (leer = der aus release.json)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot aus dem Zwischenspeicher
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-macos-${{ env.GODOT_VERSION }}
+
+      - name: Godot und Exportvorlagen laden
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          TPL="$HOME/Library/Application Support/Godot/export_templates"
+          mkdir -p ~/godot "$TPL"
+          cd ~/godot
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip"
+          unzip -q godot.zip && rm godot.zip
+          curl -sSL -o tpl.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q tpl.tpz && rm tpl.tpz
+          mv templates "$TPL/${GODOT_VERSION/-/.}"
+
+      - name: Xcode-Version
+        run: xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: App-Store-Connect-Schlüssel bereitlegen (falls hinterlegt)
+        id: key
+        env:
+          P8_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          if [ -n "$P8_B64" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$TEAM" ]; then
+            printf '%s' "$P8_B64" | base64 -d > "$RUNNER_TEMP/AuthKey.p8"
+            echo "path=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_OUTPUT"
+            echo "Modus: signieren und zu App Store Connect hochladen" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "path=" >> "$GITHUB_OUTPUT"
+            echo "Modus: Probebau ohne Signatur (Secrets fehlen) – nichts hochgeladen" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Bauen (und hochladen)
+        env:
+          ASC_KEY_PATH: ${{ steps.key.outputs.path }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          VNAME: ${{ inputs.version }}
+        run: |
+          [ -n "$VNAME" ] || unset VNAME
+          GODOT="$HOME/godot/Godot.app/Contents/MacOS/Godot" scripts/build-ios.sh 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: Protokoll bei Fehlern ablegen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-bau-protokoll
+          path: |
+            ${{ runner.temp }}/build.log
+            build/ios/export/*.log
+          retention-days: 7
+          if-no-files-found: ignore

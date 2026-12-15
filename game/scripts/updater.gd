@@ -12,6 +12,9 @@ extends Node
 ## Ausgabe für Google Play (Export-Merkmal „play“): kein Laden, kein Installieren. Die App fragt stattdessen play.json
 ## ab (liegt neben version.json, wird erst eingetragen, wenn die neue Version in der Play Console freigegeben ist) und
 ## zeigt denselben Hinweis; „Jetzt aktualisieren“ öffnet dann nur die Seite des Spiels im Play Store.
+##
+## iPhone-Ausgabe (TestFlight, Merkmal „ios“): ganz aus. Über neue Versionen informiert die TestFlight-App die Tester
+## selbst; ein Verweis auf eine Download-Seite oder APK wäre auf dem iPhone nutzlos (und ist dort nicht erlaubt).
 
 signal update_available(info: Dictionary)
 signal download_progress(ratio: float)
@@ -45,7 +48,7 @@ var _last_check := -1000.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	store = OS.has_feature("play") or force_play
-	enabled = not store
+	enabled = not store and not OS.has_feature("ios")
 	var f := FileAccess.open("res://build_info.json", FileAccess.READ)
 	if f:
 		var info = JSON.parse_string(f.get_as_text())

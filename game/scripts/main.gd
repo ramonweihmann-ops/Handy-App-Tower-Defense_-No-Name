@@ -812,6 +812,11 @@ func _update_safe_top() -> void:
 		for r in DisplayServer.get_display_cutouts():
 			if r.position.y < win.y * 0.2:
 				top = maxf(top, r.end.y * k + 3.0)
+		if OS.has_feature("ios"):
+			# iPhone: Notch/Dynamic Island meldet iOS nicht als Ausschnitt, sondern über den sicheren Bereich
+			var safe := DisplayServer.get_display_safe_area()
+			if safe.size.y > 0 and safe.position.y < win.y * 0.2:
+				top = maxf(top, safe.position.y * k + 3.0)
 	MockView.safe_top = top
 
 

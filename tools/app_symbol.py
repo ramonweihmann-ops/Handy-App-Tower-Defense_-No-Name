@@ -3,6 +3,7 @@
 
   game/icon.png                    512 px, Symbol des Projekts (Fenster, Web)
   game/icons/app_192.png           klassisches Android-Symbol
+  game/icons/app_ios_1024.png      iPhone (TestFlight/App Store): 1024 px ohne Alphakanal, sonst lehnt Apple ab
   game/icons/app_vordergrund_432   Android-Vordergrund mit dem vorderen Portalbogen (weicher Übergang, Wunsch ChatGPT)
   game/icons/app_hintergrund_432   Android-Hintergrund (Portal)
   game/icons/app_einfarbig_432     Android 13+ „Designsymbole“: weiße Umrisse von Schleimmutter und Dusty Jo, sonst
@@ -48,6 +49,7 @@ def main():
     os.makedirs(os.path.join(GAME, 'icons'), exist_ok=True)
     Image.open(os.path.join(SRC, 'B_1024.png')).convert('RGBA').resize((512, 512), Image.LANCZOS) \
         .save(os.path.join(GAME, 'icon.png'))
+    Image.open(os.path.join(SRC, 'B_1024.png')).convert('RGB').save(os.path.join(GAME, 'icons', 'app_ios_1024.png'))
     Image.open(os.path.join(SRC, 'B_192.png')).convert('RGBA').save(os.path.join(GAME, 'icons', 'app_192.png'))
     fg = Image.open(os.path.join(SRC, 'B_vordergrund_432.png')).convert('RGBA')
     fg.save(os.path.join(GAME, 'icons', 'app_vordergrund_432.png'))

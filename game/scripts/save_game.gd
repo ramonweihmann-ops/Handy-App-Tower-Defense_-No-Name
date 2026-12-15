@@ -91,7 +91,7 @@ func default_data() -> Dictionary:
 func load_game() -> void:
 	data = default_data()
 	var cfg := ConfigFile.new()
-	dev_tools = not OS.has_feature("play")
+	dev_tools = not (OS.has_feature("play") or OS.has_feature("ios"))   # Store-Ausgaben: Testwerkzeuge versteckt
 	if cfg.load(PATH) == OK:
 		account = String(cfg.get_value("meta", "account", "normal"))
 		dev_tools = bool(cfg.get_value("meta", "dev_tools", dev_tools))
