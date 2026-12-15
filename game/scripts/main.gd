@@ -516,6 +516,8 @@ func _parse_args() -> void:
 				_boost_override.append(b)
 		elif arg.begins_with("--profile="):
 			_profile = arg.get_slice("=", 1)
+		elif arg.begins_with("--karten-rand="):
+			CardPick.rand_style = int(arg.get_slice("=", 1))   # Prüfbild: Entwurf breitere Farbränder der Kärtchen
 		elif arg.begins_with("--karten-zeit="):
 			CardPick.shot_age = float(arg.get_slice("=", 1))   # Prüfbild: Aufblättern der Kartenwahl bei dieser Zeit
 		elif arg.begins_with("--cardshot="):

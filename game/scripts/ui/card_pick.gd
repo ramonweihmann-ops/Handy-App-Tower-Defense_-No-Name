@@ -73,6 +73,8 @@ var _age := 0.0
 var _dealt := 0
 ## Prüfbilder: Aufblättern bei dieser Zeit anhalten (--karten-zeit=0.15), sonst -1
 static var shot_age := -1.0
+## Entwurf breitere Farbränder (Mockup 15.12.2026, --karten-rand=1|2|3); 0 = wie bisher
+static var rand_style := 0
 
 
 func _init(cards_: Array, wave_: int) -> void:
@@ -263,7 +265,10 @@ func _draw_tile(i: int) -> void:
 		draw_colored_polygon(_screen_pts(poly), col)
 	var k := r.size.x / 108.0
 	_label_with_symbol(cat[0], cat[2], Vector2(inner.get_center().x, inner.position.y + 11), 10, 0.06, INK, false)
-	_round_border(r, 14, bw, GOLD if sel else Color(col, 0.53))
+	if rand_style == 0:
+		_round_border(r, 14, bw, GOLD if sel else Color(col, 0.53))
+	else:
+		_category_frame(r, inner, col, sel)
 	# Motiv
 	var isz := 70.0 * minf(1.0, k)
 	var irect := Rect2(inner.get_center().x - isz * 0.5, inner.position.y + 26, isz, isz)
@@ -294,6 +299,32 @@ func _draw_tile(i: int) -> void:
 		_dots(f, Vector2(inner.get_center().x, inner.position.y + 116 + 4.5), true)
 	if f["hero"] != "":
 		_portrait(f["hero"], Rect2(r.end.x - 35, r.position.y + 25, 30, 30), 2.5)
+
+
+## Entwürfe für deutlichere Kategorie-Farben am Kärtchen; die Auswahl zeigt dann ein goldener Ring außen
+func _category_frame(r: Rect2, inner: Rect2, col: Color, sel: bool) -> void:
+	match rand_style:
+		1:
+			# A: Rahmen ringsum in voller Kategoriefarbe, 4 Punkte breit
+			_round_border(r, 14, 4.0, col)
+		2:
+			# B: Rahmen 4 Punkte und unten eine schmale Leiste wie das Band oben
+			_round_border(r, 14, 4.0, col)
+			var band := _round_points(inner, 12)
+			var clip := Geometry2D.intersect_polygons(band, _rect_points(Rect2(inner.position.x, inner.end.y - 7, inner.size.x, 7)))
+			for poly in clip:
+				draw_colored_polygon(_screen_pts(poly), col)
+		3:
+			# C: Rahmen 3 Punkte, dazu breite Seitenleisten von der Mitte bis unten (wie eine Klammer)
+			_round_border(r, 14, 3.0, col)
+			var half := Rect2(inner.position.x, inner.position.y + inner.size.y * 0.45, inner.size.x, inner.size.y * 0.55)
+			var shape := _round_points(inner, 12)
+			for side in [Rect2(half.position.x, half.position.y, 6, half.size.y), Rect2(half.end.x - 6, half.position.y, 6, half.size.y),
+					Rect2(half.position.x, half.end.y - 4, half.size.x, 4)]:
+				for poly in Geometry2D.intersect_polygons(shape, _rect_points(side)):
+					draw_colored_polygon(_screen_pts(poly), col)
+	if sel:
+		_round_border(r.grow(3.5), 17.5, 2.5, GOLD)
 
 
 func _draw_panel(c: Dictionary) -> void:
