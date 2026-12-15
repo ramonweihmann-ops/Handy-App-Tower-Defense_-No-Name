@@ -1,6 +1,6 @@
 # Neun Monster komplett neu entwerfen – Auftrag für ChatGPT, danach Meshy (Stand 15.12.2026)
 
-Wunsch des Nutzers vom 15.12.2026 (Seite „Monsterschau“): Diese neun Figuren gefallen nicht mehr (am selben Tag kamen der Goldbrecher und die Sturmwolke dazu). Sie wirken
+Wunsch des Nutzers vom 15.12.2026 (Seite „Monsterschau“): Diese neun Figuren gefallen nicht mehr (am selben Tag kamen Goldbrecher, Sturmwolke, Schlangenkönigin und Schlangenzauberin dazu). Sie wirken
 plump und passen nicht zu den übrigen Monstern. Sie werden **nicht nachgebessert, sondern komplett neu entworfen**
 (ChatGPT), dann in Meshy gebaut, dann von Claude ins Spiel gebracht. Alle anderen Monster bleiben, wie sie sind.
 
@@ -17,10 +17,13 @@ plump und passen nicht zu den übrigen Monstern. Sie werden **nicht nachgebesser
 | 9 | `nest_schleimling` | Schlüpfling | 31 Schlangennest | 151–155 | leicht |
 | 10 | `glitzer_brecher` | Goldbrecher | 16 Glitzerschlucht | 76–80 | stark (nachgereicht) |
 | 11 | `sturm_wolke` | Sturmwolke | 17 Wolkenwirbel | 81–85 | Boss (nachgereicht) |
+| 12 | `schlangen_koenigin` | Schlangenkönigin | 31 Schlangennest | 151–155 | Boss (nachgereicht) |
+| 13 | `schlangen_zauberin` | Schlangenzauberin | 32 Thron der Zauberin | 156–160 | Boss (nachgereicht) |
 
 Bilder in `Vorlage_Raw/Monster_Neu_v1/bisher/` (die Prompts verlinken sie direkt, ChatGPT öffnet sie selbst):
 
 - `stil_gute_monster.png` – zwölf Monster, die bleiben und gefallen: **so soll das Ergebnis wirken**
+- `stil_bosse.png` – acht Bosse, die bleiben: Maßstab für die neuen Bosse
 - `<id>_welt.png` – die ganze Welt der Figur: sie selbst (rot „dieses“) und die Monster, die bleiben
 - `<id>_vorn.png`, `<id>_schraeg.png` – so sieht die Figur heute aus (nur zur Orientierung, **nicht übernehmen**)
 
@@ -29,7 +32,7 @@ Bilder in `Vorlage_Raw/Monster_Neu_v1/bisher/` (die Prompts verlinken sie direkt
 - **Schritt A1 – zwei Entwürfe je Monster** (nur von vorn), ChatGPT, kostenlos. Der Nutzer wählt je Monster einen.
 - **Schritt A2 – drei Ansichten** (vorn, links, hinten) des gewählten Entwurfs, ChatGPT, kostenlos.
 - **Schritt B – Meshy:** erst nach Freigabe der Entwürfe **und** der Credits durch den Nutzer. Schätzung nach der
-  Boss-Runde vom 14.12. (5 Modelle ≈ 150 Credits): **etwa 330 Credits für elf Modelle**.
+  Boss-Runde vom 14.12. (5 Modelle ≈ 150 Credits): **etwa 390 Credits für dreizehn Modelle**.
 - **Danach Claude:** Skelett und Bewegungen, Verkleinern, Prüfbilder neben den heutigen Figuren, Einbau nach Freigabe.
 
 ---
@@ -174,8 +177,8 @@ Stummelfüße. Zwei Entwürfe A und B.
 ```text
 Monster 9: „Schlüpfling“, Welt 31 „Schlangennest“, leichtes Monster (klein, schnell).
 Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/nest_schleimling_welt.png
-Haubenflatterer, Schuppenpanzer und Schlangenkönigin (Boss) bleiben: lila Schuppen, rosa Leuchtlinien,
-weiße Fangzähne, goldene Krone.
+Haubenflatterer und Schuppenpanzer bleiben: lila Schuppen, rosa Leuchtlinien, weiße Fangzähne, goldene
+Schmuckringe. Die Schlangenkönigin (Boss) wird als Monster 12 ebenfalls neu entworfen.
 Idee: ein frisch geschlüpftes Schlangenbaby, das noch in seiner Eierschale steckt: unten die halbe Schale
 (cremeweiß mit rosa leuchtenden Rissen) als Standfuß, oben der Kopf mit großen Babyaugen, kleinen Fangzähnen und
 einem Stück Schale als Helm. Klar erkennbar als Kind der Schlangenkönigin. Zwei Entwürfe A und B.
@@ -220,6 +223,62 @@ gedrehten Wirbel aus (wie ein kleiner Tornado), auf dem sie schwebt. Alles fest 
 keine dünnen Blitzfäden. Zwei Entwürfe A und B, gern deutlich unterschiedlich.
 ```
 
+### 12 · Schlangenkönigin (nachgereicht am 15.12.)
+
+```text
+Monster 12: „Schlangenkönigin“, Boss der Welt 31 „Schlangennest“ (Level 151–155). Bitte ein neues,
+ausgearbeitetes Boss-Design. Sie bleibt eine Königskobra ohne Arme und Beine.
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/schlangen_koenigin_welt.png
+So sieht sie heute aus (nur zur Orientierung, zu glatt und zu einfach): https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/schlangen_koenigin_vorn.png
+Boss-Vorbilder, zu denen sie passen muss (gleicher Comic-3D-Stil, ähnliche Detailtiefe, nicht auffälliger
+oder realistischer als diese): https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/stil_bosse.png
+Haubenflatterer und Schuppenpanzer bleiben: lila Schuppen, rosa Leuchtlinien, weiße Fangzähne, goldene
+Schmuckringe. Der Schlüpfling (Monster 9) wird neu und ist ihr Kind.
+
+Das ist besonders wichtig:
+- eine kräftige, klar erkennbare Kobra-Form: aufgerichteter Oberkörper mit dickem, muskulösem Hals und einer
+  großen, weit gespreizten Kobra-Haube (Nackenschild) mit Muster auf der Vorderseite
+- der Schwanz liegt als dicke, ordentliche Spirale (zwei Windungen) eng um den Unterkörper, wie ein Sockel;
+  die Windungen liegen sauber aufeinander, die Schwanzspitze ist kurz, dick und liegt an, nichts hängt lose
+- deutliche Schuppen mit Struktur: große Bauchschuppen-Platten in Hell-Lila, Rückenschuppen in kräftigem
+  Violett, rosa leuchtende Linien als Muster
+- bissige Schlangenaugen: gelb oder giftgrün mit senkrechten Schlitzpupillen, dicke, böse Brauenwülste
+- bissiges Maul: leicht geöffnet, zwei lange Giftzähne plus kleine Zähne, kurze, dicke gespaltene Zunge
+- eine große goldene Krone fest auf dem Kopf (mit einem großen Edelstein vorn), gut sichtbar
+Sie soll sich nicht zu sehr von den anderen Bossen abheben: freches Comic-Gesicht, wenige große Formen,
+satte Farben, kein Horror. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
+Zwei Entwürfe A und B.
+```
+
+### 13 · Schlangenzauberin (nachgereicht am 15.12.)
+
+```text
+Monster 13: „Schlangenzauberin“, Boss der Welt 32 „Thron der Zauberin“ (Level 156–160), der letzte und
+stärkste Boss des Spiels. Bitte ein neues, ausgearbeitetes Boss-Design im Medusa-Stil: Oberkörper einer
+Frau, Unterkörper ein dicker Schlangenschwanz, Schlangen statt Haaren.
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/schlangen_zauberin_welt.png
+So sieht sie heute aus (nur zur Orientierung): https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/schlangen_zauberin_vorn.png
+Boss-Vorbilder, zu denen sie passen muss (gleicher Comic-3D-Stil, ähnliche Detailtiefe, nicht auffälliger
+oder realistischer als diese): https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/stil_bosse.png
+Haubenwicht, Zirkelzischer und Thronwächter bleiben: Violett, Hell-Lila, rosa Leuchtlinien, goldene Ringe.
+Sie ist eine Verwandte der Schlangenkönigin (Monster 12): gleiche Farben, gleiche Schuppen.
+
+Das ist besonders wichtig:
+- der Unterkörper ist ein dicker, kräftiger Schlangenschwanz, der in einer sauberen, eng anliegenden Windung
+  am Boden liegt (wie ein Sockel), mit großen Bauchschuppen-Platten; die Spitze kurz, dick und anliegend
+- ein schöner, weiblicher Oberkörper im Medusa-Stil: schlanke Taille, angedeutete Figur, goldener
+  Brust- und Schulterschmuck, ein Gürtel dort, wo der Schwanz beginnt; kindgerecht, nicht freizügig
+- Haare aus 5 bis 7 Schlangenköpfen auf dicken, kurzen Hälsen, die vom Kopf nach außen stehen, jede mit
+  eigenen bissigen Augen und kleinen Giftzähnen; die Schlangen berühren sich nicht und haben Lücken dazwischen
+- das Gesicht bissig und mächtig: Schlangenaugen (gelb oder giftgrün, Schlitzpupillen), böse Brauen,
+  ein überlegenes, leicht geöffnetes Lächeln mit kleinen Giftzähnen, ein goldenes Diadem auf der Stirn
+- zwei Arme in A-Pose, deutlich vom Körper weg, Hände offen und leer mit fünf klar getrennten Fingern
+  (die Arme und Finger sollen sich später bewegen lassen)
+Sie soll sich nicht zu sehr von den anderen Bossen abheben: freches Comic-Gesicht, wenige große Formen,
+satte Farben, kein Horror. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden, keine
+Zauber-Effekte in der Luft. Zwei Entwürfe A und B.
+```
+
 ---
 
 ## Prompt 10 – drei Ansichten (nach der Auswahl des Nutzers)
@@ -246,12 +305,15 @@ Ablage: `Vorlage_Raw/Monster_Neu_v1/entwurf/` – zuerst `<id>_A.png` und `<id>_
 | `schleimling`, `schleimmutter_krone`, `frost_schleimling`, `gift_schleimling`, `nebel_schleimling`, `sturm_schleimling`, `nest_schleimling` | ohne oder mit Stummelbeinen, hüpft oder schwebt | **nicht nötig** (Claude baut Skelett und Bewegungen) |
 | `panzerkaefer` | Käfer, genau sechs Beine | **nicht nötig** |
 | `sturm_wolke` | Boss, schwebt auf einem Wirbel, zwei Arme | **nicht nötig** (Claude) |
+| `schlangen_koenigin` | Kobra ohne Arme und Beine | **nicht nötig** (Claude: Wirbelsäule, Haube, Schwanzwindungen, Krone) |
+| `schlangen_zauberin` | Oberkörper mit Armen, Schlangenschwanz, Schlangenhaare | **nicht nötig** (Claude: Arme und Finger, Schwanz, jede Schlange einzeln; Meshys Rig braucht Beine) |
 | `glitzer_krabbler`, `glitzer_brecher` | Zweibeiner | humanoides Rigging mit `Walking` und `Attack` |
 
 - Meshy Bild-zu-3D, wenn möglich mit allen drei Ansichten, sonst nur `_vorn.png`
 - Smart Topology, Ziel 10.000 Polygone, Texturen an, Posekorrektur aus, privat
 - je Monster ein Versuch; misslingt er, melden statt neu erzeugen
 - Prüfen vor dem Hochladen: Panzerkäfer genau sechs Beine (Draufsicht), Glitzerwicht und Goldbrecher je zwei Arme und zwei Beine,
+  Schlangenzauberin fünf Finger je Hand und alle Schlangenköpfe getrennt, Schwanzwindungen nicht verklebt,
   nichts mit dem Körper verschmolzen
 - Ablage `Vorlage_Raw/Monster_Roh/Modelltests_v8/`: `<id>_vorlage.png`, `<id>_statisch_roh.glb`, beim Glitzerwicht und Goldbrecher
   zusätzlich `<id>_rig_roh.glb`, Vorschaubilder vorn/Seite/oben, kurze `LIESMICH_CLAUDE.md` (Credits, Dreiecke,
