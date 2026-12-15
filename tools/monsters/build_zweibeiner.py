@@ -46,6 +46,9 @@ for a in sys.argv:
     if a.startswith('--beine-versatz='):
         leg_shift = float(a.split('=', 1)[1])
 open_hands = '--offene-haende' in sys.argv   # echte Fingerknochen behalten, keine Faust (Koloss wie Brecher)
+# --angriff-unter-hut: Ausholen nur bis Gesichtshöhe, Hände weit vor dem Körper (Pilzriese v7: beim Ausholen über
+# den Kopf gingen die Hände durch den breiten Hut); Oberkörper lehnt dabei kaum zurück
+under_hat = '--angriff-unter-hut' in sys.argv
 hand_twist = 0.0   # --hand-dreh=grad: Hände um die Unterarmachse zum Körper drehen (Handfläche nach innen)
 finger_relax = 0.0  # --finger=grad: echte Finger beim Laufen locker krümmen
 thumb = None        # --daumen=achse:grad (z. B. z:40): Daumen an die Hand legen
@@ -186,8 +189,14 @@ RENAME = {"Walking": "Walk", "Running": "Run"}
 if meshy_attack > 0:
     RENAME["Attack"] = "Attack"
 for a in list(bpy.data.actions):
-    if a.name in RENAME:
-        a.name = RENAME[a.name]
+    # Blender ab 4.0 hängt beim glTF-Import den Objektnamen an („Walking_Armature“)
+    base = a.name[:-len("_Armature")] if a.name.endswith("_Armature") else a.name
+    if base in RENAME:
+        a.name = RENAME[base]
+        # Blender 4.0 legt dazu NLA-Spuren mit den alten Namen an; der Export nähme sonst „Walking“ statt „Walk“
+        if arm.animation_data:
+            for tr in list(arm.animation_data.nla_tracks):
+                arm.animation_data.nla_tracks.remove(tr)
         a.use_fake_user = True
     else:
         bpy.data.actions.remove(a)
@@ -565,6 +574,8 @@ def attack_pose(phase):
     bpy.context.view_layer.update()
     # Oberkörper: zurücklehnen beim Ausholen, nach vorn beugen beim Schlag
     lean = {"lauern": -6.0, "vorn": -2.0, "ausholen": 10.0, "obenvorn": 2.0, "schlag": -24.0, "zurueck": -12.0}[phase]
+    if under_hat:
+        lean = {"ausholen": 3.0, "obenvorn": -2.0, "schlag": -16.0}.get(phase, lean)
     sp = pose.bones["mixamorig:Spine1"]
     cur = aw @ sp.matrix
     q = Quaternion(Vector((1, 0, 0)), math.radians(lean))
@@ -575,10 +586,14 @@ def attack_pose(phase):
             up, fore = Vector((sx * 0.30, -0.55, -0.78)), Vector((sx * 0.12, -0.95, -0.25))
         elif phase == "vorn":     # Zwischenstellung: Arme waagrecht nach vorn (Weg nach oben vor dem Körper)
             up, fore = Vector((sx * 0.22, -0.97, 0.05)), Vector((sx * 0.08, -0.80, 0.60))
+        elif phase == "obenvorn" and under_hat:
+            up, fore = Vector((sx * 0.32, -0.92, 0.10)), Vector((sx * 0.10, -0.97, 0.18))
         elif phase == "obenvorn":  # Zwischenstellung beim Zuschlagen: Arme schräg nach vorn oben
             up, fore = Vector((sx * 0.20, -0.80, 0.55)), Vector((sx * 0.07, -0.85, 0.52))
         elif phase == "zurueck":  # Zwischenstellung nach dem Schlag
             up, fore = Vector((sx * 0.25, -0.85, -0.45)), Vector((sx * 0.10, -0.98, -0.15))
+        elif phase == "ausholen" and under_hat:  # Fäuste weit vorn auf Gesichtshöhe, unter dem Hutrand
+            up, fore = Vector((sx * 0.45, -0.78, 0.22)), Vector((sx * 0.18, -0.85, 0.48))
         elif phase == "ausholen":  # Fäuste vor dem Körper über den Kopf
             up, fore = Vector((sx * 0.22, -0.55, 0.80)), Vector((sx * 0.08, -0.25, 0.96))
         else:                      # Schlag nach vorn, Fäuste auf Brusthöhe vor dem Körper
