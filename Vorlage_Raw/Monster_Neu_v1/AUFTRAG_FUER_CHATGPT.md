@@ -16,7 +16,7 @@ plump und passen nicht zu den übrigen Monstern. Sie werden **nicht nachgebesser
 | 8 | `sturm_schleimling` | Gewittertropfen | 17 Wolkenwirbel | 81–85 | leicht |
 | 9 | `nest_schleimling` | Schlüpfling | 31 Schlangennest | 151–155 | leicht |
 
-Bilder in `Vorlage_Raw/Monster_Neu_v1/bisher/`:
+Bilder in `Vorlage_Raw/Monster_Neu_v1/bisher/` (die Prompts verlinken sie direkt, ChatGPT öffnet sie selbst):
 
 - `stil_gute_monster.png` – zwölf Monster, die bleiben und gefallen: **so soll das Ergebnis wirken**
 - `<id>_welt.png` – die ganze Welt der Figur: sie selbst (rot „dieses“) und die Monster, die bleiben
@@ -32,14 +32,19 @@ Bilder in `Vorlage_Raw/Monster_Neu_v1/bisher/`:
 
 ---
 
-## Prompt 0 – einmal zu Beginn (mit `stil_gute_monster.png`)
+## Prompt 0 – einmal zu Beginn
 
 ```text
 Ich entwickle ein Handyspiel (Tower Defense, kindgerechter Comic-Stil). Du entwirfst mir neun Monster komplett
 neu, als Bildvorlagen für 3D-Modelle, die danach in Meshy (Bild-zu-3D) gebaut werden.
 
-Im Anhang „stil_gute_monster.png“: zwölf Monster aus dem Spiel, die bleiben und gut ankommen. Genau so sollen
-die neuen wirken:
+Alle Vorlagen liegen im öffentlichen GitHub-Repo „ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name“,
+Zweig „claude/amazing-hypatia-yl59v4“, Ordner „Vorlage_Raw/Monster_Neu_v1/bisher/“.
+Bitte öffne die Bilder direkt über die Links, die ich dir jeweils angebe.
+
+Stil-Vorbild (bitte jetzt öffnen):
+https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/stil_gute_monster.png
+Darauf sind zwölf Monster aus dem Spiel, die bleiben und gut ankommen. Genau so sollen die neuen wirken:
 - handmodellierter 3D-Comic-Look, kräftige, satte Farben, wenige große Formen statt vieler kleiner Details
 - klare, unverwechselbare Silhouette mit einem markanten Merkmal (Flosse, Blüte, Hörner, Panzerplatte …)
 - große weiße Augen mit dunklen Pupillen und dicken, dunklen Augenbrauen: frech, angriffslustig, nicht gruselig
@@ -59,29 +64,32 @@ Regeln für jedes Bild:
 - Tiere mit vielen Beinen: alle Beine sichtbar und voneinander getrennt
 - Maul geschlossen oder leicht offen mit kleinen Zähnen
 
-Ich schicke dir jetzt die Monster einzeln, jeweils mit einem Bild ihrer Welt. Pro Monster bitte zwei
+Ich schicke dir jetzt die Monster einzeln, jeweils mit dem Link zum Bild ihrer Welt (rot markiert ist das
+Monster, das neu wird; „bleibt“ heißt: daran soll sich das neue anpassen). Pro Monster bitte zwei
 unterschiedliche Entwürfe nebeneinander auf einem Bild, links „A“, rechts „B“.
 ```
 
-## Prompts 1–9 – je Monster eine Nachricht (Anhang: `<id>_welt.png`)
+## Prompts 1–9 – je Monster eine Nachricht
 
-### 1 · Schleimling (`schleimling_welt.png`)
+### 1 · Schleimling
 
 ```text
 Monster 1: „Schleimling“, Welt 1 „Schleim-Welt“, leichtes Monster (das kleinste und schnellste, kommt in
-Scharen, das erste Monster, das Spieler sehen). Im Anhang die Welt: Der Tentakler bleibt; Panzerkäfer und
-Schleimmutter werden ebenfalls neu entworfen.
+Scharen, das erste Monster, das Spieler sehen).
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/schleimling_welt.png
+Der Tentakler bleibt; Panzerkäfer und Schleimmutter werden ebenfalls neu entworfen.
 Idee: ein kleiner, frecher Schleim mit fester Form, kein Pfützen-Klumpen. Glänzendes, halb durchsichtiges
 Türkis-Gelee mit sichtbarem dunklerem Kern oder Bläschen innen, eine klare Grundform (z. B. Gummibonbon- oder
 Tropfenform mit eingedrehter Spitze oben), dazu ein Akzent in Lila. Er hüpft: kurze Stummelfüße oder gar keine.
 Muss als Junges der Schleimmutter erkennbar sein. Zwei Entwürfe A und B.
 ```
 
-### 2 · Panzerkäfer (`panzerkaefer_welt.png`)
+### 2 · Panzerkäfer
 
 ```text
-Monster 2: „Panzerkäfer“, Welt 1 „Schleim-Welt“, starkes Monster (langsam, sehr viel Rüstung). Im Anhang die
-Welt. Er muss sich deutlich von den anderen Käfern im Spiel unterscheiden: Borkenkäfer (Rinde und Moos),
+Monster 2: „Panzerkäfer“, Welt 1 „Schleim-Welt“, starkes Monster (langsam, sehr viel Rüstung).
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/panzerkaefer_welt.png
+Er muss sich deutlich von den anderen Käfern im Spiel unterscheiden: Borkenkäfer (Rinde und Moos),
 Kristallkäfer (Kristalle), Skarabäus (Gold).
 Idee: ein schwerer, breiter Käfer mit hoch gewölbtem, glänzendem Panzer wie ein Helm, vorn ein großer Rammschild
 oder ein kurzes dickes Horn, Panzerplatten in Lila mit türkis leuchtenden Schleim-Fugen, das Gesicht schaut
@@ -89,20 +97,22 @@ unter dem Panzerrand hervor. GENAU SECHS kräftige Beine, drei je Seite, gut von
 nachzählen). Zwei Entwürfe A und B.
 ```
 
-### 3 · Schleimmutter (`schleimmutter_krone_welt.png`)
+### 3 · Schleimmutter
 
 ```text
 Monster 3: „Schleimmutter“, Boss der Welt 1 „Schleim-Welt“. Sie ist die Mutter des Schleimlings aus Monster 1:
-gleiches Material, gleiche Farben, aber riesig, mächtig und königlich. Im Anhang die Welt.
+gleiches Material, gleiche Farben, aber riesig, mächtig und königlich.
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/schleimmutter_krone_welt.png
 Idee: ein großer, aufrechter Schleimkörper (höher als breit, keine flache Pfütze) mit zwei kurzen, dicken
 Armwülsten, eine goldene Krone fest auf dem Kopf, im Inneren ein großer leuchtender Kern, vielleicht zwei, drei
 kleine Schleimlinge, die fest an ihr kleben. Bossig-wütendes Gesicht. Zwei Entwürfe A und B.
 ```
 
-### 4 · Frostknäuel (`frost_schleimling_welt.png`)
+### 4 · Frostknäuel
 
 ```text
-Monster 4: „Frostknäuel“, Welt 3 „Frostmond“, leichtes Monster (klein, schnell, in Scharen). Im Anhang die Welt:
+Monster 4: „Frostknäuel“, Welt 3 „Frostmond“, leichtes Monster (klein, schnell, in Scharen).
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/frost_schleimling_welt.png
 Eisschwinge, Gletscherpanzer und Frost-Yeti bleiben, das Frostknäuel muss zu ihnen passen (weißes Fell,
 eisblaue Kristalle, kleine Hörner, blaues Gesicht).
 Idee: ein kleines, kompaktes Schneewesen mit klarer Form statt einer Fellkugel, z. B. ein Schneeball-Kobold mit
@@ -110,10 +120,11 @@ Eiskristall-Kamm auf dem Kopf, blauem Gesicht, zwei kurzen Füßen und kleinen H
 Büscheln. Zwei Entwürfe A und B.
 ```
 
-### 5 · Giftkaulquappe (`gift_schleimling_welt.png`)
+### 5 · Giftkaulquappe
 
 ```text
-Monster 5: „Giftkaulquappe“, Welt 5 „Giftsumpf“, leichtes Monster (klein, schnell). Im Anhang die Welt:
+Monster 5: „Giftkaulquappe“, Welt 5 „Giftsumpf“, leichtes Monster (klein, schnell).
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/gift_schleimling_welt.png
 Moorschlurfer, Pilzpanzer und Giftkröte (Boss) bleiben. Die Kaulquappe ist wie ein freches Kind der Giftkröte:
 giftgrün, lila Flecken, gelbe Giftpunkte, heller Bauch, kleine lila Pilze.
 Idee: eine Kaulquappe mitten in der Verwandlung: großer runder Kopf, kurzer, dicker Ruderschwanz (keine dünne
@@ -121,10 +132,11 @@ Spitze), zwei kleine Hinterbeinchen zum Hüpfen, ein kleiner lila Pilz auf dem K
 Zwei Entwürfe A und B.
 ```
 
-### 6 · Nebelirrlicht (`nebel_schleimling_welt.png`)
+### 6 · Nebelirrlicht
 
 ```text
-Monster 6: „Nebelirrlicht“, Welt 8 „Nebelfelder“, leichtes Monster (klein, schnell, schwebt). Im Anhang die Welt:
+Monster 6: „Nebelirrlicht“, Welt 8 „Nebelfelder“, leichtes Monster (klein, schnell, schwebt).
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/nebel_schleimling_welt.png
 Geisterflatterer, Nebelhüne und Nebelgeist (Boss) bleiben: Lavendel, Lila, Weiß, weiche Geisterformen.
 Es muss sich vom Geisterlein aus einer späteren Welt unterscheiden (grau-türkiser Geist mit Kapuze).
 Idee: ein kleines Irrlicht mit Persönlichkeit, z. B. ein Lavendel-Geistchen, dessen Kopf eine kalte, feste
@@ -132,31 +144,34 @@ Flamme ist (als Form modelliert, nicht als Effekt), mit kleinen Ärmchen und ein
 Nebelschweif statt Beinen. Zwei Entwürfe A und B.
 ```
 
-### 7 · Glitzerwicht (`glitzer_krabbler_welt.png`)
+### 7 · Glitzerwicht
 
 ```text
 Monster 7: „Glitzerwicht“, Welt 16 „Glitzerschlucht“, leichtes Monster (klein, flink, läuft auf zwei Beinen).
-Im Anhang die Welt: Facettenfalter, Goldbrecher und Edelsteingolem (Boss) bleiben: Saphirblau, Gold,
-Smaragdgrün, facettierte Edelsteine.
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/glitzer_krabbler_welt.png
+Facettenfalter, Goldbrecher und Edelsteingolem (Boss) bleiben: Saphirblau, Gold, Smaragdgrün, facettierte
+Edelsteine.
 Idee: ein kleiner, flinker Edelstein-Kobold: kompakter Körper aus facettiertem Saphir, große spitze Ohren,
 ein Edelstein auf der Stirn, goldene Armreifen und Gürtel, kurze kräftige Beine. Zweibeiner in A-Pose, Hände
 leer. Zwei Entwürfe A und B.
 ```
 
-### 8 · Gewittertropfen (`sturm_schleimling_welt.png`)
+### 8 · Gewittertropfen
 
 ```text
-Monster 8: „Gewittertropfen“, Welt 17 „Wolkenwirbel“, leichtes Monster (klein, schnell). Im Anhang die Welt:
+Monster 8: „Gewittertropfen“, Welt 17 „Wolkenwirbel“, leichtes Monster (klein, schnell).
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/sturm_schleimling_welt.png
 Sturmflügler, Donnerbrecher und Sturmwolke (Boss) bleiben: Sturmblau, weiße Wolken, gelbe Blitze.
 Idee: ein kleiner Gewitter-Wicht in Tropfenform, aber mit Charakter: dunkelblauer Körper mit gelben
 Blitz-Adern, eine weiße Wolkenhaube als Haar, ein fester gezackter Blitz als Schwanz oder Horn, kurze
 Stummelfüße. Zwei Entwürfe A und B.
 ```
 
-### 9 · Schlüpfling (`nest_schleimling_welt.png`)
+### 9 · Schlüpfling
 
 ```text
-Monster 9: „Schlüpfling“, Welt 31 „Schlangennest“, leichtes Monster (klein, schnell). Im Anhang die Welt:
+Monster 9: „Schlüpfling“, Welt 31 „Schlangennest“, leichtes Monster (klein, schnell).
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/nest_schleimling_welt.png
 Haubenflatterer, Schuppenpanzer und Schlangenkönigin (Boss) bleiben: lila Schuppen, rosa Leuchtlinien,
 weiße Fangzähne, goldene Krone.
 Idee: ein frisch geschlüpftes Schlangenbaby, das noch in seiner Eierschale steckt: unten die halbe Schale
