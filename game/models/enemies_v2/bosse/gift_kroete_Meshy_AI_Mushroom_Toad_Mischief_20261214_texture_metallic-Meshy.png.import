@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3btie6pdh678"
-path="res://.godot/imported/schlund_waechter_Gegner_Farbe.jpg-54dd1069cdc5935b1a889da9a086f494.ctex"
+uid="uid://d3eoae8hsjkdy"
+path="res://.godot/imported/gift_kroete_Meshy_AI_Mushroom_Toad_Mischief_20261214_texture_metallic-Meshy.png-3f2f05ddb77fa6ca034eef23183db3d4.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "6bd12f2a31b434fafb87b4e95bc0bfd5"
+"md5": "11c08a87050afc5ef25a7f4933c3f4f9"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/schlund_waechter_Gegner_Farbe.jpg"
-dest_files=["res://.godot/imported/schlund_waechter_Gegner_Farbe.jpg-54dd1069cdc5935b1a889da9a086f494.ctex"]
+source_file="res://models/enemies_v2/bosse/gift_kroete_Meshy_AI_Mushroom_Toad_Mischief_20261214_texture_metallic-Meshy.png"
+dest_files=["res://.godot/imported/gift_kroete_Meshy_AI_Mushroom_Toad_Mischief_20261214_texture_metallic-Meshy.png-3f2f05ddb77fa6ca034eef23183db3d4.ctex"]
 
 [params]
 

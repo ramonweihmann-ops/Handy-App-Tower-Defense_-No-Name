@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hrspkupypwgs"
-path="res://.godot/imported/gift_kroete_Kroete_Farbe.png-e1704d4f9ca21fd769e6a293787faa8e.ctex"
+uid="uid://8qcnmtyqunxm"
+path="res://.godot/imported/gift_kroete_Meshy_AI_Mushroom_Toad_Mischief_20261214_texture.png-e50a8a23fe92c917634e9f9207299d4c.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "77354dc467adac8ff1efc1d21383debf"
+"md5": "55f9fea52dfb152dd0e6b055dcd6498f"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/gift_kroete_Kroete_Farbe.png"
-dest_files=["res://.godot/imported/gift_kroete_Kroete_Farbe.png-e1704d4f9ca21fd769e6a293787faa8e.ctex"]
+source_file="res://models/enemies_v2/bosse/gift_kroete_Meshy_AI_Mushroom_Toad_Mischief_20261214_texture.png"
+dest_files=["res://.godot/imported/gift_kroete_Meshy_AI_Mushroom_Toad_Mischief_20261214_texture.png-e50a8a23fe92c917634e9f9207299d4c.ctex"]
 
 [params]
 

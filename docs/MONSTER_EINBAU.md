@@ -260,3 +260,21 @@ Modelle unter `game/models/enemies_v2/monster/` und `…/bosse/` (`mond_*`, `tem
 verkleinert (5 000 / 7 000 / 9 000 / Boss 14 000; Maskenflieger liegt mit 5 600 schon darunter). Portal-Bilder
 `game/ui/bosse/welt_25…30.webp` mit Kampflicht (`tools/boss_portraits.py`, `LOOK_FRAME`). Geprüft: jede Figur
 vorher/nachher von vorn, Kampfbilder aller sechs Welten (Monster- und Boss-Level), `scripts/test.sh`.
+
+## Meshy-Bosse v7 (15.12.2026)
+
+Fünf Bosse neu aus Meshy v7 (ChatGPT-Vorlagen im Stil der Monster), je 14 000 Dreiecke, im Spiel seit 15.12.2026:
+
+| Boss | Level | Skript | Skelett und Bewegung |
+|---|---|---|---|
+| Giftkröte | 21–25 | `tools/monsters/build_giftkroete.py` | eigenes Skelett: Arme, Hinterbeine, Kopf; Gehen = Hüpfen, Angriff = Aufblähen und Bauchstoß |
+| Kristallkäfer | 26–30 | `tools/monsters/build_kristallkaefer.py` | sechs Beine, Dreifuß-Gang; Angriff = Aufbäumen und Zuschnappen |
+| Donnerriese | 86–90 | `tools/monsters/build_zweibeiner.py` | Zweibeiner |
+| Pilzriese | 116–120 | `tools/monsters/build_zweibeiner.py --angriff-unter-hut` | Zweibeiner, Arme bleiben unter dem Hut |
+| Schlundwächter | 141–150 | `tools/monsters/build_zweibeiner.py` | Zweibeiner |
+
+Wichtig bei Meshy-Modellen ohne Skelett: Drehung des Elternknotens in das Netz übernehmen, Nähte der Textur mit
+`remove_doubles` schließen und beim Verkleinern schützen (Gruppe „DEC“, Faktor 50), Teile vor dem Verkleinern in
+Gruppen `P_*` merken. Höhen in `models.gd`: Giftkröte 2.2 und Pilzriese 4.0 (so groß wie die alten Bosse).
+Porträts: `NUR=5,6,18,24,29,30 python3 tools/boss_portraits.py`; Kristallkäfer mit Ausschnitt (0.75, 0.75, 0.25),
+damit das Gesicht unter den Kristallen zu sehen ist.

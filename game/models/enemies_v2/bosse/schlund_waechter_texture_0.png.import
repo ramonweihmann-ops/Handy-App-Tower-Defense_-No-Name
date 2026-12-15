@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqg7f5nr0xo22"
-path="res://.godot/imported/donner_riese_Gegner_Leuchten.png-7c18827023b136b9900a2f9da40aa320.ctex"
+uid="uid://hw16hixfgrlp"
+path="res://.godot/imported/schlund_waechter_texture_0.png-5827ad515ff4809288ee1ce829ebe622.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "f9f91547ebdcfc4d85171fa5b4e45772"
+"md5": "938fdac48966af487db8988f9e88519a"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/donner_riese_Gegner_Leuchten.png"
-dest_files=["res://.godot/imported/donner_riese_Gegner_Leuchten.png-7c18827023b136b9900a2f9da40aa320.ctex"]
+source_file="res://models/enemies_v2/bosse/schlund_waechter_texture_0.png"
+dest_files=["res://.godot/imported/schlund_waechter_texture_0.png-5827ad515ff4809288ee1ce829ebe622.ctex"]
 
 [params]
 

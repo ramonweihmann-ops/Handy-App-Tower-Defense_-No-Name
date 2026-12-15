@@ -2,25 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bke8t5xh5nqpv"
-path="res://.godot/imported/donner_riese_Gegner_Farbe.png-8673b6f669c6168136ecb327f9eac1b0.ctex"
+uid="uid://ddt73wmc8evtr"
+path="res://.godot/imported/kristall_kaefer_Meshy_AI_Crystalback_Crab_20261214_texture_normal.png-c2f48c8760e9e87454d5fc7232e58dfc.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "a9f49d732f4d212fdece53d36d37eaae"
+"md5": "8477542144191a16a2fa640bc440d359"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/donner_riese_Gegner_Farbe.png"
-dest_files=["res://.godot/imported/donner_riese_Gegner_Farbe.png-8673b6f669c6168136ecb327f9eac1b0.ctex"]
+source_file="res://models/enemies_v2/bosse/kristall_kaefer_Meshy_AI_Crystalback_Crab_20261214_texture_normal.png"
+dest_files=["res://.godot/imported/kristall_kaefer_Meshy_AI_Crystalback_Crab_20261214_texture_normal.png-c2f48c8760e9e87454d5fc7232e58dfc.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

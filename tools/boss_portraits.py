@@ -22,7 +22,7 @@ OWN_LOOK = {'urwaldriese', 'tiefseekrake'}
 # unten schieben (Anteil der Figurhöhe; Nebelgeist: das Gesicht sitzt tief) und Drehung in Grad (Juwelenschnecke: schräg
 # von der Seite, damit man Haus, Stielaugen und Grinsen zusammen sieht) – Kommentar des Nutzers vom 30.11.2026.
 LOOK_FRAME = {'bosse/schleimmutter_krone': (0.8, 0.8), 'bosse/zombie_koloss': (0.5, 0.5), 'bosse/frost_yeti': (0.55, 0.55),
-              'bosse/magma_golem': (0.6, 0.6), 'bosse/gift_kroete': (1.0, 0.7), 'bosse/kristall_kaefer': (0.8, 0.6),
+              'bosse/magma_golem': (0.6, 0.6), 'bosse/gift_kroete': (1.0, 0.7), 'bosse/kristall_kaefer': (0.75, 0.75, 0.25),
               'bosse/nashorn_krieger': (0.42, 0.45), 'bosse/nebel_geist': (0.85, 0.85, 0.18, 0), 'bosse/schatten_wesen': (0.42, 0.45),
               'bosse/kristall_riese': (0.65, 0.65), 'bosse/juwelen_schnecke': (1.3, 1.3, -0.1, 30), 'bosse/edelstein_golem': (0.55, 0.55),
               'bosse/sturm_wolke': (1.0, 0.75), 'bosse/schrott_koloss': (0.55, 0.55), 'bosse/fabrik_mutter': (1.0, 0.75),

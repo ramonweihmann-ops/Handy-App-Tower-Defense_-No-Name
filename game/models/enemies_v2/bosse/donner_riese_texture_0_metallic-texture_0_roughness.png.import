@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmvtookgqjy1k"
-path="res://.godot/imported/pilz_riese_Pilzauge_Bild.jpg-454eda4924035782e699cc31b6e1f0b4.ctex"
+uid="uid://p3i1ngslb1x"
+path="res://.godot/imported/donner_riese_texture_0_metallic-texture_0_roughness.png-e023f2c2d20b8092234df8c45be56034.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "06b68a59d9f816a56dcaa078fe35bb6d"
+"md5": "c82ea2c77b1e7ffb1963fa9494f0d8eb"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/pilz_riese_Pilzauge_Bild.jpg"
-dest_files=["res://.godot/imported/pilz_riese_Pilzauge_Bild.jpg-454eda4924035782e699cc31b6e1f0b4.ctex"]
+source_file="res://models/enemies_v2/bosse/donner_riese_texture_0_metallic-texture_0_roughness.png"
+dest_files=["res://.godot/imported/donner_riese_texture_0_metallic-texture_0_roughness.png-e023f2c2d20b8092234df8c45be56034.ctex"]
 
 [params]
 

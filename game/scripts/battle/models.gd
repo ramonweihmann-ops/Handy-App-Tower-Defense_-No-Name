@@ -108,7 +108,7 @@ static func enemy(kind: String, look := "") -> Dictionary:
 const LOOK_DATA := {
 	"schleimmutter_krone": {"height": 1.6},
 	"frost_yeti": {"height": 2.7, "stride": 0.58},
-	"gift_kroete": {"height": 1.75},
+	"gift_kroete": {"height": 2.2},   # Meshy v7 (15.12.2026): mit Pilzen höher als breit, so breit wie die alte Kröte
 	"magma_golem": {"height": 3.3},
 	"kristall_kaefer": {"height": 2.4, "stride": 0.23},
 	"nebel_geist": {"height": 2.1, "lift": 0.3},
@@ -208,7 +208,7 @@ const LOOK_DATA := {
 	"sporen_krabbler": {"height": 1.58},
 	"sporen_zombie": {"height": 1.7},
 	"sporen_brecher": {"height": 2.16},
-	"pilz_riese": {"height": 3.6},
+	"pilz_riese": {"height": 4.0},   # Meshy v7 (15.12.2026): Körper unter dem breiten Hut, so groß wie der alte Riese
 }
 
 

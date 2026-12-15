@@ -2,25 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bg0uxb0f10jhr"
-path="res://.godot/imported/kristall_kaefer_Panzerkaefer_Leuchten.png-fbc78c275f8fbff6dab11db5b7fa7ceb.ctex"
+uid="uid://dk311u17ealg3"
+path="res://.godot/imported/pilz_riese_texture_0_normal.png-702f44bf577ade35dc40fb053476f9f6.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "0f950e6ee4df0a8edba1642621fa19e0"
+"md5": "e305e9e0d11323b968bdc8312f5bf161"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/kristall_kaefer_Panzerkaefer_Leuchten.png"
-dest_files=["res://.godot/imported/kristall_kaefer_Panzerkaefer_Leuchten.png-fbc78c275f8fbff6dab11db5b7fa7ceb.ctex"]
+source_file="res://models/enemies_v2/bosse/pilz_riese_texture_0_normal.png"
+dest_files=["res://.godot/imported/pilz_riese_texture_0_normal.png-702f44bf577ade35dc40fb053476f9f6.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

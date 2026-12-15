@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dthp2drpoji5s"
-path="res://.godot/imported/pilz_riese_Morchel_Bild.jpg-39943f5ea66a7fa13048a7a99b32771b.ctex"
+uid="uid://mqof6svs6lxs"
+path="res://.godot/imported/pilz_riese_texture_0.png-5c3f89a9e33430881dfb5a7619f2eb3d.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "ccfd0fb53c3c40daa5e6ca5a8a381aa5"
+"md5": "a7216b84788e24dca4a8297cb723ba76"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/pilz_riese_Morchel_Bild.jpg"
-dest_files=["res://.godot/imported/pilz_riese_Morchel_Bild.jpg-39943f5ea66a7fa13048a7a99b32771b.ctex"]
+source_file="res://models/enemies_v2/bosse/pilz_riese_texture_0.png"
+dest_files=["res://.godot/imported/pilz_riese_texture_0.png-5c3f89a9e33430881dfb5a7619f2eb3d.ctex"]
 
 [params]
 

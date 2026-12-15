@@ -2,25 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bihlcaqr55hcs"
-path="res://.godot/imported/kristall_kaefer_Panzerkaefer_Farbe.png-67215a4558c7942d9f000a36e9c0a66d.ctex"
+uid="uid://ctkam23byp2eo"
+path="res://.godot/imported/schlund_waechter_texture_0_normal.png-a890116dfda106e64c4441e545d159b0.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "63465f9e11c5a4ff6a3181b266e944bb"
+"md5": "4457ffdb2741b5588184a831c2c8364f"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/kristall_kaefer_Panzerkaefer_Farbe.png"
-dest_files=["res://.godot/imported/kristall_kaefer_Panzerkaefer_Farbe.png-67215a4558c7942d9f000a36e9c0a66d.ctex"]
+source_file="res://models/enemies_v2/bosse/schlund_waechter_texture_0_normal.png"
+dest_files=["res://.godot/imported/schlund_waechter_texture_0_normal.png-a890116dfda106e64c4441e545d159b0.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
