@@ -107,13 +107,14 @@ static func enemy(kind: String, look := "") -> Dictionary:
 ## Monster: Höhe so, dass der Körper so groß bleibt wie beim Grundmodell (Höhe Grundart × Modellhöhe neu / alt).
 const LOOK_DATA := {
 	"schleimmutter_krone": {"height": 2.45},
-	"frost_yeti": {"height": 2.7, "stride": 0.58},
+	"zombie_koloss": {"height": 3.45},   # Meshy v9 (15.12.2026): schlanker als der alte Koloss (3,0)
+	"frost_yeti": {"height": 2.9, "stride": 0.58},   # Meshy v9 (15.12.2026)
 	"gift_kroete": {"height": 2.2},   # Meshy v7 (15.12.2026): mit Pilzen höher als breit, so breit wie die alte Kröte
-	"magma_golem": {"height": 3.3},
+	"magma_golem": {"height": 3.6},   # Meshy v9 (15.12.2026)
 	"kristall_kaefer": {"height": 2.4, "stride": 0.23},
 	"nebel_geist": {"height": 2.1, "lift": 0.3},
 	"schatten_wesen": {"height": 3.2},
-	"kristall_riese": {"height": 3.2},
+	"kristall_riese": {"height": 3.2},   # Meshy v9 (15.12.2026)
 	"frost_schleimling": {"height": 1.13},
 	"frost_tentakler": {"height": 1.21},
 	"frost_panzerkaefer": {"height": 1.16},
@@ -200,7 +201,7 @@ const LOOK_DATA := {
 	"turm_schleimling": {"height": 1.0, "lift": 0.12},
 	"turm_zombie": {"height": 1.77},
 	"turm_panzerkaefer": {"height": 1.54},
-	"wolken_eule": {"height": 2.4},
+	"wolken_eule": {"height": 2.4},   # Meshy v9 (15.12.2026)
 	"pilz_schleimling": {"height": 1.0},
 	"pilz_tentakler": {"height": 1.2},
 	"pilz_panzerkaefer": {"height": 1.36},

@@ -309,3 +309,24 @@ Monster und Bosse ins Spiel ein“). Rohmodelle, Bau und Spielfassungen: `Vorlag
   Schleimmutter (1,0, 1,0), Zauberin (0,5, 0,5).
 - **Geprüft:** Kampfbilder vorher/nachher der Monster-Level 3, 13, 23, 38, 78, 83, 153 (`--monster-vorschau`) und der
   Boss-Level 5, 80, 85, 155, 160 (`--boss-vorschau`), Porträts, `scripts/test.sh`.
+
+## Bosse v9: Zombie-Koloss, Frost-Yeti, Magma-Golem, Kristallriese, Wolkeneule (15.12.2026)
+
+Neu mit Meshy aus den Vorlagen `Vorlage_Raw/Monster_Neu_v2/entwurf/` (je vorn, links, hinten), Bau und Credits:
+`Vorlage_Raw/Monster_Roh/Modelltests_v9/LIESMICH_CLAUDE.md`. Die GLBs ersetzen `enemies_v2/bosse/<id>.glb`.
+
+| Boss | Welt / Level | Höhe vorher → jetzt |
+|---|---|---|
+| Zombie-Koloss | 2 / 10 | 3,0 (Grundmodell Koloss) → 3,45 |
+| Frost-Yeti | 3 / 15 | 2,7 → 2,9 |
+| Magma-Golem | 4 / 20 | 3,3 → 3,6 |
+| Kristallriese | 10 / 50 | 3,2 (bleibt) |
+| Wolkeneule | 22 / 110 | 2,4 (bleibt) |
+
+- Höhen nach derselben Regel wie v8 (Breite/Höhe in Ruhehaltung), im Kampfbild nachgeprüft
+  (`Modelltests_v9/kampf_alt_neu.png`).
+- Texturen: Godot packt sie als `<id>_<id>_statisch_sauber.jpg` aus; die alten ausgepackten Texturen (Farbe,
+  Leuchten, Galaxie, Augen) sind entfernt. `tools/app_groesse.py setzen`, neu importiert.
+- Porträts Welt 2, 3, 4, 10, 22 neu (`NUR=2,3,4,10,22 python3 tools/boss_portraits.py`); Zombie-Koloss mit weiterem
+  Ausschnitt (0,68), damit er das Logo nicht ganz füllt (Wunsch des Nutzers).
+- Im Kampfbild wirkt ein Boss während Dauerbeschuss heller: Das ist das Treffer-Aufblitzen, nicht das Material.

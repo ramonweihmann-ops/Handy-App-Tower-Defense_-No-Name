@@ -2,7 +2,7 @@
 und keine Schleime sind. Schleime: build_schleim.py, Zweibeiner: build_zweibeiner.py.
 Aufruf: blender -b -P build_v8.py -- <art> <id>_statisch_roh.glb <ausgabe.glb>
 art: kaefer (Panzerkäfer, sechs Beine) · schlange (Schlüpfling) · kobra (Schlangenkönigin) · wolke (Sturmwolke)
-     · zauberin (Schlangenzauberin)
+     · zauberin (Schlangenzauberin) · eule (Wolkeneule, Bosse v9)
 
 Die Rohmodelle sind ein einziges zusammenhängendes Netz (Meshy-Remesh, 10.000 Dreiecke). Die Gewichte entstehen
 darum aus der Lage der Punkte (weich verlaufend, gleiche Lage = gleiches Gewicht, so reißen Textur-Nähte nicht auf).
@@ -18,6 +18,9 @@ Nach dem Übernehmen der Knotenlage: Blick −Y, oben +Z, linke Seite der Figur 
   atmen, Oberkörper wiegt sich, Kopf bleibt vorn. Attack: Schild nach hinten aufrichten, dann Biss nach vorn unten.
 - wolke: Root → Body (Wolke, Gesicht, Blitze), Fäuste links/rechts, Wirbel unten dreht sich eigenständig.
   Walk: schwebt auf und ab, Fäuste pendeln, Wirbel dreht. Attack: holt aus und stößt beide Fäuste nach vorn.
+- eule: Root → Body (Körper, Krone, Kette), Flügel links/rechts, Füße links/rechts. Walk: watschelt (Körper kippt,
+  Füße heben sich abwechselnd), Flügel schlagen leicht. Attack: Flügel hoch ausholen, dann Stoß nach vorn mit
+  Flügelschlag.
 - zauberin: Schwanzring (Tail) → Unterleib → Oberkörper → Kopf; Arme je Oberarm, Unterarm, Hand; sechs Schlangen
   (je Hals und Kopf) hängen am Kopf. Walk: gleitet, Ring atmet, Oberkörper wiegt sich, Hände zaubern, Schlangen
   wiegen sich versetzt. Attack: Schlangen ziehen zurück und beißen nacheinander nach vorn, Arme stoßen den Zauber
@@ -167,6 +170,24 @@ elif ART == "wolke":
     bone("Vortex", (vc[0], vc[1], 0.3 * H), (vc[0], vc[1], 0.0), "Body")
     WT["Vortex"] = vw
     WT["Body"] = (1 - armw) * (1 - vw)
+elif ART == "eule":
+    # Wolkeneule (Bosse v9): runder Körper mit Krone, Flügel links/rechts, zwei Krallenfüße
+    ax, z = np.abs(V[:, 0]), V[:, 2]
+    bone("Root", (0, 0, 0), (0, 0, 0.1 * H))
+    bone("Body", (0, 0, 0.12 * H), (0, 0, H), "Root")
+    wing = smooth(0.52 * W, 0.62 * W, ax) * smooth(0.3 * H, 0.38 * H, z)
+    foot = 1 - smooth(0.07 * H, 0.13 * H, z)
+    for side, s in (("L", -1), ("R", 1)):
+        sel = np.sign(V[:, 0]) == s
+        P = V[sel & (wing > 0.5)]
+        bone("Wing" + side, (s * 0.55 * W, float(np.median(P[:, 1])), float(np.median(P[:, 2]))),
+             (s * W, float(np.median(P[:, 1])), float(np.median(P[:, 2])) + 0.1 * H), "Body")
+        WT["Wing" + side] = wing * sel
+        F = V[sel & (foot > 0.5)]
+        fc = (float(np.median(F[:, 0])), float(np.median(F[:, 1])), 0.12 * H)
+        bone("Foot" + side, fc, (fc[0], fc[1], 0.0), "Root")
+        WT["Foot" + side] = foot * sel * (1 - wing)
+    WT["Body"] = (1 - wing) * (1 - foot)
 elif ART == "zauberin":
     x, y, z = V[:, 0], V[:, 1], V[:, 2]
     ax = np.abs(x)
@@ -424,6 +445,31 @@ elif ART == "wolke":
             move("Arm" + side, (0, -0.04 * W * punch, 0))
             rot("Arm" + side, Y, s * 15 * wind)
         spin(t, 2.0)
+    make("Attack", 32, attack, steps=32)
+
+elif ART == "eule":
+    def flap(t, amp, base=0.0):
+        for side, s in (("L", -1), ("R", 1)):
+            rot("Wing" + side, Y, -s * (base + amp * math.sin(S2 * t)))
+
+    def walk(t):
+        # watschelt: Körper kippt von Fuß zu Fuß, Füße heben sich abwechselnd, Flügel schlagen leicht
+        rot("Body", Y, 6 * math.sin(S2 * t))
+        move("Root", (0, 0, 0.03 * H * abs(math.sin(S2 * t))))
+        move("FootL", (0, 0, 0.05 * H * max(0.0, math.sin(S2 * t))))
+        move("FootR", (0, 0, 0.05 * H * max(0.0, -math.sin(S2 * t))))
+        flap(2 * t, 10)
+    make("Walk", 32, walk, steps=32)
+
+    def attack(t):
+        # Flügel hoch ausholen, dann mit Flügelschlag nach vorn stoßen
+        wind = ease(t / 0.35) if t < 0.35 else (1 - ease((t - 0.35) / 0.12)) if t < 0.47 else 0.0
+        strike = bump(t, 0.38, 0.85)
+        move("Root", (0, -0.1 * W * strike, 0.04 * H * wind))
+        rot("Body", X, -10 * wind + 16 * strike)
+        for side, s in (("L", -1), ("R", 1)):
+            rot("Wing" + side, Y, -s * (40 * wind - 20 * strike))
+            rot("Wing" + side, Z, s * 25 * strike)
     make("Attack", 32, attack, steps=32)
 
 elif ART == "zauberin":
