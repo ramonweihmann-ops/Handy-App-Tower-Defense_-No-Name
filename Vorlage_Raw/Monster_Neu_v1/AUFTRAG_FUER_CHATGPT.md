@@ -353,26 +353,67 @@ Fingern, die Schwanzwindung hinten sauber und ohne lose Spitze.
 Ablage: Vorlage_Raw/Monster_Neu_v1/entwurf/<id>_links.png und <id>_hinten.png
 ```
 
-## Teil B: Meshy (erst nach Freigabe der Credits)
+## Teil B: Meshy – Text für ChatGPT (gilt erst, wenn der Nutzer ihn abschickt)
 
-| ID | Körperbau | Meshy-Rigging |
-|---|---|---|
-| `schleimling`, `schleimmutter_krone`, `frost_schleimling`, `gift_schleimling`, `nebel_schleimling`, `sturm_schleimling`, `nest_schleimling` | ohne oder mit Stummelbeinen, hüpft oder schwebt | **nicht nötig** (Claude baut Skelett und Bewegungen) |
-| `panzerkaefer` | Käfer, genau sechs Beine | **nicht nötig** |
-| `sturm_wolke` | Boss, schwebt auf einem Wirbel, zwei Arme | **nicht nötig** (Claude) |
-| `schlangen_koenigin` | Kobra ohne Arme und Beine | **nicht nötig** (Claude: Wirbelsäule, Haube, Schwanzwindungen, Krone) |
-| `schlangen_zauberin` | Oberkörper mit Armen, Schlangenschwanz, Schlangenhaare | **nicht nötig** (Claude: Arme und Finger, Schwanz, jede Schlange einzeln; Meshys Rig braucht Beine) |
-| `glitzer_krabbler`, `glitzer_brecher`, `edelstein_golem` | Zweibeiner | humanoides Rigging mit `Walking` und `Attack` |
+```text
+Bitte erzeuge aus den freigegebenen Vorlagen bei Meshy je ein 3D-Modell für 14 Monster und Bosse.
+Alles liegt im GitHub-Repo „ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name“, Zweig
+„claude/amazing-hypatia-yl59v4“, Ordner „Vorlage_Raw/Monster_Neu_v1/entwurf/“.
 
-- Meshy Bild-zu-3D mit `entwurf/<id>_vorn.png`; bei Panzerkäfer und Schlangenzauberin Mehrfachbild mit vorn, links und hinten
-- Smart Topology, Ziel 10.000 Polygone, Texturen an, Posekorrektur aus, privat
-- je Monster ein Versuch; misslingt er, melden statt neu erzeugen
-- Prüfen vor dem Hochladen: Panzerkäfer genau sechs Beine (Draufsicht), Glitzerwicht und Goldbrecher je zwei Arme und zwei Beine,
-  Schlangenzauberin fünf Finger je Hand und alle Schlangenköpfe getrennt, Schwanzwindungen nicht verklebt,
-  nichts mit dem Körper verschmolzen
-- Ablage `Vorlage_Raw/Monster_Roh/Modelltests_v8/`: `<id>_vorlage.png`, `<id>_statisch_roh.glb`, beim Glitzerwicht, Goldbrecher und Edelsteingolem
-  zusätzlich `<id>_rig_roh.glb`, Vorschaubilder vorn/Seite/oben, kurze `LIESMICH_CLAUDE.md` (Credits, Dreiecke,
-  gezählte Beine, Auffälligkeiten)
+KOSTENRAHMEN: höchstens 14 Erzeugungen, etwa 420 Meshy-Credits. Je Figur nur ein Versuch. Wenn eine Figur
+misslingt, melden statt neu erzeugen. Wenn Rigging oder Bewegungen extra kosten oder der Rahmen nicht
+reicht, vorher melden und nichts ungefragt buchen.
+
+EINGABE
+- Für 12 Figuren nur die Vorderansicht „<id>_vorn.png“.
+- Für „panzerkaefer“ und „schlangen_zauberin“ die drei Ansichten „<id>_vorn.png“, „<id>_links.png“,
+  „<id>_hinten.png“ (Meshy Mehrfachbild zu 3D).
+- Beim Edelsteingolem gilt „edelstein_golem_vorn.png“ (Variante B), NICHT „edelstein_golem_A.png“.
+
+EINSTELLUNGEN
+Bild zu 3D, Smart Topology, Ziel 10.000 Polygone, Texturen an, Posekorrektur aus, privat.
+
+DIE 14 FIGUREN
+| ID                  | Name              | Körperbau                                 | Meshy-Rigging |
+| schleimling         | Schleimling       | hüpfender Tropfen, ohne Beine             | nein |
+| panzerkaefer        | Panzerkäfer       | Käfer, GENAU sechs Beine                  | nein |
+| schleimmutter_krone | Schleimmutter     | Boss, Schleimkörper mit Armen, Krone      | nein |
+| frost_schleimling   | Frostknäuel       | kleines Fellwesen, zwei Füße              | nein |
+| gift_schleimling    | Giftkaulquappe    | Kaulquappe/Frosch mit Ruderschwanz        | nein |
+| nebel_schleimling   | Nebelirrlicht     | schwebt, Schweif statt Beinen             | nein |
+| glitzer_krabbler    | Glitzerwicht      | Zweibeiner                                | JA: humanoid, Walking + Attack |
+| glitzer_brecher     | Goldbrecher       | Zweibeiner                                | JA: humanoid, Walking + Attack |
+| edelstein_golem     | Edelsteingolem    | Boss, Zweibeiner                          | JA: humanoid, Walking + Attack |
+| sturm_schleimling   | Gewittertropfen   | Wolkenkugel mit Stummelfüßen              | nein |
+| sturm_wolke         | Sturmwolke        | Boss, schwebt auf Wirbel, zwei Arme       | nein |
+| nest_schleimling    | Schlüpfling       | kleine Schlange mit Schalenkappe          | nein |
+| schlangen_koenigin  | Schlangenkönigin  | Boss, Kobra mit Schwanzwindungen          | nein |
+| schlangen_zauberin  | Schlangenzauberin | Boss, Oberkörper, Arme, Schlangenschwanz  | nein |
+(„nein“ heißt: Claude baut Skelett und Bewegungen selbst. Meshys Rigging braucht zwei Beine.)
+
+VOR DEM HOCHLADEN PRÜFEN (jedes Modell von vorn, von der Seite und von oben ansehen)
+- Panzerkäfer: genau sechs Beine, drei je Seite (die Draufsicht ist die wichtigste Kontrolle;
+  Meshy hat früher bei einem Käfer acht Beine erzeugt).
+- Glitzerwicht, Goldbrecher, Edelsteingolem: zwei Arme, zwei Beine, Hände nicht mit dem Körper verschmolzen;
+  nach dem Rigging prüfen, ob Laufen und Angriff die Arme sauber bewegen.
+- Schlangenzauberin: sechs getrennte Schlangenköpfe, fünf Finger je Hand, Arme frei vom Körper.
+- Schlangenkönigin und Schlangenzauberin: Schwanzwindungen sauber, nicht zu einem Klumpen verklebt.
+- Sturmwolke: Blitzkrone und Wirbel fest am Körper, nichts schwebt lose.
+- Nur hochladen, wenn das Modell zur Vorlage passt. Kleine Netzspitzen oder Fehler an Rücken und Seiten nur
+  melden, die bessert Claude aus.
+
+ABLAGE: „Vorlage_Raw/Monster_Roh/Modelltests_v8/“ mit je Figur
+- <id>_vorlage.png (die tatsächliche Meshy-Eingabe; bei Mehrfachbild die Vorderansicht)
+- <id>_statisch_roh.glb (unverändert aus Meshy)
+- <id>_meshy_original.zip (der Original-Download aus Meshy)
+- bei Glitzerwicht, Goldbrecher und Edelsteingolem zusätzlich <id>_rig_roh.glb mit den mitgelieferten Bewegungen
+- <id>_vorschau_vorn.png, <id>_vorschau_seite.png, <id>_vorschau_oben.png
+- eine gemeinsame LIESMICH_CLAUDE.md: verbrauchte Credits je Figur und gesamt, Einstellungen, Dreiecke,
+  Bewegungsnamen, gezählte Beine/Arme/Finger/Köpfe, Auffälligkeiten
+
+Danach übernimmt Claude: Skelett und Bewegungen, Verkleinern auf das Handy-Maß, Prüfbilder, Einbau ins Spiel
+erst nach Freigabe durch mich.
+```
 
 ## Danach (Claude)
 
