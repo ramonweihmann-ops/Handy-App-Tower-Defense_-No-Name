@@ -1,0 +1,208 @@
+# Neun Monster komplett neu entwerfen – Auftrag für ChatGPT, danach Meshy (Stand 15.12.2026)
+
+Wunsch des Nutzers vom 15.12.2026 (Seite „Monsterschau“): Diese neun Figuren gefallen nicht mehr. Sie wirken
+plump und passen nicht zu den übrigen Monstern. Sie werden **nicht nachgebessert, sondern komplett neu entworfen**
+(ChatGPT), dann in Meshy gebaut, dann von Claude ins Spiel gebracht. Alle anderen Monster bleiben, wie sie sind.
+
+| Nr. | ID | Name | Welt | Level | Stärke |
+|---|---|---|---|---|---|
+| 1 | `schleimling` | Schleimling | 1 Schleim-Welt | 1–5 | leicht |
+| 2 | `panzerkaefer` | Panzerkäfer | 1 Schleim-Welt | 1–5 | stark |
+| 3 | `schleimmutter_krone` | Schleimmutter | 1 Schleim-Welt | 1–5 | Boss |
+| 4 | `frost_schleimling` | Frostknäuel | 3 Frostmond | 11–15 | leicht |
+| 5 | `gift_schleimling` | Giftkaulquappe | 5 Giftsumpf | 21–25 | leicht |
+| 6 | `nebel_schleimling` | Nebelirrlicht | 8 Nebelfelder | 36–40 | leicht |
+| 7 | `glitzer_krabbler` | Glitzerwicht | 16 Glitzerschlucht | 76–80 | leicht |
+| 8 | `sturm_schleimling` | Gewittertropfen | 17 Wolkenwirbel | 81–85 | leicht |
+| 9 | `nest_schleimling` | Schlüpfling | 31 Schlangennest | 151–155 | leicht |
+
+Bilder in `Vorlage_Raw/Monster_Neu_v1/bisher/`:
+
+- `stil_gute_monster.png` – zwölf Monster, die bleiben und gefallen: **so soll das Ergebnis wirken**
+- `<id>_welt.png` – die ganze Welt der Figur: sie selbst (rot „dieses“) und die Monster, die bleiben
+- `<id>_vorn.png`, `<id>_schraeg.png` – so sieht die Figur heute aus (nur zur Orientierung, **nicht übernehmen**)
+
+## Ablauf und Kosten
+
+- **Schritt A1 – zwei Entwürfe je Monster** (nur von vorn), ChatGPT, kostenlos. Der Nutzer wählt je Monster einen.
+- **Schritt A2 – drei Ansichten** (vorn, links, hinten) des gewählten Entwurfs, ChatGPT, kostenlos.
+- **Schritt B – Meshy:** erst nach Freigabe der Entwürfe **und** der Credits durch den Nutzer. Schätzung nach der
+  Boss-Runde vom 14.12. (5 Modelle ≈ 150 Credits): **etwa 270 Credits für neun Modelle**.
+- **Danach Claude:** Skelett und Bewegungen, Verkleinern, Prüfbilder neben den heutigen Figuren, Einbau nach Freigabe.
+
+---
+
+## Prompt 0 – einmal zu Beginn (mit `stil_gute_monster.png`)
+
+```text
+Ich entwickle ein Handyspiel (Tower Defense, kindgerechter Comic-Stil). Du entwirfst mir neun Monster komplett
+neu, als Bildvorlagen für 3D-Modelle, die danach in Meshy (Bild-zu-3D) gebaut werden.
+
+Im Anhang „stil_gute_monster.png“: zwölf Monster aus dem Spiel, die bleiben und gut ankommen. Genau so sollen
+die neuen wirken:
+- handmodellierter 3D-Comic-Look, kräftige, satte Farben, wenige große Formen statt vieler kleiner Details
+- klare, unverwechselbare Silhouette mit einem markanten Merkmal (Flosse, Blüte, Hörner, Panzerplatte …)
+- große weiße Augen mit dunklen Pupillen und dicken, dunklen Augenbrauen: frech, angriffslustig, nicht gruselig
+- feste, definierte Körper mit Struktur (Platten, Schuppen, Blätter, Facetten), nichts Zerfließendes oder Plumpes
+- eine Hauptfarbe, eine Nebenfarbe, ein kräftiger Akzent (wie Türkis mit Orange, Grün mit Lila)
+
+Die alten Figuren wirken plump, formlos und passen nicht zu diesen zwölf. Nichts vom alten Design übernehmen,
+nur Name, Welt und Rolle bleiben.
+
+Regeln für jedes Bild:
+- eine Figur, ganzer Körper, von vorn, schlichter heller Hintergrund, keine Schrift, kein Boden, kein Schatten
+- nichts schwebt frei in der Luft (Funken, Blitze, Nebel, Kronen nur fest am Körper)
+- keine dünnen, frei abstehenden Teile (Fäden, Fühler, Ketten, Schwanzspitzen wie Peitschen), die beim 3D-Bau
+  abbrechen; lieber dick und rund
+- Figuren mit Armen und Beinen in A-Pose: Arme etwa 40 Grad abgespreizt, Hände leer, Beine hüftbreit, klare
+  Lücken zwischen Armen, Beinen und Körper
+- Tiere mit vielen Beinen: alle Beine sichtbar und voneinander getrennt
+- Maul geschlossen oder leicht offen mit kleinen Zähnen
+
+Ich schicke dir jetzt die Monster einzeln, jeweils mit einem Bild ihrer Welt. Pro Monster bitte zwei
+unterschiedliche Entwürfe nebeneinander auf einem Bild, links „A“, rechts „B“.
+```
+
+## Prompts 1–9 – je Monster eine Nachricht (Anhang: `<id>_welt.png`)
+
+### 1 · Schleimling (`schleimling_welt.png`)
+
+```text
+Monster 1: „Schleimling“, Welt 1 „Schleim-Welt“, leichtes Monster (das kleinste und schnellste, kommt in
+Scharen, das erste Monster, das Spieler sehen). Im Anhang die Welt: Der Tentakler bleibt; Panzerkäfer und
+Schleimmutter werden ebenfalls neu entworfen.
+Idee: ein kleiner, frecher Schleim mit fester Form, kein Pfützen-Klumpen. Glänzendes, halb durchsichtiges
+Türkis-Gelee mit sichtbarem dunklerem Kern oder Bläschen innen, eine klare Grundform (z. B. Gummibonbon- oder
+Tropfenform mit eingedrehter Spitze oben), dazu ein Akzent in Lila. Er hüpft: kurze Stummelfüße oder gar keine.
+Muss als Junges der Schleimmutter erkennbar sein. Zwei Entwürfe A und B.
+```
+
+### 2 · Panzerkäfer (`panzerkaefer_welt.png`)
+
+```text
+Monster 2: „Panzerkäfer“, Welt 1 „Schleim-Welt“, starkes Monster (langsam, sehr viel Rüstung). Im Anhang die
+Welt. Er muss sich deutlich von den anderen Käfern im Spiel unterscheiden: Borkenkäfer (Rinde und Moos),
+Kristallkäfer (Kristalle), Skarabäus (Gold).
+Idee: ein schwerer, breiter Käfer mit hoch gewölbtem, glänzendem Panzer wie ein Helm, vorn ein großer Rammschild
+oder ein kurzes dickes Horn, Panzerplatten in Lila mit türkis leuchtenden Schleim-Fugen, das Gesicht schaut
+unter dem Panzerrand hervor. GENAU SECHS kräftige Beine, drei je Seite, gut voneinander getrennt (bitte
+nachzählen). Zwei Entwürfe A und B.
+```
+
+### 3 · Schleimmutter (`schleimmutter_krone_welt.png`)
+
+```text
+Monster 3: „Schleimmutter“, Boss der Welt 1 „Schleim-Welt“. Sie ist die Mutter des Schleimlings aus Monster 1:
+gleiches Material, gleiche Farben, aber riesig, mächtig und königlich. Im Anhang die Welt.
+Idee: ein großer, aufrechter Schleimkörper (höher als breit, keine flache Pfütze) mit zwei kurzen, dicken
+Armwülsten, eine goldene Krone fest auf dem Kopf, im Inneren ein großer leuchtender Kern, vielleicht zwei, drei
+kleine Schleimlinge, die fest an ihr kleben. Bossig-wütendes Gesicht. Zwei Entwürfe A und B.
+```
+
+### 4 · Frostknäuel (`frost_schleimling_welt.png`)
+
+```text
+Monster 4: „Frostknäuel“, Welt 3 „Frostmond“, leichtes Monster (klein, schnell, in Scharen). Im Anhang die Welt:
+Eisschwinge, Gletscherpanzer und Frost-Yeti bleiben, das Frostknäuel muss zu ihnen passen (weißes Fell,
+eisblaue Kristalle, kleine Hörner, blaues Gesicht).
+Idee: ein kleines, kompaktes Schneewesen mit klarer Form statt einer Fellkugel, z. B. ein Schneeball-Kobold mit
+Eiskristall-Kamm auf dem Kopf, blauem Gesicht, zwei kurzen Füßen und kleinen Hörnchen, Fell in wenigen großen
+Büscheln. Zwei Entwürfe A und B.
+```
+
+### 5 · Giftkaulquappe (`gift_schleimling_welt.png`)
+
+```text
+Monster 5: „Giftkaulquappe“, Welt 5 „Giftsumpf“, leichtes Monster (klein, schnell). Im Anhang die Welt:
+Moorschlurfer, Pilzpanzer und Giftkröte (Boss) bleiben. Die Kaulquappe ist wie ein freches Kind der Giftkröte:
+giftgrün, lila Flecken, gelbe Giftpunkte, heller Bauch, kleine lila Pilze.
+Idee: eine Kaulquappe mitten in der Verwandlung: großer runder Kopf, kurzer, dicker Ruderschwanz (keine dünne
+Spitze), zwei kleine Hinterbeinchen zum Hüpfen, ein kleiner lila Pilz auf dem Kopf, gelbe Augen wie die Kröte.
+Zwei Entwürfe A und B.
+```
+
+### 6 · Nebelirrlicht (`nebel_schleimling_welt.png`)
+
+```text
+Monster 6: „Nebelirrlicht“, Welt 8 „Nebelfelder“, leichtes Monster (klein, schnell, schwebt). Im Anhang die Welt:
+Geisterflatterer, Nebelhüne und Nebelgeist (Boss) bleiben: Lavendel, Lila, Weiß, weiche Geisterformen.
+Es muss sich vom Geisterlein aus einer späteren Welt unterscheiden (grau-türkiser Geist mit Kapuze).
+Idee: ein kleines Irrlicht mit Persönlichkeit, z. B. ein Lavendel-Geistchen, dessen Kopf eine kalte, feste
+Flamme ist (als Form modelliert, nicht als Effekt), mit kleinen Ärmchen und einem dicken, eingerollten
+Nebelschweif statt Beinen. Zwei Entwürfe A und B.
+```
+
+### 7 · Glitzerwicht (`glitzer_krabbler_welt.png`)
+
+```text
+Monster 7: „Glitzerwicht“, Welt 16 „Glitzerschlucht“, leichtes Monster (klein, flink, läuft auf zwei Beinen).
+Im Anhang die Welt: Facettenfalter, Goldbrecher und Edelsteingolem (Boss) bleiben: Saphirblau, Gold,
+Smaragdgrün, facettierte Edelsteine.
+Idee: ein kleiner, flinker Edelstein-Kobold: kompakter Körper aus facettiertem Saphir, große spitze Ohren,
+ein Edelstein auf der Stirn, goldene Armreifen und Gürtel, kurze kräftige Beine. Zweibeiner in A-Pose, Hände
+leer. Zwei Entwürfe A und B.
+```
+
+### 8 · Gewittertropfen (`sturm_schleimling_welt.png`)
+
+```text
+Monster 8: „Gewittertropfen“, Welt 17 „Wolkenwirbel“, leichtes Monster (klein, schnell). Im Anhang die Welt:
+Sturmflügler, Donnerbrecher und Sturmwolke (Boss) bleiben: Sturmblau, weiße Wolken, gelbe Blitze.
+Idee: ein kleiner Gewitter-Wicht in Tropfenform, aber mit Charakter: dunkelblauer Körper mit gelben
+Blitz-Adern, eine weiße Wolkenhaube als Haar, ein fester gezackter Blitz als Schwanz oder Horn, kurze
+Stummelfüße. Zwei Entwürfe A und B.
+```
+
+### 9 · Schlüpfling (`nest_schleimling_welt.png`)
+
+```text
+Monster 9: „Schlüpfling“, Welt 31 „Schlangennest“, leichtes Monster (klein, schnell). Im Anhang die Welt:
+Haubenflatterer, Schuppenpanzer und Schlangenkönigin (Boss) bleiben: lila Schuppen, rosa Leuchtlinien,
+weiße Fangzähne, goldene Krone.
+Idee: ein frisch geschlüpftes Schlangenbaby, das noch in seiner Eierschale steckt: unten die halbe Schale
+(cremeweiß mit rosa leuchtenden Rissen) als Standfuß, oben der Kopf mit großen Babyaugen, kleinen Fangzähnen und
+einem Stück Schale als Helm. Klar erkennbar als Kind der Schlangenkönigin. Zwei Entwürfe A und B.
+```
+
+---
+
+## Prompt 10 – drei Ansichten (nach der Auswahl des Nutzers)
+
+Für jedes Monster mit dem gewählten Entwurf (A oder B) einzeln senden:
+
+```text
+Bitte von Entwurf [A/B] des Monsters „[Name]“ drei einzelne Bilder als Vorlage für Meshy:
+1. von vorn, 2. von der linken Seite, 3. von hinten.
+Gleiche Figur, gleiche Farben, gleiche Proportionen in allen drei Bildern, ganzer Körper, schlichter heller
+Hintergrund, keine Schrift, kein Boden, kein Schatten. Figuren mit Armen in A-Pose, Hände leer. Alle Beine
+sichtbar und getrennt.
+```
+
+Ablage: `Vorlage_Raw/Monster_Neu_v1/entwurf/` – zuerst `<id>_A.png` und `<id>_B.png` (Schritt A1), nach der Auswahl
+`<id>_vorn.png`, `<id>_links.png`, `<id>_hinten.png` (Schritt A2).
+
+---
+
+## Teil B: Meshy (erst nach Freigabe der Entwürfe und der Credits)
+
+| ID | Körperbau | Meshy-Rigging |
+|---|---|---|
+| `schleimling`, `schleimmutter_krone`, `frost_schleimling`, `gift_schleimling`, `nebel_schleimling`, `sturm_schleimling`, `nest_schleimling` | ohne oder mit Stummelbeinen, hüpft oder schwebt | **nicht nötig** (Claude baut Skelett und Bewegungen) |
+| `panzerkaefer` | Käfer, genau sechs Beine | **nicht nötig** |
+| `glitzer_krabbler` | Zweibeiner | humanoides Rigging mit `Walking` und `Attack` |
+
+- Meshy Bild-zu-3D, wenn möglich mit allen drei Ansichten, sonst nur `_vorn.png`
+- Smart Topology, Ziel 10.000 Polygone, Texturen an, Posekorrektur aus, privat
+- je Monster ein Versuch; misslingt er, melden statt neu erzeugen
+- Prüfen vor dem Hochladen: Panzerkäfer genau sechs Beine (Draufsicht), Glitzerwicht zwei Arme und zwei Beine,
+  nichts mit dem Körper verschmolzen
+- Ablage `Vorlage_Raw/Monster_Roh/Modelltests_v8/`: `<id>_vorlage.png`, `<id>_statisch_roh.glb`, beim Glitzerwicht
+  zusätzlich `<id>_rig_roh.glb`, Vorschaubilder vorn/Seite/oben, kurze `LIESMICH_CLAUDE.md` (Credits, Dreiecke,
+  gezählte Beine, Auffälligkeiten)
+
+## Danach (Claude)
+
+Skelett und Bewegungen (`Walk` bzw. Hüpfen/Schweben, `Attack`), Verkleinern auf das Handy-Maß (Monster 5.000–9.000
+Dreiecke, Boss 14.000), Prüfbilder neben den heutigen Figuren und im Kampf, Einbau erst nach Freigabe
+(`game/models/enemies_v2/…`). Beim Schleimling und der Schleimmutter gehen auch die Grundmodelle von Welt 1 neu,
+beim Panzerkäfer prüft Claude, ob Welten ohne eigenes Modell ihn noch eingefärbt nutzen.
