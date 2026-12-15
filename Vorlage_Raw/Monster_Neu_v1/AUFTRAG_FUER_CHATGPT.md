@@ -1,6 +1,6 @@
 # Neun Monster komplett neu entwerfen – Auftrag für ChatGPT, danach Meshy (Stand 15.12.2026)
 
-Wunsch des Nutzers vom 15.12.2026 (Seite „Monsterschau“): Diese neun Figuren gefallen nicht mehr (am selben Tag kam der Goldbrecher als zehnte dazu). Sie wirken
+Wunsch des Nutzers vom 15.12.2026 (Seite „Monsterschau“): Diese neun Figuren gefallen nicht mehr (am selben Tag kamen der Goldbrecher und die Sturmwolke dazu). Sie wirken
 plump und passen nicht zu den übrigen Monstern. Sie werden **nicht nachgebessert, sondern komplett neu entworfen**
 (ChatGPT), dann in Meshy gebaut, dann von Claude ins Spiel gebracht. Alle anderen Monster bleiben, wie sie sind.
 
@@ -16,6 +16,7 @@ plump und passen nicht zu den übrigen Monstern. Sie werden **nicht nachgebesser
 | 8 | `sturm_schleimling` | Gewittertropfen | 17 Wolkenwirbel | 81–85 | leicht |
 | 9 | `nest_schleimling` | Schlüpfling | 31 Schlangennest | 151–155 | leicht |
 | 10 | `glitzer_brecher` | Goldbrecher | 16 Glitzerschlucht | 76–80 | stark (nachgereicht) |
+| 11 | `sturm_wolke` | Sturmwolke | 17 Wolkenwirbel | 81–85 | Boss (nachgereicht) |
 
 Bilder in `Vorlage_Raw/Monster_Neu_v1/bisher/` (die Prompts verlinken sie direkt, ChatGPT öffnet sie selbst):
 
@@ -28,7 +29,7 @@ Bilder in `Vorlage_Raw/Monster_Neu_v1/bisher/` (die Prompts verlinken sie direkt
 - **Schritt A1 – zwei Entwürfe je Monster** (nur von vorn), ChatGPT, kostenlos. Der Nutzer wählt je Monster einen.
 - **Schritt A2 – drei Ansichten** (vorn, links, hinten) des gewählten Entwurfs, ChatGPT, kostenlos.
 - **Schritt B – Meshy:** erst nach Freigabe der Entwürfe **und** der Credits durch den Nutzer. Schätzung nach der
-  Boss-Runde vom 14.12. (5 Modelle ≈ 150 Credits): **etwa 300 Credits für zehn Modelle**.
+  Boss-Runde vom 14.12. (5 Modelle ≈ 150 Credits): **etwa 330 Credits für elf Modelle**.
 - **Danach Claude:** Skelett und Bewegungen, Verkleinern, Prüfbilder neben den heutigen Figuren, Einbau nach Freigabe.
 
 ---
@@ -197,6 +198,28 @@ dicke Beine, kleiner Kopf tief zwischen den Schultern mit grimmigem Gesicht und 
 Wenige große Formen, keine dünnen Spitzen. Zweibeiner in A-Pose, Hände leer. Zwei Entwürfe A und B.
 ```
 
+### 11 · Sturmwolke (nachgereicht am 15.12.)
+
+```text
+Monster 11: „Sturmwolke“, Boss der Welt 17 „Wolkenwirbel“ (Level 81–85). Bitte ein schönes, neues Boss-Design.
+Du musst dich nicht an die heutige Figur halten, aber das Motto bleibt: eine lebendige, wütende Gewitterwolke
+mit Blitzen. Und sie muss vom Stil her zu den anderen Monstern passen (Stil-Vorbild aus der ersten Nachricht).
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/sturm_wolke_welt.png
+So sieht sie heute aus (nur zur Orientierung): https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/sturm_wolke_vorn.png
+Sturmflügler und Donnerbrecher bleiben: Sturmblau, weiße Wolken, gelbe Blitz-Adern. Der Gewittertropfen
+(Monster 8) wird neu und ist ihr Kind: gleiche Farben, gleiche Blitz-Adern. Sie muss sich klar vom
+Donnerriesen aus der nächsten Welt unterscheiden (ein weiß-blauer Riese auf zwei Beinen), also kein Riese
+mit Beinen.
+Was sie heute nicht hat und braucht: einen festen Körper mit klarer Silhouette, eine Persönlichkeit und
+Boss-Präsenz. Nicht nur ein Wattebausch mit Gesicht, und keine Blitze, die lose unter ihr hängen.
+Idee: ein mächtiger Gewitterwolken-Boss aus wenigen großen, festen Wolkenballen (oben hell, unten
+dunkles Sturmblau bis Violett), großes wütendes Gesicht mit weißen Augen, dicken Brauen und breitem Maul,
+zwei kräftige Wolkenarme mit dicken Fäusten, eine Krone oder ein Kamm aus gezackten gelben Blitzen fest
+auf dem Kopf, gelbe Blitz-Adern, die über den Körper laufen. Unten läuft der Körper in einen dicken,
+gedrehten Wirbel aus (wie ein kleiner Tornado), auf dem sie schwebt. Alles fest verbunden, dicke Formen,
+keine dünnen Blitzfäden. Zwei Entwürfe A und B, gern deutlich unterschiedlich.
+```
+
 ---
 
 ## Prompt 10 – drei Ansichten (nach der Auswahl des Nutzers)
@@ -222,6 +245,7 @@ Ablage: `Vorlage_Raw/Monster_Neu_v1/entwurf/` – zuerst `<id>_A.png` und `<id>_
 |---|---|---|
 | `schleimling`, `schleimmutter_krone`, `frost_schleimling`, `gift_schleimling`, `nebel_schleimling`, `sturm_schleimling`, `nest_schleimling` | ohne oder mit Stummelbeinen, hüpft oder schwebt | **nicht nötig** (Claude baut Skelett und Bewegungen) |
 | `panzerkaefer` | Käfer, genau sechs Beine | **nicht nötig** |
+| `sturm_wolke` | Boss, schwebt auf einem Wirbel, zwei Arme | **nicht nötig** (Claude) |
 | `glitzer_krabbler`, `glitzer_brecher` | Zweibeiner | humanoides Rigging mit `Walking` und `Attack` |
 
 - Meshy Bild-zu-3D, wenn möglich mit allen drei Ansichten, sonst nur `_vorn.png`
