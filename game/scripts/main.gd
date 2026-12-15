@@ -97,6 +97,8 @@ var _talent_override := ""
 ## Wöchentliches Event: in diesem Kampf schon gezählte Thema-Gegner (höchstens EVENT_POINTS["foe_cap"])
 var _event_foes := 0
 var _pick_shot := ""
+## Stand vor dem Bezahlen des laufenden Kampfstarts (Save.pay_snapshot), für „Zurück zum Menü“ in der Heldenauswahl
+var _pay_undo: Dictionary = {}
 var _card_shot := ""
 var _tut_shot := false   # --tut: Tutorial auch in Prüfbildern zeigen
 var _world_holder: Control
@@ -1401,7 +1403,9 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 		test_run = {}
 	# Abenteuer kostet Energie, der Mehrspieler Kampfzellen (eigene Ausdauer, seit Dezember 2026), Überleben erst die
 	# freien Läufe des Tages, danach Kampfzellen
+	_pay_undo = {}
 	if test_run.is_empty() and not _autotest:
+		_pay_undo = Save.pay_snapshot()
 		var paid := Save.use_cells() if multi else (Save.survival_pay() if surv else Save.use_energy(MetaData.ENERGY_COST))
 		if not paid:
 			show_menu()
@@ -1539,11 +1543,23 @@ func _show_hero_picker(options: Array) -> void:
 	s.add_child(UiKit.dim(0.2))
 	var board := HeroPickBoard.new(options)
 	board.picked.connect(_on_hero_picked)
+	board.back.connect(_on_pick_back)
+	board.show_back = not Tutorial.first_pick()
 	s.add_child(board)
 	_set_screen(s)
 
 
+## „Zurück zum Menü“ in der Heldenauswahl: versehentlich gestartet – Energie, Kampfzellen oder freier Lauf zurück
+func _on_pick_back() -> void:
+	if state != "hero_select":
+		return
+	Save.pay_restore(_pay_undo)
+	_pay_undo = {}
+	show_menu()
+
+
 func _on_hero_picked(id: String) -> void:
+	_pay_undo = {}
 	_set_screen(null)
 	Tutorial.note_hero(id)
 	battle.add_hero(id)

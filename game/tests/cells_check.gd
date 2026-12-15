@@ -115,3 +115,22 @@ func _run() -> void:
 	_check(daily + (MetaData.CELL_MISSION_AMOUNT if MetaData.CELL_MISSION_CHANCE > 0.0 else 0) <= 10, "mehr als 10 kostenlose Kampfzellen am Tag möglich")
 	# Pip soll etwas dauern: mit den freien Kämpfen frühestens am vierten Tag
 	_check(int(MetaData.HERO_MODE_UNLOCK["pip"]["need"]) > 3 * daily / cost, "Pip ist mit den freien Kämpfen schon nach drei Tagen frei")
+	# „Zurück zum Menü“ in der Heldenauswahl gibt das Bezahlte zurück (Save.pay_snapshot / pay_restore)
+	Save.data["cells"] = {"date": Save.today(), "free": daily, "stock": 6, "used": 0}
+	var e0 := Save.energy()
+	var snap := Save.pay_snapshot()
+	_check(Save.use_energy(MetaData.ENERGY_COST) and Save.energy() == e0 - MetaData.ENERGY_COST, "Energie wird beim Start nicht abgezogen")
+	Save.pay_restore(snap)
+	_check(Save.energy() == e0, "Zurück gibt die Energie nicht zurück")
+	snap = Save.pay_snapshot()
+	_check(Save.use_cells(), "Mehrspieler-Start geht nicht")
+	Save.pay_restore(snap)
+	_check(Save.cells_free() == daily and Save.cells_stock() == 6, "Zurück gibt die Kampfzellen nicht zurück")
+	snap = Save.pay_snapshot()
+	var runs0 := int(Save.surv().get("runs", 0)) if str(Save.surv().get("runs_date", "")) == Save.today() else 0
+	_check(Save.survival_pay(), "Überleben-Start geht nicht")
+	Save.pay_restore(snap)
+	var runs1 := int(Save.surv().get("runs", 0)) if str(Save.surv().get("runs_date", "")) == Save.today() else 0
+	_check(runs1 == runs0 and Save.cells_free() == daily, "Zurück gibt den freien Überleben-Lauf nicht zurück")
+	Save.pay_restore({})
+	_check(Save.energy() == e0, "leerer Stand ändert etwas")

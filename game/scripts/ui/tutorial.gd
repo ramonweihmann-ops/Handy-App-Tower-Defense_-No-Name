@@ -162,6 +162,14 @@ static func tips_on() -> bool:
 	return t is Dictionary and not bool(t.get("no_help", false))
 
 
+## Erste Heldenauswahl im geführten Einstieg: dort gibt es keinen Weg zurück ins Menü (die Sprechblase steht an dieser Stelle)
+static func first_pick() -> bool:
+	if not enabled or _wins() > 0:
+		return false
+	var t = Save.data.get("tut")
+	return not (t is Dictionary and bool(t.get("picked", false)))
+
+
 static func _wins() -> int:
 	return (Save.data.get("won_levels", []) as Array).size()
 

@@ -425,6 +425,26 @@ func use_energy(amount: int) -> bool:
 	return true
 
 
+## Stand von Energie, Kampfzellen und freien Überleben-Läufen vor dem Bezahlen eines Kampfstarts
+func pay_snapshot() -> Dictionary:
+	var sv := surv()
+	return {"energy": data.get("energy", 0), "energy_time": data.get("energy_time", 0),
+		"cells": cells().duplicate(), "runs": sv.get("runs", 0), "runs_date": sv.get("runs_date", "")}
+
+
+## Kampfstart abgebrochen (Zurück in der Heldenauswahl): das Bezahlte zurückgeben
+func pay_restore(snap: Dictionary) -> void:
+	if snap.is_empty():
+		return
+	data["energy"] = snap["energy"]
+	data["energy_time"] = snap["energy_time"]
+	data["cells"] = (snap["cells"] as Dictionary).duplicate()
+	var sv := surv()
+	sv["runs"] = snap["runs"]
+	sv["runs_date"] = snap["runs_date"]
+	save_game()
+
+
 # --- Kampfzellen: Ausdauer des Mehrspielers (MetaData.CELL_*) -------------------
 
 ## Stand der Kampfzellen: {date, free, stock, used}. Mit einem neuen Tag gibt es die geschenkten Zellen neu
