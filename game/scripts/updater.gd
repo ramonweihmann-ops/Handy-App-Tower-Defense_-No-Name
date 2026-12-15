@@ -8,6 +8,10 @@ extends Node
 ## 2. Ist eine neuere da, meldet sie update_available; das Menü zeigt oben „Jetzt aktualisieren“.
 ## 3. Auf Wunsch lädt die App die APK in ihren eigenen Speicher und öffnet die Android-
 ##    Installation. Beim nächsten Start wird die Datei gelöscht, damit nichts liegen bleibt.
+##
+## Ausgabe für Google Play (Export-Merkmal „play“): kein Laden, kein Installieren. Die App fragt stattdessen play.json
+## ab (liegt neben version.json, wird erst eingetragen, wenn die neue Version in der Play Console freigegeben ist) und
+## zeigt denselben Hinweis; „Jetzt aktualisieren“ öffnet dann nur die Seite des Spiels im Play Store.
 
 signal update_available(info: Dictionary)
 signal download_progress(ratio: float)
@@ -16,6 +20,9 @@ signal download_done
 
 const BASE_URL := "https://ramonweihmann-ops.github.io/Handy-App-Tower-Defense_-No-Name/pilot/"
 const APK_FILE := "update.apk"
+const STORE_FILE := "play.json"
+## Seite des Spiels im Play Store (App-Kennung der Export-Vorgabe „Android Play“)
+const STORE_URL := "https://play.google.com/store/apps/details?id=com.wormholeheroes.game"
 
 var current_code := 0
 var current_name := "?"
@@ -25,9 +32,10 @@ var downloading := false
 
 ## Prüfbilder und Tests: so tun, als liefe die Ausgabe für Google Play (Startschalter --ausgabe-play)
 static var force_play := false
-## Die Ausgabe für Google Play (Export-Merkmal „play“) aktualisiert sich über den Store: dort fragt die App nichts ab,
-## lädt nichts und installiert nichts. Die eigene Version liest sie trotzdem (Versionszeile in den Einstellungen).
+## Selbst-Updater (Pilot-Ausgabe): lädt und installiert die APK. In der Ausgabe für Google Play aus.
 var enabled := true
+## Ausgabe für Google Play: fragt play.json ab und verweist zum Aktualisieren auf den Play Store
+var store := false
 
 var _check_req: HTTPRequest
 var _dl_req: HTTPRequest
@@ -36,7 +44,8 @@ var _last_check := -1000.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	enabled = not (OS.has_feature("play") or force_play)
+	store = OS.has_feature("play") or force_play
+	enabled = not store
 	var f := FileAccess.open("res://build_info.json", FileAccess.READ)
 	if f:
 		var info = JSON.parse_string(f.get_as_text())
@@ -65,7 +74,7 @@ func apk_path() -> String:
 
 ## Fragt nach einer neuen Version (höchstens alle 60 Sekunden, außer force).
 func check(force := false) -> void:
-	if not enabled:
+	if not enabled and not store:
 		return
 	if current_code == 0 and not force:
 		return
@@ -76,7 +85,7 @@ func check(force := false) -> void:
 		return
 	_last_check = now
 	_check_req.cancel_request()
-	var url := BASE_URL + "version.json?t=%d" % int(Time.get_unix_time_from_system())
+	var url := BASE_URL + (STORE_FILE if store else "version.json") + "?t=%d" % int(Time.get_unix_time_from_system())
 	_check_req.request(url, ["Cache-Control: no-cache"])
 
 
@@ -102,6 +111,12 @@ func download_url() -> String:
 	if full.begins_with("https://"):
 		return full
 	return BASE_URL + str(latest.get("apk", ""))
+
+
+## Ausgabe für Google Play: Seite des Spiels im Play Store öffnen (dort auf „Aktualisieren“ tippen)
+func open_store() -> void:
+	if store:
+		OS.shell_open(STORE_URL)
 
 
 func start_download() -> void:

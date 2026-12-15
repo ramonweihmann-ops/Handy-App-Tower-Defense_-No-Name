@@ -8,9 +8,9 @@ Das Spiel gibt es in zwei Android-Ausgaben aus demselben Projekt:
 | Datei | APK, von unserer Seite | App-Bundle (.aab), über den Store |
 | Name unter dem Symbol | Station am Wurmloch | Wormhole Heroes |
 | App-Kennung | `com.homipoint.wurmloch.pilot` | `com.wormholeheroes.game` (festgelegt 09.12.2026) |
-| Aktualisierung | Selbst-Updater in der App | Google Play; kein Updater, kein Recht, Apps zu installieren |
+| Aktualisierung | Selbst-Updater in der App | Google Play; kein Updater, kein Recht, Apps zu installieren; Hinweis „Neue Version im Play Store“ (seit 1.0.3) |
 | Testwerkzeuge | sichtbar | versteckt (siebenmal auf die Versionszeile tippen, `game/README.md`) |
-| „Nach Updates suchen“ | in den Einstellungen | fehlt |
+| „Nach Updates suchen“ | in den Einstellungen | in den Einstellungen (fragt `play.json` ab) |
 | Bau | `scripts/build-android.sh`, Ablauf „Android-Release“ | `scripts/build-play.sh`, Ablauf „Android-Play“ |
 
 Beide lassen sich nebeneinander installieren, weil die Kennungen verschieden sind. Spielstände wandern nicht von der
@@ -25,8 +25,18 @@ nichts im Projekt. Kosten: keine, solange das Projekt öffentlich ist.
 Geprüft wird: App-Kennung, Zielversion mindestens 36, kein Recht `REQUEST_INSTALL_PACKAGES`, nur `arm64-v8a`,
 nicht als Testfassung gebaut, signiert, Größe.
 
-Im Spiel selbst prüft der Menü-Rundgang (`scripts/test.sh`), dass ohne Selbst-Updater der Knopf „Nach Updates suchen“
-fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Startschalter `--ausgabe-play`.
+So sieht man die Play-Ausgabe am Rechner: Startschalter `--ausgabe-play` (dazu `--update-vorschau` für den Hinweis).
+
+## Update-Hinweis in der Play-Ausgabe (seit 1.0.3, 15.12.2026)
+
+Google Play meldet Updates nur zögerlich (oft erst nach Stunden, still im Hintergrund). Deshalb fragt die Play-Ausgabe
+beim Öffnen des Menüs `docs/pilot/play.json` ab (GitHub Pages, neben `version.json`) und zeigt bei einer höheren
+Nummer oben „Neue Version … im Play Store“. „Jetzt aktualisieren“ öffnet nur die Seite des Spiels im Play Store; die App
+lädt und installiert nichts selbst.
+
+`play.json` erst eintragen, **wenn die neue Version in der Play Console veröffentlicht ist** (sonst zeigt der Hinweis
+ins Leere). Inhalt: `{"code": <Versionscode des Bundles>, "name": "1.0.x", "notes": "Neu: …"}`. Den Code nennt der Lauf
+„Android-Play“ im Dateinamen des Bundles (`station-play-<Version>-<Code>.aab`). Fehlt die Datei, zeigt die App nichts.
 
 ## Vorgaben von Google (nachgelesen am 08.12.2026)
 

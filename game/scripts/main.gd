@@ -51,6 +51,7 @@ var _mp_curve: Array[int] = []
 var _mp_hud_t := 0.0
 var bonus := {}
 var updater: Updater
+var _update_preview := false
 var menu: MainMenu
 var _xp_carry := 0.0
 var _card_wave := 1
@@ -310,6 +311,9 @@ func _parse_args() -> void:
 		elif arg == "--ohne-testwerkzeuge":
 			# Prüfbilder und Tests: so, wie es Spieler ohne die Testwerkzeuge sehen (ohne den Spielstand anzufassen)
 			_no_dev_tools = true
+		elif arg == "--update-vorschau":
+			# Prüfbilder: so tun, als gäbe es eine neue Version (Hinweis oben im Menü)
+			_update_preview = true
 		elif arg == "--ausgabe-play":
 			# Prüfbilder und Tests: wie die Ausgabe für Google Play (kein Selbst-Updater, keine Testwerkzeuge)
 			Updater.force_play = true
@@ -626,6 +630,12 @@ func _build_layout() -> void:
 	add_child(updater)
 	menu = MainMenu.new()
 	menu.updater = updater
+	if _update_preview:
+		var fake := {"code": 999999999, "name": "1.0.3", "stamp": "15.12. 20:00",
+			"notes": "Neu: Karten blättern sich auf, goldener Knopf „MAX LEVELN“, neuer Boss-Lebensbalken."}
+		(func() -> void:
+			updater.latest = fake
+			updater.update_available.emit(fake)).call_deferred()
 	menu.visible = false
 	_overlay.add_child(menu)
 	menu.play_requested.connect(start_level)

@@ -343,11 +343,18 @@ func _on_update_available(info: Dictionary) -> void:
 	_banner.visible = true
 	_banner_button.disabled = false
 	var notes := str(info.get("notes", ""))
+	if updater and updater.store:
+		# Ausgabe für Google Play: aktualisiert wird im Play Store
+		_banner_label.text = "Neue Version %s im Play Store%s" % [str(info.get("name", "")), ("\n" + notes) if notes != "" else ""]
+		return
 	_banner_label.text = "Neue Version verfügbar (Stand %s)%s" % [str(info.get("stamp", "")), ("\n" + notes) if notes != "" else ""]
 
 
 func _on_update_pressed() -> void:
 	if updater == null:
+		return
+	if updater.store:
+		updater.open_store()
 		return
 	_banner_button.disabled = true
 	_banner_label.text = "Update wird geladen …"
