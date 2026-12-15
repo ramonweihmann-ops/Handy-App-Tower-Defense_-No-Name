@@ -32,7 +32,8 @@ echo "Rechte im Bundle: $(strings "$MAN" | grep -o 'android\.permission\.[A-Z_]*
 # Googles In-App-Update: die Bibliothek muss im Programmcode des Bundles stecken (sonst merkt die App keine Updates)
 DEXDIR="$(mktemp -d)"
 unzip -q -o "$AAB" 'base/dex/*' -d "$DEXDIR"
-if cat "$DEXDIR"/base/dex/*.dex | grep -aq "com/google/android/play/core/appupdate/AppUpdateManagerFactory"; then
+# grep direkt auf die Dateien (kein „cat | grep -q“: mit pipefail scheitert das, sobald grep früh fündig wird)
+if grep -aqs "com/google/android/play/core/appupdate/AppUpdateManagerFactory" "$DEXDIR"/base/dex/*.dex; then
   echo "ok: Googles In-App-Update-Bibliothek eingebunden"
 else
   echo "FEHLER: Googles In-App-Update-Bibliothek fehlt (addons/play_update nicht beim Export geladen?)"; fail=1
