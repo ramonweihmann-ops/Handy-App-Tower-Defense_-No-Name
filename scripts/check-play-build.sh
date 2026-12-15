@@ -1,6 +1,7 @@
 #!/bin/bash
 # Prüft ein App-Bundle für Google Play: richtige App-Kennung, Zielversion mindestens 36 (Vorgabe von Google für neue
-# Apps seit 31.08.2026), kein Recht, Apps zu installieren (also kein Selbst-Updater), nur 64-Bit-ARM, Größe.
+# Apps seit 31.08.2026), kein Recht, Apps zu installieren (also kein Selbst-Updater), Googles In-App-Update-Bibliothek
+# vorhanden (addons/play_update), nur 64-Bit-ARM, Größe.
 # Aufruf: scripts/check-play-build.sh build/play/station-play-….aab
 #   BUNDLETOOL=/pfad/bundletool.jar   (für App-Kennung, Versionsnummer und Zielversion; ohne wird nur das Übrige geprüft)
 #   APP_ID=com.beispiel.spiel         (erwartete Kennung, sonst die der Vorgabe „Android Play“)
@@ -27,6 +28,16 @@ else
   echo "ok: kein Recht, Apps zu installieren"
 fi
 echo "Rechte im Bundle: $(strings "$MAN" | grep -o 'android\.permission\.[A-Z_]*' | sort -u | tr '\n' ' ')"
+
+# Googles In-App-Update: die Bibliothek muss im Programmcode des Bundles stecken (sonst merkt die App keine Updates)
+DEXDIR="$(mktemp -d)"
+unzip -q -o "$AAB" 'base/dex/*' -d "$DEXDIR"
+if cat "$DEXDIR"/base/dex/*.dex | grep -aq "com/google/android/play/core/appupdate/AppUpdateManagerFactory"; then
+  echo "ok: Googles In-App-Update-Bibliothek eingebunden"
+else
+  echo "FEHLER: Googles In-App-Update-Bibliothek fehlt (addons/play_update nicht beim Export geladen?)"; fail=1
+fi
+rm -rf "$DEXDIR"
 
 # Bausteine: nur arm64-v8a
 ABIS="$(unzip -Z1 "$AAB" | sed -n 's#^base/lib/\([^/]*\)/.*#\1#p' | sort -u | tr '\n' ' ')"
