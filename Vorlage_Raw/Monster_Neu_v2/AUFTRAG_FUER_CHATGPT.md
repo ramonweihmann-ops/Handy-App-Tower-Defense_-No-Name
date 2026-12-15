@@ -1,29 +1,32 @@
-# Drei Bosse aufwerten: Zombie-Koloss, Kristallriese, Wolkeneule – Auftrag für ChatGPT, danach Meshy (15.12.2026)
+# Fünf Bosse aufwerten: Zombie-Koloss, Kristallriese, Wolkeneule, Frost-Yeti, Magma-Golem – Auftrag für ChatGPT, danach Meshy (15.12.2026)
 
 Wunsch des Nutzers vom 15.12.2026: „Kristallriese, Wolkeneule, Zombie-Koloss will ich nochmal überarbeiten, genau wie
 bei Königin und Zauberin. Die bestehenden Models sind nicht schlecht, aber ich will sie etwas aufregender und
 spannender mit mehr Details. Sie sollen aber weiter an das bestehende Design gebunden sein und nicht komplett neu
-erfunden werden.“
+erfunden werden.“ Nachtrag am selben Abend: „Frost-Yeti kannst du den Boss mit in den Auftrag aufnehmen?“
+und „Magma-Golem auch ergänzen. Ich will, dass dort auch die Detailstufe erhöht wird und das Design glatter wird.“
 
 | ID | Name | Welt | Level | Körperbau |
 |---|---|---|---|---|
 | `zombie_koloss` | Zombie-Koloss | 2 Zombie-Kolonie | 6–10 | Zweibeiner |
 | `kristall_riese` | Kristallriese | 10 Herz des Wurmlochs | 46–50 | Zweibeiner (Affe/Yeti) |
 | `wolken_eule` | Wolkeneule | 22 Goldene Türme | 106–110 | runde Eule mit Flügeln und Krallenfüßen |
+| `frost_yeti` | Frost-Yeti | 3 Frostmond | 11–15 | Zweibeiner (Yeti) |
+| `magma_golem` | Magma-Golem | 4 Lava-Kolonie | 16–20 | Zweibeiner (Steinriese) |
 
 Bilder in `Vorlage_Raw/Monster_Neu_v2/bisher/` (die Prompts verlinken sie direkt):
 
 - `<id>_vorn.png`, `<id>_schraeg.png` – so sieht der Boss heute aus: **das ist die Vorlage, eng daran halten**
 - `<id>_welt.png` – die Welt des Bosses mit seinen Monstern (alle bleiben)
-- `stil_bosse_neu.png` – acht Bosse aus der letzten Runde: so viel Detail und Wirkung sollen die drei bekommen
+- `stil_bosse_neu.png` – acht Bosse aus der letzten Runde: so viel Detail und Wirkung sollen die fünf bekommen
 
 ## Ablauf und Kosten
 
 - **A1 – zwei Entwürfe je Boss** (von vorn), ChatGPT, kostenlos. Der Nutzer wählt je Boss einen.
 - **A2 – drei Ansichten** (vorn, links, hinten) des gewählten Entwurfs, ChatGPT, kostenlos.
 - **B – Meshy macht Claude** über die Meshy-Schnittstelle: Mehrfachbild zu 3D, ohne Remesh (sonst entstehen Beulen
-  wie bei der Zauberin). Schätzung: etwa 30 Credits je Boss, dazu das Meshy-Rigging für die zwei Zweibeiner,
-  zusammen **etwa 100–120 Credits** (Stand heute 731).
+  wie bei der Zauberin). Schätzung: etwa 30 Credits je Boss, dazu das Meshy-Rigging für die vier Zweibeiner,
+  zusammen **etwa 180–200 Credits** für alle fünf (Stand heute 731).
 - **Danach Claude:** Säubern, Skelett und Bewegungen, Verkleinern auf 14.000 Dreiecke, Prüfbilder alt gegen neu,
   Einbau erst nach Freigabe.
 
@@ -35,7 +38,7 @@ Ablage der Entwürfe: `Vorlage_Raw/Monster_Neu_v2/entwurf/` – zuerst `<id>_A.p
 ## Prompt 0 – einmal zu Beginn
 
 ```text
-Ich entwickle ein Handyspiel (Tower Defense, kindgerechter Comic-Stil). Drei Bosse im Spiel sind gut, aber zu
+Ich entwickle ein Handyspiel (Tower Defense, kindgerechter Comic-Stil). Fünf Bosse im Spiel sind gut, aber zu
 brav. Bitte überarbeite sie: aufregender, spannender, mit mehr Details – aber KEIN neues Design. Jeder Boss
 bleibt klar als er selbst erkennbar: gleiche Figur, gleicher Körperbau, gleiche Farben, gleiche Merkmale.
 Die Bilder sind Vorlagen für 3D-Modelle, die danach in Meshy (Bild zu 3D) gebaut werden.
@@ -46,7 +49,7 @@ Bitte öffne die Bilder direkt über die Links.
 
 Maßstab für Detail und Wirkung (bitte jetzt öffnen):
 https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v2/bisher/stil_bosse_neu.png
-Das sind acht Bosse aus der letzten Runde, die gut ankommen. So viel Ausarbeitung sollen die drei bekommen:
+Das sind acht Bosse aus der letzten Runde, die gut ankommen. So viel Ausarbeitung sollen die fünf bekommen:
 - handmodellierter 3D-Comic-Look, satte Farben, klare große Formen, darauf gezielte Details
 - Oberflächen mit Struktur (Platten, Nähte, Risse, Facetten, Federn, Gravuren) statt glattem Plastik
 - ein freches, bissiges Comic-Gesicht mit großen Augen und dicken Brauen, kein Horror, nichts Ekliges
@@ -146,9 +149,71 @@ Keine Arme. Flügel deutlich vom Körper abgesetzt (damit sie später schlagen k
 schlichter heller Hintergrund, keine Schrift, kein Boden. Zwei Entwürfe A und B.
 ```
 
+## Prompt 4 – Frost-Yeti
+
+```text
+Boss 4: „Frost-Yeti“, Boss der Welt 3 „Frostmond“ (Level 11–15), der erste Eis-Boss.
+So sieht er heute aus (das ist die Vorlage, eng daran halten):
+https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v2/bisher/frost_yeti_vorn.png
+Schräg von der Seite: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v2/bisher/frost_yeti_schraeg.png
+Seine Welt (Frostknäuel, Eisschwinge und Gletscherpanzer bleiben: Weiß, Eisblau, Türkis): https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v2/bisher/frost_yeti_welt.png
+
+Was bleibt: der große, kräftige Yeti mit dickem weißem Fell, das blassblaue Gesicht mit der großen dunklen
+Nase und den dicken, grimmigen Brauen, das breite Maul mit kurzen weißen Hauern, die kleinen runden Ohren,
+der dicke Fellkragen um Hals und Schultern, die blassblauen Hände mit dunklen Krallen, die Fellbüschel an
+den Handgelenken, der graue Gürtel, die stämmigen Beine.
+Was aufregender werden soll:
+- mehr Masse und Haltung: breite Schultern, leicht nach vorn gebeugt, lange kräftige Arme, große Hände
+- das Fell bekommt Struktur: dicke, geformte Fellsträhnen und Zotteln statt glatter Fläche, an den Spitzen
+  leicht eisblau, mit Reif und kleinen Eiszapfen (dick, kurz, fest im Fell)
+- Eis als Blickfang: dicke, facettierte Eiskristalle in Hellblau und Türkis wachsen aus Schultern und Rücken
+  (kurz, kräftig, stumpfe Spitzen), passend zu den Kristallen des Frostknäuels
+- ein leuchtendes Frost-Herz: ein großer, türkis leuchtender Eiskristall als Amulett oder Gürtelschnalle
+  (fest am Körper), dazu feine eisblaue Leuchtlinien auf Brust oder Unterarmen
+- der Gürtel wird ein grober Lederriemen mit Eisbeschlägen
+- das Gesicht bissiger: leuchtend eisblaue Augen mit schwarzen Pupillen, dicke Fellbrauen, Maul offen mit
+  kräftigen, kurzen Hauern, Raureif im Bart; frech-böse, nicht gruselig
+- Hände: vier dicke Finger mit kurzen, dicken dunklen Krallen, offen und leer
+- Füße: große, breite Yeti-Füße mit kurzen dunklen Krallen, klar sichtbar
+- Kopf etwas deutlicher vom Körper abgesetzt, damit er sich bewegen lässt
+Zweibeiner in A-Pose, Arme deutlich vom Körper weg. Ganzer Körper, schlichter heller Hintergrund, keine
+Schrift, kein Boden. Zwei Entwürfe A und B.
+```
+
+## Prompt 5 – Magma-Golem
+
+```text
+Boss 5: „Magma-Golem“, Boss der Welt 4 „Lava-Kolonie“ (Level 16–20).
+So sieht er heute aus (das ist die Vorlage, eng daran halten):
+https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v2/bisher/magma_golem_vorn.png
+Schräg von der Seite: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v2/bisher/magma_golem_schraeg.png
+Seine Welt (Glutwicht, Schlackenwandler und Magmabrecher bleiben: dunkles Gestein, glühende Fugen): https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v2/bisher/magma_golem_welt.png
+
+Was bleibt: der mächtige, gorillaartige Steinriese mit breiten Schultern, langen Armen, großen Händen und
+kurzen, dicken Beinen, das dunkle braungraue Vulkangestein, die gelb-orange glühenden Lavaadern über dem
+ganzen Körper, das glühende Herz in der Brustmitte, der kantige Kopf mit dicker Stirn, die leuchtend gelben
+Augen und das glühende Maul mit kurzen Zähnen.
+Wichtig bei ihm: mehr Detail UND ein glatteres, saubereres Design. Heute wirkt er grob und klumpig, die
+Ränder der Lavaadern sind ausgefranst. Bitte so:
+- glatte, klar modellierte Großformen: saubere, polierte Steinplatten mit weichen, runden Kanten statt
+  krümeliger, buckliger Oberfläche
+- die Lavaadern als klare, gleichmäßig breite Fugen zwischen den Platten (scharf begrenzt, sauber leuchtend
+  von Gelb in der Mitte zu Orange am Rand), keine ausgefransten Flecken
+- mehr Detail durch Aufbau statt Rauheit: Brust-, Schulter- und Unterarmplatten wie eine Rüstung aus Stein,
+  einige wenige glatte Obsidian-Kristalle (dunkel glänzend, kurz und dick) auf Schultern und Rücken
+- das Herz als großer, facettierter Magma-Kristall in einer Steinfassung mitten auf der Brust, hell glühend
+- Kopf: klare kantige Form mit dicken Steinbrauen, glühende Augen, Maul offen mit kurzen, dicken Zähnen und
+  Glut im Inneren; frech-böse, nicht gruselig; Kopf deutlich vom Körper abgesetzt, damit er sich bewegt
+- Hände: vier dicke Steinfinger, offen und leer, glühende Fugen an den Gelenken
+- Füße: große, glatte Steinfüße mit drei dicken Zehen
+- nichts Flüssiges, das tropft oder in der Luft hängt; keine Rauchwolken
+Zweibeiner in A-Pose, Arme deutlich vom Körper weg. Ganzer Körper, schlichter heller Hintergrund, keine
+Schrift, kein Boden. Zwei Entwürfe A und B.
+```
+
 ---
 
-## Prompt 4 – drei Ansichten (nach der Auswahl des Nutzers)
+## Prompt 6 – drei Ansichten (nach der Auswahl des Nutzers)
 
 Für jeden Boss mit dem gewählten Entwurf einzeln senden:
 
@@ -160,12 +225,12 @@ schlichter heller Hintergrund, keine Schrift, kein Boden, kein Schatten.
 Zweibeiner in A-Pose, Hände offen und leer. Bei der Wolkeneule beide Flügel in allen Ansichten gleich weit
 ausgebreitet, die Füße sichtbar.
 Ablage im Repo: Vorlage_Raw/Monster_Neu_v2/entwurf/<id>_vorn.png, <id>_links.png, <id>_hinten.png
-(zombie_koloss, kristall_riese, wolken_eule)
+(zombie_koloss, kristall_riese, wolken_eule, frost_yeti, magma_golem)
 ```
 
 ## Danach (Claude, Meshy über die Schnittstelle)
 
-Mehrfachbild zu 3D aus den drei Ansichten, ohne Remesh, Texturen an. Zombie-Koloss und Kristallriese mit
+Mehrfachbild zu 3D aus den drei Ansichten, ohne Remesh, Texturen an. Zombie-Koloss, Kristallriese, Frost-Yeti und Magma-Golem mit
 Meshy-Rigging (Zweibeiner), dann `tools/monsters/meshy_api_knochen.py` und `build_zweibeiner.py`; dabei das
 Zentimeter-Skelett der Meshy-API umrechnen (`Modelltests_v8/werkzeug/skelett_masstab.py`). Wolkeneule: eigenes
 Skelett mit Flügelschlag (wie die Sturmwolke in `build_v8.py`). Säubern wie bei der Zauberin
