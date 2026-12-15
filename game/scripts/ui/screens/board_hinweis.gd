@@ -6,7 +6,7 @@ extends ComicWindow
 ## lässt er sich in der Karte verschieben. Mit Unterzeile (sub) kommt das lange Fenster.
 ## Text: Absätze mit "\n\n", Hervorhebungen mit „**…**“ (siehe ComicWindow.TextBlock).
 
-## Symbole: Name -> Bild (ui/icons). Dazu „liga“ (Abzeichen der jetzigen Liga), „pokal“ (gezeichnet) und "" (ein „i“).
+## Symbole: Name -> Bild (ui/icons) oder ein Bildpfad „res://…“ (Talent-Logos). Dazu „liga“ (Abzeichen der jetzigen Liga), „pokal“ (gezeichnet) und "" (ein „i“).
 const ICONS := {"cells": "res://ui/icons/cells.webp", "energy": "res://ui/icons/energy.webp", "gems": "res://ui/icons/gems.webp",
 	"gold": "res://ui/icons/gold.webp", "stars": "res://ui/icons/stars.webp", "cards": "res://ui/icons/cards.webp",
 	"parts": "res://ui/icons/booster_parts.webp"}
@@ -71,9 +71,9 @@ func _place_icon() -> void:
 	if icon == "liga" or icon == "pokal":
 		c = Badge.new()
 		(c as Badge).kind = icon
-	elif ICONS.has(icon):
+	elif ICONS.has(icon) or icon.begins_with("res://"):
 		var tr := TextureRect.new()
-		tr.texture = load(ICONS[icon])
+		tr.texture = load(ICONS.get(icon, icon))
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		c = tr

@@ -433,7 +433,16 @@ func _draw_talents(n: int) -> void:
 
 func open_talent_info(id: String) -> void:
 	var t: Dictionary = MetaData.TALENTS[id]
-	menu.info(str(t["title"]), "Stufe %d von %d\n\n%s" % [Save.talent_level(id), MetaData.TALENT_MAX, t["desc"]], "stars")
+	# Logo des Talents statt des Sterns; Wirkung insgesamt und auf der nächsten Stufe (Wunsch 15.12.2026)
+	var lvl := Save.talent_level(id)
+	# „Nächste Stufe“ als eigener, hervorgehobener Absatz (Wunsch 15.12.2026)
+	var paras := ["Stufe %d von %d" % [lvl, MetaData.TALENT_MAX]]
+	paras.append("Jetzt: " + (MetaData.talent_bonus_text(id, lvl) if lvl > 0 else "noch keine Wirkung"))
+	if lvl < MetaData.TALENT_MAX:
+		paras.append("**Nächste Stufe: %s**" % MetaData.talent_bonus_text(id, lvl + 1))
+	else:
+		paras.append("**Höchste Stufe erreicht**")
+	menu.info(str(t["title"]), "\n\n".join(paras), PARTS + str(TALENT_ICON.get(id, "tal_" + id)) + ".webp")
 
 
 # ===========================================================================================

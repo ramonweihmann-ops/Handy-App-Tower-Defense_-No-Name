@@ -317,21 +317,28 @@ static func ammo_cost(upgrade: Dictionary, level: int) -> int:
 
 const TALENT_MAX := 5
 const TALENTS := {
-	"schnelllader": {"title": "Schnelllader", "desc": "Nachladen +4 % je Stufe", "color": Color(0.3, 0.8, 1.0)},
-	"sanitaet": {"title": "Sanitätskoffer", "desc": "Schild heilt 2 % je Stufe nach jeder Welle", "color": Color(1.0, 0.4, 0.45)},
-	"kopfgeld": {"title": "Kopfgeld", "desc": "Gold nach dem Kampf +8 % je Stufe", "color": Color(1.0, 0.8, 0.25)},
-	"scharfschuetze": {"title": "Scharfschütze", "desc": "Kritische Treffer +2 % je Stufe", "color": Color(1.0, 0.55, 0.2)},
-	"munitionslager": {"title": "Munitionslager", "desc": "Plasma-Tank +6 je Stufe", "color": Color(0.95, 0.9, 0.4)},
-	"feuerkraft": {"title": "Feuerkraft", "desc": "Schaden +3 % je Stufe", "color": Color(1.0, 0.35, 0.25)},
-	"glueckspilz": {"title": "Glückspilz", "desc": "4 % je Stufe: Plasma zählt doppelt", "color": Color(0.4, 1.0, 0.55)},
-	"lernfreude": {"title": "Lernfreude", "desc": "Erfahrung +5 % je Stufe", "color": Color(0.7, 0.5, 1.0)},
+	"schnelllader": {"title": "Schnelllader", "desc": "Nachladen +4 % je Stufe", "bonus": "Nachladen +%s", "step": 4, "unit": " %", "color": Color(0.3, 0.8, 1.0)},
+	"sanitaet": {"title": "Sanitätskoffer", "desc": "Schild heilt 2 % je Stufe nach jeder Welle", "bonus": "Schild heilt %s nach jeder Welle", "step": 2, "unit": " %", "color": Color(1.0, 0.4, 0.45)},
+	"kopfgeld": {"title": "Kopfgeld", "desc": "Gold nach dem Kampf +8 % je Stufe", "bonus": "Gold nach dem Kampf +%s", "step": 8, "unit": " %", "color": Color(1.0, 0.8, 0.25)},
+	"scharfschuetze": {"title": "Scharfschütze", "desc": "Kritische Treffer +2 % je Stufe", "bonus": "Kritische Treffer +%s", "step": 2, "unit": " %", "color": Color(1.0, 0.55, 0.2)},
+	"munitionslager": {"title": "Munitionslager", "desc": "Plasma-Tank +6 je Stufe", "bonus": "Plasma-Tank +%s", "step": 6, "unit": "", "color": Color(0.95, 0.9, 0.4)},
+	"feuerkraft": {"title": "Feuerkraft", "desc": "Schaden +3 % je Stufe", "bonus": "Schaden +%s", "step": 3, "unit": " %", "color": Color(1.0, 0.35, 0.25)},
+	"glueckspilz": {"title": "Glückspilz", "desc": "4 % je Stufe: Plasma zählt doppelt", "bonus": "%s Chance: Plasma zählt doppelt", "step": 4, "unit": " %", "color": Color(0.4, 1.0, 0.55)},
+	"lernfreude": {"title": "Lernfreude", "desc": "Erfahrung +5 % je Stufe", "bonus": "Erfahrung +%s", "step": 5, "unit": " %", "color": Color(0.7, 0.5, 1.0)},
 	# Talente der vier neueren Champions (erster Talent-Platz auf „Held aufleveln“), wirken wie alle Talente in jedem Kampf
-	"funkenherz": {"title": "Funkenherz", "desc": "Superfähigkeiten laden 4 % schneller je Stufe", "color": Color(1.0, 0.6, 0.88), "hero": "fuenkchen"},
-	"werkzeugkiste": {"title": "Werkzeugkiste", "desc": "Booster laden 4 % schneller je Stufe", "color": Color(0.56, 0.91, 0.91), "hero": "pip"},
-	"bollwerk": {"title": "Bollwerk", "desc": "Schild +4 % je Stufe", "color": Color(1.0, 0.75, 0.44), "hero": "rollo"},
-	"schwerefeld": {"title": "Schwerefeld", "desc": "Gegner laufen 2 % langsamer je Stufe", "color": Color(0.82, 0.66, 1.0), "hero": "nova"},
+	"funkenherz": {"title": "Funkenherz", "desc": "Superfähigkeiten laden 4 % schneller je Stufe", "bonus": "Superfähigkeiten laden %s schneller", "step": 4, "unit": " %", "color": Color(1.0, 0.6, 0.88), "hero": "fuenkchen"},
+	"werkzeugkiste": {"title": "Werkzeugkiste", "desc": "Booster laden 4 % schneller je Stufe", "bonus": "Booster laden %s schneller", "step": 4, "unit": " %", "color": Color(0.56, 0.91, 0.91), "hero": "pip"},
+	"bollwerk": {"title": "Bollwerk", "desc": "Schild +4 % je Stufe", "bonus": "Schild +%s", "step": 4, "unit": " %", "color": Color(1.0, 0.75, 0.44), "hero": "rollo"},
+	"schwerefeld": {"title": "Schwerefeld", "desc": "Gegner laufen 2 % langsamer je Stufe", "bonus": "Gegner laufen %s langsamer", "step": 2, "unit": " %", "color": Color(0.82, 0.66, 1.0), "hero": "nova"},
 }
 const TALENT_SLOTS := 12
+
+
+## Wirkung eines Talents auf einer Stufe als Satz, z. B. „Nachladen +12 %“ (bonus, step, unit aus TALENTS;
+## muss zu Save.bonuses passen)
+static func talent_bonus_text(id: String, level: int) -> String:
+	var t: Dictionary = TALENTS[id]
+	return str(t["bonus"]) % ("%d%s" % [int(t["step"]) * level, str(t["unit"])])
 
 # --- Basislager: siehe base_data.gd (30 Gebäude) -----------------------------------
 
