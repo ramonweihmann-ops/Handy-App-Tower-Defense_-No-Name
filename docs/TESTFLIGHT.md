@@ -81,3 +81,5 @@ Die Build-Nummer zählt wie bei Android in Minuten seit 01.01.2026, jede Version
   nicht zum Konto des Schlüssels.
 - „No suitable application records were found“: Die App (Schritt 3) fehlt oder hat eine andere Bundle-ID.
 - „The bundle version must be higher“: Zwei Läufe in derselben Minute – einfach noch einmal starten.
+- Lauf abgebrochen mit „The job was not acquired by Runner … capacity“: GitHub hatte keinen freien Mac.
+  Beim nächsten Start unter „Mac-Rechner“ einen anderen wählen (`macos-15` oder `macos-15-intel`, beide mit Xcode 26).

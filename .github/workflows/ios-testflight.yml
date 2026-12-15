@@ -14,6 +14,11 @@ on:
         description: "Versionsname (leer = der aus release.json)"
         required: false
         default: ""
+      mac:
+        description: "Mac-Rechner (bei „nicht vergeben“ einen anderen wählen; alle haben Xcode 26)"
+        type: choice
+        default: macos-26
+        options: [macos-26, macos-15, macos-15-intel]
 
 permissions:
   contents: read
@@ -28,7 +33,8 @@ env:
 jobs:
   testflight:
     # Godot 4.7 ist mit dem iOS-26-SDK gebaut: Xcode 26 nötig (mit Xcode 16 fehlen beim Verlinken Metal-Symbole)
-    runs-on: macos-26
+    # Ist kein Rechner frei („was not acquired … capacity“), beim nächsten Start einen anderen wählen.
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 60
     defaults:
       run:
