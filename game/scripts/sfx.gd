@@ -17,7 +17,7 @@ const VOLUME := {"shot": -14.0, "shot_light": -15.0, "shot_heavy": -11.0, "launc
 	"boom": -9.0, "zap": -13.0, "frost": -13.0, "flame": -15.0, "pop": -12.0, "clack": -20.0,
 	"ding": -14.0, "spring": -9.0, "click": -10.0, "whoosh": -9.0, "levelup": -6.0, "win": -5.0,
 	"reward": -8.0, "lose": -5.0, "bark": -11.0, "shot_tesla": -13.0, "shot_beam": -13.0,
-	"shot_gravity": -12.0, "shot_petal": -12.0, "shot_chain": -12.0, "ping": -13.0, "flip": -11.0}
+	"shot_gravity": -12.0, "shot_petal": -12.0, "shot_chain": -12.0, "ping": -13.0, "flip": -13.0}
 const POOL := 10
 ## Belohnungs- und Fanfarentöne klingen immer gleich (keine gestreute Tonhöhe, Wunsch 15.12.2026: beim
 ## schnellen Antippen klang „levelup“ mal tiefer). Ein neuer Ton desselben Namens beendet den vorigen,

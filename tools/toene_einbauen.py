@@ -26,7 +26,8 @@ FILES = {
     "pop": "pop.wav", "boom": "boom.wav", "whoosh": "whoosh.wav", "click": "click.wav",
     "ding": "ding.wav", "levelup": "levelup.wav", "win": "win_new.wav", "lose": "lose.wav",
     "reward": "reward_new.wav",
-    # flip erst eintragen, wenn die Datei von ElevenLabs da ist (bis dahin tools/blaetter_ton.py)
+    # Kartenwahl im Kampf: ein Kartenwechsel je aufblätternder Karte (15.12.2026)
+    "flip": "Kartenwechsel.wav",
 }
 # Höchstlänge in Sekunden (ab dem Einsatz des Tons)
 MAXLEN = {
@@ -36,6 +37,9 @@ MAXLEN = {
     "whoosh": .55, "click": .07, "ding": .6, "levelup": 1.4, "win": 2.6, "lose": 1.7,
     "reward": 1.2, "flip": .45,
 }
+# Schwellen für Einsatz und Ausklang (dB unter der Spitze), wo die üblichen -30/-40 zu viel abschneiden:
+# der Kartenwechsel hat vor dem „Klapp“ einen leisen Swoosh und danach einen kurzen Raum, beides soll bleiben
+LEVELS = {"flip": (-42, -52)}
 MUSIC = {"music_menu": "Music_menu_mp3.mp3", "music_battle": "Music_battle_mp3.mp3"}
 
 
@@ -50,8 +54,9 @@ def cut(key, x):
     w = R // 100
     n = len(x) // w
     db = 20 * np.log10(np.sqrt((x[:n * w].reshape(n, w) ** 2).mean(1)) + 1e-9) - 20 * np.log10(peak)
-    on = max(0, int(np.argmax(db > -30)) * w - int(.005 * R))   # Einsatz, 5 ms Vorlauf
-    end = (np.where(db > -40)[0][-1] + 1) * w                     # Ausklang
+    lo_on, lo_end = LEVELS.get(key, (-30, -40))
+    on = max(0, int(np.argmax(db > lo_on)) * w - int(.005 * R))  # Einsatz, 5 ms Vorlauf
+    end = (np.where(db > lo_end)[0][-1] + 1) * w                  # Ausklang
     end = min(end, on + int(MAXLEN[key] * R))
     y = x[on:end].copy()
     fade = min(len(y) // 2, max(int(.02 * R), int(len(y) * .4)))
