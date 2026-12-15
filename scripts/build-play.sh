@@ -47,6 +47,9 @@ else
   KEY_NOTE="Pilot-Testschlüssel – NICHT bei Google Play hochladen"
 fi
 
+# Googles In-App-Update-Bibliothek einbinden (game/addons/play_update/export_plugin.gd)
+export PLAY_UPDATE_LIB=1
+
 rm -rf build/play
 mkdir -p build/play
 "$GODOT" --headless --path game --import >/dev/null 2>&1 || true

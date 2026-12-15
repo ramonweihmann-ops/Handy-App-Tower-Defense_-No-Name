@@ -27,8 +27,13 @@ env:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    # Godot 4.7 ist mit dem iOS-26-SDK gebaut: Xcode 26 nötig (mit Xcode 16 fehlen beim Verlinken Metal-Symbole)
+    runs-on: macos-26
     timeout-minutes: 60
+    defaults:
+      run:
+        # bash mit pipefail: ein Fehler vor „| tee“ lässt den Lauf scheitern (sonst bleibt er trotz FEHLER grün)
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -53,8 +58,12 @@ jobs:
           unzip -q tpl.tpz && rm tpl.tpz
           mv templates "$TPL/${GODOT_VERSION/-/.}"
 
-      - name: Xcode-Version
-        run: xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Xcode 26 wählen
+        run: |
+          XC="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+          xcodebuild -version | grep -q "^Xcode 2[6-9]" || { echo "Xcode 26 oder neuer nötig"; exit 1; }
 
       - name: App-Store-Connect-Schlüssel bereitlegen (falls hinterlegt)
         id: key

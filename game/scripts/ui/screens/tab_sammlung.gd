@@ -17,7 +17,9 @@ const SHARD := preload("res://ui/ueberleben/sternensplitter.webp")
 ## (Meldung 10.12.: Fünkchen saß weit links im Fenster)
 const CARD_FACE_X := {"brocken": 0.62, "fuenkchen": 0.35, "rollo": 0.55}
 ## Bänder (Breite, Höhe) und Lage des ersten Bands
-const BANNER_TOP := 32.0
+## Liste beginnt unter der Kopfleiste (MockScreen.TopBar, 60 Punkte hoch; Meldung 15.12.: Währungen sehen)
+const LIST_TOP := MockScreen.TopBar.HEIGHT
+const BANNER_TOP := LIST_TOP + 6.0
 const BANNER_OK := Vector2(316.5, 50.1)
 const BANNER_LOCK := Vector2(355.0, 43.4)
 ## Freigeschaltet: 4 Spalten, Bildfeld 87,7 × 96, darunter Name, Balken, Kartenstand
@@ -74,7 +76,7 @@ func _ready() -> void:
 	_scroller = Control.new()
 	_scroller.clip_contents = true
 	_scroller.mouse_filter = Control.MOUSE_FILTER_PASS
-	place_at(_scroller, Rect2(0, 0, W, VIEW_H))
+	place_at(_scroller, Rect2(0, LIST_TOP, W, VIEW_H - LIST_TOP))
 	_scroller.resized.connect(_fit_scroll)
 	_back = Layer.new()
 	_back.tab = self
@@ -94,6 +96,7 @@ func _ready() -> void:
 			"knopf_gruen_normal", "knopf_gesperrt", "plus", "portrait_hintergrund_cyan", "portrait_hintergrund_gold",
 			"portrait_hintergrund_rosa", "portrait_hintergrund_violett"]:
 		part(id)
+	use_top_bar()
 	bind()
 	await get_tree().process_frame
 	_front.queue_redraw()
@@ -175,7 +178,8 @@ func _fit_scroll() -> void:
 		return
 	_scroll = clampf(_scroll, 0.0, maxf(0.0, _content_h - VIEW_H))
 	for c in [_back, _figs, _front]:
-		c.position = Vector2(0, -_scroll * s)
+		# Inhalt in Mockup-Punkten des ganzen Bildschirms; der Bereich selbst beginnt erst unter der Kopfleiste
+		c.position = Vector2(0, (-LIST_TOP - _scroll) * s)
 		c.size = Vector2(W, maxf(VIEW_H, _content_h)) * s
 
 

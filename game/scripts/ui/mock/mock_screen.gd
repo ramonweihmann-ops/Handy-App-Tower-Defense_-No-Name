@@ -30,6 +30,8 @@ const TOP_BOLT := Rect2(76, 20, 18, 22)
 const TOP_PILL := Rect2(68, 12, 84, 37)
 const TOP_PILL_COLOR := Color8(12, 8, 32)
 var _cells_top := false
+## eigene Kopfleiste (use_top_bar), für Mockups ohne Kopfleiste
+var _top_bar: TopBar
 
 
 func _init(screen_name: String, m: MainMenu, top := {}) -> void:
@@ -156,6 +158,15 @@ func handle(_b: Dictionary) -> bool:
 	return false
 
 
+## Kopfleiste aus „Upgrades“ oben über den Bildschirm legen (Mockup ohne eigene Kopfleiste)
+func use_top_bar() -> void:
+	if _top_bar:
+		return
+	_top_bar = TopBar.new()
+	_top_bar.screen = self
+	place_at(_top_bar, Rect2(0, 0, W, TopBar.HEIGHT), true)
+
+
 ## Kopfleiste auf Kampfzellen umstellen: Zelle über dem Blitz, Wert „geschenkt+Vorrat“; Antippen öffnet das Nachladen
 func use_cells_top() -> void:
 	if _cells_top or not top_texts.has("energy"):
@@ -226,6 +237,8 @@ static func cells_on(b: MockView.MockButton, bolt: Rect2i) -> void:
 
 
 func refresh_top() -> void:
+	if _top_bar:
+		_top_bar.queue_redraw()
 	if top_texts.has("energy"):
 		set_text(top_texts["energy"], cells_text() if _cells_top else "%d/%d" % [Save.energy(), Save.energy_max()])
 	if top_texts.has("gold"):
@@ -408,4 +421,79 @@ class NavBar:
 					var mm: MainMenu = screen.menu
 					mm.close_all_boards()   # in einem Fenster (z. B. „Held aufleveln“): Fenster zu, dann der Reiter
 					mm.show_tab(TAB_OF[href])
+					return
+
+
+## Kopfleiste mit Profil, Energie, Gold, Edelsteinen und Einstellungen für Bildschirme, deren Mockup keine hat
+## (Reiter „Helden“, Meldung 15.12.2026: beim Freischalten sehen, was man hat). Bild und Maße aus „Upgrades · Tech-Werft“
+## (ui_mock/upgrades_tech_neu): die drei Felder freigestellt (ui/kopfleiste/leiste.webp), Knöpfe wie dort; die Werte
+## sind live, Antippen wirkt wie in den anderen Reitern.
+class TopBar:
+	extends Control
+	const HEIGHT := 60.0
+	const FROM := "upgrades_tech_neu"
+	const DIR := "res://ui/kopfleiste/"
+	## Knöpfe: Bildfeld und Trefferfeld in Mockup-Punkten, Bezeichnung wie im Mockup (MockScreen._on_pressed)
+	const BUTTONS := [
+		["knopf0", Rect2(0, 0, 70, 68), Rect2(6, 5, 52, 52), "Profil"],
+		["knopf1", Rect2(123, 6, 48, 48), Rect2(131, 12, 32, 36), "Energie kaufen"],
+		["knopf2", Rect2(219, 6, 48, 48), Rect2(227, 12, 32, 36), "Gold kaufen"],
+		["knopf3", Rect2(309, 6, 48, 48), Rect2(317, 12, 32, 36), "Edelsteine kaufen"],
+		["knopf4", Rect2(342, 2, 48, 56), Rect2(350, 10, 40, 42), "Einstellungen"],
+	]
+	var screen: MockScreen
+	var _strip: Texture2D = preload("res://ui/kopfleiste/leiste.webp")
+	var _tex := {}
+	var _texts: Array = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		for b in BUTTONS:
+			_tex[b[0]] = load(DIR + str(b[0]) + ".webp")
+		var lay: Dictionary = MockView.layout_of(FROM)
+		for t in lay.get("states", {}).get("main", {}).get("texts", []):
+			if float(t["lines"][0]["rect"][1]) < HEIGHT:
+				_texts.append(t)
+
+	func _values() -> Array:
+		var e := "%d/%d" % [Save.energy(), Save.energy_max()]
+		return [str(Save.max_level()), e, "+", MockScreen.num_short(Save.gold()), "+", MockScreen.num_short(Save.gems()), "+"]
+
+	func _draw() -> void:
+		var s := screen.s
+		draw_texture_rect(_strip, Rect2(Vector2.ZERO, Vector2(MockView.W, HEIGHT) * s), false)
+		for b in BUTTONS:
+			var r: Rect2 = b[1]
+			draw_texture_rect(_tex[b[0]], Rect2(r.position * s, r.size * s), false)
+		var vals := _values()
+		for k in mini(_texts.size(), vals.size()):
+			var t: Dictionary = _texts[k]
+			var r: Array = t["lines"][0]["rect"]
+			var txt := str(vals[k])
+			var fs := maxi(1, roundi(float(t["size"]) * s))
+			var font := MockFonts.font(str(t["family"]), int(t["weight"]))
+			var rect := Rect2(Vector2(r[0], r[1]) * s, Vector2(r[2], r[3]) * s)
+			var left := str(t.get("align", "center")) in ["left", "start"]
+			if left:
+				# Wert bis kurz vor den Plus-Knopf (der nächste Text rechts davon)
+				var room := 40.0
+				if k + 1 < _texts.size():
+					var n: Array = _texts[k + 1]["lines"][0]["rect"]
+					room = float(n[0]) + float(n[2]) * 0.5 - 13.0 - float(r[0]) - 3.0
+				while fs > 6 and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room * s:
+					fs -= 1
+			var asc := font.get_ascent(fs)
+			var base_y := rect.position.y + (rect.size.y - (asc + font.get_descent(fs))) * 0.5 + asc
+			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var x := rect.position.x if left else rect.position.x + (rect.size.x - tw) * 0.5
+			draw_string(font, Vector2(x, base_y), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, MockFonts.color(str(t["color"])))
+
+	func _gui_input(e: InputEvent) -> void:
+		if e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT \
+				and not (e as InputEventMouseButton).pressed:
+			var p := (e as InputEventMouseButton).position / screen.s
+			for b in BUTTONS:
+				if (b[2] as Rect2).has_point(p):
+					accept_event()
+					screen._on_pressed({"label": b[3], "href": ""})
 					return

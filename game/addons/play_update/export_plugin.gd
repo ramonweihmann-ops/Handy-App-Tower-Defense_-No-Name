@@ -2,7 +2,7 @@
 extends EditorExportPlugin
 ## Nur Ausgabe für Google Play (Export-Merkmal „play“, Gradle-Bau): bindet Googles In-App-Update-Bibliothek ein.
 ## Aufgerufen wird sie zur Laufzeit über JavaClassWrapper (game/scripts/updater.gd), eigener Java-Code ist nicht nötig.
-## Die Pilot-Ausgabe (ohne Gradle-Bau) bleibt unverändert.
+## Die Pilot-Ausgabe (ohne Gradle-Bau) bleibt unverändert. Geprüft wird das in scripts/check-play-build.sh.
 
 const DEPENDENCY := "com.google.android.play:app-update:2.1.0"
 
@@ -16,6 +16,9 @@ func _supports_platform(platform: EditorExportPlatform) -> bool:
 
 
 func _is_play_export() -> bool:
+	# scripts/build-play.sh setzt den Schalter; zusätzlich das Merkmal der Vorgabe, falls Godot sie hier kennt
+	if OS.get_environment("PLAY_UPDATE_LIB") == "1":
+		return true
 	var preset := get_export_preset()
 	if preset == null:
 		return false
@@ -27,5 +30,6 @@ func _is_play_export() -> bool:
 
 func _get_android_dependencies(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
 	if _is_play_export():
+		print("PlayUpdate: Bibliothek eingetragen: ", DEPENDENCY)
 		return PackedStringArray([DEPENDENCY])
 	return PackedStringArray()

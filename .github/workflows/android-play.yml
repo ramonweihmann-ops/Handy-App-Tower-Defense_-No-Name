@@ -33,6 +33,10 @@ jobs:
   bundle:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    defaults:
+      run:
+        # bash mit pipefail: ein Fehler vor „| tee“ lässt den Lauf scheitern (sonst bleibt er trotz FEHLER grün)
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
