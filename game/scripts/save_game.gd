@@ -667,14 +667,50 @@ func hq_needed(id: String) -> int:
 
 
 func level_hero(id: String) -> bool:
+	if not _level_hero_once(id):
+		return false
+	save_game()
+	return true
+
+
+func _level_hero_once(id: String) -> bool:
 	if not can_level_hero(id):
 		return false
 	var lvl := hero_level(id)
 	data["heroes"][id]["cards"] = hero_cards(id) - MetaData.hero_cards_needed(lvl)
 	data["gold"] = gold() - MetaData.hero_gold_needed(lvl)
 	data["heroes"][id]["level"] = lvl + 1
-	save_game()
 	return true
+
+
+## „Maximales Level“: so viele Stufen nacheinander, wie Karten, Gold und Kommandozentrale gerade erlauben.
+## Gibt {levels, gold} zurück, ohne etwas zu kaufen.
+func hero_max_plan(id: String) -> Dictionary:
+	var lvl := hero_level(id)
+	var cards := hero_cards(id)
+	var g := gold()
+	var n := 0
+	var spent := 0
+	while lvl + n < hero_cap() and lvl + n < MetaData.HERO_MAX_LEVEL:
+		var c := MetaData.hero_cards_needed(lvl + n)
+		var cost := MetaData.hero_gold_needed(lvl + n)
+		if cards < c or g < cost:
+			break
+		cards -= c
+		g -= cost
+		spent += cost
+		n += 1
+	return {"levels": n, "gold": spent}
+
+
+## Kauft alle Stufen aus hero_max_plan auf einmal; gibt die Zahl der gekauften Stufen zurück.
+func level_hero_max(id: String) -> int:
+	var n := 0
+	while _level_hero_once(id):
+		n += 1
+	if n > 0:
+		save_game()
+	return n
 
 
 # --- Fähigkeiten-Stufen (MetaData.SKILL_KINDS: supe, kett, luft) -----------------------------------------------
@@ -1121,6 +1157,13 @@ func base_can_upgrade(id: String) -> bool:
 
 
 func base_upgrade(id: String) -> bool:
+	if not _base_upgrade_once(id):
+		return false
+	save_game()
+	return true
+
+
+func _base_upgrade_once(id: String) -> bool:
 	if not base_can_upgrade(id):
 		return false
 	var c := BaseData.upgrade_cost(id, base_level(id))
@@ -1128,8 +1171,40 @@ func base_upgrade(id: String) -> bool:
 	data["gold"] = gold() - int(c[0])
 	data["stars"] = stars() - int(c[1])
 	_base_entry(id)["level"] = base_level(id) + 1
-	save_game()
 	return true
+
+
+## „Maximales Level“ im Gebäudefenster: so viele Ausbaustufen nacheinander, wie Gold und Sterne reichen
+## (und die Kommandozentrale erlaubt). Gibt {levels, gold, stars} zurück, ohne etwas zu kaufen.
+func base_max_plan(id: String) -> Dictionary:
+	var lvl := base_level(id)
+	var res := {"levels": 0, "gold": 0, "stars": 0}
+	if lvl <= 0:
+		return res
+	var top := BaseData.MAX_LEVEL if id == "01" else mini(BaseData.MAX_LEVEL, base_level("01"))
+	var g := gold()
+	var st := stars()
+	while lvl < top:
+		var c := BaseData.upgrade_cost(id, lvl)
+		if g < int(c[0]) or st < int(c[1]):
+			break
+		g -= int(c[0])
+		st -= int(c[1])
+		res["gold"] = int(res["gold"]) + int(c[0])
+		res["stars"] = int(res["stars"]) + int(c[1])
+		res["levels"] = int(res["levels"]) + 1
+		lvl += 1
+	return res
+
+
+## Kauft alle Stufen aus base_max_plan auf einmal; gibt die Zahl der gekauften Stufen zurück.
+func base_upgrade_max(id: String) -> int:
+	var n := 0
+	while _base_upgrade_once(id):
+		n += 1
+	if n > 0:
+		save_game()
+	return n
 
 
 ## Summe der Kampf- und Spielboni aller gebauten Verstärker

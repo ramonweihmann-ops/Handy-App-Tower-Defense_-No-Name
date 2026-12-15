@@ -42,10 +42,16 @@ klingen nach `reward`.
 | `click`, `ding`, `levelup` | Knöpfe, Münzen und Käufe, Verbesserungen |
 | `win`, `lose` | Sieg, Niederlage am Ende eines Kampfs (auch Mehrspieler und Überleben) |
 | `reward` | Belohnungen: Erfolgsmeldung „ABGEHOLT!“, Glücksrad, Truhen, Teile, Event, Tagesangebot, Testangebot |
+| `ping` | Kartenwahl im Kampf („Wähle eine Karte“): nur ein kurzes, helles Glöckchen (`tools/ping_ton.py`) |
 
 Die Zuordnung je Waffenfamilie steht in `Hero.SHOT_SOUND`, Lautstärke und Mindestabstand
 je Ton in `scripts/sfx.gd` (`VOLUME`, `GAP`). Die drei Melodien `win`, `lose` und `reward`
 (`MELODIES`) senken die Musik kurz ab und zählen nicht zu den Kampftönen.
+
+Belohnungs- und Fanfarentöne (`STEADY`: `reward`, `levelup`, `ding`, `win`, `lose`, `ping`) klingen
+immer gleich hoch; nur Schüsse, Treffer und Klicks streuen leicht in der Tonhöhe. Kommt derselbe
+Ton schnell hintereinander, beginnt er neu, statt sich über den vorigen zu legen (Wunsch 15.12.2026:
+beim schnellen Aufleveln klang die Fanfare mal tiefer und dumpfer).
 
 ## Musik
 

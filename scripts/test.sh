@@ -34,6 +34,10 @@ echo "== Töne und Musik =="
 out=$("$GODOT" --headless --path game -- --musikcheck 2>&1)
 echo "$out" | grep -E "MUSIKCHECK"
 if grep -qE "SCRIPT ERROR|ERROR:|MUSIKCHECK FEHLER" <<< "$out" || ! grep -q "MUSIKCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Maximales Level (Helden und Basis) =="
+out=$("$GODOT" --headless --path game -- --maxcheck 2>&1)
+echo "$out" | grep -E "MAXCHECK" | head -5
+if grep -qE "SCRIPT ERROR|ERROR:|MAXCHECK FEHLER" <<< "$out" || ! grep -q "MAXCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
 echo "== Kampfzellen (Ausdauer des Mehrspielers) =="
 out=$("$GODOT" --headless --path game -- --zellencheck 2>&1)
 echo "$out" | grep -E "ZELLENCHECK"

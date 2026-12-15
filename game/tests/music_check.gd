@@ -6,7 +6,8 @@ extends Node
 ##    genau einen Spieler mit dem richtigen Titel laufen.
 ## 3. Kurz vor dem Ende eines Titels beginnt er von vorn (nahtlose Schleife).
 ## 4. Sieg/Niederlage macht die Musik kurz leiser, danach wieder normal.
-## 5. Menütöne: Klick zählt immer dazu, sonst alles außerhalb des Kampfs. Kampftöne: Schüsse und Treffer im
+## 5. Belohnungs- und Fanfarentöne (Sfx.STEADY) haben keine gestreute Tonhöhe.
+## 6. Menütöne: Klick zählt immer dazu, sonst alles außerhalb des Kampfs. Kampftöne: Schüsse und Treffer im
 ##    Kampf, nicht Klick und nicht Sieg/Niederlage. Beide Schalter werden gespeichert.
 ## Den Titel wählt main.gd nach seinem Zustand; die Prüfung setzt den Zustand wie im Spiel.
 ## Ohne Fenster ist Sfx stumm; das Starten der Musik ruft die Prüfung deshalb direkt auf.
@@ -44,6 +45,17 @@ func _run() -> void:
 	for fam in Hero.SHOT_SOUND:
 		if not Sfx._streams.has(Hero.SHOT_SOUND[fam]):
 			_fail("Schusston fehlt für " + fam)
+	# Belohnungs- und Fanfarentöne klingen immer gleich hoch (Wunsch 15.12.2026), Schüsse dürfen streuen
+	for n in Sfx.STEADY:
+		for i in 20:
+			if Sfx.pitch_for(n, 0.08) != 1.0:
+				_fail("Tonhöhe von %s streut" % n)
+				break
+	var spread := false
+	for i in 20:
+		spread = spread or Sfx.pitch_for("shot", 0.08) != 1.0
+	if not spread:
+		_fail("Schüsse streuen nicht mehr")
 	for t in ["menu", "battle"]:
 		if not Sfx._music_streams.has(t):
 			_fail("Musik fehlt: " + t)

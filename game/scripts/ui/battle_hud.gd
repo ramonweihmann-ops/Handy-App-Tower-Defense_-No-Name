@@ -28,6 +28,7 @@ var _total := 1
 var _tempo := 1
 var _boosters: Array[String] = []
 var _booster_ready: Array[float] = [0.0, 0.0]
+var _booster_secs: Array[float] = [0.0, 0.0]
 var _floaters: Array = []
 var _banner := ""
 var _banner_t := 0.0
@@ -199,9 +200,10 @@ func booster_icon(id: String) -> Texture2D:
 	return _booster_tex[id]
 
 
-func set_booster_ready(i: int, ratio: float) -> void:
+func set_booster_ready(i: int, ratio: float, secs := 0.0) -> void:
 	if i < _booster_ready.size():
 		_booster_ready[i] = ratio
+		_booster_secs[i] = secs
 
 
 func set_tempo(tempo: int) -> void:
@@ -490,7 +492,6 @@ class HudLayer:
 				sb.set_corner_radius_all(roundi(_s(3)))
 				draw_style_box(sb, Rect2(_p(pf.position), Vector2(w, _s(6))))
 		_draw_usage(b)
-		_draw_boosters()
 		_draw_enemies(b)
 		_draw_heroes(b)
 		_draw_floaters(b)
@@ -621,27 +622,6 @@ class HudLayer:
 			var txt := "%d%%" % roundi(ratio * 100.0)
 			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			ci.draw_string(font, c + Vector2(-tw * 0.5, _s(3.9)), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("0a2a5a"))
-
-	## Booster: dunkler Kreisausschnitt, solange sie laden
-	func _draw_boosters() -> void:
-		for i in 2:
-			var btn := hud.button("Luftschlag bereit" if i == 0 else "Reparatur bereit")
-			if btn == null or not btn.visible:
-				continue
-			var ratio: float = hud._booster_ready[i]
-			if ratio >= 1.0:
-				continue
-			var r: Array = btn.info["rect"]
-			var c := _p(Vector2(r[0] + r[2] * 0.5, r[1] + r[3] * 0.5))
-			var rad := _s(r[2] * 0.5)
-			var pts := PackedVector2Array([c])
-			var steps := 32
-			for k in steps + 1:
-				var a := -PI * 0.5 + TAU * ratio + TAU * (1.0 - ratio) * k / steps
-				pts.append(c + Vector2.from_angle(a) * rad)
-			if pts.size() > 3:
-				draw_colored_polygon(pts, Color(0.02, 0.02, 0.1, 0.62))
-			draw_arc(c, rad - _s(1.5), -PI * 0.5, -PI * 0.5 + TAU * ratio, 40, Color("ffd34d"), _s(3), true)
 
 	func _draw_enemies(b: Battle) -> void:
 		var cam := b.camera
@@ -810,7 +790,10 @@ class HudLayer:
 		draw_string(font, r.position + Vector2(_s(16), _s(20)), hud._banner, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, a))
 
 
-## Symbol des mitgenommenen Boosters auf dem Knopf, wenn es nicht Luftangriff (links) bzw. Medipack (rechts) ist
+## Über den Booster-Knöpfen (vor dem Knopfbild, sonst wäre alles verdeckt): das Symbol des mitgenommenen Boosters,
+## wenn es nicht Luftangriff (links) bzw. Medipack (rechts) ist, und der Ladekreis. Wie beim Energiekern füllt sich ein
+## Ring um den Knopf mit der Abklingzeit; solange er lädt, ist der Knopf abgedunkelt und zeigt die restlichen Sekunden
+## (Meldung 15.12.2026: beim Luftschlag lud sich kein Kreis sichtbar auf, er lag hinter dem Knopfbild).
 class BoosterIcons:
 	extends Control
 	var hud: BattleHud
@@ -819,32 +802,41 @@ class BoosterIcons:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _process(_delta: float) -> void:
-		# nur neu zeichnen, wenn ein anderer Booster als die beiden im Knopfbild mitgenommen ist (Ladekreis läuft)
-		if hud._boosters.size() > 0 and (hud._boosters[0] != "luftangriff" or (hud._boosters.size() > 1 and hud._boosters[1] != "medipack")):
-			queue_redraw()
+		queue_redraw()
 
 	func _draw() -> void:
 		for i in mini(2, hud._boosters.size()):
 			var btn := hud.button("Luftschlag bereit" if i == 0 else "Reparatur bereit")
-			if btn == null or not btn.visible or hud._boosters[i] == ["luftangriff", "medipack"][i]:
-				continue
-			var tex := hud.booster_icon(hud._boosters[i])
-			if tex == null:
+			if btn == null or not btn.visible:
 				continue
 			var r: Array = btn.info["rect"]
 			var c := Vector2(r[0] + r[2] * 0.5, r[1] + r[3] * 0.5) * hud.s
-			var inner: float = r[2] * 0.5 * 0.83 * hud.s
-			draw_circle(c, inner, Color8(62, 58, 128))
-			draw_circle(c + Vector2(0, -inner * 0.35), inner * 0.62, Color(1, 1, 1, 0.12))
-			var isz: float = r[2] * 0.72 * hud.s
-			draw_texture_rect(tex, Rect2(c - Vector2(isz, isz) * 0.5, Vector2(isz, isz)), false)
-			# Ladekreis wie in HudLayer._draw_boosters, hier über dem Symbol
-			var ratio: float = hud._booster_ready[i]
-			if ratio >= 1.0:
-				continue
 			var rad: float = r[2] * 0.5 * hud.s
-			var pts := PackedVector2Array([c])
-			for k in 33:
-				pts.append(c + Vector2.from_angle(-PI * 0.5 + TAU * ratio + TAU * (1.0 - ratio) * k / 32.0) * rad)
-			draw_colored_polygon(pts, Color(0.02, 0.02, 0.1, 0.62))
-			draw_arc(c, rad - 1.5 * hud.s, -PI * 0.5, -PI * 0.5 + TAU * ratio, 40, Color("ffd34d"), 3.0 * hud.s, true)
+			if hud._boosters[i] != ["luftangriff", "medipack"][i]:
+				var tex := hud.booster_icon(hud._boosters[i])
+				if tex:
+					var inner := rad * 0.83
+					draw_circle(c, inner, Color8(62, 58, 128))
+					draw_circle(c + Vector2(0, -inner * 0.35), inner * 0.62, Color(1, 1, 1, 0.12))
+					var isz: float = r[2] * 0.72 * hud.s
+					draw_texture_rect(tex, Rect2(c - Vector2(isz, isz) * 0.5, Vector2(isz, isz)), false)
+			_cooldown(c, rad, clampf(hud._booster_ready[i], 0.0, 1.0), hud._booster_secs[i])
+
+	## Ladekreis wie beim Energiekern: dunkle Scheibe, Ring füllt sich im Uhrzeigersinn, Sekunden in der Mitte
+	func _cooldown(c: Vector2, rad: float, ratio: float, secs: float) -> void:
+		if ratio >= 1.0:
+			return
+		var s := hud.s
+		draw_circle(c, rad * 0.9, Color(0.02, 0.02, 0.1, 0.55))
+		var rr := rad + 3.0 * s
+		draw_arc(c, rr, 0.0, TAU, 48, Color(0.0, 0.0, 0.0, 0.45), 4.3 * s, true)
+		if ratio > 0.005:
+			draw_arc(c, rr, -PI * 0.5, -PI * 0.5 + TAU * ratio, 64, Color("ffd34d"), 4.3 * s, true)
+		if secs > 0.0:
+			var font := MockFonts.font("Fredoka", 700)
+			var fs := roundi(13.0 * s)
+			var txt := "%d" % ceili(secs)
+			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var p := c + Vector2(-tw * 0.5, fs * 0.36)
+			draw_string_outline(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, roundi(3.0 * s), Color(0, 0, 0, 0.7))
+			draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)

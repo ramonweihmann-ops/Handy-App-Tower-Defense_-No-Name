@@ -21,6 +21,8 @@ const DESC_PLAIN_Y := 446.5
 const DESC_X := 42.5
 const DESC_W := 305.0
 const HINT_Y := 606.0
+## Knopf „Maximales Level“ zwischen Hinweis und großem Knopf
+const MAX_RECT := Rect2(62, 590, 266, 32)
 
 const C_CHIP := "#cfc8f0"
 const C_ROW := "#e8e2ff"
@@ -34,6 +36,7 @@ var _layer: Layer
 var _content: BigContent
 var _lock: TextureRect
 var _pic: TextureRect
+var _max: MaxLevelButton
 
 
 func _init(m: MainMenu, building: String, backdrop: Texture2D = null) -> void:
@@ -76,6 +79,12 @@ func _ready() -> void:
 		_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		big.add_child(_content)
+	# „Maximales Level“ über dem großen Knopf (Wunsch 15.12.2026), nur wenn gebaut und noch nicht ganz ausgebaut
+	if str(action()["kind"]) == "upgrade":
+		_max = MaxLevelButton.new()
+		_max.long_label = true
+		_max.tapped.connect(_max_action)
+		place_at(_max, MAX_RECT, true)
 	BaseTab.copy_nav_badges(self)
 	for item in ["gold", "cards", "energy", "gems", "stars"]:
 		icon_tex(item)
@@ -165,6 +174,10 @@ func bind() -> void:
 		_layer.queue_redraw()
 	if _content:
 		_content.refresh()
+	if _max:
+		_max.set_plan(Save.base_max_plan(id))
+		# wartet das Gebäude auf die Kommandozentrale, steht dort schon der Hinweis
+		_max.visible = hint() == ""
 
 
 func refresh_top() -> void:
@@ -273,6 +286,21 @@ func _main_action() -> void:
 			elif Save.base_upgrade(id):
 				menu.celebrate("camp", "%s auf Stufe %d!" % [d["name"], Save.base_level(id)])
 				_changed(true)
+
+
+## „Maximales Level“: alle Stufen, die Gold und Sterne gerade hergeben, auf einmal. Geht keine, erklärt
+## der große Knopf, warum (fehlendes Gold, Sterne oder Kommandozentrale).
+func _max_action() -> void:
+	var n := Save.base_upgrade_max(id)
+	if n <= 0:
+		if hint() != "":
+			menu.toast(hint())
+		else:
+			_main_action()
+		return
+	var d := BaseData.info(id)
+	menu.celebrate("camp", "%s auf Stufe %d!" % [d["name"], Save.base_level(id)])
+	_changed(true)
 
 
 ## Nach Bauen, Ausbauen, Abholen: Basis neu zeichnen, Fenster neu aufbauen (Zustand kann wechseln)

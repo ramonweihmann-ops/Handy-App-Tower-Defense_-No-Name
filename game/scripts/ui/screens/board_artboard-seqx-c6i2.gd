@@ -94,6 +94,9 @@ const VIEW_SIZE := 300.0
 
 var hero := ""
 var _info: InfoLayer
+var _max: MaxLevelButton
+## Knopf „Maximales Level“ rechts neben dem Reiter „STUFE“ (Mockup-Punkte)
+const MAX_RECT := Rect2(262, 570, 106, 28)
 var _view3d: HeroView3D
 ## Gemaltes Porträt (ChatGPT, Vorlage_Raw/Champion_Portraets_v1 und _v2) statt der 3D-Figur, wo es eines gibt:
 ## ui/portraits/<id>.webp, schon auf das Motiv zugeschnitten. Unterkante auf der Standlinie (Podest).
@@ -228,6 +231,9 @@ func bind() -> void:
 		for t in up.texts():
 			hide_text(int(t["i"]))
 		up.modulate = Color.WHITE if Save.can_level_hero(hero) or lvl >= MetaData.HERO_MAX_LEVEL else Color(0.82, 0.82, 0.88)
+	if _max:
+		_max.set_plan(Save.hero_max_plan(hero))
+		_max.visible = lvl < MetaData.HERO_MAX_LEVEL
 	var order := _order()
 	for on in ["prev", "next"]:
 		var b := _btn(on)
@@ -247,6 +253,10 @@ func _ult_name(id: String) -> String:
 
 ## Zeichnungen auf Knöpfen (wandern beim Antippen mit): Symbole der Fähigkeiten, Aufleveln
 func _decorate() -> void:
+	# „Maximales Level“ rechts neben dem Reiter „STUFE“ (Wunsch 15.12.2026)
+	_max = MaxLevelButton.new()
+	_max.tapped.connect(_level_max)
+	place_at(_max, MAX_RECT, true)
 	for b in buttons():
 		var on := str(b.info.get("on", ""))
 		if on.begins_with("pick_") or on == "levelUp":
@@ -512,6 +522,16 @@ func handle(b: Dictionary) -> bool:
 	return false
 
 
+## „Maximales Level“: alle Stufen, die Karten, Gold und Kommandozentrale gerade erlauben, auf einmal.
+## Geht keine, erklärt der normale Aufleveln-Weg, woran es fehlt.
+func _level_max() -> void:
+	if int(Save.hero_max_plan(hero)["levels"]) <= 0:
+		_level_up()
+		return
+	Save.level_hero_max(hero)
+	_show_leveled()
+
+
 func _level_up() -> void:
 	var lvl := Save.hero_level(hero)
 	if lvl >= MetaData.HERO_MAX_LEVEL:
@@ -530,6 +550,11 @@ func _level_up() -> void:
 		return
 	if not Save.level_hero(hero):
 		return
+	_show_leveled()
+
+
+## Nach dem Aufleveln: Ton, neue Werte und kurz „Stufe n“ über dem Helden
+func _show_leveled() -> void:
 	Sfx.play("levelup")
 	refresh()
 	if is_instance_valid(_level_view):

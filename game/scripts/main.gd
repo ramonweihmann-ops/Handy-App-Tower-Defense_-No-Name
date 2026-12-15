@@ -336,6 +336,8 @@ func _parse_args() -> void:
 			var mc: Node = load("res://tests/music_check.gd").new()
 			mc.set("main", self)
 			add_child.call_deferred(mc)
+		elif arg == "--maxcheck":
+			add_child.call_deferred(load("res://tests/max_level_check.gd").new())
 		elif arg == "--zellencheck":
 			var zc: Node = load("res://tests/cells_check.gd").new()
 			add_child.call_deferred(zc)
@@ -823,7 +825,7 @@ func _update_boosters(delta: float) -> void:
 		var id := _boosters[i]
 		var full := MetaData.booster_cd(id, Save.booster_level(id)) * (1.0 - float(bonus.get("booster_cd", 0.0)))
 		_booster_cd[i] = maxf(0.0, _booster_cd[i] - delta)
-		hud.set_booster_ready(i, 1.0 - _booster_cd[i] / full)
+		hud.set_booster_ready(i, 1.0 - _booster_cd[i] / full, _booster_cd[i])
 
 
 func _use_booster(i: int) -> void:
@@ -1020,7 +1022,13 @@ func _process(delta: float) -> void:
 					# Gebäudefenster fürs Bild: bau:<id>, gebaut mit halbvollem Lager (bau:<id>:leer = noch nicht gebaut)
 					Save.data["max_level"] = 20
 					var bid2 := parts[2].get_slice(":", 1)
-					if parts[2].get_slice_count(":") < 3:
+					if parts[2].get_slice(":", 2) == "reich":
+						# bau:<id>:reich = viel Gold und Sterne, Kommandozentrale auf 12 (Knopf „Maximales Level“)
+						Save.base()["01"] = {"level": 12, "stock": 0.0, "time": Time.get_unix_time_from_system()}
+						Save.base()[bid2] = {"level": 2, "stock": 3.0, "time": Time.get_unix_time_from_system()}
+						Save.data["gold"] = 9000
+						Save.data["stars"] = 40
+					elif parts[2].get_slice_count(":") < 3:
 						Save.base()[bid2] = {"level": 2, "stock": 3.0, "time": Time.get_unix_time_from_system()}
 					menu.show_tab(parts[1])
 					menu.open_building(bid2)
@@ -1062,9 +1070,21 @@ func _process(delta: float) -> void:
 					# Fähigkeiten-Fenster dazu: aufleveln:volta:supe (Superfähigkeit), :kett oder :luft (Kampfkarten)
 					menu.show_tab(parts[1])
 					HeroBoard.start_hero = parts[2].get_slice(":", 1)
+					if parts[2].get_slice(":", 2) == "reich":
+						# aufleveln:<held>:reich = Karten, Gold und Kommandozentrale für den Knopf „Maximales Level“
+						Save.base()["01"] = {"level": 6, "stock": 0.0, "time": Time.get_unix_time_from_system()}
+						Save.data["heroes"][HeroBoard.start_hero]["cards"] = 120
+						Save.data["gold"] = 5000
 					menu.open_board("Artboard-seqx-c6i2.dc.html")
-					if parts[2].get_slice_count(":") > 2:
+					if parts[2].get_slice_count(":") > 2 and parts[2].get_slice(":", 2) != "reich":
 						(menu._boards[-1] as HeroBoard)._open_skill(parts[2].get_slice(":", 2))
+				elif parts.size() > 2 and parts[2].begins_with("talentinfo:"):
+					# Talent-Fenster fürs Bild, z. B. --menushot=bild.png,upgrades,talentinfo:schnelllader:3
+					var tid := parts[2].get_slice(":", 1)
+					Save.data["talents"][tid] = int(parts[2].get_slice(":", 2))
+					menu.sub_tab["upgrades"] = "talente"
+					menu.show_tab(parts[1])
+					(menu._mock as UpgradesTab).open_talent_info(tid)
 				elif parts.size() > 2 and parts[2].begins_with("held:"):
 					menu.show_tab(parts[1])
 					HeroLockBoard.hero = parts[2].get_slice(":", 1)
@@ -1630,7 +1650,8 @@ func _open_card_pick() -> void:
 	if _autotest:
 		_on_card_picked(_auto_choose(cards))
 		return
-	Sfx.play("levelup", 0.0)
+	# nur ein kleiner Ping, keine Fanfare (Wunsch 15.12.2026)
+	Sfx.play("ping")
 	var pick := CardPick.new(cards, _card_wave)
 	pick.picked.connect(_on_card_picked)
 	_set_screen(pick)

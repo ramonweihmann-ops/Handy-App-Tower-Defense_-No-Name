@@ -6,7 +6,7 @@ extends Node
 
 const SOUNDS := ["shot", "shot_light", "shot_heavy", "launch", "boom", "zap", "frost", "flame",
 	"pop", "clack", "ding", "spring", "click", "whoosh", "levelup", "win", "reward", "lose", "bark",
-	"shot_tesla", "shot_beam", "shot_gravity", "shot_petal", "shot_chain"]
+	"shot_tesla", "shot_beam", "shot_gravity", "shot_petal", "shot_chain", "ping"]
 ## Mindestabstand in Sekunden zwischen zwei gleichen Tönen.
 const GAP := {"shot": 0.07, "shot_light": 0.06, "shot_heavy": 0.12, "launch": 0.15, "boom": 0.09,
 	"zap": 0.1, "frost": 0.12, "flame": 0.18, "pop": 0.05, "clack": 0.04, "ding": 0.06,
@@ -17,8 +17,12 @@ const VOLUME := {"shot": -14.0, "shot_light": -15.0, "shot_heavy": -11.0, "launc
 	"boom": -9.0, "zap": -13.0, "frost": -13.0, "flame": -15.0, "pop": -12.0, "clack": -20.0,
 	"ding": -14.0, "spring": -9.0, "click": -10.0, "whoosh": -9.0, "levelup": -6.0, "win": -5.0,
 	"reward": -8.0, "lose": -5.0, "bark": -11.0, "shot_tesla": -13.0, "shot_beam": -13.0,
-	"shot_gravity": -12.0, "shot_petal": -12.0, "shot_chain": -12.0}
+	"shot_gravity": -12.0, "shot_petal": -12.0, "shot_chain": -12.0, "ping": -13.0}
 const POOL := 10
+## Belohnungs- und Fanfarentöne klingen immer gleich (keine gestreute Tonhöhe, Wunsch 15.12.2026: beim
+## schnellen Antippen klang „levelup“ mal tiefer). Ein neuer Ton desselben Namens beendet den vorigen,
+## statt sich darüberzulegen: gestapelte Fanfaren klingen dumpf.
+const STEADY := ["reward", "levelup", "ding", "win", "lose", "ping"]
 ## Längere Melodien: senken die Musik kurz ab und zählen nicht zu den Kampftönen.
 const MELODIES := ["win", "lose", "reward"]
 ## Zwei Musiktitel: ruhig im Menü (auch Ergebnis-Bildschirm), treibend im Kampf.
@@ -133,7 +137,7 @@ func music_on() -> bool:
 	return not _silent() and bool(Save.data.get("music", true))
 
 
-## Spielt einen kurzen Ton; pitch_var streut die Tonhöhe leicht, damit es lebendig klingt.
+## Spielt einen kurzen Ton; pitch_var streut die Tonhöhe leicht, damit es lebendig klingt (nicht bei STEADY).
 func play(name: String, pitch_var: float = 0.08, volume: float = 0.0) -> void:
 	if not sound_on() or not _streams.has(name):
 		return
@@ -147,12 +151,24 @@ func play(name: String, pitch_var: float = 0.08, volume: float = 0.0) -> void:
 	_last[name] = _time
 	var p := _players[_next]
 	_next = (_next + 1) % POOL
+	var steady := name in STEADY
+	if steady:
+		for q in _players:
+			if q.playing and q.stream == _streams[name]:
+				q.stop()
 	p.stream = _streams[name]
 	p.volume_db = float(VOLUME.get(name, -10.0)) + volume
-	p.pitch_scale = 1.0 + Fx.vis_rng.randf_range(-pitch_var, pitch_var)
+	p.pitch_scale = pitch_for(name, pitch_var)
 	p.play()
 	if name in MELODIES:
 		_duck()
+
+
+## Tonhöhe eines Tons: Belohnungen und Fanfaren (STEADY) immer 1.0, alles andere leicht gestreut.
+func pitch_for(name: String, pitch_var: float) -> float:
+	if name in STEADY:
+		return 1.0
+	return 1.0 + Fx.vis_rng.randf_range(-pitch_var, pitch_var)
 
 
 ## Welcher Titel laufen soll: "menu" oder "battle". Wechselt mit weichem Überblenden.
