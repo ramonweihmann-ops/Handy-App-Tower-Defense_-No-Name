@@ -35,11 +35,11 @@ jobs:
         # bash mit pipefail: ein Fehler vor „| tee“ lässt den Lauf scheitern (sonst bleibt er trotz FEHLER grün)
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Godot aus dem Zwischenspeicher
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/godot
@@ -100,7 +100,7 @@ jobs:
 
       - name: Protokoll bei Fehlern ablegen
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ios-bau-protokoll
           path: |
