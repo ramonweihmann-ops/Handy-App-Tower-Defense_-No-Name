@@ -24,10 +24,10 @@ Schritt (Online-Modus im Spiel).
 |---|---|
 | Docker Desktop | kostenlos für private Nutzung und kleine Firmen (unter 250 Mitarbeitende und unter 10 Mio. $ Umsatz) |
 | Cloudflare Tunnel | kostenlos |
-| Eigene Domain bei Cloudflare | vorhanden: `rwtesting-environment.de` (für den Pilot freigegeben am 03.12.2026), keine zusätzlichen Kosten |
+| Eigene Domain bei Cloudflare | vorhanden: `fontaro-software.de` (Firmendomain, seit 15.12.2026), keine zusätzlichen Kosten |
 | Strom Mini-PC | etwa 3–4 € im Monat (läuft ohnehin) |
 
-Adresse des Servers: **`https://spiel.rwtesting-environment.de`**. Ohne eigene Domain gäbe es bei Cloudflare nur
+Adresse des Servers: **`https://spiel.fontaro-software.de`**. Ohne eigene Domain gäbe es bei Cloudflare nur
 Probe-Adressen, die sich bei jedem Start ändern; für das Spiel taugt
 das nicht.
 
@@ -35,37 +35,88 @@ das nicht.
 
 ### 1. Docker Desktop
 
-1. Docker Desktop für Windows installieren (docker.com → Docker Desktop). Bei der Installation „WSL 2“ verwenden.
-2. In Docker Desktop unter *Settings → General* „Start Docker Desktop when you sign in to your computer“ einschalten.
-3. Damit der Server nach einem Windows-Neustart (Updates) von selbst wieder läuft, muss sich Windows automatisch
+1. Docker Desktop für Windows herunterladen (docker.com → Docker Desktop → *Download for Windows – AMD64*).
+2. Die Installation **als Administrator** starten: Rechtsklick auf `Docker Desktop Installer.exe` → *Als
+   Administrator ausführen*. Im Installer **„All-users installation“** wählen und „Use WSL 2“ angehakt lassen.
+   Nur so darf der Installer die Windows-Funktion „VM-Plattform“ (Virtual Machine Platform) einschalten, die
+   Docker braucht. Danach Windows neu starten.
+   - Meldet der Installer trotzdem *„Virtual Machine Platform … is not enabled“*: PowerShell **als Administrator**
+     öffnen (Windows-Taste, `PowerShell` tippen, *Als Administrator ausführen*), `wsl --install` eingeben, warten bis
+     „Der angeforderte Vorgang wurde erfolgreich abgeschlossen“ kommt, Windows neu starten, Installer erneut starten.
+3. Docker Desktop öffnen. Die Anmeldung bei Docker ist nicht nötig („Skip“ bzw. „Continue without signing in“).
+   Unten links muss „Engine running“ stehen.
+4. In Docker Desktop unter *Settings → General* „Start Docker Desktop when you sign in to your computer“ einschalten.
+5. Damit der Server nach einem Windows-Neustart (Updates) von selbst wieder läuft, muss sich Windows automatisch
    anmelden: Windows-Taste, `netplwiz` eingeben, beim Konto den Haken „Benutzer müssen Benutzernamen und Kennwort
    eingeben“ entfernen. (Docker Desktop startet erst nach der Anmeldung.)
 
 ### 2. Code holen
 
-Dafür braucht es Git für Windows (git-scm.com); beim ersten Mal fragt Git nach der Anmeldung bei GitHub. In
-PowerShell, im Ordner, in dem der Server liegen soll (z. B. der freigegebene Ordner „Spieleserver“). Geholt werden
-nur der Server und die Namensregeln, nicht das ganze Spiel:
+Der Server liegt danach in **`C:\Spieleserver\spiel\server`**. Kurzer Pfad ohne Leerzeichen und nicht im
+OneDrive-Ordner, damit OneDrive nicht in die Git-Dateien hineinsynchronisiert.
 
-```powershell
-git clone --filter=blob:none --sparse https://github.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name.git spiel
-cd spiel
-git sparse-checkout set server game/data
-git checkout claude/amazing-hypatia-yl59v4
-cd server
+1. **Git für Windows installieren:** git-scm.com → *Download for Windows* → *Click here to download* (64-bit).
+   Den Installer starten und überall die Vorschläge mit *Next* übernehmen, am Ende *Install*.
+   Das Repository ist öffentlich; eine Anmeldung bei GitHub ist zum Holen nicht nötig.
+2. **PowerShell öffnen** (diesmal normal, nicht als Administrator): Windows-Taste, `PowerShell` tippen, Enter.
+   Prüfen, ob Git da ist: `git --version` zeigt z. B. `git version 2.47…`. (Kommt „nicht erkannt“: PowerShell
+   schließen und neu öffnen.)
+3. **Ordner anlegen und hineinwechseln:**
+
+   ```powershell
+   mkdir C:\Spieleserver
+   cd C:\Spieleserver
+   ```
+
+4. **Nur Server und Namensregeln holen** (nicht das ganze Spiel mit seinen Modellen, das wären über 1 GB):
+
+   ```powershell
+   git clone --filter=blob:none --sparse https://github.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name.git spiel
+   cd spiel
+   git sparse-checkout set server game/data
+   git checkout claude/amazing-hypatia-yl59v4
+   cd server
+   ```
+
+   Was die Zeilen tun: Die erste lädt nur das Verzeichnis des Repositorys in den neuen Ordner `spiel`, die dritte
+   legt fest, dass davon nur `server` und `game/data` auf die Platte kommen, die vierte wählt den Stand mit dem
+   Server. (Sobald der Server in `main` übernommen ist, statt des Zweigs `git checkout main`.)
+5. **Prüfen:** Die PowerShell steht jetzt in `C:\Spieleserver\spiel\server`. `dir` zeigt unter anderem
+   `docker-compose.yml`, `Dockerfile`, `.env.beispiel` und den Ordner `src`.
+
+Alle weiteren Befehle laufen in diesem Ordner. Später wieder hinkommen: PowerShell öffnen,
+`cd C:\Spieleserver\spiel\server`.
+
+Ordnerübersicht:
+
+```
+C:\Spieleserver\
+└── spiel\                ← Kopie aus GitHub (nur die zwei Ordner)
+    ├── game\data\        ← Namensregeln, die der Server mitbenutzt
+    └── server\           ← hier laufen alle Befehle
+        └── .env          ← eure Geheimnisse (Schritt 4, nur auf dem Mini-PC)
+D:\Sicherung\Spieleserver\   ← nächtliche Sicherungen (Schritt 4)
 ```
 
-(Sobald der Server in `main` übernommen ist, statt des Zweigs `git checkout main`.)
+Die Datenbank selbst liegt nicht in diesem Ordner, sondern in einem Docker-Speicher („spieldaten“), den Docker beim
+ersten Start selbst anlegt.
 
 ### 3. Cloudflare Tunnel anlegen
 
-1. Bei Cloudflare anmelden (das Konto, in dem `rwtesting-environment.de` eingetragen ist).
+1. Bei Cloudflare anmelden. Die Domain `fontaro-software.de` muss im Cloudflare-Konto stehen (*Websites*). Steht sie
+   dort noch nicht: *Add a domain* → `fontaro-software.de` → Tarif *Free* → Cloudflare nennt zwei Nameserver; diese
+   beim Anbieter, bei dem die Domain gekauft wurde, als Nameserver eintragen. Bis Cloudflare „Active“ meldet, dauert
+   es meist unter einer Stunde.
+   **Vorher prüfen:** Cloudflare übernimmt beim Hinzufügen die bestehenden DNS-Einträge. In der angezeigten Liste
+   müssen die Einträge für die Webseite (`A`/`CNAME` für `fontaro-software.de` und `www`) und für E-Mail (`MX`, dazu
+   `TXT` mit SPF/DKIM) stehen, sonst sind Webseite oder Postfach nach dem Umstellen kurz weg. Im Zweifel die Liste
+   beim bisherigen Anbieter daneben legen und vergleichen.
 2. *Zero Trust → Networks → Tunnels → Create a tunnel* → Art „Cloudflared“ → Name `spieleserver`.
 3. Bei „Install connector“ die Umgebung *Docker* wählen. Angezeigt wird ein Befehl mit `--token eyJ…`: nur den
    langen Teil nach `--token` kopieren (das ist der `TUNNEL_TOKEN` für Schritt 4). Den Befehl selbst nicht ausführen.
 4. Weiter zu *Public Hostname* (heißt je nach Stand auch *Published application routes*): Subdomain `spiel`, Domain
-   `rwtesting-environment.de`, Typ `HTTP`, Adresse `spieleserver:8080`. Speichern. Cloudflare legt den Eintrag
-   `spiel.rwtesting-environment.de` selbst an.
+   `fontaro-software.de`, Typ `HTTP`, Adresse `spieleserver:8080`. Speichern. Cloudflare legt den Eintrag
+   `spiel.fontaro-software.de` selbst an.
 
 Die Bezeichnungen bei Cloudflare ändern sich gelegentlich ein wenig; gemeint ist immer: Tunnel anlegen, Token
 kopieren, öffentliche Adresse auf `http://spieleserver:8080` zeigen lassen. WebSockets sind bei Cloudflare von
@@ -102,7 +153,7 @@ docker compose up -d --build
 ```powershell
 docker compose ps
 curl.exe http://127.0.0.1:8080/api/status
-curl.exe https://spiel.rwtesting-environment.de/api/status
+curl.exe https://spiel.fontaro-software.de/api/status
 ```
 
 Beide Adressen antworten mit `{"ok":true,…}`. `docker compose ps` zeigt beim Spieleserver „healthy“.
@@ -142,13 +193,13 @@ neueste Sicherung einspielen lässt (zum Beispiel auf einem zweiten Rechner mit 
 Melden drei verschiedene Spieler denselben Namen, bekommt der Spieler bis zur Prüfung einen Zufallsnamen. Liste:
 
 ```powershell
-curl.exe -H "Authorization: Bearer DEIN_ADMIN_TOKEN" https://spiel.rwtesting-environment.de/api/admin/reviews
+curl.exe -H "Authorization: Bearer DEIN_ADMIN_TOKEN" https://spiel.fontaro-software.de/api/admin/reviews
 ```
 
 Entscheiden (`approve` = Name ist in Ordnung und kommt zurück, `block` = Name bleibt gesperrt, auch für alle anderen):
 
 ```powershell
-curl.exe -X POST -H "Authorization: Bearer DEIN_ADMIN_TOKEN" -H "content-type: application/json" -d "{\"decision\":\"block\"}" https://spiel.rwtesting-environment.de/api/admin/reviews/KENNUNG
+curl.exe -X POST -H "Authorization: Bearer DEIN_ADMIN_TOKEN" -H "content-type: application/json" -d "{\"decision\":\"block\"}" https://spiel.fontaro-software.de/api/admin/reviews/KENNUNG
 ```
 
 ## Einstellungen

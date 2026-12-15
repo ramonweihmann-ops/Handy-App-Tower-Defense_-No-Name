@@ -342,8 +342,8 @@ in Docker zusammen mit dem Cloudflare Tunnel (`server/docker-compose.yml`).
 - **Prüfung:** 32 Tests (`server/test/`, in `scripts/test.sh`): dieselben Regeln wie im Spiel (liest die
   GDScript-Dateien), Schnittstelle, Kampf mit echten WebSocket-Verbindungen, Sicherung. Im Docker-Container
   ausprobiert: Bauen, Start, Sicherung, Einspielen, ganzer Kampf mit Computergegnern.
-- **Adresse:** `https://spiel.rwtesting-environment.de` (Domain des Nutzers bei Cloudflare, für den Pilot
-  freigegeben am 03.12.2026; keine zusätzlichen Kosten). Der Tunnel braucht eine eigene Domain für eine feste Adresse.
+- **Adresse:** `https://spiel.fontaro-software.de` (Firmendomain bei Cloudflare, seit 15.12.2026; keine
+  zusätzlichen Kosten). Der Tunnel braucht eine eigene Domain für eine feste Adresse.
 - Offen: Das Spiel spricht noch nicht mit dem Server (Online-Modus im Spiel ist der nächste Schritt).
 
 **Rechtliches (vor dem Start mit echten Spielern):** Spielernamen und Ergebnisse sind personenbezogene Daten →
