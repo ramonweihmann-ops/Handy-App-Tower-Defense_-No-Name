@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cthho3ubtqto6"
-path="res://.godot/imported/glitzer_brecher_Gegner_Farbe.png-55883c0cac53c554c973bd706fd1a32e.ctex"
+uid="uid://xd6j27ujffl"
+path="res://.godot/imported/frost_schleimling_Image_0.png-5fc4b968a68f7d475a7fac53d708b3b3.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "c9e208633b40af2e350e5c4cc497427a"
+"md5": "076a2dc431ad4aff3a9d6525c79bccb6"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/monster/glitzer_brecher_Gegner_Farbe.png"
-dest_files=["res://.godot/imported/glitzer_brecher_Gegner_Farbe.png-55883c0cac53c554c973bd706fd1a32e.ctex"]
+source_file="res://models/enemies_v2/monster/frost_schleimling_Image_0.png"
+dest_files=["res://.godot/imported/frost_schleimling_Image_0.png-5fc4b968a68f7d475a7fac53d708b3b3.ctex"]
 
 [params]
 

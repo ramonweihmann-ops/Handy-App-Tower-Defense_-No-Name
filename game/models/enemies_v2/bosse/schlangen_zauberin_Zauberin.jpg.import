@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bo6c7k8grexx8"
-path="res://.godot/imported/schleimmutter_krone_Schleim_Farbe.png-c5b6875c2227cfaf791c29bc4156ce85.ctex"
+uid="uid://blenvk7aq71nh"
+path="res://.godot/imported/schlangen_zauberin_Zauberin.jpg-37bd064849c37d107794a4d9eb072668.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "df076396470ae9b47b8222ca4fece219"
+"md5": "f85d280c1b62c1387c072b75d47e76bc"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/schleimmutter_krone_Schleim_Farbe.png"
-dest_files=["res://.godot/imported/schleimmutter_krone_Schleim_Farbe.png-c5b6875c2227cfaf791c29bc4156ce85.ctex"]
+source_file="res://models/enemies_v2/bosse/schlangen_zauberin_Zauberin.jpg"
+dest_files=["res://.godot/imported/schlangen_zauberin_Zauberin.jpg-37bd064849c37d107794a4d9eb072668.ctex"]
 
 [params]
 

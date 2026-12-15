@@ -55,7 +55,7 @@ Farben im Workbench-Render wirken etwas dunkler und weniger satt als im Entwurf.
 
 Stand danach: 731 Credits (abgefragt 15.12.).
 
-## Spielfassungen mit Skelett (Ordner `spiel/`, noch nicht im Spiel)
+## Spielfassungen mit Skelett (Ordner `spiel/`, im Spiel seit 15.12.2026)
 
 Alle mit den Bewegungen `Walk` und `Attack` (Schleife), wie das Spiel sie erwartet, und auf ihr Budget verkleinert
 (`tools/modelle_verkleinern.py`). Bilder: `bewegung_monster.png`, `bewegung_zweibeiner_bosse.png` (je 4 × Gehen, 4 × Angriff).
@@ -86,8 +86,13 @@ Nähte, verkleinert auf 14.000, glättet abstehende Punkte, wickelt mit xatlas n
 Angriff vorn, Angriff seitlich). Gelernt: Blenders Backen lieferte nur Schwarz; gezieltes Sparen am Schwanzring
 machte den Ring fleckig.
 
-## Nächste Schritte (Claude)
+## Im Spiel (15.12.2026)
 
-- Eigene Skelette und Bewegungen für alle Nicht-Zweibeiner, Zweibeiner-Clips prüfen und anpassen.
-- Auf das Budget reduzieren: Monster 5.000–9.000 Dreiecke, Bosse 14.000.
-- Spielbilder machen, dem Nutzer zeigen und erst nach Freigabe einbauen.
+Der Nutzer hat nach dem Vergleich „Monster alt gegen neu“ alle 14 freigegeben („ja, bau alle neuen Monster und Bosse
+ins Spiel ein“). Die GLBs aus `spiel/` liegen unter `game/models/enemies_v2/` (Schleimling, Panzerkäfer),
+`…/monster/` und `…/bosse/`; Höhen in `game/scripts/battle/models.gd`, Porträts `game/ui/bosse/welt_01, 16, 17, 31, 32`.
+Einzelheiten: `docs/MONSTER_EINBAU.md`, Abschnitt „Monster und Bosse v8“.
+
+Beim Einbau korrigiert: `glitzer_krabbler`, `glitzer_brecher` und `edelstein_golem` trugen das Zentimeter-Skelett der
+Meshy-API (`Armature` Maßstab 0,01); Godot zeigte sie verzerrt. Die Dateien in `spiel/` sind mit
+`werkzeug/skelett_masstab.py` umgerechnet (Maßstab 1, Bewegungen unverändert).

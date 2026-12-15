@@ -50,14 +50,14 @@ const GUN_LENGTH := {"guns/Revolver": 0.42, "guns/AK": 0.78, "guns/RocketLaunche
 ## stride: Tempo, bei dem die Laufbewegung ohne Rutschen passt, in Körperhöhen pro Sekunde (nur neue
 ## Modelle, gemessen in Blender). Dann läuft die Bewegung so schnell wie der Gegner wirklich ist.
 const ENEMIES := {
-	# Comic-Schleimling (tools/monsters/build_schleim.py), freigegeben 04.11.2026; breiter als hoch,
-	# daher Höhe so, dass er so breit ist wie die bisherige Figur
-	"schleimling": {"file": "enemies_v2/schleimling", "height": 0.85, "walk": "Walk", "attack": "Attack", "v2": true, "stride": 0.62},
+	# Comic-Schleimling, seit 15.12.2026 Meshy v8 (tools/monsters/build_schleim.py, Vorlage_Raw/Monster_Roh/Modelltests_v8);
+	# höher als breit, Höhe so, dass er im Kampf etwa so groß wirkt wie die Figur vom 04.11.2026
+	"schleimling": {"file": "enemies_v2/schleimling", "height": 1.05, "walk": "Walk", "attack": "Attack", "v2": true, "stride": 0.62},
 	# Comic-Tentakler (tools/monsters/build_tentakler.py), freigegeben 03.11.2026
 	"tentakler": {"file": "enemies_v2/tentakler", "height": 1.2, "walk": "Fly", "attack": "Attack", "lift": 0.45, "v2": true},
-	# Comic-Panzerkäfer (tools/monsters/build_panzerkaefer.py), freigegeben 03.11.2026; flach und breit,
+	# Comic-Panzerkäfer, seit 15.12.2026 Meshy v8 (tools/monsters/build_v8.py kaefer, sechs Beine); flach und breit,
 	# daher geringere Höhe; Schrittlänge 0,075 je 0,8 s bei 0,416 hohem Rohmodell
-	"panzerkaefer": {"file": "enemies_v2/panzerkaefer", "height": 0.85, "walk": "Walk", "attack": "Attack", "v2": true, "stride": 0.23},
+	"panzerkaefer": {"file": "enemies_v2/panzerkaefer", "height": 0.95, "walk": "Walk", "attack": "Attack", "v2": true, "stride": 0.23},
 	# Comic-Schleimmutter (Boss, tools/monsters/build_schleim.py), freigegeben 04.11.2026; Höhe nach Breite wie oben
 	"schleimmutter": {"file": "enemies_v2/schleimmutter", "height": 1.45, "walk": "Walk", "attack": "Attack", "v2": true, "stride": 0.6},
 	# Comic-Krabbler (tools/monsters/build_zweibeiner.py), freigegeben 04.11.2026
@@ -106,7 +106,7 @@ static func enemy(kind: String, look := "") -> Dictionary:
 ## Abweichende Maße der Bosse und Monster mit eigenem Körper (Höhe, Schweben, Schrittlänge des Grundmodells).
 ## Monster: Höhe so, dass der Körper so groß bleibt wie beim Grundmodell (Höhe Grundart × Modellhöhe neu / alt).
 const LOOK_DATA := {
-	"schleimmutter_krone": {"height": 1.6},
+	"schleimmutter_krone": {"height": 2.45},
 	"frost_yeti": {"height": 2.7, "stride": 0.58},
 	"gift_kroete": {"height": 2.2},   # Meshy v7 (15.12.2026): mit Pilzen höher als breit, so breit wie die alte Kröte
 	"magma_golem": {"height": 3.3},
@@ -114,13 +114,13 @@ const LOOK_DATA := {
 	"nebel_geist": {"height": 2.1, "lift": 0.3},
 	"schatten_wesen": {"height": 3.2},
 	"kristall_riese": {"height": 3.2},
-	"frost_schleimling": {"height": 1.0},
+	"frost_schleimling": {"height": 1.13},
 	"frost_tentakler": {"height": 1.21},
 	"frost_panzerkaefer": {"height": 1.16},
 	"lava_krabbler": {"height": 1.51},
 	"lava_zombie": {"height": 1.68},
 	"lava_brecher": {"height": 2.04},
-	"gift_schleimling": {"height": 0.55},
+	"gift_schleimling": {"height": 0.68},
 	"gift_zombie": {"height": 1.54},
 	"gift_panzerkaefer": {"height": 1.39},
 	"kristall_krabbler": {"height": 1.69},
@@ -129,7 +129,7 @@ const LOOK_DATA := {
 	"sand_krabbler": {"height": 1.45},
 	"sand_zombie": {"height": 1.6},
 	"sand_panzerkaefer": {"height": 1.16},
-	"nebel_schleimling": {"height": 0.94, "lift": 0.2},
+	"nebel_schleimling": {"height": 0.83, "lift": 0.2},
 	"nebel_tentakler": {"height": 1.2},
 	"nebel_brecher": {"height": 2.23},
 	"schatten_krabbler": {"height": 1.59},
@@ -145,10 +145,10 @@ const LOOK_DATA := {
 	"rosen_schleimling": {"height": 0.6, "lift": 0.15},
 	"rosen_zombie": {"height": 1.75},
 	"rosen_panzerkaefer": {"height": 0.91},
-	"glitzer_krabbler": {"height": 1.6},
+	"glitzer_krabbler": {"height": 1.65},
 	"glitzer_tentakler": {"height": 1.2},
-	"glitzer_brecher": {"height": 2.26},
-	"sturm_schleimling": {"height": 1.03},
+	"glitzer_brecher": {"height": 2.05},
+	"sturm_schleimling": {"height": 0.86},
 	"sturm_tentakler": {"height": 1.23},
 	"sturm_brecher": {"height": 2.25},
 	"blitz_krabbler": {"height": 1.68},
@@ -156,10 +156,10 @@ const LOOK_DATA := {
 	"blitz_panzerkaefer": {"height": 1.39},
 	"juwelen_schnecke": {"height": 2.45},
 	# Schlangen (Vorlagen vom 26.11.2026, noch keiner Welt zugeordnet): als Boss deutlich größer als die Monster der Welt
-	"schlangen_koenigin": {"height": 3.0},
+	"schlangen_koenigin": {"height": 2.75},
 	# Schlangennest (tools/monster/schlangennest.py): Schlüpfling etwa so groß wie der Kopf der Königin, Haubenflatterer
 	# etwas größer, Schuppenpanzer niedrig und breit
-	"nest_schleimling": {"height": 1.15},
+	"nest_schleimling": {"height": 1.39},
 	"nest_tentakler": {"height": 1.5},
 	"nest_panzerkaefer": {"height": 1.05},
 	# Thron der Zauberin (tools/monster/zauberthron.py): Haubenwicht etwa ein Drittel so hoch wie die Zauberin,
@@ -181,9 +181,9 @@ const LOOK_DATA := {
 	"schlund_fluegler": {"height": 1.3, "walk": "Fly", "lift": 0.45},
 	"schlund_panzer": {"height": 1.15, "walk": "Walk", "stride": 0.23},
 	"schlund_waechter": {"height": 3.5, "walk": "Walk", "stride": 0.58},
-	"schlangen_zauberin": {"height": 3.4},
-	"edelstein_golem": {"height": 3.3},
-	"sturm_wolke": {"height": 2.9, "lift": 0.5},
+	"schlangen_zauberin": {"height": 3.35},
+	"edelstein_golem": {"height": 3.6},
+	"sturm_wolke": {"height": 2.85, "lift": 0.5},
 	"donner_riese": {"height": 3.4},
 	"schrott_krabbler": {"height": 1.45},
 	"schrott_zombie": {"height": 1.6},

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dc07furhb6di8"
-path="res://.godot/imported/frost_schleimling_KnaeuelFell_Farbe.png-56baa998460625ea52ff751a038e599e.ctex"
+uid="uid://co8nmd7s43hrm"
+path="res://.godot/imported/glitzer_krabbler_Image_0.png-fc7427190447fb037c6679d8fbdd18a2.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "06f39db2c1f27b61f1fb823143cf3e6e"
+"md5": "4303f9157a428066fd6b9e5b12fc3850"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/monster/frost_schleimling_KnaeuelFell_Farbe.png"
-dest_files=["res://.godot/imported/frost_schleimling_KnaeuelFell_Farbe.png-56baa998460625ea52ff751a038e599e.ctex"]
+source_file="res://models/enemies_v2/monster/glitzer_krabbler_Image_0.png"
+dest_files=["res://.godot/imported/glitzer_krabbler_Image_0.png-fc7427190447fb037c6679d8fbdd18a2.ctex"]
 
 [params]
 

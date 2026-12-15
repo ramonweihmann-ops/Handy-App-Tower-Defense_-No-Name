@@ -278,3 +278,34 @@ Wichtig bei Meshy-Modellen ohne Skelett: Drehung des Elternknotens in das Netz �
 Gruppen `P_*` merken. Höhen in `models.gd`: Giftkröte 2.2 und Pilzriese 4.0 (so groß wie die alten Bosse).
 Porträts: `NUR=5,6,18,24,29,30 python3 tools/boss_portraits.py`; Kristallkäfer mit Ausschnitt (0.75, 0.75, 0.25),
 damit das Gesicht unter den Kristallen zu sehen ist.
+
+## Monster und Bosse v8 (15.12.2026)
+
+Nach dem Vergleich „Monster alt gegen neu“ hat der Nutzer alle 14 neuen Figuren freigegeben („ja, bau alle neuen
+Monster und Bosse ins Spiel ein“). Rohmodelle, Bau und Spielfassungen: `Vorlage_Raw/Monster_Roh/Modelltests_v8`
+(`LIESMICH_CLAUDE.md`, Ordner `spiel/`). Die GLBs ersetzen die bisherigen Dateien gleichen Namens:
+
+| Figur | Datei | Höhe vorher → jetzt |
+|---|---|---|
+| Schleimling (Welt 1, Grundmodell aller eingefärbten Schleimlinge) | `enemies_v2/schleimling.glb` | 0,85 → 1,05 |
+| Panzerkäfer (Welt 1, Grundmodell) | `enemies_v2/panzerkaefer.glb` | 0,85 → 0,95 |
+| Frostknäuel, Giftkaulquappe, Nebelirrlicht, Gewittertropfen, Schlüpfling | `monster/{frost,gift,nebel,sturm,nest}_schleimling.glb` | 1,0 → 1,13 · 0,55 → 0,68 · 0,94 → 0,83 · 1,03 → 0,86 · 1,15 → 1,39 |
+| Glitzerwicht, Goldbrecher | `monster/glitzer_krabbler.glb`, `glitzer_brecher.glb` | 1,6 → 1,65 · 2,26 → 2,05 |
+| Schleimmutter, Sturmwolke, Schlangenkönigin, Schlangenzauberin, Edelsteingolem | `bosse/…` | 1,6 → 2,45 · 2,9 → 2,85 · 3,0 → 2,75 · 3,4 → 3,35 · 3,3 → 3,6 |
+
+- **Höhen:** Das Spiel skaliert auf die Höhe. Die neuen Figuren haben andere Proportionen (die Schleimlinge sind höher
+  als breit, die alte Schleimmutter war doppelt so breit wie hoch). Neue Höhe = alte Höhe × √(Breite/Höhe alt ÷
+  Breite/Höhe neu), damit die Figur im Kampf etwa gleich viel Platz einnimmt; danach im Kampfbild nachgeprüft
+  (Giftkaulquappe etwas größer gesetzt).
+- **Fehler und Regel:** Glitzerwicht, Goldbrecher und Edelsteingolem haben das Skelett aus der Meshy-API. Es ist in
+  Zentimetern gebaut (Knoten `Armature` mit Maßstab 0,01, Knochen ×100). Blender zeigt das richtig, Godot nicht: Im
+  Kampf erschienen riesige blaue Flächen, der Golem fehlte. Behoben, indem der Maßstab in Knochen und Bewegungen
+  übernommen wird (`Armature` Maßstab 1, Ortsschlüssel ×0,01), Skript
+  `Vorlage_Raw/Monster_Roh/Modelltests_v8/werkzeug/skelett_masstab.py`. **Vor dem Einbau prüfen:** Der Knoten
+  `Armature` im GLB darf keinen Maßstab tragen.
+- **Texturen:** Godot packt die eingebettete Textur als `<id>_Image_0.png` (Zauberin `…_Zauberin.jpg`) aus; die alten
+  ausgepackten Texturen sind entfernt. Danach `python3 tools/app_groesse.py setzen` und neu importieren.
+- **Porträts** Welt 1, 16, 17, 31, 32 neu (`NUR=1,16,17,31,32 python3 tools/boss_portraits.py`), Ausschnitt
+  Schleimmutter (1,0, 1,0), Zauberin (0,5, 0,5).
+- **Geprüft:** Kampfbilder vorher/nachher der Monster-Level 3, 13, 23, 38, 78, 83, 153 (`--monster-vorschau`) und der
+  Boss-Level 5, 80, 85, 155, 160 (`--boss-vorschau`), Porträts, `scripts/test.sh`.

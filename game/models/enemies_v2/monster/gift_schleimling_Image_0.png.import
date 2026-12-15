@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byt5vepjsx4tr"
-path="res://.godot/imported/nest_schleimling_Schluepfling_Farbe.jpg-0db95d5f7df0fb67ac7d6a897c0cddde.ctex"
+uid="uid://dq7unrfkncc8o"
+path="res://.godot/imported/gift_schleimling_Image_0.png-b544796be0ad5ef16efb7e07926395ba.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "4f3fa016c690e3931d866e2d4289fac7"
+"md5": "1f372d44896a3ec5fc8064d3cdf85e32"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/monster/nest_schleimling_Schluepfling_Farbe.jpg"
-dest_files=["res://.godot/imported/nest_schleimling_Schluepfling_Farbe.jpg-0db95d5f7df0fb67ac7d6a897c0cddde.ctex"]
+source_file="res://models/enemies_v2/monster/gift_schleimling_Image_0.png"
+dest_files=["res://.godot/imported/gift_schleimling_Image_0.png-b544796be0ad5ef16efb7e07926395ba.ctex"]
 
 [params]
 

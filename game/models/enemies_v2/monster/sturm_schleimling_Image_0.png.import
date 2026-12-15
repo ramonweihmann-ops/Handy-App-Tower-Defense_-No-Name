@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://boxs742fe2yao"
-path="res://.godot/imported/nebel_schleimling_Irrlicht_Farbe.png-79508393c8ba5f6a9fd2c9e1da78aadf.ctex"
+uid="uid://cofkca6sj4l2p"
+path="res://.godot/imported/sturm_schleimling_Image_0.png-03c7611b24e5704e3b6b799eaa7a1e9e.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "8b36f7f9e6015357f7f1857e52f28aa5"
+"md5": "045a15fc5d8d12a4a6608c36c361506c"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/monster/nebel_schleimling_Irrlicht_Farbe.png"
-dest_files=["res://.godot/imported/nebel_schleimling_Irrlicht_Farbe.png-79508393c8ba5f6a9fd2c9e1da78aadf.ctex"]
+source_file="res://models/enemies_v2/monster/sturm_schleimling_Image_0.png"
+dest_files=["res://.godot/imported/sturm_schleimling_Image_0.png-03c7611b24e5704e3b6b799eaa7a1e9e.ctex"]
 
 [params]
 

@@ -21,13 +21,13 @@ OWN_LOOK = {'urwaldriese', 'tiefseekrake'}
 # Ausschnitt der eigenen Boss-Modelle (Kopf und Schultern gut erkennbar). Wahlweise zwei weitere Werte: Ausschnitt nach
 # unten schieben (Anteil der Figurhöhe; Nebelgeist: das Gesicht sitzt tief) und Drehung in Grad (Juwelenschnecke: schräg
 # von der Seite, damit man Haus, Stielaugen und Grinsen zusammen sieht) – Kommentar des Nutzers vom 30.11.2026.
-LOOK_FRAME = {'bosse/schleimmutter_krone': (0.8, 0.8), 'bosse/zombie_koloss': (0.5, 0.5), 'bosse/frost_yeti': (0.55, 0.55),
+LOOK_FRAME = {'bosse/schleimmutter_krone': (1.0, 1.0), 'bosse/zombie_koloss': (0.5, 0.5), 'bosse/frost_yeti': (0.55, 0.55),
               'bosse/magma_golem': (0.6, 0.6), 'bosse/gift_kroete': (1.0, 0.7), 'bosse/kristall_kaefer': (0.75, 0.75, 0.25),
               'bosse/nashorn_krieger': (0.42, 0.45), 'bosse/nebel_geist': (0.85, 0.85, 0.18, 0), 'bosse/schatten_wesen': (0.42, 0.45),
               'bosse/kristall_riese': (0.65, 0.65), 'bosse/juwelen_schnecke': (1.3, 1.3, -0.1, 30), 'bosse/edelstein_golem': (0.55, 0.55),
               'bosse/sturm_wolke': (1.0, 0.75), 'bosse/schrott_koloss': (0.55, 0.55), 'bosse/fabrik_mutter': (1.0, 0.75),
               'bosse/pilz_riese': (0.5, 0.55), 'bosse/schlangen_koenigin': (0.6, 0.6), 'bosse/donner_riese': (0.55, 0.6),
-              'bosse/greifen_waechter': (0.5, 0.5), 'bosse/wolken_eule': (0.95, 0.85), 'bosse/pilz_koenigin': (0.75, 0.85, 0.25, 0), 'bosse/schlangen_zauberin': (0.36, 0.4),
+              'bosse/greifen_waechter': (0.5, 0.5), 'bosse/wolken_eule': (0.95, 0.85), 'bosse/pilz_koenigin': (0.75, 0.85, 0.25, 0), 'bosse/schlangen_zauberin': (0.5, 0.5),
               'bosse/mond_geist': (0.42, 0.42, 0.13, 0, 'kampf'), 'bosse/tempel_koloss': (0.3, 0.3, 0.04, 0, 'kampf'),
               'bosse/schlund_waechter': (0.46, 0.5, 0, 0, 'kampf')}
 D = 171

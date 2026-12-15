@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://blwdaj04bw4gj"
-path="res://.godot/imported/gift_schleimling_KaulquappenHaut_Farbe.png-20365fbfd5523e3730a7ff0b54281f5a.ctex"
+uid="uid://bryuhl5aw3tbj"
+path="res://.godot/imported/nest_schleimling_Image_0.png-ae37d417a2e8e9700fcfad9fd5a74136.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "128713d2c6f2ebf1733beb09e3af1512"
+"md5": "d5b0481e37ababcb2aa747aee6e720e4"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/monster/gift_schleimling_KaulquappenHaut_Farbe.png"
-dest_files=["res://.godot/imported/gift_schleimling_KaulquappenHaut_Farbe.png-20365fbfd5523e3730a7ff0b54281f5a.ctex"]
+source_file="res://models/enemies_v2/monster/nest_schleimling_Image_0.png"
+dest_files=["res://.godot/imported/nest_schleimling_Image_0.png-ae37d417a2e8e9700fcfad9fd5a74136.ctex"]
 
 [params]
 

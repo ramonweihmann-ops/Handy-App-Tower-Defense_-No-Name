@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d04jji5qb70r6"
-path="res://.godot/imported/schlangen_zauberin_Zauberin_Leuchten.jpg-8e077fb8952666531586e27d1f2b8295.ctex"
+uid="uid://nsg27y0nhgy6"
+path="res://.godot/imported/glitzer_brecher_Image_0.png-423d81762654fc8a455ffd7a83c08802.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "42a09a33ff48f7794da880221c4625f7"
+"md5": "cc3e48f096d56191d3333ba42bfb782d"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/schlangen_zauberin_Zauberin_Leuchten.jpg"
-dest_files=["res://.godot/imported/schlangen_zauberin_Zauberin_Leuchten.jpg-8e077fb8952666531586e27d1f2b8295.ctex"]
+source_file="res://models/enemies_v2/monster/glitzer_brecher_Image_0.png"
+dest_files=["res://.godot/imported/glitzer_brecher_Image_0.png-423d81762654fc8a455ffd7a83c08802.ctex"]
 
 [params]
 
@@ -39,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=1024
+process/size_limit=512
 detect_3d/compress_to=1

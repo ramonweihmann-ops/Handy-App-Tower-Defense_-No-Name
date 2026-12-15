@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddcdtw2soj14r"
-path="res://.godot/imported/edelstein_golem_Golemauge_Bild.jpg-89a866feb2a4ec43d14bfc8aa6ef4a2a.ctex"
+uid="uid://byuhptm7rittd"
+path="res://.godot/imported/sturm_wolke_Image_0.png-ddb6d9437e121aa9764d480783b0960e.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "d1e2ac0ac7794d534eac1f08df48ed44"
+"md5": "1be6fc182ba659b5e7959d1cae57eafa"
 }
 
 [deps]
 
-source_file="res://models/enemies_v2/bosse/edelstein_golem_Golemauge_Bild.jpg"
-dest_files=["res://.godot/imported/edelstein_golem_Golemauge_Bild.jpg-89a866feb2a4ec43d14bfc8aa6ef4a2a.ctex"]
+source_file="res://models/enemies_v2/bosse/sturm_wolke_Image_0.png"
+dest_files=["res://.godot/imported/sturm_wolke_Image_0.png-ddb6d9437e121aa9764d480783b0960e.ctex"]
 
 [params]
 
