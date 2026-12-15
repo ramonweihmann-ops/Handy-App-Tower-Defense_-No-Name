@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/main_live_chest_3.webp-03439dc97db68d0737291d
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

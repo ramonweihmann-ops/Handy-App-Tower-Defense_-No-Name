@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/main_btn6.webp-eb6e12c1d1ff3b098611d9faf7c6fb
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

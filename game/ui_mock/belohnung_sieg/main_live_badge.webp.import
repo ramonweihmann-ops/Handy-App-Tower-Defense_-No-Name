@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/main_live_badge.webp-0d7317da55ff67f051d4b11c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

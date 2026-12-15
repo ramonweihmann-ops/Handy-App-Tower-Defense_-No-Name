@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/angebote_btn13.webp-e0cf0526800fa86b85dd6fcef
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

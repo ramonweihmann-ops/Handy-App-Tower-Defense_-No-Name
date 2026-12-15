@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/idle_live_hub.webp-e13d9737196d777bbd315bcd63
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

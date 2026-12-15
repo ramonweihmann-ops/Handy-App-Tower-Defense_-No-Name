@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/ov_skill_bg.webp-3ed2bad485e6c9a37e25b714486e
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.88
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

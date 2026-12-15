@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/idle_btn0.webp-d40a6b696379d72f14b8a0afc51c85
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

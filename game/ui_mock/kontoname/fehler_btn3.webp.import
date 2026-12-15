@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/fehler_btn3.webp-a2725f5dcb2d73c2975210de357e
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

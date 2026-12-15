@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/main_live_map_hero.webp-38f6ffdca46c385dafa1f
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

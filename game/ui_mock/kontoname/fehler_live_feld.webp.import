@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/fehler_live_feld.webp-5b9c7d8964c09e89b61e52a
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -11,7 +11,7 @@ func _aabb(n: Node, xf: Transform3D, acc: Array) -> void:
 		_aabb(c, t, acc)
 
 func _initialize() -> void:
-	for dir in ["heroes", "enemies", "guns"]:
+	for dir in ["enemies", "guns"]:
 		for f in DirAccess.get_files_at("res://models/" + dir):
 			if not f.ends_with(".gltf"):
 				continue

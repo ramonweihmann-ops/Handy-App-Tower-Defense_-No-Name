@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/lager_btn3.webp-69d7b7f2b50f5212a18c050062643
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

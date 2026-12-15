@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/main_live_ic_skull_1.webp-6b096c7386378903aa4
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

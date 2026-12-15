@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/main_live_t7icon_4.webp-0c7fa1a29aeeaee5cdb86
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

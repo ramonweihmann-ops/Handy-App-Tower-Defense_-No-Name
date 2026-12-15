@@ -46,9 +46,14 @@ fehlt und die App nichts abfragt. So sieht man die Play-Ausgabe am Rechner: Star
 
 ## Offen
 
-- **Größen-Diät** (vereinbart am 12.12.2026, während des geschlossenen Tests): Version 1.0.0 lädt 187 MB bei
-  Neuinstallation. Ungenutzte Modelle und Bilder entfernen, 3D-Modelle stärker packen; Ziel etwa 130–150 MB. Kein
-  Nachladen an Google Play vorbei (Regeln zu nachgeladenem Code), Play Asset Delivery kann Godot nicht von Haus aus.
+- **Größen-Diät erledigt am 15.12.2026** (vereinbart am 12.12.): Die Spieldaten schrumpfen von 153,8 auf 96,4 MB, die
+  App von etwa 182 auf etwa 125 MB (Pilot-APK 0.10.67 zum Vergleich: 181,8 MB). Größter Posten: Menüs, Karten,
+  Schlachtfelder und Effekte lagen verlustfrei im Paket, zwei- bis sechsmal so groß wie die Original-WebP; jetzt
+  verlustbehaftetes WebP mit Qualität 0,9 (−48 MB, auf Vergleichsbildern der Menüs nicht zu sehen). Dazu: Modelle ohne
+  eigene Schattenkopie (−4,3 MB), alte Helden-Modelle aus dem Figurenpaket und vier verwaiste Texturen entfernt
+  (−3,3 MB). Detailstufen der Modelle bleiben (sie sparen dem Handy Rechenarbeit, wären nur 4 MB). Regeln stehen in
+  `tools/app_groesse.py setzen`; messen ohne Android-Werkzeuge: `godot --headless --path game --export-pack
+  "Android Play" paket.pck`.
 - **Knopf „Belohnung verdoppeln“** (besprochen am 12.12.2026, vorerst so gelassen): Er verdoppelt sofort ohne Video,
   trägt aber den Text „Kurzes Video · noch 5× heute“ (`game/scripts/ui/result_screen.gd`). In der Play-Konsole steht
   „Keine Werbung“, weil kein Werbeanbieter eingebaut ist. Falls ein Prüfer nachfragt: Text für die Play-Ausgabe z. B.

@@ -5,7 +5,7 @@ Alle Modelle sind von **Quaternius** (https://quaternius.com) und stehen unter *
 
 | Ordner | Paket | Dateien |
 |---|---|---|
-| `heroes/` | Ultimate Animated Character Pack | Cowboy_Male, BlueSoldier_Female, Worker_Male, Doctor_Female_Young, Casual3_Male, Pirate_Female, Soldier_Female, Worker_Female |
+| `heroes/` | Ultimate Animated Character Pack | (entfernt am 15.12.2026, ungenutzt seit den Comic-Helden) |
 | `station/` | Ultimate Space Kit (Environment) | Rock_Large_1, Base_Large, GeodesicDome, SolarPanel_Structure, SolarPanel_Ground, Roof_Radar, Roof_Antenna, Building_L, House_Cylinder, Rock_1–4 (Stations-Inseln und Felsbrocken neben der Brücke) |
 | `guns/` | Toon Shooter Game Kit (Guns) | Revolver, AK, RocketLauncher, Shotgun, Sniper, GrenadeLauncher, ShortCannon |
 

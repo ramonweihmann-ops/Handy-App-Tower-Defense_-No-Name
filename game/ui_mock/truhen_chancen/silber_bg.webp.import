@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/silber_bg.webp-106d735c31d7e318a97b8167794748
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.82
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

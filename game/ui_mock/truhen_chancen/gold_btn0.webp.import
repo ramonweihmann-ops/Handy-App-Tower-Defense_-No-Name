@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/gold_btn0.webp-6aba02a0c4c164a79c23740900cd53
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

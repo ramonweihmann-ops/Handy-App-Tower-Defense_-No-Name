@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/heute_live_day.webp-7e0ddfb21e4e265ccec035fcf
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

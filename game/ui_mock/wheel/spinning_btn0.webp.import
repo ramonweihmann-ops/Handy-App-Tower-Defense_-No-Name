@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/spinning_btn0.webp-da65ef5958407be814594b6350
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

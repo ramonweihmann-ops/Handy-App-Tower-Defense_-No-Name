@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/truhen_btn6.webp-25add62d3dd5e6e36112c683b3b9
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

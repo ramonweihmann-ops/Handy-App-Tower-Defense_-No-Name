@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/an_btn7.webp-9013b4584a24af11b88d97ee5da0b80f
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0
