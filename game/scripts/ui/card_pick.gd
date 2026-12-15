@@ -32,6 +32,8 @@ const PORTRAIT_BG := Color("ffb070")
 const ROW_Y := 214.0
 const TILE_H := 132.0
 const TILE_GAP := 9.0
+## Breite des farbigen Rahmens der Kärtchen
+const FRAME := 4.0
 const ROW_X := 24.0
 const ROW_W := 342.0
 const PANEL := Rect2(20, 361, 350, 196)
@@ -73,8 +75,6 @@ var _age := 0.0
 var _dealt := 0
 ## Prüfbilder: Aufblättern bei dieser Zeit anhalten (--karten-zeit=0.15), sonst -1
 static var shot_age := -1.0
-## Entwurf breitere Farbränder (Mockup 15.12.2026, --karten-rand=1|2|3); 0 = wie bisher
-static var rand_style := 0
 
 
 func _init(cards_: Array, wave_: int) -> void:
@@ -251,7 +251,8 @@ func _draw_tile(i: int) -> void:
 	var col: Color = cat[1]
 	var r := slot_rect(i)
 	var sel := i == _sel
-	var bw := 3.0 if sel else 2.0
+	# Rahmen ringsum in voller Kategoriefarbe (Entwurf A, freigegeben 15.12.2026); alles Übrige liegt innerhalb
+	var bw := FRAME
 	if sel:
 		_shadow(r, 14, Color(1, 0.83, 0.4, 0.55), 8, Vector2.ZERO)
 	else:
@@ -265,66 +266,40 @@ func _draw_tile(i: int) -> void:
 		draw_colored_polygon(_screen_pts(poly), col)
 	var k := r.size.x / 108.0
 	_label_with_symbol(cat[0], cat[2], Vector2(inner.get_center().x, inner.position.y + 11), 10, 0.06, INK, false)
-	if rand_style == 0:
-		_round_border(r, 14, bw, GOLD if sel else Color(col, 0.53))
-	else:
-		_category_frame(r, inner, col, sel)
+	_round_border(r, 14, bw, col)
+	if sel:
+		# gewählt: weißer Ring außen (Gold ginge neben den gelben Plasma-Karten unter), die Farbe bleibt sichtbar
+		_round_border(r.grow(3.5), 17.5, 2.5, Color.WHITE)
 	# Motiv
-	var isz := 70.0 * minf(1.0, k)
+	var isz := 66.0 * minf(1.0, k)
 	var irect := Rect2(inner.get_center().x - isz * 0.5, inner.position.y + 26, isz, isz)
 	if f.has("pair_images"):
-		_pair(f, Rect2(inner.position.x + 6 * k, inner.position.y + 26, 66 * k, 66 * k),
-			Rect2(inner.end.x - 6 * k - 48 * k, inner.position.y + 44, 48 * k, 48 * k), col)
+		_pair(f, Rect2(inner.position.x + 5 * k, inner.position.y + 26, 62 * k, 62 * k),
+			Rect2(inner.end.x - 5 * k - 45 * k, inner.position.y + 43, 45 * k, 45 * k), col)
 	else:
 		_image(f, irect, col)
 	# Kurztitel und Stufen
-	# Kurztitel: lange Namen erst etwas kleiner (bis 10,5), abgeschnitten wird nur, was dann noch nicht passt
+	# Kurztitel: lange Namen erst etwas kleiner (bis 9), abgeschnitten wird nur, was dann noch nicht passt
 	var tsz := 13.0
 	var short := str(f["short"])
-	while tsz > 10.5 and _font("Fredoka", 700, tsz).get_string_size(short, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(tsz)).x / s > inner.size.x - 8:
+	while tsz > 9.0 and _font("Fredoka", 700, tsz).get_string_size(short, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(tsz)).x / s > inner.size.x - 8:
 		tsz -= 0.5
 	var ft := _font("Fredoka", 700, tsz)
 	var title := _ellipsis(ft, short, inner.size.x - 8, tsz)
-	_text_center(ft, title, inner.get_center().x, inner.position.y + 97 + (13.0 - tsz) * 0.5, tsz, TEXT)
+	_text_center(ft, title, inner.get_center().x, inner.position.y + 93 + (13.0 - tsz) * 0.5, tsz, TEXT)
 	if f["new"]:
-		_text_center(_font("Nunito", 800, 9, 0.04), "NEU IM TEAM", inner.get_center().x, inner.position.y + 114, 9, GREEN)
+		_text_center(_font("Nunito", 800, 9, 0.04), "NEU IM TEAM", inner.get_center().x, inner.position.y + 109, 9, GREEN)
 	elif f.has("pair_names"):
 		# beide Namen ganz zeigen: lieber etwas kleiner als abgeschnitten
 		var pn := str(f["pair_names"]).to_upper()
 		var psz := 9.0
-		while psz > 7.0 and _font("Nunito", 800, psz, 0.04).get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(psz)).x / s > inner.size.x - 4:
+		while psz > 7.0 and _font("Nunito", 800, psz, 0.04).get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(psz)).x / s > inner.size.x - 8:
 			psz -= 0.5
-		_text_center(_font("Nunito", 800, psz, 0.04), pn, inner.get_center().x, inner.position.y + 114 + (9.0 - psz) * 0.5, psz, col)
+		_text_center(_font("Nunito", 800, psz, 0.04), pn, inner.get_center().x, inner.position.y + 109 + (9.0 - psz) * 0.5, psz, col)
 	else:
-		_dots(f, Vector2(inner.get_center().x, inner.position.y + 116 + 4.5), true)
+		_dots(f, Vector2(inner.get_center().x, inner.position.y + 115), true)
 	if f["hero"] != "":
-		_portrait(f["hero"], Rect2(r.end.x - 35, r.position.y + 25, 30, 30), 2.5)
-
-
-## Entwürfe für deutlichere Kategorie-Farben am Kärtchen; die Auswahl zeigt dann ein goldener Ring außen
-func _category_frame(r: Rect2, inner: Rect2, col: Color, sel: bool) -> void:
-	match rand_style:
-		1:
-			# A: Rahmen ringsum in voller Kategoriefarbe, 4 Punkte breit
-			_round_border(r, 14, 4.0, col)
-		2:
-			# B: Rahmen 4 Punkte und unten eine schmale Leiste wie das Band oben
-			_round_border(r, 14, 4.0, col)
-			var band := _round_points(inner, 12)
-			var clip := Geometry2D.intersect_polygons(band, _rect_points(Rect2(inner.position.x, inner.end.y - 7, inner.size.x, 7)))
-			for poly in clip:
-				draw_colored_polygon(_screen_pts(poly), col)
-		3:
-			# C: Rahmen 3 Punkte, dazu breite Seitenleisten von der Mitte bis unten (wie eine Klammer)
-			_round_border(r, 14, 3.0, col)
-			var half := Rect2(inner.position.x, inner.position.y + inner.size.y * 0.45, inner.size.x, inner.size.y * 0.55)
-			var shape := _round_points(inner, 12)
-			for side in [Rect2(half.position.x, half.position.y, 6, half.size.y), Rect2(half.end.x - 6, half.position.y, 6, half.size.y),
-					Rect2(half.position.x, half.end.y - 4, half.size.x, 4)]:
-				for poly in Geometry2D.intersect_polygons(shape, _rect_points(side)):
-					draw_colored_polygon(_screen_pts(poly), col)
-	if sel:
-		_round_border(r.grow(3.5), 17.5, 2.5, GOLD)
+		_portrait(f["hero"], Rect2(inner.end.x - 31, inner.position.y + 24, 28, 28), 2.5)
 
 
 func _draw_panel(c: Dictionary) -> void:

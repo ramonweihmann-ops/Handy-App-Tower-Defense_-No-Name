@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 R = 44100
-DUR = 0.16
+DUR = 0.42
 rng = np.random.default_rng(7)
 t = np.arange(int(R * DUR)) / R
 
@@ -26,6 +26,13 @@ air *= env
 tt = np.maximum(0.0, t - 0.03)
 thump = np.sin(2 * np.pi * 170 * tt) * np.exp(-tt / 0.018) * (t >= 0.03)
 y = air / np.abs(air).max() + 0.35 * thump
+# Raum (Wunsch 15.12.2026: „räumlicher, etwas länger“): frühe Reflexionen und ein kurzer, weicher Nachhall
+dry = y.copy()
+for ms, g in [(19, 0.42), (33, 0.33), (52, 0.26), (78, 0.19), (111, 0.13), (150, 0.08)]:
+    d = int(R * ms / 1000)
+    y[d:] += g * smooth(dry, 3)[:-d]
+tail = smooth(rng.standard_normal(len(t)), 25) * np.exp(-np.maximum(0.0, t - 0.03) / 0.09) * (t >= 0.03)
+y += 0.05 * tail / np.abs(tail).max()
 y *= np.minimum(1.0, (DUR - t) / 0.02)
 y = y / np.abs(y).max() * 0.6
 path = Path(__file__).resolve().parent.parent / "game" / "audio" / "flip.wav"

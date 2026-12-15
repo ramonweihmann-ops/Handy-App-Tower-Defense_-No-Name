@@ -34,7 +34,7 @@ MAXLEN = {
     "shot_tesla": .45, "shot_beam": .45, "frost": .5, "flame": .45, "shot_gravity": .55,
     "shot_petal": .7, "shot_chain": .45, "clack": .12, "bark": .3, "pop": .2, "boom": 1.0,
     "whoosh": .55, "click": .07, "ding": .6, "levelup": 1.4, "win": 2.6, "lose": 1.7,
-    "reward": 1.2, "flip": .2,
+    "reward": 1.2, "flip": .45,
 }
 MUSIC = {"music_menu": "Music_menu_mp3.mp3", "music_battle": "Music_battle_mp3.mp3"}
 
