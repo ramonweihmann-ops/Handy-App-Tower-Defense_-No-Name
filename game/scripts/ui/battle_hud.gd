@@ -636,19 +636,73 @@ class HudLayer:
 			if cam.is_position_behind(p3):
 				continue
 			var p := _screen(cam, p3)
-			var w := _s(160.0) if e.is_boss() else _s(24.0)
-			var h := _s(6.0) if e.is_boss() else _s(4.0)
+			if e.is_boss():
+				_draw_boss_bar(e, p)
+				continue
+			var w := _s(24.0)
+			var h := _s(4.0)
 			var r := Rect2(p.x - w * 0.5, p.y - h - _s(4), w, h)
 			var sb := StyleBoxFlat.new()
 			sb.bg_color = Color(0, 0, 0, 0.55)
 			sb.set_corner_radius_all(roundi(h * 0.5))
 			draw_style_box(sb, r)
 			var ratio := clampf(e.hp / e.max_hp, 0.0, 1.0)
-			var col := Color("ff6fd2") if e.is_boss() else (Color("7dff8a") if ratio > 0.5 else Color("ffd34d"))
+			var col := Color("7dff8a") if ratio > 0.5 else Color("ffd34d")
 			var sf := StyleBoxFlat.new()
 			sf.bg_color = col
 			sf.set_corner_radius_all(roundi(h * 0.5))
 			draw_style_box(sf, Rect2(r.position, Vector2(w * ratio, h)))
+
+	## Lebensbalken des Bosses (Wunsch 15.12.2026): nicht mehr endlos breit, dafür höher und kräftiger –
+	## goldener Rahmen, Krone vorn, Unterteilung in Abschnitte und ein heller Schatten, der dem Schaden nachläuft
+	func _draw_boss_bar(e: Enemy, p: Vector2) -> void:
+		var w := _s(104.0)
+		var h := _s(11.0)
+		var r := Rect2(p.x - w * 0.5 + _s(6.0), p.y - h - _s(6), w, h)
+		var ratio := clampf(e.hp / e.max_hp, 0.0, 1.0)
+		var lag := float(e.get_meta("bar_lag", ratio))
+		lag = ratio if lag < ratio else lerpf(lag, ratio, 0.06)
+		e.set_meta("bar_lag", lag)
+		var rad := roundi(h * 0.5)
+		var frame := StyleBoxFlat.new()
+		frame.bg_color = Color(0.08, 0.03, 0.12, 0.85)
+		frame.border_color = Color("ffd34d")
+		frame.set_border_width_all(maxi(1, roundi(_s(1.6))))
+		frame.set_corner_radius_all(rad + 2)
+		frame.shadow_color = Color(0, 0, 0, 0.45)
+		frame.shadow_size = roundi(_s(3))
+		frame.shadow_offset = Vector2(0, _s(1.5))
+		draw_style_box(frame, r.grow(_s(1.6)))
+		var inner := r.grow(-_s(0.6))
+		if lag > ratio:
+			var sl := StyleBoxFlat.new()
+			sl.bg_color = Color(1, 0.93, 0.8, 0.85)
+			sl.set_corner_radius_all(rad)
+			draw_style_box(sl, Rect2(inner.position, Vector2(inner.size.x * lag, inner.size.y)))
+		if ratio > 0.0:
+			var fill := StyleBoxFlat.new()
+			fill.bg_color = Color("e8264f")
+			fill.set_corner_radius_all(rad)
+			var fr := Rect2(inner.position, Vector2(maxf(inner.size.x * ratio, inner.size.y), inner.size.y))
+			draw_style_box(fill, fr)
+			var top := StyleBoxFlat.new()
+			top.bg_color = Color("ff6f8e")
+			top.set_corner_radius_all(rad)
+			draw_style_box(top, Rect2(fr.position + Vector2(_s(1), _s(1)), Vector2(fr.size.x - _s(2), fr.size.y * 0.42)))
+		# Abschnitte: jeder Zehntel ein feiner Strich
+		for i in range(1, 10):
+			var x := inner.position.x + inner.size.x * i / 10.0
+			draw_line(Vector2(x, inner.position.y + _s(1.5)), Vector2(x, inner.end.y - _s(1.5)), Color(0.08, 0.03, 0.12, 0.55), maxf(1.0, _s(1.0)))
+		# Krone vorn als Zeichen für den Boss
+		var c := Vector2(r.position.x - _s(5), r.get_center().y)
+		var cr := _s(9.5)
+		draw_circle(c, cr + _s(1.6), Color("ffd34d"))
+		draw_circle(c, cr, Color("3a1450"))
+		var k := cr * 0.62
+		var crown := PackedVector2Array([
+			c + Vector2(-k, k * 0.55), c + Vector2(-k, -k * 0.45), c + Vector2(-k * 0.45, k * 0.05),
+			c + Vector2(0, -k * 0.75), c + Vector2(k * 0.45, k * 0.05), c + Vector2(k, -k * 0.45), c + Vector2(k, k * 0.55)])
+		draw_colored_polygon(crown, Color("ffd34d"))
 
 	## Kampfbild-Punkt -> Punkt in dieser Ebene (beide decken dieselbe Fläche ab)
 	func _screen(cam: Camera3D, p3: Vector3) -> Vector2:

@@ -6,18 +6,18 @@ extends Node
 
 const SOUNDS := ["shot", "shot_light", "shot_heavy", "launch", "boom", "zap", "frost", "flame",
 	"pop", "clack", "ding", "spring", "click", "whoosh", "levelup", "win", "reward", "lose", "bark",
-	"shot_tesla", "shot_beam", "shot_gravity", "shot_petal", "shot_chain", "ping"]
+	"shot_tesla", "shot_beam", "shot_gravity", "shot_petal", "shot_chain", "ping", "flip"]
 ## Mindestabstand in Sekunden zwischen zwei gleichen Tönen.
 const GAP := {"shot": 0.07, "shot_light": 0.06, "shot_heavy": 0.12, "launch": 0.15, "boom": 0.09,
 	"zap": 0.1, "frost": 0.12, "flame": 0.18, "pop": 0.05, "clack": 0.04, "ding": 0.06,
 	"spring": 0.2, "click": 0.03, "reward": 0.3, "whoosh": 0.1, "bark": 0.09, "shot_tesla": 0.1,
-	"shot_beam": 0.1, "shot_gravity": 0.12, "shot_petal": 0.12, "shot_chain": 0.1}
+	"shot_beam": 0.1, "shot_gravity": 0.12, "shot_petal": 0.12, "shot_chain": 0.1, "flip": 0.04}
 ## Lautstärke je Ton in dB.
 const VOLUME := {"shot": -14.0, "shot_light": -15.0, "shot_heavy": -11.0, "launch": -10.0,
 	"boom": -9.0, "zap": -13.0, "frost": -13.0, "flame": -15.0, "pop": -12.0, "clack": -20.0,
 	"ding": -14.0, "spring": -9.0, "click": -10.0, "whoosh": -9.0, "levelup": -6.0, "win": -5.0,
 	"reward": -8.0, "lose": -5.0, "bark": -11.0, "shot_tesla": -13.0, "shot_beam": -13.0,
-	"shot_gravity": -12.0, "shot_petal": -12.0, "shot_chain": -12.0, "ping": -13.0}
+	"shot_gravity": -12.0, "shot_petal": -12.0, "shot_chain": -12.0, "ping": -13.0, "flip": -11.0}
 const POOL := 10
 ## Belohnungs- und Fanfarentöne klingen immer gleich (keine gestreute Tonhöhe, Wunsch 15.12.2026: beim
 ## schnellen Antippen klang „levelup“ mal tiefer). Ein neuer Ton desselben Namens beendet den vorigen,

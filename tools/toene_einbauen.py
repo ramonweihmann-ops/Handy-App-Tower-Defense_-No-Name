@@ -26,6 +26,7 @@ FILES = {
     "pop": "pop.wav", "boom": "boom.wav", "whoosh": "whoosh.wav", "click": "click.wav",
     "ding": "ding.wav", "levelup": "levelup.wav", "win": "win_new.wav", "lose": "lose.wav",
     "reward": "reward_new.wav",
+    # flip erst eintragen, wenn die Datei von ElevenLabs da ist (bis dahin tools/blaetter_ton.py)
 }
 # Höchstlänge in Sekunden (ab dem Einsatz des Tons)
 MAXLEN = {
@@ -33,7 +34,7 @@ MAXLEN = {
     "shot_tesla": .45, "shot_beam": .45, "frost": .5, "flame": .45, "shot_gravity": .55,
     "shot_petal": .7, "shot_chain": .45, "clack": .12, "bark": .3, "pop": .2, "boom": 1.0,
     "whoosh": .55, "click": .07, "ding": .6, "levelup": 1.4, "win": 2.6, "lose": 1.7,
-    "reward": 1.2,
+    "reward": 1.2, "flip": .2,
 }
 MUSIC = {"music_menu": "Music_menu_mp3.mp3", "music_battle": "Music_battle_mp3.mp3"}
 

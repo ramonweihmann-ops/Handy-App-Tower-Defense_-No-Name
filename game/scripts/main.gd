@@ -516,6 +516,8 @@ func _parse_args() -> void:
 				_boost_override.append(b)
 		elif arg.begins_with("--profile="):
 			_profile = arg.get_slice("=", 1)
+		elif arg.begins_with("--karten-zeit="):
+			CardPick.shot_age = float(arg.get_slice("=", 1))   # Prüfbild: Aufblättern der Kartenwahl bei dieser Zeit
 		elif arg.begins_with("--cardshot="):
 			# Prüfbild der Kartenwahl beim Aufleveln: --cardshot=bild.png,plasma|mix (mit --autotest --level=N)
 			_card_shot = arg.get_slice("=", 1)
@@ -1655,8 +1657,7 @@ func _open_card_pick() -> void:
 	if _autotest:
 		_on_card_picked(_auto_choose(cards))
 		return
-	# nur ein kleiner Ping, keine Fanfare (Wunsch 15.12.2026)
-	Sfx.play("ping")
+	# keine Fanfare: die Karten blättern sich mit je einem „Fluff“ auf (CardPick, Wunsch 15.12.2026)
 	var pick := CardPick.new(cards, _card_wave)
 	pick.picked.connect(_on_card_picked)
 	_set_screen(pick)

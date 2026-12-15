@@ -42,7 +42,8 @@ klingen nach `reward`.
 | `click`, `ding`, `levelup` | Knöpfe, Münzen und Käufe, Verbesserungen |
 | `win`, `lose` | Sieg, Niederlage am Ende eines Kampfs (auch Mehrspieler und Überleben) |
 | `reward` | Belohnungen: Erfolgsmeldung „ABGEHOLT!“, Glücksrad, Truhen, Teile, Event, Tagesangebot, Testangebot |
-| `ping` | Kartenwahl im Kampf („Wähle eine Karte“): nur ein kurzes, helles Glöckchen (`tools/ping_ton.py`) |
+| `ping` | zurzeit nicht benutzt (bis 15.12.2026 Kartenwahl im Kampf; ersetzt durch `flip`): kurzes, helles Glöckchen (`tools/ping_ton.py`) |
+| `flip` | Kartenwahl im Kampf: die Karten blättern sich nacheinander auf, je ein weiches „Fluff“. Vorläufig selbst gebaut (`tools/blaetter_ton.py`); die Fassung von ElevenLabs kommt als `Vorlage_Raw/Toene_v1/flip.wav` und wird mit `python3 tools/toene_einbauen.py flip` eingebaut |
 
 Die Zuordnung je Waffenfamilie steht in `Hero.SHOT_SOUND`, Lautstärke und Mindestabstand
 je Ton in `scripts/sfx.gd` (`VOLUME`, `GAP`). Die drei Melodien `win`, `lose` und `reward`

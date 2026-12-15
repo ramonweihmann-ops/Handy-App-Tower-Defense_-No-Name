@@ -66,6 +66,13 @@ var s := 1.0
 var off := Vector2.ZERO
 var _sel := 0
 var _tex := {}
+## Aufblättern (Wunsch 15.12.2026): die Karten erscheinen schnell nacheinander, jede mit einem „Fluff“
+const DEAL_DELAY := 0.11
+const DEAL_TIME := 0.2
+var _age := 0.0
+var _dealt := 0
+## Prüfbilder: Aufblättern bei dieser Zeit anhalten (--karten-zeit=0.15), sonst -1
+static var shot_age := -1.0
 
 
 func _init(cards_: Array, wave_: int) -> void:
@@ -77,8 +84,35 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_sel = 1 if cards.size() >= 3 else 0
+	process_mode = Node.PROCESS_MODE_ALWAYS   # der Kampf ist während der Wahl angehalten
 	resized.connect(_layout)
 	_layout()
+
+
+func _deal_end() -> float:
+	return cards.size() * DEAL_DELAY + DEAL_TIME
+
+
+func _process(dt: float) -> void:
+	_age = shot_age if shot_age >= 0.0 else _age + dt
+	while _dealt < cards.size() and _age >= _dealt * DEAL_DELAY:
+		Sfx.play("flip", 0.05)
+		_dealt += 1
+	queue_redraw()
+	if _age > _deal_end() and shot_age < 0.0:
+		set_process(false)
+
+
+## Fortschritt 0..1 einer Karte beim Aufblättern (i = cards.size(): Detailfeld und NEHMEN danach)
+func _deal(i: int) -> float:
+	return clampf((_age - i * DEAL_DELAY) / DEAL_TIME, 0.0, 1.0)
+
+
+## Zeichnen um die Mitte c (Mockup-Punkte) gestaucht: sx/sy, um dy nach unten versetzt
+func _pop_transform(c: Vector2, sx: float, sy: float, dy: float) -> void:
+	var sc := _p(c)
+	var k := Vector2(sx, sy)
+	draw_set_transform_matrix(Transform2D(0.0, k, 0.0, sc + Vector2(0, dy * s) - k * sc))
 
 
 func _layout() -> void:
@@ -188,13 +222,25 @@ func _draw() -> void:
 	_text_center(f2, "Wähle eine Karte", 195, 162, 26, Color("5a3a00"))
 	_text_center(f2, "Wähle eine Karte", 195, 160, 26, GOLD)
 	for i in cards.size():
+		var u := _deal(i)
+		if u <= 0.0:
+			continue
+		# wie eine Karte, die aufgeschlagen wird: erst schmal, dann mit kleinem Überschwung auf volle Breite
+		var e := 1.0 + 2.2 * pow(u - 1.0, 3) + 1.2 * pow(u - 1.0, 2)
+		_pop_transform(slot_rect(i).get_center(), maxf(0.02, e), lerpf(0.82, 1.0, e), (1.0 - u) * 14.0)
 		_draw_tile(i)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+	var up := _deal(cards.size())
+	if up <= 0.0:
+		return
+	_pop_transform(PANEL.get_center() + Vector2(0, 60), 1.0, lerpf(0.7, 1.0, 1.0 - pow(1.0 - up, 3)), 0.0)
 	if _sel < cards.size():
 		var r := slot_rect(_sel)
 		var cx := r.get_center().x
 		draw_colored_polygon(PackedVector2Array([_p(Vector2(cx, 350)), _p(Vector2(cx + 11, 362)), _p(Vector2(cx - 11, 362))]), GOLD)
 		_draw_panel(cards[_sel])
 	_draw_ok()
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _draw_tile(i: int) -> void:
@@ -674,6 +720,9 @@ func _gui_input(e: InputEvent) -> void:
 		return
 	var p: Vector2 = (e.position - off) / s
 	accept_event()
+	if _age < _deal_end() and shot_age < 0.0:
+		# Antippen während des Aufblätterns: gleich alles zeigen, das Antippen zählt trotzdem
+		_age = _deal_end()
 	if OK_RECT.grow(4).has_point(p) and _sel < cards.size():
 		picked.emit(cards[_sel])
 		return
