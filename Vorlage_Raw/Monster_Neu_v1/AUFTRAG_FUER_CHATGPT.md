@@ -1,6 +1,6 @@
 # Neun Monster komplett neu entwerfen – Auftrag für ChatGPT, danach Meshy (Stand 15.12.2026)
 
-Wunsch des Nutzers vom 15.12.2026 (Seite „Monsterschau“): Diese neun Figuren gefallen nicht mehr (am selben Tag kamen Goldbrecher, Sturmwolke, Schlangenkönigin und Schlangenzauberin dazu). Sie wirken
+Wunsch des Nutzers vom 15.12.2026 (Seite „Monsterschau“): Diese neun Figuren gefallen nicht mehr (am selben Tag kamen Goldbrecher, Sturmwolke, Schlangenkönigin, Schlangenzauberin und – nur ausgeschmückt – der Edelsteingolem dazu). Sie wirken
 plump und passen nicht zu den übrigen Monstern. Sie werden **nicht nachgebessert, sondern komplett neu entworfen**
 (ChatGPT), dann in Meshy gebaut, dann von Claude ins Spiel gebracht. Alle anderen Monster bleiben, wie sie sind.
 
@@ -19,11 +19,12 @@ plump und passen nicht zu den übrigen Monstern. Sie werden **nicht nachgebesser
 | 11 | `sturm_wolke` | Sturmwolke | 17 Wolkenwirbel | 81–85 | Boss (nachgereicht) |
 | 12 | `schlangen_koenigin` | Schlangenkönigin | 31 Schlangennest | 151–155 | Boss (nachgereicht) |
 | 13 | `schlangen_zauberin` | Schlangenzauberin | 32 Thron der Zauberin | 156–160 | Boss (nachgereicht) |
+| 14 | `edelstein_golem` | Edelsteingolem | 16 Glitzerschlucht | 76–80 | Boss, nur ausschmücken (nachgereicht) |
 
 Bilder in `Vorlage_Raw/Monster_Neu_v1/bisher/` (die Prompts verlinken sie direkt, ChatGPT öffnet sie selbst):
 
 - `stil_gute_monster.png` – zwölf Monster, die bleiben und gefallen: **so soll das Ergebnis wirken**
-- `stil_bosse.png` – acht Bosse, die bleiben: Maßstab für die neuen Bosse
+- `stil_bosse.png` – sieben Bosse, die bleiben: Maßstab für die neuen Bosse
 - `<id>_welt.png` – die ganze Welt der Figur: sie selbst (rot „dieses“) und die Monster, die bleiben
 - `<id>_vorn.png`, `<id>_schraeg.png` – so sieht die Figur heute aus (nur zur Orientierung, **nicht übernehmen**)
 
@@ -32,7 +33,7 @@ Bilder in `Vorlage_Raw/Monster_Neu_v1/bisher/` (die Prompts verlinken sie direkt
 - **Schritt A1 – zwei Entwürfe je Monster** (nur von vorn), ChatGPT, kostenlos. Der Nutzer wählt je Monster einen.
 - **Schritt A2 – drei Ansichten** (vorn, links, hinten) des gewählten Entwurfs, ChatGPT, kostenlos.
 - **Schritt B – Meshy:** erst nach Freigabe der Entwürfe **und** der Credits durch den Nutzer. Schätzung nach der
-  Boss-Runde vom 14.12. (5 Modelle ≈ 150 Credits): **etwa 390 Credits für dreizehn Modelle**.
+  Boss-Runde vom 14.12. (5 Modelle ≈ 150 Credits): **etwa 420 Credits für vierzehn Modelle**.
 - **Danach Claude:** Skelett und Bewegungen, Verkleinern, Prüfbilder neben den heutigen Figuren, Einbau nach Freigabe.
 
 ---
@@ -154,8 +155,9 @@ Nebelschweif statt Beinen. Zwei Entwürfe A und B.
 ```text
 Monster 7: „Glitzerwicht“, Welt 16 „Glitzerschlucht“, leichtes Monster (klein, flink, läuft auf zwei Beinen).
 Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/glitzer_krabbler_welt.png
-Facettenfalter und Edelsteingolem (Boss) bleiben: Saphirblau, Gold, Smaragdgrün, facettierte Edelsteine.
-Der Goldbrecher (stark) wird ebenfalls neu entworfen; Glitzerwicht und Goldbrecher sollen wie aus einer Bande wirken.
+Der Facettenfalter bleibt: Saphirblau, Gold, Smaragdgrün, facettierte Edelsteine. Der Goldbrecher (stark)
+wird ebenfalls neu entworfen, der Edelsteingolem (Boss) wird überarbeitet; Glitzerwicht und Goldbrecher sollen
+wie aus einer Bande wirken.
 Idee: ein kleiner, flinker Edelstein-Kobold: kompakter Körper aus facettiertem Saphir, große spitze Ohren,
 ein Edelstein auf der Stirn, goldene Armreifen und Gürtel, kurze kräftige Beine. Zweibeiner in A-Pose, Hände
 leer. Zwei Entwürfe A und B.
@@ -191,8 +193,8 @@ Monster 10: „Goldbrecher“, Welt 16 „Glitzerschlucht“, starkes Monster (l
 läuft auf zwei Beinen.
 Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/glitzer_brecher_welt.png
 So sieht er heute aus (nur zur Orientierung, NICHT übernehmen): https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/glitzer_brecher_vorn.png
-Facettenfalter und Edelsteingolem (Boss) bleiben: Saphirblau, Gold, Smaragdgrün, facettierte Edelsteine. Der
-Glitzerwicht (Monster 7) wird ebenfalls neu; Goldbrecher und Glitzerwicht sollen wie aus einer Bande wirken,
+Der Facettenfalter bleibt: Saphirblau, Gold, Smaragdgrün, facettierte Edelsteine. Der Edelsteingolem (Boss)
+wird als Monster 14 überarbeitet. Der Glitzerwicht (Monster 7) wird ebenfalls neu; Goldbrecher und Glitzerwicht sollen wie aus einer Bande wirken,
 der Goldbrecher ist der große, schwere Bruder. Er darf kein Mensch im Superhelden-Anzug sein wie heute,
 sondern ein Wesen aus der Schlucht.
 Idee: ein breiter, gedrungener Edelstein-Schläger: Körper aus rauem Goldgestein mit eingewachsenen blauen und
@@ -279,6 +281,34 @@ satte Farben, kein Horror. Ganzer Körper, schlichter heller Hintergrund, keine 
 Zauber-Effekte in der Luft. Zwei Entwürfe A und B.
 ```
 
+### 14 · Edelsteingolem (nachgereicht am 15.12.)
+
+```text
+Monster 14: „Edelsteingolem“, Boss der Welt 16 „Glitzerschlucht“ (Level 76–80). Hier bitte KEIN neues
+Design: Form, Körperbau und Farben bleiben, wie sie sind. Er soll nur ausgeschmückt, plastischer und
+hochwertiger werden, damit er zu den überarbeiteten Bossen passt.
+So sieht er heute aus (das ist die Vorlage, bitte eng daran halten): https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/edelstein_golem_vorn.png
+Schräg von der Seite: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/edelstein_golem_schraeg.png
+Bild der Welt: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/edelstein_golem_welt.png
+Boss-Vorbilder für Detailtiefe und Stil (nicht auffälliger oder realistischer als diese): https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Monster_Neu_v1/bisher/stil_bosse.png
+Der Facettenfalter bleibt; Glitzerwicht (Monster 7) und Goldbrecher (Monster 10) werden neu, der Golem ist
+ihr Anführer.
+
+Was bleibt: der breite, runde, dunkelgrüne Steinkörper, die goldene Rüstung (Schulterplatten, Armstulpen,
+Gürtel mit Lendenschutz), die goldene Krone mit grünen Edelsteinen, der große Smaragd in der Brust, das
+grimmige Gesicht mit gelben Augen, die großen Hände und kurzen, dicken Beine.
+Was besser werden soll:
+- der Steinkörper bekommt Struktur: leichte Felsfacetten, Risse und Kanten statt glattem Plastik, an
+  Schultern, Rücken und Unterarmen eingewachsene grüne und blaue Kristalle (dick, fest, keine Spitzen)
+- die Rüstung bekommt Gravuren, Nieten und Ränder, sie wirkt wie echtes, schweres Gold
+- die Edelsteine sind geschliffen (facettiert) und leuchten von innen
+- das Gesicht bissiger: tiefere Augenhöhlen, dicke Steinbrauen, ein breites Maul mit kantigen Steinzähnen
+- die Krone größer und prächtiger, fest auf dem Kopf
+- die Hände: große Steinhände mit vier dicken, klar getrennten Fingern, offen und leer
+Zweibeiner in A-Pose, Arme deutlich vom Körper weg, Beine hüftbreit. Ganzer Körper, schlichter heller
+Hintergrund, keine Schrift, kein Boden. Zwei Entwürfe A und B (A näher an heute, B etwas mutiger).
+```
+
 ---
 
 ## Prompt 10 – drei Ansichten (nach der Auswahl des Nutzers)
@@ -307,7 +337,7 @@ Ablage: `Vorlage_Raw/Monster_Neu_v1/entwurf/` – zuerst `<id>_A.png` und `<id>_
 | `sturm_wolke` | Boss, schwebt auf einem Wirbel, zwei Arme | **nicht nötig** (Claude) |
 | `schlangen_koenigin` | Kobra ohne Arme und Beine | **nicht nötig** (Claude: Wirbelsäule, Haube, Schwanzwindungen, Krone) |
 | `schlangen_zauberin` | Oberkörper mit Armen, Schlangenschwanz, Schlangenhaare | **nicht nötig** (Claude: Arme und Finger, Schwanz, jede Schlange einzeln; Meshys Rig braucht Beine) |
-| `glitzer_krabbler`, `glitzer_brecher` | Zweibeiner | humanoides Rigging mit `Walking` und `Attack` |
+| `glitzer_krabbler`, `glitzer_brecher`, `edelstein_golem` | Zweibeiner | humanoides Rigging mit `Walking` und `Attack` |
 
 - Meshy Bild-zu-3D, wenn möglich mit allen drei Ansichten, sonst nur `_vorn.png`
 - Smart Topology, Ziel 10.000 Polygone, Texturen an, Posekorrektur aus, privat
@@ -315,7 +345,7 @@ Ablage: `Vorlage_Raw/Monster_Neu_v1/entwurf/` – zuerst `<id>_A.png` und `<id>_
 - Prüfen vor dem Hochladen: Panzerkäfer genau sechs Beine (Draufsicht), Glitzerwicht und Goldbrecher je zwei Arme und zwei Beine,
   Schlangenzauberin fünf Finger je Hand und alle Schlangenköpfe getrennt, Schwanzwindungen nicht verklebt,
   nichts mit dem Körper verschmolzen
-- Ablage `Vorlage_Raw/Monster_Roh/Modelltests_v8/`: `<id>_vorlage.png`, `<id>_statisch_roh.glb`, beim Glitzerwicht und Goldbrecher
+- Ablage `Vorlage_Raw/Monster_Roh/Modelltests_v8/`: `<id>_vorlage.png`, `<id>_statisch_roh.glb`, beim Glitzerwicht, Goldbrecher und Edelsteingolem
   zusätzlich `<id>_rig_roh.glb`, Vorschaubilder vorn/Seite/oben, kurze `LIESMICH_CLAUDE.md` (Credits, Dreiecke,
   gezählte Beine, Auffälligkeiten)
 
