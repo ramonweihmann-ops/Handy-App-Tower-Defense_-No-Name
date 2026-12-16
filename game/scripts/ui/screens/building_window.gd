@@ -23,6 +23,9 @@ const DESC_W := 305.0
 const HINT_Y := 606.0
 ## Knopf „Maximales Level“ zwischen Hinweis und großem Knopf
 const MAX_RECT := Rect2(62, 590, 266, 32)
+## Blätter-Pfeile neben dem Bild (Abstand vom Rand, Größe in Punkten)
+const ARROW_X := 37.0
+const ARROW_SIZE := 40.0
 
 const C_CHIP := "#cfc8f0"
 const C_ROW := "#e8e2ff"
@@ -85,6 +88,13 @@ func _ready() -> void:
 		_max.long_label = true
 		_max.tapped.connect(_max_action)
 		place_at(_max, MAX_RECT, true)
+	# Pfeile links und rechts vom Bild: zum vorigen bzw. nächsten Gebäude blättern (Wunsch 16.12.2026, wie bei den Helden)
+	for dir in [-1, 1]:
+		var arrow := PageArrow.new()
+		arrow.dir = dir
+		arrow.tapped.connect(_page.bind(dir))
+		place_at(arrow, Rect2(ARROW_X if dir < 0 else W - ARROW_X - ARROW_SIZE, PIC_INNER.get_center().y - ARROW_SIZE * 0.5,
+			ARROW_SIZE, ARROW_SIZE), true)
 	BaseTab.copy_nav_badges(self)
 	for item in ["gold", "cards", "energy", "gems", "stars"]:
 		icon_tex(item)
@@ -301,6 +311,14 @@ func _max_action() -> void:
 	var d := BaseData.info(id)
 	menu.celebrate("camp", L.t("%s auf Stufe %d!") % [d["name"], Save.base_level(id)])
 	_changed(true)
+
+
+## Zum vorigen (-1) oder nächsten (+1) Gebäude blättern, reihum über alle Gebäude des Basislagers
+func _page(dir: int) -> void:
+	var n := BaseData.BUILDINGS.size()
+	var i := (BaseData.index_of(id) + dir + n) % n
+	menu.close_board(self)
+	menu.open_building(str(BaseData.BUILDINGS[i]["id"]), _backdrop)
 
 
 ## Nach Bauen, Ausbauen, Abholen: Basis neu zeichnen, Fenster neu aufbauen (Zustand kann wechseln)
@@ -590,3 +608,38 @@ class BigContent:
 						var short_s := Save.stars() < int(_a["stars"]) and bool(_a.get("enabled", false))
 						win.text_at(self, str(int(_a["stars"])), px, mid, "Fredoka", 700, 16, Color(C_SHORT) if short_s else Color(C_BTN))
 			x += float(q[1]) + 8.0
+
+
+## Runder Pfeil-Knopf zum Blättern (gleiche Farben wie die Namensleiste mit den Pfeilen im Heldenfenster)
+class PageArrow:
+	extends Control
+	signal tapped
+	var dir := 1
+	var _press := false
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _gui_input(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed:
+				_press = true
+				queue_redraw()
+			elif _press:
+				_press = false
+				queue_redraw()
+				if Rect2(Vector2.ZERO, size).has_point(e.position):
+					Sfx.play("click", 0.06)
+					tapped.emit()
+			accept_event()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * (0.44 if _press else 0.48)
+		draw_circle(c + Vector2(0, r * 0.12), r, Color(0, 0, 0, 0.35))
+		draw_circle(c, r, Color("#6d5fc0"))
+		draw_circle(c, r * 0.88, Color("#2a1d5e"))
+		var w := r * 0.42
+		var h := r * 0.5
+		var tip := c + Vector2(dir * w * 0.75, 0)
+		draw_colored_polygon(PackedVector2Array([tip, c + Vector2(-dir * w * 0.55, -h), c + Vector2(-dir * w * 0.55, h)]), Color.WHITE)

@@ -150,6 +150,18 @@ func _ready() -> void:
 		b.queue_redraw()
 
 
+## Pulsierender Hinweis auf verbesserbare Fähigkeiten: die Karten jedes Bild neu zeichnen, solange einer da ist
+func _process(delta: float) -> void:
+	super(delta)
+	if not Save.any_skill_ready(hero):
+		return
+	for b in buttons():
+		if str(b.info.get("on", "")).begins_with("pick_"):
+			b.queue_redraw()
+			for c in b.get_children():
+				(c as CanvasItem).queue_redraw()
+
+
 func _order() -> Array[String]:
 	var out: Array[String] = []
 	for id in hero_order:
@@ -367,8 +379,12 @@ func _draw_card_level(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
 	MockPaint.text(self, ci, c, Rect2(x + wa, tab.position.y + 1.2, wc, tab.size.y), "Fredoka", 700, 9.5,
 		"rgb(185, 179, 224)", "", 0.0, origin)
 	var pill := Rect2(x0 + 2, y0 + 91.5, 80, 21)
-	MockPaint.rrect(ci, Rect2(origin + pill.position * s, pill.size * s), 6 * s, Color(47 / 255.0, 64 / 255.0, 112 / 255.0),
-		Color(54 / 255.0, 68 / 255.0, 116 / 255.0))
+	var ready := Save.can_level_skill(hero, kind)
+	if ready:
+		_draw_card_ready(ci, Rect2(x0, y0, float(hit[2]), 88.0), pill, origin)
+	else:
+		MockPaint.rrect(ci, Rect2(origin + pill.position * s, pill.size * s), 6 * s, Color(47 / 255.0, 64 / 255.0, 112 / 255.0),
+			Color(54 / 255.0, 68 / 255.0, 116 / 255.0))
 	if lvl >= mx:
 		MockPaint.text(self, ci, "MAX", pill, "Fredoka", 700, 14, GOLD_TEXT, "rgba(20, 10, 60, 0.55) 0px 1.5px 0px", 0.0, origin)
 		return
@@ -384,6 +400,31 @@ func _draw_card_level(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
 	var col := "rgb(255, 255, 255)" if Save.skill_block(hero, kind) == "" else "rgb(185, 179, 224)"
 	MockPaint.text(self, ci, cost, Rect2(cx + 20.0, pill.position.y, wn, pill.size.y), "Fredoka", 700, 14, col,
 		"rgba(20, 10, 60, 0.55) 0px 1.5px 0px", 0.0, origin)
+
+
+## Fähigkeit lässt sich jetzt verbessern (Wunsch 16.12.2026: sonst geht das unter): pulsierender grüner Rahmen um
+## die Karte, grünes Preisfeld und ein grüner Pfeil nach oben an der Ecke
+const READY_COL := Color(0.49, 1.0, 0.54)
+
+
+func _draw_card_ready(ci: CanvasItem, card: Rect2, pill: Rect2, origin: Vector2) -> void:
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
+	var glow := card.grow(2.0)
+	for k in 3:
+		var g := glow.grow(1.5 * k)
+		var col := Color(READY_COL, (0.55 - 0.17 * k) * (0.45 + 0.55 * pulse))
+		MockPaint.border(ci, Rect2(origin + g.position * s, g.size * s), (10.0 + 1.5 * k) * s, col, 2.4 * s)
+	var pr := Rect2(origin + pill.position * s, pill.size * s)
+	MockPaint.rrect(ci, pr, 6 * s, Color(52 / 255.0, 170 / 255.0, 80 / 255.0), Color(24 / 255.0, 112 / 255.0, 52 / 255.0))
+	MockPaint.border(ci, pr, 6 * s, Color(READY_COL, 0.5 + 0.5 * pulse), 1.6 * s)
+	# Pfeil-Plakette oben rechts, hüpft leicht
+	var c := origin + Vector2(card.end.x - 4.0, card.position.y + 4.0 - 2.0 * pulse) * s
+	var r := 10.5 * s
+	ci.draw_circle(c, r + 1.8 * s, Color(1, 1, 1))
+	ci.draw_circle(c, r, Color(0.16, 0.7, 0.3))
+	var w := 5.5 * s
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -6.5 * s), c + Vector2(w, -0.5 * s), c + Vector2(-w, -0.5 * s)]), Color.WHITE)
+	ci.draw_rect(Rect2(c + Vector2(-2.2 * s, -1.0 * s), Vector2(4.4 * s, 6.5 * s)), Color.WHITE)
 
 
 ## Nächste Fähigkeitsstufe braucht eine höhere Heldenstufe: kleines Schloss und „ab Stufe N“ statt des Preises

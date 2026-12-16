@@ -279,7 +279,7 @@ func _draw_open_card(ci: CanvasItem, id: String) -> void:
 	var pl := Rect2(pr.get_center().x - 31.0, pr.end.y - 14.0, 62.0, 23.0)
 	_part(ci, "stufe_plakette", pl)
 	_text(ci, L.t("Stufe %d") % lvl, pl, "Fredoka", 700, 11.5, "rgb(74, 32, 0)")
-	if Save.can_level_hero(id):
+	if Save.can_level_hero(id) or Save.any_skill_ready(id):
 		_part(ci, "hinweispunkt", Rect2(pr.end.x - 13.0, pr.position.y - 5.0, 18, 18))
 	_text(ci, _short_name(id), Rect2(p.x - 6.0, pr.end.y + 12.0, c.size.x + 12.0, 18), "Fredoka", 700, 14, "rgb(255, 255, 255)", "rgb(26, 15, 58) 0px 2px 0px")
 	var bar := Rect2(p.x + 2.0, pr.end.y + 33.0, c.size.x - 4.0, 11.0)

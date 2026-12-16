@@ -1007,7 +1007,22 @@ func any_booster_upgrade() -> bool:
 
 func any_hero_ready() -> bool:
 	for id in unlocked_heroes():
-		if can_level_hero(id):
+		if can_level_hero(id) or any_skill_ready(id):
+			return true
+	return false
+
+
+## Eine Fähigkeit des Helden lässt sich jetzt verbessern (Heldenstufe reicht, Gold reicht)
+func can_level_skill(id: String, kind: String) -> bool:
+	return skill_block(id, kind) == ""
+
+
+## Irgendeine der drei Fähigkeiten (Superfähigkeit, zwei Kampfkarten) lässt sich verbessern
+func any_skill_ready(id: String) -> bool:
+	if not hero_unlocked(id):
+		return false
+	for kind in ["supe", "kett", "luft"]:
+		if can_level_skill(id, kind):
 			return true
 	return false
 
