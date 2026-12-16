@@ -10,7 +10,7 @@ typischen Spielstand vor dem Level nach (game/tests/balance_profiles.gd). Ergebn
 Siegquote je Level und Profil, Abgleich mit der Zielkurve (docs/KONZEPT.md, Abschnitt 9) und
 Siegquote je Starthelden.
 """
-import argparse, collections, concurrent.futures, os, re, subprocess, sys, time
+import argparse, collections, concurrent.futures, json, os, re, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOSS_EVERY = 5
@@ -66,16 +66,29 @@ def main():
     ap.add_argument("--profiles", default="anfaenger,durchschnitt,zahlend")
     ap.add_argument("--parallel", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--out", default=os.path.join(ROOT, "docs", "BALANCE.md"))
+    ap.add_argument("--raw", default="", help="Datei, in die jeder Lauf sofort geschrieben wird; ein neuer Start "
+                    "liest sie und spielt nur die fehlenden Läufe (übersteht Abbrüche)")
     a = ap.parse_args()
     godot = os.environ.get("GODOT", "godot")
     levels, profiles = parse_levels(a.levels), a.profiles.split(",")
     jobs = [(l, p, s) for l in levels for p in profiles for s in range(1, a.seeds + 1)]
     t0 = time.time()
     results = []
+    if a.raw and os.path.exists(a.raw):
+        with open(a.raw) as f:
+            done = [json.loads(line) for line in f if line.strip()]
+        keys = {(r["level"], r["profile"], r["seed"]) for r in done}
+        results = [r for r in done if (r["level"], r["profile"], r["seed"]) in set(jobs)]
+        jobs = [j for j in jobs if j not in keys]
+        print(f"{len(results)} Läufe aus {a.raw} übernommen, {len(jobs)} offen", flush=True)
+    raw = open(a.raw, "a") if a.raw else None
     with concurrent.futures.ThreadPoolExecutor(a.parallel) as ex:
         for i, r in enumerate(ex.map(lambda j: run(godot, *j), jobs), 1):
             if r:
                 results.append(r)
+                if raw:
+                    raw.write(json.dumps(r) + "\n")
+                    raw.flush()
             if i % 20 == 0:
                 print(f"{i}/{len(jobs)} Läufe …", flush=True)
     by = collections.defaultdict(list)
