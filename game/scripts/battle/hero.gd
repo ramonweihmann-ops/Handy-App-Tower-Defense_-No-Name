@@ -216,6 +216,107 @@ var waiting_for_ammo := false
 
 var _shot_cd := 0.3
 var _shot_n := 0
+
+## Betäubt, eingefroren oder gebremst (Boss-Fähigkeiten und Monster, Monster-Baukasten 16.12.2026).
+## Betäubt: schießt und lädt nicht nach. Gebremst: weniger Schüsse pro Sekunde, Nachladen dauert länger;
+## Fähigkeiten und Super laden normal weiter. Betäubung höchstens STUN_MAX, danach kurz unempfindlich.
+const STUN_MAX := 3.0
+const STUN_IMMUNE := 1.5
+var _stun_t := 0.0
+var _stun_immune := 0.0
+var _slow := 0.0
+var _slow_t := 0.0
+var _stun_fx: Node3D
+var _ice_fx: Node3D
+var _slow_fx: MeshInstance3D
+var _slow_col := Color()
+
+
+## Betäuben (frozen = im Eisblock). false, wenn der Held gerade unempfindlich ist.
+func stun(duration: float, frozen := false) -> bool:
+	if _stun_immune > 0.0 or _stun_t > 0.0:
+		return false
+	_stun_t = minf(duration, STUN_MAX)
+	if frozen:
+		if not is_instance_valid(_ice_fx):
+			_ice_fx = Node3D.new()
+			var m := Fx.glow_mat(Color(0.62, 0.9, 1.0), 0.45)
+			m.render_priority = Fx.OVER_WALL
+			var block := Fx.box(Vector3(0.95, 1.75, 0.8), m)
+			block.position.y = 0.88
+			_ice_fx.add_child(block)
+			var em := Fx.glow_mat(Color(0.9, 0.98, 1.0), 0.8)
+			em.render_priority = Fx.OVER_WALL + 1
+			var top := Fx.box(Vector3(0.97, 0.05, 0.82), em)
+			top.position.y = 1.76
+			_ice_fx.add_child(top)
+			add_child(_ice_fx)
+		_ice_fx.visible = true
+		Fx.burst(battle, global_position + Vector3(0, 1.2, 0), Color(0.75, 0.95, 1.0), 14, 3.0, 0.08, 0.5)
+	else:
+		if not is_instance_valid(_stun_fx):
+			_stun_fx = Node3D.new()
+			var ring := Fx.torus(0.26, 0.32, Fx.shared_glow(AgentFx.DOZE))
+			_stun_fx.add_child(ring)
+			for k in 3:
+				var star := Fx.sphere(0.06, Fx.shared_glow(Color(1.0, 0.95, 0.6)), 6, 3)
+				star.position = Vector3(cos(k * TAU / 3.0), 0.02, sin(k * TAU / 3.0)) * 0.29
+				_stun_fx.add_child(star)
+			_stun_fx.position.y = 1.78
+			add_child(_stun_fx)
+		_stun_fx.visible = true
+	return true
+
+
+func is_stunned() -> bool:
+	return _stun_t > 0.0
+
+
+## Bremsen: amount = Anteil weniger Schüsse pro Sekunde (0.3 = 30 %), Farbe des Rings am Boden
+func slow(amount: float, duration: float, col := Color(0.55, 0.85, 1.0)) -> void:
+	_slow = maxf(_slow if _slow_t > 0.0 else 0.0, clampf(amount, 0.0, 0.8))
+	_slow_t = maxf(_slow_t, duration)
+	_slow_col = col
+	if not is_instance_valid(_slow_fx):
+		_slow_fx = Fx.torus(0.42, 0.5, Fx.glow_mat(col, 0.85))
+		_slow_fx.scale = Vector3(1.0, 0.25, 1.0)
+		_slow_fx.position.y = 0.05
+		add_child(_slow_fx)
+	(_slow_fx.material_override as StandardMaterial3D).albedo_color = Color(col.r, col.g, col.b, 0.85)
+	_slow_fx.visible = true
+
+
+func is_slowed() -> bool:
+	return _slow_t > 0.0
+
+
+## Tempo der Schüsse und des Nachladens (1 = normal)
+func _pace() -> float:
+	return 1.0 - _slow if _slow_t > 0.0 else 1.0
+
+
+## true, solange der Held betäubt ist (dann schießt er nicht)
+func _update_debuffs(delta: float) -> bool:
+	_stun_immune = maxf(0.0, _stun_immune - delta)
+	if _slow_t > 0.0:
+		_slow_t -= delta
+		if is_instance_valid(_slow_fx):
+			_slow_fx.rotation.y += delta * 1.5
+			_slow_fx.visible = _slow_t > 0.0
+	if _stun_t <= 0.0:
+		return false
+	_stun_t -= delta
+	if is_instance_valid(_stun_fx):
+		_stun_fx.rotation.y += delta * 4.0
+	if _stun_t <= 0.0:
+		_stun_immune = STUN_IMMUNE
+		for f in [_stun_fx, _ice_fx]:
+			if is_instance_valid(f) and (f as Node3D).visible:
+				(f as Node3D).visible = false
+				if f == _ice_fx:
+					Fx.burst(battle, global_position + Vector3(0, 1.2, 0), Color(0.8, 0.97, 1.0), 16, 4.0, 0.07, 0.45)
+		return false
+	return true
 var _t := 0.0
 var _recoil := 0.0
 var _body: Node3D
@@ -550,6 +651,8 @@ func _process(delta: float) -> void:
 	if battle == null or not battle.running:
 		return
 	_update_ult(delta)
+	if _update_debuffs(delta):
+		return
 	if is_instance_valid(_laser):
 		return   # Zugriff: solange der Laser läuft, führt er den Arm; Mister Smoking schießt nicht
 	if skill(2) > 0 and family() == "flamer":
@@ -568,14 +671,14 @@ func _process(delta: float) -> void:
 				_shot_cd = interval() / (RAGE_RATE if family() == "bark" else 3.0)
 		return
 	if reloading:
-		reload_left -= delta * (8.0 if battle.overdrive_left > 0.0 else 1.0)
+		reload_left -= delta * (8.0 if battle.overdrive_left > 0.0 else 1.0) * _pace()
 		if reload_left <= 0.0:
 			reloading = false
 		return
 	if magazine.is_empty():
 		_try_reload()
 		return
-	_shot_cd -= delta
+	_shot_cd -= delta * _pace()
 	var target := _pick_target()
 	if target == null:
 		return

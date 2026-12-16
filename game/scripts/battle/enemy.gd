@@ -45,6 +45,30 @@ var _anim_name := ""
 var tint := Color(1, 1, 1)
 ## Schadensfaktor des Levels (GameData.dps_mult), vor setup() setzen.
 var dps_scale := 1.0
+## Eigenschaften der Welt (MonsterTraits), vor setup() setzen; leer = Monster wie bisher.
+var traits := {}
+## Schale: eigener Balken, der zuerst Schaden nimmt und einmal zerbricht (blau im Kampfbildschirm)
+var shell := 0.0
+var max_shell := 0.0
+## Flug: schwebt über der Bahn; Feuerflächen und Schwerkraftfelder erreichen ihn nicht
+var flying := false
+## Boss-Fähigkeiten (BossSkills), nur im Abenteuer
+var skills: BossSkills
+## Magmapanzer und Ähnliches: Anteil des Schadens, den er gerade nimmt (1 = voll)
+var damage_taken := 1.0
+var _shoot_cd := 0.6
+var _shooting := false
+var _broods: Array = []
+var _revived := false
+var _stone_t := 0.0
+var _raging := false
+var _burn_cd := 0.0
+## Dauerhaftes Leuchten über dem Modell (Explodierer rot, Wüterich, Magmapanzer), Stärke 0–1
+var glow_col := Color(0, 0, 0)
+var glow := 0.0
+## Schildkugel der Schale (ShieldBubble)
+var _shield: ShieldBubble
+const FLY_H := 0.9
 
 
 func setup(kind_: String, battle_: Battle, hp_mult: float) -> void:
@@ -63,6 +87,33 @@ func setup(kind_: String, battle_: Battle, hp_mult: float) -> void:
 	scale = Vector3.ONE * VIS_SCALE
 	_build_visual()
 	_visual.scale = Vector3.ONE * 0.01
+	_apply_traits()
+
+
+## Eigenschaften der Welt übernehmen (MonsterTraits)
+func _apply_traits() -> void:
+	if traits.is_empty():
+		return
+	match str(traits.get("life", "")):
+		"schale":
+			# Schale statt Rüstung: etwa genauso zäh wie vorher, aber sichtbar (blauer Balken)
+			max_shell = max_hp * MonsterTraits.SHELL_SHARE
+			shell = max_shell
+			armor = 0.0
+			_shield = ShieldBubble.attach(self)
+		"flug":
+			flying = true
+			position.y = FLY_H
+	match str(traits.get("role", "")):
+		"explodierer":
+			glow_col = Color(1.0, 0.12, 0.05) if traits.get("dmg", "") != "feuer" else Color(1.0, 0.45, 0.05)
+			glow = 1.0
+		"brueter":
+			_broods = [0.75, 0.5, 0.25]
+
+
+func role() -> String:
+	return str(traits.get("role", ""))
 
 
 ## Innerer Rand der Brücke (Mitte bis Geländer); Gegner bleiben mit ihrer ganzen Breite davor
@@ -100,7 +151,7 @@ func radius() -> float:
 
 
 func ready_as_target() -> bool:
-	return alive and _appear > 0.35
+	return alive and _appear > 0.35 and _stone_t <= 0.0
 
 
 ## Sternenstaub (Fünkchen): eine Weile mehr Schaden nehmen
@@ -179,12 +230,53 @@ func take_damage(amount: float) -> float:
 	var arm := _armor_now()
 	if arm < armor:
 		Hero.note("Schwachstelle")
-	var dealt := amount * (1.0 - arm) * (1.0 + (_vuln if _vuln_t > 0.0 else 0.0))
-	hp -= dealt
+	if _stone_t > 0.0:
+		return 0.0
+	var dealt := amount * (1.0 - arm) * (1.0 + (_vuln if _vuln_t > 0.0 else 0.0)) * damage_taken
+	_hurt(dealt)
 	_flash = 1.0
 	if hp <= 0.0:
 		_die()
 	return dealt
+
+
+## Schaden erst auf die Schale, der Rest aufs Leben; Brüter werfen bei 75/50/25 % ihre Brut ab
+func _hurt(dealt: float) -> void:
+	if _stone_t > 0.0:
+		return   # Stein (Wiederkehr): auch Brand und Flächenschaden prallen ab
+	if shell > 0.0:
+		shell -= dealt
+		if shell > 0.0:
+			if _shield and dealt > 0.0:
+				_shield.hit()
+			return
+		dealt = -shell
+		shell = 0.0
+		_break_shell()
+	hp -= dealt
+	while not _broods.is_empty() and hp > 0.0 and hp <= max_hp * float(_broods[0]):
+		_broods.pop_front()
+		_brood()
+
+
+func _break_shell() -> void:
+	MonsterTraits.note("schale_zerbrochen")
+	Sfx.play("pop", 0.1)
+	if is_instance_valid(_shield):
+		_shield.shatter(battle)
+	_shield = null
+
+
+## Brüter: ein kleines Monster platzt aus Rücken oder Bauch
+func _brood() -> void:
+	var k := str(traits.get("brood", ""))
+	if k == "":
+		return
+	MonsterTraits.note("brueter")
+	var p := position + Vector3(0.0, 0.0, 0.7)
+	p.y = 0.0
+	Fx.burst(battle, aim_point(), Color(1.0, 0.5, 0.1) if traits.get("dmg", "") == "feuer" else Color(0.5, 1.0, 0.4), 14, 3.6, 0.09, 0.4)
+	battle.spawn_later(k, p, MonsterTraits.BROOD_HP)
 
 
 func apply_burn(burn_dps: float, duration: float) -> void:
@@ -203,7 +295,7 @@ func knockback(dist: float) -> void:
 
 ## Zur Mitte ziehen (Novas Schwerkraftfeld): Anteil f der Strecke zum Punkt c
 func pull_to(c: Vector3, f: float) -> void:
-	if not alive or is_boss():
+	if not alive or is_boss() or flying:
 		return
 	_base_x = lerpf(_base_x, c.x, f)
 	position.x = lerpf(position.x, c.x, f)
@@ -381,12 +473,28 @@ func _process(delta: float) -> void:
 	_appear = minf(1.0, _appear + delta * 2.2)
 	var s := _appear
 	_visual.scale = Vector3.ONE * (s * (1.0 + 0.25 * sin(s * PI)))
+	if _shield and max_shell > 0.0:
+		_shield.set_strength(s * shell / max_shell)
 	if not battle.running:
 		_animate(delta, false)
 		return
 	_update_effects(delta)
 	if not alive:
 		return
+	if flying:
+		position.y = FLY_H + sin(_t * 2.4 + _phase) * 0.12
+	if _stone_t > 0.0:
+		_update_stone(delta)
+		return
+	if role() == "wueterich" and not _raging and hp < max_hp * 0.5:
+		_raging = true
+		MonsterTraits.note("wueterich")
+		speed *= MonsterTraits.RAGE_SPEED
+		glow_col = Color(1.0, 0.2, 0.1)
+		glow = 0.7
+		Fx.burst(battle, aim_point(), Color(1.0, 0.25, 0.1), 16, 4.0, 0.09, 0.45)
+	if skills:
+		skills.tick(delta)
 	var spd := speed * (1.0 - _slow) * (1.0 - battle.enemy_slow)
 	if _hold_t > 0.0:
 		# festgezurrt: steht still und greift die Mauer nicht an
@@ -404,20 +512,37 @@ func _process(delta: float) -> void:
 			Fx.burst(battle, aim_point(), Color(0.2, 1.0, 0.35), 3, 1.6, 0.05, 0.3)
 		_animate(delta, true)
 		return
-	if not attacking:
+	if role() == "schuetze" and position.z >= Battle.FENCE_Z + battle.spawn_z() * MonsterTraits.SHOOT_SHARE - radius():
+		# Schütze: bleibt vor der Mauer stehen und schießt aus der Ferne
+		_shooting = true
+		_shoot_cd -= delta
+		if _shoot_cd <= 0.0:
+			_shoot_cd = MonsterTraits.SHOOT_EVERY
+			_shoot()
+	elif not attacking:
+		_shooting = false
 		position.z += spd * delta
 		if data["tier"] == "leicht" or data["tier"] == "mittel":
 			position.x = clampf(_base_x + sin(_t * 1.4 + _phase) * 0.25, -lane_limit(), lane_limit())
 		if position.z >= Battle.FENCE_Z - (0.3 + radius()):
 			attacking = true
+			if role() == "explodierer":
+				_explode_at_wall()
+				return
 	else:
 		battle.damage_fence(dps * delta)
+		if traits.get("dmg", "") == "feuer":
+			# Feuer: setzt die Mauer in Brand
+			_burn_cd -= delta
+			if _burn_cd <= 0.0:
+				_burn_cd = 3.0
+				battle.burn_wall(dps * 0.3, 3.0, position.x)
 		_fence_fx -= delta
 		if _fence_fx <= 0.0:
 			# fester Takt (kein Würfeln: der Zufall des Kampfes bleibt unberührt)
 			_fence_fx = 0.8 + 0.3 * fmod(_phase, 1.0)
 			FxSprite.play(battle, "energiezaun_treffer", Vector3(position.x, 0.7, Battle.FENCE_Z), {"width": maxf(1.15, radius() * 2.0)})
-	if is_boss():
+	if is_boss() and not (skills and skills.own_brood()):
 		_spawn_cd -= delta
 		if _spawn_cd <= 0.0:
 			_spawn_cd = 6.5
@@ -439,7 +564,7 @@ func _update_effects(delta: float) -> void:
 	if _burn_t > 0.0:
 		_burn_t -= delta
 		var dmg := _burn_dps * delta
-		hp -= dmg * (1.0 - _armor_now())
+		_hurt(dmg * (1.0 - _armor_now()) * damage_taken)
 		_burn_tick -= delta
 		if _burn_tick <= 0.0:
 			_burn_tick = 0.6
@@ -459,12 +584,16 @@ func _update_effects(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta * 7.0)
 	# Materialien nur anfassen, wenn sich Aufblitzen, Eis-Färbung oder Betäubung geändert haben
 	var doze := 1.0 if _stun_t > 0.0 else 0.0
-	var key := snappedf(_flash, 0.1) + snappedf(_ice_tint, 0.1) * 10.0 + doze * 100.0
+	# Leuchten pulsiert langsam (Explodierer, Wüterich, Magmapanzer, Stein)
+	var gl := 0.0
+	if glow > 0.0:
+		gl = glow * (0.55 + 0.45 * sin(_t * 6.0)) if glow_col.v > 0.5 and _stone_t <= 0.0 else glow
+	var key := snappedf(_flash, 0.1) + snappedf(_ice_tint, 0.1) * 10.0 + doze * 100.0 + snappedf(gl, 0.1) * 1000.0
 	if key == _last_tint_key:
 		return
 	_last_tint_key = key
 	if _overlay:
-		var c := Color(1, 1, 1) * (_flash * 0.75) + Color(0.15, 0.4, 0.75) * (_ice_tint * 0.6) + Color(0.5, 0.42, 0.08) * (doze * 0.6)
+		var c := Color(1, 1, 1) * (_flash * 0.75) + Color(0.15, 0.4, 0.75) * (_ice_tint * 0.6) + Color(0.5, 0.42, 0.08) * (doze * 0.6) + glow_col * (gl * 0.55)
 		_overlay.albedo_color = Color(c.r, c.g, c.b, 1.0)
 		var on := key > 0.0
 		if on != _overlay_on:
@@ -475,13 +604,14 @@ func _update_effects(delta: float) -> void:
 		var c := base.lerp(Color(1, 1, 1), _flash * 0.85)
 		c = c.lerp(Color(0.3, 0.7, 1.2), _ice_tint * 0.5)
 		c = c.lerp(Color(0.9, 0.8, 0.3), doze * 0.45)
+		c = c.lerp(glow_col, gl * 0.5)
 		m.emission = c
 
 
 func _animate(_delta: float, moving: bool) -> void:
 	if _model:
 		var d: Dictionary = Models.enemy(kind, look)
-		_play(String(d["attack"]) if attacking else String(d["walk"]))
+		_play(String(d["attack"]) if attacking or _shooting else String(d["walk"]))
 		if _anim:
 			if d.has("stride") and moving and not attacking:
 				# Schritte passend zum echten Tempo: schnelle Gegner laufen sichtbar schneller
@@ -523,7 +653,22 @@ func _animate(_delta: float, moving: bool) -> void:
 func _die() -> void:
 	if not alive:
 		return
+	if traits.get("life", "") == "wiederkehr" and not _revived:
+		_turn_to_stone()
+		return
 	alive = false
+	if is_instance_valid(_shield):
+		_shield.fade_out()
+	match role():
+		"traeger":
+			MonsterTraits.note("traeger")
+			# Träger: zwei kleine springen herunter
+			for k in 2:
+				var p := Vector3(clampf(position.x + (0.7 if k == 0 else -0.7), -3.8, 3.8), 0.0, position.z + 0.3)
+				battle.spawn_later(str(traits.get("carry", "krabbler")), p)
+		"explodierer":
+			# vorher abgeschossen: die Explosion trifft die Nachbarn
+			_blast_neighbours()
 	if is_instance_valid(_cross):
 		_cross.visible = false
 	if is_instance_valid(_stun_ring):
@@ -726,3 +871,87 @@ func _play(anim_name: String) -> void:
 		return
 	_anim_name = anim_name
 	_anim.play(anim_name, 0.15)
+
+
+# --- Monster-Baukasten: Schütze, Explodierer, Wiederkehr ----------------------
+
+## Schütze: ein Geschoss fliegt zur Mauer; Frost bremst dabei einen Helden
+func _shoot() -> void:
+	MonsterTraits.note("schuss")
+	var frost: bool = traits.get("dmg", "") == "frost"
+	var col := Color(0.65, 0.92, 1.0) if frost else Color(1.0, 0.75, 0.3)
+	var from := aim_point()
+	var to := Vector3(clampf(position.x, -3.8, 3.8), 0.9, Battle.FENCE_Z - 0.2)
+	var dmg := dps * MonsterTraits.SHOOT_EVERY
+	var b := battle
+	var shot := Fx.sphere(0.12 if frost else 0.1, Fx.shared_glow(col), 8, 4)
+	if frost:
+		shot.scale = Vector3(0.7, 0.7, 2.2)   # Eiszapfen
+	b.add_child(shot)
+	shot.global_position = from
+	shot.look_at_from_position(from, to, Vector3.UP)
+	Fx.over_wall(shot)
+	var tw := shot.create_tween()
+	tw.tween_property(shot, "global_position", to, 0.3 + from.distance_to(to) * 0.025)
+	tw.tween_callback(func() -> void:
+		if b.running:
+			b.damage_fence(dmg)
+			Fx.burst(b, to, col, 8, 2.6, 0.07, 0.35)
+			if frost:
+				b.frost_hero(MonsterTraits.FROST_SLOW, MonsterTraits.FROST_T)
+		shot.queue_free())
+
+
+## Explodierer an der Mauer: ein großer Treffer, mit Feuer brennt die Mauer danach; zählt nicht als besiegt
+func _explode_at_wall() -> void:
+	MonsterTraits.note("explodiert_an_mauer")
+	var fire: bool = traits.get("dmg", "") == "feuer"
+	battle.damage_fence(dps * MonsterTraits.BLAST_WALL_SECS)
+	if fire:
+		battle.burn_wall(dps * MonsterTraits.BURN_SHARE, MonsterTraits.BURN_T, position.x)
+	var at := Vector3(position.x, 0.8, Battle.FENCE_Z - 0.4)
+	MonsterFx.explosion(battle, at, glow_col, 1.1)
+	battle.add_shake(0.25)
+	Sfx.play("boom", 0.2)
+	battle.remove_enemy(self)
+
+
+func _blast_neighbours() -> void:
+	MonsterTraits.note("explodiert_abgeschossen")
+	var at := aim_point()
+	MonsterFx.explosion(battle, at, glow_col, 0.85)
+	var dmg := max_hp * MonsterTraits.BLAST_SHARE
+	for o in battle.enemies.duplicate():
+		if o == self or not is_instance_valid(o) or not o.alive:
+			continue
+		if Vector2(o.position.x - position.x, o.position.z - position.z).length() <= MonsterTraits.BLAST_R + o.radius():
+			o.take_damage(dmg)
+
+
+## Wiederkehr: erstarrt zu Stein, kann nicht getroffen werden und steht dann mit halbem Leben wieder auf
+func _turn_to_stone() -> void:
+	MonsterTraits.note("wiederkehr")
+	_revived = true
+	hp = 0.01
+	_stone_t = MonsterTraits.REVIVE_T
+	attacking = false
+	_burn_t = 0.0
+	glow_col = Color(0.78, 0.76, 0.72)
+	glow = 1.0
+	Fx.burst(battle, aim_point(), Color(0.55, 0.5, 0.45), 16, 3.0, 0.1, 0.5)
+
+
+func _update_stone(delta: float) -> void:
+	_stone_t -= delta
+	_animate(delta, false)
+	if _anim:
+		_anim.speed_scale = 0.0   # erstarrt
+	if _stone_t > 0.0:
+		if fmod(_t, 0.4) < delta:
+			Fx.burst(battle, aim_point(), Color(1.0, 0.45, 0.1), 3, 1.5, 0.06, 0.3)
+		return
+	hp = max_hp * MonsterTraits.REVIVE_HP
+	glow = 0.0
+	Fx.flash(battle, aim_point(), Color(1.0, 0.5, 0.1), 2.0, 0.3)
+	Fx.burst(battle, aim_point(), Color(0.6, 0.55, 0.5), 22, 5.0, 0.12, 0.5)
+	Sfx.play("pop", 0.1)

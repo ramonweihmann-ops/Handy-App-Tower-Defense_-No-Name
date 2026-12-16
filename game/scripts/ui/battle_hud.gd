@@ -630,7 +630,7 @@ class HudLayer:
 		for e in b.enemies:
 			if not is_instance_valid(e) or not e.alive:
 				continue
-			if e.hp >= e.max_hp and not e.is_boss():
+			if e.hp >= e.max_hp and not e.is_boss() and e.max_shell <= 0.0:
 				continue
 			var p3 := e.global_position + Vector3(0, e.top_height(), 0)
 			if cam.is_position_behind(p3):
@@ -652,6 +652,14 @@ class HudLayer:
 			sf.bg_color = col
 			sf.set_corner_radius_all(roundi(h * 0.5))
 			draw_style_box(sf, Rect2(r.position, Vector2(w * ratio, h)))
+			if e.shell > 0.0:
+				# Schale (Monster-Baukasten): eigener blauer Balken über dem Leben, bricht einmal
+				var rs := Rect2(r.position - Vector2(0, h + _s(1.5)), Vector2(w, h))
+				draw_style_box(sb, rs)
+				var ss := StyleBoxFlat.new()
+				ss.bg_color = Color("5cc8ff")
+				ss.set_corner_radius_all(roundi(h * 0.5))
+				draw_style_box(ss, Rect2(rs.position, Vector2(w * clampf(e.shell / e.max_shell, 0.0, 1.0), h)))
 
 	## Lebensbalken des Bosses (Wunsch 15.12.2026): nicht mehr endlos breit, dafür höher und kräftiger –
 	## goldener Rahmen, Krone vorn, Unterteilung in Abschnitte und ein heller Schatten, der dem Schaden nachläuft
@@ -703,6 +711,28 @@ class HudLayer:
 			c + Vector2(-k, k * 0.55), c + Vector2(-k, -k * 0.45), c + Vector2(-k * 0.45, k * 0.05),
 			c + Vector2(0, -k * 0.75), c + Vector2(k * 0.45, k * 0.05), c + Vector2(k, -k * 0.45), c + Vector2(k, k * 0.55)])
 		draw_colored_polygon(crown, Color("ffd34d"))
+		# Name der Boss-Fähigkeit (Monster-Baukasten) als Schild über dem Balken
+		if e.skills and e.skills.banner_t > 0.0:
+			var font := MockFonts.font("Fredoka", 700)
+			var fs := roundi(_s(12.5))
+			var txt := e.skills.banner
+			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var pop := clampf((1.6 - e.skills.banner_t) / 0.15, 0.0, 1.0)
+			var a := clampf(e.skills.banner_t / 0.3, 0.0, 1.0)
+			var pw := tw + _s(16)
+			var ph := _s(19) * (0.7 + 0.3 * pop)
+			# läuft gerade das Wellen-Schild oben, rückt der Name unter den Balken
+			var py := r.end.y + _s(5) if hud._banner_t > 0.0 else r.position.y - _s(6) - ph
+			var pill := Rect2(Vector2(r.get_center().x - pw * 0.5, py), Vector2(pw, ph))
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.78, 0.1, 0.2, 0.95 * a)
+			sb.border_color = Color(1.0, 0.83, 0.3, a)
+			sb.set_border_width_all(maxi(1, roundi(_s(1.5))))
+			sb.set_corner_radius_all(roundi(ph * 0.5))
+			sb.shadow_color = Color(0, 0, 0, 0.4 * a)
+			sb.shadow_size = roundi(_s(3))
+			draw_style_box(sb, pill)
+			draw_string(font, Vector2(pill.position.x + _s(8), pill.get_center().y + fs * 0.36), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, a))
 
 	## Kampfbild-Punkt -> Punkt in dieser Ebene (beide decken dieselbe Fläche ab)
 	func _screen(cam: Camera3D, p3: Vector3) -> Vector2:

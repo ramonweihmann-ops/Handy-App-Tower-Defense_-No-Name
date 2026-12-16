@@ -370,6 +370,11 @@ func _parse_args() -> void:
 			ms.set("kinds", spec.get_slice(":", 0).split(","))
 			ms.set("out_dir", spec.get_slice(":", 1))
 			add_child.call_deferred(ms)
+		elif arg.begins_with("--baukasten-show="):
+			var bs: Node = load("res://tests/baukasten_show.gd").new()
+			bs.set("main", self)
+			bs.set("out_dir", arg.get_slice("=", 1))
+			add_child.call_deferred(bs)
 		elif arg.begins_with("--shot-show="):
 			var ss: Node = load("res://tests/shot_show.gd").new()
 			ss.set("main", self)
@@ -2361,6 +2366,8 @@ func _finish_autotest(result: String) -> void:
 		",".join(PackedStringArray(names)), plasma.ball_count(), ammo.total(),
 		",".join(PackedStringArray(cards_taken))])
 	print("   plasma: ", plasma.stats)
+	if not MonsterTraits.seen.is_empty():
+		print("   baukasten: ", MonsterTraits.seen)
 	get_tree().quit()
 
 

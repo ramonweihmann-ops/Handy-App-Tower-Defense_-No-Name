@@ -233,6 +233,12 @@ func setup(level_: int, ammo_: AmmoStore) -> void:
 	_parts_n = 0
 	wave_age = 0.0
 	_patches.clear()
+	_trait_n.clear()
+	_frost_n = 0
+	for b in _wall_burns:
+		if is_instance_valid(b[2]):
+			(b[2] as Node).queue_free()
+	_wall_burns.clear()
 	# Kampfeffekte: Bildfolgen (Standard) oder die bisherigen einfachen Effekte
 	FxSprite.enabled = fx_style() == "bilder"
 	FxSprite.preload_all()
@@ -388,6 +394,7 @@ func _process(delta: float) -> void:
 	wave_age += delta
 	_update_patches(delta)
 	_update_wells(delta)
+	_update_wall_burns(delta)
 	shield_guard = maxf(0.0, shield_guard - delta)
 	overdrive_left = maxf(0.0, overdrive_left - delta)
 	if ammo:
@@ -537,13 +544,17 @@ func next_wave_text() -> String:
 
 
 ## look_level: Level, nach dessen Welt der Gegner aussieht (Überleben in der Endphase: Gegner anderer Welten)
-func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1) -> Enemy:
+func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1, swarm_member := false) -> Enemy:
 	var e := Enemy.new()
 	add_child(e)
-	if pos == Vector3.INF:
+	var in_wave := pos == Vector3.INF
+	if in_wave:
 		pos = Vector3(randf_range(-3.6, 3.6), 0, spawn_z() + randf_range(-1.0, 1.0))
 	e.position = pos
 	var ll := look_level if look_level > 0 else level
+	if mode == "level":
+		e.traits = _traits_for(ll, kind)
+	var swarm: bool = e.traits.get("role", "") == "schwarm" and (in_wave or swarm_member)
 	e.look = GameData.enemy_look(ll, kind) if mode != "mp" else ""
 	e.tint = Color(1, 1, 1) if Models.has_look(e.look) else GameData.world_tint(ll, kind)
 	e.dps_scale = GameData.dps_mult(level, mode == "level")
@@ -560,10 +571,26 @@ func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1) -> Enemy:
 				hp *= GameData.boss_hp(level)
 				if GameData.short_waves:
 					hp *= GameData.SW_BOSS_UNIT
+	if swarm:
+		hp *= MonsterTraits.SWARM_SHARE
 	e.setup(kind, self, hp)
+	if swarm:
+		e.dps *= MonsterTraits.SWARM_SHARE
+		if swarm_member:
+			e.xp = 0
 	if mode == "survival" and SurvivalData.stage(elapsed) >= SurvivalData.FAST_FROM_STAGE:
 		e.speed *= SurvivalData.FAST
 	enemies.append(e)
+	if e.is_boss() and mode == "level" and not MonsterTraits.boss_skills(ll).is_empty():
+		e.skills = BossSkills.new()
+		e.skills.setup(e, self, MonsterTraits.boss_skills(ll), ll)
+	if swarm and in_wave:
+		# Schwarm: kommen zu dritt, dicht beieinander
+		MonsterTraits.note("schwarm")
+		for k in MonsterTraits.SWARM_N - 1:
+			var p := pos + Vector3(0.75 if k == 0 else -0.75, 0.0, -0.6 - 0.35 * k)
+			p.x = clampf(p.x, -3.8, 3.8)
+			spawn_enemy(kind, p, look_level, true)
 	if pos.z < spawn_z() + 3.0:
 		# Auftauchen aus dem Wurmloch
 		Fx.flash(self, pos + Vector3(0, 0.8, 0), Color(0.75, 0.35, 1.0), 1.6, 0.4)
@@ -571,6 +598,94 @@ func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1) -> Enemy:
 		Fx.flash(self, pos + Vector3(0, 1.5, 0), Color(1.0, 0.3, 0.9), 5.0, 0.6)
 		add_shake(0.5)
 	return e
+
+
+# --- Monster-Baukasten (MonsterTraits, BossSkills) ----------------------------
+
+## Wie oft eine Gegnerart in diesem Kampf schon erschienen ist (für „jeder dritte …“, ohne Würfeln)
+var _trait_n := {}
+var _frost_n := 0
+
+
+func _traits_for(ll: int, kind: String) -> Dictionary:
+	var t: Dictionary = MonsterTraits.for_enemy(ll, kind)
+	if t.has("every"):
+		_trait_n[kind] = int(_trait_n.get(kind, 0)) + 1
+		if int(_trait_n[kind]) % int(t["every"]) != 0:
+			return {}
+	return t
+
+
+## Neues Monster am Ende des Bildes (Brut, Träger): nicht mitten in einer Schleife über die Gegner
+## hp_share: Anteil am normalen Leben (Brut ist kleiner)
+func spawn_later(kind: String, pos: Vector3, hp_share := 1.0) -> void:
+	call_deferred("_spawn_if_running", kind, pos, hp_share)
+
+
+func _spawn_if_running(kind: String, pos: Vector3, hp_share: float) -> void:
+	if not running:
+		return
+	var e := spawn_enemy(kind, pos)
+	if hp_share != 1.0:
+		e.max_hp *= hp_share
+		e.hp = e.max_hp
+		e.xp = 0
+
+
+## Gegner verschwindet ohne Belohnung (Explodierer an der Mauer)
+func remove_enemy(e: Enemy) -> void:
+	e.alive = false
+	enemies.erase(e)
+	e.queue_free()
+
+
+## Frost: der nächste Held der Reihe schießt eine Weile langsamer (reihum, kein Würfeln)
+func frost_hero(amount: float, duration: float) -> void:
+	if heroes.is_empty():
+		return
+	_frost_n += 1
+	var h := heroes[_frost_n % heroes.size()]
+	if is_instance_valid(h):
+		h.slow(amount, duration, Color(0.55, 0.85, 1.0))
+
+
+## Brennende Mauer (Feuer-Monster, Lavabrocken): Schaden pro Sekunde für eine Weile, mit Flammen an der Stelle
+var _wall_burns: Array = []
+
+
+func burn_wall(burn_dps: float, duration: float, x: float) -> void:
+	if not running:
+		return
+	var fx := Node3D.new()
+	var disc := Fx.cylinder(0.75, 0.75, 0.02, Fx.shared_glow(Color(1.0, 0.42, 0.08), 0.55), 16)
+	fx.add_child(disc)
+	add_child(fx)
+	fx.position = Vector3(clampf(x, -3.6, 3.6), 0.05, FENCE_Z - 0.55)
+	Fx.over_wall(fx)
+	if _wall_burns.size() > 10:
+		var old: Array = _wall_burns.pop_front()
+		if is_instance_valid(old[2]):
+			(old[2] as Node).queue_free()
+	_wall_burns.append([burn_dps, duration, fx, 0.0])
+
+
+func _update_wall_burns(delta: float) -> void:
+	if _wall_burns.is_empty():
+		return
+	var total := 0.0
+	for b in _wall_burns:
+		b[1] = float(b[1]) - delta
+		total += float(b[0])
+		b[3] = float(b[3]) - delta
+		var fx: Node3D = b[2]
+		if is_instance_valid(fx) and float(b[3]) <= 0.0:
+			b[3] = 0.18
+			Fx.burst(self, fx.position + Vector3(0, 0.35, 0), Color(1.0, 0.55, 0.12), 3, 1.6, 0.07, 0.4)
+	damage_fence(total * delta)
+	for b in _wall_burns:
+		if float(b[1]) <= 0.0 and is_instance_valid(b[2]):
+			(b[2] as Node).queue_free()
+	_wall_burns = _wall_burns.filter(func(b: Array) -> bool: return float(b[1]) > 0.0)
 
 
 ## Farbe des Zerplatzens je Gegner (Bildfolgen gegner_besiegt_*)
@@ -1168,7 +1283,7 @@ func _update_dust(delta: float) -> void:
 		var c: Vector3 = d[0]
 		if float(d[2]) > 0.0:
 			for e in enemies:
-				if is_instance_valid(e) and e.alive and Vector2(e.position.x - c.x, e.position.z - c.z).length() <= float(d[1]) + e.radius():
+				if is_instance_valid(e) and e.alive and not e.flying and Vector2(e.position.x - c.x, e.position.z - c.z).length() <= float(d[1]) + e.radius():
 					e.apply_slow(float(d[2]), 0.25)
 		if randf() < delta * 7.0:
 			var r := float(d[1])
@@ -1319,7 +1434,7 @@ func _update_patches(delta: float) -> void:
 		p[3] = float(p[3]) - delta
 		var c: Vector3 = p[0]
 		for e in enemies:
-			if is_instance_valid(e) and e.alive and Vector2(e.position.x - c.x, e.position.z - c.z).length() <= float(p[1]) + e.radius():
+			if is_instance_valid(e) and e.alive and not e.flying and Vector2(e.position.x - c.x, e.position.z - c.z).length() <= float(p[1]) + e.radius():
 				e.apply_burn(float(p[2]) * (1.0 + burn_bonus), 1.0)
 		if randf() < delta * 6.0:
 			Fx.burst(self, c + Vector3(randf_range(-0.4, 0.4), 0.1, randf_range(-0.4, 0.4)), Color(1.0, 0.45, 0.1), 2, 1.2, 0.05, 0.3)
