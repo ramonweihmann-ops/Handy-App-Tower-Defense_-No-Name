@@ -37,10 +37,10 @@ func world() -> int:
 
 
 func bind() -> void:
-	set_text("Stufe 2", "Stufe %d" % Save.pass_level())
+	set_text("Stufe 2", L.t("Stufe %d") % Save.pass_level())
 	set_text("Abholen!", "Abholen!" if not Save.pass_claimable().is_empty() else "Ansehen")
 	var w := world()
-	set_text("WELT 1", "WELT %d" % (w + 1))
+	set_text("WELT 1", L.t("WELT %d") % (w + 1))
 	var name: String = GameData.WORLDS[w]["name"]
 	var dash := name.find("-")
 	var shown := name
@@ -310,7 +310,7 @@ class PlayLine:
 		var fs := maxi(1, roundi(10.0 * k))
 		var col := Color("#3d1d00")
 		col.a = 0.85
-		var a := "Level %d" % level
+		var a := L.t("Level %d") % level
 		var b := str(cost)
 		var wa := f.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var wd := f.get_string_size("·", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

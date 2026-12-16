@@ -26,20 +26,20 @@ func bind() -> void:
 	look_like(button("musFlip"), on_state if bool(Save.data.get("music", true)) else "aus")
 	match str(info.get("mode", "level")):
 		"mp":
-			set_text("Mehrspieler · Platz 2", "Mehrspieler · Platz %d" % int(info.get("place", 1)))
-			set_text("Noch 2:14 · Welle 6", "Noch %s · Welle %d" % [MpData.time_text(maxf(0.0, float(info.get("left", 0.0)))), int(info.get("wave", 1))])
+			set_text("Mehrspieler · Platz 2", L.t("Mehrspieler · Platz %d") % int(info.get("place", 1)))
+			set_text("Noch 2:14 · Welle 6", L.t("Noch %s · Welle %d") % [MpData.time_text(maxf(0.0, float(info.get("left", 0.0)))), int(info.get("wave", 1))])
 		"survival":
 			var st := int(info.get("stage", 1))
 			set_text_center("12", str(mini(st, SurvivalData.LAST_STAGE)) if st <= SurvivalData.LAST_STAGE else "!", 34.0)
 			set_text("Frostnebel", "Überleben")
-			set_text("Level 12 · Welle 3 von 8", "%s · %s" % ["Endphase" if st > SurvivalData.LAST_STAGE else "Stufe %d" % st,
+			set_text("Level 12 · Welle 3 von 8", L.t("%s · %s") % ["Endphase" if st > SurvivalData.LAST_STAGE else L.t("Stufe %d") % st,
 				MpData.time_text(float(info.get("secs", 0.0)))])
 		_:
 			var lvl := int(info.get("level", 1))
 			set_text_center("12", str(lvl), 34.0)
 			set_text("Frostnebel", str(info.get("world", "")))
 			fit_text("Frostnebel", 230.0)
-			set_text("Level 12 · Welle 3 von 8", "Level %d · Welle %d von %d" % [lvl, int(info.get("wave", 1)), int(info.get("waves", 1))])
+			set_text("Level 12 · Welle 3 von 8", L.t("Level %d · Welle %d von %d") % [lvl, int(info.get("wave", 1)), int(info.get("waves", 1))])
 			fit_text("Level 12 · Welle 3 von 8", 230.0)
 
 

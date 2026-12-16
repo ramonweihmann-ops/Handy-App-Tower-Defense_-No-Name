@@ -52,7 +52,7 @@ func time_left() -> String:
 	var since := int(t["hour"]) * 3600 + int(t["minute"]) * 60 + int(t["second"])
 	var span := period_hours * 3600
 	var left := span - since % span
-	return "%d Std. %02d Min." % [left / 3600, (left % 3600) / 60]
+	return L.t("%d Std. %02d Min.") % [left / 3600, (left % 3600) / 60]
 
 
 func handle(b: Dictionary) -> bool:

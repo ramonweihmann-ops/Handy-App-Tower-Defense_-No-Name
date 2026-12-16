@@ -79,25 +79,25 @@ static func odds(k: String, max_level: int, names: Array) -> Dictionary:
 			var lo := ceili(top * 0.5)   # wie TabShop._free_chest
 			var n := top - lo + 1
 			return {"rows": bands(lo, top, "Karte", "Karten"),
-				"foot": "Jede einzelne Anzahl: 1 zu %d (%s). Jede Karte geht an einen zufälligen freigeschalteten Helden." % [n, pct(100.0 / n)],
-				"intro": "Einmal am Tag gratis: **%d bis %d Heldenkarten**. Je höher dein Level, desto mehr. Jede Anzahl ist gleich wahrscheinlich." % [lo, top]}
+				"foot": L.t("Jede einzelne Anzahl: 1 zu %d (%s). Jede Karte geht an einen zufälligen freigeschalteten Helden.") % [n, pct(100.0 / n)],
+				"intro": L.t("Einmal am Tag gratis: **%d bis %d Heldenkarten**. Je höher dein Level, desto mehr. Jede Anzahl ist gleich wahrscheinlich.") % [lo, top]}
 		"held":
 			var rows := []
 			for nm in names:
 				rows.append([str(nm), 100.0 / maxf(1.0, names.size())])
-			var hier := "1 Held" if names.size() == 1 else "%d Helden" % names.size()
+			var hier := "1 Held" if names.size() == 1 else L.t("%d Helden") % names.size()
 			return {"rows": rows, "intro": "",
-				"foot": "Jede Karte geht mit gleicher Chance an einen Helden deiner Aufstellung (hier %s)." % hier}
+				"foot": L.t("Jede Karte geht mit gleicher Chance an einen Helden deiner Aufstellung (hier %s).") % hier}
 		"silber":
 			var p: Array = MetaData.SILVER_CHEST_PARTS
 			return {"rows": bands(p[0], p[1], "Teil", "Teile"),
-				"intro": "Einmal am Tag gratis: **%d bis %d Booster-Teile**. Jede Anzahl ist gleich wahrscheinlich." % [p[0], p[1]],
-				"foot": "Im Schnitt %s Booster-Teile." % dec((p[0] + p[1]) * 0.5)}
+				"intro": L.t("Einmal am Tag gratis: **%d bis %d Booster-Teile**. Jede Anzahl ist gleich wahrscheinlich.") % [p[0], p[1]],
+				"foot": L.t("Im Schnitt %s Booster-Teile.") % dec((p[0] + p[1]) * 0.5)}
 		_:
 			var g: Array = MetaData.GOLD_CHEST_PARTS
 			var n2: int = g[1] - g[0] + 1
 			return {"rows": bands(g[0], g[1], "Teil", "Teile"), "intro": "",
-				"foot": "Jede einzelne Anzahl: 1 zu %d (%s). Im Schnitt %s Booster-Teile." % [n2, pct(100.0 / n2), dec((g[0] + g[1]) * 0.5)]}
+				"foot": L.t("Jede einzelne Anzahl: 1 zu %d (%s). Im Schnitt %s Booster-Teile.") % [n2, pct(100.0 / n2), dec((g[0] + g[1]) * 0.5)]}
 
 
 ## Gleich wahrscheinliche Anzahlen lo … hi: bis fünf eine Zeile je Anzahl, sonst drei Bereiche (die größeren hinten,
@@ -107,14 +107,14 @@ static func bands(lo: int, hi: int, one: String, many: String) -> Array:
 	var out := []
 	if n <= 5:
 		for v in range(lo, hi + 1):
-			out.append(["%d %s" % [v, one if v == 1 else many], 100.0 / n])
+			out.append([L.t("%d %s") % [v, one if v == 1 else many], 100.0 / n])
 		return out
 	var base := int(n / 3.0)
 	var rest := n % 3
 	var a := lo
 	for k in 3:
 		var c := base + (1 if k >= 3 - rest else 0)
-		out.append(["%d–%d %s" % [a, a + c - 1, many], 100.0 * c / n])
+		out.append([L.t("%d–%d %s") % [a, a + c - 1, many], 100.0 * c / n])
 		a += c
 	return out
 

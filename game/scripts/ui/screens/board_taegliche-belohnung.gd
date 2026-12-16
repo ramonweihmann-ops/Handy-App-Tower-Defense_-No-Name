@@ -85,7 +85,7 @@ func bind() -> void:
 	for k in 4:
 		var m: int = block + MILESTONES[k]
 		var st := _chest_state(k, block, streak)
-		set_text(labels[k], ("Tag %d ✓" % m) if st == "done" else "Tag %d" % m)
+		set_text(labels[k], ("Tag %d ✓" % m) if st == "done" else L.t("Tag %d") % m)
 		for t in data.get("texts", []):
 			if str(t["text"]) == labels[k]:
 				t["color"] = C_DONE if st == "done" else (C_NEXT if st == "next" else C_LOCK)
@@ -168,7 +168,7 @@ func _timer_text() -> String:
 		return "Deine Belohnung für heute wartet!"
 	var t := Time.get_time_dict_from_system()
 	var left := 86400 - (int(t["hour"]) * 3600 + int(t["minute"]) * 60 + int(t["second"]))
-	return "Nächste Belohnung in %d Std. %d Min." % [left / 3600, (left % 3600) / 60]
+	return L.t("Nächste Belohnung in %d Std. %d Min.") % [left / 3600, (left % 3600) / 60]
 
 
 func _process(delta: float) -> void:
@@ -227,10 +227,10 @@ func _claim() -> void:
 	bind()
 	var streak := Save.daily_streak()
 	var to_chest := 7 - streak % 7
-	var chip := "Serie: %d %s · noch %d bis zur Treue-Truhe" % [streak, "Tag" if streak == 1 else "Tage", to_chest]
+	var chip := L.t("Serie: %d %s · noch %d bis zur Treue-Truhe") % [streak, "Tag" if streak == 1 else "Tage", to_chest]
 	if streak % 7 == 0:
-		chip = "Serie: %d Tage · Treue-Truhe geöffnet!" % streak
-	menu.reward_success(items, "Tag %d · Tägliche Belohnung" % day, chip)
+		chip = L.t("Serie: %d Tage · Treue-Truhe geöffnet!") % streak
+	menu.reward_success(items, L.t("Tag %d · Tägliche Belohnung") % day, chip)
 
 
 class Layer:
@@ -260,7 +260,7 @@ class Layer:
 				ir = b._rect(b._live_of(sname, id), "img_rect")
 			if tex:
 				draw_texture_rect(tex, Rect2(ir.position * s, ir.size * s), false)
-			var head := "HEUTE" if st == "today" else "TAG %d" % (i + 1)
+			var head := "HEUTE" if st == "today" else L.t("TAG %d") % (i + 1)
 			MockPaint.text(b, self, head, Rect2(r.position, Vector2(r.size.x, 22)), "Fredoka", 700, 13, "rgb(255, 255, 255)", b.HEAD_SHADOW[st])
 			if st != "done":
 				var amt := "×" + MockScreen.num(int(MetaData.DAILY_REWARDS[i][0]["amount"]))

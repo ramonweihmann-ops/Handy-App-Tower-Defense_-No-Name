@@ -138,7 +138,7 @@ func _show_win() -> void:
 	var word: String = SHORT.get(type, "")
 	if type == "stars" and n != 1:
 		word = "Talentsterne"
-	var text := "%s %s" % [num(n), word]
+	var text := L.t("%s %s") % [num(n), word]
 	_win.set_text("1.000 Gold", text)
 	_rays = _win.live_image("win_rays")
 	# Das Feld wächst im Mockup mit dem Text: bei längeren Gewinnen breiter zeichnen
@@ -173,7 +173,7 @@ func _show_win() -> void:
 static func until_tomorrow() -> String:
 	var t := Time.get_time_dict_from_system()
 	var left := 86400 - (int(t["hour"]) * 3600 + int(t["minute"]) * 60 + int(t["second"]))
-	return "%d Std. %d Min." % [left / 3600, (left % 3600) / 60]
+	return L.t("%d Std. %d Min.") % [left / 3600, (left % 3600) / 60]
 
 
 ## Gewinn-Feld in die Breite gezogen: Ränder und Ecken bleiben, nur die Mitte wird gestreckt

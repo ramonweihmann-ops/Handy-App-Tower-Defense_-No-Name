@@ -124,14 +124,14 @@ func set_wave(level: int, wave: int, total: int) -> void:
 	_wave = wave
 	_total = total
 	_update_title()
-	show_banner("Letzte Welle!" if wave == total else "Welle %d" % wave)
+	show_banner("Letzte Welle!" if wave == total else L.t("Welle %d") % wave)
 
 
 func set_mp(on: bool) -> void:
 	_mp = on
 	_mp_rows = []
 	_mp_left = MpData.MATCH_TIME
-	_mp_tag = "Boss in Welle %d" % MpData.BOSS_WAVE
+	_mp_tag = L.t("Boss in Welle %d") % MpData.BOSS_WAVE
 	_update_title()
 
 
@@ -144,7 +144,7 @@ func set_mp_state(rows: Array, left: float, wave: int) -> void:
 	_mp_rows = rows
 	_mp_left = left
 	if wave < MpData.BOSS_WAVE:
-		_mp_tag = "Boss in Welle %d" % MpData.BOSS_WAVE
+		_mp_tag = L.t("Boss in Welle %d") % MpData.BOSS_WAVE
 	elif battle and battle.bosses > 0:
 		_mp_tag = "Boss besiegt!"
 	else:
@@ -154,18 +154,18 @@ func set_mp_state(rows: Array, left: float, wave: int) -> void:
 func _update_title() -> void:
 	if _surv:
 		var secs := battle.elapsed if battle else 0.0
-		set_text("Schleim-Welt · Level 7", "Überleben · %s" % SurvivalData.stage_name(secs))
+		set_text("Schleim-Welt · Level 7", L.t("Überleben · %s") % SurvivalData.stage_name(secs))
 		var nxt := SurvivalData.next_stage_in(secs)
-		set_text("Welle 3/7", "%s · nächste Stufe %s" % [SurvivalData.time_text(secs), SurvivalData.time_text(nxt)] if nxt > 0.0 \
-			else "%s · jede Minute ein Boss" % SurvivalData.time_text(secs))
+		set_text("Welle 3/7", L.t("%s · nächste Stufe %s") % [SurvivalData.time_text(secs), SurvivalData.time_text(nxt)] if nxt > 0.0 \
+			else L.t("%s · jede Minute ein Boss") % SurvivalData.time_text(secs))
 		_wave = int(SurvivalData.stage_progress(secs) * 1000.0)
 		_total = 1000
 		return
 	if _mp:
-		set_text("Schleim-Welt · Level 7", "%s · Station %d" % [GameData.world_name(_level), _level])
+		set_text("Schleim-Welt · Level 7", L.t("%s · Station %d") % [GameData.world_name(_level), _level])
 	else:
-		set_text("Schleim-Welt · Level 7", "%s · Level %d" % [GameData.world_name(_level), _level])
-	set_text("Welle 3/7", "Welle %d/%d" % [_wave, _total])
+		set_text("Schleim-Welt · Level 7", L.t("%s · Level %d") % [GameData.world_name(_level), _level])
+	set_text("Welle 3/7", L.t("Welle %d/%d") % [_wave, _total])
 
 
 func set_xp(_xp: int, _needed: int) -> void:
@@ -173,7 +173,7 @@ func set_xp(_xp: int, _needed: int) -> void:
 
 
 func set_fence(hp: float, max_hp: float) -> void:
-	set_text("Schild 1.462 / 1.700", "Schild %s / %s" % [MockScreen.num(mini(int(ceil(hp)), int(round(max_hp)))), MockScreen.num(int(round(max_hp)))])
+	set_text("Schild 1.462 / 1.700", L.t("Schild %s / %s") % [MockScreen.num(mini(int(ceil(hp)), int(round(max_hp)))), MockScreen.num(int(round(max_hp)))])
 
 
 func set_boosters(ids: Array[String]) -> void:
@@ -238,7 +238,7 @@ func _process(delta: float) -> void:
 	_banner_t = maxf(0.0, _banner_t - delta)
 	if plasma and battle and battle.ammo:
 		set_text("52", str(battle.ammo.total()))
-		set_text("/ 80", "/ %d" % battle.ammo.cap)
+		set_text("/ 80", L.t("/ %d") % battle.ammo.cap)
 		set_text("+4", _dec(plasma.rate_per_sec()))
 		# Nachsatz hinter die tatsächliche Zahlenbreite (sonst läuft „10,5“ in „/s“ und „122“ in „/ 154“)
 		_follow("/ 80", str(battle.ammo.total()), 18.0, 30, 700, 62.0, 6.0)
@@ -246,7 +246,7 @@ func _process(delta: float) -> void:
 		var use := 0.0
 		for h in battle.heroes:
 			use += _hero_use(h)
-		set_text("−5/s", "−%s/s" % _dec(use))
+		set_text("−5/s", L.t("−%s/s") % _dec(use))
 	set_text("480", MockScreen.num(Save.gold()))
 	if _surv:
 		_update_title()
@@ -583,7 +583,7 @@ class HudLayer:
 			var c := Vector2(d0.get_center().x, top + i * step)
 			draw_circle(_p(c), _s(4.5), Color.WHITE)
 			draw_circle(_p(c), _s(3.5), HERO_COLORS[i % HERO_COLORS.size()])
-			var txt := "−%s/s" % BattleHud._dec(BattleHud._hero_use(h))
+			var txt := L.t("−%s/s") % BattleHud._dec(BattleHud._hero_use(h))
 			draw_string(font, _p(c + Vector2(9.0, 4.5)), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("ffb53d"))
 
 	## Energiekern wie im Mockup: Ring auf der dunklen Spur, Prozent dunkel auf dem leuchtenden Kern, Leuchten und
@@ -755,7 +755,7 @@ class HudLayer:
 				sf.bg_color = Color(col, 0.95 if not h.reloading else 0.5)
 				sf.set_corner_radius_all(roundi(_s(7)))
 				draw_style_box(sf, Rect2(inner.position, Vector2(maxf(_s(10), inner.size.x * ratio), inner.size.y)))
-			var mt := "%d / %d" % [have, n]
+			var mt := L.t("%d / %d") % [have, n]
 			if h.waiting_for_ammo:
 				mt = "Kein Plasma"
 			var mfs := roundi(_s(10))

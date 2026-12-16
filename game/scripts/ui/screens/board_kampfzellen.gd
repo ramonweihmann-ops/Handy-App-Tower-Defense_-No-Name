@@ -44,29 +44,29 @@ func _process(delta: float) -> void:
 func bind() -> void:
 	var block := Save.cells_block()
 	var rules := [
-		["Jeder Mehrspieler-Kampf kostet 5 Kampfzellen.", "Jeder Mehrspieler-Kampf kostet %d Kampfzellen." % MetaData.CELL_COST],
-		["Um Mitternacht gibt es 10 geschenkt. Was übrig bleibt, verfällt.", "Um Mitternacht gibt es %d geschenkt. Was übrig bleibt, verfällt." % MetaData.CELL_DAILY],
+		["Jeder Mehrspieler-Kampf kostet 5 Kampfzellen.", L.t("Jeder Mehrspieler-Kampf kostet %d Kampfzellen.") % MetaData.CELL_COST],
+		["Um Mitternacht gibt es 10 geschenkt. Was übrig bleibt, verfällt.", L.t("Um Mitternacht gibt es %d geschenkt. Was übrig bleibt, verfällt.") % MetaData.CELL_DAILY],
 	]
 	for r in rules:
 		put(r[0], r[1], 248.0)
-	set_text("Höchstens 100 Zellen passen in den Vorrat.", "Höchstens %d Zellen passen in den Vorrat." % MetaData.CELL_STOCK_MAX)
+	set_text("Höchstens 100 Zellen passen in den Vorrat.", L.t("Höchstens %d Zellen passen in den Vorrat.") % MetaData.CELL_STOCK_MAX)
 	if state == "leer":
 		if block == "limit":
 			# Tagesgrenze für den Vorrat: Zellen wären noch da, dürfen heute aber nicht mehr eingesetzt werden
 			set_text("Für heute aufgebraucht", "Für heute ausgeschöpft")
 			fit_text("Für heute aufgebraucht", 222.0)
 			write("Morgen gibt es wieder 10 Kampfzellen. Oder du lädst jetzt nach.",
-				"Heute hast du alle %d Kämpfe aus dem Vorrat gespielt. Morgen geht es weiter!" % (MetaData.CELL_STOCK_DAY / MetaData.CELL_COST), 222.0)
+				L.t("Heute hast du alle %d Kämpfe aus dem Vorrat gespielt. Morgen geht es weiter!") % (MetaData.CELL_STOCK_DAY / MetaData.CELL_COST), 222.0)
 		else:
 			put("Morgen gibt es wieder 10 Kampfzellen. Oder du lädst jetzt nach.",
-				"Morgen gibt es wieder %d Kampfzellen. Oder du lädst jetzt nach." % MetaData.CELL_DAILY, 222.0)
+				L.t("Morgen gibt es wieder %d Kampfzellen. Oder du lädst jetzt nach.") % MetaData.CELL_DAILY, 222.0)
 		set_text("0", str(Save.cells_free() + Save.cells_stock()))
 		_timer()
 	else:
 		set_text("10", str(Save.cells_free()))
 		set_text("0", str(Save.cells_stock()))
 		var f := Save.cells_fights()
-		set_text("Das reicht heute noch für 2 Kämpfe.", "Das reicht heute noch für %d %s." % [f, "Kampf" if f == 1 else "Kämpfe"])
+		set_text("Das reicht heute noch für 2 Kämpfe.", L.t("Das reicht heute noch für %d %s.") % [f, "Kampf" if f == 1 else "Kämpfe"])
 		fit_text("Das reicht heute noch für 2 Kämpfe.", 280.0)
 	_packs()
 
@@ -77,7 +77,7 @@ func _timer() -> void:
 	var left := 86400 - (int(t["hour"]) * 3600 + int(t["minute"]) * 60 + int(t["second"]))
 	var h := left / 3600
 	var mi := (left % 3600) / 60
-	set_text("Neue Zellen in 5 Std. 12 Min.", "Neue Zellen in %d Std. %d Min." % [h, mi] if h > 0 else "Neue Zellen in %d Min." % maxi(1, mi))
+	set_text("Neue Zellen in 5 Std. 12 Min.", L.t("Neue Zellen in %d Std. %d Min.") % [h, mi] if h > 0 else L.t("Neue Zellen in %d Min.") % maxi(1, mi))
 
 
 ## Pakete: Menge, Kämpfe und Preis aus MetaData.CELL_PACKS; gesperrte Pakete grau mit blasser Zelle
@@ -91,8 +91,8 @@ func _packs() -> void:
 		look_like(b, state if ok else "aus")
 		b.enabled = ok
 		var fights := int(p["cells"]) / MetaData.CELL_COST
-		for pair in [[["5 Zellen", "15 Zellen", "50 Zellen"][k], "%d Zellen" % int(p["cells"])],
-				[["1 Kampf", "3 Kämpfe", "10 Kämpfe"][k], "%d %s" % [fights, "Kampf" if fights == 1 else "Kämpfe"]]]:
+		for pair in [[["5 Zellen", "15 Zellen", "50 Zellen"][k], L.t("%d Zellen") % int(p["cells"])],
+				[["1 Kampf", "3 Kämpfe", "10 Kämpfe"][k], L.t("%d %s") % [fights, "Kampf" if fights == 1 else "Kämpfe"]]]:
 			set_text(pair[0], pair[1])
 		# Preis steht im Knopf; nach look_like kommen seine Texte aus dem anderen Zustand (andere Nummern)
 		for t in b.texts():
@@ -116,7 +116,7 @@ func handle(b: Dictionary) -> bool:
 		var m := menu
 		close()
 		if Save.cells_buy(k):
-			m.celebrate("cells", "+%d Kampfzellen" % int(MetaData.CELL_PACKS[k]["cells"]), Color(0.45, 0.95, 0.75))
+			m.celebrate("cells", L.t("+%d Kampfzellen") % int(MetaData.CELL_PACKS[k]["cells"]), Color(0.45, 0.95, 0.75))
 		m._refresh_boards()
 		return true
 	if is_btn(b, TEST_BTN) and Save.dev_tools:

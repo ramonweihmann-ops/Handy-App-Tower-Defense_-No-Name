@@ -183,7 +183,7 @@ func bind() -> void:
 func refresh_top() -> void:
 	super()
 	if state == "lager" and data.size() > 0:
-		set_text(LAGER_TEXT, "Lager: %d von %d %s" % [int(floor(Save.base_stock(id))), int(floor(Save.base_store_cap(id))), BaseData.store_unit(id)])
+		set_text(LAGER_TEXT, L.t("Lager: %d von %d %s") % [int(floor(Save.base_stock(id))), int(floor(Save.base_store_cap(id))), BaseData.store_unit(id)])
 		var col := _collect_button()
 		if col:
 			var ok := Save.base_stock(id) >= 1.0
@@ -198,7 +198,7 @@ func subtitle() -> String:
 	var kind := "Erzeuger" if BaseData.info(id)["kind"] == "prod" else "Verstärker"
 	if Save.base_state(id) != "built":
 		return kind + " · noch nicht gebaut"
-	return kind + " · Stufe %d" % Save.base_level(id)
+	return kind + L.t(" · Stufe %d") % Save.base_level(id)
 
 
 ## Hinweis-Kasten der Bauplätze: [Text, baubar]
@@ -207,22 +207,22 @@ func requirement() -> Array:
 	if st == "built":
 		return []
 	if BaseData.by_champion(id):
-		return ["Kommt mit deinem %d. Champion" % int(id), false]
+		return [L.t("Kommt mit deinem %d. Champion") % int(id), false]
 	var d := BaseData.info(id)
 	var need := int(d["level"])
 	var have := Save.max_level()
 	if have < need:
-		return ["Baubar ab Level %d · du bist auf Level %d" % [need, have], false]
+		return [L.t("Baubar ab Level %d · du bist auf Level %d") % [need, have], false]
 	if st == "locked":
-		return ["Erst %s bauen" % BaseData.info("%02d" % (int(id) - 1))["name"], false]
-	return ["Baubar ab Level %d · du bist auf Level %d" % [need, have], true]
+		return [L.t("Erst %s bauen") % BaseData.info("%02d" % (int(id) - 1))["name"], false]
+	return [L.t("Baubar ab Level %d · du bist auf Level %d") % [need, have], true]
 
 
 ## Hinweis über dem großen Knopf, wenn ausbauen gerade nicht geht ("" = keiner)
 func hint() -> String:
 	var lvl := Save.base_level(id)
 	if Save.base_state(id) == "built" and lvl < BaseData.MAX_LEVEL and id != "01" and lvl >= Save.base_level("01"):
-		return "Erst die Kommandozentrale auf Stufe %d ausbauen" % (lvl + 1)
+		return L.t("Erst die Kommandozentrale auf Stufe %d ausbauen") % (lvl + 1)
 	return ""
 
 
@@ -254,7 +254,7 @@ func handle(b: Dictionary) -> bool:
 	if on == "collect":
 		var r := Save.base_collect(id)
 		if int(r["amount"]) > 0:
-			menu.reward_success([r], "Basislager · %s" % BaseData.info(id)["name"])
+			menu.reward_success([r], L.t("Basislager · %s") % BaseData.info(id)["name"])
 		else:
 			menu.toast("Noch nichts bereit.")
 		_changed()
@@ -276,7 +276,7 @@ func _main_action() -> void:
 			if Save.gold() < int(a["gold"]):
 				menu.toast("Nicht genug Gold.")
 			elif Save.base_build(id):
-				menu.celebrate("camp", "%s gebaut!" % d["name"])
+				menu.celebrate("camp", L.t("%s gebaut!") % d["name"])
 				_changed(true)
 		"upgrade":
 			if Save.gold() < int(a["gold"]):
@@ -284,7 +284,7 @@ func _main_action() -> void:
 			elif Save.stars() < int(a["stars"]):
 				menu.toast("Nicht genug Talent-Sterne.")
 			elif Save.base_upgrade(id):
-				menu.celebrate("camp", "%s auf Stufe %d!" % [d["name"], Save.base_level(id)])
+				menu.celebrate("camp", L.t("%s auf Stufe %d!") % [d["name"], Save.base_level(id)])
 				_changed(true)
 
 
@@ -299,7 +299,7 @@ func _max_action() -> void:
 			_main_action()
 		return
 	var d := BaseData.info(id)
-	menu.celebrate("camp", "%s auf Stufe %d!" % [d["name"], Save.base_level(id)])
+	menu.celebrate("camp", L.t("%s auf Stufe %d!") % [d["name"], Save.base_level(id)])
 	_changed(true)
 
 

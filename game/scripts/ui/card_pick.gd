@@ -156,7 +156,7 @@ func face(c: Dictionary) -> Dictionary:
 			f["champ"] = id
 			f["image"] = "res://ui/heroes2d/%s.png" % id
 			var extra := "Verstärkung: +30 % Schaden, Team +6 %. " if GameData.is_reinforcer(id) else ""
-			f["text"] = "%s mit %s: %s %s+10 Munition." % [d["role"], d["weapon"], d["blurb"], extra]
+			f["text"] = L.t("%s mit %s: %s %s+10 Munition.") % [d["role"], d["weapon"], d["blurb"], extra]
 		"hero":
 			var hid := key.get_slice(":", 0)
 			var mod := key.get_slice(":", 1)
@@ -168,7 +168,7 @@ func face(c: Dictionary) -> Dictionary:
 			f["short"] = SHORT.get(mod, f["title"]) if mod != "special" else SPECIAL_SHORT.get(fam, f["title"])
 			if mod == "ult":
 				var ult: Array = Hero.ULTS[fam]
-				f["text"] = "%s Danach %s antippen." % [ult[1], first] if f["stars"] == 0 else "%s wird stärker, länger und schneller wieder bereit." % ult[0]
+				f["text"] = L.t("%s Danach %s antippen.") % [ult[1], first] if f["stars"] == 0 else L.t("%s wird stärker, länger und schneller wieder bereit.") % ult[0]
 		"station":
 			f["cat"] = "schild"
 		"symbiosis":
@@ -182,7 +182,7 @@ func face(c: Dictionary) -> Dictionary:
 			if pair.size() == 2:
 				var na := GameData.short_name(GameData.HEROES[pair[0]]) if pair[0] != "margot" else "Margot"
 				var nb := GameData.short_name(GameData.HEROES[pair[1]]) if pair[1] != "margot" else "Margot"
-				f["pair_names"] = "%s + %s" % [na, nb]
+				f["pair_names"] = L.t("%s + %s") % [na, nb]
 				if f["image"] == "":
 					f["pair_images"] = [KARTEN_DIR + "%s_special.webp" % GameData.HEROES[pair[0]]["family"],
 						KARTEN_DIR + "%s_special.webp" % GameData.HEROES[pair[1]]["family"]]
@@ -219,7 +219,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(16 / 255.0, 13 / 255.0, 34 / 255.0, 0.62))
 	# Überschrift
 	var f1 := _font("Nunito", 800, 13, 0.06)
-	_text_center(f1, "WELLE %d GESCHAFFT!" % wave, 195, 142, 13, GREEN)
+	_text_center(f1, L.t("WELLE %d GESCHAFFT!") % wave, 195, 142, 13, GREEN)
 	var f2 := _font("Fredoka", 700, 26)
 	_text_center(f2, "Wähle eine Karte", 195, 162, 26, Color("5a3a00"))
 	_text_center(f2, "Wähle eine Karte", 195, 160, 26, GOLD)
@@ -360,7 +360,7 @@ func _draw_panel(c: Dictionary) -> void:
 		# „NEU IM TEAM“ und die Stufe, mit der der Champion dazukommt
 		var nf := _font("Nunito", 800, 11)
 		var nx := x
-		for chip in [["NEU IM TEAM", GREEN], ["Stufe %d" % Save.hero_level(f["champ"]), GOLD]]:
+		for chip in [["NEU IM TEAM", GREEN], [L.t("Stufe %d") % Save.hero_level(f["champ"]), GOLD]]:
 			var nw := nf.get_string_size(chip[0], HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(11)).x / s + 16
 			var nr := Rect2(nx, row_y, nw, 18)
 			_round_border(nr, 8, 1.5, chip[1])
@@ -370,8 +370,8 @@ func _draw_panel(c: Dictionary) -> void:
 		var dw := _dots(f, Vector2(x, row_y + 7.5), false)
 		var sf := _font("Nunito", 800, 11)
 		var sx := x + dw + 8
-		var a := "Stufe %d" % f["stars"]
-		var b := "%d" % (int(f["stars"]) + 1) if f["meister"] != "" else "%d von %d" % [int(f["stars"]) + 1, f["max"]]
+		var a := L.t("Stufe %d") % f["stars"]
+		var b := "%d" % (int(f["stars"]) + 1) if f["meister"] != "" else L.t("%d von %d") % [int(f["stars"]) + 1, f["max"]]
 		sx = _text_left(sf, a, sx, row_y, 11, TEXT_SIDE)
 		_arrow(Vector2(sx + 3, row_y + 8.5), 9, TEXT_SIDE)
 		sx = _text_left(sf, b, sx + 15, row_y, 11, TEXT_SIDE)
@@ -398,7 +398,7 @@ func _draw_panel(c: Dictionary) -> void:
 					_fill_round(br, 2, null, CATS["waffe"][1])
 				else:
 					_round_border(br, 2, 1.5, CATS["waffe"][1])
-			var label := "Plätze %d/%d" % [int(f["slots"]), CardRules.SLOTS]
+			var label := L.t("Plätze %d/%d") % [int(f["slots"]), CardRules.SLOTS]
 			var lw := pf.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(11)).x / s
 			_text_left(pf, label, bx - lw, o.y + 88 + 1.0, 11, TEXT_SIDE)
 	# Wirkung, bei der Meisterfähigkeit darunter die Zusatzzeile in Gold

@@ -244,8 +244,8 @@ func bind() -> void:
 			for key in GIFTS:
 				_gift_state(v, key, str(GIFTS[key]))
 		"truhen":
-			v.set_text("Bis zu 10 Karten", "Bis zu %d Karten" % MetaData.free_chest_max(Save.max_level()))
-			v.set_text("×25 Karten", "×%d Karten" % MetaData.chest_cards(Save.max_level()))
+			v.set_text("Bis zu 10 Karten", L.t("Bis zu %d Karten") % MetaData.free_chest_max(Save.max_level()))
+			v.set_text("×25 Karten", L.t("×%d Karten") % MetaData.chest_cards(Save.max_level()))
 			v.set_text("100", num(MetaData.SHOP_CHEST_COST))
 			v.set_text(_ptext(v, "GRATIS", 0), "GRATIS" if chest else "MORGEN")
 			_pdim(v, "#gratis-truhe", not chest)
@@ -255,8 +255,8 @@ func bind() -> void:
 			_pdim(v, "#silbertruhe", not silver)
 			v.set_text("150", num(MetaData.GOLD_CHEST_COST))
 			_pdim(v, "#goldtruhe", Save.gems() < MetaData.GOLD_CHEST_COST)
-			v.set_text("Bis zu 6 Booster-Teile", "Bis zu %d Booster-Teile" % MetaData.SILVER_CHEST_PARTS[1])
-			v.set_text("Bis zu 30 Booster-Teile", "Bis zu %d Booster-Teile" % MetaData.GOLD_CHEST_PARTS[1])
+			v.set_text("Bis zu 6 Booster-Teile", L.t("Bis zu %d Booster-Teile") % MetaData.SILVER_CHEST_PARTS[1])
+			v.set_text("Bis zu 30 Booster-Teile", L.t("Bis zu %d Booster-Teile") % MetaData.GOLD_CHEST_PARTS[1])
 			_gift_state(v, "Kartenpaket.dc.html", "kartentruhe")
 		"event":
 			v.set_text("Endet in 3 T · 14 Std", "Endet in " + event_left())
@@ -266,18 +266,18 @@ func bind() -> void:
 			var top := MetaData.EVENT_REWARDS.size()
 			if stage >= top:
 				v.set_text("noch 160 bis Stufe 4", "Alle Stufen erreicht!")
-				v.set_text("840 / 1.000", "%s / %s" % [num(pts), num(top * MetaData.EVENT_STEP)])
+				v.set_text("840 / 1.000", L.t("%s / %s") % [num(pts), num(top * MetaData.EVENT_STEP)])
 			else:
 				var goal := (stage + 1) * MetaData.EVENT_STEP
-				v.set_text("noch 160 bis Stufe 4", "noch %s bis Stufe %d" % [num(goal - pts), stage + 1])
-				v.set_text("840 / 1.000", "%s / %s" % [num(pts), num(goal)])
+				v.set_text("noch 160 bis Stufe 4", L.t("noch %s bis Stufe %d") % [num(goal - pts), stage + 1])
+				v.set_text("840 / 1.000", L.t("%s / %s") % [num(pts), num(goal)])
 			if is_instance_valid(_event_bar):
 				_event_bar.ratio = 1.0 if stage >= top else float(pts) / float((stage + 1) * MetaData.EVENT_STEP)
 				_event_bar.queue_redraw()
 			for ec in _event_cards:
 				(ec as EventCard).setup(Save.event_state(ec.k))
 		"aufladen":
-			v.set_text("Sofort wieder voll: 30/30", "Sofort wieder voll: %d/%d" % [Save.energy_max(), Save.energy_max()])
+			v.set_text("Sofort wieder voll: 30/30", L.t("Sofort wieder voll: %d/%d") % [Save.energy_max(), Save.energy_max()])
 			v.set_text("20", str(MetaData.SHOP_ENERGY_COST))
 			_pdim(v, "#energie", Save.gems() < MetaData.SHOP_ENERGY_COST or Save.energy() >= Save.energy_max())
 			var shown := [["100", "0,99 €"], ["320", "2,99 €"], ["550", "4,99 €"], ["1.200", "9,99 €"], ["2.600", "19,99 €"], ["5.500", "39,99 €"]]
@@ -313,8 +313,8 @@ static func event_left() -> String:
 	var days := left / 86400
 	var hours := (left % 86400) / 3600
 	if days > 0:
-		return "%d T · %d Std" % [days, hours]
-	return "%d Std · %d Min" % [hours, (left % 3600) / 60]
+		return L.t("%d T · %d Std") % [days, hours]
+	return L.t("%d Std · %d Min") % [hours, (left % 3600) / 60]
 
 
 ## Belohnung der Stufe k abholen (Event-Karte angetippt)
@@ -332,9 +332,9 @@ func claim_event(k: int) -> void:
 		return
 	Sfx.play("reward")
 	if str(r["type"]) == "parts":
-		menu.celebrate("parts", "+%d Booster-Teile" % int(r["amount"]), Color(1.0, 0.65, 0.25))
+		menu.celebrate("parts", L.t("+%d Booster-Teile") % int(r["amount"]), Color(1.0, 0.65, 0.25))
 	else:
-		menu.reward_success([r], "Wochen-Event · Stufe %d" % (k + 1))
+		menu.reward_success([r], L.t("Wochen-Event · Stufe %d") % (k + 1))
 	refresh()
 
 
@@ -441,7 +441,7 @@ func _gold_chest() -> void:
 func _got_parts(n: int) -> void:
 	Save.add_booster_parts(n)
 	Sfx.play("reward")
-	menu.celebrate("parts", "+%d Booster-Teile" % n, Color(1.0, 0.65, 0.25))
+	menu.celebrate("parts", L.t("+%d Booster-Teile") % n, Color(1.0, 0.65, 0.25))
 	refresh()
 
 
@@ -576,7 +576,7 @@ func _ptext(v: MockView, original: String, n: int) -> int:
 static func until_tomorrow() -> String:
 	var t := Time.get_time_dict_from_system()
 	var left := 86400 - (int(t["hour"]) * 3600 + int(t["minute"]) * 60 + int(t["second"]))
-	return "%d Std. %d Min." % [left / 3600, (left % 3600) / 60]
+	return L.t("%d Std. %d Min.") % [left / 3600, (left % 3600) / 60]
 
 
 ## Heldenkarte im Tagesangebot (wie im Mockup): Bild des Helden, unten „×5“; gekauft: blasser mit Haken
@@ -624,7 +624,7 @@ class DailyCard:
 		draw_rect(strip, Color(20 / 255.0, 10 / 255.0, 60 / 255.0, 0.8))
 		var f := MockFonts.font("Fredoka", 700)
 		var fs := roundi(13 * k)
-		var txt := "×%d" % amount
+		var txt := L.t("×%d") % amount
 		var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(f, Vector2(strip.get_center().x - tw * 0.5, strip.get_center().y + fs * 0.36), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 		if bought:

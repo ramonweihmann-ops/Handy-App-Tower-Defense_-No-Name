@@ -87,15 +87,15 @@ func bind() -> void:
 		set_text("Sonnige Eule 60", Save.account_name())
 		fit_text("Sonnige Eule 60", 230.0)
 		write("Deinen Namen kannst du ab dem 03.01.2027 wieder ändern.", _block, 244.0)
-		put("Ein neuer Name geht einmal in 30 Tagen.", "Ein neuer Name geht einmal in %d Tagen." % MpNames.CHANGE_DAYS, 244.0)
+		put("Ein neuer Name geht einmal in 30 Tagen.", L.t("Ein neuer Name geht einmal in %d Tagen.") % MpNames.CHANGE_DAYS, 244.0)
 		return
 	if _edit == null:
 		return
 	set_text_right(3, "%d/%d" % [_edit.text.length(), MpNames.MAX_LEN])
 	if state == "fehler":
 		write(4, _err, 264.0, 0.0, true)
-	put("3 bis 16 Zeichen", "%d bis %d Zeichen" % [MpNames.MIN_LEN, MpNames.MAX_LEN], 270.0)
-	put("Erster Wechsel frei, danach alle 30 Tage", "Erster Wechsel frei, danach alle %d Tage" % MpNames.CHANGE_DAYS, 270.0)
+	put("3 bis 16 Zeichen", L.t("%d bis %d Zeichen") % [MpNames.MIN_LEN, MpNames.MAX_LEN], 270.0)
+	put("Erster Wechsel frei, danach alle 30 Tage", L.t("Erster Wechsel frei, danach alle %d Tage") % MpNames.CHANGE_DAYS, 270.0)
 
 
 func handle(b: Dictionary) -> bool:

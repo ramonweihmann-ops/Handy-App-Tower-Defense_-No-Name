@@ -292,7 +292,7 @@ static func num_short(n: int) -> String:
 	if absi(n) < 100000:
 		return num(n)
 	if absi(n) < 1000000:
-		return "%dK" % (n / 1000)
+		return L.t("%dK") % (n / 1000)
 	return ("%.2fM" % (n / 1000000.0)).replace(".", ",")
 
 

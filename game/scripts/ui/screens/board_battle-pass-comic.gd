@@ -78,7 +78,7 @@ static func pass_end_text(left_s: int) -> String:
 		return "Saison beendet"
 	if left_s < 3600:
 		return "Endet in unter 1 Std"
-	return "Endet in %d T · %d Std" % [left_s / 86400, (left_s % 86400) / 3600]
+	return L.t("Endet in %d T · %d Std") % [left_s / 86400, (left_s % 86400) / 3600]
 
 
 func bind() -> void:
@@ -169,7 +169,7 @@ func handle(b: Dictionary) -> bool:
 func claim(level: int) -> void:
 	var r := Save.claim_pass(level)
 	if not r.is_empty():
-		menu.reward_success(_with_premium(level, r), "Battle Pass · Stufe %d" % level)
+		menu.reward_success(_with_premium(level, r), L.t("Battle Pass · Stufe %d") % level)
 	bind()
 
 
@@ -259,7 +259,7 @@ class Head:
 			var fr := Rect2(r.position, Vector2(maxf(r.size.y, r.size.x * prog), r.size.y))
 			MockPaint.rrect(self, Rect2(fr.position * s, fr.size * s), 8 * s, Color("#ffe27a"), Color("#f0a81f"))
 			MockPaint.rrect(self, Rect2((fr.position + Vector2(6, 1.5)) * s, Vector2(maxf(0.0, fr.size.x - 12), 2) * s), 1 * s, Color(1, 1, 1, 0.5))
-		var txt := "Stufe %d · %d/%d" % [Save.pass_level(), Save.pass_progress(), MetaData.PASS_POINTS_PER_LEVEL]
+		var txt := L.t("Stufe %d · %d/%d") % [Save.pass_level(), Save.pass_progress(), MetaData.PASS_POINTS_PER_LEVEL]
 		var cx: float = r.position.x + maxf(r.size.x * prog, 110.0) * 0.5
 		bd.text_at(self, txt, Vector2(cx, r.get_center().y), "Fredoka", 700, 11.5, Color("#4a2000") if prog > 0.3 else Color.WHITE)
 		var m := Save.missions()
@@ -270,7 +270,7 @@ class Head:
 			var goal := int(d["goal"])
 			var prog_m := mini(int(m["progress"].get(ids[k], 0)), goal)
 			bd.text_at(self, String(d["text"]) % goal, Vector2(62, y + 11), "Fredoka", 600, 12.5, Color.WHITE, 0.0)
-			bd.text_at(self, "%d/%d · +%d Pass-Punkte" % [prog_m, goal, int(d["points"])], Vector2(62, y + 23.5), "Nunito", 700, 9.5, Color("#b9b4e8"), 0.0)
+			bd.text_at(self, L.t("%d/%d · +%d Pass-Punkte") % [prog_m, goal, int(d["points"])], Vector2(62, y + 23.5), "Nunito", 700, 9.5, Color("#b9b4e8"), 0.0)
 
 
 class BtnLabel:

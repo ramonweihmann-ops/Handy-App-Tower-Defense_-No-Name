@@ -160,10 +160,10 @@ static func random_name(rng: RandomNumberGenerator = null) -> String:
 		var num := rng.randi_range(2, 99)
 		while SKIP_NUMBERS.has(num):
 			num = rng.randi_range(2, 99)
-		var n := "%s %s %d" % [adj, noun, num]
+		var n := L.t("%s %s %d") % [adj, noun, num]
 		if n.length() <= MAX_LEN and check(n) == "":
 			return n
-	return "Komet %d" % rng.randi_range(100, 999)
+	return L.t("Komet %d") % rng.randi_range(100, 999)
 
 
 ## Name eines Computergegners: wie bei echten Spielern teils selbst gewählt (MpData.NAMES), teils zufällig aus den

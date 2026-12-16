@@ -224,8 +224,8 @@ func bind() -> void:
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return float(t["size"]) == 26.0), String(d["name"]).to_upper())
 	var typ := GameData.hero_type_name(hero)
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return str(t["text"]).contains("Superfähigkeit")),
-		"%s · Superfähigkeit „%s“" % [typ, _ult_name(hero)])
-	set_text(_text_where(data, func(t: Dictionary) -> bool: return str(t["text"]).begins_with("STUFE ")), "STUFE %d" % lvl)
+		L.t("%s · Superfähigkeit „%s“") % [typ, _ult_name(hero)])
+	set_text(_text_where(data, func(t: Dictionary) -> bool: return str(t["text"]).begins_with("STUFE ")), L.t("STUFE %d") % lvl)
 	# Silberne Sterne (Währung für Fähigkeiten) gibt es im Spiel noch nicht
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return int(t["i"]) == 0), "0")
 	# Preise unter den Fähigkeitenkarten zeichnet das Spiel selbst (Gold der nächsten Stufe)
@@ -388,7 +388,7 @@ func _draw_card_level(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
 
 ## Nächste Fähigkeitsstufe braucht eine höhere Heldenstufe: kleines Schloss und „ab Stufe N“ statt des Preises
 func _draw_card_gate(ci: CanvasItem, pill: Rect2, need: int, origin: Vector2) -> void:
-	var t := "ab Stufe %d" % need
+	var t := L.t("ab Stufe %d") % need
 	var wt := MockPaint.text_width(t, "Fredoka", 700, 12)
 	var x := pill.get_center().x - (10.0 + 4.0 + wt) * 0.5
 	var cy := pill.get_center().y
@@ -619,7 +619,7 @@ func _show_leveled() -> void:
 	_level_view = open_overlay("leveled")
 	_level_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_level_view.set_text(_text_where(_level_view.data, func(t: Dictionary) -> bool: return float(t["size"]) == 28.0),
-		"Stufe %d" % Save.hero_level(hero))
+		L.t("Stufe %d") % Save.hero_level(hero))
 	# wie im Mockup nach 1,6 Sekunden wieder weg (die Animation hängt am Fenster selbst)
 	var tw := _level_view.create_tween()
 	tw.tween_interval(1.4)
@@ -717,7 +717,7 @@ func draw_skill(ci: CanvasItem, ov: MockView) -> void:
 	var mx := Save.skill_max(hero, _skill)
 	var full := lvl >= mx
 	var shadow := "rgba(20, 10, 60, 0.55) 0px 1.5px 0px"
-	MockPaint.text(self, ci, "HÖCHSTE STUFE" if full else "STUFE %d  VON %d" % [lvl, mx], Rect2(0, 384, W, 18),
+	MockPaint.text(self, ci, "HÖCHSTE STUFE" if full else L.t("STUFE %d  VON %d") % [lvl, mx], Rect2(0, 384, W, 18),
 		"Fredoka", 700, 15, GOLD_TEXT, shadow, 0.5)
 	# Kästchen: erreicht (gold), nächste (grün gestrichelt), offen (dunkel)
 	var bw := 26.0 if mx <= 5 else 20.0
@@ -739,11 +739,11 @@ func draw_skill(ci: CanvasItem, ov: MockView) -> void:
 	MockPaint.text(self, ci, "STÄRKE", Rect2(0, 499, W, 13), "Fredoka", 700, 11, "rgb(104, 207, 185)", "", 0.5)
 	var box := Rect2(115, 514, 160, 27)
 	MockPaint.rrect(ci, Rect2(box.position * s, box.size * s), 7 * s, Color(20 / 255.0, 16 / 255.0, 56 / 255.0))
-	var a := "+%d %%" % roundi((now - 1.0) * 100.0)
+	var a := L.t("+%d %%") % roundi((now - 1.0) * 100.0)
 	if full:
 		MockPaint.text(self, ci, a, box, "Fredoka", 700, 15, "rgb(255, 255, 255)")
 	else:
-		var b := "+%d %%" % roundi((MetaData.skill_mult(fam, _skill, lvl + 1) - 1.0) * 100.0)
+		var b := L.t("+%d %%") % roundi((MetaData.skill_mult(fam, _skill, lvl + 1) - 1.0) * 100.0)
 		var wa := MockPaint.text_width(a, "Fredoka", 700, 15)
 		var wb := MockPaint.text_width(b, "Fredoka", 700, 15)
 		var x := box.get_center().x - (wa + 20.0 + wb) * 0.5
@@ -785,7 +785,7 @@ func draw_skill_button(ci: CanvasItem, b: MockButton) -> void:
 	var t1 := "HÖCHSTE STUFE" if block == "max" else "VERBESSERN"
 	var t2 := "voll ausgebaut"
 	if block == "hero":
-		t2 = "ab Heldenstufe %d" % MetaData.skill_hero_level(lvl + 1)
+		t2 = L.t("ab Heldenstufe %d") % MetaData.skill_hero_level(lvl + 1)
 	elif block == "locked":
 		t2 = "Held noch gesperrt"
 	MockPaint.text(self, ci, t1, Rect2(btn.position.x, 574, btn.size.x, 26), "Fredoka", 700, 20, "rgb(255, 255, 255)",

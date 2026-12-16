@@ -512,11 +512,11 @@ func _next_wave() -> void:
 ## Text für die Vorschau: welche Gegner in der nächsten Welle kommen.
 func next_wave_text() -> String:
 	if mode == "mp":
-		return "Boss in Welle %d" % MpData.BOSS_WAVE if wave < MpData.BOSS_WAVE else "Halte bis zum Schluss durch!"
+		return L.t("Boss in Welle %d") % MpData.BOSS_WAVE if wave < MpData.BOSS_WAVE else "Halte bis zum Schluss durch!"
 	if mode == "survival":
 		return "Halte so lange durch, wie du kannst!"
 	if test_wave > 0:
-		return "Testkarte: Welle %d kommt immer wieder" % wave
+		return L.t("Testkarte: Welle %d kommt immer wieder") % wave
 	if wave >= total_waves:
 		return "Letzte Welle – halte durch!"
 	var counts := {}

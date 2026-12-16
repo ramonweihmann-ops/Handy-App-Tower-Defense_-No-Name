@@ -73,7 +73,7 @@ func _paint_start(ci: CanvasItem) -> void:
 		var x := 20.0 + i * 59.0
 		var got := best >= float(SurvivalData.MEDALS[i])
 		image(ci, medal(i), Rect2(x, 388, 52, 52), Color.WHITE if got else Color(0.55, 0.55, 0.65, 0.35))
-		label(ci, "%d min" % SurvivalData.medal_minutes(i), Rect2(x - 4, 442, 60, 16), 11, MUTED if got else "rgb(120, 112, 170)", "center", "Nunito", 800)
+		label(ci, L.t("%d min") % SurvivalData.medal_minutes(i), Rect2(x - 4, 442, 60, 16), 11, MUTED if got else "rgb(120, 112, 170)", "center", "Nunito", 800)
 	# Woche
 	var w := Rect2(16, 470, 358, 82)
 	card(ci, w)
@@ -82,7 +82,7 @@ func _paint_start(ci: CanvasItem) -> void:
 	var played := int(s["week"]) == SurvivalData.week(now) and int(s["week_games"]) > 0
 	label(ci, "DIESE WOCHE", Rect2(32, 484, 200, 18), 12, MUTED, "left", "Nunito", 800)
 	if played:
-		label(ci, "Platz %d von %d" % [Save.survival_week_rank(), SurvivalData.GROUP], Rect2(32, 504, 200, 32), 22, TEXT, "left")
+		label(ci, L.t("Platz %d von %d") % [Save.survival_week_rank(), SurvivalData.GROUP], Rect2(32, 504, 200, 32), 22, TEXT, "left")
 		label(ci, SurvivalData.time_text(float(s["week_best"])), Rect2(230, 484, 128, 32), 22, TEXT, "right")
 	else:
 		label(ci, "Noch kein Lauf", Rect2(32, 504, 200, 32), 22, TEXT, "left")
@@ -92,12 +92,12 @@ func _paint_start(ci: CanvasItem) -> void:
 	btn(ci, Rect2(203, 568, 171, 50), "RANGLISTE", "violet", func() -> void: view = "rangliste", 18)
 	# Start
 	var free := Save.survival_free_left()
-	var chip_txt := "frei · %d von %d" % [free, SurvivalData.FREE_RUNS] if free > 0 else str(MetaData.CELL_COST)
+	var chip_txt := L.t("frei · %d von %d") % [free, SurvivalData.FREE_RUNS] if free > 0 else str(MetaData.CELL_COST)
 	var chip_icon := "" if free > 0 else CELL_ICON
 	btn(ci, Rect2(16, 640, 358, 72), "START", "green", _start, 30,
 		func(c: CanvasItem, cr: Rect2) -> float: return chip(c, cr, chip_txt, chip_icon, "rgb(18, 58, 10)"))
-	var note := "Heute noch %d %s, danach %d Kampfzellen je Lauf" % [free, "freier Lauf" if free == 1 else "freie Läufe", MetaData.CELL_COST] \
-		if free > 0 else "Freie Läufe für heute verbraucht. Ein Lauf kostet %d Kampfzellen." % MetaData.CELL_COST
+	var note := L.t("Heute noch %d %s, danach %d Kampfzellen je Lauf") % [free, "freier Lauf" if free == 1 else "freie Läufe", MetaData.CELL_COST] \
+		if free > 0 else L.t("Freie Läufe für heute verbraucht. Ein Lauf kostet %d Kampfzellen.") % MetaData.CELL_COST
 	label(ci, note, Rect2(16, 724, 358, 20), 12, MUTED, "center", "Nunito", 800)
 	label(ci, "Alle 3 Minuten stärker. Wie lange hält deine Station?", Rect2(16, 752, 358, 20), 12, MUTED, "center", "Nunito", 800)
 
@@ -165,9 +165,9 @@ func _shop_row(ci: CanvasItem, it: Dictionary, y: float) -> void:
 func _buy(id: String, price: int) -> void:
 	if Save.survival_buy(id):
 		Sfx.play("levelup")
-		_flash = "%s: Stufe %d" % [SurvivalData.item(id)["name"], Save.survival_shop_level(id)]
+		_flash = L.t("%s: Stufe %d") % [SurvivalData.item(id)["name"], Save.survival_shop_level(id)]
 	else:
-		_flash = "Dafür fehlen noch %s Sternensplitter. Die gibt es für jeden Lauf." % MockScreen.num(price - Save.survival_shards())
+		_flash = L.t("Dafür fehlen noch %s Sternensplitter. Die gibt es für jeden Lauf.") % MockScreen.num(price - Save.survival_shards())
 	_flash_t = 2.5
 
 
@@ -181,7 +181,7 @@ func _paint_ranks(ci: CanvasItem) -> void:
 	var rows: Array = Save.survival_week_board(now) if list == "woche" else Save.survival_best_board()
 	var s := Save.surv()
 	var played := int(s["week"]) == SurvivalData.week(now) and int(s["week_games"]) > 0
-	var head := "Deine Gruppe: %d mit ähnlicher Kampfkraft · %s" % [SurvivalData.GROUP, SurvivalData.week_left_text(now)] \
+	var head := L.t("Deine Gruppe: %d mit ähnlicher Kampfkraft · %s") % [SurvivalData.GROUP, SurvivalData.week_left_text(now)] \
 		if list == "woche" else "Die besten Zeiten aller Kommandanten"
 	label(ci, head, Rect2(16, 120, 358, 20), 12, MUTED, "center", "Nunito", 800)
 	var y := 148.0
@@ -226,7 +226,7 @@ func _paint_ranks(ci: CanvasItem) -> void:
 			if int(rw[1]) > 0:
 				parts.append("%d Heldenkarten" % rw[1])
 			parts.append("%d Sternensplitter" % rw[2])
-			txt = "Am Montag für Platz %d: %s" % [rank, ", ".join(PackedStringArray(parts))]
+			txt = L.t("Am Montag für Platz %d: %s") % [rank, ", ".join(PackedStringArray(parts))]
 		else:
 			txt = "Am Montag gibt es eine Belohnung nach deinem Platz – für Platz 1 sogar 60 Edelsteine."
 	else:

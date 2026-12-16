@@ -109,7 +109,7 @@ func refresh_top() -> void:
 	if data.size() > 0:
 		var t := Time.get_time_dict_from_system()
 		var left := 86400 - (int(t["hour"]) * 3600 + int(t["minute"]) * 60 + int(t["second"]))
-		set_text("Neue Missionen in 9 Std. 12 Min.", "Neue Missionen in %d Std. %02d Min." % [left / 3600, (left % 3600) / 60])
+		set_text("Neue Missionen in 9 Std. 12 Min.", L.t("Neue Missionen in %d Std. %02d Min.") % [left / 3600, (left % 3600) / 60])
 
 
 func handle(b: Dictionary) -> bool:
@@ -394,8 +394,8 @@ func draw_popup(ci: CanvasItem) -> void:
 		ar.position.x = float(ARROW_X[sel]) - ar.size.x * 0.5
 		draw_piece(ci, tex("arrow", "chest"), ai, ar)
 	var lvl := reward_level()
-	label(ci, "Battle Pass · Stufe %d" % lvl, Rect2(48, 276, 0, 20), "Fredoka", 700, 16, C_LIGHT, "left")
-	var status := "Noch %d Punkte" % maxi(0, MetaData.PASS_POINTS_PER_LEVEL - points())
+	label(ci, L.t("Battle Pass · Stufe %d") % lvl, Rect2(48, 276, 0, 20), "Fredoka", 700, 16, C_LIGHT, "left")
+	var status := L.t("Noch %d Punkte") % maxi(0, MetaData.PASS_POINTS_PER_LEVEL - points())
 	var col := "rgb(255, 226, 122)"
 	if claimable():
 		status = "Jetzt abholen!"

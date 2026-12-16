@@ -28,7 +28,7 @@ func bind() -> void:
 	set_text("Sonnige Eule 60", Save.account_name())
 	fit_text("Sonnige Eule 60", 188.0)
 	set_text("Bronze-Liga II", Save.mp_rank_name())
-	set_text("140 Pokale", "%s Pokale" % MockScreen.num(Save.trophies()))
+	set_text("140 Pokale", L.t("%s Pokale") % MockScreen.num(Save.trophies()))
 	var m := Save.mp()
 	var games := int(m["games"])
 	var wins := int(m["wins"])

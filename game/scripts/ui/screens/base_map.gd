@@ -240,7 +240,7 @@ func _refresh_cache() -> void:
 		var st := Save.base_state(id)
 		var e := {"st": st}
 		if st == "built":
-			e["plaque"] = "St. %d" % Save.base_level(id)
+			e["plaque"] = L.t("St. %d") % Save.base_level(id)
 			e["ready"] = d["kind"] == "prod" and Save.base_stock(id) >= 1.0
 			_animated = _animated or e["ready"]
 		elif st == "buildable":
@@ -324,11 +324,11 @@ func _draw_popups(m: float) -> void:
 ## Bedingung wie im Mockup: „ab Level 19“, „mit 7. Champion“, „erst Nr. 13 bauen“
 func _lock_text(id: String) -> String:
 	if BaseData.by_champion(id):
-		return "mit %d. Champion" % int(id)
+		return L.t("mit %d. Champion") % int(id)
 	var lv := int(BaseData.info(id)["level"])
 	if Save.max_level() < lv:
-		return "ab Level %d" % lv
-	return "erst Nr. %02d bauen" % (int(id) - 1)
+		return L.t("ab Level %d") % lv
+	return L.t("erst Nr. %02d bauen") % (int(id) - 1)
 
 
 ## Abdunkeln eines Bauplatzes: radialer Verlauf (Mitte 62 %, bei 70 % noch 52 %, Rand durchsichtig)

@@ -278,8 +278,19 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 	var lines: Array = t["lines"]
 	if lines.is_empty():
 		return
+	# Übersetzung (scripts/i18n/lang.gd): ganzer Text auf einmal, danach auf die Zeilen des Mockups verteilt
+	var translated := false
+	if not _overrides.has(i) and t.has("text"):
+		var src := str(t["text"])
+		var tt := L.t(src)
+		if tt != src:
+			translated = true
+			lines = _rewrap(tt, lines)
 	if _overrides.has(i):
-		var parts: PackedStringArray = str(_overrides[i]).split("\n")
+		var ov := str(_overrides[i])
+		var ot := L.t(ov)
+		translated = ot != ov
+		var parts: PackedStringArray = ot.split("\n")
 		if parts.size() > 1 and parts.size() == lines.size():
 			var nl := []
 			for k in parts.size():
@@ -310,11 +321,23 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 	for ln in lines:
 		var r: Array = ln["rect"]
 		var txt := str(ln["text"])
+		var line_tr := translated
+		if not translated and not _overrides.has(i):
+			# Texte ohne Gesamtwortlaut: Zeile für Zeile übersetzen
+			var lt := L.t(txt)
+			if lt != txt:
+				txt = lt
+				line_tr = true
 		var rect := Rect2(origin + Vector2(r[0], r[1]) * s, Vector2(r[2], r[3]) * s)
 		var fs0 := fs
 		if _fit_w.has(i):
 			var max_px := float(_fit_w[i]) * s
 			while fs > 6 and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_px:
+				fs -= 1
+		elif line_tr and not _is_stars(txt):
+			# übersetzt und breiter als der deutsche Text: etwas Luft lassen, dann kleiner (höchstens auf 70 %)
+			var max_t := rect.size.x * TRANSLATED_SLACK
+			while fs > maxi(6, roundi(fs0 * 0.7)) and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_t:
 				fs -= 1
 		var asc := font.get_ascent(fs)
 		var desc := font.get_descent(fs)
@@ -324,7 +347,7 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 			continue
 		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var x := rect.position.x + (rect.size.x - tw) * 0.5
-		if not in_button and _overrides.has(i) and not _centered.has(i):
+		if not in_button and (_overrides.has(i) or line_tr) and not _centered.has(i):
 			if align in ["start", "left"]:
 				x = rect.position.x
 			elif align in ["end", "right"]:
@@ -342,6 +365,44 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 		fs = fs0
 	if absf(rot) > 0.1:
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Übersetzte Texte dürfen so viel breiter sein als der deutsche im Mockup, bevor sie kleiner werden
+const TRANSLATED_SLACK := 1.2
+
+
+## Übersetzten Text auf so viele Zeilen verteilen, wie das Mockup hat (möglichst gleich lang, Wörter bleiben ganz)
+static func _rewrap(text: String, lines: Array) -> Array:
+	var n := lines.size()
+	var parts: PackedStringArray = text.split("\n")
+	if n <= 1 or parts.size() == n:
+		if n <= 1:
+			return [{"rect": lines[0]["rect"], "text": " ".join(parts)}]
+		var out := []
+		for k in n:
+			out.append({"rect": lines[k]["rect"], "text": parts[k]})
+		return out
+	var words := " ".join(parts).split(" ", false)
+	var total := 0
+	for w in words:
+		total += w.length() + 1
+	var out := []
+	var cur := ""
+	var k := 0
+	var done := 0
+	for wi in words.size():
+		var w: String = words[wi]
+		var left_lines := n - k
+		var target := float(total - done) / float(left_lines)
+		if cur != "" and k < n - 1 and (cur.length() + 1 + w.length() * 0.5) > target:
+			out.append({"rect": lines[k]["rect"], "text": cur})
+			done += cur.length() + 1
+			k += 1
+			cur = w
+		else:
+			cur = w if cur == "" else cur + " " + w
+	out.append({"rect": lines[mini(k, n - 1)]["rect"], "text": cur})
+	return out
 
 
 func _is_stars(txt: String) -> bool:

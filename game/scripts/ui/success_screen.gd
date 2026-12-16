@@ -369,5 +369,5 @@ class Layer:
 			if fill.size.x > 8.0 * s and fill.size.x < bs.size.x - 8.0 * s:
 				draw_rect(Rect2(fill.end.x - 8.0 * s, fill.position.y, 8.0 * s, fill.size.y), end_col)
 		MockPaint.border(self, bs, 8.0 * s, Color8(132, 108, 192), 1.3 * s)
-		var txt := "Höchste Stufe" if lvl >= MetaData.HERO_MAX_LEVEL else ("%d/%d · Aufwertbar!" % [have, need] if have >= need else "%d/%d Karten" % [have, need])
+		var txt := "Höchste Stufe" if lvl >= MetaData.HERO_MAX_LEVEL else ("%d/%d · Aufwertbar!" % [have, need] if have >= need else L.t("%d/%d Karten") % [have, need])
 		MockPaint.text(view, self, txt, bar, "Nunito", 800, 12.5, "rgb(255, 255, 255)", "rgba(10, 30, 90, 0.45) 0px 1px 1px")

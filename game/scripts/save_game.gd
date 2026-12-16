@@ -26,6 +26,7 @@ var data := {}
 
 
 func _ready() -> void:
+	L.setup()   # Sprache vor allem anderen (scripts/i18n/lang.gd)
 	load_game()
 
 
@@ -130,8 +131,8 @@ func load_game() -> void:
 
 ## Spielstand aus der Zeit, als Fünkchen gratis mit Level 7 kam: Wer das Level gewonnen hat, behält ihn als Premium-Held
 func keep_old_fuenkchen() -> void:
-	var old := "N%d" % MetaData.FUENKCHEN_OLD_LEVEL
-	var old_s := "S%d" % MetaData.FUENKCHEN_OLD_LEVEL
+	var old := L.t("N%d") % MetaData.FUENKCHEN_OLD_LEVEL
+	var old_s := L.t("S%d") % MetaData.FUENKCHEN_OLD_LEVEL
 	if (data["won_levels"].has(old) or data["won_levels"].has(old_s)) and not data["unlocked"].has("fuenkchen"):
 		data["unlocked"].append("fuenkchen")
 	data["fk_premium"] = true
@@ -649,7 +650,7 @@ func toggle_squad(id: String) -> String:
 		current.erase(id)
 	else:
 		if current.size() >= MetaData.SQUAD_MAX:
-			return "Die Aufstellung ist voll (höchstens %d Helden)." % MetaData.SQUAD_MAX
+			return L.t("Die Aufstellung ist voll (höchstens %d Helden).") % MetaData.SQUAD_MAX
 		current.append(id)
 	data["squad"] = current
 	save_game()
@@ -912,7 +913,7 @@ func toggle_booster(id: String) -> String:
 		slots.erase(id)
 	else:
 		if slots.size() >= MetaData.BOOSTER_SLOTS:
-			return "Es passen nur %d Booster in einen Kampf. Nimm zuerst einen heraus." % MetaData.BOOSTER_SLOTS
+			return L.t("Es passen nur %d Booster in einen Kampf. Nimm zuerst einen heraus.") % MetaData.BOOSTER_SLOTS
 		slots.append(id)
 	save_game()
 	return ""
@@ -1119,11 +1120,11 @@ func base_state(id: String) -> String:
 ## Warum ein Platz noch gesperrt ist (für die Anzeige)
 func base_lock_text(id: String) -> String:
 	if BaseData.by_champion(id):
-		return "mit dem %d. Champion" % int(id)
+		return L.t("mit dem %d. Champion") % int(id)
 	var d := BaseData.info(id)
 	if max_level() < int(d["level"]):
-		return "ab Level %d" % int(d["level"])
-	return "erst Gebäude %02d bauen" % (int(id) - 1)
+		return L.t("ab Level %d") % int(d["level"])
+	return L.t("erst Gebäude %02d bauen") % (int(id) - 1)
 
 
 func base_build(id: String) -> bool:
@@ -1380,7 +1381,7 @@ func claim_daily() -> Array:
 	if streak % 7 == 0:
 		for r in MetaData.LOYALTY_CHEST:
 			var g := grant(r)
-			g["source"] = "Treue-Truhe · %d Tage" % streak
+			g["source"] = L.t("Treue-Truhe · %d Tage") % streak
 			got.append(g)
 	save_game()
 	return got
@@ -1487,7 +1488,7 @@ func gift_take(id: String) -> Array:
 	if hero != "" and first and not hero_unlocked(hero):
 		data["unlocked"].append(hero)
 		items.append({"type": "hero", "hero": hero, "amount": 1,
-			"label": "%s ist jetzt im Team!" % str(GameData.HEROES[hero]["name"])})
+			"label": L.t("%s ist jetzt im Team!") % str(GameData.HEROES[hero]["name"])})
 	var list: Array = o.get("items", [])
 	if str(o["limit"]) == "tempo" and not first:
 		list = []   # Edelsteine nur zum Erstkauf
@@ -1677,7 +1678,7 @@ func name_change_block(now := -1) -> String:
 	if now >= next:
 		return ""
 	var d := Time.get_date_dict_from_unix_time(next)
-	return "Deinen Namen kannst du ab dem %02d.%02d.%d wieder ändern." % [d["day"], d["month"], d["year"]]
+	return L.t("Deinen Namen kannst du ab dem %02d.%02d.%d wieder ändern.") % [d["day"], d["month"], d["year"]]
 
 
 ## Neuen Kontonamen setzen. Leer = gespeichert, sonst der Hinweis, warum nicht.
@@ -1817,7 +1818,7 @@ func mp_season_check(now := -1) -> Array:
 			var best := clampi(maxi(int(m.get("season_best", 0)), mp_league()), 0, MetaData.MP_SEASON_CHEST.size() - 1)
 			for r in MetaData.MP_SEASON_CHEST[best]:
 				var g := grant(r)
-				g["source"] = "Saison-Truhe · %s" % MpData.LEAGUES[best]["name"]
+				g["source"] = L.t("Saison-Truhe · %s") % MpData.LEAGUES[best]["name"]
 				got.append(g)
 		data["trophies"] = MpData.season_reset(trophies())
 		m["league"] = MpData.league_index(trophies())
@@ -2047,7 +2048,7 @@ func survival_week_check(now := -1.0) -> Array:
 		for it in items:
 			if int(it["amount"]) > 0:
 				var g := grant(it)
-				g["source"] = "Überleben · Platz %d der Woche" % rank
+				g["source"] = L.t("Überleben · Platz %d der Woche") % rank
 				got.append(g)
 	s["week"] = cur
 	s["week_best"] = 0.0

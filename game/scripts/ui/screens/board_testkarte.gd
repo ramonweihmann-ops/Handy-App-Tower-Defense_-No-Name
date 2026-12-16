@@ -28,11 +28,11 @@ func bind() -> void:
 		return
 	var cfg := _cfg()
 	var lvl := int(cfg["level"])
-	set_text("Level 12 · Frostnebel", "Level %d ·\n%s" % [lvl, GameData.level_name(lvl)])
+	set_text("Level 12 · Frostnebel", L.t("Level %d ·\n%s") % [lvl, GameData.level_name(lvl)])
 	fit_text("Level 12 · Frostnebel", 128.0)
-	set_text("Welle 3 von 8", "Welle %d von %d" % [int(cfg["wave"]), GameData.waves_in_level(lvl)])
+	set_text("Welle 3 von 8", L.t("Welle %d von %d") % [int(cfg["wave"]), GameData.waves_in_level(lvl)])
 	var chosen: Array = cfg["heroes"]
-	set_text("CHAMPIONS (0/3)", "CHAMPIONS (%d/%d)" % [chosen.size(), Battle.MAX_HEROES])
+	set_text("CHAMPIONS (0/3)", L.t("CHAMPIONS (%d/%d)") % [chosen.size(), Battle.MAX_HEROES])
 	for k in GameData.HERO_IDS.size():
 		var b := _chip(k)
 		if b:

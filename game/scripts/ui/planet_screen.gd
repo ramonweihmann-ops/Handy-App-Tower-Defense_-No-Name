@@ -125,18 +125,18 @@ func _fill_texts() -> void:
 	var last := n == total
 	var d: Dictionary = Battlefields.FIELDS[_id]
 	var first := (n - 1) * 10 + 1
-	set_text("PLANET 6 VON 15", "PLANET %d VON %d%s" % [n, total, " · FINALE" if last else ""])
+	set_text("PLANET 6 VON 15", L.t("PLANET %d VON %d%s") % [n, total, " · FINALE" if last else ""])
 	set_text("Dschungelmond", str(d["name"]))
-	set_text("Level 51–60", "Level %d–%d%s" % [first, first + 9, " · Finale" if last else ""])
+	set_text("Level 51–60", L.t("Level %d–%d%s") % [first, first + 9, " · Finale" if last else ""])
 	set_text_color("Level 51–60", _accent)
 	set_text("Urwald auf schwebenden Felsen. Hier lauern Gegner mit Ranken und Blüten.", _wrap(str(d.get("desc", "")), 318.0))
 	var w0 := GameData.world_of(first)
 	set_text("Rankendickicht", str(GameData.WORLDS[w0]["name"]))
-	set_text("51–55", "%d–%d" % [first, first + 4])
+	set_text("51–55", L.t("%d–%d") % [first, first + 4])
 	set_text("Blütenwipfel", str(GameData.WORLDS[mini(w0 + 1, GameData.WORLDS.size() - 1)]["name"]))
-	set_text("56–60", "%d–%d" % [first + 5, first + 9])
+	set_text("56–60", L.t("%d–%d") % [first + 5, first + 9])
 	set_text("+50", "+%d" % MetaData.PLANET_GIFT_GEMS)
-	set_text("LOS GEHT'S · LEVEL 51", "LOS GEHT'S · LEVEL %d" % level)
+	set_text("LOS GEHT'S · LEVEL 51", L.t("LOS GEHT'S · LEVEL %d") % level)
 	for t in texts_of_button(0):
 		if str(t["text"]) == "5":
 			set_text(int(t["i"]), str(MetaData.ENERGY_COST))
@@ -152,7 +152,7 @@ func _draw_layer(ci: CanvasItem) -> void:
 			continue
 		var r: Rect2 = _live[id]
 		MockPaint.rrect(ci, Rect2(r.position * s, r.size * s), 8 * s, _dark)
-		MockPaint.text(self, ci, "WELT %d" % (w0 + k + 1), r, "Nunito", 800, 10, "rgb(255, 255, 255)")
+		MockPaint.text(self, ci, L.t("WELT %d") % (w0 + k + 1), r, "Nunito", 800, 10, "rgb(255, 255, 255)")
 	if not _live.has("row"):
 		return
 	var c := _row_center()

@@ -90,22 +90,22 @@ func _process(delta: float) -> void:
 
 func _fill_texts() -> void:
 	var lv := int(info.get("level", 1))
-	set_text("Level 4 · Schleim-Welt", "Level %d · %s" % [lv, str(info.get("world", ""))])
+	set_text("Level 4 · Schleim-Welt", L.t("Level %d · %s") % [lv, str(info.get("world", ""))])
 	var cost := str(MetaData.ENERGY_COST)
 	if won:
 		if bool(info.get("boss", false)):
 			set_text("GESCHAFFT!", "BOSS BESIEGT!")
-		set_text("123 besiegt", "%d besiegt" % int(info.get("kills", 0)))
+		set_text("123 besiegt", L.t("%d besiegt") % int(info.get("kills", 0)))
 		var secs := int(info.get("secs", 0))
 		set_text("1:41", "%d:%02d" % [secs / 60, secs % 60])
-		set_text("86 % Schild", "%d %% Schild" % roundi(float(info.get("shield", 1.0)) * 100.0))
+		set_text("86 % Schild", L.t("%d %% Schild") % roundi(float(info.get("shield", 1.0)) * 100.0))
 		set_text("×1.366", "×" + MockScreen.num(int(info.get("gold", 0))))
-		set_text("×3", "×%d" % int(info.get("stars", 1)))
-		set_text("×20", "×%d" % int(info.get("pass", 0)))
+		set_text("×3", L.t("×%d") % int(info.get("stars", 1)))
+		set_text("×20", L.t("×%d") % int(info.get("pass", 0)))
 		if bool(info.get("last_level", false)):
 			set_text("WEITER · LEVEL 5", "NOCHMAL")
 		else:
-			set_text("WEITER · LEVEL 5", "WEITER · LEVEL %d" % (lv + 1))
+			set_text("WEITER · LEVEL 5", L.t("WEITER · LEVEL %d") % (lv + 1))
 		for t in texts_of_button(1) + texts_of_button(2):
 			if str(t["text"]) == "5":
 				set_text(int(t["i"]), cost)
@@ -113,7 +113,7 @@ func _fill_texts() -> void:
 	else:
 		var wave := int(info.get("wave", 1))
 		var waves := int(info.get("waves", 1))
-		set_text("Welle 6 von 9 erreicht", "Welle %d von %d erreicht" % [wave, waves])
+		set_text("Welle 6 von 9 erreicht", L.t("Welle %d von %d erreicht") % [wave, waves])
 		var r := float(wave) / maxf(1.0, float(waves))
 		set_text("Fast geschafft!", "Fast geschafft!" if r >= 0.6 else ("Gut gekämpft!" if r >= 0.3 else "Kopf hoch!"))
 		set_text("×540", "×" + MockScreen.num(int(info.get("gold", 0))))
@@ -130,7 +130,7 @@ func _bind_double() -> void:
 		return
 	var left := Save.videos_left()
 	b.visible = won and not bool(info.get("doubled", false)) and left > 0
-	set_text("Kurzes Video · noch 5× heute", "%s · noch %d× heute" % ["Kein Video nötig" if Save.has_prime() else "Kurzes Video", left])
+	set_text("Kurzes Video · noch 5× heute", L.t("%s · noch %d× heute") % ["Kein Video nötig" if Save.has_prime() else "Kurzes Video", left])
 
 
 ## Nach dem Verdoppeln: neue Werte zeigen, Knopf wird zum grünen Hinweis
@@ -154,7 +154,7 @@ func _tip() -> String:
 	for c in info.get("cards", []):
 		var id := str(c["hero"])
 		if Save.can_level_hero(id):
-			return " %s kann aufsteigen\n(mehr Schaden). Und nach jeder Welle\nlieber mal eine Plasma-Karte nehmen." % String(GameData.HEROES[id]["name"])
+			return L.t(" %s kann aufsteigen\n(mehr Schaden). Und nach jeder Welle\nlieber mal eine Plasma-Karte nehmen.") % String(GameData.HEROES[id]["name"])
 	return " Mehr Plasma hilft:\nnach jeder Welle eine Plasma-Karte\nnehmen oder bei Upgrades aufrüsten."
 
 
@@ -261,7 +261,7 @@ func _draw_doubled(ci: CanvasItem) -> void:
 	if k < 1.0:
 		return
 	var l1 := "VERDOPPELT!"
-	var l2 := "Gold und Heldenkarten ×2 · noch %d× heute" % Save.videos_left()
+	var l2 := L.t("Gold und Heldenkarten ×2 · noch %d× heute") % Save.videos_left()
 	var w1 := MockPaint.text_width(l1, "Fredoka", 700, 19)
 	var w2 := MockPaint.text_width(l2, "Nunito", 800, 11)
 	var x0 := r.get_center().x - (36.0 + maxf(w1, w2)) * 0.5

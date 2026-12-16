@@ -12,5 +12,5 @@ func _init(m: MainMenu) -> void:
 func price_text() -> String:
 	var days := Save.starter_days()
 	if days > 0 and Save.gift_block(offer) == "":
-		return "TAG %d ABHOLEN" % (days + 1)
+		return L.t("TAG %d ABHOLEN") % (days + 1)
 	return super()

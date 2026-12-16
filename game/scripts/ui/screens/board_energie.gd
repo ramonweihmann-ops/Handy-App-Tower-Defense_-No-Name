@@ -61,7 +61,7 @@ func bind() -> void:
 	var t := text_info("12")
 	var fs := roundi(float(t["size"]) * 4.0)
 	var w := font_of(t, 4.0).get_string_size(str(e), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / 4.0
-	set_text("/ 30", "/ %d" % mx)
+	set_text("/ 30", L.t("/ %d") % mx)
 	shift_text("/ 30", w - float(t["lines"][0]["rect"][2]))
 	if _bar:
 		var r := live_rect("fuellung")
@@ -70,9 +70,9 @@ func bind() -> void:
 		_live[_bar_id] = Rect2(r.position.x - _pad, r.position.y - _pad, maxf(14.0, _bar_full * f) + _pad * 2.0, r.size.y + _pad * 2.0)
 		_layout()
 	var next := Save.energy_next()
-	set_text("Nächste Energie in 3:12", "Nächste Energie in %d:%02d" % [next / 60, next % 60] if next > 0 else "Deine Energie ist voll")
-	put("Jeder Kampf im Abenteuer kostet 5 Energie.", "Jeder Kampf im Abenteuer kostet %d Energie." % MetaData.ENERGY_COST, 280.0)
-	put("Alle 4 Minuten kommt 1 Energie zurück.", "Alle %d Minuten kommt 1 Energie zurück." % (MetaData.ENERGY_REGEN / 60), 280.0)
+	set_text("Nächste Energie in 3:12", L.t("Nächste Energie in %d:%02d") % [next / 60, next % 60] if next > 0 else "Deine Energie ist voll")
+	put("Jeder Kampf im Abenteuer kostet 5 Energie.", L.t("Jeder Kampf im Abenteuer kostet %d Energie.") % MetaData.ENERGY_COST, 280.0)
+	put("Alle 4 Minuten kommt 1 Energie zurück.", L.t("Alle %d Minuten kommt 1 Energie zurück.") % (MetaData.ENERGY_REGEN / 60), 280.0)
 	set_text("20", str(MetaData.SHOP_ENERGY_COST))
 	set_enabled(button("Auffüllen"), Save.gems() >= MetaData.SHOP_ENERGY_COST)
 

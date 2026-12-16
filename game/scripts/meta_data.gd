@@ -126,8 +126,8 @@ static func hero_unlock_text(id: String) -> String:
 	if is_mode_hero(id):
 		return str(HERO_MODE_UNLOCK[id]["short"])
 	if is_shard_hero(id):
-		return "%s Sternensplitter" % dots(hero_shards(id))
-	return "Level %d gewinnen" % int(HERO_UNLOCK.get(id, 0))
+		return L.t("%s Sternensplitter") % dots(hero_shards(id))
+	return L.t("Level %d gewinnen") % int(HERO_UNLOCK.get(id, 0))
 
 
 ## Bedingung als ganzer Satz (Menüs): „Gewinne Level 5“ oder „Spiele 10 Mehrspieler-Kämpfe“
@@ -135,8 +135,8 @@ static func hero_unlock_sentence(id: String) -> String:
 	if is_mode_hero(id):
 		return str(HERO_MODE_UNLOCK[id]["long"])
 	if is_shard_hero(id):
-		return "Sammle im Modus Überleben %s Sternensplitter" % dots(hero_shards(id))
-	return "Gewinne Level %d" % int(HERO_UNLOCK.get(id, 0))
+		return L.t("Sammle im Modus Überleben %s Sternensplitter") % dots(hero_shards(id))
+	return L.t("Gewinne Level %d") % int(HERO_UNLOCK.get(id, 0))
 ## Höchstzahl der Helden in der Aufstellung (aus ihnen werden die Karten im Kampf gezogen)
 const SQUAD_MAX := 10
 
@@ -526,7 +526,7 @@ static func test_offer(id: String) -> Dictionary:
 		var k := int(id.right(1))
 		if k < GEM_PACKS.size():
 			var pack: Dictionary = GEM_PACKS[k]
-			return {"name": "%s Edelsteine" % dots(int(pack["gems"])), "price": str(pack["price"]), "limit": "daily",
+			return {"name": L.t("%s Edelsteine") % dots(int(pack["gems"])), "price": str(pack["price"]), "limit": "daily",
 				"first_double": true, "items": [{"type": "gems", "amount": int(pack["gems"])}]}
 	return {}
 

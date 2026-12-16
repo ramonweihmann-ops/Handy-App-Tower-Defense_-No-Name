@@ -89,7 +89,7 @@ static func meister_line(mod: String, family: String) -> String:
 	if mod == "special":
 		return "Meisterfähigkeit: " + str(MEISTER_SPECIAL.get(family, MEISTER["special"][1]))
 	var m: Array = MEISTER[mod]
-	return "Meisterfähigkeit %s: %s" % [m[0], m[1]]
+	return L.t("Meisterfähigkeit %s: %s") % [m[0], m[1]]
 
 ## Kurztitel auf dem Kärtchen (der volle Titel steht im Detailfeld), Mockup „Karten-Symbiose“
 const SYMBIOSE_SHORT := {

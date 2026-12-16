@@ -91,7 +91,7 @@ static func in_endphase(secs: float) -> bool:
 
 ## Name der Stufe für die Anzeige
 static func stage_name(secs: float) -> String:
-	return "Endphase" if in_endphase(secs) else "Stufe %d" % stage(secs)
+	return "Endphase" if in_endphase(secs) else L.t("Stufe %d") % stage(secs)
 
 
 ## Sekunden bis zur nächsten Stufe (0 in der Endphase)
@@ -245,8 +245,8 @@ static func week_left_text(now: float) -> String:
 	var days := left / 86400
 	var hours := (left % 86400) / 3600
 	if days > 0:
-		return "noch %d %s %d Std." % [days, "Tag" if days == 1 else "Tage", hours]
-	return "noch %d Std." % maxi(1, hours)
+		return L.t("noch %d %s %d Std.") % [days, "Tag" if days == 1 else "Tage", hours]
+	return L.t("noch %d Std.") % maxi(1, hours)
 
 
 ## Belohnung für einen Platz in der Wochengruppe: [Edelsteine, Heldenkarten, Splitter]

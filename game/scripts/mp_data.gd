@@ -203,7 +203,7 @@ static func rank_name(trophies: int, league: int) -> String:
 	var l: Dictionary = LEAGUES[league]
 	if (l["tiers"] as Array).size() < 2:
 		return str(l["name"])
-	return "%s %s" % [l["name"], TIER_NAMES[tier_index(trophies, league)]]
+	return L.t("%s %s") % [l["name"], TIER_NAMES[tier_index(trophies, league)]]
 
 
 ## Eine Zahl für den Rang (Liga und Stufe) zum Vergleichen: höher = besser
@@ -331,8 +331,8 @@ static func season_left_text(now: int) -> String:
 	var days := left / 86400
 	var hours := (left % 86400) / 3600
 	if days > 0:
-		return "Saison endet in %d %s %d Std." % [days, "Tag" if days == 1 else "Tagen", hours]
-	return "Saison endet in %d Std." % maxi(1, hours)
+		return L.t("Saison endet in %d %s %d Std.") % [days, "Tag" if days == 1 else "Tagen", hours]
+	return L.t("Saison endet in %d Std.") % maxi(1, hours)
 
 
 static func time_text(secs: float) -> String:

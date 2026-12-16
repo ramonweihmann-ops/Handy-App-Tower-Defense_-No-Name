@@ -92,9 +92,9 @@ func bind() -> void:
 	_look("accA", plain)
 	_look("accB", plain)
 	var up: Node = menu.updater if menu else null
-	var ver := "Version %s" % (str(up.current_name) if up else "?")
+	var ver := L.t("Version %s") % (str(up.current_name) if up else "?")
 	if up and str(up.current_stamp) != "":
-		ver += " · Stand %s" % up.current_stamp
+		ver += L.t(" · Stand %s") % up.current_stamp
 	set_text(VERSION_TEXT, ver)
 	fit_text(VERSION_TEXT, 300.0)
 

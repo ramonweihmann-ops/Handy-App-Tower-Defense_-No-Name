@@ -56,7 +56,7 @@ func bind() -> void:
 				built += 1
 			"buildable":
 				ready += 1
-	set_text(COUNT_TEXT, "%d von 30 Gebäuden" % built + (" · %d baubar" % ready if ready > 0 else ""))
+	set_text(COUNT_TEXT, L.t("%d von 30 Gebäuden") % built + (" · %d baubar" % ready if ready > 0 else ""))
 
 
 ## Gebäude, deren Lager etwas bereit hat

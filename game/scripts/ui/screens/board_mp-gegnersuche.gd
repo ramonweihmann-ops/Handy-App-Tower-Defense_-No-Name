@@ -27,8 +27,8 @@ func _ready() -> void:
 	place_at(_layer, Rect2(0, 0, W, H))
 	_next = randf_range(0.7, 1.3)
 	var t := Save.trophies()
-	set_text("Bronze-Liga · Station 4", "%s · Station %d" % [Save.mp_rank_name(), _station])
-	set_text("1.228 · Stufe 9", "%s · Stufe %d" % [MockScreen.num(t), Save.hero_level(_hero())])
+	set_text("Bronze-Liga · Station 4", L.t("%s · Station %d") % [Save.mp_rank_name(), _station])
+	set_text("1.228 · Stufe 9", L.t("%s · Stufe %d") % [MockScreen.num(t), Save.hero_level(_hero())])
 	for i in 3:
 		set_text(NAME_KEYS[i][0], "?")
 		set_text(NAME_KEYS[i][1], "wird gesucht …")

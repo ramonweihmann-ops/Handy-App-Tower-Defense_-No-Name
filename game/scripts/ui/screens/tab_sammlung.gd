@@ -278,7 +278,7 @@ func _draw_open_card(ci: CanvasItem, id: String) -> void:
 	var lvl := Save.hero_level(id)
 	var pl := Rect2(pr.get_center().x - 31.0, pr.end.y - 14.0, 62.0, 23.0)
 	_part(ci, "stufe_plakette", pl)
-	_text(ci, "Stufe %d" % lvl, pl, "Fredoka", 700, 11.5, "rgb(74, 32, 0)")
+	_text(ci, L.t("Stufe %d") % lvl, pl, "Fredoka", 700, 11.5, "rgb(74, 32, 0)")
 	if Save.can_level_hero(id):
 		_part(ci, "hinweispunkt", Rect2(pr.end.x - 13.0, pr.position.y - 5.0, 18, 18))
 	_text(ci, _short_name(id), Rect2(p.x - 6.0, pr.end.y + 12.0, c.size.x + 12.0, 18), "Fredoka", 700, 14, "rgb(255, 255, 255)", "rgb(26, 15, 58) 0px 2px 0px")
@@ -293,10 +293,10 @@ func _draw_open_card(ci: CanvasItem, id: String) -> void:
 	var ratio := float(have) / float(need)
 	if have >= need:
 		_bar(ci, bar, 1.0, "fortschritt_gruen")
-		_text(ci, "%d/%d · bereit" % [have, need], label_r, "Nunito", 800, 10.5, "rgb(125, 255, 138)")
+		_text(ci, L.t("%d/%d · bereit") % [have, need], label_r, "Nunito", 800, 10.5, "rgb(125, 255, 138)")
 	else:
 		_bar(ci, bar, ratio, "fortschritt_gold" if ratio >= 0.5 else "fortschritt_cyan")
-		_text(ci, "%d/%d Karten" % [have, need], label_r, "Nunito", 800, 10.5, "rgb(232, 226, 255)")
+		_text(ci, L.t("%d/%d Karten") % [have, need], label_r, "Nunito", 800, 10.5, "rgb(232, 226, 255)")
 
 
 func _draw_locked_card(ci: CanvasItem, id: String) -> void:
@@ -315,7 +315,7 @@ func _draw_locked_card(ci: CanvasItem, id: String) -> void:
 		_bar(ci, br, float(have) / float(need), "fortschritt_cyan")
 	else:
 		_part(ci, "zaehler_dunkel", br)
-	_text(ci, "%d/%d Karten" % [have, need], br, "Nunito", 800, 10, "rgb(255, 255, 255)")
+	_text(ci, L.t("%d/%d Karten") % [have, need], br, "Nunito", 800, 10, "rgb(255, 255, 255)")
 	# Freischalten mit Edelsteinen (Jaspa: mit Sternensplittern): grüner Knopf (genug davon) oder gesperrter Knopf
 	var kr := _buy_rect(id)
 	var price: Array = MetaData.hero_price(id)
@@ -390,7 +390,7 @@ func _buy(id: String) -> void:
 		return
 	_armed = ""
 	if Save.unlock_now(id):
-		menu.reward_success([{"type": "hero", "hero": id, "amount": 1, "label": "%s ist jetzt im Team!" % name}], "Neuer Held")
+		menu.reward_success([{"type": "hero", "hero": id, "amount": 1, "label": L.t("%s ist jetzt im Team!") % name}], "Neuer Held")
 	refresh()
 
 

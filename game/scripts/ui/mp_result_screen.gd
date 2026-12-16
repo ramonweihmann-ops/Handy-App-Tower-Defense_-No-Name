@@ -36,12 +36,12 @@ func _ready() -> void:
 	if _rays:
 		_live_layer.move_child(_rays, 0)
 	var place := int(info.get("place", 4))
-	set_text("1. PLATZ!", "%d. PLATZ!" % place if place == 1 else "%d. PLATZ" % place)
-	set_text("Bronze-Liga · Multiplayer", "%s · Multiplayer" % str(info.get("rank", MpData.league_name(int(info.get("trophies", 0))))))
+	set_text("1. PLATZ!", L.t("%d. PLATZ!") % place if place == 1 else L.t("%d. PLATZ") % place)
+	set_text("Bronze-Liga · Multiplayer", L.t("%s · Multiplayer") % str(info.get("rank", MpData.league_name(int(info.get("trophies", 0))))))
 	var d := int(info.get("delta", 0))
-	set_text("+32", ("+%d" % d) if d >= 0 else "−%d" % absi(d))
+	set_text("+32", ("+%d" % d) if d >= 0 else L.t("−%d") % absi(d))
 	set_text("×850", "×" + MockScreen.num(int(info.get("gold", 0))))
-	set_text("×30", "×%d" % int(info.get("pass", 0)))
+	set_text("×30", L.t("×%d") % int(info.get("pass", 0)))
 	_layer = Rows.new()
 	_layer.view = self
 	place_at(_layer, Rect2(0, 0, W, H))
@@ -126,7 +126,7 @@ class Rows:
 			_left(pts, Vector2(right - pw - tw, top + 8), 18, "Fredoka", 700, "rgb(255, 247, 234)", "0px 2px 0px #1a0f3a")
 			# Pokale
 			var d := int(view.info.get("delta", 0)) if me else MpData.trophy_delta(int(e.get("trophies", 0)), int(e["place"]))
-			var dt := ("+%d" % d) if d >= 0 else "−%d" % absi(d)
+			var dt := ("+%d" % d) if d >= 0 else L.t("−%d") % absi(d)
 			var dw := MockPaint.text_width(dt, "Fredoka", 700, 13)
 			_left(dt, Vector2(right - dw, top + 38), 13, "Fredoka", 700, "rgb(182, 255, 138)" if d >= 0 else "rgb(255, 176, 184)")
 			_icon("ic_trophy", Vector2(right - dw - 16, top + 39.5))

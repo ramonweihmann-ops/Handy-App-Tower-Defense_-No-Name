@@ -104,7 +104,7 @@ func _draw_front() -> void:
 			ci.draw_rect(Rect2(g0, Vector2(g1.x - g0.x, fr.size.y)), Color(1, 1, 1, 0.45))
 		ci.draw_rect(Rect2(fr.position + Vector2(4 * _s, 1 * _s), Vector2(maxf(0.0, fr.size.x - 8 * _s), 2 * _s)), Color(1, 1, 1, 0.45))
 	MockPaint.border(ci, r, 8 * _s, Color(1.0, 0.89, 0.48, 0.85), 2 * _s)
-	var txt := "%s  %d %%" % [_status_text, roundi(_shown * 100.0)]
+	var txt := L.t("%s  %d %%") % [_status_text, roundi(_shown * 100.0)]
 	var font := MockFonts.font("Nunito", 800)
 	var fs := maxi(1, roundi(12 * _s))
 	var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

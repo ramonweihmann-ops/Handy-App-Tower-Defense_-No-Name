@@ -505,7 +505,7 @@ func _base_step(menu: MainMenu, top: Control) -> Dictionary:
 func _menu_stops(home: MockView) -> Array:
 	return [
 		{"holes": [_hole(home, 64, 14, 280, 42, 14)], "y": 118.0, "t": "Deine Vorräte.",
-			"b": "Jeder Kampf kostet %d Energie, sie lädt sich mit der Zeit wieder auf. Gold und Edelsteine brauchst du für Verbesserungen." % MetaData.ENERGY_COST},
+			"b": L.t("Jeder Kampf kostet %d Energie, sie lädt sich mit der Zeit wieder auf. Gold und Edelsteine brauchst du für Verbesserungen.") % MetaData.ENERGY_COST},
 		{"holes": [_hole(home, 8, 62, 374, 46, 14)], "y": 122.0, "t": "Der Battle Pass.",
 			"b": "Mit jedem Sieg sammelst du Pass-Punkte und schaltest hier Belohnungen frei."},
 		{"holes": [_hole(home, 318, 192, 66, 304, 16)], "y": 520.0, "t": "Täglich vorbeischauen lohnt sich.",
@@ -543,7 +543,7 @@ func _basis_stops(tab: BaseTab, map: BaseMap) -> Array:
 		{"holes": [b.call("04", 22.0), b.call("05", 22.0), b.call("02", 22.0)], "y": 120.0, "t": "Zwei Arten von Gebäuden.",
 			"b": "Erzeuger sammeln etwas für dich, etwa Gold, Heldenkarten oder Energie. Verstärker machen dich im Kampf stärker."},
 		{"holes": [b.call("07", 20.0), b.call("08", 20.0)], "y": 470.0, "t": "Neue Bauplätze.",
-			"b": "Mit weiteren Champions und höheren Leveln schaltest du neue Gebäude frei, %d sind es insgesamt." % BaseData.BUILDINGS.size()},
+			"b": L.t("Mit weiteren Champions und höheren Leveln schaltest du neue Gebäude frei, %d sind es insgesamt.") % BaseData.BUILDINGS.size()},
 		{"holes": [b.call("01", 26.0)], "y": 150.0, "pose": "freuen", "t": "Einsammeln und ausbauen.",
 			"b": "Tippe auf ein Gebäude: Dort holst du den Nachschub ab und baust es aus. Probier es gleich mit der Kommandozentrale!",
 			"go": "Ausprobieren"},
@@ -960,7 +960,7 @@ func _gift_energy() -> Array:
 		return []
 	Save.add("energy", need)
 	main.menu._refresh_top()
-	return ["+%d Energie" % need]
+	return [L.t("+%d Energie") % need]
 
 
 func _gift_hero(hb: HeroBoard) -> Array:
@@ -986,7 +986,7 @@ func _gift_tech(u: UpgradesTab) -> Array:
 		return []
 	Save.add("gold", gold)
 	u.refresh()
-	return ["+%d Gold" % gold]
+	return [L.t("+%d Gold") % gold]
 
 
 func _gift_base(w: BuildingWindow) -> Array:
@@ -1398,9 +1398,9 @@ void fragment() {
 		var is_tip := bool(_step.get("tip", false))
 		var tour := _step.has("tour")
 		var count := int(_step.get("count", 1))
-		var chip := "Tipp" if is_tip else "Schritt %d von 5%s" % [int(_step.get("n", 1)), " ✓" if done else ""]
+		var chip := "Tipp" if is_tip else L.t("Schritt %d von 5%s") % [int(_step.get("n", 1)), " ✓" if done else ""]
 		if tour and count > 1:
-			chip = "%d / %d" % [int(_step.get("idx", 0)) + 1, count]
+			chip = L.t("%d / %d") % [int(_step.get("idx", 0)) + 1, count]
 		chip = str(_step.get("chip", chip))
 		var f := MockFonts.font("Nunito", 800)
 		var fs := roundi(11.5 * s)

@@ -34,14 +34,14 @@ func paint(ci: CanvasItem) -> void:
 		box(ci, Rect2(195 - w * 0.5, 320, w, 28), 12, Color("#ffd34d"))
 		label(ci, "Neue Bestzeit!", Rect2(195 - w * 0.5, 320, w, 28), 15, "rgb(74, 32, 0)")
 	else:
-		label(ci, "%s erreicht · Bestzeit %s" % [stage, SurvivalData.time_text(float(info.get("best", secs)))], Rect2(0, 320, 390, 28), 14, MUTED, "center", "Nunito", 800)
+		label(ci, L.t("%s erreicht · Bestzeit %s") % [stage, SurvivalData.time_text(float(info.get("best", secs)))], Rect2(0, 320, 390, 28), 14, MUTED, "center", "Nunito", 800)
 	# Abrechnung
 	var sh: Dictionary = info.get("shards", {})
 	var r := Rect2(20, 360, 350, 160)
 	card(ci, r)
 	var rows: Array = [
-		["%d %s überlebt" % [int(secs / 60.0), "Minute" if int(secs / 60.0) == 1 else "Minuten"], int(sh.get("minutes", 0))],
-		["%d %s besiegt" % [int(info.get("bosses", 0)), "Boss" if int(info.get("bosses", 0)) == 1 else "Bosse"], int(sh.get("bosses", 0))],
+		[L.t("%d %s überlebt") % [int(secs / 60.0), "Minute" if int(secs / 60.0) == 1 else "Minuten"], int(sh.get("minutes", 0))],
+		[L.t("%d %s besiegt") % [int(info.get("bosses", 0)), "Boss" if int(info.get("bosses", 0)) == 1 else "Bosse"], int(sh.get("bosses", 0))],
 		[_medal_line(secs), int(sh.get("medals", 0))],
 	]
 	var y := 372.0
@@ -60,17 +60,17 @@ func paint(ci: CanvasItem) -> void:
 	label(ci, "Diese Woche", Rect2(36, 534, 150, 50), 16, TEXT, "left")
 	var before := int(info.get("week_rank_before", 0))
 	var now := int(info.get("week_rank", 0))
-	var txt := "Platz %d" % now if before == 0 or before == now else "Platz %d → Platz %d" % [before, now]
+	var txt := L.t("Platz %d") % now if before == 0 or before == now else L.t("Platz %d → Platz %d") % [before, now]
 	label(ci, txt, Rect2(180, 534, 174, 50), 16, GREEN if before > now and before > 0 else TEXT, "right")
 	# Knöpfe
 	var free := Save.survival_free_left()
-	var chip_txt := "frei · %d von %d" % [free, SurvivalData.FREE_RUNS] if free > 0 else str(MetaData.CELL_COST)
+	var chip_txt := L.t("frei · %d von %d") % [free, SurvivalData.FREE_RUNS] if free > 0 else str(MetaData.CELL_COST)
 	var chip_icon := "" if free > 0 else SurvivalBoard.CELL_ICON
 	btn(ci, Rect2(20, 604, 350, 64), "NOCHMAL", "green", func() -> void: again_pressed.emit(), 26,
 		func(c: CanvasItem, cr: Rect2) -> float: return chip(c, cr, chip_txt, chip_icon, "rgb(18, 58, 10)"))
 	btn(ci, Rect2(20, 684, 171, 50), "WERKSTATT", "violet", func() -> void: workshop_pressed.emit(), 17)
 	btn(ci, Rect2(199, 684, 171, 50), "ZUM MENÜ", "violet", func() -> void: menu_pressed.emit(), 17)
-	label(ci, "%d Gegner besiegt · %s erreicht" % [int(info.get("kills", 0)), stage], Rect2(0, 750, 390, 20), 12, MUTED, "center", "Nunito", 800)
+	label(ci, L.t("%d Gegner besiegt · %s erreicht") % [int(info.get("kills", 0)), stage], Rect2(0, 750, 390, 20), 12, MUTED, "center", "Nunito", 800)
 
 
 func _medal_line(secs: float) -> String:
@@ -80,4 +80,4 @@ func _medal_line(secs: float) -> String:
 	var mins: Array[String] = []
 	for i in n:
 		mins.append(str(SurvivalData.medal_minutes(i)))
-	return "Medaillen %s min" % " · ".join(PackedStringArray(mins))
+	return L.t("Medaillen %s min") % " · ".join(PackedStringArray(mins))

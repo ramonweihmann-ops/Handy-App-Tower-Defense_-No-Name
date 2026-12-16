@@ -651,7 +651,7 @@ func _build_layout() -> void:
 
 	battle.enemy_killed.connect(_on_enemy_killed)
 	battle.survival_stage.connect(func(st: int, warning: bool) -> void:
-		var name := "Endphase" if st > SurvivalData.LAST_STAGE else "Stufe %d" % st
+		var name := "Endphase" if st > SurvivalData.LAST_STAGE else L.t("Stufe %d") % st
 		if warning:
 			hud.show_banner("In 10 Sekunden: %s!" % name, 3.0)
 		elif st > 1:
@@ -1344,13 +1344,13 @@ func _old_menu() -> void:
 	v.add_child(grid)
 	for n in range(1, GameData.LEVEL_COUNT + 1):
 		var lvl := n
-		var text := "Level %d" % n
+		var text := L.t("Level %d") % n
 		if n == GameData.LEVEL_COUNT:
 			text += " · Boss"
 		var b := UiKit.button(text, func() -> void: start_level(lvl), 290)
 		if n > Save.max_level():
 			b.disabled = true
-			b.text = "Level %d · gesperrt" % n
+			b.text = L.t("Level %d · gesperrt") % n
 		grid.add_child(b)
 	v.add_child(UiKit.label("Grafik: Platzhalter aus einfachen Formen", 18, UiKit.C_MUTED))
 	_set_screen(s)
@@ -1499,7 +1499,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 		if survival:
 			hud.show_banner("Überleben · Halte durch!")
 		else:
-			hud.show_banner("Multiplayer · Station %d" % level if mp else "%d · %s" % [level, GameData.level_name(level)])
+			hud.show_banner("Multiplayer · Station %d" % level if mp else L.t("%d · %s") % [level, GameData.level_name(level)])
 	hud.set_boosters(_boosters)
 	hud.set_next_wave(battle.next_wave_text())
 	hud.set_xp(0, xp_needed)
@@ -1789,7 +1789,7 @@ func _card_add_hero(id: String) -> Dictionary:
 	var d: Dictionary = GameData.HEROES[id]
 	return {
 		"key": "add:" + id, "kind": "add_hero", "target": "Neu im Team", "color": d["color"],
-		"title": d["name"], "desc": "%s mit %s.\n%s\n%s\n+10 Munition" % [d["role"], d["weapon"], d["blurb"], GameData.hero_type_text(id)],
+		"title": d["name"], "desc": L.t("%s mit %s.\n%s\n%s\n+10 Munition") % [d["role"], d["weapon"], d["blurb"], GameData.hero_type_text(id)],
 		"stars": 0, "max": 1, "emblem": String(d["name"]).left(1), "hero_id": id,
 		"weight": 4.0 if battle.heroes.size() < 2 else 2.2,
 		"apply": _apply_add_hero.bind(id),
@@ -1837,9 +1837,9 @@ func _hero_cards(h: Hero) -> Array:
 	var sp: Array = special[h.family()]
 	stats.append(["special", sp[0], sp[1], sp[2]])
 	var ult: Array = Hero.ULTS[h.family()]
-	var ult_desc := "SUPERFÄHIGKEIT: %s\nTippe danach auf %s, um sie auszulösen." % [ult[1], GameData.short_name(d)]
+	var ult_desc := L.t("SUPERFÄHIGKEIT: %s\nTippe danach auf %s, um sie auszulösen.") % [ult[1], GameData.short_name(d)]
 	if h.ult_level() > 0:
-		ult_desc = "%s stärker, länger und schneller wieder bereit." % ult[0]
+		ult_desc = L.t("%s stärker, länger und schneller wieder bereit.") % ult[0]
 	if CardRules.has("meister"):
 		# Waffenfähigkeiten höchstens Stufe 3, die dritte Stufe macht sie zur Meisterfähigkeit
 		# (Zusatzzeile steht in der Karte unter „meister“, die Kartenwahl zeigt sie gold)

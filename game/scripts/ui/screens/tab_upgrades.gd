@@ -326,7 +326,7 @@ func buy_selected() -> void:
 		menu.toast("Nicht genug Gold.")
 		return
 	Sfx.play("levelup")
-	menu.celebrate("check", "%s erforscht!" % t["title"], Color(0.45, 1.0, 0.55))
+	menu.celebrate("check", L.t("%s erforscht!") % t["title"], Color(0.45, 1.0, 0.55))
 	selected = _default_selection(area)
 	refresh()
 
@@ -393,7 +393,7 @@ func draw_card(ci: CanvasItem, id: String, level: int, r: Rect2, origin: Vector2
 	pic_fit(ci, icon, p + Vector2(CARD.x * 0.5, 44.0) * k, 44.0 * k, origin)
 	if TALENT_ICON.has(id):
 		text_box(ci, "+", p.x + (CARD.x - 24.0) * k, p.y + 20.0 * k, 14.0 * k, origin, "Nunito", 800, 15.0 * k, Color.WHITE, 0, Color("#1d6b2a"), Vector2(0, 1) * k)
-	text_box(ci, "Stufe %d" % level, p.x, p.y + (CARD.y - 17.0) * k, r.size.x, origin, "Fredoka", 700, 12.0 * k, Color("#163f12"))
+	text_box(ci, L.t("Stufe %d") % level, p.x, p.y + (CARD.y - 17.0) * k, r.size.x, origin, "Fredoka", 700, 12.0 * k, Color("#163f12"))
 
 
 func draw_unknown(ci: CanvasItem, r: Rect2, origin: Vector2) -> void:
@@ -436,7 +436,7 @@ func open_talent_info(id: String) -> void:
 	# Logo des Talents statt des Sterns; Wirkung insgesamt und auf der nächsten Stufe (Wunsch 15.12.2026)
 	var lvl := Save.talent_level(id)
 	# „Nächste Stufe“ als eigener, hervorgehobener Absatz (Wunsch 15.12.2026)
-	var paras := ["Stufe %d von %d" % [lvl, MetaData.TALENT_MAX]]
+	var paras := [L.t("Stufe %d von %d") % [lvl, MetaData.TALENT_MAX]]
 	paras.append("Jetzt: " + (MetaData.talent_bonus_text(id, lvl) if lvl > 0 else "noch keine Wirkung"))
 	if lvl < MetaData.TALENT_MAX:
 		paras.append("**Nächste Stufe: %s**" % MetaData.talent_bonus_text(id, lvl + 1))
@@ -578,7 +578,7 @@ class TechLayer:
 		if st == "done":
 			line2 = "Erforscht – gilt in jedem Kampf"
 		elif st == "lock":
-			line2 = "Erst %s erforschen" % MetaData.tech(str(t["needs"]))["title"]
+			line2 = L.t("Erst %s erforschen") % MetaData.tech(str(t["needs"]))["title"]
 		for j in 2:
 			var line := str(t["desc"]) if j == 0 else line2
 			tab.text_box(self, line, d.position.x + 90.0, d.position.y + 34.0 + 16.0 * j, 240.0, o, "Nunito", 700, tab.fit_size(line, "Nunito", 700, 11.5, 240.0), Color("#e8e2ff"), -1)
@@ -875,7 +875,7 @@ class TalentPop:
 			var r := Rect2(195.0 - total * 0.5 + j * (cw + 6.0), y, cw, CELL.y * k)
 			tab.draw_card(self, str(cards[j][0]), int(cards[j][1]), r, o)
 		# Meldung
-		var head := "Neues Talent erhalten!" if n == 1 else "%d neue Talente erhalten!" % n
+		var head := "Neues Talent erhalten!" if n == 1 else L.t("%d neue Talente erhalten!") % n
 		var sub: PackedStringArray
 		if n == 1:
 			var t: Dictionary = MetaData.TALENTS[cards[0][0]]
