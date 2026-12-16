@@ -408,6 +408,12 @@ func ult_ready() -> bool:
 	return ult_level() > 0 and _ult_cd <= 0.0 and _ult_t <= 0.0
 
 
+## Tempelfluch (Boss): die Superfähigkeit lädt erst nach dieser Zeit wieder; eine laufende bleibt
+func lock_ult(duration: float) -> void:
+	if _ult_t <= 0.0 and ult_level() > 0:
+		_ult_cd = maxf(_ult_cd, duration)
+
+
 func ult_active() -> bool:
 	return _ult_t > 0.0
 

@@ -1,6 +1,17 @@
 # Monster-Baukasten je Planet (Stand 16.12.2026)
 
-Abgestimmt im Mockup „Monster-Baukasten je Planet“ (Kommentarrunde 16.12.2026). Noch **nicht im Spiel** – Grundlage für den Einbau.
+Abgestimmt im Mockup „Monster-Baukasten je Planet“ (Kommentarrunde 16.12.2026).
+
+**Im Spiel (Abenteuer):** Monster-Eigenschaften aller Welten 1–32 (`monster_traits.gd`, geprüft mit
+`tests/baukasten_check.gd`) und die Boss-Fähigkeiten aller Welten 1–32 (`boss_skills.gd`, geprüft mit
+`tests/boss_check.gd`: jeder Boss benutzt Haupt- und Wut-Fähigkeit, beide müssen wirken). Noch offen: Wüste
+(Mumie, Sandkoloss) hat noch keine Welt; Planeten-Ereignisse; Feature-Monster.
+
+Umsetzung der Boss-Fähigkeiten, wo der Text unten Spielraum lässt: Fähigkeiten etwa alle 12 s, ab halbem Leben
+abwechselnd mit der Wut-Fähigkeit. Klone haben 8 % des Boss-Lebens und zählen nicht als Boss. Dunkelheit: hinten
+(bis 45 % der Strecke) ist nichts zu treffen. Tempelfluch: die Super lädt 5 s lang nicht. Schwarzes Loch: 15 % der
+geschluckten Treffer kommen als Welle an die Mauer (höchstens 6 s seines Schadens). Eier schlüpfen wie alle Samen
+nach 5 s. Riesenwuchs wächst höchstens zweimal.
 
 Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **Lebensart**. „Mauer“ = die Mauer vor den Helden, die heute schon Schaden nimmt.
 

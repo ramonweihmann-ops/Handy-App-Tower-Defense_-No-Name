@@ -104,6 +104,11 @@ echo "== Monster-Baukasten: Welten 5–32 (tests/baukasten_check.gd) =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --autotest --testkarte=25,1,brocken+lynx+fritzi,god --baukasten-check 2>&1)
 echo "$out" | grep -E "^BAUKASTEN-CHECK|fehlt"
 if grep -qE "SCRIPT ERROR|ERROR:" <<< "$out" || ! grep -q "^BAUKASTEN-CHECK fertig: ok" <<< "$out"; then echo "$out" | grep -E "ERROR" | head -5; fail=1; fi
+# Boss-Fähigkeiten Welten 5–32: jeder Boss benutzt Haupt- und Wut-Fähigkeit, beide müssen wirken
+echo "== Boss-Fähigkeiten: Welten 5–32 (tests/boss_check.gd) =="
+out=$("$GODOT" --headless --fixed-fps 60 --path game -- --autotest --testkarte=25,1,brocken+lynx+fritzi,god --boss-check 2>&1)
+echo "$out" | grep -E "^BOSS-CHECK"
+if grep -qE "SCRIPT ERROR|ERROR:" <<< "$out" || ! grep -q "^BOSS-CHECK fertig: ok" <<< "$out"; then echo "$out" | grep -E "ERROR|^BOSS " | head -8; fail=1; fi
 echo "== Level 1 bis 5 (Seed 1, mit Hebel) =="
 for lvl in 1 2 3 4 5; do
   out=$("$GODOT" --headless --fixed-fps 60 --path game -- --autotest --level=$lvl --seed=1 --pull 2>&1)

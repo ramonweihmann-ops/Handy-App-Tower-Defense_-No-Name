@@ -96,6 +96,11 @@ var _guard_t := 0.0          # Schutzschild eines Beschützers läuft ab
 var _soak := 0.0             # Schwamm: bläst sich kurz auf
 var _fx_cd := 0.0
 var _shots := 0
+## Boss-Fähigkeiten: Tempo-Schub (Kriegsruf, Glitzerspur, Ereignishorizont) und Schlucken (Schwarzes Loch)
+var boost := 0.0
+var boost_t := 0.0
+var absorb := false
+var absorbed := 0.0
 ## Farbe des Leuchtens je Schadensart (Explodierer, Störung)
 const DMG_COL := {"feuer": Color(1.0, 0.45, 0.05), "gift": Color(0.4, 1.0, 0.15), "frost": Color(0.45, 0.82, 1.0),
 	"blitz": Color(0.55, 0.7, 1.0), "explo": Color(1.0, 0.12, 0.05), "stoerung": Color(0.75, 0.3, 1.0)}
@@ -221,7 +226,7 @@ func radius() -> float:
 
 
 func ready_as_target() -> bool:
-	return alive and _appear > 0.35 and _stone_t <= 0.0 and _hidden_t <= 0.0 and not fogged
+	return alive and _appear > 0.35 and _stone_t <= 0.0 and _hidden_t <= 0.0 and not fogged and not battle.in_dark(self)
 
 
 ## Sternenstaub (Fünkchen): eine Weile mehr Schaden nehmen
@@ -302,9 +307,15 @@ func take_damage(amount: float) -> float:
 		Hero.note("Schwachstelle")
 	if _stone_t > 0.0 or _hidden_t > 0.0:
 		return 0.0
+	if absorb:
+		# Schwarzes Loch: der Schuss verschwindet im Schlund und kommt später als Welle zurück
+		absorbed += amount
+		return 0.0
 	var dealt := amount * (1.0 - arm) * (1.0 + (_vuln if _vuln_t > 0.0 else 0.0)) * damage_taken
 	if battle.soak_hit and traits.get("life", "") == "schwamm":
 		dealt *= _sponge()
+	if battle.ink_t > 0.0 and lane_progress() < BossSkills.INK_SHARE:
+		dealt *= BossSkills.INK_TAKEN   # Tintenwolke: hinten in der Tinte nur halber Schaden
 	_hurt(dealt)
 	_flash = 1.0
 	if hp <= 0.0:
@@ -566,8 +577,12 @@ func _process(delta: float) -> void:
 		glow_col = Color(1.0, 0.2, 0.1)
 		glow = 0.7
 		Fx.burst(battle, aim_point(), Color(1.0, 0.25, 0.1), 16, 4.0, 0.09, 0.45)
-	if skills:
-		skills.tick(delta)
+	if skills and skills.tick(delta):
+		_animate(delta, false)   # Boss steht für seine Fähigkeit still (Donnerladung)
+		return
+	if traits.is_empty() and _leap_t >= 0.0:
+		_update_leap(delta)      # Sprung eines Bosses (Froschsprung, Sturzflug)
+		return
 	if not traits.is_empty() and _traits_tick(delta):
 		return
 	var spd := speed * (1.0 - _slow) * (1.0 - battle.enemy_slow) * _trait_speed()
@@ -662,6 +677,16 @@ func _update_effects(delta: float) -> void:
 		if hp <= 0.0:
 			_die()
 			return
+	if _guard_t > 0.0:
+		_guard_t -= delta
+		if _guard_t <= 0.0:
+			shell = 0.0
+			max_shell = 0.0
+			if is_instance_valid(_shield):
+				_shield.fade_out()
+			_shield = null
+	if boost_t > 0.0:
+		boost_t -= delta
 	if _vuln_t > 0.0:
 		_vuln_t -= delta
 		if _vuln_t <= 0.0:
@@ -1100,6 +1125,8 @@ func _trait_speed() -> float:
 		f *= MonsterTraits.DIG_SPEED
 	if _charging:
 		f *= MonsterTraits.CHARGE_SPEED
+	if boost_t > 0.0:
+		f *= 1.0 + boost
 	return f
 
 
@@ -1212,14 +1239,6 @@ func _update_life(delta: float) -> void:
 				_hide_kind = "phase"
 				MonsterTraits.note("phase")
 				MonsterFx.sparkle(battle, aim_point(), Color(0.75, 0.6, 1.0), 14, radius(), 0.6)
-	if _guard_t > 0.0:
-		_guard_t -= delta
-		if _guard_t <= 0.0:
-			shell = 0.0
-			max_shell = 0.0
-			if is_instance_valid(_shield):
-				_shield.fade_out()
-			_shield = null
 
 
 ## Störung (Ring aus Störwellen) und Fluch aus der Ferne

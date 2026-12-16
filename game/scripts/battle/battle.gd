@@ -397,6 +397,8 @@ func _process(delta: float) -> void:
 	_update_wall_burns(delta)
 	_update_auras()
 	shield_guard = maxf(0.0, shield_guard - delta)
+	dark_t = maxf(0.0, dark_t - delta)
+	ink_t = maxf(0.0, ink_t - delta)
 	overdrive_left = maxf(0.0, overdrive_left - delta)
 	if ammo:
 		var ratio := float(ammo.total()) / maxf(1.0, ammo.cap)
@@ -736,6 +738,15 @@ func curse_hero(from: Vector3) -> void:
 	MonsterFx.stream(self, from, at, Enemy.CURSE_COL, 0.4, 0.5, func() -> void:
 		if is_instance_valid(h):
 			h.curse(MonsterTraits.CURSE, MonsterTraits.CURSE_T))
+
+
+## Boss-Fähigkeiten: Dunkelheit (nur Monster nahe der Mauer zielbar) und Tintenwolke (hinten halber Schaden)
+var dark_t := 0.0
+var ink_t := 0.0
+
+
+func in_dark(e: Enemy) -> bool:
+	return dark_t > 0.0 and e.lane_progress() < BossSkills.DARK_SHARE
 
 
 ## Störung: so viele Störer leben gerade; Fähigkeiten und Super laden dann langsamer
