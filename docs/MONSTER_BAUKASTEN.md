@@ -148,7 +148,9 @@ Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **
 **Boss Kristallkäfer:** Kristallpanzer – 4 s fast unverwundbar, sichtbare Kristallhülle.  
 **Wutphase ab halbem Leben:** Splitterregen – Schießt einen Fächer aus Splittern auf die Mauer.
 
-**Feature-Monster Spiegelkristall** (Köder): Lenkt jeden dritten Schuss auf sich und wirft ihn als Splitter zurück auf die Mauer. Neues Modell.
+**Feature-Monster Giftpfeilschütze** (Schütze): Welt 5: Bleibt etwa 5 m vor der Mauer stehen und schießt Giftpfeile. Jeder Treffer vergiftet die Mauer einige Sekunden lang, mehrere Treffer stapeln sich. Neues Modell.
+
+**Feature-Monster Spiegelkristall** (Köder): Welt 6: Lenkt jeden dritten Schuss auf sich und wirft ihn als Splitter zurück auf die Mauer. Neues Modell.
 
 ## Lava-Asteroid (Level 31–40)
 
@@ -542,13 +544,13 @@ Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **
 ## Meshy-Budget
 
 - Stand 16.12.2026: 561 Credits (351 monatlich, 210 dauerhaft).
-- 18 Feature-Monster × ca. 30 Credits ≈ 540 Credits. Für Kinderbosse und weitere Varianten in den Welten 25/27/29 reicht das erst mit den nächsten Monats-Credits.
+- 19 Feature-Monster × ca. 30 Credits ≈ 570 Credits, knapp mehr als die 561 vorhandenen. Für Kinderbosse und weitere Varianten in den Welten 25/27/29 reicht das erst mit den nächsten Monats-Credits.
 
 ## Noch offene Fragen
 
 - Sollen auch normale Monster Helden betäuben dürfen oder nur Bosse?
 - Planeten-Ereignisse (Meteorschauer, Gewitter, Flutwelle, Mondfinsternis): ja oder nein?
 - Dieb (Munitionsraub): passt das, oder ist es zu gemein?
-- Welche Feature-Monster zuerst mit Meshy bauen: alle 18 oder eine Auswahl?
+- Welche Feature-Monster zuerst mit Meshy bauen: alle 19 oder eine Auswahl?
 - Reihenfolge beim Einbau: Planet für Planet oder zuerst alle Bosse?
-- Offene Rückfragen aus den Kommentaren: blauer Balken für alle Schalen; Lavaball-Roller; Schwärme später größer; Donnerladung (Welt 18); Kristallknospe (Welt 15); Keimzeit der Samen (5 s); Goldrüstung 50 %.
+- Offene Rückfragen aus den Kommentaren: blauer Balken für alle Schalen; Lavaball-Roller; Schwärme später größer; Donnerladung (Welt 18); Kristallknospe (Welt 15); Keimzeit der Samen (5 s); Goldrüstung 50 %; Budget für den Giftpfeilschützen (Welt 5).
