@@ -54,6 +54,8 @@ var _charge_ring: WarnRing
 var _hide_t := 0.0
 ## Riesenwuchs: so oft schon gewachsen
 var _grow_n := 0
+## Notreparatur: noch offene Schwellen (Anteil des Lebens)
+var _repairs := [0.75, 0.5, 0.25]
 ## Schwarzes Loch: läuft noch so lange, Kugel um den Boss
 var _hole_t := 0.0
 var _hole: Node3D
@@ -114,6 +116,18 @@ func tick(delta: float) -> bool:
 			_brood()
 	if main_id == "schleimteilung":
 		return false   # ihre Haupt-Fähigkeit kommt einmal bei halbem Leben
+	if main_id == "notreparatur":
+		# Notreparatur bei 75, 50 und 25 % Leben; dazwischen in der Wutphase der Schrottregen im Takt
+		while not _repairs.is_empty() and boss.hp <= boss.max_hp * float(_repairs[0]):
+			_repairs.pop_front()
+			_use(main_id, main_name)
+		if not _wut:
+			return false
+		_cd -= delta
+		if _cd <= 0.0:
+			_cd = EVERY
+			_use(wut_id, wut_name)
+		return false
 	_cd -= delta
 	if _cd <= 0.0:
 		_cd = EVERY
@@ -130,6 +144,9 @@ func _enter_rage() -> void:
 	battle.add_shake(0.4)
 	if main_id == "schleimteilung":
 		_use(main_id, main_name)
+		return
+	if main_id == "notreparatur":
+		_cd = EVERY * 0.5   # erst die Reparatur bei halbem Leben (tick), der Schrottregen kurz danach
 		return
 	_use(wut_id, wut_name)
 	_cd = EVERY * 0.5
@@ -549,9 +566,18 @@ func _bolt(at: Vector3, col := Color(0.6, 0.85, 1.0)) -> void:
 func _cloud_field(p0: float, p1: float, col: Color, t: float, alpha := 0.75) -> void:
 	var z0 := Battle.FENCE_Z + battle.spawn_z() * (1.0 - p0)
 	var z1 := Battle.FENCE_Z + battle.spawn_z() * (1.0 - p1)
-	var f := MonsterFx._one_shot(battle, Vector3(0, 0.9, (z0 + z1) * 0.5), int(18 + absf(z1 - z0) * 1.6), 1.6)
-	f.one_shot = false
-	f.explosiveness = 0.0
+	# eigenes Teilchenfeld (MonsterFx._one_shot räumt nach seiner Lebensdauer ab, das Feld bleibt aber länger)
+	var f := CPUParticles3D.new()
+	f.amount = int(18 + absf(z1 - z0) * 1.6)
+	f.lifetime = 1.6
+	f.local_coords = false
+	f.use_fixed_seed = true
+	Fx._seed += 1
+	f.seed = Fx._seed
+	f.anim_offset_max = 1.0
+	f.draw_order = CPUParticles3D.DRAW_ORDER_VIEW_DEPTH
+	battle.add_child(f)
+	f.global_position = Vector3(0, 0.9, (z0 + z1) * 0.5)
 	f.preprocess = 0.8
 	f.mesh = MonsterFx._cloud_quad(3.2, false)
 	f.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -615,10 +641,16 @@ func _tick_effects(delta: float) -> bool:
 		_charge_t -= delta
 		_trail_cd -= delta
 		if _trail_cd <= 0.0:
-			_trail_cd = 0.22
-			var a := boss._t * 7.0
-			var r := boss.radius() * 1.3
-			MonsterFx.zap(battle, boss.aim_point() + Vector3(cos(a) * r, 0.6, sin(a) * r), boss.aim_point() + Vector3(cos(a + 2.2) * r, -0.3, sin(a + 2.2) * r), Color(0.6, 0.85, 1.0))
+			# Je näher die Entladung, desto dichter knistern die Blitzbögen
+			var f := 1.0 - _charge_t / CHARGE_T
+			_trail_cd = lerpf(0.16, 0.07, f)
+			var r := boss.radius() * lerpf(1.1, 1.6, f)
+			for k in 2:
+				var a := boss._t * 7.0 + PI * k
+				MonsterFx.zap(battle, boss.aim_point() + Vector3(cos(a) * r, 0.8, sin(a) * r), boss.aim_point() + Vector3(cos(a + 2.2) * r, -0.4, sin(a + 2.2) * r), Color(0.6, 0.85, 1.0))
+			if randf() < 0.35:
+				MonsterFx.sparkle(battle, boss.aim_point(), Color(0.75, 0.9, 1.0), 6, r, 1.4)
+			boss.glow = 0.7 + 0.6 * f
 		if _charge_hp - boss.hp >= boss.max_hp * CHARGE_BREAK:
 			_break_charge()
 			return false
@@ -851,34 +883,56 @@ func _grip(n: int, style: String) -> void:
 				_hit(style + "griff")))
 
 
-## Ranken oder Tentakel wachsen um den Helden, halten ihn fest und ziehen sich wieder zurück
+## Ranken oder Tentakel wachsen um den Helden: fünf dicke Arme schießen aus dem Boden, krümmen sich über ihm zu
+## einem Käfig (Ranken mit Blättern, Tentakel mit Saugnäpfen), wiegen sich und ziehen sich wieder zurück
 func _grip_fx(h: Hero, col: Color, t: float, style: String) -> void:
 	var root := Node3D.new()
 	battle.add_child(root)
 	root.global_position = h.global_position
-	Fx.over_wall(root)
-	var m := Fx.mat(col.darkened(0.35), 0.25, 0.0, 0.7)
-	var tip := Fx.glow_mat(col.lightened(0.3), 0.9)
+	var wurzel := style == "wurzel"
+	var m := Fx.mat(col.darkened(0.45) if wurzel else col.darkened(0.2), 0.2, 0.0, 0.7)
+	var m2 := Fx.mat(col.darkened(0.2) if wurzel else col.lightened(0.35), 0.35, 0.0, 0.6)
+	var leaf := Fx.mat(Color(0.35, 0.85, 0.25), 0.4, 0.0, 0.6)
+	var tip := Fx.glow_mat(col.lightened(0.35), 0.95)
+	const SEGS := 9
 	for i in 5:
-		var a := i * TAU / 5.0
+		var a := i * TAU / 5.0 + 0.3
 		var arm := Node3D.new()
-		arm.position = Vector3(cos(a) * 0.55, 0, sin(a) * 0.4)
-		arm.rotation = Vector3(0.0, -a, 0.35)
+		arm.rotation.y = -a
 		root.add_child(arm)
-		for s in 4:
-			var r := 0.09 - 0.017 * s if style == "wurzel" else 0.11 - 0.022 * s
-			var seg := Fx.sphere(r, m if s < 3 else tip, 8, 4)
-			seg.position = Vector3(-0.08 * s * s, 0.28 * s + 0.15, 0)
+		for k in SEGS:
+			var f := float(k) / float(SEGS - 1)
+			# Bogen: erst nach außen, dann über den Helden nach innen
+			var x := 0.62 + 0.18 * sin(f * PI) - 0.75 * f * f
+			var y := 1.9 * f
+			var r := lerpf(0.17, 0.05, f) if wurzel else lerpf(0.2, 0.045, f)
+			var seg := Fx.sphere(r, tip if k == SEGS - 1 else (m if k % 2 == 0 else m2), 10, 5)
+			seg.position = Vector3(x, y, 0)
+			seg.scale = Vector3(1.0, 1.35, 1.0)
 			arm.add_child(seg)
+			if wurzel and k in [2, 5]:
+				var l := Fx.sphere(0.13, leaf, 8, 4)
+				l.position = Vector3(x + 0.12, y, 0.08)
+				l.scale = Vector3(1.4, 0.35, 0.8)
+				l.rotation.z = 0.6
+				arm.add_child(l)
+			elif not wurzel and k % 2 == 1 and k < SEGS - 1:
+				var cup := Fx.sphere(r * 0.45, m2, 8, 4)
+				cup.position = Vector3(x - r * 0.8, y, 0)
+				arm.add_child(cup)
 		arm.scale = Vector3(1, 0.01, 1)
 		var tw := arm.create_tween()
-		tw.tween_interval(0.04 * i)
-		tw.tween_property(arm, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(arm, "rotation:z", 0.55, t * 0.5).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(arm, "rotation:z", 0.35, t * 0.5 - 0.3).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(arm, "scale", Vector3(1, 0.01, 1), 0.25)
-	MonsterFx.puff(battle, h.global_position, Color(0.5, 0.4, 0.3) if style == "wurzel" else Color(0.35, 0.3, 0.6), 0.8, true)
-	root.create_tween().tween_interval(t + 0.4).finished.connect(root.queue_free)
+		tw.tween_interval(0.05 * i)
+		tw.tween_property(arm, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var sway := 0.12 if wurzel else 0.22
+		var n := maxi(1, int(t / 0.5))
+		for j in n:
+			tw.tween_property(arm, "rotation:z", sway * (1.0 if j % 2 == 0 else -1.0), (t - 0.35) / n).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(arm, "scale", Vector3(1, 0.01, 1), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	Fx.over_wall(root)
+	MonsterFx.puff(battle, h.global_position, Color(0.5, 0.4, 0.3) if wurzel else Color(0.35, 0.3, 0.6), 1.1, true)
+	MonsterFx.ring(battle, h.global_position, 0.9, col)
+	root.create_tween().tween_interval(t + 0.6).finished.connect(root.queue_free)
 
 
 ## Wildwuchs: heilt sich um 15 % und lässt Ranklinge und Blütenschnapper wachsen
@@ -892,6 +946,42 @@ func _wild_growth() -> void:
 func _heal(e: Enemy, share: float) -> void:
 	e.hp = minf(e.max_hp, e.hp + e.max_hp * share)
 	MonsterFx.sparkle(battle, e.aim_point(), Enemy.HEAL_COL, 14 if e.is_boss() else 6, e.radius())
+
+
+## Lichtsäule: ein leuchtender Mantel wächst am Monster hoch, drei Ringe steigen auf und verblassen
+func _aura(e: Enemy, col: Color, t := 1.2) -> void:
+	var root := Node3D.new()
+	battle.add_child(root)
+	root.global_position = e.global_position
+	var r := e.radius() * 1.2
+	var h := maxf(1.2, (e.aim_point().y - e.global_position.y) * 2.1)
+	var stem := Node3D.new()
+	root.add_child(stem)
+	var cyl := Fx.cylinder(r * 0.8, r, 1.0, Fx.glow_mat(col, 0.3), 24)
+	(cyl.mesh as CylinderMesh).cap_top = false
+	(cyl.mesh as CylinderMesh).cap_bottom = false
+	cyl.position.y = 0.5
+	stem.add_child(cyl)
+	stem.scale = Vector3(1.0, 0.01, 1.0)
+	var rings: Array[MeshInstance3D] = []
+	for k in 3:
+		var ring := Fx.torus(r * 0.92, r * 1.05, Fx.glow_mat(col.lightened(0.35), 0.95))
+		ring.visible = false
+		root.add_child(ring)
+		rings.append(ring)
+	Fx.over_wall(root)
+	var tw := root.create_tween().set_parallel()
+	tw.tween_property(stem, "scale:y", h, t * 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(cyl.material_override, "albedo_color:a", 0.0, t * 0.45).set_delay(t * 0.55)
+	for k in 3:
+		var ring := rings[k]
+		var d := t * 0.18 * k
+		tw.tween_callback(func() -> void: ring.visible = true).set_delay(d)
+		tw.tween_property(ring, "position:y", h, t * 0.6).set_delay(d).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(ring, "scale", Vector3.ONE * 0.55, t * 0.6).from(Vector3.ONE * 1.25).set_delay(d)
+		tw.tween_property(ring.material_override, "albedo_color:a", 0.0, t * 0.35).set_delay(d + t * 0.3)
+	tw.chain().tween_callback(root.queue_free)
+	MonsterFx.sparkle(battle, e.aim_point(), col.lightened(0.4), 10 if e.is_boss() else 5, r, 2.2)
 
 
 # --- Planet 7: Tiefsee (Tiefseekrake) ---------------------------------------------
@@ -1023,10 +1113,17 @@ const OVERLOAD_T := 5.0
 ## Notreparatur: Funken sprühen, der Koloss flickt sich um 10 %
 func _repair() -> void:
 	_heal(boss, REPAIR)
+	# Schrottteile fliegen von der Bahn heran und werden angeschweißt
+	for k in 6:
+		var a := k * TAU / 6.0 + 0.4
+		var from := boss.global_position + Vector3(cos(a) * 3.2, 0.2, sin(a) * 2.2)
+		MonsterFx.stream(battle, from, boss.aim_point(), Color(0.85, 0.6, 0.35), 0.5, 0.45)
 	for k in 4:
 		var a := k * TAU / 4.0
 		MonsterFx.zap(battle, boss.aim_point() + Vector3(cos(a), 0.6, sin(a)) * boss.radius(), boss.aim_point() + Vector3(cos(a + 1.0), -0.2, sin(a + 1.0)) * boss.radius(), Color(1.0, 0.75, 0.3))
-	MonsterFx.sparkle(battle, boss.aim_point(), Color(1.0, 0.7, 0.25), 16, boss.radius(), 2.0)
+	_after(0.45, func() -> void:
+		Fx.burst(battle, boss.aim_point(), Color(1.0, 0.8, 0.35), 26, 6.0, 0.08, 0.6)
+		_aura(boss, Color(1.0, 0.7, 0.25), 1.3))
 	_hit("notreparatur")
 
 
@@ -1146,6 +1243,14 @@ func _mushroom_crown() -> void:
 		_heal(e, CROWN_HEAL)
 	_heal(boss, 0.05)
 	MonsterFx.ring(battle, boss.position, 3.0, Enemy.HEAL_COL)
+	_aura(boss, Color(0.6, 1.0, 0.45), 1.4)
+	for e in _others():
+		MonsterFx.stream(battle, boss.aim_point() + Vector3(0, 0.8, 0), e.aim_point(), Color(0.65, 1.0, 0.45), 0.5, 0.4)
+		var wr: WeakRef = weakref(e)
+		_after(0.4, func() -> void:
+			var m: Enemy = wr.get_ref()
+			if m and m.alive:
+				_aura(m, Color(0.6, 1.0, 0.45), 1.1))
 	_hit("pilzkrone")
 
 
@@ -1176,7 +1281,9 @@ func _grow() -> void:
 	else:
 		_heal(boss, 0.05)
 	MonsterFx.puff(battle, boss.position, Color(0.75, 0.6, 0.4), 1.6, true)
-	MonsterFx.sparkle(battle, boss.aim_point(), Color(0.95, 0.8, 0.4), 18, boss.radius(), 2.0)
+	MonsterFx.ring(battle, boss.position, boss.radius() * 2.2, Color(0.95, 0.75, 0.35))
+	_aura(boss, Color(1.0, 0.6, 0.3), 1.2)
+	Fx.flash(battle, boss.aim_point(), Color(1.0, 0.85, 0.5), boss.radius() * 1.6, 0.3)
 	battle.add_shake(0.4)
 	_hit("riesenwuchs")
 

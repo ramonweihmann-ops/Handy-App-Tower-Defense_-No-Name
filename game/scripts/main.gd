@@ -63,6 +63,8 @@ var _column: VBoxContainer
 var _screen: Control
 var _autotest := false
 var _auto_pull := false
+## Boss-Prüfung: der Test setzt keine Booster ein (der Luftangriff verdeckt sonst die Aufnahmen)
+var _auto_no_boosters := false
 var _auto_pull_t := 0.0
 ## Balance-Labor: Spielerprofil für den automatischen Test (tests/balance_profiles.gd).
 var _profile := ""
@@ -382,6 +384,7 @@ func _parse_args() -> void:
 		elif arg.begins_with("--boss-check"):
 			var bk: Node = load("res://tests/boss_check.gd").new()
 			bk.set("main", self)
+			_auto_no_boosters = true
 			if arg.contains("="):
 				bk.set("span", arg.get_slice("=", 1))
 			for a2 in OS.get_cmdline_user_args():
@@ -1294,7 +1297,7 @@ func _process(delta: float) -> void:
 			_auto_pull_t = 1.0
 			if _auto_pull:
 				plasma.try_manual_pull()
-			for i in _boosters.size():
+			for i in (0 if _auto_no_boosters else _boosters.size()):
 				_use_booster(i)
 			for h in battle.heroes:
 				h.activate_ult()

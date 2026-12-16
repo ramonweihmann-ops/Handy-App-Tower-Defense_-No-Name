@@ -49,8 +49,9 @@ static func explosion(parent: Node, pos: Vector3, color: Color, size := 1.0) -> 
 		Color(deep.r * 0.45, deep.g * 0.4, deep.b * 0.4, 0.85), Color(0.16, 0.13, 0.12, 0.0)], [0.0, 0.18, 0.48, 0.78, 1.0])
 	b.emitting = true
 	# 3. Rauchsäule steigt nach dem Feuer auf
-	var tree := parent.get_tree()
-	tree.create_timer(0.12, false).timeout.connect(func() -> void:
+	var smoke := b.create_tween()   # am Feuerball: endet der Kampf vorher, entfällt der Rauch
+	smoke.tween_interval(0.12)
+	smoke.tween_callback(func() -> void:
 		if not is_instance_valid(parent):
 			return
 		var r := _one_shot(parent, pos + Vector3(0, 0.25 * s, 0), 10, 1.9)
@@ -204,9 +205,9 @@ static func stream(parent: Node, from: Vector3, to: Vector3, color: Color, life 
 	k.gravity = Vector3.ZERO
 	k.color_ramp = Fx3D._ramp([Color(1, 1, 1, 1), Color(color.r, color.g, color.b, 1.0), Color(color.r, color.g, color.b, 0.0)], [0.0, 0.6, 1.0])
 	k.emitting = true
-	parent.get_tree().create_timer(life * 0.8, false).timeout.connect(func() -> void:
-		if not is_instance_valid(parent):
-			return
+	var tw := k.create_tween()   # am Teilchen: endet der Kampf vorher, entfällt der Aufprall
+	tw.tween_interval(life * 0.8)
+	tw.tween_callback(func() -> void:
 		var q := _one_shot(parent, to, 12, 0.9)
 		q.mesh = _cloud_quad(size * 1.2, false)
 		q.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
@@ -472,9 +473,11 @@ static func bubbles(parent: Node3D, duration: float) -> void:
 	m.position = Vector3(0, 0.2, 0)
 	parent.add_child(m)
 	# kurz vor dem Ende versiegen die Blasen
-	parent.get_tree().create_timer(maxf(0.1, duration - 0.8), false).timeout.connect(func() -> void:
-		if is_instance_valid(b):
-			b.emitting = false
+	# Zeitschaltung am Teilchen selbst: wird der Fleck vorher entfernt, verschwindet sie mit ihm
+	var tw := b.create_tween()
+	tw.tween_interval(maxf(0.1, duration - 0.8))
+	tw.tween_callback(func() -> void:
+		b.emitting = false
 		if is_instance_valid(m):
 			m.emitting = false)
 
