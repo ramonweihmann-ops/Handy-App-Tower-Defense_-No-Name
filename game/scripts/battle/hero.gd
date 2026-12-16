@@ -290,6 +290,43 @@ func is_slowed() -> bool:
 	return _slow_t > 0.0
 
 
+## Fluch (Monster-Baukasten): eine Weile weniger Schaden; violetter Ring am Boden, von oben rieseln Schatten
+var _curse := 0.0
+var _curse_t := 0.0
+var _curse_fx: MeshInstance3D
+var _curse_tick := 0.0
+
+
+func curse(amount: float, duration: float) -> void:
+	_curse = maxf(_curse if _curse_t > 0.0 else 0.0, clampf(amount, 0.0, 0.8))
+	_curse_t = maxf(_curse_t, duration)
+	if not is_instance_valid(_curse_fx):
+		_curse_fx = Fx.torus(0.5, 0.58, Fx.glow_mat(Enemy.CURSE_COL, 0.85))
+		_curse_fx.scale = Vector3(1.0, 0.25, 1.0)
+		_curse_fx.position.y = 0.07
+		add_child(_curse_fx)
+	_curse_fx.visible = true
+	_curse_tick = 0.0
+
+
+func is_cursed() -> bool:
+	return _curse_t > 0.0
+
+
+func _update_curse(delta: float) -> void:
+	_curse_t -= delta
+	if is_instance_valid(_curse_fx):
+		_curse_fx.visible = _curse_t > 0.0
+		_curse_fx.rotation.y -= delta * 2.0
+	if _curse_t <= 0.0:
+		_curse = 0.0
+		return
+	_curse_tick -= delta
+	if _curse_tick <= 0.0:
+		_curse_tick = 0.6
+		MonsterFx.sparkle(battle, global_position + Vector3(0, 2.0, 0), Enemy.CURSE_COL, 5, 0.35, -1.2)
+
+
 ## Tempo der Schüsse und des Nachladens (1 = normal)
 func _pace() -> float:
 	return 1.0 - _slow if _slow_t > 0.0 else 1.0
@@ -298,6 +335,8 @@ func _pace() -> float:
 ## true, solange der Held betäubt ist (dann schießt er nicht)
 func _update_debuffs(delta: float) -> bool:
 	_stun_immune = maxf(0.0, _stun_immune - delta)
+	if _curse_t > 0.0:
+		_update_curse(delta)
 	if _slow_t > 0.0:
 		_slow_t -= delta
 		if is_instance_valid(_slow_fx):
@@ -514,7 +553,8 @@ func _exit_tree() -> void:
 
 
 func _update_ult(delta: float) -> void:
-	_ult_cd = maxf(0.0, _ult_cd - delta * (1.0 + battle.ult_rate_bonus))
+	# Störung (Monster-Baukasten): solange ein Störer lebt, lädt die Super langsamer
+	_ult_cd = maxf(0.0, _ult_cd - delta * (1.0 + battle.ult_rate_bonus) * battle.jam_factor())
 	_ult_t = maxf(0.0, _ult_t - delta)
 	if _turret and _ult_t <= 0.0:
 		_show_turret(false)
@@ -574,7 +614,8 @@ func damage() -> float:
 	var meta: float = battle.hero_damage.get(id, 1.0) if battle else 1.0
 	var team: float = 1.0 + (battle.team_aura if battle else 0.0)
 	var join := 1.0 + (GameData.REINFORCE_DAMAGE if reinforced else 0.0)
-	return float(data["damage"]) * (1.0 + 0.2 * mods["damage"]) * meta * team * join
+	var cursed := 1.0 - (_curse if _curse_t > 0.0 else 0.0)
+	return float(data["damage"]) * (1.0 + 0.2 * mods["damage"]) * meta * team * join * cursed
 
 
 func interval() -> float:

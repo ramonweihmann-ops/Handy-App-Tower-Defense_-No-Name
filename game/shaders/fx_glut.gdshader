@@ -8,6 +8,8 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 uniform bool streak = false;
 // Glut flackert (je Teilchen anders)
 uniform float flicker = 0.0;
+// Einzelnes Lichtteil ohne Teilchen (MonsterFx.ammo_hop): Farbe je Instanz
+instance uniform vec4 tint : source_color = vec4(1.0);
 
 varying float v_seed;
 
@@ -34,7 +36,7 @@ void fragment() {
 		a += pow(max(1.0 - d, 0.0001), 8.0) * 1.5;
 	}
 	float f = 1.0 - flicker * (0.5 + 0.5 * sin(TIME * 23.0 + v_seed * 6.0)) * 0.6;
-	vec3 c = min(COLOR.rgb + vec3(0.7) * a * a, vec3(1.0));
+	vec3 c = min(COLOR.rgb * tint.rgb + vec3(0.7) * a * a, vec3(1.0));
 	ALBEDO = c;
 	ALPHA = clamp(a * COLOR.a * f, 0.0, 1.0);
 }

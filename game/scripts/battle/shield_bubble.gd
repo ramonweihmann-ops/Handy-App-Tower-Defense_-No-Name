@@ -18,9 +18,10 @@ var _t := 0.0
 
 
 ## Hängt die Kugel an das Monster: Mitte auf Höhe des Körpers, groß genug für das ganze Modell
-static func attach(e: Enemy, lava := false) -> ShieldBubble:
+## col: eigene Farbe (Schutzschild des Beschützers), sonst Schalenblau oder Lava
+static func attach(e: Enemy, lava := false, col := Color(0, 0, 0, 0)) -> ShieldBubble:
 	var s := ShieldBubble.new()
-	s.color = LAVA_COL if lava else SHIELD_COL
+	s.color = col if col.a > 0.0 else (LAVA_COL if lava else SHIELD_COL)
 	var sz := e.size
 	s.radius = sz * 0.72 + 0.2
 	s.position = Vector3(0, sz * 0.6, 0)

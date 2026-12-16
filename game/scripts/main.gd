@@ -370,6 +370,15 @@ func _parse_args() -> void:
 			ms.set("kinds", spec.get_slice(":", 0).split(","))
 			ms.set("out_dir", spec.get_slice(":", 1))
 			add_child.call_deferred(ms)
+		elif arg.begins_with("--baukasten-check"):
+			var bc: Node = load("res://tests/baukasten_check.gd").new()
+			bc.set("main", self)
+			if arg.contains("="):
+				bc.set("span", arg.get_slice("=", 1))
+			for a2 in OS.get_cmdline_user_args():
+				if a2.begins_with("--baukasten-frames="):
+					bc.set("rec_dir", a2.get_slice("=", 1))
+			add_child.call_deferred(bc)
 		elif arg.begins_with("--baukasten-show="):
 			var bs: Node = load("res://tests/baukasten_show.gd").new()
 			bs.set("main", self)
@@ -848,7 +857,7 @@ func _update_boosters(delta: float) -> void:
 	for i in _boosters.size():
 		var id := _boosters[i]
 		var full := MetaData.booster_cd(id, Save.booster_level(id)) * (1.0 - float(bonus.get("booster_cd", 0.0)))
-		_booster_cd[i] = maxf(0.0, _booster_cd[i] - delta)
+		_booster_cd[i] = maxf(0.0, _booster_cd[i] - delta * battle.jam_factor())
 		hud.set_booster_ready(i, 1.0 - _booster_cd[i] / full, _booster_cd[i])
 
 
@@ -1099,13 +1108,17 @@ func _process(delta: float) -> void:
 						Save.base()["01"] = {"level": 6, "stock": 0.0, "time": Time.get_unix_time_from_system()}
 						Save.data["heroes"][HeroBoard.start_hero]["cards"] = 120
 						Save.data["gold"] = 5000
+					elif parts[2].get_slice(":", 2) == "faehig":
+						# aufleveln:<held>:faehig = Heldenstufe 5 und Gold: Fähigkeiten lassen sich verbessern (grüner Hinweis)
+						Save.data["heroes"][HeroBoard.start_hero]["level"] = 5
+						Save.data["gold"] = 5000
 					elif parts[2].get_slice(":", 2) == "eins":
 						# aufleveln:<held>:eins = genau eine Stufe bezahlbar (kein Knopf „MAX LEVELN“)
 						var hl := Save.hero_level(HeroBoard.start_hero)
 						Save.data["heroes"][HeroBoard.start_hero]["cards"] = MetaData.hero_cards_needed(hl)
 						Save.data["gold"] = MetaData.hero_gold_needed(hl) + 10
 					menu.open_board("Artboard-seqx-c6i2.dc.html")
-					if parts[2].get_slice_count(":") > 2 and not parts[2].get_slice(":", 2) in ["reich", "eins"]:
+					if parts[2].get_slice_count(":") > 2 and not parts[2].get_slice(":", 2) in ["reich", "eins", "faehig"]:
 						(menu._boards[-1] as HeroBoard)._open_skill(parts[2].get_slice(":", 2))
 				elif parts.size() > 2 and parts[2].begins_with("talentinfo:"):
 					# Talent-Fenster fürs Bild, z. B. --menushot=bild.png,upgrades,talentinfo:schnelllader:3

@@ -395,6 +395,7 @@ func _process(delta: float) -> void:
 	_update_patches(delta)
 	_update_wells(delta)
 	_update_wall_burns(delta)
+	_update_auras()
 	shield_guard = maxf(0.0, shield_guard - delta)
 	overdrive_left = maxf(0.0, overdrive_left - delta)
 	if ammo:
@@ -544,7 +545,8 @@ func next_wave_text() -> String:
 
 
 ## look_level: Level, nach dessen Welt der Gegner aussieht (Überleben in der Endphase: Gegner anderer Welten)
-func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1, swarm_member := false) -> Enemy:
+## traits_over: Eigenschaften statt der der Welt (null = die der Welt)
+func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1, swarm_member := false, traits_over: Variant = null) -> Enemy:
 	var e := Enemy.new()
 	add_child(e)
 	var in_wave := pos == Vector3.INF
@@ -552,7 +554,9 @@ func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1, swarm_membe
 		pos = Vector3(randf_range(-3.6, 3.6), 0, spawn_z() + randf_range(-1.0, 1.0))
 	e.position = pos
 	var ll := look_level if look_level > 0 else level
-	if mode == "level":
+	if traits_over != null:
+		e.traits = traits_over
+	elif mode == "level":
 		e.traits = _traits_for(ll, kind)
 	var swarm: bool = e.traits.get("role", "") == "schwarm" and (in_wave or swarm_member)
 	e.look = GameData.enemy_look(ll, kind) if mode != "mp" else ""
@@ -571,11 +575,12 @@ func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1, swarm_membe
 				hp *= GameData.boss_hp(level)
 				if GameData.short_waves:
 					hp *= GameData.SW_BOSS_UNIT
+	var swarm_share := float(e.traits.get("swarm_share", MonsterTraits.SWARM_SHARE))
 	if swarm:
-		hp *= MonsterTraits.SWARM_SHARE
+		hp *= swarm_share
 	e.setup(kind, self, hp)
 	if swarm:
-		e.dps *= MonsterTraits.SWARM_SHARE
+		e.dps *= swarm_share
 		if swarm_member:
 			e.xp = 0
 	if mode == "survival" and SurvivalData.stage(elapsed) >= SurvivalData.FAST_FROM_STAGE:
@@ -585,10 +590,10 @@ func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1, swarm_membe
 		e.skills = BossSkills.new()
 		e.skills.setup(e, self, MonsterTraits.boss_skills(ll), ll)
 	if swarm and in_wave:
-		# Schwarm: kommen zu dritt, dicht beieinander
+		# Schwarm: kommen zu dritt (manche Welten zu sechst), dicht beieinander
 		MonsterTraits.note("schwarm")
-		for k in MonsterTraits.SWARM_N - 1:
-			var p := pos + Vector3(0.75 if k == 0 else -0.75, 0.0, -0.6 - 0.35 * k)
+		for k in int(e.traits.get("swarm_n", MonsterTraits.SWARM_N)) - 1:
+			var p := pos + Vector3((0.75 if k % 2 == 0 else -0.75) * (1.0 if k < 2 else 0.5), 0.0, -0.6 - 0.35 * k)
 			p.x = clampf(p.x, -3.8, 3.8)
 			spawn_enemy(kind, p, look_level, true)
 	if pos.z < spawn_z() + 3.0:
@@ -616,20 +621,32 @@ func _traits_for(ll: int, kind: String) -> Dictionary:
 	return t
 
 
-## Neues Monster am Ende des Bildes (Brut, Träger): nicht mitten in einer Schleife über die Gegner
-## hp_share: Anteil am normalen Leben (Brut ist kleiner)
-func spawn_later(kind: String, pos: Vector3, hp_share := 1.0) -> void:
-	call_deferred("_spawn_if_running", kind, pos, hp_share)
+## Neues Monster am Ende des Bildes (Brut, Träger, Teilung, Wurf, Samen): nicht mitten in einer Schleife über die Gegner
+## hp_share: Anteil am normalen Leben (Brut ist kleiner). extra: "gen" (Teilung: Generation), "small" (kleiner),
+## "leap_to" (fliegt im Bogen dorthin), "seed" (liegt als Samen und keimt später)
+func spawn_later(kind: String, pos: Vector3, hp_share := 1.0, extra := {}) -> void:
+	call_deferred("_spawn_if_running", kind, pos, hp_share, extra)
 
 
-func _spawn_if_running(kind: String, pos: Vector3, hp_share: float) -> void:
+func _spawn_if_running(kind: String, pos: Vector3, hp_share: float, extra: Dictionary) -> void:
 	if not running:
 		return
-	var e := spawn_enemy(kind, pos)
+	var e := spawn_enemy(kind, Vector3(pos.x, 0.0, pos.z), -1, false, {} if extra.get("seed", false) else null)
 	if hp_share != 1.0:
 		e.max_hp *= hp_share
 		e.hp = e.max_hp
 		e.xp = 0
+	if extra.has("gen"):
+		e.split_gen = int(extra["gen"])
+		if extra.get("small", false):
+			var f := pow(0.8, e.split_gen)
+			e.scale *= f
+			e.size *= f
+	if extra.get("seed", false):
+		e.make_seed()
+	if extra.has("leap_to"):
+		e.position = pos
+		e.leap(extra["leap_to"], 0.85, 3.0)
 
 
 ## Gegner verschwindet ohne Belohnung (Explodierer an der Mauer)
@@ -649,24 +666,133 @@ func frost_hero(amount: float, duration: float) -> void:
 		h.slow(amount, duration, Color(0.55, 0.85, 1.0))
 
 
-## Brennende Mauer (Feuer-Monster, Lavabrocken): Schaden pro Sekunde für eine Weile, mit Flammen an der Stelle
+## Brennende Mauer (Feuer-Monster, Lavabrocken): Schaden pro Sekunde für eine Weile, mit Flammen an der Stelle.
+## Gift (poison_wall) läuft genauso, nur grün und blubbernd; mehrere Treffer stapeln sich.
 var _wall_burns: Array = []
+const POISON_COL := Color(0.4, 1.0, 0.15)
 
 
-func burn_wall(burn_dps: float, duration: float, x: float) -> void:
+func burn_wall(burn_dps: float, duration: float, x: float, poison := false) -> void:
 	if not running:
 		return
 	var fx := Node3D.new()
-	var disc := Fx.cylinder(0.75, 0.75, 0.02, Fx.shared_glow(Color(1.0, 0.42, 0.08), 0.55), 16)
+	var col := POISON_COL if poison else Color(1.0, 0.42, 0.08)
+	var disc := Fx.cylinder(0.75, 0.75, 0.02, Fx.shared_glow(col, 0.5 if poison else 0.55), 16)
 	fx.add_child(disc)
 	add_child(fx)
 	fx.position = Vector3(clampf(x, -3.6, 3.6), 0.05, FENCE_Z - 0.55)
 	Fx.over_wall(fx)
+	if poison:
+		MonsterFx.bubbles(fx, duration)
 	if _wall_burns.size() > 10:
 		var old: Array = _wall_burns.pop_front()
 		if is_instance_valid(old[2]):
 			(old[2] as Node).queue_free()
-	_wall_burns.append([burn_dps, duration, fx, 0.0])
+	_wall_burns.append([burn_dps, duration, fx, 0.0 if not poison else 999.0])
+
+
+## Gift an der Mauer: verliert danach noch eine Weile Leben (Gift-Monster, Giftschüsse)
+func poison_wall(poison_dps: float, duration: float, x: float) -> void:
+	MonsterTraits.note("gift")
+	burn_wall(poison_dps, duration, x, true)
+
+
+## Frostexplosion: alle Helden schießen eine Weile langsamer
+func frost_all(amount: float, duration: float) -> void:
+	for h in heroes:
+		if is_instance_valid(h):
+			h.slow(amount, duration, Color(0.55, 0.85, 1.0))
+
+
+## Blitz: der Held, der dem Monster am nächsten steht, ist kurz betäubt (Sterne über dem Kopf)
+func zap_hero(from: Vector3, duration: float) -> void:
+	var best: Hero = null
+	var best_d := INF
+	for h in heroes:
+		if is_instance_valid(h) and absf(h.global_position.x - from.x) < best_d:
+			best = h
+			best_d = absf(h.global_position.x - from.x)
+	if best == null:
+		return
+	MonsterTraits.note("blitz")
+	MonsterFx.zap(self, from, best.global_position + Vector3(0, 1.4, 0))
+	if best.stun(duration):
+		MonsterTraits.note("held_betaeubt_blitz")
+
+
+## Fluch: der nächste Held der Reihe macht ein paar Sekunden weniger Schaden (reihum, kein Würfeln)
+var _curse_n := 0
+
+
+func curse_hero(from: Vector3) -> void:
+	if heroes.is_empty():
+		return
+	_curse_n += 1
+	var h := heroes[_curse_n % heroes.size()]
+	if not is_instance_valid(h):
+		return
+	MonsterTraits.note("fluch")
+	var at := h.global_position + Vector3(0, 1.3, 0)
+	MonsterFx.stream(self, from, at, Enemy.CURSE_COL, 0.4, 0.5, func() -> void:
+		if is_instance_valid(h):
+			h.curse(MonsterTraits.CURSE, MonsterTraits.CURSE_T))
+
+
+## Störung: so viele Störer leben gerade; Fähigkeiten und Super laden dann langsamer
+var jam := 0
+## Schwamm: gerade fällt Explosions- oder Feuerschaden (Enemy.take_damage halbiert ihn dann)
+var soak_hit := false
+var _auras_on := false
+
+
+func jam_factor() -> float:
+	return 1.0 - MonsterTraits.JAM if jam > 0 else 1.0
+
+
+## Anführer (schneller in seiner Nähe), Nebel (dahinter nicht zielbar), Störung: einmal je Bild für alle
+func _update_auras() -> void:
+	if mode != "level":
+		return
+	var leaders: Array[Enemy] = []
+	var fogs: Array[Enemy] = []
+	jam = 0
+	for e in enemies:
+		if not e.alive or e.traits.is_empty():
+			continue
+		match e.role():
+			"anfuehrer":
+				leaders.append(e)
+			"nebel":
+				fogs.append(e)
+		if e.traits.get("dmg", "") == "stoerung":
+			jam += 1
+	if leaders.is_empty() and fogs.is_empty():
+		if _auras_on:
+			_auras_on = false
+			for e in enemies:
+				e.lead_boost = 0.0
+				e.fogged = false
+		return
+	_auras_on = true
+	var far_z := FENCE_Z + spawn_z() * MonsterTraits.FOG_NEAR
+	for e in enemies:
+		var was_fogged := e.fogged
+		e.lead_boost = 0.0
+		e.fogged = false
+		for l in leaders:
+			if l != e and Vector2(l.position.x - e.position.x, l.position.z - e.position.z).length() <= MonsterTraits.LEAD_R:
+				e.lead_boost = MonsterTraits.LEAD_BOOST
+				break
+		if e.is_boss() or e.position.z > far_z:
+			continue
+		for f in fogs:
+			# Nebel quillt nach hinten: hüllt Monster hinter dem Nebelhünen und knapp neben ihm ein
+			var dz := f.position.z - e.position.z
+			if f != e and dz > -1.5 and dz <= MonsterTraits.FOG_R * z_scale and absf(f.position.x - e.position.x) < 3.2:
+				if not was_fogged:
+					MonsterTraits.note("nebel")
+				e.fogged = true
+				break
 
 
 func _update_wall_burns(delta: float) -> void:
@@ -678,7 +804,7 @@ func _update_wall_burns(delta: float) -> void:
 		total += float(b[0])
 		b[3] = float(b[3]) - delta
 		var fx: Node3D = b[2]
-		if is_instance_valid(fx) and float(b[3]) <= 0.0:
+		if is_instance_valid(fx) and float(b[3]) <= 0.0 and float(b[3]) > -100.0:
 			b[3] = 0.18
 			Fx.burst(self, fx.position + Vector3(0, 0.35, 0), Color(1.0, 0.55, 0.12), 3, 1.6, 0.07, 0.4)
 	damage_fence(total * delta)
@@ -903,10 +1029,23 @@ func pick_target() -> Enemy:
 		return _target_cache
 	var best: Enemy = null
 	var best_z := -INF
+	var bait := false
 	for e in enemies:
-		if e.ready_as_target() and e.position.z > best_z:
+		if not e.ready_as_target():
+			continue
+		# Köder zieht die Schüsse auf sich, solange er lebt; ein fliehender Dieb mit Munition ebenso
+		var is_bait := e.role() == "koeder" or e.is_fleeing()
+		if is_bait and not bait:
+			bait = true
+			best = null
+			best_z = -INF
+		elif bait and not is_bait:
+			continue
+		if e.position.z > best_z:
 			best = e
 			best_z = e.position.z
+	if bait and best != _target_cache:
+		MonsterTraits.note("koeder")
 	_target_cache = best
 	_target_frame = frame
 	return best
@@ -1522,7 +1661,11 @@ func apply_hit(e: Enemy, dmg: float, crit: bool, ammo_type: String) -> void:
 		dmg *= 1.0 + heavy_bonus
 	if boss_bonus > 0.0 and e.data["tier"] == "boss":
 		dmg *= 1.0 + boss_bonus
+	var soak := soak_hit
+	if ammo_type == "fire":
+		soak_hit = true
 	var dealt := e.take_damage(dmg)
+	soak_hit = soak
 	if ammo_type == "fire":
 		e.apply_burn(dmg * 0.35 * (1.0 + burn_bonus), 3.0)
 	elif ammo_type == "ice":
@@ -1546,6 +1689,7 @@ func pierce_behind(main: Enemy, count: int, dmg: float, ammo_type: String) -> vo
 
 
 func explode(pos: Vector3, radius: float, dmg: float, crit: bool, ammo_type: String) -> void:
+	soak_hit = true
 	for e in enemies.duplicate():
 		if not is_instance_valid(e) or not e.alive:
 			continue
@@ -1553,6 +1697,7 @@ func explode(pos: Vector3, radius: float, dmg: float, crit: bool, ammo_type: Str
 		if d <= radius + e.radius():
 			var falloff := 1.0 if d < radius * 0.5 else 0.7
 			apply_hit(e, dmg * falloff, crit, ammo_type)
+	soak_hit = false
 	var col: Color = Projectile.AMMO_COLORS.get(ammo_type, Color.WHITE)
 	if ammo_type == "normal":
 		col = Color(1.0, 0.6, 0.2)
