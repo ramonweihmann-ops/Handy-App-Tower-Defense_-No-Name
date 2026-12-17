@@ -561,6 +561,7 @@ Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **
 ## Meshy-Budget
 
 - Stand 16.12.2026: 561 Credits (351 monatlich, 210 dauerhaft).
+- 17.12.2026: 12 Kinderboss-/Monster-Modelle für Welten 25/27/29 erzeugt (360 Credits, Rohmodelle in `Vorlage_Raw/Kinderbosse_v1/meshy_roh/`). Stand danach 201 Credits (dauerhaft); nächste Monats-Credits am 14.01.2027.
 - 18 Feature-Monster × ca. 30 Credits ≈ 540 Credits. Für Kinderbosse und weitere Varianten in den Welten 25/27/29 reicht das erst mit den nächsten Monats-Credits.
 
 ## Noch offene Fragen
