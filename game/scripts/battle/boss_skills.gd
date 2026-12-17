@@ -62,6 +62,10 @@ var _hole: Node3D
 ## Glitzerspur: läuft noch so lange
 var _trail_t := 0.0
 var _trail_cd := 0.0
+var _trail: Node3D
+var _trail_x := 0.0
+var _trail_z0 := 0.0
+var _trail_z1 := 0.0
 
 
 func setup(boss_: Enemy, battle_: Battle, def: Dictionary, level: int) -> void:
@@ -621,14 +625,18 @@ func _tick_effects(delta: float) -> bool:
 			_release_hole()
 	if _trail_t > 0.0:
 		_trail_t -= delta
+		_place_trail()
 		_trail_cd -= delta
 		if _trail_cd <= 0.0:
-			_trail_cd = 0.25
-			MonsterFx.sparkle(battle, boss.position + Vector3(0, 0.15, -boss.radius()), Color(1.0, 0.75, 0.95), 6, 0.5, 0.6)
+			_trail_cd = 0.2
+			# Glitzer an zufälligen Stellen der Bahn
+			for k in 4:
+				var at := Vector3(_trail_x + randf_range(-0.45, 0.45) * TRAIL_W, 0.25, lerpf(_trail_z0, _trail_z1, randf()))
+				MonsterFx.sparkle(battle, at, TRAIL_COL if k % 2 == 0 else Color(1.0, 1.0, 1.0), 3, 0.3, 0.6)
 			for e in _others():
-				if absf(e.position.x - boss.position.x) < 1.8 and e.position.z < boss.position.z + 1.0:
+				if absf(e.position.x - _trail_x) < TRAIL_W * 0.5 + 0.4 and e.position.z > _trail_z0 - 1.0 and e.position.z < _trail_z1:
 					if e.boost_t <= 0.0:
-						MonsterFx.sparkle(battle, e.aim_point(), Color(1.0, 0.8, 0.95), 4, e.radius())
+						MonsterFx.sparkle(battle, e.aim_point(), TRAIL_COL, 5, e.radius())
 						_hit("glitzerspur")
 					e.boost = maxf(e.boost, 0.3)
 					e.boost_t = maxf(e.boost_t, 1.0)
@@ -1000,15 +1008,84 @@ func _ink() -> void:
 # --- Planet 8: Juwelenwelt (Juwelenschnecke, Edelsteingolem) ----------------------
 
 const TRAIL_T := 5.0
+const TRAIL_W := 2.2
+const TRAIL_LEN := 9.0
+const TRAIL_GROW := 0.7
+const TRAIL_GEMS := 14
+const TRAIL_COL := Color(1.0, 0.9, 0.45)
+const TRAIL_GEM_COLS := [Color(1.0, 0.3, 0.75), Color(0.25, 0.8, 1.0), Color(0.6, 0.35, 1.0)]
 const HOUSE_T := 5.0
 const GEM_SHELL := 0.15
 
 
-## Glitzerspur: die Schnecke zieht eine glitzernde Spur, Monster darauf laufen 30 % schneller
+## Glitzerspur: die Schnecke legt eine leuchtende Glitzerbahn vor sich aus, bis kurz vor die Mauer;
+## Monster auf der Bahn laufen 30 % schneller. Goldweiß, damit sie sich vom rosa Boden abhebt.
 func _glitter_trail() -> void:
 	_trail_t = TRAIL_T
 	_trail_cd = 0.0
-	MonsterFx.sparkle(battle, boss.aim_point(), Color(1.0, 0.75, 0.95), 18, boss.radius())
+	_trail_x = boss.position.x
+	_trail_z0 = boss.position.z
+	_trail_z1 = maxf(_trail_z0 + 1.0, minf(_trail_z0 + TRAIL_LEN * battle.z_scale, Battle.FENCE_Z - 1.6))
+	MonsterFx.sparkle(battle, boss.aim_point(), TRAIL_COL, 18, boss.radius())
+	Fx.flash(battle, boss.aim_point(), TRAIL_COL, 3.0, 0.3)
+	if is_instance_valid(_trail):
+		_trail.queue_free()
+	_trail = Node3D.new()
+	battle.add_child(_trail)
+	var glow := Fx.box(Vector3(TRAIL_W, 0.02, 1.0), _trail_mat(Color(1.0, 0.78, 0.3), 1.0))
+	glow.name = "glow"
+	_trail.add_child(glow)
+	var core := Fx.box(Vector3(TRAIL_W * 0.3, 0.03, 1.0), _trail_mat(Color(1.0, 0.96, 0.7), 1.0))
+	core.name = "core"
+	_trail.add_child(core)
+	for side in [-1.0, 1.0]:
+		var edge := Fx.box(Vector3(0.08, 0.03, 1.0), _trail_mat(Color(1.0, 1.0, 0.92), 1.0))
+		edge.name = "edge%d" % int(side)
+		edge.position.x = side * TRAIL_W * 0.5
+		_trail.add_child(edge)
+	# Funkelnde Edelsteine (Achtflächner) auf der Bahn, sie drehen sich und blinken
+	for k in TRAIL_GEMS:
+		var gem := Fx.sphere(0.22, _trail_mat(TRAIL_GEM_COLS[k % TRAIL_GEM_COLS.size()], 1.0), 4, 2)
+		gem.set_meta("u", (float(k) + 0.5) / float(TRAIL_GEMS))
+		gem.set_meta("dx", randf_range(-0.4, 0.4) * TRAIL_W)
+		_trail.add_child(gem)
+	_trail.set_meta("grow", 0.0)
+	_place_trail()
+	var tw := _trail.create_tween()
+	tw.tween_method(func(v: float) -> void:
+		if is_instance_valid(_trail):
+			_trail.set_meta("grow", v)
+			_place_trail(), 0.0, 1.0, TRAIL_GROW).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(TRAIL_T - TRAIL_GROW)
+	tw.tween_property(_trail, "scale:x", 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_trail.queue_free)
+
+
+## Deckend und hell: halbdurchsichtige oder additive Flächen wirken über dem gemalten Boden grau
+static func _trail_mat(col: Color, alpha: float) -> StandardMaterial3D:
+	return Fx.glow_mat(col, alpha)
+
+
+## Bahn auslegen: wächst von der Schnecke nach vorn, Edelsteine verteilt, ein Glanz läuft immer wieder entlang
+func _place_trail() -> void:
+	if not is_instance_valid(_trail):
+		return
+	var g: float = _trail.get_meta("grow", 1.0)
+	var span := (_trail_z1 - _trail_z0) * g
+	_trail.position = Vector3(_trail_x, 0.03, _trail_z0 + span * 0.5)
+	var t: float = boss._t
+	for c in _trail.get_children():
+		var n := c as Node3D
+		if n == null:
+			continue
+		if n.has_meta("u"):
+			var u: float = n.get_meta("u")
+			n.visible = u <= g
+			n.position = Vector3(n.get_meta("dx"), 0.18 + 0.07 * sin(t * 4.0 + u * 20.0), (u - 0.5) * span)
+			n.rotation.y = t * 3.0 + u * 7.0
+			n.scale = Vector3.ONE * (0.7 + 0.6 * absf(sin(t * 5.0 + u * 13.0)))
+		else:
+			n.scale.z = maxf(span, 0.05)
 
 
 ## Juwelenhaus: zieht sich 5 s ins Haus zurück (unverwundbar) und heilt 10 %
