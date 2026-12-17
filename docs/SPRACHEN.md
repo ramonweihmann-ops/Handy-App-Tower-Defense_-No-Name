@@ -88,10 +88,22 @@ Angepasst (Vorschlag, **offen**): „Käpt'n Margot“ → „Cap'n Margot“ (e
 
 - Grundgerüst fertig (Klasse `L`, Rückfallkette Sprache → Englisch → Deutsch, Vorlagen mit Zahlen).
 - 2573 Texte gesammelt (`lang_quelle.json`).
-- Englisch: Entwurf aller Texte in `tools/i18n/entwurf/lang_en.json` (noch nicht im Spiel, siehe oben).
+- Englisch: Entwurf aller 2573 Texte (+7 Satzteile von Hand) in `tools/i18n/entwurf/lang_en.json`, Platzhalter geprüft;
+  noch nicht im Spiel (siehe oben).
 - **Schriften:** Nunito (Fließtext) hat alle Zeichen der neun Sprachen. Fredoka (Überschriften, Knöpfe) fehlen
   polnische und türkische Buchstaben (ś ź ż ć ń ą ę ğ ş İ). Vor Polnisch/Türkisch: Fredoka in voller Fassung
   (Latin Extended) einbinden oder für diese Sprachen auf Nunito ausweichen (Godot: Ersatzschrift `fallbacks`).
+- **Vor dem Umschalten im Code anpassen** (Funde beim Übersetzen, 18.12.):
+  - `battle_hud.gd` (um Zeile 100–107) prüft Beschriftungen mit `begins_with("Reparatur")` – nach der Übersetzung
+    greift das nicht mehr; auf eine Kennung statt Text umstellen.
+  - `save_game.gd` (um Zeile 1681) vergleicht den Spielernamen mit dem deutschen Standard „Kommandant“.
+  - Monsternamen mit gleicher Ein- und Mehrzahl („Krabbler“, „Steinritter“ …) haben nur einen Schlüssel; die
+    Wellenvorschau „%d %s“ zeigt englisch dann die Einzahl („3 Magma Smasher“). Besser getrennte Texte für Mehrzahl.
+  - Vorsilben der Welten („Frost-“, „Himmels-“ …) werden im Code an den Monsternamen gehängt; englisch mit
+    Leerzeichen übersetzt („Frost “), Ergebnis in Prüfbildern ansehen.
+  - Ordnungszahlen („%d. PLATZ“, „jeder %s. Schuss“) sind englisch umschrieben („RANK %d“, „Every %s shots“).
+  - Das Sammelwerkzeug findet Wert-Teile der Fähigkeitstexte nicht (z. B. „ lang.“, „ still.“, „zusammengezogen“,
+    Wörter aus `hero.gd`); sie stehen von Hand im Entwurf, `i18n_extract.py` sollte sie künftig mitnehmen.
 - Offen:
   - Fenster „Sprache“ in den Einstellungen (erst Mockup, dann Einbau),
   - Freigabe der Heldennamen oben,
