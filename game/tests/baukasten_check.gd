@@ -9,8 +9,13 @@ extends Node
 
 var main: Node
 var span := "5-32"
-## Prüfbilder (--baukasten-frames=<ordner>): alle 0,1 s ein Bild von 4 s bis 21 s der ersten Welt, dann Ende
+## Prüfbilder (--baukasten-frames=<ordner>[:von-bis]): alle 0,1 s ein Bild der ersten Welt, Standard 4 s bis 21 s,
+## Dateiname f_<Zehntelsekunde>.png; danach Ende
 var rec_dir := ""
+var rec_from := GROUP_A
+var rec_to := 21.0
+## Wann eine Eigenschaft zum ersten Mal auftritt (Ausgabe „BK-SEEN welt zeit schlüssel“, für die Monster-Clips)
+var _known := {}
 var _rec_n := 0
 var _rec_acc := 0.0
 var _w := -1
@@ -101,13 +106,17 @@ func _process(delta: float) -> void:
 		# Aufräumen: die Helden schießen kräftig
 		for h in b.heroes:
 			b.hero_damage[h.id] = 2.5
-	if rec_dir != "" and _t >= GROUP_A:
+	for k in MonsterTraits.seen:
+		if not _known.has(k):
+			_known[k] = true
+			print("BK-SEEN %d %.1f %s" % [_w, _t, k])
+	if rec_dir != "" and _t >= rec_from:
 		_rec_acc += delta
 		if _rec_acc >= 0.1 - 0.0001:
 			_rec_acc -= 0.1
-			get_viewport().get_texture().get_image().save_png(rec_dir.path_join("f_%03d.png" % _rec_n))
+			get_viewport().get_texture().get_image().save_png(rec_dir.path_join("f_%04d.png" % roundi(_t * 10.0)))
 			_rec_n += 1
-			if _rec_n >= 170:
+			if _t >= rec_to:
 				print("BAUKASTEN-BILDER fertig ", MonsterTraits.seen)
 				get_tree().quit()
 	if _t < WATCH + CLEAN:
@@ -127,6 +136,7 @@ func _start(b: Battle) -> void:
 		e.queue_free()
 	b.enemies.clear()
 	MonsterTraits.seen.clear()
+	_known.clear()
 	b.ammo.add("normal", 60)
 	for h in b.heroes:
 		h.set_process(false)

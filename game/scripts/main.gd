@@ -379,7 +379,12 @@ func _parse_args() -> void:
 				bc.set("span", arg.get_slice("=", 1))
 			for a2 in OS.get_cmdline_user_args():
 				if a2.begins_with("--baukasten-frames="):
-					bc.set("rec_dir", a2.get_slice("=", 1))
+					var fr := a2.get_slice("=", 1)
+					bc.set("rec_dir", fr.get_slice(":", 0))
+					if fr.contains(":"):
+						var win := fr.get_slice(":", 1)
+						bc.set("rec_from", float(win.get_slice("-", 0)))
+						bc.set("rec_to", float(win.get_slice("-", 1)))
 			add_child.call_deferred(bc)
 		elif arg.begins_with("--boss-check"):
 			var bk: Node = load("res://tests/boss_check.gd").new()
