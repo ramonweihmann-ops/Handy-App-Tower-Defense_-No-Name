@@ -769,7 +769,21 @@ static func harden(level: int) -> float:
 ## Grundleben der Gegner in diesem Level (1 = Level 1). easy = false: ohne die entspannten Level 21–30
 ## (der Multiplayer ist auf die bisherige Kurve abgestimmt, mp_data.gd).
 static func level_hp(level: int, easy := true) -> float:
-	return _level_hp(level, easy) * (harden(level) if easy else 1.0)
+	return _level_hp(level, easy) * (harden(level) * trait_ease(level) if easy else 1.0)
+
+
+## Ausgleich für die Monster-Eigenschaften und Boss-Fähigkeiten (Paket 2, 17.12.2026): ab Welt 7 haben die Monster
+## weniger Leben, weil sie mehr können. Labor: Siegquote „durchschnitt“ sonst weit unter dem Stand davor.
+const TRAIT_EASE_FROM := 31
+const TRAIT_EASE_LATE := 101
+static var TRAIT_EASE := 0.8
+static var TRAIT_EASE_P3 := 0.6
+
+
+static func trait_ease(level: int) -> float:
+	if level < TRAIT_EASE_FROM:
+		return 1.0
+	return TRAIT_EASE_P3 if level >= TRAIT_EASE_LATE else TRAIT_EASE
 
 
 static func _level_hp(level: int, easy := true) -> float:

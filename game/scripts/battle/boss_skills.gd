@@ -5,7 +5,7 @@ extends RefCounted
 ## Haupt-Fähigkeit ab. Vor jedem Treffer warnt etwa 1 s lang ein Ring am Boden, der Name steht über dem Boss.
 ## Ohne Würfeln: Ziele werden reihum gewählt. Gilt im Abenteuer (Modus „level“).
 
-const EVERY := 12.0
+const EVERY := 14.0
 const FIRST := 7.0
 const WARN := 1.0
 ## Schleim-Welt: Brut in der Wutphase
@@ -702,7 +702,7 @@ func _frog_leap() -> void:
 # --- Planet 4: Steppe (Nashorn-Krieger), Nebelwald (Nebelgeist) -------------------
 
 const CRY_BOOST := 0.4
-const CHARGE_BOOST := 2.5
+const CHARGE_BOOST := 1.0
 const CRY_T := 5.0
 const VEIL_T := 2.5
 const WISP_SLOW := 0.4
@@ -719,7 +719,7 @@ func _charge() -> void:
 		_hit("ansturm")
 		return
 	boss._charging = true
-	boss.boost = CHARGE_BOOST   # dazu der Ansturm-Faktor der Monster: rund neunmal so schnell
+	boss.boost = CHARGE_BOOST   # dazu der Ansturm-Faktor der Monster: rund 3,6-mal so schnell (Labor 17.12.)
 	boss.boost_t = 8.0
 	var tw := boss.create_tween()
 	tw.tween_interval(0.2)

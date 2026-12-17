@@ -119,7 +119,7 @@ const WORLD := {
 	# Welt 18 · Blitzfront
 	17: {
 		"leicht": {"role": "explodierer", "dmg": "blitz"},
-		"mittel": {"role": "flitzer", "fast": 2.0},
+		"mittel": {"role": "flitzer", "fast": 1.6},
 		"stark": {"life": "schild"},
 	},
 	# Welt 19 · Schrotthalden
@@ -244,13 +244,19 @@ const BOSS := {
 	31: {"main": ["hypnose", "Hypnose"], "wut": ["spiegelbilder", "Spiegelbilder"]},
 }
 
+# Balance-Labor 17.12.2026 (docs/BALANCE_LAUF_2026-12-17.md): Schütze, Ansturm, Beschützer, Wiederkehr, Heiler,
+# Störung, Schild, Teilung und der Flitzer der Blitzfront gesenkt; dazu weniger Monster-Leben ab Level 31
+# (GameData.trait_ease) und Boss-Fähigkeiten alle 14 statt 12 s.
+
 ## Schwarm: so viele kommen zusammen, jedes mit diesem Anteil an Leben und Schaden
 const SWARM_N := 3
 const SWARM_SHARE := 0.4
 ## Schütze: bleibt so weit vor der Mauer stehen (Meter) und schießt in diesem Takt (Sekunden)
 ## Schütze bleibt stehen, sobald er so weit vor der Mauer ist (Anteil der Bahnlänge)
-const SHOOT_SHARE := 0.5
+const SHOOT_SHARE := 0.3
 const SHOOT_EVERY := 1.6
+## Schütze: ein Schuss macht diesen Anteil des Schadens, den er an der Mauer machen würde
+const SHOOT_DMG := 0.6
 ## Frost-Treffer: ein Held schießt so viel langsamer, so lange
 const FROST_SLOW := 0.15
 const FROST_T := 2.0
@@ -265,7 +271,7 @@ const BURN_T := 4.0
 const SHELL_SHARE := 0.5
 ## Wiederkehr: Dauer der Steinstarre, Leben danach
 const REVIVE_T := 2.0
-const REVIVE_HP := 0.5
+const REVIVE_HP := 0.25
 ## Brüter: Leben der Brut im Verhältnis zum normalen Monster
 const BROOD_HP := 0.5
 ## Wüterich: Tempo unter halbem Leben
@@ -291,19 +297,19 @@ const THROW_TO := 3.0
 ## Heiler: Takt, Umkreis und Anteil des Lebens
 const HEAL_EVERY := 2.0
 const HEAL_R := 3.2
-const HEAL_SHARE := 0.05
+const HEAL_SHARE := 0.03
 ## Beschützer: Takt, Umkreis, Schild (Anteil des Lebens des Geschützten) und Dauer
 const GUARD_EVERY := 6.0
 const GUARD_R := 3.2
-const GUARD_SHARE := 0.3
+const GUARD_SHARE := 0.15
 const GUARD_T := 5.0
 ## Anführer: Umkreis und Tempo-Zuschlag
 const LEAD_R := 3.5
 const LEAD_BOOST := 0.35
 ## Ansturm: rennt auf dem letzten Anteil der Strecke so viel schneller, Aufprall = so viele Sekunden Schaden
 const CHARGE_SHARE := 0.25
-const CHARGE_SPEED := 2.6
-const CHARGE_HIT := 2.5
+const CHARGE_SPEED := 1.8
+const CHARGE_HIT := 1.5
 ## Dieb: so viel Munition nimmt er, so schnell läuft er weg
 const STEAL := 8
 const FLEE_SPEED := 1.5
@@ -317,7 +323,7 @@ const POISON_T := 4.0
 const ZAP_STUN := 1.0
 const ZAP_EVERY := 4.0
 ## Störung: Fähigkeiten und Super laden so viel langsamer, solange mindestens einer lebt
-const JAM := 0.35
+const JAM := 0.2
 ## Fluch: ein Held macht so viel weniger Schaden, so lange
 const CURSE := 0.3
 const CURSE_T := 4.0
@@ -325,12 +331,12 @@ const CURSE_T := 4.0
 const SEED_T := 5.0
 const SEED_HP := 0.35
 ## Schild: Anteil des Lebens, lädt sich nach so vielen Sekunden ohne Treffer wieder auf
-const SHIELD_SHARE := 0.3
+const SHIELD_SHARE := 0.2
 const SHIELD_REGEN := 4.0
 ## Selbstheilung: Anteil des Lebens pro Sekunde
 const REGEN := 0.025
 ## Teilung: Leben der Teile im Verhältnis, so viele Teile
-const SPLIT_HP := 0.45
+const SPLIT_HP := 0.35
 const SPLIT_N := 2
 ## Phase: Takt und wie lange es davon nicht angreifbar ist
 const PHASE_EVERY := 5.0
@@ -347,14 +353,29 @@ static func note(key: String) -> void:
 	seen[key] = int(seen.get(key, 0)) + 1
 
 
+## Balance-Labor (--ohne=…): abgeschaltete Eigenschaften
+static var off: PackedStringArray = []
+
+
 static func for_enemy(level: int, kind: String) -> Dictionary:
 	var w := GameData.world_of(level)
 	var tier: String = GameData.ENEMIES[kind]["tier"]
 	if tier == "boss" or not GameData.world_kinds(level).has(kind):
 		return {}
 	var world: Dictionary = WORLD.get(w, {})
-	return world.get(kind, world.get(tier, {}))
+	var t: Dictionary = world.get(kind, world.get(tier, {}))
+	if off.is_empty():
+		return t
+	if off.has("traits") or off.has("welt%d" % (w + 1)):
+		return {}
+	var out := {}
+	for k in t:
+		if not off.has(str(t[k])):
+			out[k] = t[k]
+	return out
 
 
 static func boss_skills(level: int) -> Dictionary:
+	if off.has("skills"):
+		return {}
 	return BOSS.get(GameData.world_of(level), {})

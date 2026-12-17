@@ -1016,7 +1016,7 @@ func _shoot() -> void:
 		col = DMG_COL[dm]
 	var from := aim_point()
 	var to := Vector3(clampf(position.x, -3.8, 3.8), 0.9, Battle.FENCE_Z - 0.2)
-	var dmg := dps * MonsterTraits.SHOOT_EVERY
+	var dmg := dps * MonsterTraits.SHOOT_EVERY * MonsterTraits.SHOOT_DMG
 	var b := battle
 	var shot := Fx.sphere(0.12 if frost else 0.1, Fx.shared_glow(col), 8, 4)
 	if frost:

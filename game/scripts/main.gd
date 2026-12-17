@@ -516,6 +516,11 @@ func _parse_args() -> void:
 			GameData.BOSS_TUNE_EASY[30] = float(arg.get_slice("=", 1))   # Labor: Boss-Level 30
 		elif arg.begins_with("--haerter="):
 			GameData.HARDEN = float(arg.get_slice("=", 1))   # Labor: Gegnerleben ab Level 36 (GameData.harden)
+		elif arg.begins_with("--ausgleich="):
+			# Labor: Ausgleich für Monster-Eigenschaften, z. B. --ausgleich=0.8,0.7 (GameData.trait_ease)
+			var v := arg.get_slice("=", 1).split(",")
+			GameData.TRAIT_EASE = float(v[0])
+			GameData.TRAIT_EASE_P3 = float(v[v.size() - 1])
 		elif arg.begins_with("--hpg="):
 			GameData.HP_GROWTH = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--dpsg="):
@@ -546,6 +551,9 @@ func _parse_args() -> void:
 			# nur für Prüfbilder: diese Booster mitnehmen, z. B. --boosters=zeitlupe,kuppel
 			for b in arg.get_slice("=", 1).split(","):
 				_boost_override.append(b)
+		elif arg.begins_with("--ohne="):
+			# Balance-Labor: Eigenschaften abschalten („traits“, „skills“ oder einzelne Rollen/Lebensarten)
+			MonsterTraits.off = arg.get_slice("=", 1).split(",")
 		elif arg.begins_with("--profile="):
 			_profile = arg.get_slice("=", 1)
 		elif arg.begins_with("--karten-zeit="):
