@@ -630,9 +630,9 @@ func _tick_effects(delta: float) -> bool:
 		if _trail_cd <= 0.0:
 			_trail_cd = 0.2
 			# Glitzer an zufälligen Stellen der Bahn
-			for k in 4:
-				var at := Vector3(_trail_x + randf_range(-0.45, 0.45) * TRAIL_W, 0.25, lerpf(_trail_z0, _trail_z1, randf()))
-				MonsterFx.sparkle(battle, at, TRAIL_COL if k % 2 == 0 else Color(1.0, 1.0, 1.0), 3, 0.3, 0.6)
+			for k in 5:
+				var at := Vector3(_trail_x + randf_range(-0.5, 0.5) * TRAIL_W, 0.25, lerpf(_trail_z0, _trail_z1, randf()))
+				MonsterFx.sparkle(battle, at, [TRAIL_COL, Color(1.0, 1.0, 1.0), TRAIL_GOLD][k % 3], 3, 0.3, 0.6)
 			for e in _others():
 				if absf(e.position.x - _trail_x) < TRAIL_W * 0.5 + 0.4 and e.position.z > _trail_z0 - 1.0 and e.position.z < _trail_z1:
 					if e.boost_t <= 0.0:
@@ -1010,16 +1010,22 @@ func _ink() -> void:
 const TRAIL_T := 5.0
 const TRAIL_W := 2.2
 const TRAIL_LEN := 9.0
-const TRAIL_GROW := 0.7
-const TRAIL_GEMS := 14
-const TRAIL_COL := Color(1.0, 0.9, 0.45)
-const TRAIL_GEM_COLS := [Color(1.0, 0.3, 0.75), Color(0.25, 0.8, 1.0), Color(0.6, 0.35, 1.0)]
+const TRAIL_GROW := 0.9
+const TRAIL_ROWS := 16
+const TRAIL_SHARDS := 8
+const TRAIL_GEMS := 10
+const TRAIL_COL := Color(1.0, 0.6, 0.88)
+const TRAIL_GOLD := Color(1.0, 0.8, 0.35)
+const TRAIL_TILE_COLS := [Color(0.95, 0.42, 0.78), Color(0.78, 0.18, 0.6), Color(0.55, 0.3, 0.92), Color(0.92, 0.3, 0.55)]
+const TRAIL_SHARD_COLS := [Color(1.0, 0.38, 0.8), Color(0.66, 0.36, 1.0), Color(1.0, 0.72, 0.94)]
+const TRAIL_GEM_COLS := [Color(1.0, 0.3, 0.75), Color(0.3, 0.85, 1.0), Color(0.65, 0.4, 1.0)]
 const HOUSE_T := 5.0
 const GEM_SHELL := 0.15
 
 
-## Glitzerspur: die Schnecke legt eine leuchtende Glitzerbahn vor sich aus, bis kurz vor die Mauer;
-## Monster auf der Bahn laufen 30 % schneller. Goldweiß, damit sie sich vom rosa Boden abhebt.
+## Glitzerspur: die Schnecke legt vor sich ein Pflaster aus Rosenkristall aus, bis kurz vor die Mauer –
+## Rauten mit Facetten, Goldrand mit Nieten, Kristallsplitter an den Seiten wie an der Brücke,
+## schwebende Edelsteine und eine Glanzwelle, die immer wieder darüberläuft. Monster darauf laufen 30 % schneller.
 func _glitter_trail() -> void:
 	_trail_t = TRAIL_T
 	_trail_cd = 0.0
@@ -1032,23 +1038,66 @@ func _glitter_trail() -> void:
 		_trail.queue_free()
 	_trail = Node3D.new()
 	battle.add_child(_trail)
-	var glow := Fx.box(Vector3(TRAIL_W, 0.02, 1.0), _trail_mat(Color(1.0, 0.78, 0.3), 1.0))
-	glow.name = "glow"
-	_trail.add_child(glow)
-	var core := Fx.box(Vector3(TRAIL_W * 0.3, 0.03, 1.0), _trail_mat(Color(1.0, 0.96, 0.7), 1.0))
-	core.name = "core"
-	_trail.add_child(core)
+	_trail.position = Vector3(_trail_x, 0.03, _trail_z0)
+	var span := _trail_z1 - _trail_z0
+	var row := span / float(TRAIL_ROWS)
+	var step := TRAIL_W / 3.0
+	# Formen einmal anlegen und teilen (neue Formen je Effekt kosten am Handy Zeit)
+	var tile_mesh := Fx.shared_mesh("trail_tile", func() -> Mesh: return _trail_mesh(0.32, 0.5, 0.08, 4))
+	var shard_mesh := Fx.shared_mesh("trail_shard", func() -> Mesh: return _trail_mesh(0.0, 0.5, 1.0, 6))
+	var stud_mesh := Fx.shared_mesh("trail_stud", func() -> Mesh:
+		var m := SphereMesh.new()
+		m.radius = 0.5
+		m.height = 1.0
+		m.radial_segments = 6
+		m.rings = 3
+		return m)
+	var gem_mesh := Fx.shared_mesh("trail_gem", func() -> Mesh:
+		var m := SphereMesh.new()
+		m.radius = 0.5
+		m.height = 1.0
+		m.radial_segments = 4
+		m.rings = 2
+		return m)
+	var tiles: Array[StandardMaterial3D] = []
+	for c: Color in TRAIL_TILE_COLS:
+		tiles.append(Fx.mat(c, 0.38, 0.0, 0.55))
+	var shards: Array[StandardMaterial3D] = []
+	for c: Color in TRAIL_SHARD_COLS:
+		shards.append(Fx.mat(c, 0.45, 0.1, 0.35))
+	var gold := Fx.mat(TRAIL_GOLD, 0.55, 0.9, 0.25)
+	# Kristallpflaster: Rauten in versetzten Reihen, die ineinandergreifen
+	for r in TRAIL_ROWS:
+		var u := (float(r) + 0.5) / float(TRAIL_ROWS)
+		var cols := 2 if r % 2 == 1 else 3
+		for c in cols:
+			var dx := (float(c) - float(cols - 1) * 0.5) * step
+			var tile := Fx.inst(tile_mesh, tiles[(r * 3 + c * 2 + randi() % 2) % tiles.size()])
+			_trail_part(tile, "tile", u, dx, 0.04, Vector3(step * 0.94, 1.0, row * 1.9))
+		# Goldnieten am Rand, eine je Reihe
+		for side in [-1.0, 1.0]:
+			_trail_part(Fx.inst(stud_mesh, gold), "tile", u, side * (TRAIL_W * 0.5 + 0.04), 0.08, Vector3.ONE * 0.13)
+	# Goldrand links und rechts
 	for side in [-1.0, 1.0]:
-		var edge := Fx.box(Vector3(0.08, 0.03, 1.0), _trail_mat(Color(1.0, 1.0, 0.92), 1.0))
-		edge.name = "edge%d" % int(side)
-		edge.position.x = side * TRAIL_W * 0.5
-		_trail.add_child(edge)
-	# Funkelnde Edelsteine (Achtflächner) auf der Bahn, sie drehen sich und blinken
+		var rim := Fx.inst(Fx.unit_box(), gold)
+		_trail_part(rim, "rim", 0.0, side * (TRAIL_W * 0.5 + 0.04), 0.05, Vector3(0.07, 0.06, 1.0))
+	# Kristallsplitter an den Seiten, schräg nach außen wie an der Brücke
+	for side in [-1.0, 1.0]:
+		for i in TRAIL_SHARDS:
+			var u := clampf((float(i) + randf_range(0.25, 0.75)) / float(TRAIL_SHARDS), 0.02, 0.98)
+			for k in 3:
+				var h := randf_range(0.8, 1.5) * (1.0 if k == 1 else 0.65)
+				var sh := Fx.inst(shard_mesh, shards[(i + k) % shards.size()])
+				var rad := randf_range(0.13, 0.2)
+				_trail_part(sh, "shard", u + randf_range(-0.02, 0.02), side * (TRAIL_W * 0.5 + 0.14 + k * 0.14), h * 0.42, Vector3(rad * 2.0, h, rad * 2.0))
+				sh.rotation = Vector3(randf_range(-0.25, 0.25), randf() * TAU, -side * randf_range(0.2, 0.55))
+	# Schwebende Edelsteine, die sich drehen und blinken
 	for k in TRAIL_GEMS:
-		var gem := Fx.sphere(0.22, _trail_mat(TRAIL_GEM_COLS[k % TRAIL_GEM_COLS.size()], 1.0), 4, 2)
-		gem.set_meta("u", (float(k) + 0.5) / float(TRAIL_GEMS))
-		gem.set_meta("dx", randf_range(-0.4, 0.4) * TRAIL_W)
-		_trail.add_child(gem)
+		var gem := Fx.inst(gem_mesh, Fx.mat(TRAIL_GEM_COLS[k % TRAIL_GEM_COLS.size()], 0.8, 0.2, 0.3))
+		_trail_part(gem, "gem", (float(k) + 0.5) / float(TRAIL_GEMS), randf_range(-0.35, 0.35) * TRAIL_W, 0.5, Vector3(0.46, 0.64, 0.46))
+	# Glanzwelle, die über die Bahn läuft
+	var shine := Fx.inst(Fx.unit_box(), Fx.glow_mat(Color(1.0, 0.94, 1.0)))
+	_trail_part(shine, "shine", 0.0, 0.0, 0.1, Vector3(TRAIL_W * 0.96, 0.02, 0.14))
 	_trail.set_meta("grow", 0.0)
 	_place_trail()
 	var tw := _trail.create_tween()
@@ -1061,31 +1110,75 @@ func _glitter_trail() -> void:
 	tw.tween_callback(_trail.queue_free)
 
 
-## Deckend und hell: halbdurchsichtige oder additive Flächen wirken über dem gemalten Boden grau
-static func _trail_mat(col: Color, alpha: float) -> StandardMaterial3D:
-	return Fx.glow_mat(col, alpha)
+static func _trail_mesh(top: float, bottom: float, h: float, segments: int) -> Mesh:
+	var m := CylinderMesh.new()
+	m.top_radius = top
+	m.bottom_radius = bottom
+	m.height = h
+	m.radial_segments = segments
+	m.rings = 1
+	return m
 
 
-## Bahn auslegen: wächst von der Schnecke nach vorn, Edelsteine verteilt, ein Glanz läuft immer wieder entlang
+func _trail_part(n: Node3D, kind: String, u: float, dx: float, y: float, s: Vector3) -> void:
+	n.set_meta("kind", kind)
+	n.set_meta("u", u)
+	n.set_meta("dx", dx)
+	n.set_meta("y", y)
+	n.set_meta("s", s)
+	n.scale = s
+	_trail.add_child(n)
+
+
+## Kurzes Überschwingen beim Erscheinen
+static func _pop(p: float) -> float:
+	return p + 0.35 * sin(p * PI)
+
+
+## Bahn auslegen: wächst von der Schnecke nach vorn; Teile ploppen hinter der Front auf,
+## die Glanzwelle hebt Rauten und Splitter kurz an
 func _place_trail() -> void:
 	if not is_instance_valid(_trail):
 		return
 	var g: float = _trail.get_meta("grow", 1.0)
-	var span := (_trail_z1 - _trail_z0) * g
-	_trail.position = Vector3(_trail_x, 0.03, _trail_z0 + span * 0.5)
+	var span := _trail_z1 - _trail_z0
 	var t: float = boss._t
+	var wave := fmod(t * 0.8, 1.5) - 0.25
 	for c in _trail.get_children():
 		var n := c as Node3D
-		if n == null:
+		if n == null or not n.has_meta("kind"):
 			continue
-		if n.has_meta("u"):
-			var u: float = n.get_meta("u")
-			n.visible = u <= g
-			n.position = Vector3(n.get_meta("dx"), 0.18 + 0.07 * sin(t * 4.0 + u * 20.0), (u - 0.5) * span)
-			n.rotation.y = t * 3.0 + u * 7.0
-			n.scale = Vector3.ONE * (0.7 + 0.6 * absf(sin(t * 5.0 + u * 13.0)))
-		else:
-			n.scale.z = maxf(span, 0.05)
+		var kind: String = n.get_meta("kind")
+		var u: float = n.get_meta("u")
+		var s: Vector3 = n.get_meta("s")
+		var pos := Vector3(n.get_meta("dx"), n.get_meta("y"), u * span)
+		if kind == "rim":
+			pos.z = span * g * 0.5
+			n.scale = Vector3(s.x, s.y, maxf(span * g, 0.05))
+			n.position = pos
+			continue
+		if kind == "shine":
+			n.visible = wave > 0.0 and wave < g
+			pos.z = clampf(wave, 0.0, 1.0) * span
+			n.position = pos
+			continue
+		var pop := clampf((g - u) * 8.0, 0.0, 1.0)
+		n.visible = pop > 0.0
+		if not n.visible:
+			continue
+		var near := maxf(0.0, 1.0 - absf(u - wave) * 7.0)
+		var f := _pop(pop)
+		match kind:
+			"tile":
+				pos.y += 0.07 * near
+				n.scale = s * (f * (1.0 + 0.1 * near))
+			"shard":
+				n.scale = s * (f * (1.0 + 0.18 * near))
+			"gem":
+				pos.y += 0.1 * sin(t * 4.0 + u * 20.0) + 0.15 * near
+				n.rotation.y = t * 3.0 + u * 7.0
+				n.scale = s * (f * (0.85 + 0.3 * absf(sin(t * 5.0 + u * 13.0))))
+		n.position = pos
 
 
 ## Juwelenhaus: zieht sich 5 s ins Haus zurück (unverwundbar) und heilt 10 %
