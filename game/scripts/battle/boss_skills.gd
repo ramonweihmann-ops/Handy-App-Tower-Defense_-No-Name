@@ -1593,14 +1593,124 @@ func _release_hole() -> void:
 	_hit("schwarzes_loch")
 
 
-## Ereignishorizont: zieht alle Monster nach vorn, sie laufen danach schneller
+## Ereignishorizont: über dem Schlundwächter öffnet sich ein schwarzes Loch mit glühender Scheibe, Funken
+## stürzen hinein; dann kollabiert es, eine Schockwelle läuft über die Bahn und reißt alle Monster nach vorn
+## (Lichtschweif von alt nach neu). Danach tragen sie 5 s einen kreisenden Wirbelring und laufen schneller.
+const HORIZON_WIND := 0.9
+const HORIZON_COL := Color(0.62, 0.3, 1.0)
+const HORIZON_HOT := Color(1.0, 0.7, 0.95)
+
+
 func _event_horizon() -> void:
-	MonsterFx.portal(battle, boss.position + Vector3(0, 0, 1.0), Color(0.6, 0.25, 1.0), 1.6)
-	_push_all(PULL, Color(0.7, 0.4, 1.0))
+	var at := boss.aim_point() + Vector3(0, boss.size * 1.35, 0.2)
+	var hole := Node3D.new()
+	battle.add_child(hole)
+	hole.global_position = at
+	var core := Fx.sphere(0.55, Fx.glow_mat(Color(0.02, 0.0, 0.04)), 16, 8)
+	hole.add_child(core)
+	var photon := Fx.torus(0.55, 0.66, Fx.glow_mat(Color(1.0, 0.95, 1.0)))
+	photon.rotation.x = PI * 0.5
+	hole.add_child(photon)
+	var disks: Array[Node3D] = []
+	for k in 3:
+		var d := Node3D.new()
+		var ring := Fx.torus(0.7 + 0.32 * k, 0.86 + 0.36 * k, Fx.glow_mat([HORIZON_HOT, Color(0.85, 0.4, 1.0), HORIZON_COL][k]))
+		ring.scale.y = 0.25
+		d.add_child(ring)
+		d.rotation = Vector3(0.35 + 0.12 * k, 0.0, -0.2 + 0.2 * k)
+		hole.add_child(d)
+		disks.append(d)
+	Fx.over_wall(hole)
+	hole.scale = Vector3.ONE * 0.05
+	var tw := hole.create_tween()
+	tw.tween_property(hole, "scale", Vector3.ONE * 1.4, HORIZON_WIND).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(hole, "scale", Vector3.ONE * 0.2, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(hole, "scale", Vector3.ONE * 1.8, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.9)
+	tw.tween_property(hole, "scale", Vector3.ZERO, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.tween_callback(hole.queue_free)
+	# Scheiben drehen sich, Funken stürzen spiralförmig hinein
+	var spin := hole.create_tween().set_loops(int((HORIZON_WIND + 1.8) / 0.1))
+	spin.tween_callback(func() -> void:
+		for i in disks.size():
+			disks[i].rotate_object_local(Vector3.UP, 0.5 + 0.25 * i)
+		var a := randf() * TAU
+		var from := at + Vector3(cos(a) * 3.2, randf_range(-1.0, 1.2), sin(a) * 1.6)
+		MonsterFx.stream(battle, from, at, [HORIZON_COL, HORIZON_HOT, Color(1, 1, 1)][randi() % 3], 0.25, 0.35, Callable())).set_delay(0.1)
+	_after(HORIZON_WIND, _horizon_burst.bind(at))
+	_hit("ereignishorizont")
+
+
+## Der Kollaps: Lichtblitz, zwei Schockringe über die ganze Bahn, Sog auf alle Monster
+func _horizon_burst(at: Vector3) -> void:
+	Fx.flash(battle, at, HORIZON_HOT, 5.0, 0.35)
+	battle.add_shake(0.5)
+	MonsterFx.portal(battle, boss.position + Vector3(0, 0, 1.0), HORIZON_COL, 1.8)
+	for k in 2:
+		var ring := Fx.torus(0.93, 1.0, Fx.glow_mat(HORIZON_HOT if k == 0 else HORIZON_COL))
+		battle.add_child(ring)
+		ring.global_position = Vector3(boss.position.x, 0.12, boss.position.z)
+		ring.scale = Vector3(0.5, 0.15, 0.5)
+		Fx.over_wall(ring)
+		var rt := ring.create_tween()
+		rt.tween_interval(0.12 * k)
+		rt.tween_property(ring, "scale", Vector3(16.0, 0.15, 16.0), 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		rt.parallel().tween_property(ring, "scale:y", 0.01, 0.5).set_delay(0.5)
+		rt.tween_callback(ring.queue_free)
+	var olds := {}
 	for e in _others():
+		olds[e] = e.position
+	_push_all(PULL, Color(0.7, 0.4, 1.0))
+	for e: Enemy in olds:
+		if not is_instance_valid(e):
+			continue
+		var a: Vector3 = olds[e]
+		if e.position.z - a.z > 0.2:
+			_horizon_streak(a, e.position, e.radius())
+		_horizon_aura(e)
 		e.boost = maxf(e.boost, HORIZON_BOOST)
 		e.boost_t = maxf(e.boost_t, CRY_T)
-	_hit("ereignishorizont")
+
+
+## Lichtschweif vom alten zum neuen Platz eines Monsters
+func _horizon_streak(a: Vector3, b: Vector3, r: float) -> void:
+	var st := Node3D.new()
+	battle.add_child(st)
+	st.global_position = (a + b) * 0.5 + Vector3(0, r * 0.8, 0)
+	var len_z := b.z - a.z
+	for k in 2:
+		var bar := Fx.box(Vector3(r * (0.7 if k == 0 else 0.3), r * (0.5 if k == 0 else 0.25), len_z), Fx.glow_mat(HORIZON_COL if k == 0 else HORIZON_HOT))
+		st.add_child(bar)
+	Fx.over_wall(st)
+	var tw := st.create_tween()
+	tw.tween_property(st, "scale", Vector3(0.0, 0.0, 1.0), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(st.queue_free)
+
+
+## Wirbelring am Monster, solange der Schub hält: zwei gegenläufige Ringe, die pulsieren
+func _horizon_aura(e: Enemy) -> void:
+	var old := e.get_node_or_null("horizon_aura")
+	if old != null:
+		old.free()
+	var aura := Node3D.new()
+	aura.name = "horizon_aura"
+	e.add_child(aura)
+	var r := e.radius()
+	for k in 2:
+		var ring := Fx.torus(r * (0.95 + 0.35 * k), r * (1.18 + 0.35 * k), Fx.glow_mat(Color(0.75, 0.4, 1.0) if k == 0 else HORIZON_HOT))
+		ring.position.y = 0.08 + 0.12 * k
+		ring.scale.y = 0.6
+		aura.add_child(ring)
+	var steps := int(CRY_T / 0.05)
+	var tw := aura.create_tween().set_loops(steps)
+	tw.tween_callback(func() -> void:
+		aura.get_child(0).rotation.y += 0.35
+		aura.get_child(1).rotation.y -= 0.5
+		aura.scale = Vector3.ONE * (1.0 + 0.08 * sin(Time.get_ticks_msec() * 0.012))).set_delay(0.05)
+	var end := aura.create_tween()
+	end.tween_interval(CRY_T - 0.3)
+	end.tween_property(aura, "scale", Vector3.ZERO, 0.3)
+	end.tween_callback(aura.queue_free)
 
 
 ## Sternenfresser: verschlingt die drei nächsten Monster und heilt sich mit ihrem Leben
