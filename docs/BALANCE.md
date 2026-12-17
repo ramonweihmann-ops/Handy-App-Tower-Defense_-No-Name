@@ -1,6 +1,6 @@
 # Balance-Bericht
 
-Neuere Läufe: `docs/BALANCE_LAUF_2026-12-01.md` (Level 21–160 mit Premium-Helden) und `docs/BALANCE_LAUF_2026-12-08.md` (alle Boss-Level,
+Neuere Läufe: `docs/BALANCE_LAUF_2026-12-17.md` (nach Paket 2: Monster-Eigenschaften und Boss-Fähigkeiten), `docs/BALANCE_LAUF_2026-12-01.md` (Level 21–160 mit Premium-Helden) und `docs/BALANCE_LAUF_2026-12-08.md` (alle Boss-Level,
 Bosse 130–155 nachgestimmt). Die Tabellen hier zeigen den Stand vom 02.11.
 
 Stand 02.11.2026 · nach Plasma-Erzeuger, Energiekern und höchstens 3 Helden neu abgestimmt.
