@@ -81,7 +81,7 @@ Sprachen der Stufe 1: de (Quelle), en (Rückfall für alle), fr, es, it, pt_BR, 
 Bleiben in allen Sprachen gleich: Dusty Jo, Iska, Brocken, Volta, Kalle, Lynx, Fritzi, Pip, Rollo, Nova, Lilli, Nerd,
 Biker, Jaspa, Mister Smoking, Bello.
 
-Angepasst (Vorschlag, **offen**): „Käpt'n Margot“ → „Cap'n Margot“ (en), sonst je Sprache der übliche Kapitänstitel;
+Angepasst (freigegeben am 18.12.2026): „Käpt'n Margot“ → „Cap'n Margot“ (en), sonst je Sprache der übliche Kapitänstitel;
 „Fünkchen“ → „Sparky“ (en), weil „ü“ und die Verkleinerung im Ausland nicht trägt.
 
 ## Stand (18.12.2026)
@@ -94,9 +94,8 @@ Angepasst (Vorschlag, **offen**): „Käpt'n Margot“ → „Cap'n Margot“ (e
   polnische und türkische Buchstaben (ś ź ż ć ń ą ę ğ ş İ). Vor Polnisch/Türkisch: Fredoka in voller Fassung
   (Latin Extended) einbinden oder für diese Sprachen auf Nunito ausweichen (Godot: Ersatzschrift `fallbacks`).
 - **Vor dem Umschalten im Code anpassen** (Funde beim Übersetzen, 18.12.):
-  - `battle_hud.gd` (um Zeile 100–107) prüft Beschriftungen mit `begins_with("Reparatur")` – nach der Übersetzung
-    greift das nicht mehr; auf eine Kennung statt Text umstellen.
-  - `save_game.gd` (um Zeile 1681) vergleicht den Spielernamen mit dem deutschen Standard „Kommandant“.
+  - Geprüft und unkritisch: `battle_hud.gd` vergleicht „Reparatur“ mit dem Knopfnamen aus dem Layout, `save_game.gd`
+    „Kommandant“ mit dem gespeicherten Namen – beides sind Daten, nicht der angezeigte Text.
   - Monsternamen mit gleicher Ein- und Mehrzahl („Krabbler“, „Steinritter“ …) haben nur einen Schlüssel; die
     Wellenvorschau „%d %s“ zeigt englisch dann die Einzahl („3 Magma Smasher“). Besser getrennte Texte für Mehrzahl.
   - Vorsilben der Welten („Frost-“, „Himmels-“ …) werden im Code an den Monsternamen gehängt; englisch mit
