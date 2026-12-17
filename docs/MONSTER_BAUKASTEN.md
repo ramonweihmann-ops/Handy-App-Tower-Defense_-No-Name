@@ -551,6 +551,12 @@ Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **
 ## Merkzettel für später (16.12.2026)
 
 - **Welten 25/27/29 haben dieselben Monster und denselben Boss wie die jeweils folgende Welt** (25 = 26 Mondruinen/Geisterhallen, 27 = 28 Tempelschlucht/Goldenes Heiligtum, 29 = 30 Trümmerfeld/Schlund). Idee: In 25, 27 und 29 einen **„Kinderboss“** bauen, also eine kleinere, schwächere Form des Bosses der folgenden Welt, dazu einige andere Monster-Varianten. Hängt vom Meshy-Budget ab; später entscheiden.
+- **Entschieden 17.12.2026** (Planungsseite „Kinderbosse und neue Monster · Welten 25, 27, 29“ freigegeben):
+  - Welt 25: Kinderboss **Mondgeistchen** (Mondsegen 5 %, Wutphase: 3 zuletzt besiegte Monster kehren zurück) + Kerzenwicht (Explodierer · Brand · Normal), Mondmotte (Normal · Störung · Fliegend), Wasserspeier (Springer · Nahkampf · Schale).
+  - Welt 27: Kinderboss **Tempelkolösschen** (Steinhaut 2 s + Beben 0,75 s, Wutphase: 1 Steinwächter) + Goldmünzling (Flitzer · Nahkampf · Teilung), Sphinxkätzchen (Anführer · Nahkampf · Normal), Fackelwächter (Normal · Brand · Rüstung).
+  - Welt 29: Kinderboss **Schlundwächterchen** (Schwarzes Löchlein 1,5 s, halbe Welle; Wutphase: zieht Monster nach vorn, ohne Tempo) + Kometling (Explodierer · Nahkampf · Normal, schlägt an der Mauer ein und zerplatzt in Eissplitter), Trümmerkrabbe (Ansturm · Nahkampf · Schale), Sternenstaub-Golem (Heiler · Nahkampf · Schwamm).
+  - Kinderbosse etwa 60 % Leben und 70 % Größe des großen Bosses. Welten 26/28/30 bleiben unverändert.
+  - ChatGPT-Auftrag: `Vorlage_Raw/Kinderbosse_v1/AUFTRAG_FUER_CHATGPT.md`. Meshy etwa 360 Credits für 12 Figuren, erst nach Freigabe von Menge und Reihenfolge.
 
 ## Meshy-Budget
 
