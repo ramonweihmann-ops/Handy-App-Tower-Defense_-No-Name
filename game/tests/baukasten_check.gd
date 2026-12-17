@@ -14,6 +14,8 @@ var span := "5-32"
 var rec_dir := ""
 var rec_from := GROUP_A
 var rec_to := 21.0
+## Nur ein Monster der Welt auftreten lassen (--baukasten-only=<0|1|2>, für einen Clip je Monster); -1 = alle drei
+var only := -1
 ## Wann eine Eigenschaft zum ersten Mal auftritt (Ausgabe „BK-SEEN welt zeit schlüssel“, für die Monster-Clips)
 var _known := {}
 var _rec_n := 0
@@ -82,12 +84,16 @@ func _process(delta: float) -> void:
 		# Gruppe A kurz vor der Mauer (Mauer-Eigenschaften, Ansturm, Abwurf); vorher klingen Feuer und Felder
 		# der vorigen Welt ab
 		for i in 3:
+			if only >= 0 and i != only:
+				continue
 			var e := b.spawn_enemy(_kinds[i], Vector3(-1.4 + 1.4 * i, 0, Battle.FENCE_Z - 6.0 * b.z_scale), _ll)
 			e.damage_taken = 0.0   # bis zum Aufräumen unverwundbar (Reste von Feuer und Feldern der vorigen Welt)
 	if _t >= GROUP_B and _t - delta < GROUP_B:
 		# Gruppe B am Eingang wie in einer Welle (Schwärme mit Begleitern, Gräber, Portal, Nebel, Dieb), dicht
 		# beieinander
 		for i in 3:
+			if only >= 0 and i != only:
+				continue
 			var swarm: bool = MonsterTraits.for_enemy(_ll, _kinds[i]).get("role", "") == "schwarm"
 			var e := b.spawn_enemy(_kinds[i], Vector3.INF if swarm else Vector3(-1.2 + 1.2 * i, 0, b.spawn_z() + 1.0 + 0.5 * i), _ll)
 			e.damage_taken = 0.0

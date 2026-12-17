@@ -385,6 +385,8 @@ func _parse_args() -> void:
 						var win := fr.get_slice(":", 1)
 						bc.set("rec_from", float(win.get_slice("-", 0)))
 						bc.set("rec_to", float(win.get_slice("-", 1)))
+				elif a2.begins_with("--baukasten-only="):
+					bc.set("only", int(a2.get_slice("=", 1)))
 			add_child.call_deferred(bc)
 		elif arg.begins_with("--boss-check"):
 			var bk: Node = load("res://tests/boss_check.gd").new()
