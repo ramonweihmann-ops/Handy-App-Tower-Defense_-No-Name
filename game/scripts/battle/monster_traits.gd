@@ -15,6 +15,7 @@ class_name MonsterTraits
 ##           wiederkehr (steht einmal mit halbem Leben wieder auf), flug (schwebt über Bodenflächen)
 ## Weitere Schlüssel: every (nur jedes n-te), carry/brood/throw/split (welches Monster), swarm_n/swarm_share,
 ## armor (feste Rüstung statt der Grundrüstung), split_n (wie oft es sich teilt), stun (Dauer bei Blitz)
+## burst: eis (Explodierer zerplatzt zusätzlich in Eissplitter, nur Aussehen)
 
 ## Welt (0 = Welt 1) → Gegnerart oder Stärke → Eigenschaften. Die Gegnerart geht vor (Welt 10 hat zwei mittlere).
 const WORLD := {
@@ -158,11 +159,12 @@ const WORLD := {
 		"mittel": {"role": "graeber"},
 		"stark": {"life": "schwamm"},
 	},
-	# Welt 25 · Mondruinen
+	# Welt 25 · Mondruinen (seit 17.12.2026 eigene Monster und Kinderboss, docs/MONSTER_BAUKASTEN.md):
+	# Kerzenwicht, Mondmotte, Wasserspeier
 	24: {
-		"leicht": {"life": "phase"},
-		"mittel": {"role": "heiler", "life": "flug"},
-		"stark": {"life": "wiederkehr"},
+		"leicht": {"role": "explodierer", "dmg": "feuer"},
+		"mittel": {"dmg": "stoerung", "life": "flug"},
+		"stark": {"role": "springer", "life": "schale"},
 	},
 	# Welt 26 · Geisterhallen
 	25: {
@@ -170,11 +172,11 @@ const WORLD := {
 		"mittel": {"role": "heiler", "dmg": "fluch", "life": "flug"},
 		"stark": {"role": "beschuetzer"},
 	},
-	# Welt 27 · Tempelschlucht
+	# Welt 27 · Tempelschlucht (seit 17.12.2026): Goldmünzling, Sphinxkätzchen, Fackelwächter
 	26: {
-		"leicht": {"role": "schwarm", "swarm_n": 6, "swarm_share": 0.25},
-		"mittel": {"dmg": "fluch", "life": "flug"},
-		"stark": {"life": "schale"},
+		"leicht": {"role": "flitzer", "life": "teilung", "split_n": 1},
+		"mittel": {"role": "anfuehrer"},
+		"stark": {"dmg": "feuer", "life": "ruestung"},
 	},
 	# Welt 28 · Goldenes Heiligtum
 	27: {
@@ -182,11 +184,11 @@ const WORLD := {
 		"mittel": {"role": "schuetze", "dmg": "fluch", "life": "flug"},
 		"stark": {"role": "beschuetzer", "life": "schale"},
 	},
-	# Welt 29 · Trümmerfeld
+	# Welt 29 · Trümmerfeld (seit 17.12.2026): Kometling, Trümmerkrabbe, Sternenstaub-Golem
 	28: {
-		"leicht": {"life": "teilung", "split_n": 1},
-		"mittel": {"life": "phase"},
-		"stark": {"role": "koeder", "life": "schild"},
+		"leicht": {"role": "explodierer", "burst": "eis"},
+		"mittel": {"role": "ansturm", "life": "schale"},
+		"stark": {"role": "heiler", "life": "schwamm"},
 	},
 	# Welt 30 · Schlund des Schwarzen Lochs
 	29: {
@@ -234,11 +236,12 @@ const BOSS := {
 	21: {"main": ["schlafgesang", "Schlafgesang"], "wut": ["nachtflug", "Nachtflug"]},
 	22: {"main": ["sporenflug", "Sporenflug"], "wut": ["pilzkrone", "Pilzkrone"]},
 	23: {"main": ["sporenstampfer", "Sporenstampfer"], "wut": ["riesenwuchs", "Riesenwuchs"]},
-	24: {"main": ["mondsegen", "Mondsegen"], "wut": ["spukheer", "Spukheer"]},
+	# Kinderbosse (17.12.2026): Mondgeistchen, Tempelkolösschen, Schlundwächterchen
+	24: {"main": ["mondsegen_klein", "Kleiner Mondsegen"], "wut": ["spukchen", "Spukchen"]},
 	25: {"main": ["mondsegen", "Mondsegen"], "wut": ["spukheer", "Spukheer"]},
-	26: {"main": ["steinhaut", "Steinhaut"], "wut": ["tempelwaechter", "Tempelwächter"]},
+	26: {"main": ["steinhaut_klein", "Steinhaut"], "wut": ["tempelwache", "Tempelwache"]},
 	27: {"main": ["steinhaut", "Steinhaut"], "wut": ["tempelfluch", "Tempelfluch"]},
-	28: {"main": ["schwarzes_loch", "Schwarzes Loch"], "wut": ["ereignishorizont", "Ereignishorizont"]},
+	28: {"main": ["schwarzes_loechlein", "Schwarzes Löchlein"], "wut": ["mini_horizont", "Mini-Horizont"]},
 	29: {"main": ["schwarzes_loch", "Schwarzes Loch"], "wut": ["sternenfresser", "Sternenfresser"]},
 	30: {"main": ["giftspucke", "Giftspucke"], "wut": ["eier_legen", "Eier legen"]},
 	31: {"main": ["hypnose", "Hypnose"], "wut": ["spiegelbilder", "Spiegelbilder"]},

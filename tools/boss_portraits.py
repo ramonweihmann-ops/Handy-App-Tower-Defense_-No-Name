@@ -28,8 +28,10 @@ LOOK_FRAME = {'bosse/schleimmutter_krone': (1.0, 1.0, 0.07), 'bosse/zombie_kolos
               'bosse/sturm_wolke': (1.0, 0.75), 'bosse/schrott_koloss': (0.55, 0.55), 'bosse/fabrik_mutter': (1.0, 0.75),
               'bosse/pilz_riese': (0.5, 0.55), 'bosse/schlangen_koenigin': (0.6, 0.6), 'bosse/donner_riese': (0.55, 0.6),
               'bosse/greifen_waechter': (0.5, 0.5), 'bosse/wolken_eule': (0.95, 0.85), 'bosse/pilz_koenigin': (0.75, 0.85, 0.25, 0), 'bosse/schlangen_zauberin': (0.5, 0.5),
-              'bosse/mond_geist': (0.42, 0.42, 0.13, 0, 'kampf'), 'bosse/tempel_koloss': (0.3, 0.3, 0.04, 0, 'kampf'),
-              'bosse/schlund_waechter': (0.46, 0.5, 0, 0, 'kampf')}
+              'bosse/mond_geist': (0.42, 0.42, 0.13, 0, 'kampf'), 'bosse/tempel_koloss': (0.6, 0.6, -0.03, 0, 'kampf'),
+              'bosse/schlund_waechter': (0.46, 0.5, 0, 0, 'kampf'),
+              # Kinderbosse der Welten 25/27/29 (17.12.2026): ganzer Kopf mit Schmuck
+              'bosse/mondgeistchen': (0.8, 0.8), 'bosse/tempelkoloesschen': (1.15, 1.15, -0.14, 0.01), 'bosse/schlundwaechterchen': (0.8, 0.8)}
 D = 171
 
 

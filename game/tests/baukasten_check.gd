@@ -53,11 +53,11 @@ const NEED := {
 	22: ["anfuehrer", "schuss", "schale_zerbrochen"],
 	23: ["explodiert", "brueter", "selbstheilung"],
 	24: ["schwarm", "gift", "graeber", "schwamm"],
-	25: ["phase", "heiler", "wiederkehr"],
+	25: ["explodiert_an_mauer", "stoerung", "sprung", "schale_zerbrochen"],   # Kinderboss-Welt seit 17.12.2026
 	26: ["schwarm", "fluch", "beschuetzer", "wiederkehr"],
-	27: ["schwarm", "fluch", "schale_zerbrochen"],
+	27: ["teilung", "anfuehrer"],
 	28: ["schwarm", "fluch", "schuss", "beschuetzer"],
-	29: ["teilung", "phase", "koeder", "schild_zerbrochen"],
+	29: ["explodiert_an_mauer", "ansturm", "schale_zerbrochen", "heiler", "schwamm"],
 	30: ["teilung", "portal", "koeder"],
 	31: ["schwarm", "gift", "schuss", "wiederkehr", "haeutung"],
 	32: ["explodiert", "beschuetzer", "wueterich"],
@@ -97,6 +97,9 @@ func _process(delta: float) -> void:
 			var swarm: bool = MonsterTraits.for_enemy(_ll, _kinds[i]).get("role", "") == "schwarm"
 			var e := b.spawn_enemy(_kinds[i], Vector3.INF if swarm else Vector3(-1.2 + 1.2 * i, 0, b.spawn_z() + 1.0 + 0.5 * i), _ll)
 			e.damage_taken = 0.0
+			if e.role() == "portal":
+				# erster Sprung sicher vor dem Beschuss (sonst zufällig 2,5–3,5 s: manchmal schon vorher erwischt)
+				e._role_cd = minf(e._role_cd, 1.0)
 	if _t >= HURT and _t - delta < HURT:
 		# alle Monster angeschlagen, wie von einer Explosion (Heiler, Brüter, Selbstheilung, Schwamm)
 		b.soak_hit = true

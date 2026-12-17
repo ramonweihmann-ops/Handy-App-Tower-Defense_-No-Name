@@ -76,7 +76,7 @@ func setup(boss_: Enemy, battle_: Battle, def: Dictionary, level: int) -> void:
 	main_name = str(def["main"][1])
 	wut_id = str(def["wut"][0])
 	wut_name = str(def["wut"][1])
-	if wut_id == "spukheer":
+	if wut_id in ["spukheer", "spukchen"]:
 		battle.enemy_killed.connect(_on_killed)
 
 
@@ -266,9 +266,18 @@ func _use(id: String, title: String) -> void:
 			_moon_blessing(world == 25)
 		"spukheer":
 			_ghost_army()
+		# Kinderbosse (Welten 25, 27, 29; 17.12.2026): abgeschwächte Fassungen der großen Bosse
+		"mondsegen_klein":
+			_moon_blessing(false, MOON_HEAL_KID, "mondsegen_klein")
+		"spukchen":
+			_ghost_army(GHOST_KID, 2, "spukchen")
 		# Planet 14: Tempelwelt
 		"steinhaut":
 			_stone_skin()
+		"steinhaut_klein":
+			_stone_skin(STONE_T_KID, STONE_STUN_KID, "steinhaut_klein")
+		"tempelwache":
+			_summon("panzerkaefer", 1, Color(0.95, 0.62, 0.3))
 		"tempelwaechter":
 			_summon("panzerkaefer", 2, Color(0.75, 0.68, 0.5))
 		"tempelfluch":
@@ -278,6 +287,10 @@ func _use(id: String, title: String) -> void:
 			_black_hole()
 		"ereignishorizont":
 			_event_horizon()
+		"schwarzes_loechlein":
+			_black_hole(HOLE_T_KID, HOLE_SHARE_KID)
+		"mini_horizont":
+			_event_horizon(false)
 		"sternenfresser":
 			_star_eater()
 		# Planet 16: Schlangenhöhle
@@ -1461,14 +1474,16 @@ func _grow() -> void:
 # --- Planet 13: Mondwelt (Mondgeist) -----------------------------------------------
 
 const MOON_HEAL := 0.1
+const MOON_HEAL_KID := 0.05   # Mondgeistchen (Kinderboss Welt 25)
 const MOON_SHIELD := 0.2
 const MOON_SHIELD_T := 3.0
 const GHOST_BACK := 10.0
 const GHOST_MAX := 6
+const GHOST_KID := 3          # Spukchen: die drei zuletzt besiegten Monster
 
 
 ## Mondsegen: ein Mondstrahl fällt herab, alle Monster heilen 10 % (Welt 26: dazu ein Schild für 3 s)
-func _moon_blessing(shield: bool) -> void:
+func _moon_blessing(shield: bool, heal := MOON_HEAL, id := "mondsegen") -> void:
 	var col := Color(0.85, 0.9, 1.0)
 	var beam := Fx.cylinder(0.9, 1.3, 14.0, Fx.glow_mat(col, 0.35), 16)
 	battle.add_child(beam)
@@ -1477,21 +1492,22 @@ func _moon_blessing(shield: bool) -> void:
 	var tw := beam.create_tween()
 	tw.tween_property(beam, "scale", Vector3(0.05, 1.0, 0.05), 0.9).from(Vector3(1.0, 1.0, 1.0))
 	tw.tween_callback(beam.queue_free)
-	_heal(boss, MOON_HEAL)
+	_heal(boss, heal)
 	for e in _others():
-		_heal(e, MOON_HEAL)
+		_heal(e, heal)
 		if shield:
 			e.give_guard(e.max_hp * MOON_SHIELD, MOON_SHIELD_T)
 	MonsterFx.ring(battle, boss.position, 3.4, col)
-	_hit("mondsegen")
+	_hit(id)
 
 
-## Spukheer: Geisterlein, die in den letzten 10 s gefallen sind, steigen wieder auf
-func _ghost_army() -> void:
+## Spukheer: Geisterlein, die in den letzten 10 s gefallen sind, steigen wieder auf (Spukchen: höchstens drei,
+## sonst zwei aus dem Boden)
+func _ghost_army(most := GHOST_MAX, none := 3, id := "spukheer") -> void:
 	var n := 0
 	for i in range(_deaths.size() - 1, -1, -1):
 		var d: Array = _deaths[i]
-		if _clock - float(d[0]) > GHOST_BACK or n >= GHOST_MAX:
+		if _clock - float(d[0]) > GHOST_BACK or n >= most:
 			break
 		var p: Vector3 = d[2]
 		p.y = 0.0
@@ -1502,22 +1518,24 @@ func _ghost_army() -> void:
 	_deaths.clear()
 	if n == 0:
 		# niemand gefallen: drei Geisterlein steigen aus dem Boden
-		_summon(str(boss.data.get("minion", "krabbler")), 3, Color(0.85, 0.85, 1.0))
-	_hit("spukheer")
+		_summon(str(boss.data.get("minion", "krabbler")), none, Color(0.85, 0.85, 1.0))
+	_hit(id)
 
 
 # --- Planet 14: Tempelwelt (Tempelkoloss) ------------------------------------------
 
 const STONE_T := 3.0
 const STONE_STUN := 1.5
+const STONE_T_KID := 2.0      # Tempelkolösschen (Kinderboss Welt 27)
+const STONE_STUN_KID := 0.75
 const CURSE_LOCK := 5.0
 
 
 ## Steinhaut + Beben: 3 s aus Stein (kaum Schaden), dann stampft er – alle Helden 1,5 s betäubt
-func _stone_skin() -> void:
-	_skin(STONE_T, 0.2, Color(0.75, 0.7, 0.6))
-	_after(STONE_T - WARN, func() -> void:
-		WarnRing.spawn(battle, boss.position, 2.8, WARN, Color(1.0, 0.6, 0.25), func() -> void:
+func _stone_skin(t := STONE_T, stun := STONE_STUN, id := "beben") -> void:
+	_skin(t, 0.2, Color(0.75, 0.7, 0.6))
+	_after(t - WARN, func() -> void:
+		WarnRing.spawn(battle, boss.position, 2.8 if t >= STONE_T else 2.2, WARN, Color(1.0, 0.6, 0.25), func() -> void:
 			if not _alive():
 				return
 			battle.add_shake(1.0)
@@ -1525,9 +1543,9 @@ func _stone_skin() -> void:
 			MonsterFx.puff(battle, boss.position, Color(0.7, 0.62, 0.5), 2.2, true)
 			MonsterFx.ring(battle, boss.position, 3.4, Color(1.0, 0.6, 0.25))
 			for h in _heroes():
-				if h.stun(STONE_STUN):
+				if h.stun(stun):
 					MonsterTraits.note("held_betaeubt")
-			_hit("beben")))
+			_hit(id)))
 
 
 ## Tempelfluch: violette Runen über allen Helden, ihre Superfähigkeit lädt 5 s lang nicht
@@ -1550,12 +1568,16 @@ const HOLE_BACK := 0.15
 const HOLE_MAX_SECS := 6.0
 const PULL := 2.0
 const HORIZON_BOOST := 0.3
+const HOLE_T_KID := 1.5       # Schlundwächterchen (Kinderboss Welt 29): kürzer, nur die Hälfte geht an die Mauer
+const HOLE_SHARE_KID := 0.5
+var _hole_share := 1.0
 const EAT_N := 3
 
 
 ## Schwarzes Loch: 3 s lang verschluckt er alle Schüsse, danach rollen sie als Welle auf die Mauer zu
-func _black_hole() -> void:
-	_hole_t = HOLE_T
+func _black_hole(t := HOLE_T, share := 1.0) -> void:
+	_hole_t = t
+	_hole_share = share
 	boss.absorb = true
 	boss.absorbed = 0.0
 	if not is_instance_valid(_hole):
@@ -1579,7 +1601,7 @@ func _release_hole() -> void:
 	boss.absorb = false
 	if is_instance_valid(_hole):
 		_hole.visible = false
-	var dmg := clampf(boss.absorbed * HOLE_BACK, boss.dps, boss.dps * HOLE_MAX_SECS)
+	var dmg := clampf(boss.absorbed * HOLE_BACK, boss.dps, boss.dps * HOLE_MAX_SECS) * _hole_share
 	var b := battle
 	Fx.flash(b, boss.aim_point(), Color(0.7, 0.35, 1.0), 4.0, 0.35)
 	for k in 5:
@@ -1590,7 +1612,7 @@ func _release_hole() -> void:
 				MonsterFx.puff(b, to, Color(0.6, 0.3, 1.0), 0.6, false))
 	if boss.absorbed > 0.0:
 		MonsterTraits.note("schuesse_verschluckt")
-	_hit("schwarzes_loch")
+	_hit("schwarzes_loch" if _hole_share >= 1.0 else "schwarzes_loechlein")
 
 
 ## Ereignishorizont: über dem Schlundwächter öffnet sich ein schwarzes Loch mit glühender Scheibe, Funken
@@ -1601,7 +1623,7 @@ const HORIZON_COL := Color(0.62, 0.3, 1.0)
 const HORIZON_HOT := Color(1.0, 0.7, 0.95)
 
 
-func _event_horizon() -> void:
+func _event_horizon(boost := true) -> void:
 	var at := boss.aim_point() + Vector3(0, boss.size * 1.35, 0.2)
 	var hole := Node3D.new()
 	battle.add_child(hole)
@@ -1637,12 +1659,12 @@ func _event_horizon() -> void:
 		var a := randf() * TAU
 		var from := at + Vector3(cos(a) * 3.2, randf_range(-1.0, 1.2), sin(a) * 1.6)
 		MonsterFx.stream(battle, from, at, [HORIZON_COL, HORIZON_HOT, Color(1, 1, 1)][randi() % 3], 0.25, 0.35, Callable())).set_delay(0.1)
-	_after(HORIZON_WIND, _horizon_burst.bind(at))
-	_hit("ereignishorizont")
+	_after(HORIZON_WIND, _horizon_burst.bind(at, boost))
+	_hit("ereignishorizont" if boost else "mini_horizont")
 
 
 ## Der Kollaps: Lichtblitz, zwei Schockringe über die ganze Bahn, Sog auf alle Monster
-func _horizon_burst(at: Vector3) -> void:
+func _horizon_burst(at: Vector3, boost := true) -> void:
 	Fx.flash(battle, at, HORIZON_HOT, 5.0, 0.35)
 	battle.add_shake(0.5)
 	MonsterFx.portal(battle, boss.position + Vector3(0, 0, 1.0), HORIZON_COL, 1.8)
@@ -1667,6 +1689,8 @@ func _horizon_burst(at: Vector3) -> void:
 		var a: Vector3 = olds[e]
 		if e.position.z - a.z > 0.2:
 			_horizon_streak(a, e.position, e.radius())
+		if not boost:
+			continue   # Mini-Horizont: nur der Sog, kein Schub
 		_horizon_aura(e)
 		e.boost = maxf(e.boost, HORIZON_BOOST)
 		e.boost_t = maxf(e.boost_t, CRY_T)

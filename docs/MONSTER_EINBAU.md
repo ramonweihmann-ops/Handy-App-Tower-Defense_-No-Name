@@ -330,3 +330,32 @@ Neu mit Meshy aus den Vorlagen `Vorlage_Raw/Monster_Neu_v2/entwurf/` (je vorn, l
 - Porträts Welt 2, 3, 4, 10, 22 neu (`NUR=2,3,4,10,22 python3 tools/boss_portraits.py`); Zombie-Koloss mit weiterem
   Ausschnitt (0,68), damit er das Logo nicht ganz füllt (Wunsch des Nutzers).
 - Im Kampfbild wirkt ein Boss während Dauerbeschuss heller: Das ist das Treffer-Aufblitzen, nicht das Material.
+
+## Kinderbosse und neue Monster, Welten 25/27/29 (17.12.2026)
+
+Bisher hatten die Welten 25/27/29 dieselben Monster und denselben Boss wie die jeweils folgende Welt. Seit 17.12.2026
+haben sie eigene Monster und einen **Kinderboss** (kleinere Form des großen Bosses, 60 % Leben über
+`"boss_hp": 0.6` in `GameData.WORLDS`, nur im Abenteuer; `GameData.world_boss_hp`). Entwürfe von ChatGPT, Modelle
+von Meshy (`Vorlage_Raw/Kinderbosse_v1/`), Skelette und Bewegungen: `Vorlage_Raw/Kinderbosse_v1/bau/LIESMICH_CLAUDE.md`.
+
+| Welt | Kinderboss | leicht | mittel | stark |
+|---|---|---|---|---|
+| 25 Mondruinen | Mondgeistchen (h 2,3) | Kerzenwicht (1,0) | Mondmotte (1,1, fliegt) | Wasserspeier (1,8) |
+| 27 Tempelschlucht | Tempelkolösschen (2,4) | Goldmünzling (0,95) | Sphinxkätzchen (1,25) | Fackelwächter (1,9) |
+| 29 Trümmerfeld | Schlundwächterchen (2,45) | Kometling (0,95, fliegt) | Trümmerkrabbe (1,15) | Sternenstaub-Golem (2,0) |
+
+- Dateien: `enemies_v2/bosse/<id>.glb` (Kinderbosse, 10 080 Dreiecke), `enemies_v2/monster/<id>.glb` (5 000 / 7 000 /
+  9 000). Godot packt die Textur als `<id>_Image_0.png` aus; `tools/app_groesse.py setzen` begrenzt Monster auf 512.
+  Achtung: `setzen` stellte dabei auch App-Icon und Kopfleiste um – diese Änderungen nicht übernehmen.
+- **Leuchten:** Flamme (Kerzenwicht), Fackel (Fackelwächter) und Schweif (Kometling) bekommen im Spiel einen Leuchtkern
+  mit Schein und Flackern: Knochen „Leuchten“ (`tools/monsters/leuchtknochen.py`), `glow` in `Models.LOOK_DATA`,
+  `Models.add_glow`.
+- Eigenschaften und Kinderboss-Fähigkeiten: `MonsterTraits.WORLD`/`BOSS` 24, 26, 28 (0-basiert), `BossSkills`
+  (`mondsegen_klein`, `spukchen`, `steinhaut_klein`, `tempelwache`, `schwarzes_loechlein`, `mini_horizont`).
+  Kometling zerplatzt an der Mauer in Eissplitter (`burst: eis`).
+- Namen der Level 121–125, 131–135, 141–145 an die neuen Monster angepasst; Boss-Level heißen „Das Mondgeistchen“,
+  „Das Tempelkolösschen“, „Das Schlundwächterchen“.
+- Porträts Welt 25, 27, 29 neu; Welt 28 (Tempelkoloss) weiter herausgezoomt, damit Krone, Gesicht und Schultern zu sehen
+  sind (Wunsch des Nutzers, `NUR=25,27,28,29 python3 tools/boss_portraits.py`).
+- Geprüft: `scripts/test.sh` (Baukasten-Prüfung W25/27/29 auf die neuen Eigenschaften umgestellt), Kampfbilder der
+  Level 121, 125, 131, 135, 141, 145.

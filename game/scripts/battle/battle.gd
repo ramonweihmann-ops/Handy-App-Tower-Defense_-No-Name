@@ -574,7 +574,7 @@ func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1, swarm_membe
 			"survival":
 				hp *= GameData.boss_hp(level) * SurvivalData.BOSS_HP * MpData.boss_tune(level)
 			_:
-				hp *= GameData.boss_hp(level)
+				hp *= GameData.boss_hp(level) * GameData.world_boss_hp(ll)
 				if GameData.short_waves:
 					hp *= GameData.SW_BOSS_UNIT
 	var swarm_share := float(e.traits.get("swarm_share", MonsterTraits.SWARM_SHARE))

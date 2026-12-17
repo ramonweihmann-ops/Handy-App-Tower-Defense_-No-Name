@@ -421,16 +421,16 @@ Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **
 
 **Eigenheit – Mondfinsternis:** Alle 40 s wird es dunkel: Geister sind 3 s unsichtbar.
 
-### Welt 25 · Mondruinen
+### Welt 25 · Mondruinen (Kinderboss, seit 17.12.2026)
 
 | Monster | Stärke | Rolle | Schaden | Leben | Verhalten |
 |---|---|---|---|---|---|
-| Geisterlein | leicht | Normal | Nahkampf | Phase | Flackert durch die Wand. |
-| Laternenflatterer | mittel | Heiler | Nahkampf | Fliegend | Laternenlicht heilt Geister in der Nähe. |
-| Steinritter | stark | Normal | Nahkampf | Wiederkehr | Steht einmal wieder auf. |
+| Kerzenwicht | leicht | Explodierer | Brand | Normal | Läuft zur Mauer und zerplatzt dort; die Flamme leuchtet. |
+| Mondmotte | mittel | Normal | Störung | Fliegend | Flattert über die Bahn und stört einen Helden. |
+| Wasserspeier | stark | Springer | Nahkampf | Schale | Springt vor; Steinschale schützt erst sein Leben. |
 
-**Boss Mondgeist:** Mondsegen – Heilt alle Monster auf dem Feld um 10 %.  
-**Wutphase ab halbem Leben:** Spukheer – Alle Geisterlein, die in den letzten 10 s besiegt wurden, kehren zurück.
+**Kinderboss Mondgeistchen** (60 % Leben): Kleiner Mondsegen – heilt alle Monster um 5 %.  
+**Wutphase ab halbem Leben:** Spukchen – die 3 zuletzt besiegten Monster kehren zurück.
 
 ### Welt 26 · Geisterhallen
 
@@ -449,16 +449,16 @@ Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **
 
 **Eigenheit – Tempelsäulen:** Säulen auf der Bahn decken Monster dahinter, bis sie vorbei sind.
 
-### Welt 27 · Tempelschlucht
+### Welt 27 · Tempelschlucht (Kinderboss, seit 17.12.2026)
 
 | Monster | Stärke | Rolle | Schaden | Leben | Verhalten |
 |---|---|---|---|---|---|
-| Skarabäus | leicht | Schwarm | Nahkampf | Normal | Skarabäen in Sechsergruppen. |
-| Maskenflieger | mittel | Normal | Fluch | Fliegend | Maskenblick verflucht einen Helden (weniger Schaden). |
-| Steinwächter | stark | Normal | Nahkampf | Schale | Steinhaut als Schale: eigener Balken mit etwa 50 % seines Lebens. Erst wenn sie zerbröckelt ist, sinkt sein Leben. |
+| Goldmünzling | leicht | Flitzer | Nahkampf | Teilung | Rollt schnell; zerfällt einmal in eine kleinere Münze. |
+| Sphinxkätzchen | mittel | Anführer | Nahkampf | Normal | Macht Monster in der Nähe schneller. |
+| Fackelwächter | stark | Normal | Brand | Rüstung | Fackel brennt Helden an; Rüstung schluckt Schaden. |
 
-**Boss Tempelkoloss:** Steinhaut + Beben – Erst 3 s Schale, dann stampft er: Helden 1,5 s betäubt.  
-**Wutphase ab halbem Leben:** Tempelwächter – Ruft 2 Steinwächter.
+**Kinderboss Tempelkolösschen** (60 % Leben): Steinhaut – 2 s Schale, dann Beben: Helden 0,75 s betäubt.  
+**Wutphase ab halbem Leben:** Tempelwache – ruft 1 Wächter (sieht in dieser Welt aus wie ein Fackelwächter).
 
 ### Welt 28 · Goldenes Heiligtum
 
@@ -477,16 +477,16 @@ Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **
 
 **Eigenheit – Schwerkraftwellen:** Alle 30 s laufen alle Monster 3 s doppelt so schnell.
 
-### Welt 29 · Trümmerfeld
+### Welt 29 · Trümmerfeld (Kinderboss, seit 17.12.2026)
 
 | Monster | Stärke | Rolle | Schaden | Leben | Verhalten |
 |---|---|---|---|---|---|
-| Schattenkugel | leicht | Normal | Nahkampf | Teilung | Zerfällt in zwei kleinere Kugeln. |
-| Leerenflügler | mittel | Normal | Nahkampf | Phase | Taucht in die Leere ab. |
-| Sternenpanzer | stark | Köder | Nahkampf | Schild | Schwerkraftschild zieht Schüsse an. |
+| Kometling | leicht | Explodierer | Nahkampf | Normal | Schlägt an der Mauer ein und zerplatzt in Eissplitter; der Schweif leuchtet. |
+| Trümmerkrabbe | mittel | Ansturm | Nahkampf | Schale | Stürmt los; Schrottpanzer als Schale. |
+| Sternenstaub-Golem | stark | Heiler | Nahkampf | Schwamm | Heilt Monster in der Nähe und saugt Schaden auf. |
 
-**Boss Schlundwächter:** Schwarzes Loch – Schluckt 3 s lang alle Schüsse und gibt sie als Welle an die Mauer weiter.  
-**Wutphase ab halbem Leben:** Ereignishorizont – Zieht alle Monster nach vorn und macht sie schneller.
+**Kinderboss Schlundwächterchen** (60 % Leben): Schwarzes Löchlein – schluckt 1,5 s alle Schüsse und gibt die Hälfte als Welle an die Mauer weiter.  
+**Wutphase ab halbem Leben:** Mini-Horizont – zieht alle Monster nach vorn, ohne sie schneller zu machen.
 
 ### Welt 30 · Schlund des Schwarzen Lochs
 
@@ -556,12 +556,14 @@ Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **
   - Welt 27: Kinderboss **Tempelkolösschen** (Steinhaut 2 s + Beben 0,75 s, Wutphase: 1 Steinwächter) + Goldmünzling (Flitzer · Nahkampf · Teilung), Sphinxkätzchen (Anführer · Nahkampf · Normal), Fackelwächter (Normal · Brand · Rüstung).
   - Welt 29: Kinderboss **Schlundwächterchen** (Schwarzes Löchlein 1,5 s, halbe Welle; Wutphase: zieht Monster nach vorn, ohne Tempo) + Kometling (Explodierer · Nahkampf · Normal, schlägt an der Mauer ein und zerplatzt in Eissplitter), Trümmerkrabbe (Ansturm · Nahkampf · Schale), Sternenstaub-Golem (Heiler · Nahkampf · Schwamm).
   - Kinderbosse etwa 60 % Leben und 70 % Größe des großen Bosses. Welten 26/28/30 bleiben unverändert.
+  - **Im Spiel seit 17.12.2026** (Skelette, Bewegungen, Einbau: `Vorlage_Raw/Kinderbosse_v1/bau/LIESMICH_CLAUDE.md`).
   - ChatGPT-Auftrag: `Vorlage_Raw/Kinderbosse_v1/AUFTRAG_FUER_CHATGPT.md`. Meshy etwa 360 Credits für 12 Figuren, erst nach Freigabe von Menge und Reihenfolge.
 
 ## Meshy-Budget
 
 - Stand 16.12.2026: 561 Credits (351 monatlich, 210 dauerhaft).
 - 17.12.2026: 12 Kinderboss-/Monster-Modelle für Welten 25/27/29 erzeugt (360 Credits, Rohmodelle in `Vorlage_Raw/Kinderbosse_v1/meshy_roh/`). Stand danach 201 Credits (dauerhaft); nächste Monats-Credits am 14.01.2027.
+- 17.12.2026: Skelett aus der Meshy-API für 7 Zweibeiner (je 5 Credits, 35 Credits). Stand danach 166 Credits.
 - 18 Feature-Monster × ca. 30 Credits ≈ 540 Credits. Für Kinderbosse und weitere Varianten in den Welten 25/27/29 reicht das erst mit den nächsten Monats-Credits.
 
 ## Noch offene Fragen

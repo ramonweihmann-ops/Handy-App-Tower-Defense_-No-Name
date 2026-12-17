@@ -985,6 +985,8 @@ func _build_model() -> void:
 		Models.tint_all(_model, tint)
 	_anim = Models.player(_model)
 	_overlay = Models.add_overlay(_model)
+	if d.has("glow"):
+		Models.add_glow(_model, d["glow"])
 	_play(String(d["walk"]))
 	if _anim:
 		_anim.seek(randf() * 0.8, true)
@@ -1058,6 +1060,10 @@ func _explode_at_wall() -> void:
 			battle.zap_hero(aim_point(), float(traits.get("stun", MonsterTraits.ZAP_STUN)) * 1.5)
 	var at := Vector3(position.x, 0.8, Battle.FENCE_Z - 0.4)
 	MonsterFx.explosion(battle, at, glow_col, 1.1)
+	if traits.get("burst", "") == "eis":
+		# Kometling: zerplatzt in Eissplitter
+		MonsterFx.shatter(battle, at, Color(0.6, 0.95, 1.0), 1.2)
+		MonsterFx.sparkle(battle, at, Color(0.8, 1.0, 1.0), 16, 1.0, 1.2)
 	battle.add_shake(0.25)
 	Sfx.play("boom", 0.2)
 	battle.remove_enemy(self)

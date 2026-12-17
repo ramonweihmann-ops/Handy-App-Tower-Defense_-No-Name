@@ -182,6 +182,21 @@ const LOOK_DATA := {
 	"schlund_fluegler": {"height": 1.3, "walk": "Fly", "lift": 0.45},
 	"schlund_panzer": {"height": 1.15, "walk": "Walk", "stride": 0.23},
 	"schlund_waechter": {"height": 3.5, "walk": "Walk", "stride": 0.58},
+	# Kinderbosse und neue Monster der Welten 25, 27, 29 (Meshy, 17.12.2026, Vorlage_Raw/Kinderbosse_v1): die Kinderbosse
+	# etwa 70 % so groß wie der große Boss ihres Planeten. „glow“: flackerndes Glühen am Knoten „Leuchten“ des Modells
+	# (tools/monsters/leuchtknochen.py): Farbe, Radius in Metern.
+	"mondgeistchen": {"height": 2.3, "walk": "Walk", "stride": 0.5, "lift": 0.25},
+	"kerzenwicht": {"height": 1.0, "walk": "Walk", "stride": 0.45, "glow": [Color(0.45, 1.0, 0.7), 0.16]},
+	"mondmotte": {"height": 1.1, "walk": "Fly", "lift": 0.5},
+	"wasserspeier": {"height": 1.8, "walk": "Walk", "stride": 0.55},
+	"tempelkoloesschen": {"height": 2.4, "walk": "Walk", "stride": 0.5},
+	"goldmuenzling": {"height": 0.95, "walk": "Walk", "stride": 0.45},
+	"sphinxkaetzchen": {"height": 1.25, "walk": "Walk", "stride": 0.5},
+	"fackelwaechter": {"height": 1.9, "walk": "Walk", "stride": 0.55, "glow": [Color(1.0, 0.6, 0.15), 0.2]},
+	"schlundwaechterchen": {"height": 2.45, "walk": "Walk", "stride": 0.5},
+	"kometling": {"height": 0.95, "walk": "Fly", "lift": 0.45, "glow": [Color(0.5, 0.95, 1.0), 0.2]},
+	"truemmerkrabbe": {"height": 1.15, "walk": "Walk", "stride": 0.25},
+	"sternenstaub_golem": {"height": 2.0, "walk": "Walk", "stride": 0.55},
 	"schlangen_zauberin": {"height": 3.35},
 	"edelstein_golem": {"height": 3.6},
 	"sturm_wolke": {"height": 2.85, "lift": 0.5},
@@ -349,6 +364,45 @@ static func skeleton(model: Node) -> Skeleton3D:
 
 
 ## Weiße/eisblaue Überlagerung für Treffer und Frost auf alle Teile des Modells legen.
+## Flackerndes Glühen am Knoten „Leuchten“ (Flamme, Fackel, Schweif): ein heller Kern und ein weicher Schein,
+## die mit der Bewegung des Knochens mitgehen. spec = [Farbe, Radius in Metern].
+static func add_glow(model: Node3D, spec: Array) -> void:
+	var sk := _find_skeleton(model)
+	if sk == null or sk.find_bone("Leuchten") < 0:
+		return
+	var att := BoneAttachment3D.new()
+	att.bone_name = "Leuchten"
+	sk.add_child(att)
+	# Maßstab bis zum Modell zurückrechnen, damit der Radius in Metern stimmt
+	var sc := 1.0
+	var n: Node = sk
+	while n != null and n != model:
+		if n is Node3D:
+			sc *= (n as Node3D).scale.x
+		n = n.get_parent()
+	var col: Color = spec[0]
+	var r: float = float(spec[1]) / maxf(0.0001, sc)
+	var glow := Node3D.new()
+	att.add_child(glow)
+	glow.add_child(Fx.sphere(r * 0.45, Fx.glow_mat(col.lightened(0.55), 0.95), 10, 6))
+	glow.add_child(Fx.sphere(r, Fx.glow_mat(col, 0.35), 12, 6))
+	var tw := glow.create_tween().set_loops()
+	tw.tween_property(glow, "scale", Vector3.ONE * 1.18, 0.11)
+	tw.tween_property(glow, "scale", Vector3.ONE * 0.9, 0.09)
+	tw.tween_property(glow, "scale", Vector3.ONE * 1.06, 0.13)
+	tw.tween_property(glow, "scale", Vector3.ONE * 0.95, 0.1)
+
+
+static func _find_skeleton(n: Node) -> Skeleton3D:
+	if n is Skeleton3D:
+		return n
+	for c in n.get_children():
+		var f := _find_skeleton(c)
+		if f != null:
+			return f
+	return null
+
+
 static func add_overlay(model: Node) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

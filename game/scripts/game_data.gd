@@ -469,11 +469,15 @@ const WORLDS := [
 		"monster_names": {"krabbler": ["Sporenwicht", "Sporenwichte"], "zombie": ["Myzelwandler", "Myzelwandler"], "brecher": ["Schwammbrecher", "Schwammbrecher"], "koloss": ["Pilzriese", "Pilzriesen"]},
 		"c1": Color(0.07, 0.93, 0.79), "c2": Color(0.92, 0.28, 0.57), "rim": Color(0.34, 0.96, 0.87)},
 	# Planet Geistermond (Level 121–130). Planeten 13–15 seit 02.12.2026 mit eigenen Figuren (tools/monster/geistermond*.py,
-	# tempelplanet.py, schlund*.py): je Planet drei Monster und ein Boss, die beiden Welten eines Planeten teilen sie sich.
+	# tempelplanet.py, schlund*.py): je Planet drei Monster und ein Boss für die zweite Welt; die erste Welt hat seit 17.12.2026
+	# eigene Monster und einen Kinderboss.
 	{"name": "Mondruinen", "kinds": ["krabbler", "tentakler", "brecher", "koloss"],
 		"prefix": "Mond-", "tint": Color(0.75, 1.10, 1.10),
-		"boss_looks": {"koloss": "mond_geist"}, "monster_looks": {"krabbler": "mond_geisterlein", "tentakler": "mond_flatterer", "brecher": "mond_ritter"},
-		"monster_names": {"krabbler": ["Geisterlein", "Geisterlein"], "tentakler": ["Laternenflatterer", "Laternenflatterer"], "brecher": ["Steinritter", "Steinritter"], "koloss": ["Mondgeist", "Mondgeister"]},
+		# seit 17.12.2026 eigene Monster und ein Kinderboss (60 % Leben, „boss_hp“), damit sich die beiden Welten des
+		# Planeten nicht mehr gleichen; der große Mondgeist wartet in Welt 26 (Vorlage_Raw/Kinderbosse_v1)
+		"boss_hp": 0.6,
+		"boss_looks": {"koloss": "mondgeistchen"}, "monster_looks": {"krabbler": "kerzenwicht", "tentakler": "mondmotte", "brecher": "wasserspeier"},
+		"monster_names": {"krabbler": ["Kerzenwicht", "Kerzenwichte"], "tentakler": ["Mondmotte", "Mondmotten"], "brecher": ["Wasserspeier", "Wasserspeier"], "koloss": ["Mondgeistchen", "Mondgeistchen"]},
 		"c1": Color(0.07, 0.92, 0.93), "c2": Color(0.92, 0.28, 0.47), "rim": Color(0.34, 0.96, 0.96)},
 	{"name": "Geisterhallen", "kinds": ["schleimling", "zombie", "panzerkaefer", "schleimmutter"],
 		"prefix": "Geister-", "tint": Color(0.70, 1.25, 1.00),
@@ -483,8 +487,9 @@ const WORLDS := [
 	# Planet Tempelplanet (Level 131–140)
 	{"name": "Tempelschlucht", "kinds": ["krabbler", "zombie", "panzerkaefer", "koloss"],
 		"prefix": "Tempel-", "tint": Color(1.20, 1.05, 0.75),
-		"boss_looks": {"koloss": "tempel_koloss"}, "monster_looks": {"krabbler": "tempel_skarabaeus", "zombie": "tempel_maske", "panzerkaefer": "tempel_waechter"},
-		"monster_names": {"krabbler": ["Skarabäus", "Skarabäen"], "zombie": ["Maskenflieger", "Maskenflieger"], "panzerkaefer": ["Steinwächter", "Steinwächter"], "koloss": ["Tempelkoloss", "Tempelkolosse"]},
+		"boss_hp": 0.6,   # Kinderboss seit 17.12.2026, der große Tempelkoloss wartet in Welt 28
+		"boss_looks": {"koloss": "tempelkoloesschen"}, "monster_looks": {"krabbler": "goldmuenzling", "zombie": "sphinxkaetzchen", "panzerkaefer": "fackelwaechter"},
+		"monster_names": {"krabbler": ["Goldmünzling", "Goldmünzlinge"], "zombie": ["Sphinxkätzchen", "Sphinxkätzchen"], "panzerkaefer": ["Fackelwächter", "Fackelwächter"], "koloss": ["Tempelkolösschen", "Tempelkolösschen"]},
 		"c1": Color(0.93, 0.64, 0.07), "c2": Color(0.28, 0.69, 0.92), "rim": Color(0.96, 0.76, 0.34)},
 	{"name": "Goldenes Heiligtum", "kinds": ["schleimling", "tentakler", "brecher", "schleimmutter"],
 		"prefix": "Hüter-", "tint": Color(1.30, 1.15, 0.55),
@@ -494,8 +499,9 @@ const WORLDS := [
 	# Planet Schwarzes Loch (Level 141–150)
 	{"name": "Trümmerfeld", "kinds": ["krabbler", "zombie", "brecher", "koloss"],
 		"prefix": "Trümmer-", "tint": Color(0.90, 0.85, 1.00),
-		"boss_looks": {"koloss": "schlund_waechter"}, "monster_looks": {"krabbler": "schlund_kugel", "zombie": "schlund_fluegler", "brecher": "schlund_panzer"},
-		"monster_names": {"krabbler": ["Schattenkugel", "Schattenkugeln"], "zombie": ["Leerenflügler", "Leerenflügler"], "brecher": ["Sternenpanzer", "Sternenpanzer"], "koloss": ["Schlundwächter", "Schlundwächter"]},
+		"boss_hp": 0.6,   # Kinderboss seit 17.12.2026, der große Schlundwächter wartet in Welt 30
+		"boss_looks": {"koloss": "schlundwaechterchen"}, "monster_looks": {"krabbler": "kometling", "zombie": "truemmerkrabbe", "brecher": "sternenstaub_golem"},
+		"monster_names": {"krabbler": ["Kometling", "Kometlinge"], "zombie": ["Trümmerkrabbe", "Trümmerkrabben"], "brecher": ["Sternenstaub-Golem", "Sternenstaub-Golems"], "koloss": ["Schlundwächterchen", "Schlundwächterchen"]},
 		"c1": Color(0.36, 0.07, 0.93), "c2": Color(0.90, 0.92, 0.28), "rim": Color(0.55, 0.34, 0.96)},
 	{"name": "Schlund des Schwarzen Lochs", "kinds": ["krabbler", "tentakler", "panzerkaefer", "koloss"],
 		"prefix": "Schlund-", "tint": Color(1.10, 0.60, 1.35),
@@ -544,11 +550,11 @@ const LEVEL_NAMES := [
 	["Glänzende Kuppeln", "Turmwache", "Goldener Ansturm", "Goldpanzer", "Die Wolkeneule"],
 	["Leuchtende Hüte", "Sporenpfad", "Pilztentakel", "Panzer unterm Hut", "Die Pilzkönigin"],
 	["Dichte Sporen", "Husten und Niesen", "Sporenzombies", "Moderbrecher", "Der Pilzriese"],
-	["Stille Ruinen", "Mondlicht", "Tentakel im Gemäuer", "Ruinenbrecher", "Der Mondgeist"],
+	["Stille Ruinen", "Kerzenschein", "Mottenflug", "Speier auf der Mauer", "Das Mondgeistchen"],
 	["Knarrende Tore", "Flackernde Lichter", "Geisterzug", "Spukpanzer", "Der Mondgeist spukt wieder"],
-	["Uralte Stufen", "Säulengang", "Tempelwächter", "Steinpanzer", "Der Tempelkoloss"],
+	["Uralte Stufen", "Rollende Münzen", "Fauchen im Säulengang", "Fackelschein", "Das Tempelkolösschen"],
 	["Verborgene Kammer", "Goldene Fallen", "Hüter der Tentakel", "Brecher des Heiligtums", "Der Koloss des Heiligtums"],
-	["Treibende Wracks", "Schwerelos", "Trümmerzombies", "Wrackbrecher", "Der Schlundwächter"],
+	["Treibende Wracks", "Kometenschauer", "Scheren im Schrott", "Sternenstaub", "Das Schlundwächterchen"],
 	["Sog", "Gekrümmtes Licht", "Letzter Ansturm", "Panzer am Abgrund", "Der Wächter am Abgrund"],
 	["Zerbrochene Schalen", "Zischen im Dunkeln", "Schwarm der Flatterer", "Schuppen aus Stein", "Die Schlangenkönigin"],
 	["Stufen zum Thron", "Wichte im Kristall", "Der Zirkel zischt", "Wächter des Throns", "Die Schlangenzauberin"],
@@ -839,6 +845,11 @@ static func hp_mult(level: int, wave: int) -> float:
 ## Zusätzlicher Lebensfaktor für den Boss dieses Levels.
 static func boss_hp(level: int) -> float:
 	return HARD_BOSS_HP if level >= HARD_BOSS_FROM else 1.0
+
+
+## Lebensfaktor des Bosses dieser Welt im Abenteuer (Kinderbosse der Welten 25, 27, 29: 0,6)
+static func world_boss_hp(level: int) -> float:
+	return float(WORLDS[world_of(level)].get("boss_hp", 1.0))
 
 
 ## Stellt die Gegner einer Welle zusammen (Art nach Welt, Menge nach Level in der Welt).
