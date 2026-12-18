@@ -95,6 +95,7 @@ func _run() -> bool:
 				print("SMOKE FEHLER: Reiterleiste wechselt nicht")
 			_check_close_buttons(m)
 			_check_dev_tools(m)
+			_check_language(m)
 			# Basislager: Lager-Blase einsammeln und „Alle Lager einsammeln“
 			m.show_tab("basis")
 			var bt: BaseTab = m._mock
@@ -725,6 +726,39 @@ func _check_dev_tools(m: MainMenu) -> void:
 	print("SMOKE testwerkzeuge versteckt, versteckter Schalter, Play-Ausgabe ohne Updater: fehler ", bad)
 	if not bad.is_empty():
 		print("SMOKE FEHLER: Testwerkzeuge: ", bad)
+
+
+## Sprache: in den Einstellungen die Zeile „Sprache“ (nur mit mehr als einer Sprache), sie öffnet das Fenster „Sprache“
+## mit allen Sprachen mit Übersetzung; X führt zurück in die Einstellungen. Die Handysprache wählt nur fertige Sprachen.
+func _check_language(m: MainMenu) -> void:
+	var bad: Array[String] = []
+	m.close_all_boards()
+	m.open_settings()
+	var sb := m._boards[-1] as SettingsBoard
+	var rows := sb.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is SettingsBoard.LangRow)
+	var langs := L.available()
+	if langs.size() < 2:
+		if not rows.is_empty():
+			bad.append("Zeile Sprache ohne zweite Sprache")
+	elif rows.size() != 1:
+		bad.append("Zeile Sprache fehlt")
+	else:
+		(rows[0] as SettingsBoard.LangRow).pressed.emit()
+		var lb := (m._boards[-1] if not m._boards.is_empty() else null) as LanguageBoard
+		if lb == null:
+			bad.append("Fenster Sprache öffnet sich nicht")
+		else:
+			if lb._list.codes != langs or lb._list.selected != L.lang:
+				bad.append("Liste der Sprachen falsch: %s" % [lb._list.codes])
+			lb.handle({"label": "Schließen"})
+			if m._boards.is_empty() or not (m._boards[-1] is SettingsBoard):
+				bad.append("X führt nicht zurück in die Einstellungen")
+	if not L.device_lang() in L.READY and L.device_lang() != L.SOURCE:
+		bad.append("Handysprache wählt eine Vorschau-Sprache")
+	m.close_all_boards()
+	print("SMOKE sprache: %d Sprachen, fehler %s" % [langs.size(), bad])
+	if not bad.is_empty():
+		print("SMOKE FEHLER: Sprache: ", bad)
 
 
 func _check_close_buttons(m: MainMenu) -> void:

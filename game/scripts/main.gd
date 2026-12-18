@@ -1360,6 +1360,10 @@ func show_menu() -> void:
 	menu.selected_level = Save.max_level()
 	menu.refresh()
 	menu.maybe_show_daily_offer()   # Tagesangebot einmal am Tag
+	if L.just_changed:
+		# gerade im Fenster „Sprache“ umgeschaltet (das Spiel wurde dafür neu aufgebaut)
+		L.just_changed = false
+		menu.toast(L.t("Sprache") + ": " + L.name_of(L.lang))
 
 
 ## Alter Startbildschirm (nicht mehr verwendet).

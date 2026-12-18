@@ -7,9 +7,12 @@ Technik: `game/scripts/i18n/lang.gd` (Klasse `L`) und `game_translation.gd`.
 
 Sprachen der Stufe 1: de (Quelle), en (Rückfall für alle), fr, es, it, pt_BR, nl, pl, tr.
 
-> **Wichtig:** Sobald `game/data/lang_en.json` im Spiel liegt, spielen alle Handys, deren Sprache nicht Deutsch ist,
-> auf Englisch (Englisch ist der Rückfall). Übersetzungen deshalb erst nach Freigabe in `game/data/` legen; Entwürfe
-> liegen bis dahin in `tools/i18n/entwurf/`.
+> **Vorschau und fertig (seit 18.12.2026):** Eine Sprache mit Datei in `game/data/` lässt sich im Fenster „Sprache“
+> (Einstellungen → Sprache) von Hand wählen und trägt dort die Unterzeile „Vorschau“. Von selbst nach der Sprache des
+> Handys wählt das Spiel nur Sprachen aus `L.READY` (bisher nur Deutsch). Eine Sprache erst in `READY` aufnehmen, wenn
+> alle Bildschirme übersetzt und in Prüfbildern angesehen sind; dann spielt auch jedes Handy ohne eigene fertige
+> Sprache auf Englisch (Rückfall). Den Entwurf `tools/i18n/entwurf/lang_<code>.json` nach jeder Änderung nach
+> `game/data/` kopieren.
 
 ## Regeln für Übersetzungen
 
@@ -88,8 +91,17 @@ Angepasst (freigegeben am 18.12.2026): „Käpt'n Margot“ → „Cap'n Margot�
 
 - Grundgerüst fertig (Klasse `L`, Rückfallkette Sprache → Englisch → Deutsch, Vorlagen mit Zahlen).
 - 2573 Texte gesammelt (`lang_quelle.json`).
-- Englisch: Entwurf aller 2573 Texte (+7 Satzteile von Hand) in `tools/i18n/entwurf/lang_en.json`, Platzhalter geprüft;
-  noch nicht im Spiel (siehe oben).
+- Englisch: Entwurf aller 2573 Texte (+7 Satzteile von Hand, +6 Texte des Sprachfensters) in
+  `tools/i18n/entwurf/lang_en.json`, Platzhalter geprüft; als **Vorschau** im Spiel (`game/data/lang_en.json`), nicht
+  automatisch.
+- **Fenster „Sprache“** eingebaut (18.12.): Zeile „Sprache“ über „Konto“ in den Einstellungen (nur wenn es mehr als
+  eine Sprache gibt), Fenster mit allen Sprachen mit Datei, „Übernehmen“ baut das Spiel in der neuen Sprache neu auf
+  und meldet „Sprache: English“. Test: `menu_smoke.gd` (`_check_language`). Prüfbild:
+  `--menushot=bild.png,kampf,board:Sprache.dc.html` (mit `--sprache=en` englisch).
+- **Prüfbilder Englisch (18.12.), was noch deutsch ist:** auf dem Startbildschirm „Kampf“ die Reiterleiste unten
+  (Shop, Helden, Kampf …), „SPIELEN“, Weltname („Schleim-Welt“), Levelname („Erster Kontakt“), die Knöpfe am Rand
+  (Täglich, Glücksrad, Missionen, Modi), „Saison 1“. In den Einstellungen steht „Reset progress“ mittig statt links.
+  Vor `READY` für Englisch: diese Texte anschließen (Sprachen B) und alle Reiter und Fenster ansehen.
 - **Schriften:** Nunito (Fließtext) hat alle Zeichen der neun Sprachen. Fredoka (Überschriften, Knöpfe) fehlen
   polnische und türkische Buchstaben (ś ź ż ć ń ą ę ğ ş İ). Vor Polnisch/Türkisch: Fredoka in voller Fassung
   (Latin Extended) einbinden oder für diese Sprachen auf Nunito ausweichen (Godot: Ersatzschrift `fallbacks`).
@@ -104,7 +116,6 @@ Angepasst (freigegeben am 18.12.2026): „Käpt'n Margot“ → „Cap'n Margot�
   - Das Sammelwerkzeug findet Wert-Teile der Fähigkeitstexte nicht (z. B. „ lang.“, „ still.“, „zusammengezogen“,
     Wörter aus `hero.gd`); sie stehen von Hand im Entwurf, `i18n_extract.py` sollte sie künftig mitnehmen.
 - Offen:
-  - Fenster „Sprache“ in den Einstellungen (erst Mockup, dann Einbau),
-  - Freigabe der Heldennamen oben,
+  - restliche deutsche Texte im Startbildschirm und den Reitern (siehe Prüfbilder oben), dann Englisch in `READY`,
   - die anderen sieben Sprachen (aus Deutsch, mit Englisch und diesem Glossar als Hilfe),
   - Prüfbilder je Sprache (Überläufe in Knöpfen), Store-Texte je Sprache.

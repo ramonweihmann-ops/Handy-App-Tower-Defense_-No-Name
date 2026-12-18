@@ -17,6 +17,9 @@ const LANGS := [
 	["pt_BR", "Português (Brasil)"], ["nl", "Nederlands"], ["pl", "Polski"], ["tr", "Türkçe"],
 ]
 const SOURCE := "de"
+## Fertig übersetzte und geprüfte Sprachen: nur diese wählt das Spiel von selbst nach der Sprache des Handys. Sprachen
+## mit Übersetzungsdatei, die hier fehlen, gibt es zum Ausprobieren im Fenster „Sprache“ (Vorschau, docs/SPRACHEN.md).
+const READY := ["de"]
 const FALLBACK := "en"
 const CFG := "user://sprache.cfg"
 
@@ -25,6 +28,8 @@ static var lang := ""
 ## Prüfbilder und Tests: Sprache fest vorgeben (Startschalter --sprache=en), nichts speichern
 static var forced := ""
 static var _tr: GameTranslation
+## Gerade im Fenster „Sprache“ umgeschaltet: das Menü zeigt nach dem Neuaufbau einmal eine Meldung
+static var just_changed := false
 
 
 ## Sprache einrichten (einmal beim Start, aus Save._ready)
@@ -41,13 +46,14 @@ static func setup() -> void:
 		var cfg := ConfigFile.new()
 		if cfg.load(CFG) == OK:
 			want = str(cfg.get_value("sprache", "code", ""))
-	if want == "" or not has(want):
+	if want == "" or not has(want) or (forced == "" and not usable(want)):
 		want = device_lang()
 	_apply(want)
 
 
-## Sprache des Handys auf eine unserer Sprachen abbilden (pt → pt_BR, sonst Englisch)
-static func device_lang() -> String:
+## Sprache des Handys auf eine unserer Sprachen abbilden (pt → pt_BR, unbekannte → Englisch), ohne Rücksicht darauf,
+## ob es sie schon gibt (Fenster „Sprache“: Unterzeile „Sprache des Handys“)
+static func phone_lang() -> String:
 	var loc := OS.get_locale()            # z. B. „de_DE“, „pt_BR“, „en_US“
 	var base := OS.get_locale_language()  # z. B. „de“
 	if has(loc):
@@ -57,6 +63,34 @@ static func device_lang() -> String:
 	if has(base):
 		return base
 	return FALLBACK
+
+
+## Sprache beim ersten Start: die des Handys, wenn sie fertig ist (READY), sonst Englisch, solange auch das nicht
+## fertig ist, Deutsch. Sprachen in der Vorschau wählt man nur von Hand.
+static func device_lang() -> String:
+	var want := phone_lang()
+	if usable(want) and want in READY:
+		return want
+	return FALLBACK if usable(FALLBACK) and FALLBACK in READY else SOURCE
+
+
+## Sprache mit Übersetzungsdatei, aber noch nicht fertig (im Fenster „Sprache“ als Vorschau markiert)
+static func is_preview(code: String) -> bool:
+	return not code in READY
+
+
+## Gibt es die Sprache im Spiel (Deutsch immer, sonst nur mit Übersetzungsdatei)?
+static func usable(code: String) -> bool:
+	return has(code) and (code == SOURCE or FileAccess.file_exists("res://data/lang_%s.json" % code))
+
+
+## Sprachen für das Fenster „Sprache“: nur die mit Übersetzung, in der Reihenfolge von LANGS
+static func available() -> Array:
+	var out := []
+	for l in LANGS:
+		if usable(l[0]):
+			out.append(l[0])
+	return out
 
 
 static func has(code: String) -> bool:
