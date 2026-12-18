@@ -35,7 +35,8 @@ mkdir -p build/android docs/pilot
 "$GODOT" --headless --path game --export-release "Android" ../build/android/station-pilot.apk
 
 APK="station-pilot-$STAMP.apk"
-rm -rf docs/pilot/*
+# play.json gehört zur Play-Ausgabe (Update-Hinweis, docs/GOOGLE_PLAY.md) und bleibt stehen
+find docs/pilot -mindepth 1 -maxdepth 1 ! -name play.json -exec rm -rf {} +
 cp build/android/station-pilot.apk "build/android/$APK"
 SIZE=$(du -m "build/android/$APK" | cut -f1)
 if [ -n "${RELEASE_URL:-}" ]; then

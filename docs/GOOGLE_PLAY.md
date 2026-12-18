@@ -63,6 +63,10 @@ ins Leere). Inhalt: `{"code": <Versionscode des Bundles>, "name": "1.0.x", "note
 - **Update 1.0.2 im Alpha-Test veröffentlicht am 14.12.2026** (Code 500738, Upload-Schlüssel): Töne und Musik,
   Toneinstellungen, ausführlicheres Tutorial, neue Schusstöne, Sieg-Melodie und Belohnungston. Version 1.0.1 wurde
   gebaut, aber nie hochgeladen.
+- **Update 1.0.5 im Alpha-Test veröffentlicht am 18.12.2026** (Code 505572, Stand der Pilot-Version 0.10.71):
+  Boss-Fähigkeiten, Monster-Eigenschaften, Kinderbosse, Sprachwahl (Englisch als Vorschau). `play.json` eingetragen.
+  Der Pilot-Bau hatte `play.json` bis dahin bei jedem Lauf mitgelöscht (`scripts/build-android.sh`), seit 18.12. bleibt
+  die Datei stehen.
 
 ## Offen
 
