@@ -155,6 +155,10 @@ func _apply_traits() -> void:
 			armor = 0.0
 	if life == "phase":
 		_blink_cd = MonsterTraits.PHASE_EVERY * (0.15 + 0.35 * fmod(_phase, 1.0))
+	if traits.has("body"):
+		# weniger Leben für das ganze Monster, die Teile erben es (Schattenkugeln in Welt 30)
+		max_hp *= float(traits["body"])
+		hp = max_hp
 	if traits.has("armor"):
 		armor = float(traits["armor"])
 	var dm := str(traits.get("dmg", ""))
@@ -1466,7 +1470,10 @@ func _split() -> void:
 	MonsterFx.puff(battle, aim_point(), Color(0.7, 0.85, 1.0) if k == kind else Color(1.0, 0.7, 0.9), 0.8 + 0.3 * size, false)
 	for i in MonsterTraits.SPLIT_N:
 		var p := Vector3(clampf(position.x + (0.55 if i == 0 else -0.55), -3.8, 3.8), 0.0, position.z + 0.2)
-		battle.spawn_later(k, p, MonsterTraits.SPLIT_HP, {"gen": split_gen + 1, "small": k == kind})
+		var extra := {"gen": split_gen + 1, "small": k == kind}
+		if k == kind:
+			extra["traits"] = traits   # Teile derselben Art erben die Eigenschaften (auch bei „nur jedes n-te“)
+		battle.spawn_later(k, p, MonsterTraits.SPLIT_HP, extra)
 
 
 ## Werfer: schleudert ein kleines Monster der Welt im Bogen bis kurz vor die Mauer

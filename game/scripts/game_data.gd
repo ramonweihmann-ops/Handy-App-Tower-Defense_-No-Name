@@ -601,8 +601,11 @@ static var HARD_BOSS_HP := 0.8
 ## Boss. Die Welten sind unterschiedlich, ein gemeinsamer Wert trifft die Zielkurve nicht.
 ## 130–155 am 08.12.2026 angehoben (docs/BALANCE_LAUF_2026-12-08.md): „durchschnitt“ gewann dort 75–100 % statt 35–55 %.
 ## 55, 85, 95, 120 am 09.12.2026 angehoben (docs/BALANCE_LAUF_2026-12-09.md): dort 70–96 % statt 35–55 %.
-static var BOSS_TUNE := {24: 0.7, 25: 0.7, 30: 0.85, 35: 0.92, 40: 1.05, 44: 0.85, 45: 0.92, 48: 0.85, 50: 0.6,
-	55: 1.45, 85: 1.5, 95: 1.2, 120: 1.25, 130: 1.4, 135: 1.25, 140: 2.1, 145: 1.75, 148: 0.85, 150: 1.35, 155: 1.8}
+## 18.12.2026 nach dem vollen Lauf mit Boss-Fähigkeiten und Kinderbossen (docs/BALANCE_LAUF_2026-12-18.md): zu schwere Bosse
+## (35, 90, 95, 105, 130–155) gesenkt, zu leichte (60–85, 110, 115) angehoben; danach zweite Runde nach dem Bestätigungslauf.
+static var BOSS_TUNE := {24: 0.7, 25: 0.7, 30: 0.85, 35: 0.87, 40: 1.05, 44: 0.85, 45: 0.92, 48: 0.85, 50: 0.6,
+	55: 1.45, 60: 1.4, 65: 1.5, 70: 1.6, 75: 1.3, 80: 1.3, 85: 1.65, 90: 0.95, 95: 0.98, 105: 0.85,
+	110: 1.45, 115: 1.45, 120: 1.25, 125: 0.95, 130: 1.1, 135: 1.1, 140: 2.1, 145: 1.45, 148: 0.85, 150: 1.05, 155: 1.65}
 
 
 static func world_of(level: int) -> int:

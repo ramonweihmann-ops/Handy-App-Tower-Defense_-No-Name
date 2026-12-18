@@ -625,7 +625,7 @@ func _traits_for(ll: int, kind: String) -> Dictionary:
 
 ## Neues Monster am Ende des Bildes (Brut, Träger, Teilung, Wurf, Samen): nicht mitten in einer Schleife über die Gegner
 ## hp_share: Anteil am normalen Leben (Brut ist kleiner). extra: "gen" (Teilung: Generation), "small" (kleiner),
-## "leap_to" (fliegt im Bogen dorthin), "seed" (liegt als Samen und keimt später)
+## "leap_to" (fliegt im Bogen dorthin), "seed" (liegt als Samen und keimt später), "traits" (Eigenschaften statt der der Welt)
 func spawn_later(kind: String, pos: Vector3, hp_share := 1.0, extra := {}) -> void:
 	call_deferred("_spawn_if_running", kind, pos, hp_share, extra)
 
@@ -633,13 +633,15 @@ func spawn_later(kind: String, pos: Vector3, hp_share := 1.0, extra := {}) -> vo
 func _spawn_if_running(kind: String, pos: Vector3, hp_share: float, extra: Dictionary) -> void:
 	if not running:
 		return
-	var e := spawn_enemy(kind, Vector3(pos.x, 0.0, pos.z), -1, false, {} if extra.get("seed", false) else null)
+	var e := spawn_enemy(kind, Vector3(pos.x, 0.0, pos.z), -1, false, {} if extra.get("seed", false) else extra.get("traits"))
 	if hp_share != 1.0:
 		e.max_hp *= hp_share
 		e.hp = e.max_hp
 		e.xp = 0
 	if extra.has("gen"):
 		e.split_gen = int(extra["gen"])
+		# split_dmg: Teile schlagen schwächer zu (Schattenkugeln in Welt 30)
+		e.dps *= pow(float(e.traits.get("split_dmg", 1.0)), e.split_gen)
 		if extra.get("small", false):
 			var f := pow(0.8, e.split_gen)
 			e.scale *= f

@@ -14,7 +14,8 @@ class_name MonsterTraits
 ##           phase (zeitweise nicht angreifbar), schwamm (Explosionen und Feuer halber Schaden),
 ##           wiederkehr (steht einmal mit halbem Leben wieder auf), flug (schwebt über Bodenflächen)
 ## Weitere Schlüssel: every (nur jedes n-te), carry/brood/throw/split (welches Monster), swarm_n/swarm_share,
-## armor (feste Rüstung statt der Grundrüstung), split_n (wie oft es sich teilt), stun (Dauer bei Blitz)
+## armor (feste Rüstung statt der Grundrüstung), split_n (wie oft es sich teilt), stun (Dauer bei Blitz),
+## body (Leben im Verhältnis, auch für die Teile), split_dmg (Schaden der Teile je Teilung im Verhältnis)
 ## burst: eis (Explodierer zerplatzt zusätzlich in Eissplitter, nur Aussehen)
 
 ## Welt (0 = Welt 1) → Gegnerart oder Stärke → Eigenschaften. Die Gegnerart geht vor (Welt 10 hat zwei mittlere).
@@ -190,9 +191,10 @@ const WORLD := {
 		"mittel": {"role": "ansturm", "life": "schale"},
 		"stark": {"role": "heiler", "life": "schwamm"},
 	},
-	# Welt 30 · Schlund des Schwarzen Lochs
+	# Welt 30 · Schlund des Schwarzen Lochs. Schattenkugeln teilen sich nur einmal, sind dafür schwächer (18.12.2026:
+	# mit zweimaliger Teilung und vollem Schaden der Teile fiel die Mauer in Level 147–150 schon in Welle 3–4)
 	29: {
-		"leicht": {"life": "teilung", "split_n": 2},
+		"leicht": {"life": "teilung", "split_n": 1, "body": 0.4, "split_dmg": 0.5},
 		"mittel": {"role": "portal", "life": "flug"},
 		"stark": {"role": "koeder", "life": "schild"},
 	},
