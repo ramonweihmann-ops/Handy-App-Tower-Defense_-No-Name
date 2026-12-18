@@ -18,6 +18,10 @@ BOSS_EVERY = 5
 # Zielkurve: (von, bis) Siegquote beim ersten Versuch; None = keine Vorgabe.
 def target(level, profile):
     profile = profile.split("+")[0]   # „+basis“: gleiche Vorgabe, zum Vergleich mit und ohne Basislager
+    if profile == "sparsam":
+        # realistischer Spieler ohne Käufe (Heldenstufen aus scripts/economy-sim.py). Regel des Nutzers (18.12.2026):
+        # auch ohne Bezahlen muss jedes Level machbar bleiben, mindestens 33 % Siege beim ersten Versuch
+        return None if level <= 30 else (0.33, 1.0)
     boss = level % BOSS_EVERY == 0
     if level <= 20:
         return {"anfaenger": (0.70, 1.0), "durchschnitt": (0.85, 1.0), "zahlend": (0.95, 1.0)}[profile]

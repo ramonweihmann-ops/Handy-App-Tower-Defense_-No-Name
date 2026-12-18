@@ -9,8 +9,10 @@ extends RefCounted
 ##   zahlend      – wie durchschnitt, dazu gekaufte Helden (alle frei), +4 Heldenstufen (≈ +30 % Kampfkraft, gleichbleibend
 ##                  in jedem Level, nicht wachsend), Booster +1,
 ##                  Prime (4 statt 3 Karten bei der Kartenwahl)
+##   sparsam      – wie durchschnitt, aber mit den Heldenstufen, die ein Spieler ohne Käufe laut scripts/economy-sim.py
+##                  wirklich erreicht (die Heldenkarten bremsen: bei Level 50 etwa Stufe 15 statt 20), 18.12.2026
 
-const PROFILES := ["anfaenger", "durchschnitt", "zahlend"]
+const PROFILES := ["anfaenger", "durchschnitt", "zahlend", "sparsam"]
 
 
 ## Profil mit Endung „+basis“ (z. B. „durchschnitt+basis“): dazu ein Basislager, wie es ein Spieler
@@ -57,6 +59,8 @@ static func _apply(save: Node, profile: String, level: int) -> void:
 				"count": done / 8, "gate": done / 10}
 			talents = done / 3
 			booster_lvl = 1 + done / 5
+	if profile == "sparsam":
+		hero_lvl = 1 + int(done / 3.4)
 	if profile == "zahlend":
 		hero_lvl += 4
 		booster_lvl += 1
