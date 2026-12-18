@@ -492,7 +492,7 @@ Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **
 
 | Monster | Stärke | Rolle | Schaden | Leben | Verhalten |
 |---|---|---|---|---|---|
-| Schattenkugel | leicht | Normal | Nahkampf | Teilung | Teilt sich zweimal: groß → 2 mittel → 4 klein. |
+| Schattenkugel | leicht | Normal | Nahkampf | Teilung | Teilt sich einmal: groß → 2 klein (18.12.2026 von zweimal gesenkt, Level 147–150 waren sonst kaum zu gewinnen; die Kugel hat 40 % Leben, die Teile halben Schaden). |
 | Leerenflügler | mittel | Portalspringer | Nahkampf | Fliegend | Springt durch die Leere. |
 | Sternenpanzer | stark | Köder | Nahkampf | Schild | Wie in Welt 29. |
 
