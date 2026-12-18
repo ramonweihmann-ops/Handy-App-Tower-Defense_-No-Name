@@ -27,7 +27,10 @@ def HERO_MULT(h):                     # Kostenfaktor je Heldenstufe (MetaData.he
     return 2.5 + 0.15 * (h - 20)
 HERO_CARDS = lambda h: int(round((4 + 4 * h) * HERO_MULT(h)))   # für Stufe h -> h+1
 HERO_GOLD = lambda h: int(round(60 * h * HERO_MULT(h) / 10.0)) * 10
-HERO_MAX = 30
+HERO_MAX = 60                         # MetaData.HERO_MAX_LEVEL (seit Kommandozentrale bis Stufe 25)
+BASE_MAX = 25                         # BaseData.MAX_LEVEL
+def HERO_CAP(hq):                     # MetaData.hero_cap: Kommandozentrale begrenzt die Heldenstufe
+    return min(HERO_MAX, 2 * max(1, hq) + 10)
 TECH = [100, 200, 350, 550, 800, 1100, 1500, 2000, 2600, 3300]
 AMMO = {"rate": (10, 80), "cap": (10, 60), "start": (10, 50), "lever": (5, 150), "count": (3, 500), "gate": (2, 1200)}
 BOOSTER_COST = lambda lvl: 200 * lvl
@@ -62,12 +65,15 @@ BUILD = {f"{i:02d}": (13 + 2 * (i - 13), 2600 + 400 * (i - 13)) for i in range(1
 HERO_UNLOCK = [0, 0, 1, 2, 2, 3, 4, 5, 7, 10, 13, 16]   # meta_data.gd HERO_UNLOCK, sortiert
 HOURS_PER_DAY = 16                    # Erzeuger laufen so viele Stunden am Tag (Lager 8 Std., 2–3× abgeholt)
 
-def bval(v1, v10, lvl):
-    return v1 + (v10 - v1) * (lvl - 1) / 9
+def bval(v1, v10, lvl):                # BaseData.value: bis Stufe 10 gleichmäßig, danach halbe Steigung
+    if lvl <= 10:
+        return v1 + (v10 - v1) * (lvl - 1) / 9
+    return v10 + (v10 - v1) / 9 * 0.5 * (min(lvl, BASE_MAX) - 10)
 
 def bcost(bid, lvl):
     i = int(bid) - 1
-    return int(round(150 * lvl * (1 + i * 0.1) / 10) * 10), max(0, lvl - 5)
+    late = 1.0 + 0.2 * max(0, lvl - 10)   # BaseData.upgrade_cost: ab Stufe 10 je Stufe +20 %
+    return int(round(150 * lvl * (1 + i * 0.1) * late / 10) * 10), max(0, lvl - 5)
 
 def champions(done):
     return max(5, sum(1 for u in HERO_UNLOCK if done >= u))
@@ -103,7 +109,7 @@ def simulate(n, atlas, gold_mult=1.0, verbose=True, base=True, base_share=1.0):
                 gold -= cost * (ammo[k] + 1); ammo[k] += 1
         while booster < min(BOOSTER_MAX, 1 + done // 5) and gold >= 2 * BOOSTER_COST(booster):
             gold -= 2 * BOOSTER_COST(booster); booster += 1
-        while hero < HERO_MAX and cards >= HERO_CARDS(hero) and gold >= TEAM * HERO_GOLD(hero):
+        while hero < (HERO_CAP(blv.get("01", 1)) if base else HERO_MAX) and cards >= HERO_CARDS(hero) and gold >= TEAM * HERO_GOLD(hero):
             cards -= HERO_CARDS(hero); gold -= TEAM * HERO_GOLD(hero); hero += 1
         if base:
             ch = champions(done)
@@ -117,7 +123,7 @@ def simulate(n, atlas, gold_mult=1.0, verbose=True, base=True, base_share=1.0):
                 nxt = next((b for b in sorted(BUILD) if b not in blv), None)
                 if nxt and L >= BUILD[nxt][0] and f"{int(nxt) - 1:02d}" in blv and budget - spent >= BUILD[nxt][1]:
                     spent += BUILD[nxt][1]; blv[nxt] = 1; continue
-                opts = [(bcost(b, l)[0], b) for b, l in blv.items() if l < 10 and (b == "01" or l < blv["01"])]
+                opts = [(bcost(b, l)[0], b) for b, l in blv.items() if l < BASE_MAX and (b == "01" or l < blv["01"])]
                 if not opts:
                     break
                 c, b = min(opts)
@@ -175,7 +181,18 @@ if __name__ == "__main__":
     ap.add_argument("--gold-mult", type=float, default=1.0)
     ap.add_argument("--alt", action="store_true", help="früheres Spiel: Quartiere je Held statt Basislager")
     ap.add_argument("--battles", type=int, default=BATTLES_PER_DAY, help="Kämpfe pro Tag")
+    ap.add_argument("--cards-mult", type=float, default=1.0, help="Karten pro Kampf mal diesen Faktor (Vorschlag)")
+    ap.add_argument("--no-card-cut", action="store_true", help="ohne die Kürzung der Karten ab Level 21/51 (Vorschlag)")
+    ap.add_argument("--gd-table", action="store_true",
+                    help="Heldenstufe, Zahl der Gebäude und mittlere Gebäudestufe je Level als GDScript-Liste "
+                         "(für game/tests/balance_profiles.gd, Profil „sparsam“)")
     a = ap.parse_args()
     BATTLES_PER_DAY = a.battles
+    if a.cards_mult != 1.0 or a.no_card_cut:
+        _f = (lambda L: 1.0) if a.no_card_cut else CARDS_FACTOR
+        CARDS_WIN = lambda L: int((5 + 0.55 * L) * _f(L) * a.cards_mult)
+        CARDS_LOSS = lambda L: CARDS_WIN(L) // 2
     atlas = json.load(open(a.atlas)) if a.atlas else {"worlds": []}
-    simulate(a.levels, atlas, a.gold_mult, base=not a.alt)
+    rows = simulate(a.levels, atlas, a.gold_mult, base=not a.alt, verbose=not a.gd_table)
+    if a.gd_table:
+        print("[" + ", ".join(f"[{h}, {nb}, {al:.1f}]" for L, h, t, g, c, nb, al, bg, kg in rows) + "]")
