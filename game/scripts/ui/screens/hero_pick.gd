@@ -10,11 +10,14 @@ signal picked(id: String)
 ## „Zurück zum Menü“ unter der Box: versehentlich gestartet (main gibt Energie bzw. Kampfzellen zurück)
 signal back
 
-## Karten im Mockup (Punkte): Box links 12, oben 222; Karten 112 × 274, 5 Abstand, oben 325
+## Karten im Mockup (Punkte): Box links 12, oben 222; Karten 112 × 274, 5 Abstand, oben 325.
+## GROW: Box und Karten sind um diese Höhe nach oben größer als im Mockup, damit unter dem Namen das
+## Stufenschild Platz hat (Heldenstufe aus der Sammlung, Mockup „Heldenstufe im Kampf“)
+const GROW := 22.0
 const CARD_W := 112.0
-const CARD_H := 274.0
+const CARD_H := 274.0 + GROW
 const CARD_GAP := 5.0
-const CARD_TOP := 325.0
+const CARD_TOP := 325.0 - GROW
 ## Waffenfarben wie im Mockup; Helden ohne Eintrag nehmen ihre Heldenfarbe
 const WEAPON_COL := {"brocken": "#e8642c", "kalle": "#4fd2f2", "iska": "#3f7df0"}
 ## Lange Waffennamen zweizeilig wie „Maschinen-/gewehr“ im Mockup
@@ -37,6 +40,7 @@ func _init(ids: Array) -> void:
 func _ready() -> void:
 	super()
 	_fill.visible = false
+	_grow_box()
 	# Hinweis unter den Karten: passt sich an Anzahl und Art der angebotenen Helden an
 	var starts := options.filter(func(id: String) -> bool: return GameData.is_starter(id)).size()
 	if starts == options.size():
@@ -55,6 +59,20 @@ func _ready() -> void:
 		var b := BackButton.new()
 		b.board = self
 		place_at(b, BACK_RECT, true)
+
+
+## Box um GROW nach oben verlängern: Überschriften rücken hoch, ein schlichter Streifen der Box (ohne Rand-
+## schmuck, hinter den Karten) wird gedehnt; der untere Teil mit Hinweis und Rand bleibt, wo er war
+func _grow_box() -> void:
+	data = data.duplicate(true)
+	for t in data.get("texts", []):
+		if int(t["i"]) <= 2:
+			for l in t["lines"]:
+				l["rect"][1] = float(l["rect"][1]) - GROW
+	# Box im Bild: 205–683 (478 Punkte); gedehnt wird 400–500
+	data["bg_rows"] = [[205.0 - GROW, 400.0 - GROW, 0.0, 195.0], [400.0 - GROW, 500.0, 195.0, 100.0], [500.0, 683.0, 295.0, 183.0]]
+	_bg_rows.rows = data["bg_rows"]
+	_layout()
 
 
 ## Zweitrangiger Knopf „Zurück zum Menü“: dunkel mit hellem Rand, damit „Auswählen“ der Hauptknopf bleibt
@@ -115,6 +133,7 @@ class Card:
 	var hero_id := ""
 	var _tex: Texture2D
 	var _icon: Texture2D
+	var _plaque: Texture2D
 	var _pressed := false
 
 	func _ready() -> void:
@@ -123,6 +142,7 @@ class Card:
 		var path := "res://ui/heroes2d/%s.png" % hero_id
 		_tex = load(path) if ResourceLoader.exists(path) else null
 		_icon = WeaponIcons.texture(str(GameData.HEROES[hero_id].get("family", "")), 64)
+		_plaque = load("res://ui/helden_v2/stufe_plakette.webp")
 
 	func _gui_input(e: InputEvent) -> void:
 		var down := (e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT) or e is InputEventScreenTouch
@@ -228,11 +248,20 @@ class Card:
 		while npx > 12.0 and _tw(name, "Fredoka", 700, npx) > CARD_W - 10:
 			npx -= 0.5
 		_text(name, 56, 158.5 + (21.0 - npx) * 0.55, "Fredoka", 700, npx, Color("#ffd34d"), Color("#7a4a00"), 2.0)
+		# Stufenschild wie in der Heldensammlung (gleiches Bild, gleiche Schrift)
+		var pl := Rect2(25, 184, 62, 23)
+		if _plaque:
+			draw_texture_rect(_plaque, Rect2(pl.position * k, pl.size * k), false)
+		var f := MockFonts.font("Fredoka", 700)
+		var fs := maxi(1, roundi(11.5 * k))
+		var lt := L.t("Stufe %d") % Save.hero_level(hero_id)
+		var lw := f.get_string_size(lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(f, Vector2(pl.get_center().x * k - lw * 0.5, pl.get_center().y * k + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color8(74, 32, 0))
 		var role := str(d["role"])
 		var rpx := 11.0
 		while rpx > 9.0 and _tw(role, "Nunito", 700, rpx) > CARD_W - 6:
 			rpx -= 0.5
-		_text(role, 56, 185.5, "Nunito", 700, rpx, Color("#cfc8f0"))
+		_text(role, 56, 185.5 + GROW, "Nunito", 700, rpx, Color("#cfc8f0"))
 		_desc(str(d["blurb"]))
 		# Knopf „Auswählen“
 		var btn := Rect2(7, CARD_H - 8 - 30, CARD_W - 14, 30)
@@ -251,7 +280,7 @@ class Card:
 			lines = _wrap(t, px, avail)
 		var lh := px * 1.38
 		for i in mini(lines.size(), 2):
-			_text(lines[i], 56, 205 + i * lh, "Nunito", 800, px, Color.WHITE)
+			_text(lines[i], 56, 205 + GROW + i * lh, "Nunito", 800, px, Color.WHITE)
 
 	func _wrap(t: String, px: float, avail: float) -> PackedStringArray:
 		var words := t.split(" ")

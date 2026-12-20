@@ -359,13 +359,21 @@ func _draw_panel(c: Dictionary) -> void:
 	elif f["new"]:
 		# „NEU IM TEAM“ und die Stufe, mit der der Champion dazukommt
 		var nf := _font("Nunito", 800, 11)
-		var nx := x
-		for chip in [["NEU IM TEAM", GREEN], [L.t("Stufe %d") % Save.hero_level(f["champ"]), GOLD]]:
-			var nw := nf.get_string_size(chip[0], HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(11)).x / s + 16
-			var nr := Rect2(nx, row_y, nw, 18)
-			_round_border(nr, 8, 1.5, chip[1])
-			_text_center(nf, chip[0], nr.get_center().x, row_y + 1.5, 11, chip[1])
-			nx += nw + 6
+		var nw := nf.get_string_size("NEU IM TEAM", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(11)).x / s + 16
+		var nr := Rect2(x, row_y, nw, 18)
+		_round_border(nr, 8, 1.5, GREEN)
+		_text_center(nf, "NEU IM TEAM", nr.get_center().x, row_y + 1.5, 11, GREEN)
+		# Heldenstufe als goldenes Schild wie bei der Heldenwahl und in der Sammlung
+		var pl := Rect2(nr.end.x + 6, row_y - 4, 70, 26)
+		var plaque := _load("res://ui/helden_v2/stufe_plakette.webp")
+		if plaque:
+			draw_texture_rect(plaque, _r(pl), false)
+		var pf := _font("Fredoka", 700, 12.5)
+		var lt := L.t("Stufe %d") % Save.hero_level(f["champ"])
+		var fs := _fs(12.5)
+		var lw := pf.get_string_size(lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var pc := _p(pl.get_center())
+		draw_string(pf, Vector2(pc.x - lw * 0.5, pc.y + (pf.get_ascent(fs) - pf.get_descent(fs)) * 0.5), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color8(74, 32, 0))
 	else:
 		var dw := _dots(f, Vector2(x, row_y + 7.5), false)
 		var sf := _font("Nunito", 800, 11)
