@@ -105,6 +105,7 @@ var _pick_shot := ""
 var _pay_undo: Dictionary = {}
 var _card_shot := ""
 var _tailwind_test := -1   # Labor: --rueckenwind=N spielt mit N Stufen Rückenwind (0–4)
+var _tail_note := ""       # Rückenwind-Hinweis, der beim Start von Welle 1 erscheint
 var _tut_shot := false   # --tut: Tutorial auch in Prüfbildern zeigen
 var _world_holder: Control
 var _world_container: SubViewportContainer
@@ -717,6 +718,9 @@ func _build_layout() -> void:
 	battle.wave_started.connect(func(w: int, total: int) -> void:
 		if battle.mode != "survival":
 			hud.set_wave(level, w, total)
+		if w == 1 and _tail_note != "":
+			hud.show_banner(_tail_note, 3.0)
+			_tail_note = ""
 		hud.set_next_wave(battle.next_wave_text())
 		if w > 1 and test_run.is_empty():
 			Save.track("waves")
@@ -1555,6 +1559,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	battle.hp_scale = 1.5 if hard else 1.0
 	# Rückenwind nach Niederlagen im selben Level (Save.tailwind, nur Abenteuer)
 	var tail := 0
+	_tail_note = ""
 	if not mp and not survival and test_run.is_empty():
 		tail = _tailwind_test if _tailwind_test >= 0 else Save.tailwind(level, hard)
 		tail = clampi(tail, 0, Save.TAILWIND_MAX)
@@ -1601,8 +1606,8 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 			hud.show_banner("Überleben · Halte durch!")
 		else:
 			hud.show_banner("Multiplayer · Station %d" % level if mp else L.t("%d · %s") % [level, GameData.level_name(level)])
-			if tail > 0:
-				hud.show_banner(L.t("Rückenwind: Gegner %d %% schwächer") % int(round(Save.TAILWIND_STEP * tail * 100.0)), 3.0)
+			# Das Banner „Welle 1“ würde den Hinweis sofort überdecken: deshalb erst beim Start von Welle 1 zeigen
+			_tail_note = L.t("Rückenwind: Gegner %d %% schwächer") % int(round(Save.TAILWIND_STEP * tail * 100.0)) if tail > 0 else ""
 	hud.set_boosters(_boosters)
 	hud.set_next_wave(battle.next_wave_text())
 	hud.set_xp(0, xp_needed)
