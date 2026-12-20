@@ -336,6 +336,29 @@ const ENEMIES := {
 		"hp": 2000.0, "speed": 0.45, "xp": 0, "dps": 90.0, "size": 2.0, "armor": 0.1,
 		"minion": "blubberfisch",
 	},
+	# Feature-Monster (Meshy, freigegeben 20.12.2026, Vorlage_Raw/Feature_Monster_v1): eigene Arten, die in ihrer Welt
+	# einzeln zwischen den übrigen Monstern auftauchen („feature“ in WORLDS, wave_spawns). Werte wie die Monster gleicher
+	# Stärke aus Welt 1; was sie Besonderes können, steht in MonsterTraits.FEATURE.
+	"schneeball_roller": {
+		"name": "Schneeball-Roller", "plural": "Schneeball-Roller", "tier": "mittel", "own_look": true,
+		"hp": 95.0, "speed": 1.35, "xp": 3, "dps": 18.0, "size": 0.8, "armor": 0.0,
+	},
+	"giftpfeilschuetze": {
+		"name": "Giftpfeilschütze", "plural": "Giftpfeilschützen", "tier": "mittel", "own_look": true,
+		"hp": 95.0, "speed": 1.45, "xp": 3, "dps": 18.0, "size": 0.8, "armor": 0.0,
+	},
+	"mechaniker_bot": {
+		"name": "Mechaniker-Bot", "plural": "Mechaniker-Bots", "tier": "mittel", "own_look": true,
+		"hp": 105.0, "speed": 1.3, "xp": 3, "dps": 18.0, "size": 0.85, "armor": 0.0,
+	},
+	"ballonfahrer": {
+		"name": "Ballonfahrer", "plural": "Ballonfahrer", "tier": "mittel", "own_look": true,
+		"hp": 95.0, "speed": 1.15, "xp": 4, "dps": 18.0, "size": 0.95, "armor": 0.0,
+	},
+	"skarabaeus_koenigin": {
+		"name": "Skarabäus-Königin", "plural": "Skarabäus-Königinnen", "tier": "stark", "own_look": true,
+		"hp": 320.0, "speed": 0.8, "xp": 9, "dps": 40.0, "size": 1.1, "armor": 0.35,
+	},
 }
 
 ## Welten hinter dem Wurmloch: je 5 Level, Gegner nach Stärke (leicht, mittel, stark, Boss).
@@ -348,7 +371,7 @@ const WORLDS := [
 	{"name": "Zombie-Kolonie", "kinds": ["krabbler", "zombie", "brecher", "koloss"],
 		"boss_looks": {"koloss": "zombie_koloss"}, "boss_name": ["Zombie-Koloss", "Zombie-Kolosse"],
 		"c1": Color(0.35, 0.85, 0.2), "c2": Color(0.95, 0.85, 0.2), "rim": Color(0.5, 1.0, 0.3)},
-	{"name": "Frostmond", "kinds": ["schleimling", "tentakler", "panzerkaefer", "schleimmutter"],
+	{"name": "Frostmond", "feature": "schneeball_roller", "kinds": ["schleimling", "tentakler", "panzerkaefer", "schleimmutter"],
 		"prefix": "Frost-", "tint": Color(0.6, 0.85, 1.25), "boss_looks": {"schleimmutter": "frost_yeti"}, "boss_name": ["Frost-Yeti", "Frost-Yetis"],
 		"monster_looks": {"schleimling": "frost_schleimling", "tentakler": "frost_tentakler", "panzerkaefer": "frost_panzerkaefer"},
 		"monster_names": {"schleimling": ["Frostknäuel", "Frostknäuel"], "tentakler": ["Eisschwinge", "Eisschwingen"], "panzerkaefer": ["Gletscherpanzer", "Gletscherpanzer"]},
@@ -358,7 +381,7 @@ const WORLDS := [
 		"monster_looks": {"krabbler": "lava_krabbler", "zombie": "lava_zombie", "brecher": "lava_brecher"},
 		"monster_names": {"krabbler": ["Glutwicht", "Glutwichte"], "zombie": ["Schlackenwandler", "Schlackenwandler"], "brecher": ["Magmabrecher", "Magmabrecher"]},
 		"c1": Color(1.0, 0.35, 0.1), "c2": Color(1.0, 0.8, 0.2), "rim": Color(1.0, 0.5, 0.2)},
-	{"name": "Giftsumpf", "kinds": ["schleimling", "zombie", "panzerkaefer", "schleimmutter"],
+	{"name": "Giftsumpf", "feature": "giftpfeilschuetze", "kinds": ["schleimling", "zombie", "panzerkaefer", "schleimmutter"],
 		"prefix": "Gift-", "tint": Color(0.75, 1.25, 0.5), "boss_looks": {"schleimmutter": "gift_kroete"}, "boss_name": ["Giftkröte", "Giftkröten"],
 		"monster_looks": {"schleimling": "gift_schleimling", "zombie": "gift_zombie", "panzerkaefer": "gift_panzerkaefer"},
 		"monster_names": {"schleimling": ["Giftkaulquappe", "Giftkaulquappen"], "zombie": ["Moorschlurfer", "Moorschlurfer"], "panzerkaefer": ["Pilzpanzer", "Pilzpanzer"]},
@@ -436,23 +459,23 @@ const WORLDS := [
 		"monster_names": {"krabbler": ["Funkenwicht", "Funkenwichte"], "zombie": ["Blitzläufer", "Blitzläufer"], "panzerkaefer": ["Donnerpanzer", "Donnerpanzer"], "koloss": ["Donnerriese", "Donnerriesen"]},
 		"c1": Color(0.07, 0.33, 0.93), "c2": Color(0.92, 0.54, 0.28), "rim": Color(0.34, 0.52, 0.96)},
 	# Planet Schrottwelt (Level 91–100)
-	{"name": "Schrotthalden", "kinds": ["krabbler", "zombie", "brecher", "koloss"],
+	{"name": "Schrotthalden", "feature": "mechaniker_bot", "kinds": ["krabbler", "zombie", "brecher", "koloss"],
 		"prefix": "Schrott-", "tint": Color(1.25, 0.85, 0.60),
 		"boss_looks": {"koloss": "schrott_koloss"}, "monster_looks": {"krabbler": "schrott_krabbler", "zombie": "schrott_zombie", "brecher": "schrott_brecher"},
 		"monster_names": {"krabbler": ["Schrottwicht", "Schrottwichte"], "zombie": ["Rostschlurfer", "Rostschlurfer"], "brecher": ["Schrottbrecher", "Schrottbrecher"], "koloss": ["Schrottkoloss", "Schrottkolosse"]},
 		"c1": Color(0.93, 0.40, 0.07), "c2": Color(0.28, 0.87, 0.92), "rim": Color(0.96, 0.58, 0.34)},
-	{"name": "Robo-Fabrik", "kinds": ["schleimling", "tentakler", "panzerkaefer", "schleimmutter"],
+	{"name": "Robo-Fabrik", "feature": "mechaniker_bot", "kinds": ["schleimling", "tentakler", "panzerkaefer", "schleimmutter"],
 		"prefix": "Robo-", "tint": Color(0.85, 0.95, 1.10),
 		"boss_looks": {"schleimmutter": "fabrik_mutter"}, "monster_looks": {"schleimling": "robo_schleimling", "tentakler": "robo_tentakler", "panzerkaefer": "robo_panzerkaefer"},
 		"monster_names": {"schleimling": ["Federbot", "Federbots"], "tentakler": ["Drohnenflügler", "Drohnenflügler"], "panzerkaefer": ["Panzerroboter", "Panzerroboter"], "schleimmutter": ["Fabrikmutter", "Fabrikmütter"]},
 		"c1": Color(0.07, 0.41, 0.93), "c2": Color(0.92, 0.47, 0.28), "rim": Color(0.34, 0.59, 0.96)},
 	# Planet Wolkenstadt (Level 101–110)
-	{"name": "Himmelsbrücken", "kinds": ["krabbler", "tentakler", "brecher", "koloss"],
+	{"name": "Himmelsbrücken", "feature": "ballonfahrer", "kinds": ["krabbler", "tentakler", "brecher", "koloss"],
 		"prefix": "Himmels-", "tint": Color(1.15, 1.15, 1.25),
 		"boss_looks": {"koloss": "greifen_waechter"}, "monster_looks": {"krabbler": "himmel_krabbler", "tentakler": "himmel_tentakler", "brecher": "himmel_brecher"},
 		"monster_names": {"krabbler": ["Federwicht", "Federwichte"], "tentakler": ["Himmelsflatterer", "Himmelsflatterer"], "brecher": ["Wolkenwächter", "Wolkenwächter"], "koloss": ["Greifenwächter", "Greifenwächter"]},
 		"c1": Color(0.07, 0.07, 0.93), "c2": Color(0.92, 0.73, 0.28), "rim": Color(0.34, 0.34, 0.96)},
-	{"name": "Goldene Türme", "kinds": ["schleimling", "zombie", "panzerkaefer", "schleimmutter"],
+	{"name": "Goldene Türme", "feature": "ballonfahrer", "kinds": ["schleimling", "zombie", "panzerkaefer", "schleimmutter"],
 		"prefix": "Gold-", "tint": Color(1.30, 1.10, 0.60),
 		"boss_looks": {"schleimmutter": "wolken_eule"}, "monster_looks": {"schleimling": "turm_schleimling", "zombie": "turm_zombie", "panzerkaefer": "turm_panzerkaefer"},
 		"monster_names": {"schleimling": ["Glockling", "Glocklinge"], "zombie": ["Turmwächter", "Turmwächter"], "panzerkaefer": ["Turmpanzer", "Turmpanzer"], "schleimmutter": ["Wolkeneule", "Wolkeneulen"]},
@@ -485,13 +508,13 @@ const WORLDS := [
 		"monster_names": {"schleimling": ["Geisterlein", "Geisterlein"], "zombie": ["Laternenflatterer", "Laternenflatterer"], "panzerkaefer": ["Steinritter", "Steinritter"], "schleimmutter": ["Mondgeist", "Mondgeister"]},
 		"c1": Color(0.07, 0.93, 0.54), "c2": Color(0.92, 0.28, 0.76), "rim": Color(0.34, 0.96, 0.68)},
 	# Planet Tempelplanet (Level 131–140)
-	{"name": "Tempelschlucht", "kinds": ["krabbler", "zombie", "panzerkaefer", "koloss"],
+	{"name": "Tempelschlucht", "feature": "skarabaeus_koenigin", "kinds": ["krabbler", "zombie", "panzerkaefer", "koloss"],
 		"prefix": "Tempel-", "tint": Color(1.20, 1.05, 0.75),
 		"boss_hp": 0.6,   # Kinderboss seit 17.12.2026, der große Tempelkoloss wartet in Welt 28
 		"boss_looks": {"koloss": "tempelkoloesschen"}, "monster_looks": {"krabbler": "goldmuenzling", "zombie": "sphinxkaetzchen", "panzerkaefer": "fackelwaechter"},
 		"monster_names": {"krabbler": ["Goldmünzling", "Goldmünzlinge"], "zombie": ["Sphinxkätzchen", "Sphinxkätzchen"], "panzerkaefer": ["Fackelwächter", "Fackelwächter"], "koloss": ["Tempelkolösschen", "Tempelkolösschen"]},
 		"c1": Color(0.93, 0.64, 0.07), "c2": Color(0.28, 0.69, 0.92), "rim": Color(0.96, 0.76, 0.34)},
-	{"name": "Goldenes Heiligtum", "kinds": ["schleimling", "tentakler", "brecher", "schleimmutter"],
+	{"name": "Goldenes Heiligtum", "feature": "skarabaeus_koenigin", "kinds": ["schleimling", "tentakler", "brecher", "schleimmutter"],
 		"prefix": "Hüter-", "tint": Color(1.30, 1.15, 0.55),
 		"boss_looks": {"schleimmutter": "tempel_koloss"}, "monster_looks": {"schleimling": "tempel_skarabaeus", "tentakler": "tempel_maske", "brecher": "tempel_waechter"},
 		"monster_names": {"schleimling": ["Skarabäus", "Skarabäen"], "tentakler": ["Maskenflieger", "Maskenflieger"], "brecher": ["Steinwächter", "Steinwächter"], "schleimmutter": ["Tempelkoloss", "Tempelkolosse"]},
@@ -858,6 +881,13 @@ static func world_boss_hp(level: int) -> float:
 	return float(WORLDS[world_of(level)].get("boss_hp", 1.0))
 
 
+## Feature-Monster der Welt dieses Levels (leer = keins). Balance-Labor: --ohne=feature schaltet sie ab.
+static func world_feature(level: int) -> String:
+	if MonsterTraits.off.has("feature"):
+		return ""
+	return str(WORLDS[world_of(level)].get("feature", ""))
+
+
 ## Stellt die Gegner einer Welle zusammen (Art nach Welt, Menge nach Level in der Welt).
 static func wave_spawns(level: int, wave_: int) -> Array[String]:
 	var list: Array[String] = []
@@ -877,12 +907,27 @@ static func wave_spawns(level: int, wave_: int) -> Array[String]:
 			heavy += 1
 	if wave == total and not is_boss_level(level):
 		heavy += 1
+	# Feature-Monster der Welt: ersetzt ab Welle 2 einen mittleren (ab Welle 3 einen starken) Gegner, damit die Welle
+	# nicht größer wird; in der letzten Welle der Level 4 und 5 einer Welt kommen zwei
+	var feat := world_feature(level)
+	var nf := 0
+	if feat != "":
+		var strong: bool = ENEMIES[feat]["tier"] == "stark"
+		var pool := heavy if strong else mid
+		if pool > 0 and wave >= (3 if strong else 2):
+			nf = 2 if (lw >= 4 and wave == total and pool >= 3) else 1
+			if strong:
+				heavy -= nf
+			else:
+				mid -= nf
 	for i in light:
 		list.append(kinds[0])
 	for i in mid:
 		list.append(kinds[1])
 	for i in heavy:
 		list.append(kinds[2])
+	for i in nf:
+		list.append(feat)
 	list.shuffle()
 	if is_boss_level(level) and wave == total:
 		list.append(kinds[3])

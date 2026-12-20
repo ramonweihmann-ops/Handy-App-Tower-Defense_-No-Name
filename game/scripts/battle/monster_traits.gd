@@ -212,6 +212,17 @@ const WORLD := {
 	},
 }
 
+## Feature-Monster (eigene Arten, GameData „feature“ je Welt, seit 20.12.2026). carry/egg leer = das leichte Monster der
+## Welt. roller: wird auf dem Weg größer, zäher und stärker; eierleger: legt beim Laufen Eier, aus denen Monster
+## schlüpfen; weld: Heiler mit Schweißstrahl zu jedem, den er repariert.
+const FEATURE := {
+	"schneeball_roller": {"role": "roller"},
+	"giftpfeilschuetze": {"role": "schuetze", "dmg": "gift"},
+	"mechaniker_bot": {"role": "heiler", "weld": true},
+	"ballonfahrer": {"role": "traeger", "life": "flug", "carry": "", "carry_n": 3, "balloon": true},
+	"skarabaeus_koenigin": {"role": "eierleger", "egg": "schleimling", "egg_look": 136},
+}
+
 ## Boss-Fähigkeiten je Welt: Haupt-Fähigkeit und Wutphase (ab halbem Leben). Name = Anzeige über dem Boss.
 const BOSS := {
 	0: {"main": ["schleimteilung", "Schleimteilung"], "wut": ["brut", "Brut"]},
@@ -332,6 +343,14 @@ const JAM := 0.2
 ## Fluch: ein Held macht so viel weniger Schaden, so lange
 const CURSE := 0.3
 const CURSE_T := 4.0
+## Roller (Schneeball): so viel mehr Leben und Schaden an der Mauer als am Start (wächst mit der Strecke)
+const ROLL_GROW := 0.8
+## Eierleger (Skarabäus-Königin): Takt, so lange bis zum Schlüpfen, höchstens so viele Eier, nur auf diesem Teil der Strecke
+const EGG_EVERY := 4.0
+const EGG_T := 4.0
+const EGG_MAX := 4
+const EGG_FROM := 0.15
+const EGG_TO := 0.8
 ## Samen: so lange, bis daraus ein Monster wächst; Leben des Samens im Verhältnis
 const SEED_T := 5.0
 const SEED_HP := 0.35
@@ -365,10 +384,17 @@ static var off: PackedStringArray = []
 static func for_enemy(level: int, kind: String) -> Dictionary:
 	var w := GameData.world_of(level)
 	var tier: String = GameData.ENEMIES[kind]["tier"]
-	if tier == "boss" or not GameData.world_kinds(level).has(kind):
+	var t: Dictionary
+	if FEATURE.has(kind):
+		t = FEATURE[kind]
+		if str(t.get("carry", "-")) == "":
+			t = t.duplicate()
+			t["carry"] = GameData.world_kinds(level)[0]
+	elif tier == "boss" or not GameData.world_kinds(level).has(kind):
 		return {}
-	var world: Dictionary = WORLD.get(w, {})
-	var t: Dictionary = world.get(kind, world.get(tier, {}))
+	else:
+		var world: Dictionary = WORLD.get(w, {})
+		t = world.get(kind, world.get(tier, {}))
 	if off.is_empty():
 		return t
 	if off.has("traits") or off.has("welt%d" % (w + 1)):

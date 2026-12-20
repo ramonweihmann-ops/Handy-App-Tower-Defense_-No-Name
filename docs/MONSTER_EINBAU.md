@@ -359,3 +359,20 @@ von Meshy (`Vorlage_Raw/Kinderbosse_v1/`), Skelette und Bewegungen: `Vorlage_Raw
   sind (Wunsch des Nutzers, `NUR=25,27,28,29 python3 tools/boss_portraits.py`).
 - Geprüft: `scripts/test.sh` (Baukasten-Prüfung W25/27/29 auf die neuen Eigenschaften umgestellt), Kampfbilder der
   Level 121, 125, 131, 135, 141, 145.
+
+## Feature-Monster (20.12.2026)
+
+Fünf eigene Gegnerarten (nicht nur Aussehen): Schneeball-Roller, Giftpfeilschütze, Mechaniker-Bot, Ballonfahrer,
+Skarabäus-Königin. Rohmodelle von Meshy, Skelett und Bewegungen: `Vorlage_Raw/Feature_Monster_v1/LIESMICH.md`.
+Regeln und Welten: `docs/MONSTER_BAUKASTEN.md`, Abschnitt „Feature-Monster im Spiel“.
+
+- Dateien: `enemies_v2/monster/<id>.glb` (5 000 / 7 000 / 7 000 / 7 000 / 9 000 Dreiecke; die Königin mit
+  `tools/modelle_verkleinern.py` von 10 080 auf 9 000). Textur als `<id>_Image_0.png`, 512 Pixel über
+  `tools/app_groesse.py setzen` (die dabei mit umgestellten fremden `.import`-Dateien zurückgesetzt).
+- Daten: `GameData.ENEMIES` (eigene Art, `own_look`), `Models.ENEMIES` (eigene Datei, Höhe, Schrittlänge; der
+  Ballonfahrer fliegt mit „Fly“), `MonsterTraits.FEATURE`.
+- Neu im Kampf: `roller` (Wachsen, Schneestaub), `eierleger` (Ei statt verkleinertem Monster, `Enemy.make_egg`;
+  Skarabäen im Aussehen von Welt 28 über `look_level`), Schweißstrahl (`weld`), drei Passagiere fallen im Bogen aus
+  dem platzenden Ballon (`carry_n`, `balloon`). Die Wellenvorschau nennt das Feature-Monster mit.
+- Prüfung: `scripts/test.sh` (Level 15: „rollt“; Baukasten Welten 5, 19–22, 27, 28: „schuss“, „schweissen“,
+  „ballon_geplatzt“, „ei_gelegt“), Prüfbilder mit `--monster-vorschau` (stellt das Feature-Monster vor die Mauer).

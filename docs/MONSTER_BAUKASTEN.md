@@ -565,12 +565,28 @@ Jedes Monster = Stärke (leicht/mittel/stark) + **Rolle** + **Schadensart** + **
 - 17.12.2026: 12 Kinderboss-/Monster-Modelle für Welten 25/27/29 erzeugt (360 Credits, Rohmodelle in `Vorlage_Raw/Kinderbosse_v1/meshy_roh/`). Stand danach 201 Credits (dauerhaft); nächste Monats-Credits am 14.01.2027.
 - 17.12.2026: Skelett aus der Meshy-API für 7 Zweibeiner (je 5 Credits, 35 Credits). Stand danach 166 Credits.
 - 18 Feature-Monster × ca. 30 Credits ≈ 540 Credits. Für Kinderbosse und weitere Varianten in den Welten 25/27/29 reicht das erst mit den nächsten Monats-Credits.
+- 20.12.2026: 5 Feature-Monster erzeugt (150 Credits) und 2 Zweibeiner per API geriggt (10 Credits); Stand danach 6 Credits.
+  Die übrigen 13 Feature-Monster warten auf die neuen Credits (laut Nutzer am 14.01.2027 rund 1.000).
+
+## Feature-Monster im Spiel (seit 20.12.2026)
+
+| Welt | Feature-Monster | Stärke | Was es kann |
+|---|---|---|---|
+| 3 Frostmond | Schneeball-Roller | mittel | wird auf dem Weg größer: an der Mauer 1,8-faches Leben und 1,8-facher Schaden (`roller`) |
+| 5 Giftsumpf | Giftpfeilschütze | mittel | bleibt vor der Mauer stehen und schießt Giftpfeile; Gift stapelt sich (`schuetze`, `gift`) |
+| 19/20 Schrotthalden, Robo-Fabrik | Mechaniker-Bot | mittel | repariert Roboter in der Nähe mit Schweißstrahl (`heiler`, `weld`) |
+| 21/22 Himmelsbrücken, Goldene Türme | Ballonfahrer | mittel | fliegt; platzt der Ballon, fallen drei leichte Monster der Welt heraus (`traeger`, `carry_n: 3`) |
+| 27/28 Tempelschlucht, Goldenes Heiligtum | Skarabäus-Königin | stark | legt alle 4 s ein Ei (höchstens 4); nach 4 s schlüpft ein Skarabäus, wenn es nicht zerschossen wird (`eierleger`) |
+
+Einbau: `GameData.WORLDS[…]["feature"]`, `GameData.world_feature`, `wave_spawns` (ersetzt ab Welle 2 einen
+mittleren bzw. ab Welle 3 einen starken Gegner, in der letzten Welle der Level 4 und 5 einer Welt zwei; die Welle wird
+nicht größer), Eigenschaften in `MonsterTraits.FEATURE`. Balance-Labor ohne Feature-Monster: `--ohne=feature`.
 
 ## Noch offene Fragen
 
 - Sollen auch normale Monster Helden betäuben dürfen oder nur Bosse?
 - Planeten-Ereignisse (Meteorschauer, Gewitter, Flutwelle, Mondfinsternis): ja oder nein?
 - Dieb (Munitionsraub): passt das, oder ist es zu gemein?
-- Welche Feature-Monster zuerst mit Meshy bauen: alle 18 oder eine Auswahl?
+- Welche Feature-Monster zuerst mit Meshy bauen: entschieden, fünf (siehe oben); der Rest ab 14.01.2027.
 - Reihenfolge beim Einbau: Planet für Planet oder zuerst alle Bosse?
 - Offene Rückfragen aus den Kommentaren: blauer Balken für alle Schalen; Lavaball-Roller; Schwärme später größer; Donnerladung (Welt 18); Kristallknospe (Welt 15); Keimzeit der Samen (5 s); Goldrüstung 50 %.

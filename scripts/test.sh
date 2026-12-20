@@ -89,7 +89,7 @@ echo "$out" | grep -E "MPTEST" | sed 's/ curve=.*//'
 if grep -qE "SCRIPT ERROR|ERROR:" <<< "$out" || ! grep -q "MPTEST" <<< "$out"; then echo "$out" | grep -E "ERROR" | head -5; fail=1; fi
 # Monster-Baukasten (docs/MONSTER_BAUKASTEN.md): Boss-Level der Welten 2–4, jede Eigenschaft und Fähigkeit muss vorkommen
 echo "== Monster-Baukasten: Level 10, 15, 20 (Seed 1, Profil durchschnitt) =="
-declare -A need=([10]="explodiert traeger wueterich stampfer zombiewelle held_betaeubt" [15]="schwarm schuss schale_zerbrochen eisatem schneesturm" [20]="explodiert brueter wiederkehr lavabrocken magmapanzer")
+declare -A need=([10]="explodiert traeger wueterich stampfer zombiewelle held_betaeubt" [15]="schwarm schuss schale_zerbrochen eisatem schneesturm rollt" [20]="explodiert brueter wiederkehr lavabrocken magmapanzer")
 for lvl in 10 15 20; do
   out=$("$GODOT" --headless --fixed-fps 60 --path game -- --autotest --level=$lvl --seed=1 --pull --profile=durchschnitt 2>&1)
   echo "$out" | grep -E "AUTOTEST" | sed 's/ cards=.*//'

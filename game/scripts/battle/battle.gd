@@ -349,6 +349,11 @@ func start() -> void:
 			var m := spawn_enemy(str(ks[i]), Vector3(-2.2 + 2.2 * i, 0, spawn_z() * (0.28 + 0.05 * i)))
 			m.hp *= 50.0
 			m.max_hp *= 50.0
+		if GameData.world_feature(level) != "":
+			# Feature-Monster der Welt davor in der Mitte
+			var f := spawn_enemy(GameData.world_feature(level), Vector3(0, 0, spawn_z() * 0.18))
+			f.hp *= 50.0
+			f.max_hp *= 50.0
 
 
 ## joined: per Karte im Kampf dazugerufen (nicht der erste Held).
@@ -542,6 +547,8 @@ func next_wave_text() -> String:
 		counts[kind] = int(counts.get(kind, 0)) + 1
 	var parts: Array[String] = []
 	var kinds: Array = GameData.world_kinds(level).duplicate()
+	if GameData.world_feature(level) != "":
+		kinds.append(GameData.world_feature(level))
 	kinds.reverse()
 	for kind in kinds:
 		if counts.has(kind):
@@ -638,7 +645,9 @@ func spawn_later(kind: String, pos: Vector3, hp_share := 1.0, extra := {}) -> vo
 func _spawn_if_running(kind: String, pos: Vector3, hp_share: float, extra: Dictionary) -> void:
 	if not running:
 		return
-	var e := spawn_enemy(kind, Vector3(pos.x, 0.0, pos.z), -1, false, {} if extra.get("seed", false) else extra.get("traits"))
+	var egg: bool = extra.get("egg", false)
+	var e := spawn_enemy(kind, Vector3(pos.x, 0.0, pos.z), int(extra.get("look_level", -1)), false,
+		{} if extra.get("seed", false) or egg else extra.get("traits"))
 	if hp_share != 1.0:
 		e.max_hp *= hp_share
 		e.hp = e.max_hp
@@ -653,6 +662,8 @@ func _spawn_if_running(kind: String, pos: Vector3, hp_share: float, extra: Dicti
 			e.size *= f
 	if extra.get("seed", false):
 		e.make_seed()
+	elif egg:
+		e.make_egg()
 	if extra.has("leap_to"):
 		e.position = pos
 		e.leap(extra["leap_to"], 0.85, 3.0)

@@ -82,6 +82,12 @@ const ENEMIES := {
 	"krabbenpanzer": {"file": "enemies_v2/krabbenpanzer", "height": 1.15, "walk": "Walk", "attack": "Attack", "v2": true, "stride": 0.2},
 	# Tiefseekrake (Boss): tools/monsters/build_krake.py (acht Fangarme wogen), schwebt
 	"tiefseekrake": {"file": "enemies_v2/tiefseekrake", "height": 2.6, "walk": "Fly", "attack": "Attack", "lift": 0.35, "v2": true},
+	# Feature-Monster (Meshy, 20.12.2026, Vorlage_Raw/Feature_Monster_v1): eigene Arten, daher mit eigener Datei
+	"schneeball_roller": {"file": "enemies_v2/monster/schneeball_roller", "height": 1.0, "walk": "Walk", "attack": "Attack", "v2": true, "stride": 0.62},
+	"giftpfeilschuetze": {"file": "enemies_v2/monster/giftpfeilschuetze", "height": 1.35, "walk": "Walk", "attack": "Attack", "v2": true, "stride": 0.5},
+	"mechaniker_bot": {"file": "enemies_v2/monster/mechaniker_bot", "height": 1.45, "walk": "Walk", "attack": "Attack", "v2": true, "stride": 0.5},
+	"ballonfahrer": {"file": "enemies_v2/monster/ballonfahrer", "height": 1.95, "walk": "Fly", "attack": "Attack", "v2": true, "lift": 0.2},
+	"skarabaeus_koenigin": {"file": "enemies_v2/monster/skarabaeus_koenigin", "height": 1.25, "walk": "Walk", "attack": "Attack", "v2": true, "stride": 0.23},
 }
 
 ## Neue Comic-Gegner zur Prüfung, gebaut, aber noch nicht freigegeben. Aktiv nur mit dem Test-Schalter

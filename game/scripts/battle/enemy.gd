@@ -74,6 +74,10 @@ var fogged := false          # hinter einem Nebelhünen und noch weit weg: nicht
 var lead_boost := 0.0        # Anführer in der Nähe: so viel schneller (Battle._update_auras)
 var split_gen := 0           # Teilung: so oft hat sich die Linie schon geteilt
 var seed_t := 0.0            # Samen: keimt nach dieser Zeit zu einem normalen Monster
+var _seed_dur := 1.0         # Samen oder Ei: ganze Wartezeit
+var _egg: Node3D             # Ei der Skarabäus-Königin (statt des verkleinerten Monsters)
+var _roll := 1.0             # Schneeball-Roller: so viel größer als am Start
+var _eggs := 0               # Skarabäus-Königin: so viele Eier gelegt
 var _hidden_t := 0.0         # unter der Erde, im Portal oder in der Phase: nicht angreifbar
 var _hide_kind := ""         # "dig", "portal", "phase"
 var _vis_mult := 1.0         # Größe des Modells (Samen, Abtauchen, Portal)
@@ -109,6 +113,9 @@ const HEAL_COL := Color(0.35, 1.0, 0.45)
 const LEAD_COL := Color(1.0, 0.8, 0.2)
 const DIRT_COL := Color(0.5, 0.38, 0.26)   # aufgewühlte Erde des Gräbers
 const CURSE_COL := Color(0.62, 0.2, 0.95)
+const WELD_COL := Color(1.0, 0.72, 0.3)       # Schweißstrahl des Mechaniker-Bots
+const SNOW_COL := Color(0.9, 0.95, 1.0)
+const EGG_COL := Color(0.93, 0.82, 0.52)
 
 
 func setup(kind_: String, battle_: Battle, hp_mult: float) -> void:
@@ -176,6 +183,8 @@ func _apply_traits() -> void:
 			_role_cd = 0.6 + fmod(_phase, 1.0) * MonsterTraits.HOP_EVERY
 		"werfer":
 			_role_cd = 1.2
+		"eierleger":
+			_role_cd = 1.0 + fmod(_phase, 1.0)
 		"heiler", "beschuetzer", "anfuehrer":
 			_role_cd = 0.4 + 0.6 * fmod(_phase, 1.0)
 			glow_col = HEAL_COL if role() == "heiler" else (GUARD_COL if role() == "beschuetzer" else LEAD_COL)
@@ -780,11 +789,14 @@ func _die() -> void:
 	alive = false
 	if is_instance_valid(_shield):
 		_shield.fade_out()
-	_visual.visible = true
+	_visual.visible = not is_instance_valid(_egg)   # Ei: nur die Schale zerplatzt
 	if traits.get("life", "") == "teilung" and split_gen < int(traits.get("split_n", 1)):
 		_split()
 	if seed_t > 0.0:
-		MonsterTraits.note("samen_zerstoert")
+		MonsterTraits.note("ei_zerstoert" if is_instance_valid(_egg) else "samen_zerstoert")
+		if is_instance_valid(_egg):
+			Fx.burst(battle, position + Vector3(0, 0.3, 0), EGG_COL, 10, 2.4, 0.06, 0.3)
+			_egg.visible = false
 	match role():
 		"dieb":
 			_give_back()
@@ -1175,6 +1187,10 @@ func _traits_tick(delta: float) -> bool:
 					return true
 		"graeber":
 			_update_dig(delta)
+		"roller":
+			_update_roll(delta)
+		"eierleger":
+			_update_eggs(delta)
 		"heiler":
 			_role_cd -= delta
 			if _role_cd <= 0.0:
@@ -1369,11 +1385,23 @@ func _heal_others() -> void:
 		if Vector2(o.position.x - position.x, o.position.z - position.z).length() > MonsterTraits.HEAL_R + o.radius():
 			continue
 		o.hp = minf(o.max_hp, o.hp + o.max_hp * MonsterTraits.HEAL_SHARE)
-		MonsterFx.sparkle(battle, o.aim_point(), HEAL_COL, 7, o.radius() * 0.8)
+		if traits.get("weld", false):
+			# Mechaniker-Bot: Schweißstrahl zum reparierten Roboter, Funken an der Schweißstelle
+			if o != self:
+				MonsterFx.zap(battle, _weld_point(), o.aim_point(), WELD_COL)
+			MonsterFx.sparkle(battle, o.aim_point(), WELD_COL, 9, o.radius() * 0.6, 0.9)
+		else:
+			MonsterFx.sparkle(battle, o.aim_point(), HEAL_COL, 7, o.radius() * 0.8)
 		healed = true
 	if healed:
-		MonsterTraits.note("heiler")
-		MonsterFx.ring(battle, position, MonsterTraits.HEAL_R, HEAL_COL)
+		MonsterTraits.note("schweissen" if traits.get("weld", false) else "heiler")
+		if not traits.get("weld", false):
+			MonsterFx.ring(battle, position, MonsterTraits.HEAL_R, HEAL_COL)
+
+
+## Mechaniker-Bot: der Strahl beginnt vorn auf Höhe der Arme
+func _weld_point() -> Vector3:
+	return global_position + Vector3(0, size * 0.5 * VIS_SCALE, size * 0.3 * VIS_SCALE)
 
 
 ## Beschützer: ein Strahl zu jedem Nachbarn, der einen Schutzschild bekommt
@@ -1456,11 +1484,61 @@ func _ram() -> void:
 	MonsterFx.zap(battle, at + Vector3(-0.5, 0.9, 0), at + Vector3(0.5, 0.2, 0.1), Color(1.0, 0.85, 0.5))
 
 
-## Träger: zwei kleine springen herunter
+## Träger: zwei kleine springen herunter (Ballonfahrer: drei fallen aus dem Korb)
 func _drop_carry() -> void:
-	for k in 2:
-		var p := Vector3(clampf(position.x + (0.7 if k == 0 else -0.7), -3.8, 3.8), 0.0, position.z + 0.3)
-		battle.spawn_later(str(traits.get("carry", "krabbler")), p)
+	var n := int(traits.get("carry_n", 2))
+	var balloon: bool = traits.get("balloon", false)
+	if balloon:
+		MonsterTraits.note("ballon_geplatzt")
+		Sfx.play("pop", 0.1, 2.0)
+		Fx.burst(battle, aim_point() + Vector3(0, size * 0.5, 0), Color(1.0, 0.45, 0.35), 18, 4.5, 0.1, 0.4)
+	for k in n:
+		var dx := 0.0 if n == 3 and k == 2 else (0.7 if k % 2 == 0 else -0.7)
+		var p := Vector3(clampf(position.x + dx, -3.8, 3.8), 0.0, position.z + (0.6 if n == 3 and k == 2 else 0.3))
+		if balloon:
+			# fällt im Bogen aus dem Korb
+			battle.spawn_later(str(traits.get("carry", "krabbler")), aim_point(), 1.0, {"leap_to": p})
+		else:
+			battle.spawn_later(str(traits.get("carry", "krabbler")), p)
+
+
+## Schneeball-Roller: wird mit der Strecke größer; Leben und Schaden wachsen mit (der Anteil am Leben bleibt)
+func _update_roll(delta: float) -> void:
+	var g := 1.0 + MonsterTraits.ROLL_GROW * lane_progress()
+	if g > _roll + 0.01:
+		var f := g / _roll
+		max_hp *= f
+		hp *= f
+		dps *= f
+		if _roll < 1.4 and g >= 1.4:
+			MonsterTraits.note("rollt")
+		_roll = g
+		size = float(data["size"]) * pow(_roll, 0.6)
+		_vis_mult = pow(_roll, 0.6)
+	if not attacking:
+		_fx_cd -= delta
+		if _fx_cd <= 0.0:
+			_fx_cd = 0.3
+			MonsterFx.puff(battle, position + Vector3(0, 0, -radius() * 0.6), SNOW_COL, 0.35 + 0.25 * _roll, true)
+
+
+## Skarabäus-Königin: legt beim Laufen hinter sich Eier
+func _update_eggs(delta: float) -> void:
+	if attacking or _eggs >= MonsterTraits.EGG_MAX:
+		return
+	var lp := lane_progress()
+	if lp < MonsterTraits.EGG_FROM or lp > MonsterTraits.EGG_TO:
+		return
+	_role_cd -= delta
+	if _role_cd > 0.0:
+		return
+	_role_cd = MonsterTraits.EGG_EVERY
+	_eggs += 1
+	MonsterTraits.note("ei_gelegt")
+	var p := Vector3(clampf(position.x + (0.35 if _eggs % 2 == 0 else -0.35), -3.6, 3.6), 0.0, position.z - radius() * 0.9)
+	battle.spawn_later(str(traits.get("egg", GameData.world_kinds(battle.level)[0])), p, MonsterTraits.SEED_HP,
+		{"egg": true, "look_level": int(traits.get("egg_look", -1))})
+	MonsterFx.puff(battle, p, Color(0.8, 0.68, 0.45), 0.5, true)
 
 
 ## Teilung: zerfällt in zwei kleinere Monster (eigene Art oder die angegebene)
@@ -1493,10 +1571,27 @@ func _spit_seed() -> void:
 
 func make_seed() -> void:
 	seed_t = MonsterTraits.SEED_T
+	_seed_dur = seed_t
 	traits = {"seed": true}
 	_vis_mult = 0.38
 	glow_col = Color(0.5, 1.0, 0.3)
 	glow = 0.8
+
+
+## Ei der Skarabäus-Königin: liegt still auf der Bahn; wird es nicht zerschossen, schlüpft daraus ein Monster
+func make_egg() -> void:
+	seed_t = MonsterTraits.EGG_T
+	_seed_dur = seed_t
+	traits = {"seed": true}
+	_visual.visible = false
+	_egg = Fx.sphere(0.3, Fx.mat(EGG_COL, 0.25, 0.0, 0.45), 12, 8)
+	_egg.scale = Vector3(0.85, 1.15, 0.85)
+	_egg.position = Vector3(0, 0.33, 0)
+	add_child(_egg)
+	for i in 3:
+		var spot := Fx.sphere(0.06, Fx.mat(Color(0.55, 0.4, 0.18)), 6, 4)
+		spot.position = Vector3(cos(i * 2.1) * 0.24, 0.05 + 0.1 * i, sin(i * 2.1) * 0.24)
+		_egg.add_child(spot)
 
 
 func _update_seed(delta: float) -> void:
@@ -1504,13 +1599,24 @@ func _update_seed(delta: float) -> void:
 		_update_leap(delta)
 		return
 	seed_t -= delta
-	# Samen pulsiert immer schneller, kurz vor dem Keimen
-	var beat := 1.0 + 0.12 * sin(_t * (6.0 + (MonsterTraits.SEED_T - seed_t) * 3.0))
+	# Samen pulsiert immer schneller, kurz vor dem Keimen; das Ei wackelt
+	var beat := 1.0 + 0.12 * sin(_t * (6.0 + (_seed_dur - seed_t) * 3.0))
 	_vis_mult = 0.38 * beat
+	if is_instance_valid(_egg):
+		_vis_mult = 1.0
+		var shake := clampf(1.0 - seed_t / _seed_dur, 0.0, 1.0)
+		_egg.rotation.z = sin(_t * (10.0 + 14.0 * shake)) * 0.25 * shake
 	_animate(delta, false)
 	if seed_t > 0.0:
 		return
-	MonsterTraits.note("samen_gekeimt")
+	if is_instance_valid(_egg):
+		MonsterTraits.note("ei_geschluepft")
+		Fx.burst(battle, position + Vector3(0, 0.3, 0), EGG_COL, 12, 2.8, 0.07, 0.35)
+		_egg.queue_free()
+		_egg = null
+		_visual.visible = true
+	else:
+		MonsterTraits.note("samen_gekeimt")
 	seed_t = 0.0
 	traits = {}
 	max_hp /= MonsterTraits.SEED_HP

@@ -33,7 +33,7 @@ const CLEAN := 16.0
 
 ## Welt (Nummer wie im Spiel) → Schlüssel aus MonsterTraits.seen, die vorkommen müssen
 const NEED := {
-	5: ["schwarm", "gift", "brueter"],
+	5: ["schwarm", "gift", "brueter", "schuss"],
 	6: ["explodiert", "beschuetzer", "schale_zerbrochen"],
 	7: ["graeber", "ansturm", "aufprall"],
 	8: ["phase", "schuss", "nebel"],
@@ -47,16 +47,16 @@ const NEED := {
 	16: ["dieb", "dieb_erwischt", "koeder"],
 	17: ["schwarm", "blitz"],
 	18: ["explodiert", "schild_zerbrochen"],
-	19: ["schwarm", "teilung", "wiederkehr"],
-	20: ["sprung", "schuss", "stoerung"],
-	21: ["schwarm", "abwurf", "schild_zerbrochen"],
-	22: ["anfuehrer", "schuss", "schale_zerbrochen"],
+	19: ["schwarm", "teilung", "wiederkehr", "schweissen"],
+	20: ["sprung", "schuss", "stoerung", "schweissen"],
+	21: ["schwarm", "abwurf", "schild_zerbrochen", "ballon_geplatzt"],
+	22: ["anfuehrer", "schuss", "schale_zerbrochen", "ballon_geplatzt"],
 	23: ["explodiert", "brueter", "selbstheilung"],
 	24: ["schwarm", "gift", "graeber", "schwamm"],
 	25: ["explodiert_an_mauer", "stoerung", "sprung", "schale_zerbrochen"],   # Kinderboss-Welt seit 17.12.2026
 	26: ["schwarm", "fluch", "beschuetzer", "wiederkehr"],
-	27: ["teilung", "anfuehrer"],
-	28: ["schwarm", "fluch", "schuss", "beschuetzer"],
+	27: ["teilung", "anfuehrer", "ei_gelegt"],
+	28: ["schwarm", "fluch", "schuss", "beschuetzer", "ei_gelegt"],
 	29: ["explodiert_an_mauer", "ansturm", "schale_zerbrochen", "heiler", "schwamm"],
 	30: ["teilung", "portal", "koeder"],
 	31: ["schwarm", "gift", "schuss", "wiederkehr", "haeutung"],
@@ -88,6 +88,10 @@ func _process(delta: float) -> void:
 				continue
 			var e := b.spawn_enemy(_kinds[i], Vector3(-1.4 + 1.4 * i, 0, Battle.FENCE_Z - 6.0 * b.z_scale), _ll)
 			e.damage_taken = 0.0   # bis zum Aufräumen unverwundbar (Reste von Feuer und Feldern der vorigen Welt)
+		if only < 0 and GameData.world_feature(_ll) != "":
+			# Feature-Monster der Welt auf halber Strecke (Giftpfeil schießt, Königin legt Eier, Mechaniker schweißt)
+			var f := b.spawn_enemy(GameData.world_feature(_ll), Vector3(0.0, 0, b.spawn_z() * 0.55), _ll)
+			f.damage_taken = 0.0
 	if _t >= GROUP_B and _t - delta < GROUP_B:
 		# Gruppe B am Eingang wie in einer Welle (Schwärme mit Begleitern, Gräber, Portal, Nebel, Dieb), dicht
 		# beieinander
