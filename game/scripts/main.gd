@@ -104,6 +104,7 @@ var _pick_shot := ""
 ## Stand vor dem Bezahlen des laufenden Kampfstarts (Save.pay_snapshot), für „Zurück zum Menü“ in der Heldenauswahl
 var _pay_undo: Dictionary = {}
 var _card_shot := ""
+var _tailwind_test := -1   # Labor: --rueckenwind=N spielt mit N Stufen Rückenwind (0–4)
 var _tut_shot := false   # --tut: Tutorial auch in Prüfbildern zeigen
 var _world_holder: Control
 var _world_container: SubViewportContainer
@@ -569,6 +570,8 @@ func _parse_args() -> void:
 		elif arg.begins_with("--ohne="):
 			# Balance-Labor: Eigenschaften abschalten („traits“, „skills“ oder einzelne Rollen/Lebensarten)
 			MonsterTraits.off = arg.get_slice("=", 1).split(",")
+		elif arg.begins_with("--rueckenwind="):
+			_tailwind_test = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--profile="):
 			_profile = arg.get_slice("=", 1)
 		elif arg.begins_with("--karten-zeit="):
@@ -1550,6 +1553,12 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 		field = wish
 	_set_field(field)
 	battle.hp_scale = 1.5 if hard else 1.0
+	# Rückenwind nach Niederlagen im selben Level (Save.tailwind, nur Abenteuer)
+	var tail := 0
+	if not mp and not survival and test_run.is_empty():
+		tail = _tailwind_test if _tailwind_test >= 0 else Save.tailwind(level, hard)
+		tail = clampi(tail, 0, Save.TAILWIND_MAX)
+		battle.hp_scale *= 1.0 - Save.TAILWIND_STEP * tail
 	battle.bonus_crit = float(bonus["crit"])
 	battle.bonus_reload = float(bonus["reload"])
 	battle.heavy_bonus = float(bonus.get("heavy_dmg", 0.0))
@@ -1592,6 +1601,8 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 			hud.show_banner("Überleben · Halte durch!")
 		else:
 			hud.show_banner("Multiplayer · Station %d" % level if mp else L.t("%d · %s") % [level, GameData.level_name(level)])
+			if tail > 0:
+				hud.show_banner(L.t("Rückenwind: Gegner %d %% schwächer") % int(round(Save.TAILWIND_STEP * tail * 100.0)), 3.0)
 	hud.set_boosters(_boosters)
 	hud.set_next_wave(battle.next_wave_text())
 	hud.set_xp(0, xp_needed)
@@ -2505,5 +2516,7 @@ func _grant_rewards(won: bool) -> Dictionary:
 		var pass_pts := MetaData.PASS_WIN_POINTS + int(round(float(bonus.get("pass_bonus", 0.0))))
 		Save.add_pass_points(pass_pts)
 		out["pass"] = pass_pts
+	if not mp and not survival:
+		Save.tailwind_result(level, hard, won)
 	Save.save_game()
 	return out

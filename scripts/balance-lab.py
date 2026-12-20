@@ -19,7 +19,7 @@ BOSS_EVERY = 5
 def target(level, profile):
     profile = profile.split("+")[0]   # „+basis“: gleiche Vorgabe, zum Vergleich mit und ohne Basislager
     if profile.startswith("sparsam"):
-        # realistischer Spieler ohne Käufe (Heldenstufen und Basislager aus scripts/economy-sim.py; „sparsam2x“ mit Vorschlag). Regel des Nutzers (18.12.2026):
+        # realistischer Spieler ohne Käufe (Heldenstufen und Basislager aus scripts/economy-sim.py). Regel des Nutzers (18.12.2026):
         # auch ohne Bezahlen muss jedes Level machbar bleiben, mindestens 33 % Siege beim ersten Versuch
         return None if level <= 30 else (0.33, 1.0)
     boss = level % BOSS_EVERY == 0

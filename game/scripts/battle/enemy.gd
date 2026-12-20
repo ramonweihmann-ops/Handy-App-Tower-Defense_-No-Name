@@ -1384,7 +1384,7 @@ func _heal_others() -> void:
 			continue
 		if Vector2(o.position.x - position.x, o.position.z - position.z).length() > MonsterTraits.HEAL_R + o.radius():
 			continue
-		o.hp = minf(o.max_hp, o.hp + o.max_hp * MonsterTraits.HEAL_SHARE)
+		o.hp = minf(o.max_hp, o.hp + o.max_hp * MonsterTraits.HEAL_SHARE * float(traits.get("heal_mult", 1.0)))
 		if traits.get("weld", false):
 			# Mechaniker-Bot: Schweißstrahl zum reparierten Roboter, Funken an der Schweißstelle
 			if o != self:

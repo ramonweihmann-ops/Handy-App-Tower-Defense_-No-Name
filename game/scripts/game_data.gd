@@ -908,14 +908,14 @@ static func wave_spawns(level: int, wave_: int) -> Array[String]:
 	if wave == total and not is_boss_level(level):
 		heavy += 1
 	# Feature-Monster der Welt: ersetzt ab Welle 2 einen mittleren (ab Welle 3 einen starken) Gegner, damit die Welle
-	# nicht größer wird; in der letzten Welle der Level 4 und 5 einer Welt kommen zwei
+	# nicht größer wird; höchstens eins je Welle (20.12.2026, vorher zwei in der letzten Welle der Level 4 und 5)
 	var feat := world_feature(level)
 	var nf := 0
 	if feat != "":
 		var strong: bool = ENEMIES[feat]["tier"] == "stark"
 		var pool := heavy if strong else mid
 		if pool > 0 and wave >= (3 if strong else 2):
-			nf = 2 if (lw >= 4 and wave == total and pool >= 3) else 1
+			nf = 1
 			if strong:
 				heavy -= nf
 			else:

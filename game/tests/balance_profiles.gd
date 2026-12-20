@@ -10,36 +10,15 @@ extends RefCounted
 ##                  in jedem Level, nicht wachsend), Booster +1,
 ##                  Prime (4 statt 3 Karten bei der Kartenwahl)
 ##   sparsam      – Spieler ohne Käufe, so weit wie er laut scripts/economy-sim.py beim ersten Versuch wirklich ist:
-##                  Heldenstufe und Basislager aus der Tabelle SPARSAM (Level 50: Stufe 14 statt 20, Level 160: 31 statt 60),
+##                  Heldenstufe und Basislager aus der Tabelle SPARSAM (seit 20.12.2026 mit doppelten Heldenkarten:
+##                  Level 50 Stufe 20, Level 100 Stufe 32, Level 160 Stufe 43 statt 60),
 ##                  sonst wie durchschnitt (18.12.2026, Regel des Nutzers: mindestens 33 % Siege ab Level 31)
-##   sparsam2x    – wie sparsam, aber mit dem Vorschlag „doppelte Heldenkarten, ohne Kürzung ab Level 21/51“
-##                  (Tabelle SPARSAM_2X, scripts/economy-sim.py --cards-mult 2 --no-card-cut)
 
-const PROFILES := ["anfaenger", "durchschnitt", "zahlend", "sparsam", "sparsam2x"]
+const PROFILES := ["anfaenger", "durchschnitt", "zahlend", "sparsam"]
 
 ## Je Level (Index = Level − 1): [Heldenstufe, Zahl der Gebäude, mittlere Gebäudestufe] vor dem ersten Versuch,
-## aus python3 scripts/economy-sim.py --levels 160 --gd-table (Stand 18.12.2026)
+## aus python3 scripts/economy-sim.py --levels 160 --gd-table (Stand 20.12.2026: doppelte Heldenkarten, ohne Kürzung)
 const SPARSAM := [
-	[1, 5, 1.0], [1, 5, 2.4], [2, 5, 2.8], [2, 6, 3.2], [3, 7, 3.1], [3, 8, 3.2], [3, 8, 3.8], [4, 9, 3.7], [4, 9, 3.9], [5, 9, 3.9],
-	[5, 10, 3.6], [5, 10, 3.8], [6, 10, 3.8], [6, 11, 3.7], [6, 11, 3.7], [7, 11, 3.7], [7, 12, 3.8], [8, 12, 3.8], [8, 13, 3.7], [8, 14, 3.6],
-	[8, 14, 3.6], [9, 14, 3.6], [9, 14, 3.9], [9, 15, 3.9], [9, 15, 4.1], [10, 15, 4.1], [10, 15, 4.3], [10, 16, 4.2], [10, 17, 4.1], [10, 18, 4.0],
-	[10, 19, 3.9], [11, 19, 3.9], [11, 19, 4.1], [11, 20, 4.0], [11, 21, 4.0], [11, 22, 3.9], [11, 22, 4.2], [12, 22, 4.2], [12, 22, 4.4], [12, 23, 4.3],
-	[12, 24, 4.2], [12, 25, 4.1], [13, 25, 4.1], [13, 25, 4.3], [13, 26, 4.2], [13, 27, 4.2], [13, 27, 4.4], [14, 27, 4.4], [14, 27, 4.6], [14, 28, 4.6],
-	[14, 29, 4.5], [14, 29, 4.8], [15, 29, 4.8], [15, 29, 4.9], [15, 30, 4.8], [15, 30, 5.1], [15, 30, 5.3], [15, 30, 5.5], [15, 30, 5.8], [15, 30, 6.0],
-	[16, 30, 6.0], [16, 30, 6.2], [16, 30, 6.4], [16, 30, 6.6], [16, 30, 6.8], [16, 30, 7.0], [17, 30, 7.0], [17, 30, 7.2], [17, 30, 7.4], [17, 30, 7.5],
-	[17, 30, 7.7], [17, 30, 7.9], [18, 30, 7.9], [18, 30, 8.1], [18, 30, 8.3], [18, 30, 8.4], [18, 30, 8.6], [18, 30, 8.8], [18, 30, 8.9], [19, 30, 8.9],
-	[19, 30, 9.1], [19, 30, 9.3], [19, 30, 9.4], [19, 30, 9.6], [19, 30, 9.7], [20, 30, 9.7], [20, 30, 9.9], [20, 30, 10.0], [20, 30, 10.2], [20, 30, 10.3],
-	[21, 30, 10.3], [21, 30, 10.5], [21, 30, 10.6], [21, 30, 10.8], [21, 30, 10.9], [21, 30, 11.0], [22, 30, 11.0], [22, 30, 11.2], [22, 30, 11.3], [22, 30, 11.4],
-	[22, 30, 11.6], [22, 30, 11.7], [23, 30, 11.7], [23, 30, 11.8], [23, 30, 11.9], [23, 30, 12.1], [23, 30, 12.2], [23, 30, 12.3], [24, 30, 12.3], [24, 30, 12.4],
-	[24, 30, 12.5], [24, 30, 12.7], [24, 30, 12.8], [24, 30, 12.9], [24, 30, 13.0], [25, 30, 13.0], [25, 30, 13.1], [25, 30, 13.2], [25, 30, 13.3], [25, 30, 13.4],
-	[25, 30, 13.5], [26, 30, 13.5], [26, 30, 13.6], [26, 30, 13.7], [26, 30, 13.8], [26, 30, 13.9], [26, 30, 14.0], [26, 30, 14.1], [27, 30, 14.1], [27, 30, 14.1],
-	[27, 30, 14.2], [27, 30, 14.3], [27, 30, 14.4], [27, 30, 14.5], [27, 30, 14.6], [28, 30, 14.6], [28, 30, 14.7], [28, 30, 14.8], [28, 30, 14.8], [28, 30, 14.9],
-	[28, 30, 15.0], [28, 30, 15.1], [29, 30, 15.1], [29, 30, 15.2], [29, 30, 15.2], [29, 30, 15.3], [29, 30, 15.4], [29, 30, 15.5], [29, 30, 15.6], [29, 30, 15.7],
-	[30, 30, 15.7], [30, 30, 15.7], [30, 30, 15.8], [30, 30, 15.9], [30, 30, 15.9], [30, 30, 16.0], [30, 30, 16.1], [31, 30, 16.1], [31, 30, 16.1], [31, 30, 16.2],
-]
-
-## Dasselbe mit dem Vorschlag: python3 scripts/economy-sim.py --levels 160 --gd-table --cards-mult 2 --no-card-cut
-const SPARSAM_2X := [
 	[1, 5, 1.0], [2, 5, 2.0], [2, 5, 2.8], [3, 6, 2.8], [4, 7, 2.9], [5, 8, 2.6], [5, 8, 3.1], [6, 9, 2.9], [6, 9, 3.1], [7, 9, 3.1],
 	[7, 10, 2.9], [8, 10, 2.9], [8, 10, 2.9], [8, 11, 2.7], [9, 11, 2.7], [9, 11, 2.7], [9, 12, 2.6], [10, 12, 2.6], [10, 12, 2.6], [10, 12, 2.9],
 	[10, 12, 2.9], [11, 12, 2.9], [11, 12, 2.9], [11, 13, 2.9], [12, 13, 2.9], [12, 13, 2.9], [12, 14, 2.8], [13, 14, 2.8], [13, 14, 2.8], [13, 15, 2.7],
@@ -71,7 +50,7 @@ static func apply(save: Node, profile: String, level: int) -> void:
 	var b := {}
 	if profile.begins_with("sparsam"):
 		# Basislager wie in der Simulation: die ersten Gebäude, alle auf der mittleren Stufe (Kommandozentrale nicht darunter)
-		var row: Array = (SPARSAM_2X if profile == "sparsam2x" else SPARSAM)[clampi(done, 0, SPARSAM.size() - 1)]
+		var row: Array = SPARSAM[clampi(done, 0, SPARSAM.size() - 1)]
 		var lvl := clampi(int(round(float(row[2]))), 1, BaseData.MAX_LEVEL)
 		for i in int(row[1]):
 			var id: String = BaseData.BUILDINGS[i]["id"]
@@ -113,7 +92,7 @@ static func _apply(save: Node, profile: String, level: int) -> void:
 			talents = done / 3
 			booster_lvl = 1 + done / 5
 	if profile.begins_with("sparsam"):
-		var row: Array = (SPARSAM_2X if profile == "sparsam2x" else SPARSAM)[clampi(done, 0, SPARSAM.size() - 1)]
+		var row: Array = SPARSAM[clampi(done, 0, SPARSAM.size() - 1)]
 		hero_lvl = int(row[0])
 	if profile == "zahlend":
 		hero_lvl += 4

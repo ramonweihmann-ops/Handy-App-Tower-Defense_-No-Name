@@ -565,6 +565,26 @@ func level_won(level: int, hard: bool) -> bool:
 	return first
 
 
+## Rückenwind (seit 20.12.2026, Vorschlag C): Nach jeder Niederlage im selben Level haben die Gegner beim nächsten
+## Versuch 10 % weniger Leben, höchstens 40 %. Ein Sieg setzt es zurück. Gezählt je Level und Schwierigkeit.
+const TAILWIND_STEP := 0.1
+const TAILWIND_MAX := 4
+
+func tailwind(level: int, hard: bool) -> int:
+	var t: Dictionary = data.get("tailwind", {})
+	return int(t.get(("S" if hard else "N") + str(level), 0))
+
+
+func tailwind_result(level: int, hard: bool, won: bool) -> void:
+	var t: Dictionary = data.get("tailwind", {})
+	var key := ("S" if hard else "N") + str(level)
+	if won:
+		t.erase(key)
+	else:
+		t[key] = mini(TAILWIND_MAX, int(t.get(key, 0)) + 1)
+	data["tailwind"] = t
+
+
 func hard_unlocked() -> bool:
 	return test_mode or bool(data["hard_unlocked"])
 

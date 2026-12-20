@@ -17,8 +17,8 @@ GOLD_PER_KILL = 2
 GOLD_WIN_PER_LEVEL = 80
 GOLD_WIN_BASE = 800
 GOLD_LOSS = 400
-CARDS_FACTOR = lambda L: 0.5 if L > 50 else (0.8 if L > 20 else 1.0)   # seit 05.11.2026
-CARDS_WIN = lambda L: int((5 + 0.55 * L) * CARDS_FACTOR(L))   # je Held im Kampf
+CARDS_FACTOR = lambda L: 1.0          # seit 20.12.2026 ohne die Kürzung vom 05.11. (0,8 ab Level 21, 0,5 ab 51)
+CARDS_WIN = lambda L: int((5 + 0.55 * L) * CARDS_FACTOR(L) * 2.0)   # je Held im Kampf, seit 20.12.2026 doppelt
 CARDS_LOSS = lambda L: CARDS_WIN(L) // 2
 BUILDING_CARDS_PER_DAY = 10          # je Teamheld: frühere Quartiere je Held (nur noch für --alt)
 def HERO_MULT(h):                     # Kostenfaktor je Heldenstufe (MetaData.hero_cost_mult)
@@ -190,7 +190,7 @@ if __name__ == "__main__":
     BATTLES_PER_DAY = a.battles
     if a.cards_mult != 1.0 or a.no_card_cut:
         _f = (lambda L: 1.0) if a.no_card_cut else CARDS_FACTOR
-        CARDS_WIN = lambda L: int((5 + 0.55 * L) * _f(L) * a.cards_mult)
+        CARDS_WIN = lambda L: int((5 + 0.55 * L) * _f(L) * 2.0 * a.cards_mult)
         CARDS_LOSS = lambda L: CARDS_WIN(L) // 2
     atlas = json.load(open(a.atlas)) if a.atlas else {"worlds": []}
     rows = simulate(a.levels, atlas, a.gold_mult, base=not a.alt, verbose=not a.gd_table)

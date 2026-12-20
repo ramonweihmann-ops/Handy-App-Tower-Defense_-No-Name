@@ -218,7 +218,8 @@ const WORLD := {
 const FEATURE := {
 	"schneeball_roller": {"role": "roller"},
 	"giftpfeilschuetze": {"role": "schuetze", "dmg": "gift"},
-	"mechaniker_bot": {"role": "heiler", "weld": true},
+	# heilt halb so stark wie ein normaler Heiler (Labor 20.12.2026: machte Level 92–95 deutlich schwerer)
+	"mechaniker_bot": {"role": "heiler", "weld": true, "heal_mult": 0.5},
 	"ballonfahrer": {"role": "traeger", "life": "flug", "carry": "", "carry_n": 3, "balloon": true},
 	"skarabaeus_koenigin": {"role": "eierleger", "egg": "schleimling", "egg_look": 136},
 }
@@ -348,7 +349,7 @@ const ROLL_GROW := 0.8
 ## Eierleger (Skarabäus-Königin): Takt, so lange bis zum Schlüpfen, höchstens so viele Eier, nur auf diesem Teil der Strecke
 const EGG_EVERY := 4.0
 const EGG_T := 4.0
-const EGG_MAX := 4
+const EGG_MAX := 2   # 20.12.2026: vorher 4 (Labor: Level 134 deutlich schwerer)
 const EGG_FROM := 0.15
 const EGG_TO := 0.8
 ## Samen: so lange, bis daraus ein Monster wächst; Leben des Samens im Verhältnis

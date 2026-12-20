@@ -448,13 +448,10 @@ static func win_gold(level: int) -> int:
 
 
 ## Karten je Held im Kampf bei einem Sieg (Niederlage: die Hälfte).
+## Seit 20.12.2026 doppelt so viele und ohne die Kürzung ab Level 21/51 vom 05.11. (Vorschlag A aus
+## docs/BALANCE_LAUF_2026-12-19.md): Wer nichts kauft, soll nie stecken bleiben.
 static func win_cards(level: int) -> int:
-	var n := 5 + 0.55 * level
-	if level > 50:
-		n *= 0.5
-	elif level > 20:
-		n *= 0.8
-	return int(n)
+	return int((5 + 0.55 * level) * 2.0)
 
 
 ## Heldentruhe im Shop: wächst mit dem Fortschritt, damit ein Kauf immer gleich viel bringt.
