@@ -735,8 +735,11 @@ func _process(delta: float) -> void:
 		_shot_cd = interval() * _yap_factor()
 
 
-## Ziel dieses Helden: der vorderste Gegner. Symbiose „Auftragsziel“: Lynx nimmt zuerst Gegner im Fadenkreuz.
+## Ziel dieses Helden: der markierte, sonst der vorderste Gegner. Symbiose „Auftragsziel“: Lynx nimmt zuerst Gegner im Fadenkreuz.
 func _pick_target() -> Enemy:
+	var focus := battle.focus_target()   # Zielmarkierung des Spielers geht allem vor
+	if focus:
+		return focus
 	if family() == "sniper" and sym("auftragsziel"):
 		var marked := battle.front_in_cross()
 		if marked:

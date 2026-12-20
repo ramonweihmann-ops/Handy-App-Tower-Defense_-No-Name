@@ -72,6 +72,8 @@ var _profile := ""
 var _test_workshop := -1
 ## Nur für Tests mit Fenster: nach 8 Sekunden Kampf ein Bild speichern und beenden (--shot=pfad.png).
 var _shot_path := ""
+## Nur für Tests: nach so vielen Sekunden Kampf den größten Gegner antippen wie mit dem Finger (--fokus=s)
+var _focus_test := -1.0
 ## Bilderfolge zu --shot (nur Prüfbilder): Anzahl, Abstand in Sekunden
 var _shot_series := 0
 var _shot_series_dt := 0.05
@@ -589,6 +591,8 @@ func _parse_args() -> void:
 			_menu_shot = arg.get_slice("=", 1)
 		elif arg.begins_with("--shot="):
 			_shot_path = arg.get_slice("=", 1)
+		elif arg.begins_with("--fokus="):
+			_focus_test = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--bildfolge="):
 			_shot_series = int(arg.get_slice("=", 1).get_slice(",", 0))
 			_shot_series_dt = float(arg.get_slice("=", 1).get_slice(",", 1))
@@ -940,6 +944,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	if best and best.activate_ult():
 		hud.show_banner(Hero.ULTS[best.family()][0] + "!")
 		get_viewport().set_input_as_handled()
+		return
+	_tap_focus(local)
+
+
+## Zielmarkierung: Antippen eines Gegners lässt alle Helden ihn zuerst beschießen; derselbe noch einmal hebt
+## die Markierung auf, ein anderer übernimmt sie. Getroffen ist, wer nah genug am Fingerpunkt steht.
+func _tap_focus(local: Vector2) -> void:
+	var cam := battle.camera
+	var pick: Enemy = null
+	var pick_d := INF
+	for e in battle.enemies:
+		if not is_instance_valid(e) or not e.alive or cam.is_position_behind(e.aim_point()):
+			continue
+		var p := cam.unproject_position(e.aim_point())
+		var edge := cam.unproject_position(e.aim_point() + cam.global_transform.basis.x * e.radius())
+		var reach := maxf(38.0, p.distance_to(edge) * 1.3)
+		var dist := p.distance_to(local)
+		if dist < reach and dist < pick_d:
+			pick = e
+			pick_d = dist
+	if pick == null:
+		return
+	battle.set_focus(null if pick == battle.focus else pick)
+	get_viewport().set_input_as_handled()
 
 
 ## Automatische Grafikstufe: Kommt das Gerät im Kampf nicht mit (Median der Bildzeit über 2 s
@@ -1291,6 +1319,15 @@ func _process(delta: float) -> void:
 			get_tree().quit()
 	if _card_shot != "" and state == "battle" and battle.elapsed > 6.0:
 		_show_card_shot()
+	if _focus_test >= 0.0 and state == "battle" and battle.elapsed > _focus_test:
+		var big: Enemy = null
+		for e in battle.enemies:
+			if e.alive and e.ready_as_target() and (big == null or e.size > big.size):
+				big = e
+		if big:
+			_focus_test = -1.0
+			_tap_focus(battle.camera.unproject_position(big.aim_point()))
+			print("FOKUS gesetzt: ", big.kind, " ok=", battle.focus == big)
 	# Prüfbild: --shot=pfad.png (nach 8 s Kampf) oder --shot=pfad.png@45 (nach 45 s)
 	if _shot_path != "" and state == "battle" and battle.elapsed > (float(_shot_path.get_slice("@", 1)) if "@" in _shot_path else 8.0):
 		var sp := _shot_path.get_slice("@", 0)

@@ -125,6 +125,9 @@ var _pulse := 0.0
 var _wormhole_ring: Node3D
 var _asteroids: Array[Node3D] = []
 var _target_cache: Enemy
+## Zielmarkierung: vom Spieler angetippter Gegner, den alle Helden zuerst nehmen (set_focus, FocusMark)
+var focus: Enemy
+var _focus_mark: FocusMark
 var _flame_tick := 0
 var _env: Environment
 var _rim: OmniLight3D
@@ -300,6 +303,7 @@ func setup_survival(level_: int, ammo_: AmmoStore, seed_: int) -> void:
 
 func clear() -> void:
 	running = false
+	set_focus(null)
 	for e in enemies:
 		if is_instance_valid(e):
 			e.queue_free()
@@ -1038,8 +1042,34 @@ func add_shake(amount: float) -> void:
 
 # --- Zielwahl und Treffer --------------------------------------------------
 
-## Vorderster Gegner, also der, der dem Zaun am nächsten ist.
+## Zielmarkierung setzen oder (null) aufheben. Antippen in main.gd: derselbe Gegner noch einmal hebt sie auf.
+func set_focus(e: Enemy) -> void:
+	focus = e
+	_target_frame = -1
+	if e == null and not is_instance_valid(_focus_mark):
+		return
+	if not is_instance_valid(_focus_mark):
+		_focus_mark = FocusMark.create()
+		add_child(_focus_mark)
+	_focus_mark.show_on(e)
+
+
+## Markierter Gegner, solange er lebt und gerade getroffen werden kann (sonst null; die Markierung bleibt,
+## bis er tot ist, und gilt wieder, sobald er aus Nebel, Dunkel oder Versteck auftaucht)
+func focus_target() -> Enemy:
+	if focus == null:
+		return null
+	if not is_instance_valid(focus) or not focus.alive:
+		focus = null
+		return null
+	return focus if focus.ready_as_target() else null
+
+
+## Vorderster Gegner, also der, der dem Zaun am nächsten ist. Ein markierter Gegner (Zielmarkierung) geht vor.
 func pick_target() -> Enemy:
+	var marked := focus_target()
+	if marked:
+		return marked
 	var frame := Engine.get_process_frames()
 	if frame == _target_frame and is_instance_valid(_target_cache) and _target_cache.alive:
 		return _target_cache
