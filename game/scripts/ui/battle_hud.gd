@@ -60,6 +60,9 @@ var _mp_left := 0.0
 var _mp_tag := ""
 ## Modus Überleben: oben Stufe und Zeit statt Level und Welle, der Balken läuft bis zur nächsten Stufe
 var _surv := false
+## Kartensymbol am Ende des Wellenbalkens springt kurz auf, wenn nach einer Welle die Kartenwahl kommt
+var _card_pop := 0.0
+const CARD_POP := 0.7
 
 
 func _init() -> void:
@@ -125,6 +128,8 @@ func set_wave(level: int, wave: int, total: int) -> void:
 	_total = total
 	_update_title()
 	show_banner("Letzte Welle!" if wave == total else L.t("Welle %d") % wave)
+	if wave > 1:
+		_card_pop = CARD_POP
 
 
 func set_mp(on: bool) -> void:
@@ -236,6 +241,7 @@ func _process(delta: float) -> void:
 		f["t"] = float(f["t"]) + delta
 	_floaters = _floaters.filter(func(f: Dictionary) -> bool: return float(f["t"]) < 0.8)
 	_banner_t = maxf(0.0, _banner_t - delta)
+	_card_pop = maxf(0.0, _card_pop - delta)
 	if plasma and battle and battle.ammo:
 		set_text("52", str(battle.ammo.total()))
 		set_text("/ 80", L.t("/ %d") % battle.ammo.cap)
@@ -478,6 +484,7 @@ class HudLayer:
 			return
 		# Wellen-Fortschritt, Schild, Plasma
 		_bar("wave_fill", float(hud._wave) / maxf(1.0, hud._total), Color("ff9f1c"), Color("ffe27a"))
+		_draw_card_icon()
 		hud.draw_shield_frame(self)
 		var fr := b.fence_hp / maxf(1.0, b.fence_max)
 		var low := fr <= 0.35
@@ -498,6 +505,41 @@ class HudLayer:
 		if hud._mp:
 			_draw_mp()
 		_draw_banner()
+
+	## Kartensymbol am Ende des Wellenbalkens: Nach jeder geschafften Welle gibt es eine Karte (Erfahrungsanzeige,
+	## Entscheidung 20.12.2026: kein eigener Erfahrungsbalken, die Karten kommen weiter je Welle). In der letzten Welle
+	## blass, denn danach endet der Kampf. Beim Wellenwechsel springt es kurz auf.
+	func _draw_card_icon() -> void:
+		var last := not hud._surv and hud._total > 0 and hud._wave >= hud._total
+		var a := 0.5 if last else 1.0
+		var t := clampf(hud._card_pop / BattleHud.CARD_POP, 0.0, 1.0)
+		var k := 1.0 + 0.4 * sin(t * PI)
+		var c := _p(Vector2(328, 39))
+		var w := _s(14.0) * k
+		var h := _s(20.0) * k
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(maxi(1, roundi(_s(2.5) * k)))
+		sb.set_border_width_all(maxi(1, roundi(_s(1.4))))
+		# hintere Karte
+		sb.bg_color = Color(0.23, 0.16, 0.48, a)
+		sb.border_color = Color(1.0, 0.89, 0.48, a)
+		draw_set_transform(c + Vector2(-w * 0.18, 0), deg_to_rad(-9.0), Vector2.ONE)
+		draw_style_box(sb, Rect2(Vector2(-w, -h) * 0.5, Vector2(w, h)))
+		# vordere Karte mit Stern
+		sb.bg_color = Color(0.43, 0.30, 1.0, a)
+		sb.border_color = Color(1.0, 0.95, 0.72, a)
+		draw_set_transform(c + Vector2(w * 0.18, 0), deg_to_rad(7.0), Vector2.ONE)
+		draw_style_box(sb, Rect2(Vector2(-w, -h) * 0.5, Vector2(w, h)))
+		var star := PackedVector2Array()
+		for i in 10:
+			var r := (w * 0.34) if i % 2 == 0 else (w * 0.15)
+			var ang := -PI * 0.5 + i * PI / 5.0
+			star.append(Vector2(cos(ang), sin(ang)) * r)
+		draw_colored_polygon(star, Color(1.0, 0.89, 0.48, a))
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		if t > 0.0:
+			# kurzer Lichtring beim Aufspringen
+			draw_arc(c, h * (0.7 + 0.5 * (1.0 - t)), 0.0, TAU, 28, Color(1.0, 0.89, 0.48, t * 0.8), maxf(1.0, _s(1.5)))
 
 	## Multiplayer-Rangliste links oben, Restzeit und Boss-Hinweis rechts (Maße aus dem Mockup)
 	func _draw_mp() -> void:
