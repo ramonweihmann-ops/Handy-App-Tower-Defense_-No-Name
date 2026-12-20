@@ -1468,7 +1468,9 @@ func _bark_anim() -> void:
 	if _bark_pose and _model:
 		var k: float = _model.get_meta("model_scale", 0.775)
 		_model.position.z = -0.12 * k * _bark_pose.amount()
-		_model.rotation.y = sin(_t * 26.0) * 0.07 if ult_active() else 0.0
+		# Wackeln beim Ausraster; danach weich in die Ruhelage statt mit einem Sprung
+		var wag := sin(_t * 26.0) * 0.07 if ult_active() else 0.0
+		_model.rotation.y = lerpf(_model.rotation.y, wag, minf(1.0, get_process_delta_time() * 30.0))
 
 
 ## Bello: Maul als Mündung (am Kopfknochen, folgt jeder Bewegung) und die Bell-Bewegung

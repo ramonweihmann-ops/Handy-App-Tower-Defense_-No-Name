@@ -11,7 +11,10 @@ extends MeshInstance3D
 ## FxSprite.attach(node, "iska_geschoss", {"dir": d})                     – läuft als Schleife mit dem Knoten mit
 
 const DIR := "res://fx/"
-## Höchstzahl gleichzeitiger Effekte: was darüber hinausgeht, wird nicht mehr gezeigt (Dauerfeuer)
+## Höchstzahl gleichzeitiger Effekte: was darüber hinausgeht, wird nicht mehr gezeigt (Dauerfeuer). Ausgenommen sind
+## wichtige Effekte (Option „wichtig“ oder FxSprite.wichtig = true während des Aufrufs): Raumjäger, Bomben und
+## Explosionen des Luftschlags. Sie zählen mit, werden aber nie verworfen (Fehlerbericht 20.12.2026: in großen Kämpfen
+## kam vom Luftschlag nur ein Jäger, weil das Limit voll war).
 const MAX_LIVE := 90
 ## Alle Effekte so viel größer als „groesse_m“ (Figuren stehen im Kampf vergrößert: Helden ×2, Gegner ×1,45);
 ## bewusst etwas kleiner als die Figuren es verlangen würden, damit die Gegner sichtbar bleiben
@@ -30,6 +33,11 @@ static var _info := {}
 static var _mats := {}
 static var _mesh: QuadMesh
 static var _live := 0
+## true, solange wichtige Effekte entstehen (z. B. die Explosionen des Luftschlags über Battle.explode)
+static var wichtig := false
+## Messwerte für Tests: höchste Zahl gleichzeitiger Effekte und verworfene Effekte (je Name)
+static var peak := 0
+static var dropped := {}
 
 var fx_name := ""
 var frames := 16
@@ -86,7 +94,10 @@ static func preload_all() -> void:
 
 
 static func _make(name: String, opts: Dictionary) -> FxSprite:
-	if not has(name) or _live >= MAX_LIVE:
+	if not has(name):
+		return null
+	if _live >= MAX_LIVE and not (wichtig or bool(opts.get("wichtig", false))):
+		dropped[name] = int(dropped.get(name, 0)) + 1
 		return null
 	if _mesh == null:
 		_mesh = QuadMesh.new()
@@ -106,6 +117,9 @@ static func _make(name: String, opts: Dictionary) -> FxSprite:
 	var w := float(opts.get("width", float(d.get("groesse_m", 1.0)) * float(opts.get("scale", 1.0)))) * SCALE
 	var l := float(opts.get("length", w))
 	s.set_instance_shader_parameter("size", Vector2(w, l))
+	# Das Viereck ist nur 1 × 1 groß und wird erst im Shader auf w × l gestreckt: Für die Sichtprüfung der Kamera so
+	# groß machen wie gezeichnet, sonst verschwinden große Effekte am Bildrand, solange ihre Mitte außerhalb liegt
+	s.extra_cull_margin = maxf(w, l)
 	s.set_instance_shader_parameter("dir", opts.get("dir", Vector3.ZERO))
 	s.set_instance_shader_parameter("frame", 0.0)
 	# Gemalte Schusseffekte (v2 oder „deckend“ in der JSON, z. B. Voltas Blitz) voll deckend, alle anderen leicht gedämpft
@@ -116,6 +130,7 @@ static func _make(name: String, opts: Dictionary) -> FxSprite:
 	s.set_instance_shader_parameter("stretch", 1.0 if opts.get("stretch", opts.has("length")) else 0.0)
 	s.sorting_offset = float(opts.get("sort", 0.0))
 	_live += 1
+	peak = maxi(peak, _live)
 	s._counted = true
 	return s
 

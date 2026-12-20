@@ -169,6 +169,50 @@ static func _y_along(d: Vector3) -> Basis:
 	return Basis(x, y, x.cross(y))
 
 
+## Alle Teile, Farben und Bodenbilder des Bellens vorbereiten. draw_at: zusätzlich einmal kurz und fast unsichtbar
+## zeigen (Ladebildschirm), damit das Handy die Shader übersetzt. Ohne das wurden Wut-Ringe (Ausraster), Eis/Feuer/Blitz
+## (Symbiosen) und die Bodenbilder erst beim ersten Einsatz geladen und übersetzt; der Kampf hakte dann kurz und Bellos
+## Bewegung stockte (Fehlerbericht 20.12.2026).
+static func prewarm(parent: Node3D = null, draw_at := Vector3.INF) -> void:
+	var meshes := {"ring": "ring", "ring_wut": "ring", "bogen": "ring", "kante": "kante", "kante_wut": "kante",
+		"kegel": "licht", "kuppel": "licht"}
+	var plates: Array = []
+	for k in COL.keys():
+		plates.append("boden_" + str(k))
+	var root: Node3D = null
+	if parent and draw_at != Vector3.INF:
+		root = Node3D.new()
+		parent.add_child(root)
+		root.global_position = draw_at
+	var x := -1.5
+	for mk in meshes.keys():
+		var mi := _inst(mk, meshes[mk], Color.WHITE)
+		_alpha(mi, 0.02)
+		if root:
+			root.add_child(mi)
+			mi.position = Vector3(x, 0.4, 0.0)
+			mi.scale = Vector3.ONE * 0.3
+			x += 0.5
+		else:
+			mi.free()
+	for pk in plates:
+		var pl := _inst("platte", pk, Color.WHITE)
+		_alpha(pl, 0.02)
+		if root:
+			root.add_child(pl)
+			pl.position = Vector3(x, 0.05, 0.0)
+			pl.scale = Vector3.ONE * 0.3
+			x += 0.5
+		else:
+			pl.free()
+	if root:
+		if parent is Battle:
+			sparks(parent as Battle, draw_at, 3, 0.5, 0.2)
+		root.get_tree().create_timer(1.0, false).timeout.connect(func() -> void:
+			if is_instance_valid(root):
+				root.queue_free())
+
+
 # --- Ablauf -------------------------------------------------------------------
 
 ## Ein Bellen von Bellos Maul (hero._muzzle) zum Ziel; at statt eines Ziels: eine feste Stelle am Boden (Beifahrer).
@@ -459,9 +503,14 @@ class Pose:
 	var _head := -1
 	var _chest := -1
 
+	## Neues Bellen: Läuft noch eine Bewegung, geht sie stufenlos weiter. pulse 1 → 0 ergibt 0 → 1 → 0; in der
+	## zweiten Hälfte (Kopf geht zurück) wird auf die gleich hohe Stelle der ersten Hälfte gesprungen, der Kopf ruckt
+	## also ohne Sprung wieder nach vorn. Früher stand hier pulse = 1.0: Bellte Bello schneller als eine Bewegung
+	## dauert (Tempo-Karten, Kläffer, Energiekern, Tempo 2), schnappte der Kopf in einem Bild in die Ruhelage zurück
+	## (Fehlerbericht 20.12.2026: „Bello verschluckt sich“).
 	func kick(rage_: bool) -> void:
 		rage = rage_
-		pulse = 1.0
+		pulse = maxf(pulse, 1.0 - pulse)
 
 	## 0..1..0 über die Dauer eines Bellens
 	func amount() -> float:

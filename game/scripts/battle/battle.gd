@@ -242,6 +242,7 @@ func setup(level_: int, ammo_: AmmoStore) -> void:
 	# Kampfeffekte: Bildfolgen (Standard) oder die bisherigen einfachen Effekte
 	FxSprite.enabled = fx_style() == "bilder"
 	FxSprite.preload_all()
+	BarkFx.prewarm()   # Bellos Ringe, Farben und Bodenbilder laden (beim ersten Mal; danach liegen sie bereit)
 	level = level_
 	ammo = ammo_
 	fence_max = GameData.fence_base(level)
@@ -962,11 +963,11 @@ func booster_air_strike(power: float) -> void:
 	for x in ([-2.6, 0.0, 2.6] if sprites else []):
 		var jet := Node3D.new()
 		add_child(jet)
-		FxSprite.attach(jet, "luftangriff_raumjaeger", {"dir": Vector3(0, 0, -1), "width": 2.75, "solid": true})
+		FxSprite.attach(jet, "luftangriff_raumjaeger", {"dir": Vector3(0, 0, -1), "width": 2.75, "solid": true, "wichtig": true})
 		var trail := Node3D.new()
 		trail.position = Vector3(0, -0.15, 1.0)
 		jet.add_child(trail)
-		FxSprite.attach(trail, "luftangriff_triebwerk", {"width": 1.0})
+		FxSprite.attach(trail, "luftangriff_triebwerk", {"width": 1.0, "wichtig": true})
 		jet.position = Vector3(x, 3.6, JET_START_Z + absf(x) * 0.4)
 		var tw := jet.create_tween()
 		tw.tween_property(jet, "position:z", end_z, JET_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
@@ -979,12 +980,14 @@ func booster_air_strike(power: float) -> void:
 		var t := JET_TIME * sqrt(u)
 		var pos := p
 		get_tree().create_timer(t).timeout.connect(func() -> void:
-			var bomb: Node3D = FxSprite.play(self, "luftangriff_bombe", pos + Vector3(0, 3.4, 0), {"loop": true, "life": 0.3}) if sprites else null
+			var bomb: Node3D = FxSprite.play(self, "luftangriff_bombe", pos + Vector3(0, 3.4, 0), {"loop": true, "life": 0.3, "wichtig": true}) if sprites else null
 			if bomb:
 				var bt := bomb.create_tween()
 				bt.tween_property(bomb, "position:y", pos.y + 0.3, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			get_tree().create_timer(0.28).timeout.connect(func() -> void:
-				explode(pos, 2.3, dmg, false, "fire")))
+				FxSprite.wichtig = true
+				explode(pos, 2.3, dmg, false, "fire")
+				FxSprite.wichtig = false))
 
 
 ## Booster: alle Gegner verlangsamen

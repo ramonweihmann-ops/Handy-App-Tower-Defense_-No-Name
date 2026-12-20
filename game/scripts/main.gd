@@ -270,6 +270,7 @@ func _warm_up() -> void:
 		battle.fire_rocket(from, targets[2], 0.0, false, type, 2.0)
 		battle.fire_chain(from, targets[1], 0.0, false, type, 2)
 		await _frames(6)
+	BarkFx.prewarm(battle, Vector3(0, 0.3, -6.0))   # Bellen in allen Farben (Wut, Eis, Feuer, Blitz)
 	Fx.flash(battle, Vector3(0, 1, -6), Color(1.0, 0.3, 0.9), 3.0, 0.4)
 	Fx.burst(battle, Vector3(0, 1, -6), Color(0.4, 1.0, 0.5), 12, 4.0, 0.1)
 	await _frames(40)
@@ -403,6 +404,11 @@ func _parse_args() -> void:
 			bs.set("main", self)
 			bs.set("out_dir", arg.get_slice("=", 1))
 			add_child.call_deferred(bs)
+		elif arg.begins_with("--airstrike-show="):
+			var asw: Node = load("res://tests/airstrike_show.gd").new()
+			asw.set("main", self)
+			asw.set("out_dir", arg.get_slice("=", 1))
+			add_child.call_deferred(asw)
 		elif arg.begins_with("--shot-show="):
 			var ss: Node = load("res://tests/shot_show.gd").new()
 			ss.set("main", self)
@@ -2410,6 +2416,7 @@ func _finish_autotest(result: String) -> void:
 		",".join(PackedStringArray(names)), plasma.ball_count(), ammo.total(),
 		",".join(PackedStringArray(cards_taken))])
 	print("   plasma: ", plasma.stats)
+	print("   fx: peak=%d dropped=%s" % [FxSprite.peak, JSON.stringify(FxSprite.dropped)])
 	if not MonsterTraits.seen.is_empty():
 		print("   baukasten: ", MonsterTraits.seen)
 	get_tree().quit()
