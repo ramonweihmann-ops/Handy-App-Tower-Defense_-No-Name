@@ -173,15 +173,18 @@ const WORLD := {
 		"mittel": {"role": "heiler", "dmg": "fluch", "life": "flug"},
 		"stark": {"role": "beschuetzer"},
 	},
-	# Welt 27 · Tempelschlucht (seit 17.12.2026): Goldmünzling, Sphinxkätzchen, Fackelwächter
+	# Welt 27 · Tempelschlucht (seit 17.12.2026): Goldmünzling, Sphinxkätzchen, Fackelwächter. Goldmünzlinge seit
+	# 21.12.2026 wie die Schattenkugeln in Welt 30 schwächer, die Teile schlagen halb so stark zu (Labor: ohne Teilung
+	# hielt „sparsam“ in Level 131–134 etwa 2:00 statt 0:40 durch, auch 40 % Rückenwind half nicht)
 	26: {
-		"leicht": {"role": "flitzer", "life": "teilung", "split_n": 1},
+		"leicht": {"role": "flitzer", "life": "teilung", "split_n": 1, "body": 0.6, "split_dmg": 0.5},
 		"mittel": {"role": "anfuehrer"},
 		"stark": {"dmg": "feuer", "life": "ruestung"},
 	},
-	# Welt 28 · Goldenes Heiligtum
+	# Welt 28 · Goldenes Heiligtum. Schwarm seit 21.12.2026 aus 4 statt 6 Skarabäen (Labor: ohne Schwarm hielt „sparsam“
+	# in Level 139 etwa 2:30 statt 1:05 durch)
 	27: {
-		"leicht": {"role": "schwarm", "swarm_n": 6, "swarm_share": 0.25},
+		"leicht": {"role": "schwarm", "swarm_n": 4, "swarm_share": 0.25},
 		"mittel": {"role": "schuetze", "dmg": "fluch", "life": "flug"},
 		"stark": {"role": "beschuetzer", "life": "schale"},
 	},

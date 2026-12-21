@@ -66,9 +66,31 @@ verlieren auch Bezahler (133 und 134: 0 von 3) und Highpayer (133: 1 von 3).
 | 100 | 1 | 2 | 3 | | 140 | 1 | 1 | 2 |
 | 101–110 | 14/30 | 26/30 | 26/30 | | | | | |
 
+## Nachtrag 21.12.2026: Tempelplanet entschärft
+
+Ursachensuche (`--ohne=…`, nur `sparsam`): In Welt 27 fielen die Kämpfe ohne die **Teilung** der Goldmünzlinge erst
+nach etwa 2:00 statt 0:50, ohne Flitzer oder Anführer änderte sich nichts. In Level 139 war es der **Schwarm**.
+
+- Goldmünzlinge (Welt 27): 60 % Leben, die Teile schlagen halb so stark zu (wie die Schattenkugeln in Welt 30).
+- Skarabäen (Welt 28): Schwarm aus 4 statt 6.
+- `BOSS_TUNE`: Level 134 neu 0,75; Boss 135 von 1,1 auf 1,0 (0,85 war zu weich; ein Boss darf ein paar Versuche kosten).
+
+| Tempelplanet (131–140) | Nichtzahler | mit −40 % Rückenwind | Bezahler | Highpayer |
+|---|---|---|---|---|
+| vorher | 17 % | 37 % | 60 % | 90 % |
+| Monster entschärft (noch ohne `BOSS_TUNE`) | 27 % | 77 % | 83 % | 97 % |
+
+Level 134 und 135 mit den endgültigen Werten (je 6 Durchläufe):
+
+| Level | Nichtzahler | mit −40 % Rückenwind | Bezahler | Highpayer |
+|---|---|---|---|---|
+| 134 | 1 von 6 | 5 von 6 | 5 von 6 | 6 von 6 |
+| 135 (Boss) | 0 von 6 | 4 von 6 | 6 von 6 | 6 von 6 |
+
+Nichtzahler bleiben in 131–135 beim ersten Versuch unter 33 %, kommen mit Rückenwind aber durch. Bezahler liegen auf dem
+Tempelplaneten jetzt über der Quote (normale Level 55–75 %, Bosse 35–55 %).
+
 ## Offen
 
-- Welt 27 (131–135) und Level 139 einzeln entschärfen (Vorschlag E), dann erneut messen.
-- Nicht gemessen mit A + C: 31–90, 111–130, 141–160 (am 19.12. unter 33 %: 146–150, 153).
-  Vor dem Bundle ein Gesamtlauf 31–160 (mehrere Stunden).
+- Messung mit A + C für 31–90, 111–130 und 141–160 (gestartet 21.12.; am 19.12. unter 33 %: 146–150, 153).
 - Highpayer Schrottwelt 77 % liegt unter der Quote 85 % (Level 94 und 99).
