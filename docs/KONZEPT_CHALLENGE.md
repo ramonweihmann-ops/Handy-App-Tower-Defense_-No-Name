@@ -1,7 +1,7 @@
 # Modus „Challenge“ – Konzept (Entwurf 21.12.2026)
 
 Wunsch des Nutzers vom 21.12.2026: ein neuer Modus **Challenge** mit **drei Kisten pro Planet** (einfach, mittel,
-schwer). Belohnungen sind noch offen. Erst wer auf einem Planeten mindestens **mittel** geschafft hat, schaltet beim
+schwer). Belohnung sind Talentsterne, der weitere Inhalt ist noch offen. Erst wer auf einem Planeten mindestens **mittel** geschafft hat, schaltet beim
 nächsten Planeten **einfach** frei. Heute nur das Konzept; das Mockup für den Einbau folgt am 22.12.
 
 Verwandt: `docs/TRUHENMODUS.md` (Entwurf 22.11., Stufen leicht/mittel/schwer, nie eingebaut). Die Challenge ersetzt
@@ -62,11 +62,11 @@ Zielquoten für das Balance-Labor (erster Versuch, beim Erreichen des Planeten i
 Vorschlag: **5 Energie** wie ein Abenteuer-Level ❓. Alternative aus dem Truhenmodus: eigene Schlüssel
 (2 am Tag gratis, +1 per Werbung).
 
-## 5. Belohnungen (offen)
+## 5. Belohnungen
 
-**Talentsterne passen besonders gut:** Bisher gibt es sie nur im Alchemielabor der Basis, im Battle Pass, im Event,
+**Entschieden am 21.12.2026: Die Kisten geben Talentsterne**, gestaffelt mit 1, 2 und 3 Stück. Bisher gibt es sie nur im Alchemielabor der Basis, im Battle Pass, im Event,
 am Glücksrad und im Shop, aber in **keinem Kampfmodus**. Die Challenge wäre der erste Modus, in dem man sie
-erspielt. Vorschlag (Mengen wachsen mit dem Planeten ❓):
+erspielt. Die übrigen Inhalte sind noch Vorschlag ❓:
 
 | Kiste | Inhalt (Vorschlag) |
 |---|---|
@@ -74,6 +74,7 @@ erspielt. Vorschlag (Mengen wachsen mit dem Planeten ❓):
 | Silber (mittel) | mehr Gold, Heldenkarten, 2 Talentsterne, Booster-Teile |
 | Gold (schwer) | viel Gold, Karten eines Wunsch-Champions, 3 Talentsterne, Edelsteine |
 
+- Zusammen sind das 6 Talentsterne je Planet, 96 über alle 16 Planeten, jede Kiste nur einmal.
 - Alle drei Kisten eines Planeten geschafft: **Planeten-Abzeichen** am Planeten im Abenteuer ❓
 - Bei 16 Planeten × 3 Kisten gibt es zusammen 48 Kisten. Die Gesamtmenge stimmen wir mit `scripts/economy-sim.py` ab,
   damit Heldenkarten und Talentsterne die Balance nicht kippen.
@@ -90,7 +91,7 @@ erspielt. Vorschlag (Mengen wachsen mit dem Planeten ❓):
 1. Eigener Knopf im Hauptmenü oder als Teil des Abenteuers (Kisten direkt an den Planeten)?
 2. Freischaltung von Planet 1 einfach: nach Level 10 im Abenteuer?
 3. Kosten: Energie (5) oder eigene Schlüssel?
-4. Belohnungen wie in Abschnitt 5, mit Talentsternen?
+4. ~~Talentsterne als Belohnung?~~ Ja (21.12.2026). Offen: die übrigen Inhalte der Kisten in Abschnitt 5.
 5. Wiederholen nach dem Sieg erlaubt, und mit welcher Belohnung?
 6. Rückenwind in der Challenge: nein (Vorschlag) oder ja?
 7. Soll „schwer“ eine eigene Rangliste (schnellster Sieg) bekommen? Das bräuchte den Server.
