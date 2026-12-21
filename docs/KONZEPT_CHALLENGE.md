@@ -75,6 +75,8 @@ erspielt. Die übrigen Inhalte sind noch Vorschlag ❓:
 | Gold (schwer) | viel Gold, Karten eines Wunsch-Champions, 3 Talentsterne, Edelsteine |
 
 - Zusammen sind das 6 Talentsterne je Planet, 96 über alle 16 Planeten, jede Kiste nur einmal.
+  Zum Vergleich: Alle 12 Talente voll kosten 60 Sterne, ein Gebäude von Stufe 5 auf 25 weitere 190. Die Sterne haben
+  also genug Verwendung, machen Spieler aber stärker: vor dem Einbau im Balance-Labor messen.
 - Alle drei Kisten eines Planeten geschafft: **Planeten-Abzeichen** am Planeten im Abenteuer ❓
 - Bei 16 Planeten × 3 Kisten gibt es zusammen 48 Kisten. Die Gesamtmenge stimmen wir mit `scripts/economy-sim.py` ab,
   damit Heldenkarten und Talentsterne die Balance nicht kippen.
