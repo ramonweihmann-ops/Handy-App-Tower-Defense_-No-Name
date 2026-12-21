@@ -133,6 +133,14 @@ static func _apply(code: String) -> void:
 	TranslationServer.set_locale(code)
 
 
+## Beim Beenden des Spiels: Übersetzung abmelden. Sie ist ein Skript und darf das Skriptsystem nicht überleben,
+## sonst stürzt das Spiel beim Schließen ab (gefunden am 21.12.2026 mit --sprache=en).
+static func close() -> void:
+	if _tr:
+		TranslationServer.remove_translation(_tr)
+		_tr = null
+
+
 static func _load(code: String) -> Dictionary:
 	var path := "res://data/lang_%s.json" % code
 	if not FileAccess.file_exists(path):

@@ -263,13 +263,13 @@ const TECH := [
 	{"id": "shield1", "title": "Schildgenerator I", "desc": "Schild +10 % in jedem Kampf", "cost": 100, "area": "schutz", "branch": "", "needs": "", "num": "I"},
 	{"id": "crit", "title": "Zielhilfe", "desc": "Kritische Treffer +5 %", "cost": 200, "area": "angriff", "branch": "", "needs": "", "num": "I"},
 	{"id": "shield2", "title": "Schildgenerator II", "desc": "Schild +10 % in jedem Kampf", "cost": 350, "area": "schutz", "branch": "links", "needs": "shield1", "num": "II"},
-	{"id": "xp", "title": "Kampfsimulator", "desc": "Erfahrung +10 % nach jedem Kampf", "cost": 550, "area": "technik", "branch": "", "needs": "", "num": "I"},
+	{"id": "xp", "title": "Kampfsimulator", "desc": "10 % Chance auf eine Zusatzkarte nach jeder Welle", "cost": 550, "area": "technik", "branch": "", "needs": "", "num": "I"},
 	{"id": "gold", "title": "Bergungsteam", "desc": "Gold nach dem Kampf +10 %", "cost": 800, "area": "technik", "branch": "rechts", "needs": "xp", "num": ""},
 	{"id": "heal", "title": "Reparaturdrohne", "desc": "Schild heilt 1 % nach jeder Welle", "cost": 1100, "area": "schutz", "branch": "rechts", "needs": "shield1", "num": ""},
 	{"id": "shield3", "title": "Schildgenerator III", "desc": "Schild +15 % in jedem Kampf", "cost": 1500, "area": "schutz", "branch": "links", "needs": "shield2", "num": "III"},
 	{"id": "crit2", "title": "Zielcomputer", "desc": "Kritische Treffer +5 %", "cost": 2000, "area": "angriff", "branch": "links", "needs": "crit", "num": "II"},
 	{"id": "damage", "title": "Waffenkammer", "desc": "Schaden aller Helden +5 %", "cost": 2600, "area": "angriff", "branch": "rechts", "needs": "crit", "num": ""},
-	{"id": "xp2", "title": "Gefechtsübung", "desc": "Erfahrung +10 % nach jedem Kampf", "cost": 3300, "area": "technik", "branch": "links", "needs": "xp", "num": "II"},
+	{"id": "xp2", "title": "Gefechtsübung", "desc": "+10 % Chance auf eine Zusatzkarte nach jeder Welle", "cost": 3300, "area": "technik", "branch": "links", "needs": "xp", "num": "II"},
 ]
 
 const TECH_AREAS := ["angriff", "schutz", "technik"]
@@ -278,7 +278,7 @@ const TECH_AREA_TITLES := {"angriff": "ANGRIFF", "schutz": "SCHUTZ", "technik": 
 const TECH_BRANCHES := {
 	"angriff": ["Treffsicherheit", "Feuerkraft"],
 	"schutz": ["Schildstärke", "Regeneration"],
-	"technik": ["Erfahrung", "Bergung"],
+	"technik": ["Zusatzkarten", "Bergung"],
 }
 
 
@@ -324,7 +324,7 @@ const TALENTS := {
 	"munitionslager": {"title": "Munitionslager", "desc": "Plasma-Tank +6 je Stufe", "bonus": "Plasma-Tank +%s", "step": 6, "unit": "", "color": Color(0.95, 0.9, 0.4)},
 	"feuerkraft": {"title": "Feuerkraft", "desc": "Schaden +3 % je Stufe", "bonus": "Schaden +%s", "step": 3, "unit": " %", "color": Color(1.0, 0.35, 0.25)},
 	"glueckspilz": {"title": "Glückspilz", "desc": "4 % je Stufe: Plasma zählt doppelt", "bonus": "%s Chance: Plasma zählt doppelt", "step": 4, "unit": " %", "color": Color(0.4, 1.0, 0.55)},
-	"lernfreude": {"title": "Lernfreude", "desc": "Erfahrung +5 % je Stufe", "bonus": "Erfahrung +%s", "step": 5, "unit": " %", "color": Color(0.7, 0.5, 1.0)},
+	"lernfreude": {"title": "Lernfreude", "desc": "5 % Chance je Stufe auf eine Zusatzkarte", "bonus": "%s Chance auf eine Zusatzkarte je Welle", "step": 5, "unit": " %", "color": Color(0.7, 0.5, 1.0)},
 	# Talente der vier neueren Champions (erster Talent-Platz auf „Held aufleveln“), wirken wie alle Talente in jedem Kampf
 	"funkenherz": {"title": "Funkenherz", "desc": "Superfähigkeiten laden 4 % schneller je Stufe", "bonus": "Superfähigkeiten laden %s schneller", "step": 4, "unit": " %", "color": Color(1.0, 0.6, 0.88), "hero": "fuenkchen"},
 	"werkzeugkiste": {"title": "Werkzeugkiste", "desc": "Booster laden 4 % schneller je Stufe", "bonus": "Booster laden %s schneller", "step": 4, "unit": " %", "color": Color(0.56, 0.91, 0.91), "hero": "pip"},

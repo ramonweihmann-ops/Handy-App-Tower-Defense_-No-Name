@@ -55,6 +55,8 @@ var _update_preview := false
 var menu: MainMenu
 var _xp_carry := 0.0
 var _card_wave := 1
+## Wie viele der offenen Karten Zusatzkarten sind (bonus["xp"]); sie kommen nach der normalen Karte
+var _extra_cards := 0
 var _boosters: Array[String] = []
 var _booster_cd: Array[float] = []
 
@@ -727,6 +729,11 @@ func _build_layout() -> void:
 			# Nach jeder geschafften Welle eine Karte wählen (Mockup „Karte nach der Welle“)
 			pending_levelups += 1
 			_card_wave = w - 1
+			# Lernfreude, Kampfsimulator, Gefechtsübung, Hologrammakademie: mit Glück eine zweite Karte
+			var chance := float(bonus.get("xp", 0.0))
+			if chance > 0.0 and randf() < chance:
+				pending_levelups += 1
+				_extra_cards += 1
 			_open_card_pick.call_deferred()
 			var heal := float(bonus.get("heal", 0.0))
 			if heal > 0.0:
@@ -1188,6 +1195,11 @@ func _process(delta: float) -> void:
 					menu.open_board("Artboard-seqx-c6i2.dc.html")
 					if parts[2].get_slice_count(":") > 2 and not parts[2].get_slice(":", 2) in ["reich", "eins", "faehig"]:
 						(menu._boards[-1] as HeroBoard)._open_skill(parts[2].get_slice(":", 2))
+				elif parts.size() > 2 and parts[2].begins_with("forschung:"):
+					# Bereich der Tech-Werft fürs Bild, z. B. --menushot=bild.png,upgrades,forschung:technik
+					menu.sub_tab["upgrades"] = "technik"
+					menu.sub_tab["tech_area"] = parts[2].get_slice(":", 1)
+					menu.show_tab(parts[1])
 				elif parts.size() > 2 and parts[2].begins_with("talentinfo:"):
 					# Talent-Fenster fürs Bild, z. B. --menushot=bild.png,upgrades,talentinfo:schnelllader:3
 					var tid := parts[2].get_slice(":", 1)
@@ -1530,6 +1542,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	levelups = 0
 	xp_needed = GameData.xp_needed(0)
 	pending_levelups = 0
+	_extra_cards = 0
 	card_levels.clear()
 	cards_taken.clear()
 	if mp:
@@ -1709,7 +1722,7 @@ func _on_enemy_killed(e: Enemy, gained: int) -> void:
 				Save.event_add(int(MetaData.EVENT_POINTS["foe"]))
 			if e.is_boss():
 				Save.event_add(int(MetaData.EVENT_POINTS["boss"]))
-	_xp_carry += gained * (1.0 + float(bonus.get("xp", 0.0)))
+	_xp_carry += gained
 	var whole := int(floor(_xp_carry))
 	_xp_carry -= whole
 	xp += whole
@@ -1773,9 +1786,9 @@ func _show_card_shot() -> void:
 				break
 	state = "cards"
 	get_tree().paused = true
-	var pick := CardPick.new(cards, 3)
+	var pick := CardPick.new(cards, 3, parts.has("extra"))   # „extra“: als Zusatzkarte
 	_set_screen(pick)
-	if parts.size() > 2:
+	if parts.size() > 2 and parts[2].is_valid_int():
 		pick.select(int(parts[2]))   # dritte Angabe: gewählte Karte
 	get_tree().create_timer(1.2, true).timeout.connect(func() -> void:
 		get_viewport().get_texture().get_image().save_png(parts[0])
@@ -1797,7 +1810,7 @@ func _open_card_pick() -> void:
 		_on_card_picked(_auto_choose(cards))
 		return
 	# keine Fanfare: die Karten blättern sich mit je einem „Fluff“ auf (CardPick, Wunsch 15.12.2026)
-	var pick := CardPick.new(cards, _card_wave)
+	var pick := CardPick.new(cards, _card_wave, pending_levelups <= _extra_cards)
 	pick.picked.connect(_on_card_picked)
 	_set_screen(pick)
 
@@ -1841,6 +1854,7 @@ func _on_card_picked(card: Dictionary) -> void:
 	Save.track("cards")
 	cards_taken.append(card["key"])
 	pending_levelups -= 1
+	_extra_cards = mini(_extra_cards, pending_levelups)
 	get_tree().paused = false
 	state = "battle"
 	if pending_levelups > 0:

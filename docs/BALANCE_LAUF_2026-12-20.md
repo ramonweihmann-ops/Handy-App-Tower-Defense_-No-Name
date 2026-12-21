@@ -90,6 +90,16 @@ Level 134 und 135 mit den endgültigen Werten (je 6 Durchläufe):
 Nichtzahler bleiben in 131–135 beim ersten Versuch unter 33 %, kommen mit Rückenwind aber durch. Bezahler liegen auf dem
 Tempelplaneten jetzt über der Quote (normale Level 55–75 %, Bosse 35–55 %).
 
+## Nachtrag 21.12.: Lernfreude und Erfahrungsboni repariert
+
+Seit es die Karte nach jeder Welle gibt, löste gesammelte Erfahrung nichts mehr aus. Vier Boni waren dadurch wirkungslos:
+das Talent Lernfreude, die Techniken Kampfsimulator und Gefechtsübung und das Gebäude Hologrammakademie. Sie geben jetzt
+zusammen eine **Chance auf eine Zusatzkarte nach jeder Welle**; die Werte sind gleich geblieben (Lernfreude 5 % je Stufe,
+Techniken je 10 %, Gebäude 0,75 bis 3,75 %, zusammen also höchstens rund 49 % mit Gebäude auf Stufe 10). Die Zusatzkarte
+kommt als zweites Kartenfenster mit der Zeile „Glück gehabt: Zusatzkarte!“ und gilt in allen Modi.
+
+Die Zahlen der Messungen oben sind noch ohne diese Wirkung. Vergleichslauf (20 Level, je 3 Durchläufe, 3 Gruppen) folgt.
+
 ## Offen
 
 - Messung mit A + C für 31–90, 111–130 und 141–160 (gestartet 21.12.; am 19.12. unter 33 %: 146–150, 153).

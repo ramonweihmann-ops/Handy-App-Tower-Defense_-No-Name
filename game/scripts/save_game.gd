@@ -30,6 +30,10 @@ func _ready() -> void:
 	load_game()
 
 
+func _exit_tree() -> void:
+	L.close()
+
+
 func default_data() -> Dictionary:
 	var heroes := {}
 	for id in GameData.HERO_IDS:

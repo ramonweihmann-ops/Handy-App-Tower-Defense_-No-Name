@@ -64,6 +64,8 @@ const LONG := {
 
 var cards: Array = []
 var wave := 1
+## Zusatzkarte (Talent Lernfreude, Technik, Hologrammakademie): eigene Überschrift
+var extra := false
 var s := 1.0
 var off := Vector2.ZERO
 var _sel := 0
@@ -77,9 +79,10 @@ var _dealt := 0
 static var shot_age := -1.0
 
 
-func _init(cards_: Array, wave_: int) -> void:
+func _init(cards_: Array, wave_: int, extra_ := false) -> void:
 	cards = cards_
 	wave = wave_
+	extra = extra_
 
 
 func _ready() -> void:
@@ -219,7 +222,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(16 / 255.0, 13 / 255.0, 34 / 255.0, 0.62))
 	# Überschrift
 	var f1 := _font("Nunito", 800, 13, 0.06)
-	_text_center(f1, L.t("WELLE %d GESCHAFFT!") % wave, 195, 142, 13, GREEN)
+	_text_center(f1, L.t("GLÜCK GEHABT: ZUSATZKARTE!") if extra else L.t("WELLE %d GESCHAFFT!") % wave, 195, 142, 13, GOLD if extra else GREEN)
 	var f2 := _font("Fredoka", 700, 26)
 	_text_center(f2, "Wähle eine Karte", 195, 162, 26, Color("5a3a00"))
 	_text_center(f2, "Wähle eine Karte", 195, 160, 26, GOLD)

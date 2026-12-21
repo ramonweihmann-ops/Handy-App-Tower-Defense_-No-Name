@@ -23,7 +23,7 @@ geprüft (Abschnitt „Wirtschafts-Simulation“); die Kampf-Boni prüft noch da
 | 01 | Kommandozentrale | Start | Erzeuger | Gold 40 → 400 pro Stunde; Stufe der Zentrale begrenzt alle anderen Stufen |
 | 02 | Sanitätsstation | Start | Verstärker | Schild heilt nach jeder Welle 1 % → 3 % |
 | 03 | Werkstatt | Start | Erzeuger | Heldenkarten 0,5 → 5 pro Stunde (wie die heutigen Quartiere) |
-| 04 | Hologrammakademie | Start | Verstärker | Erfahrung im Kampf +1,5 % → +7,5 % (mehr Kartenwahlen im Kampf) |
+| 04 | Hologrammakademie | Start | Verstärker | Chance auf eine Zusatzkarte nach jeder Welle +0,75 % → +3,75 % (bis 21.12.2026 „Erfahrung im Kampf“, wirkungslos) |
 | 05 | Reaktorturm | Start | Erzeuger | Energie: 1 Punkt alle 3 Std. → alle 1 Std. |
 | 06 | Kommunikationsstation | 6. Champion | Verstärker | Pass-Punkte je Sieg +2 → +10 |
 | 07 | Gewächshaus | 7. Champion | Erzeuger | Gold 60 → 600 pro Stunde |
