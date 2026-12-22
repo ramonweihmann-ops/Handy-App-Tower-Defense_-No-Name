@@ -6,8 +6,11 @@ extends Node
 ## Ablauf: start() fragt zuerst Googles Einwilligung ab (EU: ein Fenster von Google), erst danach wird die Bibliothek
 ## gestartet und je eine Anzeige vorgeladen. Ohne Antwort oder ohne Netz gibt es keine Werbung, das Spiel läuft weiter.
 
-## Googles öffentliche Testanzeigen. Die eigenen Kennungen kommen erst beim Einschalten hierher (docs/WERBUNG.md).
-const UNITS := {"pflicht": "ca-app-pub-3940256099942544/1033173712", "video": "ca-app-pub-3940256099942544/5224354917"}
+## Erst beim Einschalten für Spieler auf true: bis dahin kommen nur Googles Testanzeigen. Eigene echte Anzeigen darf
+## niemand zum Testen antippen, sonst sperrt Google das Konto (docs/WERBUNG.md).
+const OWN_LIVE := false
+const OWN_UNITS := {"pflicht": "ca-app-pub-6138969095510032/3255950072", "video": "ca-app-pub-6138969095510032/4412109915"}
+const TEST_UNITS := {"pflicht": "ca-app-pub-3940256099942544/1033173712", "video": "ca-app-pub-3940256099942544/5224354917"}
 const PLUGIN := {"pflicht": "PoingGodotAdMobInterstitialAd", "video": "PoingGodotAdMobRewardedAd"}
 const SIGNALS := {"pflicht": "on_interstitial_ad_", "video": "on_rewarded_ad_"}
 ## Inhalte höchstens „mit elterlicher Begleitung“: keine Glücksspiel- oder Partnersuche-Werbung
@@ -23,6 +26,8 @@ const RETRY := [30.0, 60.0, 120.0, 300.0, 600.0]
 const SHOW_SECS := 8.0
 ## So lange wird nach dem Schließen eines Videos auf die Bestätigung der Prämie gewartet
 const REWARD_SECS := 0.5
+
+const UNITS := OWN_UNITS if OWN_LIVE else TEST_UNITS
 
 enum {OFF, ASKING, STARTING, RUNNING}
 

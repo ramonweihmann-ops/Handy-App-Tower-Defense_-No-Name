@@ -232,6 +232,10 @@ func _called(what: String) -> bool:
 
 func _google() -> void:
 	_check(not AdsGoogle.available(), "Google-Bibliothek ohne Android-Bau gefunden")
+	_check(not AdsGoogle.OWN_LIVE and AdsGoogle.UNITS == AdsGoogle.TEST_UNITS, "echte Anzeigen sind schon eingeschaltet")
+	var own: Array = AdsGoogle.OWN_UNITS.values()
+	_check(own.size() == 2 and own[0] != own[1] and str(own[0]).get_slice("/", 0) == str(own[1]).get_slice("/", 0),
+		"eigene Kennungen passen nicht zusammen: %s" % [own])
 	var parts := {}
 	var g := AdsGoogle.new(func(n: String) -> Object:
 		if not parts.has(n):

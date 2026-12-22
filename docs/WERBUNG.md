@@ -44,16 +44,17 @@ Geschenkte Käufe der Testphase schalten die Pflichtwerbung ebenfalls ab, aber n
 1. Erster Bau mit Werbung auf GitHub. Hier im Arbeitsbereich ist Googles Paketserver gesperrt, deshalb ist bisher nur der
    Ablauf im Spiel geprüft (`--werbungcheck` mit nachgebauter Bibliothek), nicht der Android-Bau.
 2. Googles Testanzeigen und das Einwilligungsfenster auf einem echten Handy prüfen.
-3. Eigene Kennungen eintragen: `ADMOB_APP_ID` im Bau, `UNITS` in `ads_google.gd`.
+3. Erst zum Einschalten: `OWN_LIVE` in `ads_google.gd` auf `true`. Die eigenen Kennungen sind eingetragen (22.12.), bis
+   dahin lädt das Spiel nur Googles Testanzeigen.
 4. Datenschutztext, Angaben zur Datensicherheit, Werbe-ID und „Enthält Werbung“ in der Play Console anpassen.
 5. Werberegeln von Google vor dem Einschalten noch einmal lesen.
 
-## Was in Google AdMob anzulegen ist
+## Was in Google AdMob angelegt ist (erledigt 22.12.)
 
 1. **Apps → App hinzufügen → Android.** Ist das Spiel im Play Store noch nicht öffentlich zu finden, „Nein“ wählen und den Namen von Hand eintragen. Mit dem Store verknüpfen lässt es sich später.
 2. **Anzeigenblöcke → Anzeigenblock hinzufügen → Interstitial.** Name: `Pflichtwerbung nach dem Kampf`.
 3. **Noch einmal hinzufügen → Mit Prämie.** Name: `Freiwilliges Video`. Prämie: Betrag 1, Artikel `Belohnung`. Serverseitige Überprüfung leer lassen.
-4. **App-ID und die beiden Block-IDs** notieren (Form `ca-app-pub-…`). Sie sind kein Geheimnis, stehen aber erst beim Einschalten im Spiel.
+4. **App-ID und die beiden Block-IDs** notieren (Form `ca-app-pub-…`). Sie sind kein Geheimnis.
 5. **Datenschutz und Mitteilungen:** die Mitteilung für Europa (DSGVO) anlegen.
 
 Bis zum Einschalten benutzt das Spiel nur Googles Testanzeigen. Auf echte eigene Anzeigen nie selbst tippen, sonst kann Google das Konto sperren.

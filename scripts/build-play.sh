@@ -11,7 +11,7 @@
 #   VNAME=0.11.0                  (Versionsname, sonst der aus release.json)
 #   APP_ID=com.beispiel.spiel     (App-Kennung, sonst die der Vorgabe; nach dem ersten Hochladen nie mehr änderbar)
 #   ADS_LIB=1                     (nur nach Freigabe: Werbung an, mit Googles Bibliothek; docs/WERBUNG.md)
-#   ADMOB_APP_ID=ca-app-pub-…~…   (App-ID aus AdMob, sonst Googles Test-ID)
+#   ADMOB_APP_ID=ca-app-pub-…~…   (andere App-ID, sonst unsere aus export_plugin.gd)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"

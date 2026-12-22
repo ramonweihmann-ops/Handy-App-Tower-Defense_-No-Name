@@ -11,8 +11,9 @@ const LIBS := ["poing-godot-admob-ads-release.aar", "poing-godot-admob-core-rele
 ## gehören zur Version 5.1.0 der Bibliothek, nur zusammen mit ihr ändern
 const DEPENDENCIES := ["com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.4.0",
 	"androidx.constraintlayout:constraintlayout:2.2.0"]
-## Googles App-ID für Testanzeigen; die eigene kommt beim Einschalten über ADMOB_APP_ID
-const TEST_APP_ID := "ca-app-pub-3940256099942544~3347511713"
+## Unsere App in AdMob. Sie steht auch in Testbauten, sonst kommt das Einwilligungsfenster nicht; ob echte Anzeigen
+## geladen werden, entscheidet allein AdsGoogle.OWN_LIVE. ADMOB_APP_ID ersetzt sie bei Bedarf.
+const APP_ID := "ca-app-pub-6138969095510032~5335318509"
 
 
 func _get_name() -> String:
@@ -55,5 +56,5 @@ func _get_android_manifest_application_element_contents(_platform: EditorExportP
 		return ""
 	var id := OS.get_environment("ADMOB_APP_ID")
 	if id == "":
-		id = TEST_APP_ID
+		id = APP_ID
 	return '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="%s"/>\n' % id
