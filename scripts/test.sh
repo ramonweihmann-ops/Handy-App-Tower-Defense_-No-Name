@@ -91,6 +91,10 @@ echo "== Fenster „Was ist neu?“ und Hinweis auf die Challenge =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --newscheck 2>&1)
 echo "$out" | grep -E "NEWSCHECK"
 if grep -qE "SCRIPT ERROR|NEWSCHECK FEHLER" <<< "$out" || ! grep -q "NEWSCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Plasma-Anzeige: Schild, MAX, Abstände =="
+out=$("$GODOT" --headless --fixed-fps 60 --path game -- --plasmacheck 2>&1)
+echo "$out" | grep -E "PLASMACHECK"
+if grep -qE "SCRIPT ERROR|PLASMACHECK FEHLER" <<< "$out" || ! grep -q "PLASMACHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
 echo "== Multiplayer-Kampf (Station 5, Seed 1) =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --autotest --mp --level=5 --seed=1 --pull 2>&1)
 echo "$out" | grep -E "MPTEST" | sed 's/ curve=.*//'

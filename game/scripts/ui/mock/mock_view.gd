@@ -540,6 +540,8 @@ class FillBands:
 	## Streifen-Hintergrund (RowBands): [[oben, unten, Lage im Bild, Höhe im Bild], …] in Mockup-Punkten, leer = ganzes Bild
 	var rows: Array = []
 	var page_h := H
+	## Breite Ränder leer lassen: im Kampf liegt dort das Schlachtfeld, das Anzeigebild enthält nur einzelne Teile
+	var leer := false
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -571,7 +573,7 @@ class FillBands:
 					bands.append(Rect2(0, inner.position.y, inner.position.x + 1.0, inner.size.y))
 				if inner.end.x < size.x - 0.5:
 					bands.append(Rect2(inner.end.x - 1.0, inner.position.y, size.x - inner.end.x + 1.0, inner.size.y))
-		for b in bands:
+		for b in ([] if leer else bands):
 			draw_texture_rect_region(texture, b, Rect2((b.position - cover.position) / k, b.size / k))
 
 	## Schmale Streifen links und rechts: den Bildrand gespiegelt fortsetzen (bei Streifen-Hintergründen je Streifen),

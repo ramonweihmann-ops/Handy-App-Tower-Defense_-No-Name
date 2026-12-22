@@ -63,7 +63,32 @@ def stecker():
     cyl(VK,1.27,.46,(-.16,0,0),bev=.15); cyl(LK,1.30,.11,(-.16,0,0),bev=.03)
     cyl(GK,1.13,.24,(.22,0,0),bev=.09)
     for x,r in ((.53,1.10),(.86,1.06),(1.19,1.02)): cyl(VK,r,.30,(x,0,0),bev=.11); cyl(LK,r+.02,.06,(x,0,0),bev=.02)
-{'stecker':stecker,'ring':ring,'gold':gold,'glas':lambda:glas(False),'glasan':lambda:glas(True)}[was]()
+def klar(an):
+    # klares Glas, unbeleuchtet: Farbe allein aus der Lage der Fläche, damit die Glieder nahtlos wirken
+    def nur(rampe,licht):
+        m=bpy.data.materials.new('kl'); m.use_nodes=True; T=m.node_tree; T.nodes.clear(); N=T.nodes.new; K=T.links.new
+        o=N('ShaderNodeOutputMaterial'); e=N('ShaderNodeEmission'); geo=N('ShaderNodeNewGeometry'); d=N('ShaderNodeVectorMath'); d.operation='DOT_PRODUCT'
+        el=radians(32); d.inputs[1].default_value=(0,-sin(el),cos(el)) # oben im Bild = +1, unten = -1
+        K(geo.outputs['Normal'],d.inputs[0]); mr=N('ShaderNodeMapRange'); mr.inputs[1].default_value=-1; mr.inputs[2].default_value=1; K(d.outputs['Value'],mr.inputs[0])
+        r=N('ShaderNodeValToRGB'); K(mr.outputs[0],r.inputs[0]); E_=r.color_ramp.elements
+        for i,(p,h) in enumerate(rampe):
+            x=E_[i] if i<2 else E_.new(p)
+            x.position=p; x.color=lin(h)
+        K(r.outputs[0],e.inputs[0]); K(e.outputs[0],o.inputs[0]); return m
+    aus=((0,'2b1470'),(.10,'2f6bff'),(.24,'16259a'),(.5,'0d1052'),(.74,'1c1a78'),(.80,'a98cff'),(.86,'c9b6ff'),(.91,'4a35b8'),(1,'2b1470'))
+    hell=((0,'0a6fe0'),(.12,'0fb8f5'),(.34,'4cf0ff'),(.5,'ffffff'),(.6,'d6fdff'),(.72,'35e2ff'),(.80,'c8fbff'),(.86,'eaffff'),(.91,'19c4f5'),(1,'0a6fe0'))
+    o=cyl(nur(hell if an else aus,1),.97,.95,(0,0,0),bev=0,v=128)
+    k=bpy.data.materials.new('kap'); k.use_nodes=True; b=k.node_tree.nodes['Principled BSDF'].inputs; h='22d4f8' if an else '12165e'
+    b['Base Color'].default_value=(0,0,0,1); b['Roughness'].default_value=1; b['Specular IOR Level'].default_value=0; b['Emission Color'].default_value=lin(h); b['Emission Strength'].default_value=1
+    o.data.materials.append(k)
+    for p in o.data.polygons:
+        if len(p.vertices)>4: p.material_index=1; p.use_smooth=False
+def breit():
+    # breiter Goldring am Übergang zum Glas
+    cyl(NK,.85,1.1,(0,0,0),bev=.02); cyl(GT,1.10,.98,(0,0,0),bev=.05); cyl(GK,1.20,.66,(0,0,0),bev=.10)
+    for x in (-.36,.36): cyl(GK,1.31,.20,(x,0,0),bev=.09)
+    for i in range(8): a=i*2*pi/8+.2; kug(LK,.17,(0,1.20*cos(a),1.20*sin(a)),(1,1,1))
+{'breit':breit,'klar':lambda:klar(False),'klaran':lambda:klar(True),'stecker':stecker,'ring':ring,'gold':gold,'glas':lambda:glas(False),'glasan':lambda:glas(True)}[was]()
 E=bpy.data.objects.new('e',None); S.collection.objects.link(E)
 for o in list(S.objects):
     if o.type=='MESH': o.parent=E

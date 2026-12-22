@@ -355,6 +355,8 @@ func _parse_args() -> void:
 			var hc: Node = load("res://tests/challenge_check.gd").new()
 			hc.set("main", self)
 			add_child.call_deferred(hc)
+		elif arg == "--plasmacheck":
+			add_child.call_deferred(load("res://tests/plasma_check.gd").new())
 		elif arg == "--newscheck":
 			var nc: Node = load("res://tests/news_check.gd").new()
 			nc.set("main", self)
@@ -430,6 +432,11 @@ func _parse_args() -> void:
 			asw.set("main", self)
 			asw.set("out_dir", arg.get_slice("=", 1))
 			add_child.call_deferred(asw)
+		elif arg.begins_with("--plasma-show="):
+			var ps: Node = load("res://tests/plasma_show.gd").new()
+			ps.set("main", self)
+			ps.set("out_dir", arg.get_slice("=", 1))
+			add_child.call_deferred(ps)
 		elif arg.begins_with("--shot-show="):
 			var ss: Node = load("res://tests/shot_show.gd").new()
 			ss.set("main", self)

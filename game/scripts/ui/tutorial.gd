@@ -273,8 +273,8 @@ func _kampf_stops(hud: BattleHud) -> Array:
 			"b": "Übersteh alle Wellen, dann hast du das Level geschafft."},
 		{"holes": [_hole(hud, 7, 9, 42, 42, 21), _hole(hud, 334, 9, 50, 44, 12)], "y": 86.0, "t": "Pause und Tempo.",
 			"b": "Links hältst du das Spiel an, dort stellst du auch Musik und Töne ein. Rechts schaltest du auf doppeltes Tempo."},
-		{"holes": [_hole(hud, 5, 713, 380, 66, 12)], "y": 500.0, "t": "Plasma ist eure Munition.",
-			"b": "Jeder Held verbraucht etwas davon. Rechts siehst du, wie schnell es von selbst nachlädt."},
+		{"holes": [_hole(hud, 3, 717, 304, 79, 12), _hole(hud, 310, 717, 77, 111, 12)], "y": 480.0, "hand": false, "t": "Plasma ist eure Munition.",
+			"b": "Der Generator füllt die Batterie, deine Helden verbrauchen sie. Die Zahl am Kabel zeigt dir, ob gerade Plasma dazukommt oder weniger wird."},
 		{"holes": [_hole(hud, 160, 775, 70, 70, 35)], "y": 500.0, "t": "Das ist der Energiekern.",
 			"b": "Er lädt sich langsam auf. Ist er voll, tippe darauf: Er füllt dein Plasma und deine Helden feuern kurz viel schneller."},
 		{"holes": [_hole(hud, 91, 785, 54, 54, 27), _hole(hud, 245, 785, 54, 54, 27)], "y": 500.0, "t": "Wird es mal eng?",
@@ -585,7 +585,7 @@ func _tour(tour: String, stops: Array, extra := {}) -> Dictionary:
 	var last := i == stops.size() - 1
 	var holes: Array = st.get("holes", [])
 	var d := {"key": "tour:%s:%d" % [tour, i], "tour": tour, "idx": i, "count": stops.size(), "mode": "tour",
-		"holes": holes, "hand": not holes.is_empty(), "y": float(st["y"]), "title": st["t"], "body": st["b"],
+		"holes": holes, "hand": not holes.is_empty() and bool(st.get("hand", true)), "y": float(st["y"]), "title": st["t"], "body": st["b"],
 		"pose": str(st.get("pose", "freuen" if last and stops.size() > 1 else "zeigen")),
 		"go": str(st.get("go", "Fertig" if last else "Weiter"))}
 	d.merge(extra, true)

@@ -1,8 +1,8 @@
 class_name BattleHud
 extends MockView
 ## Kampfanzeige nach dem Mockup „Kampf · 2 Helden“: Kopfleiste (Pause, Welt/Level, Wellen-Balken,
-## Tempo, Gold), Schild-Balken an der Mauer, unten Plasma-Vorrat mit Verbrauch je Held,
-## Nachladen, zwei Booster und der Energiekern. An jedem Helden: Stufe, Magazin, „TIPPEN!“,
+## Tempo, Gold), Schild-Balken an der Mauer, unten Batterie, Kabel und Generator (plasma_view.gd),
+## zwei Booster und der Energiekern. An jedem Helden: Stufe, Magazin, „TIPPEN!“,
 ## wenn die Superfähigkeit bereit ist. Dazu Lebensbalken der Gegner und Schadenszahlen.
 ## Panels und Knöpfe kommen als Bilder aus dem Mockup (ui_mock/kampf_hud), Balken, Ringe
 ## und Zahlen zeichnet das Spiel live.
@@ -12,13 +12,15 @@ signal tempo_pressed
 signal booster_pressed(index: int)
 
 const MAX_FLOATERS := 40
-## Farben der Helden für Magazin, Ring und Verbrauchs-Punkt (wie im Mockup: Dusty cyan, Iska lila)
+## Farben der Helden für Magazin und Ring (wie im Mockup: Dusty cyan, Iska lila)
 const HERO_COLORS := [Color(0.44, 0.88, 1.0), Color(0.75, 0.54, 1.0), Color(1.0, 0.71, 0.24), Color(0.49, 1.0, 0.54)]
 const TEMPO_RECT := Rect2(338, 12, 42, 36)
 ## Mauerleiste mit den Pfosten (Seite y 551..584 im Mockup): steht als Fläche in der 3D-Szene zwischen Mauer und
 ## Champions, damit große Champions (z. B. Brocken mit erhobenem Werfer) davor stehen und nicht abgeschnitten werden
 const RAIL_TOP := 551.0
 const RAIL_BOTTOM := 584.0
+## Ab hier liegen im Anzeigebild die alten Kästen für Plasma und Nachladen (seit 22.12.2026 ersetzt: plasma_view.gd)
+const PANEL_TOP := 700.0
 
 var battle: Battle
 var plasma: PlasmaCore
@@ -34,6 +36,7 @@ var _banner := ""
 var _banner_t := 0.0
 var _t := 0.0
 var _layer: HudLayer
+var plasma_view: PlasmaView
 ## Wo das 3D-Kampfbild in dieser Anzeige liegt (main.gd, gemaltes Schlachtfeld = Mockup-Rahmen)
 var world_frame := Rect2()
 var _rail: MeshInstance3D
@@ -79,7 +82,10 @@ func _ready() -> void:
 	_front = FrontLayer.new()
 	_front.hud = self
 	place_at(_front, Rect2(0, 0, W, H), true)
+	plasma_view = PlasmaView.new()
+	place_at(plasma_view, Rect2(0, 0, W, H))
 	_split_rail()
+	_fill.leer = true
 	button_pressed.connect(_on_button)
 	for b in buttons():
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -94,7 +100,7 @@ func _ready() -> void:
 	_icons = BoosterIcons.new()
 	_icons.hud = self
 	place_at(_icons, Rect2(0, 0, W, H), true)
-	for key in ["−3/s", "−2/s", "80%"]:
+	for key in ["80%", "PLASMA", "52", "/ 80", "VERBRAUCH PRO SEK.", "−3/s", "−2/s", "−5/s", "NACHLADEN", "+4", "/s", "Booster"]:
 		hide_text(key)
 
 
@@ -245,16 +251,11 @@ func _process(delta: float) -> void:
 	_banner_t = maxf(0.0, _banner_t - delta)
 	_card_pop = maxf(0.0, _card_pop - delta)
 	if plasma and battle and battle.ammo:
-		set_text("52", str(battle.ammo.total()))
-		set_text("/ 80", L.t("/ %d") % battle.ammo.cap)
-		set_text("+4", _dec(plasma.rate_per_sec()))
-		# Nachsatz hinter die tatsächliche Zahlenbreite (sonst läuft „10,5“ in „/s“ und „122“ in „/ 154“)
-		_follow("/ 80", str(battle.ammo.total()), 18.0, 30, 700, 62.0, 6.0)
-		_follow("/s", _dec(plasma.rate_per_sec()), 317.0, 22, 700, 344.0, 3.0)
-		var use := 0.0
-		for h in battle.heroes:
-			use += _hero_use(h)
-		set_text("−5/s", L.t("−%s/s") % _dec(use))
+		plasma_view.visible = true
+		plasma_view.s = s
+		plasma_view.setze(battle.ammo.total(), battle.ammo.cap, plasma.rate_per_sec(), plasma_use())
+	else:
+		plasma_view.visible = false
 	set_text("480", MockScreen.num(Save.gold()))
 	if _surv:
 		_update_title()
@@ -266,6 +267,7 @@ func _process(delta: float) -> void:
 ## Mauerleiste aus den Bildstreifen der Anzeige herausnehmen (sie wird in der 3D-Szene gezeichnet). Für Felder mit
 ## eigener Mauer zusätzlich den Lichtschleier darüber (522..551): der Schildbalken wird dann einzeln gezeichnet.
 func _split_rail() -> void:
+	_bg_rows.rows = _bg_rows.rows.filter(func(r: Array) -> bool: return float(r[0]) < PANEL_TOP)
 	_rows_rail = _cut_rows(_bg_rows.rows, RAIL_TOP, true)
 	_rows_wall = _cut_rows(_bg_rows.rows, WALL_CUT_TOP, false)
 	for r in _bg_rows.rows:
@@ -387,10 +389,13 @@ func draw_shield_frame(layer: Control) -> void:
 	layer.draw_texture_rect_region(_bg_rows.texture, Rect2(SHIELD_FRAME.position * s, SHIELD_FRAME.size * s), src)
 
 
-## Text „key“ (im Mockup bei x_key) hinter die Zahl schieben, die bei x_num mit Schriftgröße size beginnt
-func _follow(key: String, num_text: String, x_num: float, size: int, weight: int, x_key: float, gap: float) -> void:
-	var end := x_num + MockPaint.text_width(num_text, "Fredoka", weight, size) + gap
-	shift_text(key, maxf(0.0, end - x_key))
+## Verbrauch aller Helden pro Sekunde: beim Schießen nach ihren Werten, ohne Gegner null (dann füllt sich die Batterie)
+func plasma_use() -> float:
+	var use := 0.0
+	if battle and not battle.enemies.is_empty():
+		for h in battle.heroes:
+			use += _hero_use(h)
+	return use
 
 
 ## Plasma pro Sekunde, das ein Held beim Dauerfeuern verbraucht
@@ -476,8 +481,6 @@ class HudLayer:
 				return 272.0
 			"shield_fill":
 				return 132.0
-			"plasma_fill":
-				return 100.0
 		return hud.live_rect(id).size.x
 
 	func _draw() -> void:
@@ -491,16 +494,6 @@ class HudLayer:
 		var fr := b.fence_hp / maxf(1.0, b.fence_max)
 		var low := fr <= 0.35
 		_bar("shield_fill", fr, Color("ff5a5a") if low else Color("7dff8a"), Color(1.0, 0.35, 0.35, 0.8) if low else Color(0.49, 1.0, 0.54, 0.8))
-		if b.ammo:
-			var pr := float(b.ammo.total()) / maxf(1.0, b.ammo.cap)
-			var pf := hud.live_rect("plasma_fill")
-			var w := _s(100.0 * pr)
-			if w > 0.5:
-				var sb := StyleBoxFlat.new()
-				sb.bg_color = Color("7dff8a")
-				sb.set_corner_radius_all(roundi(_s(3)))
-				draw_style_box(sb, Rect2(_p(pf.position), Vector2(w, _s(6))))
-		_draw_usage(b)
 		_draw_enemies(b)
 		_draw_heroes(b)
 		_draw_floaters(b)
@@ -607,28 +600,6 @@ class HudLayer:
 		while t.length() > 1 and MockPaint.text_width(t + "…", "Fredoka", 700, size) > w:
 			t = t.left(t.length() - 1)
 		return t + "…"
-
-	## Verbrauch je Held: farbiger Punkt und „−x/s“
-	func _draw_usage(b: Battle) -> void:
-		var d0 := hud.live_rect("use_dot")
-		if d0.size == Vector2.ZERO:
-			return
-		var font := MockFonts.font("Fredoka", 700)
-		var fs := roundi(_s(13))
-		var n := mini(b.heroes.size(), 3)
-		var step := 17.0
-		var top := d0.get_center().y - (n - 1) * step * 0.5 + (step * 0.5 if n == 1 else 0.0)
-		if n == 3:
-			top = d0.get_center().y - 8.0
-			step = 12.0
-			fs = roundi(_s(11))
-		for i in n:
-			var h: Hero = b.heroes[i]
-			var c := Vector2(d0.get_center().x, top + i * step)
-			draw_circle(_p(c), _s(4.5), Color.WHITE)
-			draw_circle(_p(c), _s(3.5), HERO_COLORS[i % HERO_COLORS.size()])
-			var txt := L.t("−%s/s") % BattleHud._dec(BattleHud._hero_use(h))
-			draw_string(font, _p(c + Vector2(9.0, 4.5)), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("ffb53d"))
 
 	## Energiekern wie im Mockup: Ring auf der dunklen Spur, Prozent dunkel auf dem leuchtenden Kern, Leuchten und
 	## „TIPPEN!“, wenn voll (wird in der vorderen Ebene gezeichnet, sonst verdeckt ihn das Knopfbild)
