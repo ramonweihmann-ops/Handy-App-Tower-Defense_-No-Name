@@ -158,9 +158,29 @@ bei allen drei Gruppen in dieselbe Richtung. Die Balance kippt dadurch nicht.
 
 ### Ursachensuche
 
-Läuft seit 22.12. (Nichtzahler, Level 124, 129, 144, 147, 149, 153, 154, jeweils ohne eine Monster-Eigenschaft).
+Nichtzahler ohne Rückenwind, mit reparierter Lernfreude, jeweils eine Monster-Eigenschaft abgeschaltet (`--ohne=…`), je
+3 Durchläufe. Angaben: Siege von 3 und Ø Dauer. Nur messen, am Spiel wurde nichts geändert.
+
+| Level | unverändert | größte Wirkung | übrige Eigenschaften |
+|---|---|---|---|
+| 147 (Welt 30) | 0 · 1:32 | ohne Teilung **2** · 2:52 | Köder 1, Portal 0, Schild 0 |
+| 149 (Welt 30) | 0 · 1:23 | ohne Köder **3** · 3:15 | Teilung 1, Portal 1, Schild 0 |
+| 124 (Welt 25) | 0 · 2:19 | ohne Springer **2** · 2:59 | Explodierer 0, Schale 0 |
+| 129 (Welt 26) | 0 · 2:25 | keine klare | Heiler 1, Wiederkehr 1, Schwarm 0, Beschützer 0 |
+| 144 (Welt 29) | 2 · 3:35 | ohne Ansturm 3 · 3:42 | Schale 2, Schwamm 2, Heiler 2, Explodierer 1 |
+| 153 (Welt 31) | 0 · 1:53 | keine klare | Schwarm 1, Schütze 1, Wiederkehr 1 |
+| 154 (Welt 31) | 0 · 1:03 | keine | Schwarm 0, Schütze 0, Wiederkehr 0 |
+
+- **Welt 30:** Der Köder (Sternenpanzer zieht das Feuer auf sich) und die Teilung der Schattenkugeln sind die Bremsen.
+- **Welt 25:** Der Springer (Wasserspeier) überspringt zu viel Weg.
+- **Level 153 und 154:** Keine einzelne Eigenschaft ist schuld, die Gegner sind dort insgesamt zu stark. Hier hilft nur
+  weniger Leben über `BOSS_TUNE`.
+
+Vorschlag (noch nicht umgesetzt, Entscheidung des Nutzers): Köder und Teilung in Welt 30 abschwächen, Springer in Welt 25
+seltener springen lassen, 153 und 154 über `BOSS_TUNE` senken; danach 121–125 und 146–155 mit allen drei Gruppen neu messen.
+
 ## Offen
 
-- Entscheidung des Nutzers: Welt 30 und Level 153/154 entschärfen (siehe Ursachensuche).
+- Entscheidung des Nutzers: Welt 30, Welt 25 und Level 153/154 entschärfen (siehe Ursachensuche).
 - Highpayer unter der Quote: Schrottwelt 77 % (Level 94 und 99) und Schwarzes Loch 67 %.
 - Bezahler über der Quote (normale Level 85 % statt 55–75 %, Bosse 67 % statt 35–55 %).
