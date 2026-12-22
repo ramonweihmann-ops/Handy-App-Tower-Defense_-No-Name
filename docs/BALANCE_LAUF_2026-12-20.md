@@ -98,9 +98,69 @@ zusammen eine **Chance auf eine Zusatzkarte nach jeder Welle**; die Werte sind g
 Techniken je 10 %, Gebäude 0,75 bis 3,75 %, zusammen also höchstens rund 49 % mit Gebäude auf Stufe 10). Die Zusatzkarte
 kommt als zweites Kartenfenster mit der Zeile „Glück gehabt: Zusatzkarte!“ und gilt in allen Modi.
 
-Die Zahlen der Messungen oben sind noch ohne diese Wirkung. Vergleichslauf (20 Level, je 3 Durchläufe, 3 Gruppen) folgt.
+Die Zahlen der Messungen oben sind noch ohne diese Wirkung. Der Vergleichslauf steht im Nachtrag vom 22.12.
 
+## Nachtrag 22.12.: Gesamtlauf 31–160 je Planet
+
+900 Kämpfe für 31–90, 111–130 und 141–160 (Commit `8aac261`), dazu die Werte für 91–110 und 131–140 von oben (Level 134 und
+135 mit den endgültigen Werten, Durchlauf 1–3). Je Level 3 Durchläufe pro Gruppe, noch ohne die reparierte Lernfreude.
+Angaben: Siegquote erster Versuch · Ø Dauer aller Kämpfe · Ø Dauer der Siege.
+
+| Planet | Nichtzahler | Bezahler | Highpayer |
+|---|---|---|---|
+| Lava-Asteroid (31–40) | 90 % · 2:56 · 2:56 | 87 % · 2:59 · 3:00 | 97 % · 2:53 · 2:52 |
+| Nebelportal (41–50) | 63 % · 2:32 · 2:58 | 63 % · 2:35 · 3:01 | 97 % · 2:54 · 2:55 |
+| Dschungelmond (51–60) | 87 % · 2:54 · 3:02 | 90 % · 2:55 · 3:06 | 93 % · 2:50 · 2:56 |
+| Ozeanwelt (61–70) | 90 % · 2:57 · 3:01 | 93 % · 2:59 · 3:01 | 100 % · 2:52 · 2:52 |
+| Kristallplanet (71–80) | 80 % · 3:02 · 3:05 | 93 % · 3:08 · 3:09 | 97 % · 2:58 · 2:56 |
+| Sturmriese (81–90) | 73 % · 2:47 · 3:04 | 83 % · 2:55 · 3:01 | 100 % · 2:55 · 2:55 |
+| Schrottwelt (91–100) | **27 %** · 2:18 · 3:09 | 63 % · 2:53 · 3:07 | 77 % · 2:54 · 3:01 |
+| Wolkenstadt (101–110) | 47 % · 2:25 · 2:58 | 87 % · 2:55 · 3:00 | 87 % · 2:51 · 2:53 |
+| Sporenwelt (111–120) | 83 % · 2:52 · 3:05 | 90 % · 2:58 · 3:02 | 100 % · 2:49 · 2:49 |
+| Geistermond (121–130) | **23 %** · 2:14 · 2:59 | 73 % · 2:55 · 3:04 | 83 % · 2:53 · 2:56 |
+| Tempelplanet (131–140) | **27 %** · 2:00 · 3:00 | 93 % · 2:58 · 3:01 | 100 % · 2:57 · 2:57 |
+| Schwarzes Loch (141–150) | **23 %** · 2:06 · 3:21 | 53 % · 2:39 · 3:11 | **67 %** · 2:43 · 2:59 |
+| Schlangenhöhle (151–160) | 63 % · 2:34 · 3:10 | 83 % · 2:58 · 3:07 | 90 % · 3:03 · 3:05 |
+| **alle 130 Level** | 60 % · 2:35 · 3:03 | 81 % · 2:54 · 3:04 | 91 % · 2:53 · 2:56 |
+| normale Level | 65 % | 85 % (Quote 55–75 %) | 92 % (Quote 85–100 %) |
+| Boss-Level | 40 % | 67 % (Quote 35–55 %) | 87 % (Quote 70–100 %) |
+
+Bezahler liegen über ihrer Quote, das Spiel ist für sie im Schnitt also eher zu leicht.
+
+**0 von 3 Siegen beim ersten Versuch:**
+
+- Nichtzahler: 93, 94, 97, 99, 104, 122–125, 128, 129, 131, 133–135, 138, 139, 144, 146–150, 153, 154
+- Bezahler: 94, 143, 149
+- Highpayer: keins
+
+**Nichtzahler mit vollem Rückenwind (−40 %)** an den 14 neu gefundenen Stellen, je 3 Durchläufe:
+
+| Level | 122 | 123 | 124 | 125 | 128 | 129 | 144 | 146 | 147 | 148 | 149 | 150 | 153 | 154 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Siege | 1 | 2 | 1 | 1 | 3 | 2 | 2 | 1 | **0** | **0** | **0** | **0** | 1 | **0** |
+
+**Sperren sind damit 147–150 (Welt 30, Schlund des Schwarzen Lochs) und 154 (Welt 31, Schlangennest).** Dort gab es auch
+mit der stärksten Hilfe keinen Sieg in drei Versuchen. In Welt 30 fallen auch Highpayer ab (147, 148, 150: 1 von 3).
+
+### Vergleich Lernfreude
+
+20 Level (34, 40, 47, 50, 56, 60, 64, 70, 77, 80, 86, 90, 114, 120, 127, 130, 144, 150, 157, 160), dieselben Startwerte,
+Commit `4fb47e0`:
+
+| Gruppe | vorher | mit Lernfreude |
+|---|---|---|
+| Nichtzahler | 67 % (40/60) | 72 % (43/60) |
+| Bezahler | 82 % (49/60) | 87 % (52/60) |
+| Highpayer | 90 % (54/60) | 93 % (56/60) |
+
+18 Kämpfe gingen besser aus, 10 schlechter. Der Unterschied ist klein und liegt noch im Rahmen des Zufalls; er zeigt aber
+bei allen drei Gruppen in dieselbe Richtung. Die Balance kippt dadurch nicht.
+
+### Ursachensuche
+
+Läuft seit 22.12. (Nichtzahler, Level 124, 129, 144, 147, 149, 153, 154, jeweils ohne eine Monster-Eigenschaft).
 ## Offen
 
-- Messung mit A + C für 31–90, 111–130 und 141–160 (gestartet 21.12.; am 19.12. unter 33 %: 146–150, 153).
-- Highpayer Schrottwelt 77 % liegt unter der Quote 85 % (Level 94 und 99).
+- Entscheidung des Nutzers: Welt 30 und Level 153/154 entschärfen (siehe Ursachensuche).
+- Highpayer unter der Quote: Schrottwelt 77 % (Level 94 und 99) und Schwarzes Loch 67 %.
+- Bezahler über der Quote (normale Level 85 % statt 55–75 %, Bosse 67 % statt 35–55 %).

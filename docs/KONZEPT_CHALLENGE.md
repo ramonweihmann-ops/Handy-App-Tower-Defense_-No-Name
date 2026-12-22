@@ -64,17 +64,22 @@ Vorschlag: **5 Energie** wie ein Abenteuer-Level ❓. Alternative aus dem Truhen
 
 ## 5. Belohnungen
 
-**Entschieden am 21.12.2026: Die Kisten geben Talentsterne**, gestaffelt mit 1, 2 und 3 Stück. Bisher gibt es sie nur im Alchemielabor der Basis, im Battle Pass, im Event,
-am Glücksrad und im Shop, aber in **keinem Kampfmodus**. Die Challenge wäre der erste Modus, in dem man sie
-erspielt. Die übrigen Inhalte sind noch Vorschlag ❓:
+**Entschieden am 21.12.2026: Die Kisten geben Talentsterne.** Vereinbart war die Staffel 1, 2 und 3 Stück.
+
+**Korrektur vom 22.12.2026:** Hier stand, Talentsterne gebe es in keinem Kampfmodus. Das war falsch. Jeder erste Sieg in
+einem Abenteuer-Level gibt **3 Talentsterne**, jeder weitere 1 (`_grant_rewards` in `game/scripts/main.gd`, normal und
+schwer getrennt). Dazu kommen Alchemielabor, Battle Pass, Event, Glücksrad und Shop. Mit 1/2/3 brächte die einfache
+Kiste also weniger als ein neues Level. **Neuer Vorschlag: 3, 6 und 10** (❓ Entscheidung des Nutzers offen, das
+Mockup zeigt beide Staffeln). Die übrigen Inhalte sind noch Vorschlag ❓:
 
 | Kiste | Inhalt (Vorschlag) |
 |---|---|
-| Bronze (einfach) | Gold, Heldenkarten, 1 Talentstern |
-| Silber (mittel) | mehr Gold, Heldenkarten, 2 Talentsterne, Booster-Teile |
-| Gold (schwer) | viel Gold, Karten eines Wunsch-Champions, 3 Talentsterne, Edelsteine |
+| Bronze (einfach) | Gold, Heldenkarten, Talentsterne (1 oder 3) |
+| Silber (mittel) | mehr Gold, Heldenkarten, Talentsterne (2 oder 6), Booster-Teile |
+| Gold (schwer) | viel Gold, Karten eines Wunsch-Champions, Talentsterne (3 oder 10), Edelsteine |
 
-- Zusammen sind das 6 Talentsterne je Planet, 96 über alle 16 Planeten, jede Kiste nur einmal.
+- Mit 1/2/3 sind das 6 Talentsterne je Planet und 96 über alle 16 Planeten, mit 3/6/10 sind es 19 und 304, jede Kiste
+  nur einmal. Das Abenteuer gibt für die ersten Siege in 160 Leveln 480.
   Zum Vergleich: Alle 12 Talente voll kosten 60 Sterne, ein Gebäude von Stufe 5 auf 25 weitere 190. Die Sterne haben
   also genug Verwendung, machen Spieler aber stärker: vor dem Einbau im Balance-Labor messen.
 - Alle drei Kisten eines Planeten geschafft: **Planeten-Abzeichen** am Planeten im Abenteuer ❓
@@ -82,6 +87,9 @@ erspielt. Die übrigen Inhalte sind noch Vorschlag ❓:
   damit Heldenkarten und Talentsterne die Balance nicht kippen.
 
 ## 6. Bildschirme für das Mockup (22.12.)
+
+Klickbares Mockup: <https://claude.ai/artifact/3qVZBkjqbE1SX4Ud1jCZPi> (privat). Es zeigt die Vorschläge aus Abschnitt 7:
+Einstieg als Karte in „Spielmodi“, spielbar ab Level 10, 5 Energie je Versuch, Belohnung nur einmal, kein Rückenwind.
 
 1. **Challenge-Übersicht:** Planeten-Liste mit je drei Kisten (zu, spielbar, geschafft), Fortschritt „12 / 48“.
 2. **Kisten-Fenster:** Planet, Stufe, Gegner-Vorschau (Monster, Feature-Monster, Boss), Belohnung, Knopf „Starten“.
