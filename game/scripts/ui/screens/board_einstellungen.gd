@@ -20,6 +20,9 @@ const VERSION_TEXT := "Version 0.10.57 · Stand 03.12.2026, 18:08"
 ## mit Überschrift und einer Karte; eingefügt zwischen der Karte darüber und der Überschrift „Konto“ (Mockup-Punkte)
 const LANG_H := 82.0
 const LANG_CUT := 608.5
+## Zeile „Was ist neu?“ (22.12.2026) zwischen der Karte unter „Konto“ und dem grünen Knopf: Höhe und Lage der Lücke
+const NEWS_H := 38.0
+const NEWS_CUT := 690.0
 
 var _taps := 0
 var _last_tap := 0.0
@@ -47,6 +50,7 @@ func _ready() -> void:
 		ub.visible = false
 		stretch(float(br[1]) + float(br[3]) + 4.0, -(float(br[3]) + 4.0))
 	_add_language_row()
+	_add_news_row()
 	# unsichtbare Fläche über der Versionszeile für den versteckten Schalter
 	var r: Array = text_info(VERSION_TEXT).get("lines", [{"rect": [76, 697, 237, 16]}])[0]["rect"]
 	var tap := Control.new()
@@ -68,6 +72,20 @@ func _add_language_row() -> void:
 		Sfx.play("click")
 		go("Sprache.dc.html"))
 	place_at(row, Rect2(32.0, cut - LANG_H * 0.5, 326.0, LANG_H), true)
+
+
+## Schmale Zeile „Was ist neu?“ unter der Karte „Spielstand zurücksetzen“ (öffnet NewsBoard)
+func _add_news_row() -> void:
+	var lines: Array = text_info("KONTO").get("lines", [])
+	var cut := (float(lines[0]["rect"][1]) if lines.size() > 0 else 611.0) + NEWS_CUT - 611.0
+	stretch(cut, NEWS_H)
+	var row := NewsRow.new()
+	row.pressed.connect(func() -> void:
+		Sfx.play("click")
+		var m := menu
+		close()
+		m.open_news())
+	place_at(row, Rect2(32.0, cut - NEWS_H * 0.5 + 3.0, 326.0, NEWS_H - 6.0), true)
 
 
 func _on_version_input(e: InputEvent) -> void:
@@ -244,3 +262,38 @@ class LangRow:
 		var val := L.name_of(L.lang)
 		var vw := head.get_string_size(val, HORIZONTAL_ALIGNMENT_LEFT, -1, vs).x
 		draw_string(head, Vector2(cx - aw - 8.0 * k - vw, mid + (head.get_ascent(vs) - head.get_descent(vs)) * 0.5), val, HORIZONTAL_ALIGNMENT_LEFT, -1, vs, Color(91 / 255.0, 75 / 255.0, 160 / 255.0))
+
+
+## Zeile „Was ist neu?“: flache weiße Karte mit Titel und Pfeil
+class NewsRow:
+	extends Control
+	signal pressed
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		resized.connect(queue_redraw)
+
+	func _gui_input(e: InputEvent) -> void:
+		var mb := e as InputEventMouseButton
+		if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			accept_event()
+			pressed.emit()
+
+	func _draw() -> void:
+		var k := size.x / 326.0
+		var card := Rect2(0, 0, size.x, size.y - 3.0 * k)
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(roundi(12.0 * k))
+		sb.bg_color = Color(232 / 255.0, 200 / 255.0, 144 / 255.0)
+		draw_style_box(sb, Rect2(card.position + Vector2(0, 3.0 * k), card.size))
+		var top := sb.duplicate() as StyleBoxFlat
+		top.bg_color = Color.WHITE
+		draw_style_box(top, card)
+		var f := MockFonts.font("Nunito", 800)
+		var fs := roundi(15.0 * k)
+		var mid := card.size.y * 0.5
+		draw_string(f, Vector2(14.0 * k, mid + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), L.t("Was ist neu?"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(74 / 255.0, 58 / 255.0, 122 / 255.0))
+		var a := MockFonts.font("Nunito", 900)
+		var as_ := roundi(22.0 * k)
+		var aw := a.get_string_size("›", HORIZONTAL_ALIGNMENT_LEFT, -1, as_).x
+		draw_string(a, Vector2(card.end.x - 14.0 * k - aw, mid + (a.get_ascent(as_) - a.get_descent(as_)) * 0.5 - 1.0 * k), "›", HORIZONTAL_ALIGNMENT_LEFT, -1, as_, Color(138 / 255.0, 106 / 255.0, 74 / 255.0))

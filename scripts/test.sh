@@ -87,6 +87,10 @@ echo "== Modus Challenge: Regeln, Kampf, Belohnung =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --challengecheck 2>&1)
 echo "$out" | grep -E "CHALLENGECHECK"
 if grep -qE "SCRIPT ERROR|CHALLENGECHECK FEHLER" <<< "$out" || ! grep -q "CHALLENGECHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Fenster „Was ist neu?“ und Hinweis auf die Challenge =="
+out=$("$GODOT" --headless --fixed-fps 60 --path game -- --newscheck 2>&1)
+echo "$out" | grep -E "NEWSCHECK"
+if grep -qE "SCRIPT ERROR|NEWSCHECK FEHLER" <<< "$out" || ! grep -q "NEWSCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
 echo "== Multiplayer-Kampf (Station 5, Seed 1) =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --autotest --mp --level=5 --seed=1 --pull 2>&1)
 echo "$out" | grep -E "MPTEST" | sed 's/ curve=.*//'

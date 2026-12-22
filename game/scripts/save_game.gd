@@ -70,6 +70,8 @@ func default_data() -> Dictionary:
 		"planets_seen": [],
 		# Geführter Einstieg (scripts/ui/tutorial.gd): erledigte Schritte; leer = startet von vorn
 		"tut": {},
+		# Zuletzt gezeigtes Fenster „Was ist neu?“; wer neu anfängt, bekommt es erst beim nächsten Update
+		"news_seen": NewsBoard.ID,
 		"unlocked": [],
 		# Pip und Nova kommen seit 0.10.56 aus dem Mehrspieler; neue Spielstände tragen das Zeichen gleich
 		"modus_helden": true,
@@ -122,6 +124,9 @@ func load_game() -> void:
 			if not stored.has("cells"):
 				data["cells"] = {"date": "", "free": 0, "stock": MetaData.CELL_START_GIFT, "used": 0}
 				data["cells_notice"] = true
+			# Fenster „Was ist neu?“ (seit 22.12.2026): ältere Spielstände haben noch keins gesehen
+			if not stored.has("news_seen"):
+				data["news_seen"] = ""
 			# Konto „alles frei“: später dazugekommene Talente (z. B. die der vier neueren Champions) gleich voll
 			if account == "voll":
 				for id in MetaData.TALENTS.keys():

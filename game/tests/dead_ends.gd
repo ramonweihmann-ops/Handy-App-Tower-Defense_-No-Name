@@ -73,6 +73,7 @@ func _places(m: MainMenu) -> Array:
 	for view in ["start", "werkstatt", "rangliste"]:
 		out.append(["Überleben · " + view, func() -> void: m.open_survival(view)])
 	out.append(["Challenge", func() -> void: m.open_challenge()])
+	out.append(["Was ist neu?", func() -> void: m.open_news()])
 	out.append(["Gebäudefenster", func() -> void:
 		m.show_tab("basis")
 		m.open_building("01")])

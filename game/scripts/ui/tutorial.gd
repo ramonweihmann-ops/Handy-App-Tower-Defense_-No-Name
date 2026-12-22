@@ -40,7 +40,7 @@ const TEMPO_RECT := Rect2(334, 9, 50, 44)
 ## Aus in Prüfbildern und automatischen Tests (dort darf nichts den Bildschirm verdecken)
 static var enabled := true
 const TIP_ORDER := ["luftangriff", "medipack", "tempo", "munition", "talente", "lager",
-	"taeglich", "gluecksrad", "missionen", "battlepass", "spielmodi"]
+	"challenge", "taeglich", "gluecksrad", "missionen", "battlepass", "spielmodi"]
 const TIP_MAX_SHOWS := 2
 const TIP_BATTLE_SECS := 6.0
 ## Tipp „Luftangriff“: so viele Gegner gleichzeitig auf dem Feld (Prüfbilder setzen es herab)
@@ -57,7 +57,7 @@ const SHOT_KEY := {"start": "play1", "wahl": "pick", "kern": "core", "karte": "c
 	"tipp-luftangriff": "tip:luftangriff", "tipp-medipack": "tip:medipack", "tipp-munition": "tip:munition",
 	"tipp-talente": "tip:talente", "tipp-lager": "tip:lager", "tipp-taeglich": "tip:taeglich",
 	"tipp-gluecksrad": "tip:gluecksrad", "tipp-missionen": "tip:missionen", "tipp-battlepass": "tip:battlepass",
-	"tipp-spielmodi": "tip:spielmodi", "tipp-tempo": "tip:tempo"}
+	"tipp-spielmodi": "tip:spielmodi", "tipp-challenge": "tip:challenge", "tipp-tempo": "tip:tempo"}
 
 var main: Node   # main.gd
 var _root: Control
@@ -808,6 +808,10 @@ func _tip_def(id: String, keep: bool) -> Dictionary:
 		"battlepass":
 			spec = {"href": "#pass", "board": "battle-pass", "on": not Save.pass_claimable().is_empty(),
 				"title": "Deine Pass-Punkte zählen hier.", "body": "Schau dir deine Belohnungen an."}
+		"challenge":
+			# neuer Modus (22.12.2026): mit Abdunklung und Schild „Neu“, sobald er offen ist und noch keine Kiste gespielt wurde
+			spec = {"label": "Spielmodi", "board": "spielmodi", "on": Save.challenge_unlocked() and int(Save.chal()["games"]) == 0,
+				"title": "Schau mal, die Challenge ist da!", "body": "Knacke drei Kisten auf jedem Planeten.", "pose": "winken", "new": true}
 		"spielmodi":
 			spec = {"label": "Spielmodi", "board": "spielmodi", "on": _wins() >= 5 and int(Save.mp()["games"]) == 0,
 				"title": "Lust auf eine neue Herausforderung?", "body": "Hier findest du weitere Spielmodi.", "pose": "winken"}
@@ -828,7 +832,11 @@ func _tip_def(id: String, keep: bool) -> Dictionary:
 			hb = b
 	if hb == null:
 		return {}
-	return _tip_dict(id, hb.get_global_rect(), spec["title"], spec["body"], str(spec.get("pose", "zeigen")))
+	var tip := _tip_dict(id, hb.get_global_rect(), spec["title"], spec["body"], str(spec.get("pose", "zeigen")))
+	if spec.has("new"):
+		tip["dim"] = true
+		tip["chip"] = "Neu"
+	return tip
 
 
 func _hud_booster(hud: BattleHud, i: int) -> MockView.MockButton:
@@ -903,6 +911,8 @@ static func _setup_tip(id: String) -> void:
 	tip_crowd = 1
 	tip_tempo_secs = 1.0
 	match id:
+		"challenge":
+			Save.data["max_level"] = 12
 		"lager":
 			Save.base()["01"] = {"level": 1, "stock": 999.0, "time": int(Time.get_unix_time_from_system())}
 		"missionen":
@@ -1151,10 +1161,11 @@ void fragment() {
 	vec4 gold = vec4(1.0, 0.835, 0.416, ring_a);
 	COLOR = mix(dimc, gold, ring);
 	if (glow > 0.0 && has_box > 0.0 && d > 0.0) {
-		// wie im Mockup: 3 pt heller Saum, dahinter 18 pt weicher Schein
+		// wie im Mockup: 3 pt heller Saum, dahinter 18 pt weicher Schein (über der Abdunklung, falls es eine gibt)
 		float a = d < 3.0 * glow ? 0.22 : 0.0;
-		a = max(a, 0.55 * exp(-d / (7.0 * glow)));
-		COLOR = vec4(1.0, 0.835, 0.416, a * ring_a);
+		a = max(a, 0.55 * exp(-d / (7.0 * glow))) * ring_a;
+		float all = a + dimc.a * (1.0 - a);
+		COLOR = vec4((vec3(1.0, 0.835, 0.416) * a + dimc.rgb * dimc.a * (1.0 - a)) / max(all, 0.0001), all);
 	}
 }
 """
@@ -1430,6 +1441,8 @@ void fragment() {
 		var lf := MockFonts.font("Nunito", 700)
 		var ls := roundi(10.5 * s)   # wie im Mockup (10,5 pt)
 		var link := "Alles klar" if is_tip else ("Tippen zum Weiterspielen" if done else "Ohne Hilfe spielen")
+		if is_tip and _step.has("chip"):
+			ls = roundi(13.0 * s)
 		if tour:
 			link = str(_step.get("link", "Überspringen"))
 			ls = roundi(12.0 * s)

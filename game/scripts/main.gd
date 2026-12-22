@@ -355,6 +355,10 @@ func _parse_args() -> void:
 			var hc: Node = load("res://tests/challenge_check.gd").new()
 			hc.set("main", self)
 			add_child.call_deferred(hc)
+		elif arg == "--newscheck":
+			var nc: Node = load("res://tests/news_check.gd").new()
+			nc.set("main", self)
+			add_child.call_deferred(nc)
 		elif arg == "--ligacheck":
 			var lc: Node = load("res://tests/league_check.gd").new()
 			add_child.call_deferred(lc)
@@ -1090,6 +1094,13 @@ func _process(delta: float) -> void:
 					Save.data["quality"] = "sparsam"
 					Save.data["fx_stil"] = "bisher"
 				menu.open_settings()
+			elif parts[1].begins_with("neu"):
+				# Fenster „Was ist neu?“, z. B. --menushot=bild.png,neu oder neu:unten (ganz nach unten geblättert)
+				menu.show_tab("kampf")
+				menu.open_news()
+				if parts[1].ends_with(":unten"):
+					var nb := menu._boards[-1] as NewsBoard
+					nb.scroll = nb.max_scroll()
 			elif parts[1] == "gegner":
 				# langer Hinweis ohne Unterzeile: Fenster so hoch wie möglich, der Text lässt sich verschieben
 				menu._open_bestiary()
@@ -1464,7 +1475,9 @@ func show_menu() -> void:
 	# Zurück im Menü: der Abenteuer-Pfad zeigt immer das aktuelle (höchste freie) Level, nicht das zuletzt gewählte
 	menu.selected_level = Save.max_level()
 	menu.refresh()
-	menu.maybe_show_daily_offer()   # Tagesangebot einmal am Tag
+	# „Was ist neu?“ einmal nach einem Update; sonst das Tagesangebot einmal am Tag (nie beide am selben Start)
+	if not menu.maybe_show_news():
+		menu.maybe_show_daily_offer()
 	if L.just_changed:
 		# gerade im Fenster „Sprache“ umgeschaltet (das Spiel wurde dafür neu aufgebaut)
 		L.just_changed = false

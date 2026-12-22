@@ -519,6 +519,23 @@ func maybe_show_daily_offer() -> bool:
 	return true
 
 
+## Fenster „Was ist neu?“ (NewsBoard)
+func open_news() -> void:
+	var b := NewsBoard.new(self)
+	_boards.append(b)
+	add_child(b)
+
+
+## Einmal je Update beim ersten Öffnen des Menüs; nicht während der Führung für neue Spieler (dann danach)
+func maybe_show_news() -> bool:
+	if not Tutorial.enabled or not _boards.is_empty() or Tutorial.active() or str(Save.data.get("news_seen", "")) == NewsBoard.ID:
+		return false
+	Save.data["news_seen"] = NewsBoard.ID
+	Save.save_game()
+	open_news()
+	return true
+
+
 ## Hinweis-Fenster (Mockups „Hinweis“ und „Hinweis mit langem Text“, HintBoard): icon = Symbol (cells, energy, gems,
 ## gold, stars, cards, liga, pokal; leer = ein „i“), sub = Unterzeile (dann das lange Fenster). „**…**“ hebt hervor.
 func info(title: String, text: String, icon := "", sub := "") -> void:
@@ -1604,7 +1621,7 @@ func show_cells_notice() -> void:
 	if not Save.cells_notice() or _modal != null:
 		return
 	for b in _boards:
-		if b is HintBoard:
+		if b is HintBoard or b is NewsBoard:
 			return
 	Save.cells_notice_done()
 	info("Neu: Kampfzellen", L.t("Der Mehrspieler hat jetzt seine eigene Ausdauer: Kampfzellen. Deine Energie gehört damit ganz dem Abenteuer.\n\nJeden Tag bekommst du **%d Kampfzellen** geschenkt, ein Kampf kostet %d. Zum Start liegen **%d Kampfzellen** extra in deinem Vorrat – viel Erfolg in der Liga, Kommandant!") % [MetaData.CELL_DAILY, MetaData.CELL_COST, MetaData.CELL_START_GIFT], "cells")

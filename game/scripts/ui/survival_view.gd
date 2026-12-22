@@ -130,8 +130,8 @@ func label(ci: CanvasItem, txt: String, r: Rect2, size: float, color := TEXT, al
 	return w
 
 
-## Fließtext über mehrere Zeilen (links), umbricht an Leerzeichen
-func para(ci: CanvasItem, txt: String, r: Rect2, size: float, color := MUTED, align := "left") -> void:
+## Fließtext über mehrere Zeilen (links), umbricht an Leerzeichen; gibt die Höhe zurück (ohne ci wird nur gemessen)
+func para(ci: CanvasItem, txt: String, r: Rect2, size: float, color := MUTED, align := "left") -> float:
 	var lines: Array[String] = [""]
 	for word in txt.split(" "):
 		var cand := word if lines[-1] == "" else lines[-1] + " " + word
@@ -141,8 +141,10 @@ func para(ci: CanvasItem, txt: String, r: Rect2, size: float, color := MUTED, al
 			lines[-1] = cand
 	var y := r.position.y
 	for l in lines:
-		label(ci, l, Rect2(r.position.x, y, r.size.x, size * 1.35), size, color, align, "Nunito", 800)
+		if ci:
+			label(ci, l, Rect2(r.position.x, y, r.size.x, size * 1.35), size, color, align, "Nunito", 800)
 		y += size * 1.4
+	return y - r.position.y
 
 
 func image(ci: CanvasItem, tx: Texture2D, r: Rect2, mod := Color.WHITE) -> void:

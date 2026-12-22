@@ -102,4 +102,17 @@ Freigegebenes Mockup: <https://claude.ai/artifact/3qVZBkjqbE1SX4Ud1jCZPi> (priva
 | Rückenwind | nein |
 | Planeten-Abzeichen für alle drei Kisten | nicht gebaut, Idee für später |
 | Rangliste für „schwer“ | nicht gebaut, bräuchte den Server |
-| „Was ist neu?“ und Hinweis auf die Challenge | Mockup vom 22.12., wartet auf Freigabe |
+| „Was ist neu?“ und Hinweis auf die Challenge | freigegeben und eingebaut am 22.12. (Abschnitt 8) |
+
+## 8. „Was ist neu?“ und der Hinweis
+
+Freigegebenes Mockup: <https://claude.ai/artifact/FYHignf7a8cWsXLryk4Tku> (privat).
+
+- **Update-Fenster** (`NewsBoard`): einmal je Update beim ersten Öffnen des Menüs, nur für Spieler, die das Spiel schon
+  vorher hatten. Das Tagesangebot kommt an diesem Start nicht, sondern bei der nächsten Rückkehr ins Menü. Noch einmal
+  lesen: Einstellungen, Zeile „Was ist neu?“.
+- **Hinweis** (Tutorial-Tipp `challenge`): zeigt auf „Modi“, sobald Level 10 gewonnen ist und noch keine Kiste gespielt
+  wurde. Höchstens zweimal, wegtippbar mit „Alles klar“. Wer „Ohne Hilfe spielen“ gewählt hat, bekommt ihn nicht.
+- **Spielmodi:** Die Karte „Challenge“ leuchtet, bis die erste Kiste gespielt wurde.
+- **Beim nächsten Update:** in `game/scripts/ui/screens/news_board.gd` `ID` ändern und `ENTRIES` neu schreiben.
+- Prüfung: `--newscheck` (in `scripts/test.sh`).

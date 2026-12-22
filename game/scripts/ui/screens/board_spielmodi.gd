@@ -51,9 +51,10 @@ func paint(ci: CanvasItem) -> void:
 	_pill(ci, cr, cells, SurvivalBoard.CELL_ICON)
 	_hits.append([cr, menu.open_cells])
 	_multiplayer(ci, Rect2(16, 76, 358, 204))
-	_challenge(ci, CHALLENGE_RECT)
 	_survival(ci, Rect2(16, 472, 358, 150))
 	_space(ci, Rect2(16, 634, 358, 108))
+	# zuletzt: der Schein liegt über den Nachbarkarten
+	_challenge(ci, CHALLENGE_RECT)
 
 
 func _pill(ci: CanvasItem, r: Rect2, txt: String, icon: String) -> void:
@@ -83,6 +84,9 @@ func _start_mp() -> void:
 
 func _challenge(ci: CanvasItem, r: Rect2) -> void:
 	var open := Save.challenge_unlocked()
+	var fresh := int(Save.chal()["games"]) == 0
+	if open and fresh:
+		_glow(ci, r)
 	card(ci, r, Color("#4a2c8f"), Color("#ffc933"))
 	image(ci, tex("res://ui/challenge/kiste_3.webp"), _fit("res://ui/challenge/kiste_3.webp", Rect2(26, r.position.y + 12, 92, 92)))
 	label(ci, "CHALLENGE", Rect2(130, r.position.y + 14, 200, 26), 20, YELLOW, "left", "Fredoka", 700, SHADOW)
@@ -92,11 +96,20 @@ func _challenge(ci: CanvasItem, r: Rect2) -> void:
 	var txt := L.t("%d von %d Kisten") % [Save.challenge_count(), ChallengeData.PLANETS * 3]
 	_pill(ci, Rect2(28, r.end.y - 48, MockPaint.text_width(txt, "Fredoka", 700, 15) + 46.0, 32), txt, "res://ui/challenge/kiste_1.webp")
 	btn(ci, Rect2(r.end.x - 124, r.end.y - 54, 112, 42), "SPIELEN", "gold" if open else "grey", _open_challenge, 18)
-	if int(Save.chal()["games"]) == 0:
+	if fresh:
 		var t := Rect2(r.end.x - 52, r.position.y - 9, 50, 22)
 		box(ci, t, 9, Color("#ff6fb1"))
 		frame(ci, t, 9, Color.WHITE, 2.0)
 		label(ci, "NEU", t, 12, TEXT)
+
+
+## Goldener, atmender Schein um die Karte, bis die erste Kiste gespielt wurde (vor Karte und Schild „NEU“ gezeichnet)
+func _glow(ci: CanvasItem, r: Rect2) -> void:
+	var k := 0.5 + 0.5 * cos(t * TAU / 1.4)
+	var reach := lerpf(12.0, 26.0, k)
+	for i in 9:
+		box(ci, r.grow(4.0 + reach * (1.0 - i / 9.0)), 20.0 + reach * (1.0 - i / 9.0), Color(1.0, 0.835, 0.416, lerpf(0.05, 0.085, k)))
+	box(ci, r.grow(4.0), 20, Color("#ffd56a"))
 
 
 func _open_challenge() -> void:
