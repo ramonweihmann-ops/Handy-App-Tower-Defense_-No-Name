@@ -71,13 +71,31 @@ def innen():
 T=radians(12)
 def generator(rotor=False):
     if rotor:
-        def schaufel(a):
-            p=[]; 
-            for i in range(9): u=i/8; r=.20+.54*u; w=a+.55*u**1.3; p.append((r*cos(w),r*sin(w)))
-            for i in range(9): u=1-i/8; r=.20+.54*u; w=a+.55*u**1.3+.20+.36*u; p.append((r*cos(w),r*sin(w)))
-            return p
-        for i in range(6): flach(W if i%2==0 else L,schaufel(i*pi/3),.07,(0,-.02,0),.03,(pi/2,radians(0),0))
-        cyl(G,.27,.16,(0,-.10,0),'y',.05); cyl(VD,.20,.10,(0,-.18,0),'y',.03); kug(CW,.155,(0,-.22,0)); return
+        ST=mat('stahl','e4dbff',.22,.25); K9=9; dreh=radians(float(sys.argv[-1])) if was=='rotor' else 0
+        eck=[]
+        def blatt(w0):
+            nu,nc=14,9; vs=[]; fs=[]
+            for i in range(nu):
+                u=i/(nu-1); r=.25+.47*u; br=.17+.21*u**.8-.05*max(0,u-.85)/.15; st=radians(52-24*u); w=w0+.42*u**1.5
+                rad=Vector((cos(w),0,sin(w))); tan=Vector((-sin(w),0,cos(w)))
+                for j in range(nc):
+                    c=(j/(nc-1)-.5)*br; wo=.045*(1-(2*j/(nc-1)-1)**2)
+                    vs.append(rad*r+tan*(c*cos(st))+Vector((0,-1,0))*(c*sin(st)+wo))
+            for i in range(nu-1):
+                for j in range(nc-1): k=i*nc+j; fs.append((k,k+1,k+nc+1,k+nc))
+            me=bpy.data.meshes.new('b'); me.from_pydata(vs,[],fs); ob=bpy.data.objects.new('b',me); S.collection.objects.link(ob)
+            so=ob.modifiers.new('s','SOLIDIFY'); so.thickness=.035; so.offset=0; bv=ob.modifiers.new('b','BEVEL'); bv.width=.012; bv.segments=2; su=ob.modifiers.new('u','SUBSURF'); su.levels=su.render_levels=1
+            me.materials.append(ST)
+            for p in me.polygons: p.use_smooth=True
+            # Zierlinie auf der Vorderkante, Goldschuh mit Niete an der Wurzel
+            rohr(V,[vs[i*nc+nc-1]+Vector((0,-.012,0)) for i in range(2,nu,3)],.017)
+            q=Vector((cos(w0+.02),0,sin(w0+.02))); o=box(G,(.15,.13,.15),q*.285+Vector((0,-.07,0)),.035); o.rotation_euler=(0,-w0,0); kug(W,.026,q*.30+Vector((0,-.145,0)))
+        for i in range(K9): blatt(dreh+i*2*pi/K9)
+        tor(V,.755,.034,(0,-.03,0),'y'); tor(G,.712,.014,(0,-.05,0),'y')
+        for i in range(K9): w=dreh+(i+.5)*2*pi/K9; kug(W,.024,(.755*cos(w),-.07,.755*sin(w)))
+        cyl(VD,.255,.30,(0,-.06,0),'y',.05); cyl(G,.225,.10,(0,-.22,0),'y',.03); cyl(V,.185,.12,(0,-.26,0),'y',.035); tor(G,.135,.022,(0,-.325,0),'y'); cyl(N,.13,.04,(0,-.315,0),'y',.01)
+        for i in range(K9): w=dreh+(i+.5)*2*pi/K9; kug(G,.017,(.162*cos(w),-.318,.162*sin(w)))
+        kug(C,.105,(0,-.32,0)); kug(CW,.065,(-.015,-.385,.02)); return
     vor=len(S.objects)
     cyl(V,1.02,.95,(0,.30,0),'y',.14); cyl(L,1.06,.14,(0,.42,0),'y',.05); cyl(VD,.80,.5,(0,.85,0),'y',.2)
     tor(G,.96,.15,(0,-.22,0),'y'); tor(W,.82,.055,(0,-.30,0),'y'); cyl(N,.82,.06,(0,-.16,0),'y',.01); tor(VD,.62,.03,(0,-.19,0),'y'); tor(C,.76,.022,(0,-.20,0),'y')
@@ -112,4 +130,4 @@ S.world=bpy.data.worlds.new('w'); S.world.use_nodes=True; S.world.node_tree.node
 S.render.engine='CYCLES'; S.cycles.samples=SMP; S.cycles.use_denoising=False; S.cycles.use_preview_denoising=False; S.view_layers[0].cycles.use_denoising=False; S.cycles.max_bounces=5; S.render.threads_mode='FIXED'; S.render.threads=2
 S.render.film_transparent=True; S.view_settings.view_transform='Standard'; S.render.resolution_x=int(W_*SC); S.render.resolution_y=int(H_*SC)
 S.render.image_settings.color_mode='RGBA'; S.render.filepath=f'//{was}.png'; bpy.ops.wm.save_as_mainfile(filepath=f'{sys.argv[0] and "."}/{was}.blend') if 0 else None
-import os; S.render.filepath=os.path.join(os.getcwd(),was+'.png'); bpy.ops.render.render(write_still=True)
+import os; S.render.filepath=os.path.join(os.getcwd(),(was+sys.argv[-1] if was=='rotor' else was)+'.png'); bpy.ops.render.render(write_still=True)
