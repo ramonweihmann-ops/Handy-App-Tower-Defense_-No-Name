@@ -468,6 +468,10 @@ const GEM_PACKS := [
 	{"gems": 2600, "price": "19,99 €"},
 	{"gems": 5500, "price": "39,99 €"},
 ]
+## Solange true, sind alle Echtgeld-Angebote geschenkt. Beim Start der echten Käufe auf false setzen: dann gilt auch die
+## Werbefreiheit nur noch für echte Käufe (AdRules.is_free).
+const GIFT_PHASE := true
+
 ## Echtgeld-Angebote in der Testphase (Entscheidung des Nutzers vom 07.12.2026): Im Test wird nichts mit echtem
 ## Geld bezahlt. Wer auf einen Preis tippt, bekommt das Angebot sofort geschenkt (Save.gift_take). Die Preise bleiben
 ## stehen, damit Tester sehen, was ein Angebot später kosten soll.

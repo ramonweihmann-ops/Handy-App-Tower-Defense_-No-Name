@@ -1094,12 +1094,12 @@ func talent_level(id: String) -> int:
 
 
 ## Zieht ein zufälliges Talent für einen Stern. Gibt die ID zurück oder "".
-func draw_talent() -> String:
+func draw_talent(free := false) -> String:
 	var pool: Array[String] = []
 	for id in MetaData.TALENTS.keys():
 		if talent_level(id) < MetaData.TALENT_MAX:
 			pool.append(id)
-	if pool.is_empty() or not spend("stars", 1):
+	if pool.is_empty() or (not free and not spend("stars", 1)):
 		return ""
 	var id: String = pool[randi() % pool.size()]
 	data["talents"][id] = talent_level(id) + 1
@@ -1565,6 +1565,7 @@ func gift_take(id: String) -> Array:
 		g["count"][id] = gift_count(id) + 1
 	g["day"][id] = today()
 	save_game()
+	AdRules.bought(str(o.get("price", "0")))
 	return items
 
 

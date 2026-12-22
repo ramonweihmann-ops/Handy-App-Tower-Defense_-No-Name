@@ -70,6 +70,8 @@ func _ready() -> void:
 	_figs.resized.connect(_place_figs)
 	_build_heroes()
 	button_pressed.connect(_on_button)
+	if not won and Ads.on and AdRules.left("energie") > 0:
+		_add_energy_back()
 	# Auftritt: alles wächst kurz auf
 	pivot_offset = size * 0.5
 	scale = Vector2(0.94, 0.94)
@@ -79,6 +81,22 @@ func _ready() -> void:
 	tw.tween_property(self, "modulate:a", 1.0, 0.2)
 	await get_tree().process_frame
 	_layer.queue_redraw()
+
+
+## Niederlage: Energie dieses Versuchs für ein freiwilliges Video zurück (unter den Knöpfen, dort ist immer Platz)
+func _add_energy_back() -> void:
+	var ad := AdButton.make("ENERGIE ZURÜCK", L.t("Kurzes Video · +%d Energie") % MetaData.ENERGY_COST)
+	place_at(ad, Rect2(40, 746, 310, 58), true)
+	ad.pressed.connect(func() -> void:
+		Ads.video(func(ok: bool) -> void:
+			if not ok:
+				ad.note = L.t("Gerade ist kein Video da")
+				ad.queue_redraw()
+			elif AdRules.use("energie"):
+				Save.add("energy", MetaData.ENERGY_COST)
+				Save.save_game()
+				Sfx.play("reward")
+				ad.show_done(L.t("+%d Energie erhalten") % MetaData.ENERGY_COST)))
 
 
 func _process(delta: float) -> void:

@@ -881,6 +881,9 @@ func _tab_kampf() -> Control:
 		_info("Ranglisten", "Ranglisten kommen, sobald es einen Spielserver gibt. Dann misst du dich mit anderen Kommandanten.", "pokal")
 	))
 	tiles.add_child(_side_button("noads", "Werbefrei", false, func() -> void:
+		if Ads.on:
+			_info("Werbung", "Freiwillige Videos geben dir Belohnungen. Jeder Kauf ab 1,99 € schaltet die übrige Werbung dauerhaft ab.")
+			return
 		_info("Keine Werbung", "In der Testphase gibt es keine Werbung. Später soll Werbung nur freiwillig sein – gegen eine Belohnung, nie erzwungen.")
 	))
 	tiles.add_child(_side_button("swords", "Spielmodi", false, func() -> void:

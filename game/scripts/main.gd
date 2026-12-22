@@ -357,6 +357,13 @@ func _parse_args() -> void:
 			add_child.call_deferred(hc)
 		elif arg == "--plasmacheck":
 			add_child.call_deferred(load("res://tests/plasma_check.gd").new())
+		elif arg == "--werbung":
+			Ads.on = true
+		elif arg == "--werbungcheck":
+			Ads.on = true
+			var wc: Node = load("res://tests/ads_check.gd").new()
+			wc.set("main", self)
+			add_child.call_deferred(wc)
 		elif arg == "--newscheck":
 			var nc: Node = load("res://tests/news_check.gd").new()
 			nc.set("main", self)
@@ -715,6 +722,7 @@ func _build_layout() -> void:
 
 	updater = Updater.new()
 	add_child(updater)
+	Ads.setup(self)
 	menu = MainMenu.new()
 	menu.updater = updater
 	if _update_preview:
@@ -1083,6 +1091,16 @@ func _process(delta: float) -> void:
 				Save.add_hero_cards("dusty", 30)
 				_show_result(true, {"gold": 1366, "stars": 3, "pass": 20, "cards": [{"hero": "dusty", "amount": 7},
 					{"hero": "iska", "amount": 7}, {"hero": "margot", "amount": 7}]})
+			elif parts[1] == "niederlage":
+				level = 45
+				_show_result(false, {"gold": 540, "stars": 0, "pass": 0, "cards": [{"hero": "dusty", "amount": 7},
+					{"hero": "iska", "amount": 7}, {"hero": "margot", "amount": 7}]})
+			elif parts[1].begins_with("werbung") and Ads.on:
+				# Ankündigung der Pflichtwerbung („werbung“) oder die Testanzeige („werbung:anzeige“)
+				if parts[1].ends_with(":anzeige"):
+					AdWindow.open(self, "pflicht", Callable())
+				else:
+					AdWindow.announce(self, true)
 			elif parts[1].begins_with("feier"):
 				# Belohnungs-Feier fürs Bild, z. B. --menushot=bild.png,feier oder feier:parts (Booster-Teile)
 				if parts[1] == "feier:parts":
@@ -2327,6 +2345,9 @@ func _pause_info() -> Dictionary:
 
 
 func _on_pause_choice(what: String) -> void:
+	# Abgebrochene Kämpfe zählen für die Werbung mit, gezeigt wird sie erst nach dem nächsten beendeten Kampf
+	if what in ["neu", "menu"] and Ads.on and test_run.is_empty() and not mp and not survival:
+		AdRules.count_abort(level, battle.elapsed)
 	match what:
 		"weiter":
 			_resume()
@@ -2372,7 +2393,7 @@ func _on_level_won() -> void:
 		return
 	state = "result"
 	_apply_speed(1)
-	_show_result(true, _grant_rewards(true))
+	Ads.after_fight(level, true, _show_result.bind(true, _grant_rewards(true)))
 
 
 func _on_level_lost() -> void:
@@ -2398,7 +2419,7 @@ func _on_level_lost() -> void:
 		return
 	state = "result"
 	_apply_speed(1)
-	_show_result(false, _grant_rewards(false))
+	Ads.after_fight(level, false, _show_result.bind(false, _grant_rewards(false)))
 
 
 ## Belohnungsfenster nach dem Kampf (Mockups „Belohnung nach dem Sieg / der Niederlage“)
@@ -2423,11 +2444,16 @@ func _show_result(won: bool, rewards: Dictionary) -> void:
 	r.heroes_pressed.connect(func() -> void:
 		show_menu()
 		menu.show_tab("sammlung"))
-	# Testphase: noch kein echtes Werbevideo, Antippen verdoppelt sofort
+	# Ohne Werbung (Ads.on) und mit Prime verdoppelt das Antippen sofort, sonst erst nach dem Video
 	r.double_pressed.connect(func() -> void:
-		var d := double_rewards(r.info)
-		if not d.is_empty():
-			r.apply_double(d))
+		var go := func(ok: bool) -> void:
+			var d := double_rewards(r.info) if ok else {}
+			if not d.is_empty():
+				r.apply_double(d)
+		if Save.has_prime():
+			go.call(true)
+		else:
+			Ads.video(go))
 	_set_screen(r)
 
 
@@ -2522,7 +2548,11 @@ func _finish_challenge(won: bool) -> void:
 		Save.add("gold", gold)
 		info["rewards"] = [["gold", gold]]
 	Save.save_game()
-	Sfx.play("win" if won else "lose", 0.0)
+	Ads.after_fight(level, won, _show_challenge_result.bind(info))
+
+
+func _show_challenge_result(info: Dictionary) -> void:
+	Sfx.play("win" if bool(info["won"]) else "lose", 0.0)
 	hud.visible = false
 	var r := ChallengeResult.new(info)
 	r.again_pressed.connect(_again_challenge)

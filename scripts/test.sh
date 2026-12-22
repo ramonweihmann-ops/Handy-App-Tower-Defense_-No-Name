@@ -95,6 +95,10 @@ echo "== Plasma-Anzeige: Schild, MAX, Abstände =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --plasmacheck 2>&1)
 echo "$out" | grep -E "PLASMACHECK"
 if grep -qE "SCRIPT ERROR|PLASMACHECK FEHLER" <<< "$out" || ! grep -q "PLASMACHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Werbung (aus für Spieler): Regeln, Testanzeige, Belohnungen =="
+out=$("$GODOT" --headless --fixed-fps 60 --path game -- --werbungcheck 2>&1)
+echo "$out" | grep -E "WERBUNGCHECK"
+if grep -qE "SCRIPT ERROR|WERBUNGCHECK FEHLER" <<< "$out" || ! grep -q "WERBUNGCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
 echo "== Multiplayer-Kampf (Station 5, Seed 1) =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --autotest --mp --level=5 --seed=1 --pull 2>&1)
 echo "$out" | grep -E "MPTEST" | sed 's/ curve=.*//'
