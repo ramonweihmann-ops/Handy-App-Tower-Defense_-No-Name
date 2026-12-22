@@ -33,9 +33,8 @@ func paint(ci: CanvasItem) -> void:
 	if won:
 		for i in 14:
 			ci.draw_circle(c * s, (128.0 - i * 6.0) * s, Color(1.0, 0.84, 0.36, 0.03))
-	var tx := tex("res://ui/challenge/kiste_%d%s.webp" % [tier, "_offen" if won else ""])
-	var side := Vector2(200, 180) * pop
-	image(ci, tx, ChallengeBoard.fit(tx, Rect2(c - side * 0.5, side)), Color.WHITE if won else Color(0.75, 0.72, 0.85))
+	var side := Vector2(216, 198) * pop
+	ChallengeBoard.draw_chest(self, ci, p, tier, won, Rect2(c - side * 0.5, side), Color.WHITE if won else Color(0.75, 0.72, 0.85))
 	if not won:
 		label(ci, L.t("Welle %d von %d erreicht") % [int(info["wave"]), int(info["waves"])], Rect2(16, 366, 358, 26), 18)
 	ChallengeBoard.prizes(self, ci, info.get("rewards", []), 402)
@@ -43,7 +42,7 @@ func paint(ci: CanvasItem) -> void:
 	if first:
 		var fresh: Array = info.get("new", [])
 		for n in fresh:
-			_note(ci, y, L.t("%s · %s") % [L.t(ChallengeData.planet_name(int(n[0]))), L.t(str(ChallengeData.NAMES[int(n[1])])).capitalize()], int(n[1]))
+			_note(ci, y, L.t("%s · %s") % [L.t(ChallengeData.planet_name(int(n[0]))), L.t(str(ChallengeData.NAMES[int(n[1])])).capitalize()], int(n[0]), int(n[1]))
 			y += 74.0
 		if fresh.is_empty():
 			_info_box(ci, y, "Alle Kisten auf diesem Planeten sind geöffnet." if tier == ChallengeData.HARD else "Der nächste Planet öffnet sich, sobald du ihn im Abenteuer schaffst.")
@@ -58,12 +57,11 @@ func paint(ci: CanvasItem) -> void:
 	btn(ci, Rect2(199, 720, 171, 50), "ZUM MENÜ", "violet", func() -> void: menu_pressed.emit(), 17)
 
 
-func _note(ci: CanvasItem, y: float, name_: String, tier: int) -> void:
+func _note(ci: CanvasItem, y: float, name_: String, planet: int, tier: int) -> void:
 	var r := Rect2(20, y, 350, 64)
 	box(ci, r, 15, Color("#1d3a4a"))
 	frame(ci, r, 15, Color("#4fae46"), 2.0)
-	var tx := tex("res://ui/challenge/kiste_%d.webp" % tier)
-	image(ci, tx, ChallengeBoard.fit(tx, Rect2(32, y + 9, 46, 46)))
+	ChallengeBoard.draw_chest(self, ci, planet, tier, false, Rect2(28, y + 7, 54, 50))
 	label(ci, "Neu freigeschaltet:", Rect2(90, y + 10, 270, 18), 13, TEXT, "left", "Nunito", 700)
 	label(ci, name_, Rect2(90, y + 29, 270, 24), 17, TEXT, "left")
 

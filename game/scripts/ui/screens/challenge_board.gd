@@ -24,6 +24,22 @@ var _pressed := false
 var _speed := 0.0
 
 
+## Mitte der runden Fassung auf der Kiste und Breite des Abzeichens darin, im Verhältnis zur Bildbreite
+## (Vorlage_Raw/Challenge_Kisten_v1/entwurf, beschnitten mit tools/challenge/kisten.py)
+const SOCKET := [Vector3.ZERO, Vector3(0.4932, 0.6925, 0.286), Vector3(0.4898, 0.695, 0.29), Vector3(0.4886, 0.6963, 0.2925)]
+
+
+## Kiste mit dem Abzeichen ihres Planeten, eingepasst in r (zu und offen liegen genau übereinander)
+static func draw_chest(v: SurvivalView, ci: CanvasItem, planet: int, tier: int, open: bool, r: Rect2, mod := Color.WHITE) -> void:
+	var tx := v.tex("res://ui/challenge/kiste_%d%s.webp" % [tier, "_offen" if open else ""])
+	var q := fit(tx, r)
+	v.image(ci, tx, q, mod)
+	var k: Vector3 = SOCKET[tier]
+	var w := q.size.x * k.z
+	v.image(ci, v.tex("res://ui/challenge/abzeichen_%s.webp" % Battlefields.for_level(ChallengeData.level_of(planet))),
+		Rect2(q.position + Vector2(k.x, k.y) * q.size.x - Vector2(w, w) * 0.5, Vector2(w, w)), mod)
+
+
 static func fit(tx: Texture2D, r: Rect2) -> Rect2:
 	if tx == null:
 		return r
@@ -120,7 +136,7 @@ func paint(ci: CanvasItem) -> void:
 	var r := Rect2(374 - w, 20, w, 32)
 	box(ci, r, 16, Color("#120a33"))
 	frame(ci, r, 16, Color("#4b3aa8"), 1.2)
-	image(ci, _chest(1, false), fit(_chest(1, false), Rect2(r.position.x + 7, 25, 22, 22)))
+	draw_chest(self, ci, maxi(1, Save.challenge_next()), 1, false, Rect2(r.position.x + 6, 24, 24, 24))
 	label(ci, txt, Rect2(r.position.x + 33, 20, w - 38, 32), 14, TEXT, "left")
 	if not picked.is_empty():
 		_hits.clear()
@@ -129,10 +145,6 @@ func paint(ci: CanvasItem) -> void:
 			_window(ci, picked[0], picked[1])
 		else:
 			_locked(ci, picked[0], picked[1])
-
-
-func _chest(tier: int, open: bool) -> Texture2D:
-	return tex("res://ui/challenge/kiste_%d%s.webp" % [tier, "_offen" if open else ""])
 
 
 func _row(ci: CanvasItem, p: int, y: float) -> void:
@@ -157,8 +169,7 @@ func _cell(ci: CanvasItem, p: int, t: int, r: Rect2) -> void:
 	var state := "done" if Save.challenge_done(p, t) else ("open" if Save.challenge_block(p, t) == "" else "shut")
 	box(ci, r, 13, FILLS[state])
 	frame(ci, r, 13, LINES[state], 2.0)
-	var tx := _chest(t, state == "done")
-	image(ci, tx, fit(tx, Rect2(r.position.x + 18, r.position.y + 7, 76, 56)), DARK if state == "shut" else Color.WHITE)
+	draw_chest(self, ci, p, t, state == "done", Rect2(r.position.x + 14, r.position.y + 5, 84, 60), DARK if state == "shut" else Color.WHITE)
 	label(ci, str(ChallengeData.NAMES[t]).capitalize(), Rect2(r.position.x, r.position.y + 65, r.size.x, 18), 13.5, DIM if state == "shut" else TEXT)
 	var low := Rect2(r.position.x + 24, r.position.y + 85, 64, 16)
 	match state:
@@ -213,8 +224,7 @@ func _window(ci: CanvasItem, p: int, t: int) -> void:
 	_frame_box(ci, r)
 	cover_top(ci, tex(str(Battlefields.FIELDS[Battlefields.for_level(ChallengeData.level_of(p))]["file"])), Rect2(r.position, Vector2(r.size.x, 176)))
 	image(ci, tex("res://ui/bosse/welt_%02d.webp" % (p * 2)), Rect2(131, r.position.y + 46, 128, 128))
-	var tx := _chest(t, done)
-	image(ci, tx, fit(tx, Rect2(r.end.x - 90, r.position.y + 96, 76, 72)))
+	draw_chest(self, ci, p, t, done, Rect2(r.end.x - 98, r.position.y + 90, 86, 80))
 	_x(ci, Rect2(r.end.x - 53, r.position.y + 9, 44, 44))
 	var y := r.position.y + 186.0
 	label(ci, L.t("%s · %s") % [L.t(ChallengeData.planet_name(p)), L.t(str(ChallengeData.NAMES[t])).capitalize()], Rect2(28, y, 334, 28), 22)
@@ -269,8 +279,7 @@ func _start(p: int, t: int) -> void:
 func _locked(ci: CanvasItem, p: int, t: int) -> void:
 	var r := Rect2(17, 226, 356, 366)
 	_frame_box(ci, r)
-	var tx := _chest(t, false)
-	image(ci, tx, fit(tx, Rect2(130, r.position.y + 26, 130, 112)))
+	draw_chest(self, ci, p, t, false, Rect2(125, r.position.y + 20, 140, 124))
 	_lock(ci, Vector2(254, r.position.y + 118), 2.2)
 	_x(ci, Rect2(r.end.x - 53, r.position.y + 9, 44, 44))
 	label(ci, "Noch verschlossen", Rect2(28, r.position.y + 152, 334, 30), 22)

@@ -10,7 +10,7 @@ const ID := "2026-12-challenge"
 ## monster (Titel, Text und die Reihe der fünf Monster), bild (Bild links), ziel (Fadenkreuz links), text (ohne Bild)
 const ENTRIES := [
 	["Neu", Color("#ffc933"), "rgb(42, 21, 0)", [
-		["gross", "Challenge", "Drei Kisten auf jedem Planeten, mit bis zu 9 Talentsternen. Ab Level 10.", "res://ui/challenge/kiste_3.webp"],
+		["gross", "Challenge", "Drei Kisten auf jedem Planeten, mit bis zu 9 Talentsternen. Ab Level 10.", ""],
 		["monster", "Fünf besondere Monster", "Vom Schneeball-Roller bis zur Skarabäus-Königin.", ""],
 		["ziel", "Ziel markieren", "Tippe im Kampf auf einen Gegner, dann schießen alle Helden zuerst auf ihn.", ""],
 	]],
@@ -174,6 +174,8 @@ func _entry(ci: CanvasItem, it: Array, y: float) -> float:
 		var pr := Rect2(X0 + pad, y + (h - pic) * 0.5, pic, pic)
 		if kind == "ziel":
 			_aim(ci, pr.get_center())
+		elif big:
+			ChallengeBoard.draw_chest(self, ci, 1, 3, false, pr.grow(4))
 		elif pic > 0.0:
 			image(ci, tex(str(it[3])), ChallengeBoard.fit(tex(str(it[3])), pr))
 		var ty := y + (h - text_h) * 0.5

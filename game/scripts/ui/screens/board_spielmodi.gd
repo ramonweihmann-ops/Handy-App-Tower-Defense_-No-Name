@@ -60,7 +60,8 @@ func paint(ci: CanvasItem) -> void:
 func _pill(ci: CanvasItem, r: Rect2, txt: String, icon: String) -> void:
 	box(ci, r, r.size.y * 0.5, Color("#120a33"))
 	frame(ci, r, r.size.y * 0.5, Color("#4b3aa8"), 1.2)
-	image(ci, tex(icon), Rect2(r.position.x + 7, r.position.y + (r.size.y - 22) * 0.5, 22, 22))
+	if icon != "":
+		image(ci, tex(icon), Rect2(r.position.x + 7, r.position.y + (r.size.y - 22) * 0.5, 22, 22))
 	label(ci, txt, Rect2(r.position.x + 33, r.position.y, r.size.x - 40, r.size.y), 15, TEXT, "left")
 
 
@@ -88,13 +89,15 @@ func _challenge(ci: CanvasItem, r: Rect2) -> void:
 	if open and fresh:
 		_glow(ci, r)
 	card(ci, r, Color("#4a2c8f"), Color("#ffc933"))
-	image(ci, tex("res://ui/challenge/kiste_3.webp"), _fit("res://ui/challenge/kiste_3.webp", Rect2(26, r.position.y + 12, 92, 92)))
+	var next := maxi(1, Save.challenge_next())
+	ChallengeBoard.draw_chest(self, ci, next, 3, false, Rect2(24, r.position.y + 10, 98, 92))
 	label(ci, "CHALLENGE", Rect2(130, r.position.y + 14, 200, 26), 20, YELLOW, "left", "Fredoka", 700, SHADOW)
 	para(ci, "Drei Kisten auf jedem Planeten. Schaffst du auch „schwer“?" if open
 		else L.t("Drei Kisten auf jedem Planeten. Spielbar, sobald du Level %d gewonnen hast.") % ChallengeData.level_of(1),
 		Rect2(130, r.position.y + 42, 230, 60), 13, SOFT)
 	var txt := L.t("%d von %d Kisten") % [Save.challenge_count(), ChallengeData.PLANETS * 3]
-	_pill(ci, Rect2(28, r.end.y - 48, MockPaint.text_width(txt, "Fredoka", 700, 15) + 46.0, 32), txt, "res://ui/challenge/kiste_1.webp")
+	_pill(ci, Rect2(28, r.end.y - 48, MockPaint.text_width(txt, "Fredoka", 700, 15) + 46.0, 32), txt, "")
+	ChallengeBoard.draw_chest(self, ci, next, 1, false, Rect2(33, r.end.y - 43, 24, 22))
 	btn(ci, Rect2(r.end.x - 124, r.end.y - 54, 112, 42), "SPIELEN", "gold" if open else "grey", _open_challenge, 18)
 	if fresh:
 		var t := Rect2(r.end.x - 52, r.position.y - 9, 50, 22)
@@ -149,8 +152,3 @@ func _space(ci: CanvasItem, r: Rect2) -> void:
 	image(ci, tex("res://ui/challenge/modus_raumschlacht.webp"), Rect2(28, r.position.y + 14, 80, 80), Color(1, 1, 1, 0.75))
 	label(ci, "WELTRAUMSCHLACHT", Rect2(120, r.position.y + 18, 236, 26), 20, BLUE, "left", "Fredoka", 700, SHADOW)
 	para(ci, "Kommt mit einem der nächsten Updates.", Rect2(120, r.position.y + 48, 236, 40), 13, MUTED)
-
-
-## Bild ohne Verzerrung mittig in ein Rechteck
-func _fit(path: String, r: Rect2) -> Rect2:
-	return ChallengeBoard.fit(tex(path), r)

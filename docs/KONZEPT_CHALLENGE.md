@@ -100,7 +100,7 @@ Freigegebenes Mockup: <https://claude.ai/artifact/3qVZBkjqbE1SX4Ud1jCZPi> (priva
 | Kosten | 5 Energie je Versuch |
 | Wiederholen | erlaubt, dann nur Gold |
 | Rückenwind | nein |
-| Planeten-Abzeichen für alle drei Kisten | nicht gebaut, Idee für später |
+| Planeten-Abzeichen für alle drei Kisten | im Spiel seit 22.12.2026, vom Nutzer am Prüfbild freigegeben. Bilder von ChatGPT (`Vorlage_Raw/Challenge_Kisten_v1/entwurf`), eingelesen mit `tools/challenge/kisten.py`, gezeichnet mit `ChallengeBoard.draw_chest` |
 | Rangliste für „schwer“ | nicht gebaut, bräuchte den Server |
 | „Was ist neu?“ und Hinweis auf die Challenge | freigegeben und eingebaut am 22.12. (Abschnitt 8) |
 
