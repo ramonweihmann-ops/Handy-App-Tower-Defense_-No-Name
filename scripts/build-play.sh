@@ -10,6 +10,8 @@
 #   Ohne PLAY_KEYSTORE signiert der Pilot-Testschlüssel: nur zum Prüfen des Baus, NICHT zum Hochladen.
 #   VNAME=0.11.0                  (Versionsname, sonst der aus release.json)
 #   APP_ID=com.beispiel.spiel     (App-Kennung, sonst die der Vorgabe; nach dem ersten Hochladen nie mehr änderbar)
+#   ADS_LIB=1                     (nur nach Freigabe: Werbung an, mit Googles Bibliothek; docs/WERBUNG.md)
+#   ADMOB_APP_ID=ca-app-pub-…~…   (App-ID aus AdMob, sonst Googles Test-ID)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
@@ -32,6 +34,13 @@ play, n = re.subn(r'package/unique_name=".*?"', 'package/unique_name="%s"' % sys
 assert n == 1, "App-Kennung in der Vorgabe „Android Play“ nicht gefunden"
 open(p, "w", encoding="utf-8").write(head + play)
 PY
+fi
+SUFFIX=""
+if [ "${ADS_LIB:-}" = "1" ]; then
+  export ADS_LIB
+  SUFFIX="-werbung"
+  sed -i 's/^custom_features="play"$/custom_features="play,werbung"/' game/export_presets.cfg
+  grep -q '^custom_features="play,werbung"$' game/export_presets.cfg || { echo "FEHLER: Merkmal „werbung“ nicht gesetzt"; exit 1; }
 fi
 printf '{"code": %d, "name": "%s", "stamp": "%s"}\n' "$CODE" "$VNAME" "$SHOWN_STAMP" > game/build_info.json
 
@@ -56,7 +65,7 @@ mkdir -p build/play
 # Das App-Bundle braucht den Gradle-Bau; die Bauvorlage dafür legt Godot unter game/android/ an (nicht im Projekt)
 "$GODOT" --headless --path game --install-android-build-template --export-release "Android Play" ../build/play/station.aab
 
-AAB="station-play-$VNAME-$CODE.aab"
+AAB="station-play-$VNAME-$CODE$SUFFIX.aab"
 mv build/play/station.aab "build/play/$AAB"
 echo "Fertig: build/play/$AAB (Version $VNAME, Nummer $CODE, signiert mit: $KEY_NOTE)"
 echo "AAB_FILE=build/play/$AAB" >> "${GITHUB_OUTPUT:-/dev/null}"

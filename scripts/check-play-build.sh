@@ -4,6 +4,7 @@
 # vorhanden (addons/play_update), nur 64-Bit-ARM, Größe.
 # Aufruf: scripts/check-play-build.sh build/play/station-play-….aab
 #   BUNDLETOOL=/pfad/bundletool.jar   (für App-Kennung, Versionsnummer und Zielversion; ohne wird nur das Übrige geprüft)
+#   ADS_LIB=1                         (Bau mit Werbung: dann muss Googles Werbebibliothek drin sein, sonst darf sie es nicht)
 #   APP_ID=com.beispiel.spiel         (erwartete Kennung, sonst die der Vorgabe „Android Play“)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -37,6 +38,19 @@ if grep -aqs "com/google/android/play/core/appupdate/AppUpdateManagerFactory" "$
   echo "ok: Googles In-App-Update-Bibliothek eingebunden"
 else
   echo "FEHLER: Googles In-App-Update-Bibliothek fehlt (addons/play_update nicht beim Export geladen?)"; fail=1
+fi
+# Googles Werbebibliothek: nur in Bauten mit Werbung, dort aber vollständig (Bibliothek, Anbindung, App-ID)
+ADS_CODE=0; ADS_GLUE=0; ADS_ID=0
+grep -aqs "com/google/android/libraries/ads/mobile/sdk/" "$DEXDIR"/base/dex/*.dex && ADS_CODE=1
+grep -aqs "com/poingstudios/godot/admob/ads/PoingGodotAdMob" "$DEXDIR"/base/dex/*.dex && ADS_GLUE=1
+grep -aqs "com.google.android.gms.ads.APPLICATION_ID" "$MAN" && ADS_ID=1
+if [ "${ADS_LIB:-}" = "1" ]; then
+  if [ "$ADS_CODE$ADS_GLUE$ADS_ID" = "111" ]; then echo "ok: Bau mit Werbung, Googles Werbebibliothek eingebunden"
+  else echo "FEHLER: Bau mit Werbung unvollständig (Bibliothek $ADS_CODE, Anbindung $ADS_GLUE, App-ID $ADS_ID)"; fail=1; fi
+elif [ "$ADS_CODE$ADS_GLUE$ADS_ID" = "000" ] && ! grep -aqs "com.google.android.gms.permission.AD_ID" "$MAN"; then
+  echo "ok: keine Werbebibliothek"
+else
+  echo "FEHLER: Bau ohne Werbung enthält Googles Werbebibliothek"; fail=1
 fi
 rm -rf "$DEXDIR"
 

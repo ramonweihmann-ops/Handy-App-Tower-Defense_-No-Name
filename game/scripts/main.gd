@@ -1503,6 +1503,7 @@ func show_menu() -> void:
 	# „Was ist neu?“ einmal nach einem Update; sonst das Tagesangebot einmal am Tag (nie beide am selben Start)
 	if not menu.maybe_show_news():
 		menu.maybe_show_daily_offer()
+	Ads.at_menu()
 	if L.just_changed:
 		# gerade im Fenster „Sprache“ umgeschaltet (das Spiel wurde dafür neu aufgebaut)
 		L.just_changed = false

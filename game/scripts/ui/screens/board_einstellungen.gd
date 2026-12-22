@@ -51,6 +51,8 @@ func _ready() -> void:
 		stretch(float(br[1]) + float(br[3]) + 4.0, -(float(br[3]) + 4.0))
 	_add_language_row()
 	_add_news_row()
+	if Ads.privacy_needed():
+		_add_row("Einwilligung für Werbung", Ads.inst.source.open_privacy)
 	# unsichtbare Fläche über der Versionszeile für den versteckten Schalter
 	var r: Array = text_info(VERSION_TEXT).get("lines", [{"rect": [76, 697, 237, 16]}])[0]["rect"]
 	var tap := Control.new()
@@ -76,15 +78,22 @@ func _add_language_row() -> void:
 
 ## Schmale Zeile „Was ist neu?“ unter der Karte „Spielstand zurücksetzen“ (öffnet NewsBoard)
 func _add_news_row() -> void:
+	_add_row("Was ist neu?", func() -> void:
+		var m := menu
+		close()
+		m.open_news())
+
+
+## Jede weitere Zeile rückt an dieselbe Stelle, die früheren rutschen darunter
+func _add_row(title: String, action: Callable) -> void:
 	var lines: Array = text_info("KONTO").get("lines", [])
 	var cut := (float(lines[0]["rect"][1]) if lines.size() > 0 else 611.0) + NEWS_CUT - 611.0
 	stretch(cut, NEWS_H)
 	var row := NewsRow.new()
+	row.title = title
 	row.pressed.connect(func() -> void:
 		Sfx.play("click")
-		var m := menu
-		close()
-		m.open_news())
+		action.call())
 	place_at(row, Rect2(32.0, cut - NEWS_H * 0.5 + 3.0, 326.0, NEWS_H - 6.0), true)
 
 
@@ -264,10 +273,11 @@ class LangRow:
 		draw_string(head, Vector2(cx - aw - 8.0 * k - vw, mid + (head.get_ascent(vs) - head.get_descent(vs)) * 0.5), val, HORIZONTAL_ALIGNMENT_LEFT, -1, vs, Color(91 / 255.0, 75 / 255.0, 160 / 255.0))
 
 
-## Zeile „Was ist neu?“: flache weiße Karte mit Titel und Pfeil
+## Zeile wie „Was ist neu?“: flache weiße Karte mit Titel und Pfeil
 class NewsRow:
 	extends Control
 	signal pressed
+	var title := ""
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -292,7 +302,7 @@ class NewsRow:
 		var f := MockFonts.font("Nunito", 800)
 		var fs := roundi(15.0 * k)
 		var mid := card.size.y * 0.5
-		draw_string(f, Vector2(14.0 * k, mid + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), L.t("Was ist neu?"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(74 / 255.0, 58 / 255.0, 122 / 255.0))
+		draw_string(f, Vector2(14.0 * k, mid + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), L.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(74 / 255.0, 58 / 255.0, 122 / 255.0))
 		var a := MockFonts.font("Nunito", 900)
 		var as_ := roundi(22.0 * k)
 		var aw := a.get_string_size("›", HORIZONTAL_ALIGNMENT_LEFT, -1, as_).x

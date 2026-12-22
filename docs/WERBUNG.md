@@ -28,22 +28,31 @@ Geschenkte Käufe der Testphase schalten die Pflichtwerbung ebenfalls ab, aber n
 - `game/scripts/ad_rules.gd`: Regeln und Spielstand (`Save.data["ads"]`), ohne Anzeige.
 - `game/scripts/ads.gd`: Ablauf. `Ads.on` ist aus; an geht es mit dem Export-Merkmal `werbung` oder dem Startschalter `--werbung`.
 - `game/scripts/ui/ad_window.gd`: Ankündigung und Testanzeige ohne Netz. `ui/ad_button.gd`: gelber Videoknopf.
-- Eine echte Anzeigenquelle ersetzt `Ads.inst.source` und braucht `ready(art)` und `show_ad(art, fertig)`.
+- `game/scripts/ads_google.gd`: echte Anzeigen von Google. Fragt zuerst die Einwilligung ab (im Menü, sobald Level 5 frei
+  ist), lädt dann je eine Anzeige vor. Bleibt etwas aus, geht das Spiel spätestens nach 8 Sekunden weiter. Inhalte
+  höchstens Stufe „PG“. Ist eine Einwilligung nötig, steht in den Einstellungen die Zeile „Einwilligung für Werbung“.
+- `game/addons/ads_google/`: Googles Bibliothek für Android, nur in Bauten mit Werbung. Die beiden `.aar`-Dateien stammen
+  aus github.com/poingstudios/godot-admob-plugin, Version 5.1.0 (Paket `android-template-v4.7.2.zip`, SHA-256
+  `f7fdf644d50c0e231d8f02ae044057e489d0bcafcf50e908a4858477e7ee05ee`, MIT). Der Rest jenes Moduls fehlt mit Absicht, weil er
+  beim Öffnen des Projekts selbst Dateien nachlädt.
+- Bau mit Werbung: GitHub Actions „Android-Play“ mit Haken „Mit Werbung“ (oder `ADS_LIB=1 scripts/build-play.sh`). Ohne
+  den Haken prüft `scripts/check-play-build.sh`, dass nichts von Googles Werbung enthalten ist.
 - Prüfung: `--werbungcheck` (in `scripts/test.sh`). Bilder: `--werbung --menushot=bild.png,niederlage|werbung|werbung:anzeige|energie`.
 
 ## Noch offen
 
-1. Google-Modul für Godot einbinden, nur in Bauten mit Werbung. Die normalen Ausgaben dürfen es nicht enthalten.
-2. Google-Testanzeigen auf einem echten Handy prüfen.
-3. Einwilligung (EU) vor der ersten Anzeige abfragen und in den Einstellungen änderbar machen.
-4. Datenschutztext, Angaben zur Datensicherheit und „Enthält Werbung“ in der Play Console anpassen.
+1. Erster Bau mit Werbung auf GitHub. Hier im Arbeitsbereich ist Googles Paketserver gesperrt, deshalb ist bisher nur der
+   Ablauf im Spiel geprüft (`--werbungcheck` mit nachgebauter Bibliothek), nicht der Android-Bau.
+2. Googles Testanzeigen und das Einwilligungsfenster auf einem echten Handy prüfen.
+3. Eigene Kennungen eintragen: `ADMOB_APP_ID` im Bau, `UNITS` in `ads_google.gd`.
+4. Datenschutztext, Angaben zur Datensicherheit, Werbe-ID und „Enthält Werbung“ in der Play Console anpassen.
 5. Werberegeln von Google vor dem Einschalten noch einmal lesen.
 
 ## Was in Google AdMob anzulegen ist
 
 1. **Apps → App hinzufügen → Android.** Ist das Spiel im Play Store noch nicht öffentlich zu finden, „Nein“ wählen und den Namen von Hand eintragen. Mit dem Store verknüpfen lässt es sich später.
 2. **Anzeigenblöcke → Anzeigenblock hinzufügen → Interstitial.** Name: `Pflichtwerbung nach dem Kampf`.
-3. **Noch einmal hinzufügen → Mit Prämie.** Name: `Freiwilliges Video`. Prämie: Betrag 1, Artikel `Belohnung`.
+3. **Noch einmal hinzufügen → Mit Prämie.** Name: `Freiwilliges Video`. Prämie: Betrag 1, Artikel `Belohnung`. Serverseitige Überprüfung leer lassen.
 4. **App-ID und die beiden Block-IDs** notieren (Form `ca-app-pub-…`). Sie sind kein Geheimnis, stehen aber erst beim Einschalten im Spiel.
 5. **Datenschutz und Mitteilungen:** die Mitteilung für Europa (DSGVO) anlegen.
 

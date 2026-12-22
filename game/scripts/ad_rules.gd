@@ -5,6 +5,8 @@ extends RefCounted
 ## Pflichtwerbung ab diesem Level (Entscheidung des Nutzers, 22.12.2026)
 const FROM_LEVEL := 25
 const EVERY := 2
+## Googles Frage nach der Einwilligung (EU) kommt im Menü, sobald dieses Level frei ist
+const CONSENT_LEVEL := 5
 ## ein abgebrochener Kampf zählt erst ab dieser Dauer
 const ABORT_SECS := 60.0
 ## so lange steht „Kurze Werbung, dann deine Beute“

@@ -18,6 +18,12 @@ on:
         required: false
         default: ""
 
+      werbung:
+        description: "Mit Werbung (Googles Testanzeigen), nur zum Prüfen"
+        required: false
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -104,6 +110,7 @@ jobs:
           PLAY_KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
           APP_ID: ${{ inputs.app_id }}
           VNAME: ${{ inputs.version }}
+          ADS_LIB: ${{ inputs.werbung && '1' || '' }}
         run: |
           G="$(ls ~/godot/Godot_v*_linux.x86_64)"
           chmod +x "$G"
@@ -113,6 +120,7 @@ jobs:
       - name: App-Bundle prüfen
         env:
           APP_ID: ${{ inputs.app_id }}
+          ADS_LIB: ${{ inputs.werbung && '1' || '' }}
         run: |
           curl -sSL -o "$RUNNER_TEMP/bundletool.jar" "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
           [ -n "$APP_ID" ] || unset APP_ID

@@ -45,4 +45,4 @@ textures/vram_compression/import_etc2_astc=true
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/play_update/plugin.cfg")
+enabled=PackedStringArray("res://addons/ads_google/plugin.cfg", "res://addons/play_update/plugin.cfg")

@@ -2,7 +2,8 @@ extends Node
 ## Prüft die Werbung (Ads, AdRules, AdWindow; Plan vom 22.12.2026) mit der Testanzeige ohne Netz:
 ##   godot --headless --fixed-fps 60 --path game -- --werbungcheck
 ## Pflichtwerbung erst ab Level 25 und nur nach jedem zweiten Kampf, Abbrüche, ohne Netz sofort weiter, Kauf ab 1,99 €
-## schaltet ab, Videos mit Tageskontingent, Energie und Talente. Der Spielstand bleibt unberührt.
+## schaltet ab, Videos mit Tageskontingent, Energie und Talente. Dazu die Google-Anbindung (AdsGoogle) mit einer
+## nachgebauten Android-Bibliothek. Der Spielstand bleibt unberührt.
 ## Ausgabe „WERBUNGCHECK ok“ oder „WERBUNGCHECK FEHLER …“.
 
 var main: Node
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_rules()
 	await _forced()
 	await _videos()
+	await _google()
 	Ads.Placeholder.offline = false
 	Save.data = saved_data
 	Save.test_mode = saved_mode
@@ -162,3 +164,160 @@ func _videos() -> void:
 		await _finish_video()
 		_check(Save.energy() == MetaData.ENERGY_COST and b._done, "Energie nicht zurückbekommen")
 	r.queue_free()
+
+
+## Nachbau der Android-Bibliothek: gleiche Namen, Meldungen und Aufrufe wie poing-godot-admob 5.1.0
+class FakePlugin:
+	extends RefCounted
+	signal on_initialization_complete(status: Dictionary)
+	signal on_consent_info_updated_success
+	signal on_consent_info_updated_failure(e: Dictionary)
+	signal on_consent_form_load_success_listener(uid: int)
+	signal on_consent_form_load_failure_listener(e: Dictionary)
+	signal on_consent_form_dismissed(uid: int, e: Dictionary)
+	signal on_interstitial_ad_loaded(uid: int)
+	signal on_interstitial_ad_failed_to_load(uid: int, e: Dictionary)
+	signal on_interstitial_ad_showed_full_screen_content(uid: int)
+	signal on_interstitial_ad_dismissed_full_screen_content(uid: int)
+	signal on_interstitial_ad_failed_to_show_full_screen_content(uid: int, e: Dictionary)
+	signal on_rewarded_ad_loaded(uid: int)
+	signal on_rewarded_ad_failed_to_load(uid: int, e: Dictionary)
+	signal on_rewarded_ad_showed_full_screen_content(uid: int)
+	signal on_rewarded_ad_dismissed_full_screen_content(uid: int)
+	signal on_rewarded_ad_failed_to_show_full_screen_content(uid: int, e: Dictionary)
+	signal on_rewarded_ad_user_earned_reward(uid: int, item: Dictionary)
+	static var calls: Array = []
+	static var status := 0
+	static var privacy := 0
+	var ids := 0
+
+	func initialize() -> void:
+		calls.append("initialize")
+	func set_request_configuration(_c: Dictionary, _ids: PackedStringArray) -> void:
+		calls.append("config")
+	func set_app_muted(_m: bool) -> void:
+		pass
+	func update(_c: Dictionary) -> void:
+		calls.append("update")
+	func get_consent_status() -> int:
+		return status
+	func get_privacy_options_requirement_status() -> int:
+		return privacy
+	func load_consent_form() -> void:
+		calls.append("form")
+	func show_privacy_options_form() -> void:
+		calls.append("privacy")
+	func create() -> int:
+		ids += 1
+		return ids - 1
+	func load(unit: String, _r: Dictionary, _k: PackedStringArray, uid: int) -> void:
+		calls.append("load:%s:%d" % [unit.get_slice("/", 1), uid])
+	func destroy(uid: int) -> void:
+		calls.append("destroy:%d" % uid)
+	func show(uid: int) -> void:
+		calls.append("show:%d" % uid)
+
+
+func _frames() -> void:
+	for i in 3:
+		await get_tree().process_frame
+
+
+func _called(what: String) -> bool:
+	var i := FakePlugin.calls.find(what)
+	if i >= 0:
+		FakePlugin.calls.remove_at(i)
+	return i >= 0
+
+
+func _google() -> void:
+	_check(not AdsGoogle.available(), "Google-Bibliothek ohne Android-Bau gefunden")
+	var parts := {}
+	var g := AdsGoogle.new(func(n: String) -> Object:
+		if not parts.has(n):
+			parts[n] = FakePlugin.new()
+		return parts[n])
+	add_child(g)
+	var ads: FakePlugin = parts["PoingGodotAdMob"]
+	var consent: FakePlugin = parts["PoingGodotAdMobConsentInformation"]
+	var forms: FakePlugin = parts["PoingGodotAdMobUserMessagingPlatform"]
+	var full: FakePlugin = parts["PoingGodotAdMobInterstitialAd"]
+	var video: FakePlugin = parts["PoingGodotAdMobRewardedAd"]
+	_check(FakePlugin.calls.is_empty() and not g.ready("pflicht"), "Google wird vor der Einwilligung angesprochen")
+	# kein Netz bei der Einwilligung: keine Werbung, später neuer Versuch
+	g.start()
+	g.start()
+	_check(_called("update") and FakePlugin.calls.is_empty(), "Einwilligung nicht genau einmal geprüft")
+	consent.on_consent_info_updated_failure.emit({})
+	await _frames()
+	_check(g.state == AdsGoogle.OFF and FakePlugin.calls.is_empty(), "Werbung ohne geklärte Einwilligung gestartet")
+	# Einwilligung nötig: erst das Fenster, dann die Bibliothek
+	g.start()
+	FakePlugin.status = 2
+	consent.on_consent_info_updated_success.emit()
+	await _frames()
+	_check(_called("update") and _called("form") and FakePlugin.calls.is_empty(), "Einwilligungsfenster nicht geladen")
+	forms.on_consent_form_load_success_listener.emit(0)
+	await _frames()
+	_check(_called("show:0") and not _called("initialize"), "Einwilligungsfenster nicht gezeigt")
+	FakePlugin.status = 3
+	FakePlugin.privacy = 2
+	forms.on_consent_form_dismissed.emit(0, {})
+	await _frames()
+	_check(_called("initialize") and g.privacy_needed(), "Bibliothek nach der Einwilligung nicht gestartet")
+	ads.on_initialization_complete.emit({})
+	await _frames()
+	_check(_called("config") and _called("load:1033173712:0") and _called("load:5224354917:0"), "Anzeigen nicht vorgeladen")
+	_check(not g.ready("pflicht") and not g.ready("video"), "Anzeige bereit, bevor sie geladen ist")
+	# Pflichtwerbung: laden, zeigen, schließen, nächste vorladen
+	var out := []
+	var done := func(ok: bool) -> void: out.append(ok)
+	full.on_interstitial_ad_loaded.emit(0)
+	video.on_rewarded_ad_loaded.emit(0)
+	await _frames()
+	_check(g.ready("pflicht") and g.ready("video"), "geladene Anzeige nicht bereit")
+	g.show_ad("pflicht", done)
+	_check(_called("show:0") and not g.ready("video"), "Anzeige nicht gezeigt oder zweite gleichzeitig möglich")
+	full.on_interstitial_ad_showed_full_screen_content.emit(0)
+	await _wait(AdsGoogle.SHOW_SECS + 0.5)
+	_check(out.is_empty(), "Spiel läuft weiter, während die Anzeige noch offen ist")
+	full.on_interstitial_ad_dismissed_full_screen_content.emit(0)
+	await _frames()
+	_check(out == [true] and _called("load:1033173712:1"), "nach der Anzeige geht es nicht weiter: %s" % [out])
+	# Video ohne Prämie, dann mit Prämie (auch wenn sie kurz nach dem Schließen gemeldet wird)
+	g.show_ad("video", done)
+	video.on_rewarded_ad_showed_full_screen_content.emit(0)
+	video.on_rewarded_ad_dismissed_full_screen_content.emit(0)
+	await _wait(AdsGoogle.REWARD_SECS + 0.3)
+	_check(out == [true, false], "abgebrochenes Video gibt Belohnung: %s" % [out])
+	video.on_rewarded_ad_loaded.emit(1)
+	await _frames()
+	g.show_ad("video", done)
+	video.on_rewarded_ad_dismissed_full_screen_content.emit(1)
+	await _frames()
+	video.on_rewarded_ad_user_earned_reward.emit(1, {})
+	await _wait(AdsGoogle.REWARD_SECS + 0.3)
+	_check(out == [true, false, true], "Video gibt keine Belohnung: %s" % [out])
+	# Anzeige erscheint nie: das Spiel darf nicht hängen
+	full.on_interstitial_ad_loaded.emit(1)
+	await _frames()
+	g.show_ad("pflicht", done)
+	await _wait(AdsGoogle.SHOW_SECS + 0.3)
+	_check(out == [true, false, true, false], "Spiel hängt, wenn die Anzeige nicht erscheint: %s" % [out])
+	# Laden schlägt fehl: neuer Versuch nach einer Pause
+	FakePlugin.calls.clear()
+	full.on_interstitial_ad_failed_to_load.emit(2, {})
+	await _wait(5.0)
+	_check(FakePlugin.calls.is_empty(), "neuer Versuch ohne Pause")
+	await _wait(AdsGoogle.RETRY[0] - 4.0)
+	_check(_called("load:1033173712:3"), "kein neuer Versuch nach dem Fehlschlag")
+	# Verfallene Anzeige: weg damit und neu laden
+	full.on_interstitial_ad_loaded.emit(3)
+	await _frames()
+	g.max_age_ms = 0
+	OS.delay_msec(5)
+	_check(not g.ready("pflicht") and _called("destroy:3") and _called("load:1033173712:4"), "verfallene Anzeige wird noch gezeigt")
+	g.open_privacy()
+	_check(_called("privacy"), "Einwilligung lässt sich nicht ändern")
+	g.queue_free()
+	FakePlugin.calls.clear()

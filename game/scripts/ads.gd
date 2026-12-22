@@ -8,7 +8,8 @@ extends Node
 ## Freiwillige Videos gibt es für alle; sie setzen den Zähler zurück. Ein Kauf ab 1,99 € schaltet die Pflicht dauerhaft ab.
 ## Lädt keine Werbung, geht es sofort weiter, ohne Strafe.
 ##
-## Woher die Anzeige kommt, regelt `source`: Platzhalter (AdWindow) oder später Google. Eine Quelle hat ready(art) und
+## Woher die Anzeige kommt, regelt `source`: Google (AdsGoogle), wenn der Bau die Bibliothek enthält, sonst der
+## Platzhalter (AdWindow). Eine Quelle hat start(), privacy_needed(), open_privacy(), ready(art) und
 ## show_ad(art, fertig); fertig bekommt true, wenn die Anzeige zu sehen war (beim Video: bis zum Ende).
 
 static var on := false
@@ -23,9 +24,24 @@ static func setup(parent: Node) -> Ads:
 	if not on:
 		return null
 	inst = Ads.new()
-	inst.source = Placeholder.new(inst)
+	if AdsGoogle.available():
+		inst.source = AdsGoogle.new()
+		inst.add_child(inst.source)
+	else:
+		inst.source = Placeholder.new(inst)
 	parent.add_child(inst)
 	return inst
+
+
+## Im Menü: Einwilligung abfragen und Werbung vorladen, aber neue Spieler erst einmal in Ruhe spielen lassen
+static func at_menu() -> void:
+	if on and inst and not Tutorial.active() and Save.max_level() >= AdRules.CONSENT_LEVEL:
+		inst.source.start()
+
+
+## Einstellungen: Zeile „Einwilligung für Werbung“ nötig?
+static func privacy_needed() -> bool:
+	return on and inst != null and inst.source.privacy_needed()
 
 
 ## Nach einem Kampf: Pflichtwerbung zeigen, wenn sie dran ist, danach (oder sofort) then
@@ -44,6 +60,7 @@ static func video(then: Callable) -> void:
 	if inst._busy:
 		return
 	if not inst.source.ready("video"):
+		inst.source.start()
 		then.call(false)
 		return
 	inst._busy = true
@@ -74,6 +91,15 @@ class Placeholder:
 
 	func _init(h: Node) -> void:
 		host = h
+
+	func start() -> void:
+		pass
+
+	func privacy_needed() -> bool:
+		return false
+
+	func open_privacy() -> void:
+		pass
 
 	func ready(_kind: String) -> bool:
 		return not offline
