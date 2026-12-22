@@ -55,11 +55,19 @@ def glas(an):
     k=mat('pk','d8fcff' if an else '2aa4ff',.3,0,5 if an else .8); h=mat('ph','00e0ff' if an else '14206e',.18,0,1.6 if an else .15,1)
     cyl(h,.95,1.0,(0,0,0),bev=.2); cyl(k,.975,.20,(0,0,0),bev=.07)
     for i in range(4): a=i*pi/2+pi/4; cyl(GK,.10,1.0,(0,.95*cos(a),.95*sin(a)),bev=.03,v=20)
-{'ring':ring,'gold':gold,'glas':lambda:glas(False),'glasan':lambda:glas(True)}[was]()
+def stecker():
+    # umschließt den Anschluss (links), Knickschutz zum Kabel (rechts)
+    cyl(NK,.85,2.6,(0,0,0),bev=.02)
+    cyl(GK,1.42,.80,(-.92,0,0),bev=.15); cyl(GT,1.30,1.0,(-.86,0,0),bev=.05)
+    for i in range(12): a=i*2*pi/12+.13; kug(LK,.105,(-.92,1.42*cos(a),1.42*sin(a)))
+    cyl(VK,1.27,.46,(-.16,0,0),bev=.15); cyl(LK,1.30,.11,(-.16,0,0),bev=.03)
+    cyl(GK,1.13,.24,(.22,0,0),bev=.09)
+    for x,r in ((.53,1.10),(.86,1.06),(1.19,1.02)): cyl(VK,r,.30,(x,0,0),bev=.11); cyl(LK,r+.02,.06,(x,0,0),bev=.02)
+{'stecker':stecker,'ring':ring,'gold':gold,'glas':lambda:glas(False),'glasan':lambda:glas(True)}[was]()
 E=bpy.data.objects.new('e',None); S.collection.objects.link(E)
 for o in list(S.objects):
     if o.type=='MESH': o.parent=E
-el=radians(32); cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; cam.ortho_scale=3.0; co=bpy.data.objects.new('c',cam); S.collection.objects.link(co)
+el=radians(32); cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; cam.ortho_scale=4.0 if was=='stecker' else 3.0; co=bpy.data.objects.new('c',cam); S.collection.objects.link(co)
 co.location=(0,-10*cos(el),10*sin(el)); co.rotation_euler=(pi/2-el,0,0); S.camera=co
 def licht(p,e,gr,h):
     l=bpy.data.lights.new('l','AREA'); l.energy=e; l.size=gr; l.color=lin(h)[:3]; o=bpy.data.objects.new('l',l); S.collection.objects.link(o); o.location=p; o.rotation_euler=(Vector((0,0,0))-Vector(p)).to_track_quat('-Z','Y').to_euler()
@@ -69,5 +77,5 @@ S.render.engine='CYCLES'; S.cycles.samples=SMP; S.cycles.use_denoising=False; S.
 
 S.render.film_transparent=True; S.view_settings.view_transform='Standard'; S.render.resolution_x=S.render.resolution_y=PX; S.render.image_settings.color_mode='RGBA'
 import os
-for i in range(18):
+for i in ((0,18) if was=='stecker' else range(18)):
     E.rotation_euler=(0,0,radians(i*10)); S.render.filepath=os.path.join(os.getcwd(),'kabel',f'{was}_{i:02d}.png'); bpy.ops.render.render(write_still=True)
