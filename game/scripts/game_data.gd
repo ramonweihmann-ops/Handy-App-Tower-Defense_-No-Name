@@ -630,10 +630,11 @@ static var HARD_BOSS_HP := 0.8
 ## (95 Leben statt etwa 30) und den Ausgleich world_hp_norm erst ab Level 51; „durchschnitt“ gewann 47 und 49 nie.
 ## 134, 135 am 21.12.2026 gesenkt (docs/BALANCE_LAUF_2026-12-20.md): „durchschnitt“ gewann 134 nie, „sparsam“ 135 auch
 ## mit vollem Rückenwind nicht.
+## 153, 154 am 22.12.2026 gesenkt: „sparsam“ gewann 154 auch mit vollem Rückenwind nicht (Welt 31 insgesamt zu stark).
 static var BOSS_TUNE := {24: 0.7, 25: 0.7, 30: 0.85, 35: 0.87, 40: 1.05, 44: 0.85, 45: 0.92,
 	46: 0.7, 47: 0.62, 48: 0.55, 49: 0.48, 50: 0.6,
 	55: 1.45, 60: 1.4, 65: 1.5, 70: 1.6, 75: 1.3, 80: 1.3, 85: 1.65, 90: 0.95, 95: 0.98, 105: 0.85,
-	110: 1.45, 115: 1.45, 120: 1.25, 125: 0.95, 130: 1.1, 134: 0.75, 135: 1.0, 140: 2.1, 145: 1.45, 148: 0.85, 150: 1.05, 155: 1.65}
+	110: 1.45, 115: 1.45, 120: 1.25, 125: 0.95, 130: 1.1, 134: 0.75, 135: 1.0, 140: 2.1, 145: 1.45, 148: 0.85, 150: 1.05, 153: 0.75, 154: 0.65, 155: 1.65}
 
 
 static func world_of(level: int) -> int:
@@ -741,7 +742,14 @@ static func enemy_name(kind: String, level: int, plural := false) -> String:
 	return prefix + n if prefix == "" else prefix + n.substr(0, 1).to_upper() + n.substr(1)
 
 
+## Challenge: Kiste des laufenden Kampfes (ChallengeData, 0 = keine). Bestimmt die Zahl der Wellen und Feature-Monster;
+## gesetzt in Battle.setup und dort bei jedem anderen Kampf wieder gelöscht.
+static var challenge := 0
+
+
 static func waves_in_level(level: int) -> int:
+	if challenge > 0:
+		return mini(int(ChallengeData.WAVES[challenge]), classic_waves(level))
 	if short_waves:
 		return mini(int(SW_WAVES[(level - 1) % LEVELS_PER_WORLD]), classic_waves(level))
 	return classic_waves(level)
@@ -917,7 +925,7 @@ static func wave_spawns(level: int, wave_: int) -> Array[String]:
 		var strong: bool = ENEMIES[feat]["tier"] == "stark"
 		var pool := heavy if strong else mid
 		if pool > 0 and wave >= (3 if strong else 2):
-			nf = 1
+			nf = mini(pool, 2) if challenge >= ChallengeData.MEDIUM else 1   # Challenge ab „mittel“: mehr davon
 			if strong:
 				heavy -= nf
 			else:

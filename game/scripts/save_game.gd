@@ -1868,6 +1868,75 @@ func mp_season_check(now := -1) -> Array:
 	return got
 
 
+# --- Modus Challenge (ChallengeData) ------------------------------------------------
+
+## Stand: geöffnete Kisten („Planet-Kiste“, z. B. „2-3“ = Eiswelt schwer) und Zahl der Kämpfe
+func chal() -> Dictionary:
+	if not data.get("challenge") is Dictionary:
+		data["challenge"] = {}
+	var c: Dictionary = data["challenge"]
+	if not c.get("done") is Array:
+		c["done"] = []
+	if not c.has("games"):
+		c["games"] = 0
+	return c
+
+
+func challenge_done(planet: int, tier: int) -> bool:
+	return (chal()["done"] as Array).has("%d-%d" % [planet, tier])
+
+
+func challenge_count() -> int:
+	return (chal()["done"] as Array).size()
+
+
+## Planet im Abenteuer geschafft (sein letztes Level gewonnen)?
+func _planet_done(planet: int) -> bool:
+	var lvl := ChallengeData.level_of(planet)
+	return test_mode or data["won_levels"].has("N%d" % lvl) or data["won_levels"].has("S%d" % lvl) or int(data["max_level"]) > lvl
+
+
+func challenge_unlocked() -> bool:
+	return _planet_done(1)
+
+
+## Warum diese Kiste noch zu ist (leer = spielbar): „mittel“ öffnet den nächsten Planeten, „schwer“ ist nie Pflicht
+func challenge_block(planet: int, tier: int) -> String:
+	if tier > ChallengeData.EASY:
+		if challenge_done(planet, tier - 1):
+			return ""
+		return L.t("Schaffe zuerst „%s“ auf diesem Planeten.") % L.t(ChallengeData.NAMES[tier - 1])
+	if not _planet_done(planet):
+		return L.t("Schaffe zuerst Level %d im Abenteuer.") % ChallengeData.level_of(planet)
+	if planet > 1 and not challenge_done(planet - 1, ChallengeData.MEDIUM):
+		return L.t("Schaffe zuerst „mittel“ auf dem Planeten davor: %s.") % L.t(ChallengeData.planet_name(planet - 1))
+	return ""
+
+
+## Planet, auf dem es weitergeht: der erste mit einer offenen Pflicht-Kiste (einfach, mittel), sonst 0
+func challenge_next() -> int:
+	for p in range(1, ChallengeData.PLANETS + 1):
+		for t in [ChallengeData.EASY, ChallengeData.MEDIUM]:
+			if not challenge_done(p, t) and challenge_block(p, t) == "":
+				return p
+	return 0
+
+
+## Sieg in einer Kiste: {"first": zum ersten Mal, "new": neu spielbare Kisten [[Planet, Kiste], …]}
+func challenge_win(planet: int, tier: int) -> Dictionary:
+	if challenge_done(planet, tier):
+		return {"first": false, "new": []}
+	(chal()["done"] as Array).append("%d-%d" % [planet, tier])
+	var fresh: Array = []
+	if tier < ChallengeData.HARD:
+		fresh.append([planet, tier + 1])
+	if tier == ChallengeData.MEDIUM and planet < ChallengeData.PLANETS and not challenge_done(planet + 1, ChallengeData.EASY) \
+			and challenge_block(planet + 1, ChallengeData.EASY) == "":
+		fresh.append([planet + 1, ChallengeData.EASY])
+	save_game()
+	return {"first": true, "new": fresh}
+
+
 # --- Modus Überleben (SurvivalData) ------------------------------------------------
 
 ## Stand im Modus Überleben: Bestzeit, freie Läufe heute, Sternensplitter, Werkstatt, Woche

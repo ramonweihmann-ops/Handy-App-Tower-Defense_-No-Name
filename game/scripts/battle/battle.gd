@@ -228,8 +228,10 @@ func apply_quality() -> void:
 
 # --- Ablauf ----------------------------------------------------------------
 
-func setup(level_: int, ammo_: AmmoStore) -> void:
+## challenge: Kiste der Challenge (ChallengeData.EASY … HARD), 0 = gewöhnlicher Kampf
+func setup(level_: int, ammo_: AmmoStore, challenge := 0) -> void:
 	clear()
+	GameData.challenge = challenge
 	test_wave = 0
 	test_god = false
 	test_rounds = 0
@@ -303,6 +305,7 @@ func setup_survival(level_: int, ammo_: AmmoStore, seed_: int) -> void:
 
 func clear() -> void:
 	running = false
+	GameData.challenge = 0   # setup() setzt es für eine Kiste neu; im Menü gelten die Wellen des Abenteuers
 	set_focus(null)
 	for e in enemies:
 		if is_instance_valid(e):
@@ -1090,8 +1093,8 @@ func pick_target() -> Enemy:
 	for e in enemies:
 		if not e.ready_as_target():
 			continue
-		# Köder zieht die Schüsse auf sich, solange er lebt; ein fliehender Dieb mit Munition ebenso
-		var is_bait := e.role() == "koeder" or e.is_fleeing()
+		# Köder zieht die Schüsse auf sich, solange er lockt (Enemy.is_luring); ein fliehender Dieb mit Munition ebenso
+		var is_bait := e.is_luring() or e.is_fleeing()
 		if is_bait and not bait:
 			bait = true
 			best = null

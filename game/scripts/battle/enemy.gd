@@ -82,6 +82,7 @@ var _hidden_t := 0.0         # unter der Erde, im Portal oder in der Phase: nich
 var _hide_kind := ""         # "dig", "portal", "phase"
 var _vis_mult := 1.0         # Größe des Modells (Samen, Abtauchen, Portal)
 var _dig_i := 0
+var _bait_t := 0.0           # so lange lockt der Köder schon (nur mit „bait_s“)
 var _role_cd := 0.0          # Takt der Rolle (Portal, Sprung, Wurf, Heilen, Schutz, Ring)
 var _role_n := 0
 var _blink_cd := 0.0         # Phase: Takt
@@ -202,6 +203,12 @@ func _apply_traits() -> void:
 
 func role() -> String:
 	return str(traits.get("role", ""))
+
+
+## Köder: zieht die Schüsse auf sich. Mit „bait_s“ nur so viele Sekunden, nachdem er zum ersten Mal zu treffen war;
+## danach hört er auf zu leuchten und die Helden schießen wieder auf den vordersten Gegner.
+func is_luring() -> bool:
+	return role() == "koeder" and (not traits.has("bait_s") or _bait_t < float(traits["bait_s"]))
 
 
 ## Innerer Rand der Brücke (Mitte bis Geländer); Gegner bleiben mit ihrer ganzen Breite davor
@@ -1179,12 +1186,17 @@ func _traits_tick(delta: float) -> bool:
 			if not attacking:
 				_role_cd -= delta
 				if _role_cd <= 0.0 and position.z < Battle.FENCE_Z - 2.0 - radius():
-					_role_cd = MonsterTraits.HOP_EVERY
+					_role_cd = float(traits.get("hop_every", MonsterTraits.HOP_EVERY))
 					MonsterTraits.note("sprung")
 					var to := position + Vector3(0, 0, MonsterTraits.HOP_DIST * battle.z_scale)
 					to.z = minf(to.z, Battle.FENCE_Z - (0.3 + radius()))
 					leap(to, MonsterTraits.HOP_T, 1.3)
 					return true
+		"koeder":
+			if traits.has("bait_s") and is_luring() and ready_as_target():
+				_bait_t += delta
+				if not is_luring():
+					glow = 0.0
 		"graeber":
 			_update_dig(delta)
 		"roller":

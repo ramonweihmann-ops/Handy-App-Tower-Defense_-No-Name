@@ -70,6 +70,13 @@ var _auto_no_boosters := false
 var _auto_pull_t := 0.0
 ## Balance-Labor: Spielerprofil für den automatischen Test (tests/balance_profiles.gd).
 var _profile := ""
+## Labor: --profil-level=N stellt das Spielerprofil auf den Stand vor Level N (0 = das gespielte Level), z. B. für die
+## Challenge mit Helden, die schon viel weiter sind
+var _profile_level := 0
+## Challenge (ChallengeData): Kiste des Kampfes, 0 = keine. Labor: --challenge=1|2|3 mit --level=Boss-Level des Planeten,
+## --challenge-hp=x ändert das Gegnerleben zusätzlich
+var challenge := 0
+var _challenge_hp_test := 1.0
 ## Labor (--werkstatt=): Stufe aller Werkstatt-Verbesserungen im Überleben, -1 = wie im Spielstand
 var _test_workshop := -1
 ## Nur für Tests mit Fenster: nach 8 Sekunden Kampf ein Bild speichern und beenden (--shot=pfad.png).
@@ -155,7 +162,7 @@ func _ready() -> void:
 		Save.data = Save.default_data()
 		if _profile != "":
 			Save.sim = true
-			load("res://tests/balance_profiles.gd").apply(Save, _profile, level)
+			load("res://tests/balance_profiles.gd").apply(Save, _profile, _profile_level if _profile_level > 0 else level)
 			if _squad != "":
 				Save.data["squad"] = Array(_squad.split(","))
 				# im Test stehen die genannten Champions bereit, auch wenn das Profil sie noch nicht hätte
@@ -344,6 +351,10 @@ func _parse_args() -> void:
 		elif arg == "--ueberlebencheck":
 			var uc2: Node = load("res://tests/survival_check.gd").new()
 			add_child.call_deferred(uc2)
+		elif arg == "--challengecheck":
+			var hc: Node = load("res://tests/challenge_check.gd").new()
+			hc.set("main", self)
+			add_child.call_deferred(hc)
 		elif arg == "--ligacheck":
 			var lc: Node = load("res://tests/league_check.gd").new()
 			add_child.call_deferred(lc)
@@ -575,6 +586,12 @@ func _parse_args() -> void:
 			MonsterTraits.off = arg.get_slice("=", 1).split(",")
 		elif arg.begins_with("--rueckenwind="):
 			_tailwind_test = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--challenge="):
+			challenge = clampi(int(arg.get_slice("=", 1)), 0, ChallengeData.HARD)
+		elif arg.begins_with("--challenge-hp="):
+			_challenge_hp_test = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--profil-level="):
+			_profile_level = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--profile="):
 			_profile = arg.get_slice("=", 1)
 		elif arg.begins_with("--karten-zeit="):
@@ -701,6 +718,7 @@ func _build_layout() -> void:
 	menu.test_requested.connect(start_test)
 	menu.mp_requested.connect(func(m: MpMatch) -> void: start_mp(0, m))
 	menu.survival_requested.connect(func() -> void: start_survival())
+	menu.challenge_requested.connect(start_challenge)
 	menu.quality_changed.connect(battle.apply_quality)
 
 	get_viewport().size_changed.connect(_fit_column)
@@ -1250,6 +1268,31 @@ func _process(delta: float) -> void:
 						menu.open_survival("rangliste" if what == "beste" else what)
 						if what == "beste":
 							(menu._boards[-1] as SurvivalBoard).list = "best"
+				elif parts.size() > 2 and parts[2].begins_with("challenge"):
+					# Modus Challenge fürs Bild, z. B. --menushot=bild.png,kampf,challenge (Liste), challenge:<Planet>:<Kiste>
+					# (Fenster der Kiste), challenge:kachel, challenge:sieg:<Planet>:<Kiste>, challenge:niederlage:<Planet>:<Kiste>;
+					# setzt einen Beispielstand: Abenteuer bis Level 34, sechs Kisten offen (ändert den Spielstand)
+					Save.data["max_level"] = 34
+					Save.chal()["done"] = ["1-1", "1-2", "1-3", "2-1", "2-2", "3-1"]
+					var cp := parts[2].split(":")
+					menu.show_tab(parts[1])
+					if cp.size() == 2 and cp[1] == "kachel":
+						menu.open_board("Spielmodi.dc.html")
+					elif cp.size() == 4:
+						var cinfo := {"won": cp[1] == "sieg", "planet": int(cp[2]), "tier": int(cp[3]), "wave": 5, "waves": 7,
+							"first": cp[1] == "sieg", "new": [], "rewards": [["gold", 520]]}
+						if cp[1] == "sieg":
+							cinfo["rewards"] = ChallengeData.rewards(int(cp[2]), int(cp[3]))
+							cinfo.merge(Save.challenge_win(int(cp[2]), int(cp[3])), true)
+							cinfo["first"] = true
+						menu.visible = false
+						_column.visible = true
+						_set_screen(ChallengeResult.new(cinfo))
+						return
+					else:
+						menu.open_challenge()
+						if cp.size() == 3:
+							(menu._boards[-1] as ChallengeBoard).picked = [int(cp[1]), int(cp[2])]
 				elif parts.size() > 2 and parts[2].begins_with("rad:"):
 					# Glücksrad fürs Bild mit festem Gewinn, z. B. --menushot=bild.png,kampf,rad:0[:abholen]
 					# (Eintrag aus MetaData.WHEEL; „abholen“ tippt danach ABHOLEN und zeigt die Erfolgsmeldung)
@@ -1472,6 +1515,14 @@ func start_survival(station := 0) -> void:
 	_start(station if station > 0 else SurvivalData.station_level(Save.max_level()), false, false, null, true)
 
 
+## Kiste der Challenge starten (ChallengeData): Boss-Level des Planeten mit eigenen Wellen und eigenem Gegnerleben
+func start_challenge(planet: int, tier: int) -> void:
+	if Save.challenge_block(planet, tier) != "":
+		return
+	test_run = {}
+	_start(ChallengeData.level_of(planet), false, false, null, false, tier)
+
+
 ## Multiplayer starten: Station nach dem Fortschritt im Abenteuer, drei Kommandanten als Gegner.
 ## found: schon gefundene Gegner (Gegnersuche); leer = neue würfeln
 func start_mp(station := 0, found: MpMatch = null) -> void:
@@ -1509,7 +1560,7 @@ func show_planet(n: int, then: Callable) -> void:
 	_set_screen(ps)
 
 
-func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv := false) -> void:
+func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv := false, tier := 0) -> void:
 	if multi or surv:
 		test_run = {}
 	# Abenteuer kostet Energie, der Mehrspieler Kampfzellen (eigene Ausdauer, seit Dezember 2026), Überleben erst die
@@ -1525,6 +1576,8 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 			return
 	mp = multi
 	survival = surv
+	if not _autotest:
+		challenge = tier   # im Labor bleibt es bei --challenge
 	mp_match = found
 	level = n
 	hard = hard_mode
@@ -1560,7 +1613,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 		battle.boss_bonus = Save.survival_effect("bossjaeger")
 		battle.second_wind = Save.survival_effect("atem")
 	else:
-		battle.setup(n, ammo)
+		battle.setup(n, ammo, challenge)
 	if not test_run.is_empty():
 		battle.test_wave = clampi(int(test_run["wave"]), 1, battle.total_waves)
 		battle.test_god = bool(test_run.get("god", false))
@@ -1570,10 +1623,12 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 		field = wish
 	_set_field(field)
 	battle.hp_scale = 1.5 if hard else 1.0
+	if challenge > 0:
+		battle.hp_scale = ChallengeData.hp(ChallengeData.planet_of(n), challenge) * _challenge_hp_test
 	# Rückenwind nach Niederlagen im selben Level (Save.tailwind, nur Abenteuer)
 	var tail := 0
 	_tail_note = ""
-	if not mp and not survival and test_run.is_empty():
+	if not mp and not survival and challenge == 0 and test_run.is_empty():
 		tail = _tailwind_test if _tailwind_test >= 0 else Save.tailwind(level, hard)
 		tail = clampi(tail, 0, Save.TAILWIND_MAX)
 		battle.hp_scale *= 1.0 - Save.TAILWIND_STEP * tail
@@ -1617,6 +1672,8 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	else:
 		if survival:
 			hud.show_banner("Überleben · Halte durch!")
+		elif challenge > 0:
+			hud.show_banner(L.t("Challenge · %s · %s") % [L.t(ChallengeData.planet_name(ChallengeData.planet_of(level))), L.t(ChallengeData.NAMES[challenge])])
 		else:
 			hud.show_banner("Multiplayer · Station %d" % level if mp else L.t("%d · %s") % [level, GameData.level_name(level)])
 			# Das Banner „Welle 1“ würde den Hinweis sofort überdecken: deshalb erst beim Start von Welle 1 zeigen
@@ -2241,6 +2298,9 @@ func _pause_info() -> Dictionary:
 		info["mode"] = "survival"
 		info["stage"] = SurvivalData.stage(battle.elapsed)
 		info["secs"] = battle.elapsed
+	elif challenge > 0:
+		info["mode"] = "challenge"
+		info["tier"] = challenge
 	else:
 		info["mode"] = "level"
 	return info
@@ -2253,6 +2313,8 @@ func _on_pause_choice(what: String) -> void:
 		"neu":
 			if not test_run.is_empty():
 				start_test(test_run)
+			elif challenge > 0:
+				_again_challenge()
 			else:
 				start_level(level, hard)
 		"menu":
@@ -2285,6 +2347,9 @@ func _on_level_won() -> void:
 	if _autotest:
 		_finish_autotest("win")
 		return
+	if challenge > 0:
+		_finish_challenge(true)
+		return
 	state = "result"
 	_apply_speed(1)
 	_show_result(true, _grant_rewards(true))
@@ -2307,6 +2372,9 @@ func _on_level_lost() -> void:
 		return
 	if _autotest:
 		_finish_autotest("lost")
+		return
+	if challenge > 0:
+		_finish_challenge(false)
 		return
 	state = "result"
 	_apply_speed(1)
@@ -2404,6 +2472,67 @@ func _finish_mp(out: bool) -> void:
 
 
 ## Überleben zu Ende (die Station ist gefallen): Zeit werten, Sternensplitter, Bestzeit und Woche, Ergebnis zeigen.
+## Kiste der Challenge zu Ende: Beim ersten Sieg springt sie auf (Inhalt ChallengeData.rewards), sonst gibt es nur Gold
+## wie nach einem Abenteuer-Kampf. Kein Rückenwind, kein Fortschritt im Abenteuer.
+func _finish_challenge(won: bool) -> void:
+	state = "result"
+	_apply_speed(1)
+	var planet := ChallengeData.planet_of(level)
+	var info := {"won": won, "planet": planet, "tier": challenge, "wave": battle.wave, "waves": battle.total_waves,
+		"first": false, "new": [], "rewards": []}
+	var c := Save.chal()
+	c["games"] = int(c["games"]) + 1
+	if won:
+		info.merge(Save.challenge_win(planet, challenge), true)
+		Save.track("wins")
+		Save.event_add(int(MetaData.EVENT_POINTS["win"]))
+		Save.add_pass_points(MetaData.PASS_WIN_POINTS + int(round(float(bonus.get("pass_bonus", 0.0)))))
+	if bool(info["first"]):
+		info["rewards"] = ChallengeData.rewards(planet, challenge)
+		for r in info["rewards"]:
+			match str(r[0]):
+				"cards":
+					_share_cards(int(r[1]))
+				"parts":
+					Save.add_booster_parts(int(r[1]))
+				_:
+					Save.add(str(r[0]), int(r[1]))
+	else:
+		var gold := int(round((battle.kills * 2 + (MetaData.win_gold(level) if won else MetaData.LOSS_GOLD)) * (1.0 + float(bonus.get("gold", 0.0)))))
+		Save.add("gold", gold)
+		info["rewards"] = [["gold", gold]]
+	Save.save_game()
+	Sfx.play("win" if won else "lose", 0.0)
+	hud.visible = false
+	var r := ChallengeResult.new(info)
+	r.again_pressed.connect(_again_challenge)
+	r.list_pressed.connect(func() -> void:
+		show_menu()
+		menu.open_challenge())
+	r.menu_pressed.connect(show_menu)
+	_set_screen(r)
+
+
+## Dieselbe Kiste noch einmal; reicht die Energie nicht, zurück in die Übersicht mit dem Fenster „Energie“
+func _again_challenge() -> void:
+	if Save.energy() >= MetaData.ENERGY_COST:
+		start_challenge(ChallengeData.planet_of(level), challenge)
+		return
+	show_menu()
+	menu.open_challenge()
+	menu.open_energy()
+
+
+## Heldenkarten der Kiste gleichmäßig auf die Champions des Kampfes verteilen
+func _share_cards(n: int) -> void:
+	var team := battle.heroes
+	if team.is_empty():
+		Save.add("cards", n)
+		return
+	for i in team.size():
+		Save.add_hero_cards(team[i].id, n / team.size() + (1 if i < n % team.size() else 0))
+
+
 func _finish_survival() -> void:
 	var secs := battle.elapsed
 	if _autotest:

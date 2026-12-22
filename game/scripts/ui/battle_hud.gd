@@ -168,6 +168,8 @@ func _update_title() -> void:
 		return
 	if _mp:
 		set_text("Schleim-Welt · Level 7", L.t("%s · Station %d") % [GameData.world_name(_level), _level])
+	elif GameData.challenge > 0:
+		set_text("Schleim-Welt · Level 7", L.t("%s · Challenge %s") % [L.t(ChallengeData.planet_name(ChallengeData.planet_of(_level))), L.t(ChallengeData.NAMES[GameData.challenge])])
 	else:
 		set_text("Schleim-Welt · Level 7", L.t("%s · Level %d") % [GameData.world_name(_level), _level])
 	set_text("Welle 3/7", L.t("Welle %d/%d") % [_wave, _total])

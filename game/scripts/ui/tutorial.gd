@@ -847,6 +847,7 @@ func _hud_booster(hud: BattleHud, i: int) -> MockView.MockButton:
 static func setup_stage(stage: String) -> void:
 	Save.test_mode = false
 	Save.data = Save.default_data()
+	Save.mark_daily(MainMenu.DAILY_OFFER_KEY)   # das Tagesangebot würde den Hinweis verdecken
 	if stage.begins_with("tipp-"):
 		_setup_tip(stage.trim_prefix("tipp-"))
 		return

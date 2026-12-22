@@ -8,6 +8,8 @@ signal play_requested(level: int, hard: bool)
 signal mp_requested(found: MpMatch)
 ## Modus Überleben: einen Lauf starten (bezahlt wird beim Start, main.gd)
 signal survival_requested
+## Kiste der Challenge starten (ChallengeBoard)
+signal challenge_requested(planet: int, tier: int)
 signal quality_changed
 ## Testkarte starten (nur Entwickler): {"level", "wave", "heroes", "god"}
 signal test_requested(cfg: Dictionary)
@@ -560,6 +562,13 @@ func mission_ready() -> bool:
 ## Modus Überleben: Start, Werkstatt oder Rangliste (scripts/ui/screens/survival_board.gd)
 func open_survival(view := "start") -> void:
 	var b := SurvivalBoard.new(self, view)
+	_boards.append(b)
+	add_child(b)
+
+
+## Modus Challenge: Planetenliste mit den Kisten (ChallengeBoard)
+func open_challenge() -> void:
+	var b := ChallengeBoard.new(self)
 	_boards.append(b)
 	add_child(b)
 

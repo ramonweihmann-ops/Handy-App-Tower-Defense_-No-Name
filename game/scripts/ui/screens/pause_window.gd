@@ -9,7 +9,7 @@ extends ComicWindow
 ## "weiter", "neu", "menu", "auswahl" oder "aufgeben"
 signal chosen(what: String)
 
-## Angaben zum Kampf: mode ("level", "survival", "test", "mp"), level, world, wave, waves; Überleben: stage, secs;
+## Angaben zum Kampf: mode ("level", "survival", "test", "mp", "challenge"), level, world, wave, waves; Challenge: tier; Überleben: stage, secs;
 ## Mehrspieler: place, left (Sekunden), wave
 var info := {}
 
@@ -34,6 +34,14 @@ func bind() -> void:
 			set_text("Frostnebel", "Überleben")
 			set_text("Level 12 · Welle 3 von 8", L.t("%s · %s") % ["Endphase" if st > SurvivalData.LAST_STAGE else L.t("Stufe %d") % st,
 				MpData.time_text(float(info.get("secs", 0.0)))])
+		"challenge":
+			var pl := ChallengeData.planet_of(int(info.get("level", 1)))
+			set_text_center("12", str(pl), 34.0)
+			set_text("Frostnebel", ChallengeData.planet_name(pl))
+			fit_text("Frostnebel", 230.0)
+			set_text("Level 12 · Welle 3 von 8", L.t("Challenge %s · Welle %d von %d") % [L.t(ChallengeData.NAMES[int(info.get("tier", 1))]),
+				int(info.get("wave", 1)), int(info.get("waves", 1))])
+			fit_text("Level 12 · Welle 3 von 8", 230.0)
 		_:
 			var lvl := int(info.get("level", 1))
 			set_text_center("12", str(lvl), 34.0)

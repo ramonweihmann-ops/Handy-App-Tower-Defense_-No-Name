@@ -35,6 +35,8 @@ var wut_name := ""
 var world := 0
 var _cd := FIRST
 var _wut := false
+## Ab diesem Anteil am Leben ist der Boss in Wut (Challenge „schwer“: von Anfang an)
+var _rage_at := 0.5
 var _next_wut := false
 var _brood_cd := 2.0
 var _armor_t := 0.0
@@ -76,6 +78,7 @@ func setup(boss_: Enemy, battle_: Battle, def: Dictionary, level: int) -> void:
 	main_name = str(def["main"][1])
 	wut_id = str(def["wut"][0])
 	wut_name = str(def["wut"][1])
+	_rage_at = 1.0 if GameData.challenge == ChallengeData.HARD else 0.5
 	if wut_id in ["spukheer", "spukchen"]:
 		battle.enemy_killed.connect(_on_killed)
 
@@ -110,7 +113,7 @@ func tick(delta: float) -> bool:
 		return false
 	if busy:
 		return true
-	if not _wut and boss.hp <= boss.max_hp * 0.5:
+	if not _wut and boss.hp <= boss.max_hp * _rage_at:
 		_wut = true
 		_enter_rage()
 	if own_brood():

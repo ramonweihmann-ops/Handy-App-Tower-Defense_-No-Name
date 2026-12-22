@@ -1,30 +1,34 @@
-# Modus „Challenge“ – Konzept (Entwurf 21.12.2026)
+# Modus „Challenge“ – Konzept (Entwurf 21.12.2026, eingebaut 22.12.2026)
+
+**Stand 22.12.2026:** Mockup und Talentsterne 3/6/9 sind vom Nutzer freigegeben, der Modus ist im Spiel
+(`game/scripts/challenge_data.gd`, `Save.challenge_*`, `ui/screens/challenge_board.gd`, `ui/challenge_result.gd`,
+`main.start_challenge`; Prüfung `--challengecheck`). Das Gegnerleben je Planet stimmt `scripts/challenge-lab.py` ab.
+Die Abschnitte 1 bis 6 beschreiben den gebauten Stand, Entscheidungen stehen in Abschnitt 7.
 
 Wunsch des Nutzers vom 21.12.2026: ein neuer Modus **Challenge** mit **drei Kisten pro Planet** (einfach, mittel,
-schwer). Belohnung sind Talentsterne, der weitere Inhalt ist noch offen. Erst wer auf einem Planeten mindestens **mittel** geschafft hat, schaltet beim
-nächsten Planeten **einfach** frei. Heute nur das Konzept; das Mockup für den Einbau folgt am 22.12.
+schwer). Belohnung sind Talentsterne und mehr. Erst wer auf einem Planeten mindestens **mittel** geschafft hat, schaltet beim
+nächsten Planeten **einfach** frei.
 
 Verwandt: `docs/TRUHENMODUS.md` (Entwurf 22.11., Stufen leicht/mittel/schwer, nie eingebaut). Die Challenge ersetzt
 diesen Entwurf als einfachere, planetengebundene Fassung; Ideen daraus sind unten übernommen und markiert.
-Offene Fragen an den Nutzer sind mit **❓** markiert.
 
 ---
 
 ## 1. Grundidee
 
-- Im Hauptmenü ein eigener Knopf **Challenge** (neben Abenteuer, Überleben, Mehrspieler) ❓
+- Einstieg ist die Karte **Challenge** im Fenster „Spielmodi“ (zwischen Multiplayer und Überleben).
 - Der Bildschirm zeigt die **16 Planeten** untereinander, jeder mit **drei Kisten**: Bronze = einfach,
   Silber = mittel, Gold = schwer.
 - Jede Kiste ist **ein Kampf** auf dem Schlachtfeld des Planeten, mit seinen Monstern, Feature-Monstern und dem
   Boss des Planeten am Ende.
-- Eine Kiste öffnet sich beim **ersten Sieg** und gibt ihre Belohnung einmal. Danach bleibt sie offen und kann zum
-  Üben erneut gespielt werden (kleine Wiederholungs-Belohnung ❓).
+- Eine Kiste öffnet sich beim **ersten Sieg** und gibt ihre Belohnung einmal. Danach bleibt sie offen und kann
+  erneut gespielt werden; dann gibt es nur Gold wie nach einem gewöhnlichen Sieg.
 
 ## 2. Freischaltung (Kette)
 
 | Kiste | wird spielbar, wenn … |
 |---|---|
-| Planet 1 einfach | der Planet im Abenteuer geschafft ist (Level 10 gewonnen) ❓ |
+| Planet 1 einfach | der Planet im Abenteuer geschafft ist (Level 10 gewonnen) |
 | mittel | einfach auf demselben Planeten geschafft |
 | schwer | mittel auf demselben Planeten geschafft |
 | Planet N+1 einfach | **mittel auf Planet N geschafft** und Planet N+1 im Abenteuer geschafft |
@@ -39,69 +43,63 @@ Offene Fragen an den Nutzer sind mit **❓** markiert.
 Die Gegner richten sich nach dem **Planeten**, nicht nach dem eigenen Fortschritt: So ist eine Kiste eine echte
 Herausforderung, die man später mit stärkeren Helden leichter schafft.
 
-| Kiste | Gegnerleben (Vorschlag) | Wellen | Besonderes |
+| Kiste | Wellen | Gegnerleben | Besonderes |
 |---|---|---|---|
-| einfach | wie das letzte Level des Planeten (z. B. Level 20 bei der Eiswelt) | 6 | – |
-| mittel | +25 % | 7 | Feature-Monster in jeder Welle |
-| schwer | +60 % | 8 | Boss mit Wutphase von Anfang an ❓ |
+| einfach | 6 | je Planet aus dem Labor (`ChallengeData.HP` × `TUNE`) | – |
+| mittel | 7 | höher als einfach | bis zu zwei Feature-Monster je Welle |
+| schwer | 8 | höher als der Boss des Planeten im Abenteuer | Boss mit Wutphase von Anfang an |
 
-Zielquoten für das Balance-Labor (erster Versuch, beim Erreichen des Planeten im Abenteuer):
+Vorgaben des Nutzers vom 22.12.2026, gemessen mit Helden, die gerade auf diesem Planeten sind:
 
-| Gruppe | einfach | mittel | schwer |
-|---|---|---|---|
-| Nichtzahler (`sparsam`) | ≥ 60 % | ≥ 33 % | darf meist scheitern |
-| Bezahler (`durchschnitt`) | ≥ 85 % | 55–75 % | 20–40 % |
-| Highpayer (`zahlend`) | 100 % | ≥ 85 % | 60–90 % |
+- **einfach:** gut schaffbar, auch für Nichtzahler.
+- **mittel:** für Nichtzahler beim zweiten oder dritten Versuch, nicht unbedingt beim ersten.
+- **schwer:** wirklich schwer. Auch Bezahler und Highpayer schaffen höchstens 40 bis 50 %; schwerer als das
+  Boss-Level, mit dem der Planet im Abenteuer endet.
+- **überlevelt:** Wer im Abenteuer schon auf Planet 8 ist und Planet 1 spielt, soll auch mittel und schwer schaffen.
 
-- Kein Rückenwind in der Challenge ❓ (Rückenwind gehört zum Abenteuer, damit dort niemand feststeckt).
+Zielwerte im Labor (erster Versuch): einfach 80 % und mittel 45 % für `sparsam`, schwer 37 % für `zahlend`.
+
+- Kein Rückenwind in der Challenge; er gehört zum Abenteuer, damit dort niemand feststeckt.
 - Alle spielen nach denselben sichtbaren Regeln. Das Spiel macht nichts heimlich schwerer für Nichtzahler
   (siehe `docs/TRUHENMODUS.md`, Abschnitt 3: Store-Regeln und EU-Recht).
 
 ## 4. Kosten je Versuch
 
-Vorschlag: **5 Energie** wie ein Abenteuer-Level ❓. Alternative aus dem Truhenmodus: eigene Schlüssel
-(2 am Tag gratis, +1 per Werbung).
+**5 Energie** wie ein Abenteuer-Level, keine neue Währung.
 
 ## 5. Belohnungen
 
-**Entschieden am 21.12.2026: Die Kisten geben Talentsterne.** Vereinbart war die Staffel 1, 2 und 3 Stück.
+**Entschieden am 22.12.2026: 3, 6 und 9 Talentsterne.** Einmalig beim ersten Sieg, L = letztes Level des Planeten:
 
-**Korrektur vom 22.12.2026:** Hier stand, Talentsterne gebe es in keinem Kampfmodus. Das war falsch. Jeder erste Sieg in
-einem Abenteuer-Level gibt **3 Talentsterne**, jeder weitere 1 (`_grant_rewards` in `game/scripts/main.gd`, normal und
-schwer getrennt). Dazu kommen Alchemielabor, Battle Pass, Event, Glücksrad und Shop. Mit 1/2/3 brächte die einfache
-Kiste also weniger als ein neues Level. **Neuer Vorschlag: 3, 6 und 10** (❓ Entscheidung des Nutzers offen, das
-Mockup zeigt beide Staffeln). Die übrigen Inhalte sind noch Vorschlag ❓:
+| Kiste | Talentsterne | Gold | Heldenkarten | dazu |
+|---|---|---|---|---|
+| einfach | 3 | 2 × Sieg-Gold (800 + 80 L) | 1 × Sieg-Karten | – |
+| mittel | 6 | 3 × | 2 × | 10 Booster-Teile |
+| schwer | 9 | 5 × | 3 × | 25 Edelsteine |
 
-| Kiste | Inhalt (Vorschlag) |
-|---|---|
-| Bronze (einfach) | Gold, Heldenkarten, Talentsterne (1 oder 3) |
-| Silber (mittel) | mehr Gold, Heldenkarten, Talentsterne (2 oder 6), Booster-Teile |
-| Gold (schwer) | viel Gold, Karten eines Wunsch-Champions, Talentsterne (3 oder 10), Edelsteine |
+- Die Karten gehen gleichmäßig an die Champions des Kampfes.
+- Zusammen 18 Talentsterne je Planet und 288 über alle 16 Planeten. Das Abenteuer gibt für die ersten Siege in
+  160 Leveln 480 (3 beim ersten Sieg, 1 bei jedem weiteren). Alle 12 Talente voll kosten 60 Sterne, ein Gebäude von
+  Stufe 5 auf 25 weitere 190.
 
-- Mit 1/2/3 sind das 6 Talentsterne je Planet und 96 über alle 16 Planeten, mit 3/6/10 sind es 19 und 304, jede Kiste
-  nur einmal. Das Abenteuer gibt für die ersten Siege in 160 Leveln 480.
-  Zum Vergleich: Alle 12 Talente voll kosten 60 Sterne, ein Gebäude von Stufe 5 auf 25 weitere 190. Die Sterne haben
-  also genug Verwendung, machen Spieler aber stärker: vor dem Einbau im Balance-Labor messen.
-- Alle drei Kisten eines Planeten geschafft: **Planeten-Abzeichen** am Planeten im Abenteuer ❓
-- Bei 16 Planeten × 3 Kisten gibt es zusammen 48 Kisten. Die Gesamtmenge stimmen wir mit `scripts/economy-sim.py` ab,
-  damit Heldenkarten und Talentsterne die Balance nicht kippen.
+## 6. Bildschirme
 
-## 6. Bildschirme für das Mockup (22.12.)
-
-Klickbares Mockup: <https://claude.ai/artifact/3qVZBkjqbE1SX4Ud1jCZPi> (privat). Es zeigt die Vorschläge aus Abschnitt 7:
-Einstieg als Karte in „Spielmodi“, spielbar ab Level 10, 5 Energie je Versuch, Belohnung nur einmal, kein Rückenwind.
+Freigegebenes Mockup: <https://claude.ai/artifact/3qVZBkjqbE1SX4Ud1jCZPi> (privat).
 
 1. **Challenge-Übersicht:** Planeten-Liste mit je drei Kisten (zu, spielbar, geschafft), Fortschritt „12 / 48“.
 2. **Kisten-Fenster:** Planet, Stufe, Gegner-Vorschau (Monster, Feature-Monster, Boss), Belohnung, Knopf „Starten“.
 3. **Sieg:** Kiste springt auf, Belohnung, Hinweis auf die nächste freigeschaltete Kiste.
 4. **Gesperrt:** Hinweis, was zuerst zu schaffen ist.
 
-## 7. Offene Fragen ❓
+## 7. Entscheidungen und Offenes
 
-1. Eigener Knopf im Hauptmenü oder als Teil des Abenteuers (Kisten direkt an den Planeten)?
-2. Freischaltung von Planet 1 einfach: nach Level 10 im Abenteuer?
-3. Kosten: Energie (5) oder eigene Schlüssel?
-4. ~~Talentsterne als Belohnung?~~ Ja (21.12.2026). Offen: die übrigen Inhalte der Kisten in Abschnitt 5.
-5. Wiederholen nach dem Sieg erlaubt, und mit welcher Belohnung?
-6. Rückenwind in der Challenge: nein (Vorschlag) oder ja?
-7. Soll „schwer“ eine eigene Rangliste (schnellster Sieg) bekommen? Das bräuchte den Server.
+| Frage | Stand |
+|---|---|
+| Einstieg | Karte im Fenster „Spielmodi“ (Mockup freigegeben 22.12.) |
+| Erste Kiste | nach Level 10 im Abenteuer |
+| Kosten | 5 Energie je Versuch |
+| Wiederholen | erlaubt, dann nur Gold |
+| Rückenwind | nein |
+| Planeten-Abzeichen für alle drei Kisten | nicht gebaut, Idee für später |
+| Rangliste für „schwer“ | nicht gebaut, bräuchte den Server |
+| „Was ist neu?“ und Hinweis auf die Challenge | Mockup vom 22.12., wartet auf Freigabe |
