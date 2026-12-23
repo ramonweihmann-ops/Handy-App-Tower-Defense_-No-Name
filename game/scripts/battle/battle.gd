@@ -600,6 +600,8 @@ func spawn_enemy(kind: String, pos := Vector3.INF, look_level := -1, swarm_membe
 		e.dps *= swarm_share
 		if swarm_member:
 			e.xp = 0
+	if mode == "level" and GameData.has_field(level) and not e.is_boss():
+		e.raise_field(GameData.field_rate(level))
 	if mode == "survival" and SurvivalData.stage(elapsed) >= SurvivalData.FAST_FROM_STAGE:
 		e.speed *= SurvivalData.FAST
 	enemies.append(e)

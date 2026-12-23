@@ -568,6 +568,13 @@ func _parse_args() -> void:
 			GameData.DPS_GROWTH = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--herog="):
 			MetaData.HERO_GROWTH = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--kraftfeld="):
+			var kf := arg.get_slice("=", 1).split_floats(",")
+			GameData.FIELD_FROM = int(kf[0])
+			if kf.size() > 3:
+				GameData.FIELD_RATE_FIXED = kf[1]
+				GameData.FIELD_BURST = kf[2] / kf[1]
+				GameData.FIELD_HP = kf[3]
 		elif arg.begins_with("--hpstep="):
 			GameData.HP_STEP = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--hpstep3="):

@@ -631,10 +631,18 @@ static var HARD_BOSS_HP := 0.8
 ## 134, 135 am 21.12.2026 gesenkt (docs/BALANCE_LAUF_2026-12-20.md): „durchschnitt“ gewann 134 nie, „sparsam“ 135 auch
 ## mit vollem Rückenwind nicht.
 ## 153, 154 am 22.12.2026 gesenkt: „sparsam“ gewann 154 auch mit vollem Rückenwind nicht (Welt 31 insgesamt zu stark).
-static var BOSS_TUNE := {24: 0.7, 25: 0.7, 30: 0.85, 35: 0.87, 40: 1.05, 44: 0.85, 45: 0.92,
-	46: 0.7, 47: 0.62, 48: 0.55, 49: 0.48, 50: 0.6,
-	55: 1.45, 60: 1.4, 65: 1.5, 70: 1.6, 75: 1.3, 80: 1.3, 85: 1.65, 90: 0.95, 95: 0.98, 105: 0.85,
-	110: 1.45, 115: 1.45, 120: 1.25, 125: 0.95, 130: 1.1, 134: 0.75, 135: 1.0, 140: 2.1, 145: 1.45, 148: 0.85, 150: 1.05, 153: 0.75, 154: 0.65, 155: 1.65}
+static var BOSS_TUNE := {24: 0.7, 25: 0.7, 30: 0.85,
+	31: 2.76, 32: 1.66, 33: 2.31, 34: 2.17, 35: 1.58, 36: 4.33, 37: 2.93, 38: 2.38, 39: 2.17, 40: 2.35, 41: 2.21, 42: 2.65,
+	43: 1.9, 44: 1.77, 45: 1.65, 46: 1.25, 47: 1.08, 48: 1.15, 49: 1.03, 50: 1.08, 51: 2.98, 52: 3.47, 53: 2.49, 54: 2.21,
+	55: 3.11, 56: 2.9, 57: 2.57, 58: 2.42, 59: 2.57, 60: 3, 61: 5.44, 62: 4.03, 63: 3.27, 64: 3.17, 65: 3.22, 66: 6.92,
+	67: 5.28, 68: 4.68, 69: 4.41, 70: 5.39, 71: 3.68, 72: 3.37, 73: 2.35, 74: 2.65, 75: 2.33, 76: 5.95, 77: 5.78, 78: 4.41,
+	79: 3.47, 80: 3.05, 81: 2.57, 82: 1.69, 83: 1.79, 84: 1.59, 85: 2.47, 86: 3.57, 87: 1.79, 88: 2.28, 89: 2.21, 90: 1.46,
+	91: 1.63, 92: 1.54, 93: 1.05, 94: 1.15, 95: 1.34, 96: 2.14, 97: 1.22, 98: 1.46, 99: 1.22, 100: 1.74, 101: 2.87, 102: 2.26,
+	103: 2.19, 104: 1.78, 105: 1.22, 106: 2.87, 107: 3.14, 108: 2.7, 109: 2.62, 110: 3.48, 111: 7.66, 112: 4.6, 113: 5.68, 114: 5.19,
+	115: 4.01, 116: 2.17, 117: 3.21, 118: 1.12, 119: 1.93, 120: 2.34, 121: 2.71, 122: 2.34, 123: 1.89, 124: 1.68, 125: 1.91, 126: 2.01,
+	127: 2.27, 128: 1.58, 129: 1.28, 130: 1.74, 131: 1.12, 132: 1.27, 133: 1.12, 134: 0.92, 135: 1.56, 136: 3.31, 137: 3.02, 138: 1.12,
+	139: 1.81, 140: 2.36, 141: 3.84, 142: 3.41, 143: 2.45, 144: 2.05, 145: 3.25, 146: 4.33, 147: 3.21, 148: 2.21, 149: 1.66, 150: 2.5,
+	151: 1.93, 152: 2.85, 153: 1.73, 154: 1.33, 155: 1.85, 156: 7.89, 157: 5.51, 158: 2.17, 159: 1.12, 160: 1.12}
 
 
 static func world_of(level: int) -> int:
@@ -806,6 +814,44 @@ const HARDEN_RAMP := 10
 static var HARDEN := 1.5
 
 
+## Level 11–30 ziehen langsam an (Vorgabe 22.12.2026: „ab Level 11 langsam anziehen, aber wirklich sehr langsam“): Faktor auf
+## das Leben der Gegner, nur im Abenteuer
+static var EARLY_TUNE := {
+	11: 1.05, 12: 1.1, 13: 1.15, 14: 1.2, 15: 1.25, 16: 1.3, 17: 1.35, 18: 1.4, 19: 1.45, 20: 1.5, 21: 1.75, 22: 2,
+	23: 2.25, 24: 2.5, 25: 2.75, 26: 3.05, 27: 3.35, 28: 3.65, 29: 3.95, 30: 4.2}
+
+
+## Kraftfeld (23.12.2026, docs/BALANCE_LAUF_2026-12-23.md): Ab Level 31 tragen alle Monster außer dem Boss ein Kraftfeld. Es
+## lässt höchstens FIELD_BURST × Rate ihres Lebens auf einmal und danach die Rate je Sekunde durch, der Rest prallt ab.
+## Dafür haben sie weniger Leben (FIELD_HP). Gilt für alle Spieler gleich. Labor: Mehr Leben allein traf zuerst die
+## Schwachen, der Vorsprung der Heldenstufen ist etwa vierfach. --kraftfeld=ab,rate,stoß,leben zum Abstimmen (ab 999 = aus)
+static var FIELD_FROM := 31
+static var FIELD_BURST := 1.54
+static var FIELD_HP := 0.4
+## Rate je Level aus dem Labor; FIELD_RATE_FIXED > 0 gilt stattdessen für alle Level (nur Labor)
+static var FIELD_RATE_FIXED := 0.0
+static var FIELD_RATES := {
+	31: 0.28, 32: 0.24, 33: 0.24, 34: 0.26, 35: 0.3, 36: 0.2, 37: 0.22, 38: 0.2, 39: 0.2, 40: 0.24, 41: 0.34, 42: 0.34,
+	43: 0.32, 44: 0.4, 45: 0.48, 46: 0.32, 47: 0.38, 48: 0.4, 49: 0.4, 50: 0.42, 51: 0.32, 52: 0.34, 53: 0.29, 54: 0.44,
+	55: 0.44, 56: 0.36, 57: 0.34, 58: 0.34, 59: 0.4, 60: 0.42, 61: 0.29, 62: 0.21, 63: 0.21, 64: 0.23, 65: 0.21, 66: 0.25,
+	67: 0.21, 68: 0.25, 69: 0.25, 70: 0.21, 71: 0.27, 72: 0.27, 73: 0.29, 74: 0.23, 75: 0.25, 76: 0.29, 77: 0.25, 78: 0.27,
+	79: 0.29, 80: 0.25, 81: 0.21, 82: 0.25, 83: 0.27, 84: 0.4, 85: 0.36, 86: 0.21, 87: 0.21, 88: 0.21, 89: 0.25, 90: 0.24,
+	91: 0.34, 92: 0.32, 93: 0.31, 94: 0.4, 95: 0.38, 96: 0.23, 97: 0.22, 98: 0.27, 99: 0.27, 100: 0.25, 101: 0.35, 102: 0.37,
+	103: 0.44, 104: 0.44, 105: 0.57, 106: 0.29, 107: 0.31, 108: 0.31, 109: 0.37, 110: 0.35, 111: 0.26, 112: 0.24, 113: 0.26, 114: 0.28,
+	115: 0.26, 116: 0.28, 117: 0.26, 118: 0.26, 119: 0.3, 120: 0.34, 121: 0.48, 122: 0.48, 123: 0.48, 124: 0.44, 125: 0.46, 126: 0.51,
+	127: 0.59, 128: 0.51, 129: 0.59, 130: 0.59, 131: 0.3, 132: 0.3, 133: 0.26, 134: 0.38, 135: 0.36, 136: 0.22, 137: 0.24, 138: 0.22,
+	139: 0.24, 140: 0.26, 141: 0.38, 142: 0.36, 143: 0.38, 144: 0.42, 145: 0.38, 146: 0.38, 147: 0.38, 148: 0.4, 149: 0.42, 150: 0.52,
+	151: 0.24, 152: 0.3, 153: 0.24, 154: 0.26, 155: 0.34, 156: 0.2, 157: 0.22, 158: 0.22, 159: 0.28, 160: 0.24}
+
+
+static func has_field(level: int) -> bool:
+	return level >= FIELD_FROM
+
+
+static func field_rate(level: int) -> float:
+	return FIELD_RATE_FIXED if FIELD_RATE_FIXED > 0.0 else float(FIELD_RATES.get(level, 0.3))
+
+
 static func harden(level: int) -> float:
 	var t := clampf(float(level - HARDEN_FROM + 1) / float(HARDEN_RAMP), 0.0, 1.0)
 	return 1.0 + (HARDEN - 1.0) * t
@@ -814,7 +860,7 @@ static func harden(level: int) -> float:
 ## Grundleben der Gegner in diesem Level (1 = Level 1). easy = false: ohne die entspannten Level 21–30
 ## (der Multiplayer ist auf die bisherige Kurve abgestimmt, mp_data.gd).
 static func level_hp(level: int, easy := true) -> float:
-	return _level_hp(level, easy) * (harden(level) * trait_ease(level) if easy else 1.0)
+	return _level_hp(level, easy) * (harden(level) * trait_ease(level) * float(EARLY_TUNE.get(level, 1.0)) if easy else 1.0)
 
 
 ## Ausgleich für die Monster-Eigenschaften und Boss-Fähigkeiten (Paket 2, 17.12.2026): ab Welt 7 haben die Monster
@@ -876,6 +922,8 @@ static func dps_mult(level: int, easy := true) -> float:
 static func hp_mult(level: int, wave: int) -> float:
 	var per_wave := WAVE_GROWTH_EASY if level >= PHASE2_FROM and level <= EASY_TO else 0.04
 	var hp := level_hp(level) * (1.0 + per_wave * (source_wave(level, wave) - 1))
+	if has_field(level):
+		hp *= FIELD_HP
 	if short_waves:
 		hp *= (SW_BOSS_HP if is_boss_level(level) else SW_HP) * float(SW_TUNE.get(level, 1.0))
 	return hp

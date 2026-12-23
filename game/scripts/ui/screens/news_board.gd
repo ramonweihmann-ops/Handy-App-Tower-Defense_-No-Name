@@ -17,7 +17,9 @@ const ENTRIES := [
 	]],
 	["Angepasst", Color("#7fd3ff"), "rgb(6, 38, 60)", [
 		["bild", "Doppelt so viele Heldenkarten", "Nach jedem Sieg im Abenteuer.", "res://ui/icons/cards.webp"],
+		["text", "Prime-Karte", "Bringt jetzt 50 % mehr Gold und Heldenkarten aus jedem Kampf.", ""],
 		["text", "Rückenwind", "Nach einer Niederlage werden die Gegner in diesem Level etwas schwächer.", ""],
+		["text", "Kraftfelder", "Ab Level 31 schützt ein Kraftfeld die Monster. Es lässt pro Sekunde nur einen Teil des Schadens durch. Bosse haben keins.", ""],
 		["text", "Balancing", "Das Balancing der Helden wurde auf den späteren Planetenebenen angepasst.", ""],
 		["text", "Heldenstufe", "Du siehst jetzt auch im Kampf, welche Stufe deine Helden haben.", ""],
 	]],
