@@ -61,7 +61,13 @@ static func apply(save: Node, profile: String, level: int) -> void:
 	# Endung „+prime“ (z. B. „durchschnitt+prime“): derselbe Spielstand, dazu die Prime-Karte (4 statt 3 Karten zur Wahl)
 	var with_prime := profile.ends_with("+prime")
 	profile = profile.trim_suffix("+prime")
+	# Endungen „+<Held>“ (z. B. „kaeufer+lilli“): derselbe Spielstand, dazu diese gekauften Champions
+	var bought := profile.split("+")
+	profile = bought[0]
 	_apply(save, profile, level)
+	for i in range(1, bought.size()):
+		assert(GameData.HERO_IDS.has(bought[i]))
+		save.data["unlocked"].append(bought[i])
 	if with_prime:
 		save.data["prime"] = true
 	var done := level - 1
