@@ -32,6 +32,10 @@ i = s.index("[preset.2]")
 head, play = s[:i], s[i:]
 play, n = re.subn(r'package/unique_name=".*?"', 'package/unique_name="%s"' % sys.argv[1], play)
 assert n == 1, "App-Kennung in der Vorgabe „Android Play“ nicht gefunden"
+if sys.argv[1].endswith(".werbetest"):
+    # Test-App neben dem richtigen Spiel: eigener Name, damit man beide unterscheiden kann
+    play, n = re.subn(r'package/name=".*?"', 'package/name="Werbetest"', play)
+    assert n == 1, "App-Name in der Vorgabe „Android Play“ nicht gefunden"
 open(p, "w", encoding="utf-8").write(head + play)
 PY
 fi

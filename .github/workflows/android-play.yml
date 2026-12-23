@@ -23,6 +23,8 @@ on:
         required: false
         type: boolean
         default: false
+      # Mit Werbung und app_id „com.wormholeheroes.game.werbetest“ liegt zusätzlich eine APK „werbetest-apk“ am Lauf:
+      # eine eigene App „Werbetest“, die neben dem richtigen Spiel installiert wird.
 
 permissions:
   contents: read
@@ -131,5 +133,29 @@ jobs:
         with:
           name: ${{ steps.key.outputs.art }}
           path: ${{ steps.build.outputs.AAB_FILE }}
+          retention-days: 14
+          compression-level: 0
+
+      - name: Test-App als APK (nur mit Werbung und eigener Kennung .werbetest)
+        id: testapk
+        if: inputs.werbung && endsWith(inputs.app_id, '.werbetest')
+        run: |
+          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --mode=universal \
+            --bundle="${{ steps.build.outputs.AAB_FILE }}" --output="$RUNNER_TEMP/test.apks" \
+            --ks=android/pilot-test.keystore --ks-key-alias=pilot --ks-pass=pass:android --key-pass=pass:android
+          mkdir -p build/werbetest
+          unzip -p "$RUNNER_TEMP/test.apks" universal.apk > build/werbetest/werbetest.apk
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$BT/apksigner" verify build/werbetest/werbetest.apk && echo "ok: APK signiert"
+          "$BT/aapt2" dump badging build/werbetest/werbetest.apk | grep -E "^package|^application-label:"
+          "$BT/aapt2" dump badging build/werbetest/werbetest.apk | grep -q "^package: name='${{ inputs.app_id }}'"
+
+      - name: Test-App am Lauf ablegen
+        if: steps.testapk.outcome == 'success'
+        uses: actions/upload-artifact@v6
+        with:
+          name: werbetest-apk
+          path: build/werbetest/werbetest.apk
+          if-no-files-found: error
           retention-days: 14
           compression-level: 0

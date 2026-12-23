@@ -37,12 +37,14 @@ Geschenkte Käufe der Testphase schalten die Pflichtwerbung ebenfalls ab, aber n
   beim Öffnen des Projekts selbst Dateien nachlädt.
 - Bau mit Werbung: GitHub Actions „Android-Play“ mit Haken „Mit Werbung“ (oder `ADS_LIB=1 scripts/build-play.sh`). Ohne
   den Haken prüft `scripts/check-play-build.sh`, dass nichts von Googles Werbung enthalten ist.
+- Test auf dem Handy: denselben Bau mit `app_id` = `com.wormholeheroes.game.werbetest` starten. Am Lauf liegt dann
+  „werbetest-apk“: eine eigene App „Werbetest“, die neben dem richtigen Spiel installiert wird und nichts daran ändert.
 - Prüfung: `--werbungcheck` (in `scripts/test.sh`). Bilder: `--werbung --menushot=bild.png,niederlage|werbung|werbung:anzeige|energie`.
 
 ## Noch offen
 
-1. Erster Bau mit Werbung auf GitHub. Hier im Arbeitsbereich ist Googles Paketserver gesperrt, deshalb ist bisher nur der
-   Ablauf im Spiel geprüft (`--werbungcheck` mit nachgebauter Bibliothek), nicht der Android-Bau.
+1. ~~Erster Bau mit Werbung auf GitHub.~~ Erledigt am 23.12.2026: Der Bau klappt, Googles Bibliothek ist vollständig
+   enthalten (135 MB statt 129 MB).
 2. Googles Testanzeigen und das Einwilligungsfenster auf einem echten Handy prüfen.
 3. Erst zum Einschalten: `OWN_LIVE` in `ads_google.gd` auf `true`. Die eigenen Kennungen sind eingetragen (22.12.), bis
    dahin lädt das Spiel nur Googles Testanzeigen.
