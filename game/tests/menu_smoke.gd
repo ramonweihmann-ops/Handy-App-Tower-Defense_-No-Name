@@ -722,6 +722,31 @@ func _check_dev_tools(m: MainMenu) -> void:
 	if up._last_check != last:
 		bad.append("Updater fragt in der Play-Ausgabe ab")
 	up.enabled = true
+	# Hinweis auf eine neue Version: erscheint im Menü, eine ältere Antwort blendet ihn nicht aus, und wer aus dem
+	# Hintergrund ins Menü zurückkommt, bekommt eine frische Abfrage
+	var had := up.latest
+	var code_was := up.current_code
+	up.current_code = 100
+	up.latest = {}
+	up.store = true
+	m._banner.visible = false
+	up._found({"code": 100, "name": "1.0.6"})
+	if m._banner.visible:
+		bad.append("Update-Hinweis ohne neue Version")
+	up._found({"code": 200, "name": "1.0.7"})
+	up._found({"code": 100, "name": "1.0.6"})
+	if not m._banner.visible or not up.has_update() or not m._banner_label.text.contains("1.0.7"):
+		bad.append("Update-Hinweis fehlt oder wird von einer älteren Antwort verdrängt")
+	up.latest = {}
+	up._last_check = -1000.0
+	m.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	if up._last_check < 0.0:
+		bad.append("Keine Abfrage nach neuer Version beim Zurückkehren ins Menü")
+	up._check_req.cancel_request()
+	m._banner.visible = false
+	up.store = false
+	up.latest = had
+	up.current_code = code_was
 	Save.dev_tools = was
 	Save.no_write = nw
 	print("SMOKE testwerkzeuge versteckt, versteckter Schalter, Play-Ausgabe ohne Updater: fehler ", bad)

@@ -137,6 +137,13 @@ func _fit() -> void:
 		_banner.offset_bottom = top
 
 
+## Zurück aus dem Hintergrund: nach einer neuen Version sehen, sonst erführe davon nicht, wer das Spiel nie schließt.
+## Nur im Menü, damit Googles Update-Fenster nie in einen Kampf platzt.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and updater and is_visible_in_tree():
+		updater.check()
+
+
 func refresh() -> void:
 	selected_level = clampi(selected_level, 1, Save.max_level())
 	_refresh_top()
