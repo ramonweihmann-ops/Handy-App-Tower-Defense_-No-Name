@@ -2,6 +2,9 @@
 
 Abgestimmt im Mockup „Monster-Baukasten je Planet“ (Kommentarrunde 16.12.2026).
 
+**Kraftfeld (23.12.2026):** Ab Level 31 tragen alle Monster außer dem Boss ein Kraftfeld, das den Schaden je Sekunde begrenzt
+(`GameData.FIELD_*`, `docs/BALANCE_LAUF_2026-12-23.md`).
+
 **Im Spiel (Abenteuer):** Monster-Eigenschaften aller Welten 1–32 (`monster_traits.gd`, geprüft mit
 `tests/baukasten_check.gd`) und die Boss-Fähigkeiten aller Welten 1–32 (`boss_skills.gd`, geprüft mit
 `tests/boss_check.gd`: jeder Boss benutzt Haupt- und Wut-Fähigkeit, beide müssen wirken). Noch offen: Wüste

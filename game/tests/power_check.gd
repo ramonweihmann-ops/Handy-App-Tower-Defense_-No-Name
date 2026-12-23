@@ -38,6 +38,7 @@ func _check(ok: bool, msg: String) -> void:
 ## Kampfkraft eines Profils auf einer Station
 static func profile_power(profile: String, station: int) -> int:
 	Save.data = Save.default_data()
+	Profiles.mp_stand = true
 	Profiles.apply(Save, profile, station)
 	return Save.power()
 
@@ -45,6 +46,7 @@ static func profile_power(profile: String, station: int) -> int:
 func _run() -> void:
 	# 1. Aufwertungen heben die Kampfkraft
 	Save.data = Save.default_data()
+	Profiles.mp_stand = true
 	Profiles.apply(Save, "durchschnitt", 12)
 	var base := Save.power()
 	var id: String = Save.squad()[0]

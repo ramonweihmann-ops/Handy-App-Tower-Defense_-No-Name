@@ -6,6 +6,7 @@ func _initialize() -> void:
 	var runs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/mp_runs.json"))
 	var save: Node = root.get_node("Save")
 	var profiles: GDScript = load("res://tests/balance_profiles.gd")
+	profiles.set("mp_stand", true)
 	save.sim = true
 	save.test_mode = false
 	save.no_write = true
