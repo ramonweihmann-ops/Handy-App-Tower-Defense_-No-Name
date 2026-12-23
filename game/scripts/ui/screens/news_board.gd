@@ -13,6 +13,7 @@ const ENTRIES := [
 		["gross", "Challenge", "Drei Kisten auf jedem Planeten, mit bis zu 9 Talentsternen. Ab Level 10.", ""],
 		["monster", "Fünf besondere Monster", "Vom Schneeball-Roller bis zur Skarabäus-Königin.", ""],
 		["bild", "Neue Plasma-Anzeige", "Die Batterie zeigt deinen Vorrat. Die Zahl am Kabel zeigt, wie viel Plasma pro Sekunde dazukommt oder fehlt.", "res://ui/icons/plasma.webp"],
+		["bild", "Alles einsammeln, alles sehen", "Sammelst du in der Basis alles auf einmal ein, zeigt ein Fenster, was jedes Gebäude geliefert hat.", "res://ui/icons/gold.webp"],
 		["ziel", "Ziel markieren", "Tippe im Kampf auf einen Gegner, dann schießen alle Helden zuerst auf ihn.", ""],
 	]],
 	["Angepasst", Color("#7fd3ff"), "rgb(6, 38, 60)", [

@@ -89,7 +89,7 @@ var _shot_series_dt := 0.05
 var _shot_series_i := 0
 var _shot_series_next := 0.0
 var _boost_override: Array[String] = []
-## Nur für Tests mit Fenster: Menübild speichern (--menushot=pfad.png[,reiter[,lager-voll|held:<id>|bau:<id>[:leer]|unterreiter]]
+## Nur für Tests mit Fenster: Menübild speichern (--menushot=pfad.png[,reiter[,lager-voll|eingesammelt:<n>|held:<id>|bau:<id>[:leer]|unterreiter]]
 ## oder ,erfolg:<id>) und beenden.
 var _menu_shot := ""
 var _squad := ""
@@ -1165,6 +1165,12 @@ func _process(delta: float) -> void:
 						if not BaseData.by_champion(bid):
 							Save.base()[bid] = {"level": 2, "stock": 999.0, "time": Time.get_unix_time_from_system()}
 					menu.show_tab(parts[1])
+				elif parts.size() > 2 and parts[2].begins_with("eingesammelt"):
+					# Fenster „Alles eingesammelt!“ mit den ersten n Gebäuden des Mockups (eingesammelt:1, :4, :8)
+					menu.show_tab(parts[1])
+					var demo := [["01", "gold", 960], ["03", "cards", 12], ["05", "energy", 6], ["13", "gems", 3],
+						["07", "gold", 1440], ["25", "gold", 2400], ["26", "cards", 22], ["16", "stars", 1]]
+					menu.open_collected(demo.slice(0, maxi(1, parts[2].get_slice(":", 1).to_int())))
 				elif parts.size() > 2 and parts[2] == "munition-beispiel":
 					# Beispielstand wie im Mockup: drei Zustände (kaufbar, zu teuer, MAX), 662 Gold
 					Save.data["ammo_up"] = {"rate": 6, "cap": 4, "start": 10, "lever": 3, "count": 0, "gate": 0}

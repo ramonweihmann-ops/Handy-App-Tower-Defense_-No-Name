@@ -526,6 +526,13 @@ func open_news() -> void:
 	add_child(b)
 
 
+## Fenster „Alles eingesammelt!“ im Basislager (CollectBoard); got = je Gebäude [Kennung, Sorte, Menge]
+func open_collected(got: Array) -> void:
+	var b := CollectBoard.new(self, got)
+	_boards.append(b)
+	add_child(b)
+
+
 ## Einmal je Update beim ersten Öffnen des Menüs; nicht während der Führung für neue Spieler (dann danach)
 func maybe_show_news() -> bool:
 	if not Tutorial.enabled or not _boards.is_empty() or Tutorial.active() or str(Save.data.get("news_seen", "")) == NewsBoard.ID:
