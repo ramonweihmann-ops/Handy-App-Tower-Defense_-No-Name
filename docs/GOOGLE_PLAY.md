@@ -67,6 +67,9 @@ ins Leere). Inhalt: `{"code": <Versionscode des Bundles>, "name": "1.0.x", "note
   Boss-Fähigkeiten, Monster-Eigenschaften, Kinderbosse, Sprachwahl (Englisch als Vorschau). `play.json` eingetragen.
   Der Pilot-Bau hatte `play.json` bis dahin bei jedem Lauf mitgelöscht (`scripts/build-android.sh`), seit 18.12. bleibt
   die Datei stehen.
+- **Update 1.0.6 im Alpha-Test verfügbar seit 23.12.2026** (Code 513658, Stand der Pilot-Version 0.10.72): Challenge,
+  fünf besondere Monster, neue Balance mit Kraftfeldern ab Level 31, Plasma-Anzeige, Zielmarkierung, Prime-Bonus,
+  Fenster „Alles eingesammelt!“. Ohne Werbung. `play.json` eingetragen.
 
 ## Offen
 
