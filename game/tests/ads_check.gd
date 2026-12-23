@@ -23,6 +23,7 @@ func _ready() -> void:
 	_rules()
 	await _forced()
 	await _videos()
+	await _age()
 	await _google()
 	Ads.Placeholder.offline = false
 	Save.data = saved_data
@@ -37,8 +38,10 @@ func _check(ok: bool, msg: String) -> void:
 		print("WERBUNGCHECK FEHLER: ", msg)
 
 
-func _fresh() -> void:
+func _fresh(age := "ab18") -> void:
 	Save.data = Save.default_data()
+	if age != "":
+		AdRules.set_age(age)
 
 
 func _rules() -> void:
@@ -176,6 +179,88 @@ func _videos() -> void:
 	r.queue_free()
 
 
+func _ask_board() -> AgeBoard:
+	var b := Ads.inst._ask
+	return b if is_instance_valid(b) and not b.get_parent().is_queued_for_deletion() else null
+
+
+## Knopf der Altersfrage wirklich antippen (0 = unter 18, 1 = ab 18)
+func _tap_age(i: int, early := false) -> void:
+	var b := _ask_board()
+	if b == null:
+		return
+	while early == false and b.t < AgeBoard.LOCK:
+		await get_tree().process_frame
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = b.off + (b._hits[i][0] as Rect2).get_center() * b.s
+		b._gui_input(e)
+
+
+## Pips Altersfrage: einmal im Menü ab Level 5, nie über einem anderen Fenster, vor dem ersten Video, änderbar
+func _age() -> void:
+	var menu: MainMenu = main.get("menu")
+	menu.close_all_boards()
+	_fresh("")
+	Ads.at_menu(menu)
+	_check(_ask_board() == null, "Altersfrage schon vor Level 5")
+	Save.data["max_level"] = 5
+	_check(Save.max_level() == 5, "Level 5 lässt sich nicht nachstellen")
+	menu.open_energy()
+	Ads.at_menu(menu)
+	_check(_ask_board() == null, "Altersfrage über einem offenen Fenster")
+	Ads.at_menu(menu)
+	menu.close_all_boards()
+	_check(is_instance_valid(menu._success), "Feier der Gratis-Karte fehlt")
+	await _wait(0.6)
+	_check(_ask_board() == null, "Altersfrage platzt in eine Belohnungsfeier")
+	while is_instance_valid(menu._success) and not menu._success.is_queued_for_deletion():
+		menu._success.done.emit()
+	await _wait(0.6)
+	_check(_ask_board() != null, "Altersfrage kommt nicht, sobald das Fenster zu ist")
+	Ads.at_menu(menu)
+	_check(_ask_board() != null and Ads.inst.find_children("*", "AgeBoard", true, false).size() == 1, "Altersfrage fehlt oder doppelt")
+	await _frames()
+	_tap_age(1, true)
+	_check(AdRules.age() == "", "Antwort durch einen zu schnellen Tipp")
+	AdRules.count_fight(30)
+	var n := [0]
+	Ads.after_fight(30, true, func() -> void: n[0] += 1)
+	_check(n[0] == 1 and _window() == null, "Pflichtwerbung ohne Altersangabe")
+	await _tap_age(0)
+	_check(AdRules.age() == "unter18" and AdRules.is_minor() and _ask_board() == null, "Antwort „unter 18“ nicht gespeichert")
+	await get_tree().process_frame
+	Ads.at_menu(menu)
+	_check(_ask_board() == null, "Altersfrage kommt noch einmal")
+	# ändern in den Einstellungen
+	menu.open_settings()
+	await get_tree().process_frame
+	var set_ := menu._boards[-1] as SettingsBoard
+	# mehrere Zeilen an derselben Stelle: der Rahmen darf keine Lücke haben und nicht über die Seite ragen
+	set_._add_row("Probe", Callable())
+	var rows: Array = set_._bg_rows.rows.duplicate()
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for i in range(1, rows.size()):
+		_check(absf(float(rows[i][0]) - float(rows[i - 1][1])) < 0.1, "Lücke im Rahmen der Einstellungen bei %.1f" % rows[i][0])
+	_check(set_.to_screen(Vector2(0, rows[0][0] + ComicWindow.SHADOW_TOP)).y > -1.0 and set_.to_screen(Vector2(0, rows[-1][1] - ComicWindow.SHADOW_BOTTOM)).y < set_.size.y + 1.0, "Einstellungen ragen über den Bildschirm")
+	_check(set_._age_row != null and set_._age_row.value == "unter 18", "Zeile „Altersangabe“ fehlt")
+	set_._age_row.pressed.emit()
+	await _tap_age(1)
+	_check(AdRules.age() == "ab18" and set_._age_row.value == "18 oder älter", "Altersangabe lässt sich nicht ändern")
+	menu.close_all_boards()
+	# freiwilliges Video ohne Angabe: erst die Frage, dann läuft es weiter
+	_fresh("")
+	var out := []
+	Ads.video(func(ok: bool) -> void: out.append(ok))
+	_check(_ask_board() != null and _window() == null, "Video ohne Altersfrage")
+	await _tap_age(0)
+	await _finish_video()
+	_check(out == [true], "nach der Altersfrage kein Video: %s" % [out])
+	_fresh()
+
+
 ## Nachbau der Android-Bibliothek: gleiche Namen, Meldungen und Aufrufe wie poing-godot-admob 5.1.0
 class FakePlugin:
 	extends RefCounted
@@ -199,15 +284,18 @@ class FakePlugin:
 	static var calls: Array = []
 	static var status := 0
 	static var privacy := 0
+	static var minor := []   # mit welcher Altersangabe Google gefragt und eingestellt wurde
 	var ids := 0
 
 	func initialize() -> void:
 		calls.append("initialize")
-	func set_request_configuration(_c: Dictionary, _ids: PackedStringArray) -> void:
+	func set_request_configuration(c: Dictionary, _ids: PackedStringArray) -> void:
+		minor.append(int(c["tag_for_under_age_of_consent"]))
 		calls.append("config")
 	func set_app_muted(_m: bool) -> void:
 		pass
-	func update(_c: Dictionary) -> void:
+	func update(c: Dictionary) -> void:
+		minor.append(c["tag_for_under_age_of_consent"])
 		calls.append("update")
 	func get_consent_status() -> int:
 		return status
@@ -258,6 +346,10 @@ func _google() -> void:
 	var full: FakePlugin = parts["PoingGodotAdMobInterstitialAd"]
 	var video: FakePlugin = parts["PoingGodotAdMobRewardedAd"]
 	_check(FakePlugin.calls.is_empty() and not g.ready("pflicht"), "Google wird vor der Einwilligung angesprochen")
+	_fresh("")
+	g.start()
+	_check(FakePlugin.calls.is_empty() and g.state == AdsGoogle.OFF, "Google wird vor der Altersfrage angesprochen")
+	_fresh()
 	# kein Netz bei der Einwilligung: keine Werbung, später neuer Versuch
 	g.start()
 	g.start()
@@ -331,7 +423,53 @@ func _google() -> void:
 	g.max_age_ms = 0
 	OS.delay_msec(5)
 	_check(not g.ready("pflicht") and _called("destroy:3") and _called("load:1033173712:4"), "verfallene Anzeige wird noch gezeigt")
+	# Rückkehr ins Spiel und Menü: fast verfallene Anzeige gegen eine frische tauschen, frische behalten
+	FakePlugin.calls.clear()
+	full.on_interstitial_ad_loaded.emit(4)
+	await _frames()
+	OS.delay_msec(5)
+	g.notification(NOTIFICATION_APPLICATION_RESUMED)
+	_check(_called("destroy:4") and _called("load:1033173712:5"), "verfallene Anzeige nach der Rückkehr nicht erneuert")
+	g.max_age_ms = 55 * 60 * 1000
+	full.on_interstitial_ad_loaded.emit(5)
+	await _frames()
+	g.start()
+	_check(g.ready("pflicht") and FakePlugin.calls.is_empty(), "frische Anzeige verworfen: %s" % [FakePlugin.calls])
+	# nach einem Fehlschlag: im Menü früh neu laden, aber nicht sofort; die alte Wartezeit lädt nicht noch einmal
+	full.on_interstitial_ad_failed_to_load.emit(5, {})
+	await _frames()
+	g.start()
+	_check(FakePlugin.calls.is_empty(), "sofort nach dem Fehlschlag neu geladen")
+	g.retry_early_ms = 0
+	OS.delay_msec(5)
+	g.start()
+	g.start()
+	_check(_called("load:1033173712:6") and FakePlugin.calls.is_empty(), "nach dem Fehlschlag im Menü nicht genau einmal geladen: %s" % [FakePlugin.calls])
+	await _wait(AdsGoogle.RETRY[1] + 1.0)
+	_check(FakePlugin.calls.is_empty(), "alte Wartezeit lädt noch einmal")
 	g.open_privacy()
 	_check(_called("privacy"), "Einwilligung lässt sich nicht ändern")
+	# Altersangabe: ab 18 ohne Kennzeichnung; geändert auf unter 18 wird alles verworfen und gekennzeichnet neu geladen
+	_check(FakePlugin.minor == [false, false, -1], "Kennzeichnung ab 18 falsch: %s" % [FakePlugin.minor])
+	FakePlugin.calls.clear()
+	FakePlugin.minor.clear()
+	AdRules.set_age("unter18")
+	_check(not g.ready("video"), "Anzeige nach geänderter Altersangabe noch bereit")
+	g.start()
+	_check(_called("destroy:6") and _called("update") and g.state == AdsGoogle.ASKING, "Vorgeladenes nicht verworfen")
+	# mitten in der Antwort noch einmal geändert und zurück
+	AdRules.set_age("ab18")
+	FakePlugin.status = 1
+	consent.on_consent_info_updated_success.emit()
+	await _frames()
+	_check(_called("update") and not _called("config"), "alte Antwort gilt für die neue Altersangabe")
+	AdRules.set_age("unter18")
+	consent.on_consent_info_updated_success.emit()
+	await _frames()
+	consent.on_consent_info_updated_success.emit()
+	await _frames()
+	_check(FakePlugin.minor == [true, false, true, 1] and g.state == AdsGoogle.RUNNING and not _called("initialize"),
+		"Kennzeichnung unter 18 falsch: %s" % [FakePlugin.minor])
+	_check(_called("load:1033173712:7"), "nach der Änderung wird nichts geladen: %s" % [FakePlugin.calls])
 	g.queue_free()
 	FakePlugin.calls.clear()

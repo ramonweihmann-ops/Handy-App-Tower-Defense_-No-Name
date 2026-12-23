@@ -19,6 +19,7 @@ const STYLES := {
 	"gold": [Color("#ffe37a"), Color("#ffc93c"), Color("#b8791a"), "rgb(74, 32, 0)"],
 	"green": [Color("#93f06e"), Color("#5fd447"), Color("#2f9a2a"), "rgb(18, 58, 10)"],
 	"violet": [Color("#6f58e6"), Color("#5540c8"), Color("#35268f"), "rgb(255, 247, 234)"],
+	"lila": [Color("#8d6bf2"), Color("#6a48d6"), Color("#4a2fa6"), "rgb(255, 255, 255)"],
 	"grey": [Color("#3a3378"), Color("#2f2870"), Color("#221c58"), "rgb(185, 177, 230)"],
 	"blue": [Color("#4a8bff"), Color("#2f66e0"), Color("#14408a"), "rgb(255, 247, 234)"],
 }

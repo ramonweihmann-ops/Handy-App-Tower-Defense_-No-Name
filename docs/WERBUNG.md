@@ -63,20 +63,30 @@ Geschenkte Käufe der Testphase schalten die Pflichtwerbung ebenfalls ab, aber n
 Folge: Im geschlossenen Test bringt echte Werbung kaum etwas ein, und Tester könnten durch Antippen das Konto gefährden.
 Vorschlag: Tester sehen nur Googles Testanzeigen, echte Werbung kommt mit der öffentlichen Veröffentlichung.
 
-## Jugendliche (Entscheidung des Nutzers offen)
+## Jugendliche: Altersfrage (Fassung A, freigegeben und eingebaut am 23.12.2026)
 
-Die Zielgruppe beginnt bei 13 Jahren. Für Jugendliche soll es keine persönlich zugeschnittene Werbung geben. Möglich sind:
+Mockup: https://claude.ai/artifact/FDY33fLcjebTq46p1aaYrq. Fenster: `game/scripts/ui/age_board.gd`.
 
-1. **Altersfrage** einmal vor der Einwilligung (Vorschlag): Jugendliche bekommen Werbung ohne Zuschnitt, Erwachsene
-   Googles Einwilligungsfenster. Das Alter bleibt auf dem Gerät.
-2. **Für alle ohne Zuschnitt:** kein zusätzliches Fenster, bringt aber weniger ein.
+- Pip fragt einmal im Menü, sobald Level 5 frei ist (oder vor dem ersten freiwilligen Video): „Unter 18“ oder „18 oder
+  älter“. Beide Knöpfe sehen gleich aus. Gespeichert wird nur diese Antwort, nur auf dem Gerät.
+- **Unter 18:** Werbung ohne persönlichen Zuschnitt und ohne Werbe-ID (`tag_for_under_age_of_consent`).
+- **Ab 18:** Googles Einwilligungsfenster.
+- **Keine Antwort:** keine Werbung; beim nächsten Mal im Menü fragt Pip wieder.
+- Ändern: Einstellungen → „Altersangabe“. Schon geladene Anzeigen werden dann verworfen und passend neu geladen.
+- Belohnungen und Häufigkeit der Werbung sind für alle gleich.
+- Ist im Menü gerade ein Fenster oder eine Belohnungsfeier offen, kommt die Frage gleich danach.
 
-Technik: Googles neue Einstellung `AgeRestrictedTreatment.TEEN` reicht unser Baustein (5.1.0) noch nicht durch, er kennt
-nur `tag_for_under_age_of_consent`. Diese ältere Kennzeichnung schaltet ebenfalls den Zuschnitt und die Werbe-ID ab.
+Damit immer eine Anzeige bereitliegt (`AdsGoogle.refresh`): Beim Besuch im Menü und bei der Rückkehr ins Spiel werden fast
+verfallene Anzeigen (ab 44 von 55 Minuten) erneuert, und nach einem Fehlschlag wird nach 30 Sekunden neu geladen, statt die
+lange Pause (bis 10 Minuten) abzuwarten.
+
+Noch auf dem Handy zu prüfen: Ob Google bei „Unter 18“ in der EU wirklich Anzeigen ausliefert. Meldet Google „Einwilligung
+nötig“, zeigt das Spiel vorsichtshalber keine Werbung. Googles neuere Einstellung `AgeRestrictedTreatment.TEEN` reicht unser
+Baustein (5.1.0) noch nicht durch.
 
 ## Reihenfolge zum Einschalten
 
-1. Entscheidung „Jugendliche“ umsetzen.
+1. Altersfrage auf dem Handy prüfen (neue Test-App „Werbetest“), beide Antworten.
 2. Datenschutzseite auf Teil C umstellen (`docs/store/DATENSCHUTZ_ENTWURF.md`), am selben Tag wie Schritt 3.
 3. Play Console: „Enthält Werbung“, Werbe-ID, Datensicherheit Fassung 3 (`docs/store/DATENSICHERHEIT_UND_ALTER.md`);
    im Store-Text den Satz „Keine Werbung.“ streichen.

@@ -129,7 +129,9 @@ kannst du genauso.
 *Ändern oder widerrufen:* jederzeit im Spiel unter Einstellungen → „Einwilligung für Werbung“. Die Werbe-ID kannst du
 in den Android-Einstellungen unter Google → Werbung löschen.
 
-*Jugendliche:* [Text je nach Entscheidung, siehe `docs/WERBUNG.md`, Abschnitt „Jugendliche“.]
+*Jugendliche:* Vor der ersten Werbung fragt das Spiel, ob du unter 18 oder 18 und älter bist. Die Antwort bleibt auf deinem
+Gerät. Bist du unter 18, bitten wir Google, dir nur Werbung ohne persönlichen Zuschnitt zu zeigen und die Werbe-ID nicht zu
+verwenden. Du kannst die Angabe unter Einstellungen → „Altersangabe“ ändern.
 
 *Übermittlung in andere Länder:* Google kann Daten auch in den USA verarbeiten. [Grundlage bei der Prüfung bestätigen:
 Angemessenheitsbeschluss zum EU-US Data Privacy Framework, Standardvertragsklauseln.]

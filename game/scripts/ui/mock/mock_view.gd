@@ -34,6 +34,7 @@ var _placed := {}      # Live-Kennung -> Control
 var _live_info := {}   # Live-Kennung -> Daten aus dem Export (Bild, Drehung)
 ## Höhe des Mockups in Punkten: 844, bei langen Seiten zum Scrollen mehr (layout.json „size“)
 var page_h := H
+var grow_h := 0.0   # so viel höher als die Seite ist der Inhalt (ComicWindow.stretch): dann wird verkleinert
 ## Streifen oben, der frei bleibt (Selfie-Kamera im Handy-Bildschirm), in Bildschirmpunkten; setzt main.gd
 static var safe_top := 0.0
 ## Größte Breite je Text (Mockup-Punkte): längere Werte werden kleiner geschrieben (Zahlen in der Kopfleiste)
@@ -162,7 +163,7 @@ func _layout() -> void:
 	# Kamera-Aussparung oben freihalten (nur Bildschirme, die oben am Rand beginnen)
 	var top := safe_top if global_position.y < 1.0 else 0.0
 	var avail_h := maxf(1.0, size.y - top)
-	s = minf(size.x / W, avail_h / page_h)
+	s = minf(size.x / W, avail_h / (page_h + grow_h))
 	off = Vector2((size.x - W * s) * 0.5, top + (avail_h - page_h * s) * 0.5)
 	if overlay != "" and data.has("rect"):
 		var br: Array = data["rect"]

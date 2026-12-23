@@ -1110,6 +1110,8 @@ func _process(delta: float) -> void:
 					AdWindow.open(self, "pflicht", Callable())
 				else:
 					AdWindow.announce(self, true)
+			elif parts[1] == "alter" and Ads.on:
+				Ads.ask_age()
 			elif parts[1].begins_with("feier"):
 				# Belohnungs-Feier fürs Bild, z. B. --menushot=bild.png,feier oder feier:parts (Booster-Teile)
 				if parts[1] == "feier:parts":
@@ -1518,7 +1520,7 @@ func show_menu() -> void:
 	# „Was ist neu?“ einmal nach einem Update; sonst das Tagesangebot einmal am Tag (nie beide am selben Start)
 	if not menu.maybe_show_news():
 		menu.maybe_show_daily_offer()
-	Ads.at_menu()
+	Ads.at_menu(menu)
 	if L.just_changed:
 		# gerade im Fenster „Sprache“ umgeschaltet (das Spiel wurde dafür neu aufgebaut)
 		L.just_changed = false

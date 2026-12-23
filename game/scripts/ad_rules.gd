@@ -33,6 +33,20 @@ static func is_free() -> bool:
 	return f == "kauf" or (f == "test" and MetaData.GIFT_PHASE)
 
 
+## Antwort auf Pips Altersfrage: "" = noch keine (dann keine Werbung), "unter18" oder "ab18"
+static func age() -> String:
+	return str(state().get("age", ""))
+
+
+static func set_age(a: String) -> void:
+	state()["age"] = a
+	Save.save_game()
+
+
+static func is_minor() -> bool:
+	return age() != "ab18"
+
+
 static func cents(price: String) -> int:
 	return roundi(price.replace("€", "").strip_edges().replace(".", "").replace(",", ".").to_float() * 100.0)
 
