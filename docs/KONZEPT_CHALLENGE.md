@@ -2,7 +2,8 @@
 
 **Stand 22.12.2026:** Mockup und Talentsterne 3/6/9 sind vom Nutzer freigegeben, der Modus ist im Spiel
 (`game/scripts/challenge_data.gd`, `Save.challenge_*`, `ui/screens/challenge_board.gd`, `ui/challenge_result.gd`,
-`main.start_challenge`; Prüfung `--challengecheck`). Das Gegnerleben je Planet stimmt `scripts/challenge-lab.py` ab.
+`main.start_challenge`; Prüfung `--challengecheck`). Das Gegnerleben je Planet ist im Labor
+abgestimmt und vom Nutzer am 23.12.2026 freigegeben (Abschnitt 3, <https://claude.ai/artifact/LB7ACdsf6DUmbmmCyBeYmJ>, privat).
 Die Abschnitte 1 bis 6 beschreiben den gebauten Stand, Entscheidungen stehen in Abschnitt 7.
 
 Wunsch des Nutzers vom 21.12.2026: ein neuer Modus **Challenge** mit **drei Kisten pro Planet** (einfach, mittel,
