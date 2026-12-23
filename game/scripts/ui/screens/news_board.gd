@@ -25,6 +25,7 @@ const ENTRIES := [
 	]],
 	["Repariert", Color("#9df08e"), "rgb(12, 50, 16)", [
 		["text", "", "Anzeigefehler bei Luftschlag und Bello bei doppeltem Tempo wurden behoben.", ""],
+		["text", "", "Das Talent „Lernfreude“ gibt wieder die versprochene Chance auf eine Zusatzkarte.", ""],
 	]],
 ]
 const MONSTERS := ["schneeball_roller", "giftpfeilschuetze", "mechaniker_bot", "ballonfahrer", "skarabaeus_koenigin"]
