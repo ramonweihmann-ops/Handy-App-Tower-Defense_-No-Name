@@ -6,9 +6,6 @@ on:
     paths: ["labor/auftrag.json"]
 permissions:
   contents: read
-concurrency:
-  group: balance-labor
-  cancel-in-progress: true
 env:
   GODOT_VERSION: 4.7.2-stable
 jobs:
@@ -65,4 +62,4 @@ jobs:
           N="$(python3 -c 'import json;print(json.load(open("labor/auftrag.json"))["name"])')"
           mkdir -p labor/ergebnis && cat teile/*.raw > "labor/ergebnis/$N.raw" && wc -l "labor/ergebnis/$N.raw"
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --sparse "labor/ergebnis/$N.raw" && git commit -qm "Labor: Ergebnis $N" && git push -q
+          git add --sparse "labor/ergebnis/$N.raw" && git commit -qm "Labor: Ergebnis $N" && for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done
