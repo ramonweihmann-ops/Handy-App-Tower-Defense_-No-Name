@@ -137,6 +137,7 @@ func _process(delta: float) -> void:
 	_check()
 	_w += 1
 	if _w > to:
+		_check_field(b)
 		print("BAUKASTEN-CHECK fertig: ", "ok" if _fails.is_empty() else "FEHLT " + ", ".join(PackedStringArray(_fails)))
 		get_tree().quit()
 		return
@@ -171,3 +172,32 @@ func _check() -> void:
 	print("BAUKASTEN welt=%d %s seen=%s" % [_w, "ok" if miss.is_empty() else "fehlt:" + ",".join(PackedStringArray(miss)), MonsterTraits.seen])
 	for m in miss:
 		_fails.append("W%d:%s" % [_w, m])
+
+
+## Kraftfeld: ein riesiger Treffer nimmt höchstens FIELD_BURST × Rate des Lebens, nach einer Sekunde kommt
+## die Rate dazu; ohne Feld (frühere Level, Bosse) wirkt der Treffer ganz
+func _check_field(b: Battle) -> void:
+	var e := b.spawn_enemy(GameData.world_kinds(1)[0], Vector3(0, 0, b.spawn_z() * 0.5), 1)
+	e.armor = 0.0
+	e.shell = 0.0
+	e.damage_taken = 1.0
+	var rate := 0.3
+	var burst := rate * GameData.FIELD_BURST
+	e.raise_field(rate)
+	var shown := e.take_damage(e.max_hp * 10.0)
+	var first := 1.0 - e.hp / e.max_hp
+	e.take_damage(e.max_hp * 10.0)
+	var second := 1.0 - e.hp / e.max_hp
+	e._refill_field(1.0)
+	e.take_damage(e.max_hp * rate * 0.5)
+	var third := 1.0 - e.hp / e.max_hp
+	var ok := is_equal_approx(first, burst) and is_equal_approx(second, first) \
+			and is_equal_approx(shown, e.max_hp * burst) \
+			and absf(third - first - rate * 0.5) < 0.01
+	ok = ok and not GameData.has_field(GameData.FIELD_FROM - 1) and GameData.has_field(GameData.FIELD_FROM)
+	e.field = false
+	e.take_damage(e.max_hp * 10.0)
+	ok = ok and not e.alive
+	print("BAUKASTEN kraftfeld ", "ok" if ok else "FEHLER", " %.2f %.2f %.2f" % [first, second, third])
+	if not ok:
+		_fails.append("Kraftfeld")

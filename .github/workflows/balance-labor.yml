@@ -1,0 +1,68 @@
+# Nur auf dem Testzweig labor-test: rechnet Testkämpfe auf vielen Rechnern gleichzeitig. Baut und veröffentlicht nichts.
+name: Balance-Labor
+on:
+  push:
+    branches: [labor-test]
+    paths: ["labor/auftrag.json"]
+permissions:
+  contents: read
+concurrency:
+  group: balance-labor
+  cancel-in-progress: true
+env:
+  GODOT_VERSION: 4.7.2-stable
+jobs:
+  vorbereiten:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      teile: ${{ steps.t.outputs.teile }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {sparse-checkout: "game\nlabor"}
+      - id: t
+        run: echo "teile=$(python3 -c 'import json;print(list(range(json.load(open("labor/auftrag.json"))["teile"])))')" >> "$GITHUB_OUTPUT"
+      - id: c
+        uses: actions/cache@v5
+        with: {path: "~/labor-godot\ngame/.godot", key: "labor-1-${{ hashFiles('game/scripts/**', 'game/tests/**') }}"}
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/labor-godot && cd ~/labor-godot
+          curl -sSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q g.zip && rm g.zip && mv Godot_v* godot && chmod +x godot
+          cd "$GITHUB_WORKSPACE" && ~/labor-godot/godot --headless --path game --import 2>&1 | tail -5
+  messen:
+    needs: vorbereiten
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        teil: ${{ fromJSON(needs.vorbereiten.outputs.teile) }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {sparse-checkout: "game\nlabor"}
+      - uses: actions/cache/restore@v5
+        with: {path: "~/labor-godot\ngame/.godot", key: "labor-1-${{ hashFiles('game/scripts/**', 'game/tests/**') }}", fail-on-cache-miss: true}
+      - run: GODOT=~/labor-godot/godot python3 labor/lauf.py ${{ matrix.teil }} teil-${{ matrix.teil }}.raw
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "teil-${{ matrix.teil }}", path: "teil-*.raw", retention-days: 5}
+  sammeln:
+    needs: messen
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with: {sparse-checkout: "labor"}
+      - uses: actions/download-artifact@v5
+        with: {path: teile, merge-multiple: true}
+      - run: |
+          N="$(python3 -c 'import json;print(json.load(open("labor/auftrag.json"))["name"])')"
+          mkdir -p labor/ergebnis && cat teile/*.raw > "labor/ergebnis/$N.raw" && wc -l "labor/ergebnis/$N.raw"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse "labor/ergebnis/$N.raw" && git commit -qm "Labor: Ergebnis $N" && git push -q
