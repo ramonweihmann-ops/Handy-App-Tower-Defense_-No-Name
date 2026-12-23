@@ -93,8 +93,8 @@ ins Leere). Inhalt: `{"code": <Versionscode des Bundles>, "name": "1.0.x", "note
 - **Eigener Upload-Schlüssel.** Als Secrets `PLAY_KEYSTORE_BASE64`, `PLAY_KEYSTORE_USER`, `PLAY_KEYSTORE_PASSWORD` im
   GitHub-Projekt hinterlegen; nie ins Projekt legen. Ohne sie signiert der Pilot-Testschlüssel, das Bundle heißt dann
   „NUR-ZUM-PRUEFEN“ und darf nicht hochgeladen werden.
-- **Prime-Karte im Shop** (entschieden am 09.12.2026): Im geschlossenen Test bleibt „Keine Werbung + 5 Vorteile“.
-  Vor dem offenen Verkauf muss dort „5 Vorteile jeden Tag“ stehen.
+- **Prime-Karte im Shop** (geändert am 23.12.2026): Dort stehen jetzt die echten Vorteile „+50 % Gold & Heldenkarten ·
+  4 statt 3 Karten zur Wahl · Keine Werbung“ (vorher „Keine Werbung + 5 Vorteile“, das stimmte nicht).
 - **Echtes Bezahlen** gibt es noch nicht: Käufe bleiben geschenkt („Testphase: Alle Käufe sind geschenkt.“). Für den
   geschlossenen Test ist das in Ordnung, für den offenen Verkauf nicht. Das Tagesangebot braucht dann zwei
   Produkte in der Play-Konsole (1,99 € und 2,99 €); welches gilt, sagt der Monatsplan (`MetaData.daily_deal_tier`).
