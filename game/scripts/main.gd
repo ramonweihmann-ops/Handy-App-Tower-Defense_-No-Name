@@ -553,6 +553,8 @@ func _parse_args() -> void:
 			# Labor: Feinabstimmung einzelner Boss-Level ausprobieren, z. B. --bosstune=130:1.15,140:1.2
 			for pair in arg.get_slice("=", 1).split(","):
 				GameData.BOSS_TUNE[int(pair.get_slice(":", 0))] = float(pair.get_slice(":", 1))
+		elif arg.begins_with("--anfang="):
+			GameData.EARLY_TUNE[level] = float(arg.get_slice("=", 1))   # Labor: Gegnerleben im Level 11–30 (nach --level angeben)
 		elif arg.begins_with("--boss30="):
 			GameData.BOSS_TUNE_EASY[30] = float(arg.get_slice("=", 1))   # Labor: Boss-Level 30
 		elif arg.begins_with("--haerter="):
