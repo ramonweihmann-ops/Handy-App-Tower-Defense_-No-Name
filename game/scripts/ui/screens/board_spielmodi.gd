@@ -42,7 +42,7 @@ func refresh() -> void:
 
 
 func paint(ci: CanvasItem) -> void:
-	btn(ci, Rect2(16, 16, 44, 44), "←", "violet", func() -> void: menu.close_board(self), 22)
+	back_btn(ci, Vector2(16, 16), func() -> void: menu.close_board(self))
 	label(ci, "SPIELMODI", Rect2(66, 18, 190, 40), 25, TEXT, "center", "Fredoka", 700, SHADOW)
 	# Kampfzellen; Antippen öffnet das Nachladen
 	var cells := MockScreen.cells_text()

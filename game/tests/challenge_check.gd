@@ -172,6 +172,18 @@ func _fight() -> void:
 	_mouse(board, mv.position, false)
 	_check(board.scroll > 100.0 and board.picked.is_empty(), "Blättern geht nicht (%.0f, %s)" % [board.scroll, board.picked])
 	m.close_all_boards()
+	# Zurückpfeil oben links: ein Tipp darauf schließt jeden der drei Bildschirme
+	for open_it in [func() -> void: m.open_board("Spielmodi.dc.html"), m.open_challenge, m.open_survival.bind("start")]:
+		open_it.call()
+		var view := m._boards[-1] as SurvivalView
+		var count := m._boards.size()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var arrow := view.off + Vector2(38, 37) * view.s
+		_mouse(view, arrow, true)
+		_mouse(view, arrow, false)
+		_check(m._boards.size() == count - 1, "Zurückpfeil schließt nicht: " + str(view.get_script().resource_path))
+		m.close_all_boards()
 
 
 func _mouse(b: Control, at: Vector2, down: bool) -> void:

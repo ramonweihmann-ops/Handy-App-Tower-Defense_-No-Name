@@ -129,7 +129,7 @@ func paint(ci: CanvasItem) -> void:
 			_row(ci, p, y)
 	# Kopfleiste über der Liste
 	box(ci, Rect2(-300, -400, 1000, 400 + TOP - 4), 0, BG_TOP)
-	btn(ci, Rect2(16, 14, 44, 44), "←", "violet", func() -> void: menu.close_board(self), 22)
+	back_btn(ci, Vector2(16, 14), func() -> void: menu.close_board(self))
 	label(ci, "CHALLENGE", Rect2(70, 16, 220, 40), 24, TEXT, "center", "Fredoka", 700, SHADOW)
 	var txt := "%d/%d" % [Save.challenge_count(), ChallengeData.PLANETS * 3]
 	var w := MockPaint.text_width(txt, "Fredoka", 700, 14) + 42.0
