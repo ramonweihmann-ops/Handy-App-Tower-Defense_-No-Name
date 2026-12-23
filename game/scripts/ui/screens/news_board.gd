@@ -13,16 +13,20 @@ const ENTRIES := [
 		["gross", "Challenge", "Drei Kisten auf jedem Planeten, mit bis zu 9 Talentsternen. Ab Level 10.", ""],
 		["monster", "Fünf besondere Monster", "Vom Schneeball-Roller bis zur Skarabäus-Königin.", ""],
 		["bild", "Neue Plasma-Anzeige", "Die Batterie zeigt deinen Vorrat. Die Zahl am Kabel zeigt, wie viel Plasma pro Sekunde dazukommt oder fehlt.", "res://ui/icons/plasma.webp"],
+		["bild", "Alles einsammeln, alles sehen", "Sammelst du in der Basis alles auf einmal ein, zeigt ein Fenster, was jedes Gebäude geliefert hat.", "res://ui/icons/gold.webp"],
 		["ziel", "Ziel markieren", "Tippe im Kampf auf einen Gegner, dann schießen alle Helden zuerst auf ihn.", ""],
 	]],
 	["Angepasst", Color("#7fd3ff"), "rgb(6, 38, 60)", [
 		["bild", "Doppelt so viele Heldenkarten", "Nach jedem Sieg im Abenteuer.", "res://ui/icons/cards.webp"],
+		["text", "Prime-Karte", "Bringt jetzt 50 % mehr Gold und Heldenkarten aus jedem Kampf.", ""],
 		["text", "Rückenwind", "Nach einer Niederlage werden die Gegner in diesem Level etwas schwächer.", ""],
+		["text", "Kraftfelder", "Ab Level 31 schützt ein Kraftfeld die Monster. Es lässt pro Sekunde nur einen Teil des Schadens durch. Bosse haben keins.", ""],
 		["text", "Balancing", "Das Balancing der Helden wurde auf den späteren Planetenebenen angepasst.", ""],
 		["text", "Heldenstufe", "Du siehst jetzt auch im Kampf, welche Stufe deine Helden haben.", ""],
 	]],
 	["Repariert", Color("#9df08e"), "rgb(12, 50, 16)", [
 		["text", "", "Anzeigefehler bei Luftschlag und Bello bei doppeltem Tempo wurden behoben.", ""],
+		["text", "", "Das Talent „Lernfreude“ gibt wieder die versprochene Chance auf eine Zusatzkarte.", ""],
 	]],
 ]
 const MONSTERS := ["schneeball_roller", "giftpfeilschuetze", "mechaniker_bot", "ballonfahrer", "skarabaeus_koenigin"]

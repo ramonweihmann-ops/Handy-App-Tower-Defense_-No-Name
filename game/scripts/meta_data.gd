@@ -440,6 +440,9 @@ const SHOP_CHEST_COST := 100
 
 
 # --- Belohnungen pro Kampf (abgestimmt mit scripts/economy-sim.py) ----------------
+## Prime-Karte: so viel mehr Gold und Heldenkarten gibt jeder Kampf (freigegeben am 23.12.2026). Ab etwa Level 50
+## sind das 4 bis 6 Heldenstufen Vorsprung; begrenzend ist das Gold, Karten allein brächten nichts.
+const PRIME_LOOT := 0.5
 const LOSS_GOLD := 400
 
 

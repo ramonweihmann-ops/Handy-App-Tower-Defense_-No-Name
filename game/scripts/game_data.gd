@@ -622,19 +622,21 @@ static var HARD_BOSS_HP := 0.8
 ## Feinabstimmung der Boss-Level (Level -> Faktor auf das Leben aller Gegner dieses Levels).
 ## Boss-Level haben mehr und gemischtere Wellen; verloren wird meist mitten im Level, nicht am
 ## Boss. Die Welten sind unterschiedlich, ein gemeinsamer Wert trifft die Zielkurve nicht.
-## 130–155 am 08.12.2026 angehoben (docs/BALANCE_LAUF_2026-12-08.md): „durchschnitt“ gewann dort 75–100 % statt 35–55 %.
-## 55, 85, 95, 120 am 09.12.2026 angehoben (docs/BALANCE_LAUF_2026-12-09.md): dort 70–96 % statt 35–55 %.
-## 18.12.2026 nach dem vollen Lauf mit Boss-Fähigkeiten und Kinderbossen (docs/BALANCE_LAUF_2026-12-18.md): zu schwere Bosse
-## (35, 90, 95, 105, 130–155) gesenkt, zu leichte (60–85, 110, 115) angehoben; danach zweite Runde nach dem Bestätigungslauf.
-## 46–49 am 18.12.2026 gesenkt (docs/BALANCE_LAUF_2026-12-18.md, Nachtrag): Welt 10 hat als „leichte“ Gegner Tentakler
-## (95 Leben statt etwa 30) und den Ausgleich world_hp_norm erst ab Level 51; „durchschnitt“ gewann 47 und 49 nie.
-## 134, 135 am 21.12.2026 gesenkt (docs/BALANCE_LAUF_2026-12-20.md): „durchschnitt“ gewann 134 nie, „sparsam“ 135 auch
-## mit vollem Rückenwind nicht.
-## 153, 154 am 22.12.2026 gesenkt: „sparsam“ gewann 154 auch mit vollem Rückenwind nicht (Welt 31 insgesamt zu stark).
-static var BOSS_TUNE := {24: 0.7, 25: 0.7, 30: 0.85, 35: 0.87, 40: 1.05, 44: 0.85, 45: 0.92,
-	46: 0.7, 47: 0.62, 48: 0.55, 49: 0.48, 50: 0.6,
-	55: 1.45, 60: 1.4, 65: 1.5, 70: 1.6, 75: 1.3, 80: 1.3, 85: 1.65, 90: 0.95, 95: 0.98, 105: 0.85,
-	110: 1.45, 115: 1.45, 120: 1.25, 125: 0.95, 130: 1.1, 134: 0.75, 135: 1.0, 140: 2.1, 145: 1.45, 148: 0.85, 150: 1.05, 153: 0.75, 154: 0.65, 155: 1.65}
+## Seit 23.12.2026 ab Level 31 für jedes Level gemeinsam mit dem Kraftfeld (FIELD_RATES) neu bestimmt, aus einem Modell über
+## alle Testkämpfe (docs/BALANCE_LAUF_2026-12-23.md). Ziele beim ersten Versuch: Nichtzahler um 50 % (131–140 43 %, ab 141
+## 35 %), Bezahler um 75 %. Level 11–30 stehen in EARLY_TUNE. Frühere Läufe: docs/BALANCE_LAUF_2026-12-*.md.
+static var BOSS_TUNE := {24: 0.7, 25: 0.7, 30: 0.85,
+	31: 3.48, 32: 2.14, 33: 2.57, 34: 2.19, 35: 1.57, 36: 4.82, 37: 3.46, 38: 2.87, 39: 1.93, 40: 2.6, 41: 2.7, 42: 3.03,
+	43: 1.99, 44: 1.88, 45: 1.82, 46: 1.46, 47: 1.25, 48: 1.26, 49: 1.13, 50: 1.15, 51: 3.49, 52: 3.55, 53: 2.79, 54: 2.39,
+	55: 3.15, 56: 3.54, 57: 3.12, 58: 2.61, 59: 2.5, 60: 3.18, 61: 6.31, 62: 3.89, 63: 2.88, 64: 2.77, 65: 2.98, 66: 10.57,
+	67: 6.85, 68: 5.08, 69: 4.46, 70: 4.94, 71: 4.61, 72: 3.75, 73: 2.69, 74: 2.04, 75: 2.11, 76: 7.71, 77: 6.28, 78: 5,
+	79: 4.31, 80: 3.09, 81: 2.32, 82: 1.77, 83: 1.81, 84: 1.48, 85: 2.21, 86: 3.34, 87: 2.08, 88: 2.03, 89: 1.94, 90: 1.52,
+	91: 1.6, 92: 1.38, 93: 1.03, 94: 1.21, 95: 1.23, 96: 2.29, 97: 1.22, 98: 1.6, 99: 1.39, 100: 1.72, 101: 2.91, 102: 2.09,
+	103: 2.06, 104: 1.67, 105: 1.28, 106: 3.31, 107: 3.26, 108: 2.78, 109: 2.96, 110: 3.68, 111: 11.19, 112: 4.44, 113: 4.88, 114: 4.15,
+	115: 3.28, 116: 2.37, 117: 2.27, 118: 1.24, 119: 1.45, 120: 1.94, 121: 2.44, 122: 1.78, 123: 1.38, 124: 1.2, 125: 1.76, 126: 2.21,
+	127: 1.92, 128: 1.51, 129: 1.22, 130: 1.51, 131: 1.21, 132: 1.14, 133: 0.78, 134: 0.84, 135: 1.31, 136: 3.04, 137: 2.84, 138: 0.88,
+	139: 1.64, 140: 2.21, 141: 5.16, 142: 3.39, 143: 1.97, 144: 1.43, 145: 2.34, 146: 4.04, 147: 3.23, 148: 2.18, 149: 1.57, 150: 2.48,
+	151: 2.23, 152: 2.57, 153: 1.47, 154: 1.08, 155: 1.81, 156: 7.8, 157: 5.3, 158: 2, 159: 1.16, 160: 1.23}
 
 
 static func world_of(level: int) -> int:
@@ -806,6 +808,44 @@ const HARDEN_RAMP := 10
 static var HARDEN := 1.5
 
 
+## Level 11–30 ziehen langsam an (Vorgabe 22.12.2026: „ab Level 11 langsam anziehen, aber wirklich sehr langsam“): Faktor auf
+## das Leben der Gegner, nur im Abenteuer
+static var EARLY_TUNE := {
+	11: 1.05, 12: 1.1, 13: 1.15, 14: 1.2, 15: 1.25, 16: 1.3, 17: 1.35, 18: 1.4, 19: 1.45, 20: 1.5, 21: 5.3, 22: 4.5,
+	23: 5.2, 24: 3.2, 25: 3, 26: 8.8, 27: 9.7, 28: 6.2, 29: 7.3, 30: 5.2}
+
+
+## Kraftfeld (23.12.2026, docs/BALANCE_LAUF_2026-12-23.md): Ab Level 31 tragen alle Monster außer dem Boss ein Kraftfeld. Es
+## lässt höchstens FIELD_BURST × Rate ihres Lebens auf einmal und danach die Rate je Sekunde durch, der Rest prallt ab.
+## Dafür haben sie weniger Leben (FIELD_HP). Gilt für alle Spieler gleich. Labor: Mehr Leben allein traf zuerst die
+## Schwachen, der Vorsprung der Heldenstufen ist etwa vierfach. --kraftfeld=ab,rate,stoß,leben zum Abstimmen (ab 999 = aus)
+static var FIELD_FROM := 31
+static var FIELD_BURST := 1.54
+static var FIELD_HP := 0.4
+## Rate je Level aus dem Labor; FIELD_RATE_FIXED > 0 gilt stattdessen für alle Level (nur Labor)
+static var FIELD_RATE_FIXED := 0.0
+static var FIELD_RATES := {
+	31: 0.253, 32: 0.215, 33: 0.229, 34: 0.259, 35: 0.301, 36: 0.2, 37: 0.205, 38: 0.2, 39: 0.212, 40: 0.231, 41: 0.306, 42: 0.314,
+	43: 0.307, 44: 0.386, 45: 0.46, 46: 0.293, 47: 0.35, 48: 0.38, 49: 0.381, 50: 0.406, 51: 0.292, 52: 0.331, 53: 0.279, 54: 0.424,
+	55: 0.437, 56: 0.325, 57: 0.307, 58: 0.323, 59: 0.402, 60: 0.408, 61: 0.264, 62: 0.204, 63: 0.213, 64: 0.235, 65: 0.208, 66: 0.202,
+	67: 0.2, 68: 0.233, 69: 0.24, 70: 0.209, 71: 0.232, 72: 0.244, 73: 0.26, 74: 0.243, 75: 0.246, 76: 0.245, 77: 0.228, 78: 0.243,
+	79: 0.251, 80: 0.234, 81: 0.212, 82: 0.238, 83: 0.262, 84: 0.399, 85: 0.361, 86: 0.209, 87: 0.2, 88: 0.213, 89: 0.258, 90: 0.233,
+	91: 0.34, 92: 0.332, 93: 0.315, 94: 0.394, 95: 0.383, 96: 0.225, 97: 0.225, 98: 0.26, 99: 0.252, 100: 0.254, 101: 0.351, 102: 0.383,
+	103: 0.456, 104: 0.454, 105: 0.56, 106: 0.274, 107: 0.304, 108: 0.308, 109: 0.352, 110: 0.341, 111: 0.221, 112: 0.245, 113: 0.278, 114: 0.309,
+	115: 0.284, 116: 0.269, 117: 0.304, 118: 0.249, 119: 0.343, 120: 0.369, 121: 0.498, 122: 0.537, 123: 0.552, 124: 0.511, 125: 0.476, 126: 0.484,
+	127: 0.628, 128: 0.516, 129: 0.598, 130: 0.623, 131: 0.29, 132: 0.314, 133: 0.309, 134: 0.396, 135: 0.39, 136: 0.228, 137: 0.246, 138: 0.25,
+	139: 0.252, 140: 0.269, 141: 0.334, 142: 0.362, 143: 0.423, 144: 0.5, 145: 0.448, 146: 0.395, 147: 0.38, 148: 0.405, 149: 0.434, 150: 0.526,
+	151: 0.228, 152: 0.319, 153: 0.262, 154: 0.288, 155: 0.349, 156: 0.203, 157: 0.227, 158: 0.231, 159: 0.281, 160: 0.233}
+
+
+static func has_field(level: int) -> bool:
+	return level >= FIELD_FROM
+
+
+static func field_rate(level: int) -> float:
+	return FIELD_RATE_FIXED if FIELD_RATE_FIXED > 0.0 else float(FIELD_RATES.get(level, 0.3))
+
+
 static func harden(level: int) -> float:
 	var t := clampf(float(level - HARDEN_FROM + 1) / float(HARDEN_RAMP), 0.0, 1.0)
 	return 1.0 + (HARDEN - 1.0) * t
@@ -814,7 +854,7 @@ static func harden(level: int) -> float:
 ## Grundleben der Gegner in diesem Level (1 = Level 1). easy = false: ohne die entspannten Level 21–30
 ## (der Multiplayer ist auf die bisherige Kurve abgestimmt, mp_data.gd).
 static func level_hp(level: int, easy := true) -> float:
-	return _level_hp(level, easy) * (harden(level) * trait_ease(level) if easy else 1.0)
+	return _level_hp(level, easy) * (harden(level) * trait_ease(level) * float(EARLY_TUNE.get(level, 1.0)) if easy else 1.0)
 
 
 ## Ausgleich für die Monster-Eigenschaften und Boss-Fähigkeiten (Paket 2, 17.12.2026): ab Welt 7 haben die Monster
@@ -876,6 +916,8 @@ static func dps_mult(level: int, easy := true) -> float:
 static func hp_mult(level: int, wave: int) -> float:
 	var per_wave := WAVE_GROWTH_EASY if level >= PHASE2_FROM and level <= EASY_TO else 0.04
 	var hp := level_hp(level) * (1.0 + per_wave * (source_wave(level, wave) - 1))
+	if has_field(level):
+		hp *= FIELD_HP
 	if short_waves:
 		hp *= (SW_BOSS_HP if is_boss_level(level) else SW_HP) * float(SW_TUNE.get(level, 1.0))
 	return hp

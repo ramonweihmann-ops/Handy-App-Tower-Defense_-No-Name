@@ -105,6 +105,7 @@ func _run() -> bool:
 			save.base()["01"]["stock"] = 30.0
 			bt.collect_all()
 			print("SMOKE lager eingesammelt: ", save.gold() - g0, " noch bereit ", bt.ready_buildings().size())
+			_check_collected(m, save)
 		2:
 			# Handybreite nachstellen (720 Pixel), damit nichts über den Rand ragt
 			m._frame.offset_left = -360.0
@@ -805,3 +806,47 @@ func _check_close_buttons(m: MainMenu) -> void:
 		while m._boards.size() > nb:
 			m.close_board(m._boards[-1])
 	print("SMOKE schließen geprüft: ", n, " fenster, fehler ", bad)
+
+
+## Fenster „Alles eingesammelt!“ (CollectBoard): Summen je Sorte stimmen, passt auch mit fast allen Erzeugern und allen fünf Sorten auf den
+## Bildschirm, Doppeltipp schließt es nicht, Tipp daneben schließt es
+func _check_collected(m: MainMenu, save: Node) -> void:
+	var cb := m._boards[-1] as CollectBoard if not m._boards.is_empty() else null
+	if cb == null or cb.got != [["01", "gold", 30]] or cb.sums != [["gold", 30]]:
+		print("SMOKE FEHLER: Fenster „Alles eingesammelt!“ fehlt oder zeigt falsche Mengen")
+		return
+	m.close_all_boards()
+	for d in BaseData.BUILDINGS:
+		if d["kind"] == "prod":
+			save.base()[d["id"]] = {"level": 3, "stock": 1.0e6, "time": Time.get_unix_time_from_system()}
+	var all := (m._mock as BaseTab).ready_buildings()
+	var before := {"gold": save.gold(), "gems": save.gems(), "stars": save.stars(), "energy": save.energy()}
+	(m._mock as BaseTab).collect_all()
+	cb = m._boards[-1] as CollectBoard
+	var now := {"gold": save.gold(), "gems": save.gems(), "stars": save.stars(), "energy": save.energy()}
+	var ok := all.size() >= 7 and cb.got.size() == all.size() and cb.sums.size() == 5
+	for x in cb.sums:
+		if now.has(x[0]) and int(now[x[0]]) - int(before[x[0]]) != int(x[1]):
+			ok = false
+	cb.t = 99.0
+	for i in cb.sums.size():
+		ok = ok and cb.shown(i) == int(cb.sums[i][1])
+	for g in cb.got:
+		ok = ok and ResourceLoader.exists("res://ui/base/bild_%s.webp" % g[0]) and CollectBoard.NAMES.has(g[1])
+	ok = ok and Rect2(0, 0, MockView.W, MockView.H).grow(-8.0).encloses(cb._win)
+	var tap := func() -> void:
+		for down in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = down
+			ev.position = cb.off + Vector2(195, cb._win.position.y * 0.4) * cb.s
+			cb._gui_input(ev)
+	cb.t = 0.1
+	tap.call()
+	ok = ok and not cb._closed
+	cb.t = 1.0
+	tap.call()
+	ok = ok and cb._closed and m._boards.is_empty()
+	print("SMOKE alles eingesammelt: ", cb.sums, " ok ", ok)
+	if not ok:
+		print("SMOKE FEHLER: Fenster „Alles eingesammelt!“")

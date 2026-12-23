@@ -89,7 +89,7 @@ var _shot_series_dt := 0.05
 var _shot_series_i := 0
 var _shot_series_next := 0.0
 var _boost_override: Array[String] = []
-## Nur für Tests mit Fenster: Menübild speichern (--menushot=pfad.png[,reiter[,lager-voll|held:<id>|bau:<id>[:leer]|unterreiter]]
+## Nur für Tests mit Fenster: Menübild speichern (--menushot=pfad.png[,reiter[,lager-voll|eingesammelt:<n>|held:<id>|bau:<id>[:leer]|unterreiter]]
 ## oder ,erfolg:<id>) und beenden.
 var _menu_shot := ""
 var _squad := ""
@@ -560,6 +560,8 @@ func _parse_args() -> void:
 			# Labor: Feinabstimmung einzelner Boss-Level ausprobieren, z. B. --bosstune=130:1.15,140:1.2
 			for pair in arg.get_slice("=", 1).split(","):
 				GameData.BOSS_TUNE[int(pair.get_slice(":", 0))] = float(pair.get_slice(":", 1))
+		elif arg.begins_with("--anfang="):
+			GameData.EARLY_TUNE[level] = float(arg.get_slice("=", 1))   # Labor: Gegnerleben im Level 11–30 (nach --level angeben)
 		elif arg.begins_with("--boss30="):
 			GameData.BOSS_TUNE_EASY[30] = float(arg.get_slice("=", 1))   # Labor: Boss-Level 30
 		elif arg.begins_with("--haerter="):
@@ -575,6 +577,13 @@ func _parse_args() -> void:
 			GameData.DPS_GROWTH = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--herog="):
 			MetaData.HERO_GROWTH = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--kraftfeld="):
+			var kf := arg.get_slice("=", 1).split_floats(",")
+			GameData.FIELD_FROM = int(kf[0])
+			if kf.size() > 3:
+				GameData.FIELD_RATE_FIXED = kf[1]
+				GameData.FIELD_BURST = kf[2] / kf[1]
+				GameData.FIELD_HP = kf[3]
 		elif arg.begins_with("--hpstep="):
 			GameData.HP_STEP = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--hpstep3="):
@@ -1174,6 +1183,12 @@ func _process(delta: float) -> void:
 						if not BaseData.by_champion(bid):
 							Save.base()[bid] = {"level": 2, "stock": 999.0, "time": Time.get_unix_time_from_system()}
 					menu.show_tab(parts[1])
+				elif parts.size() > 2 and parts[2].begins_with("eingesammelt"):
+					# Fenster „Alles eingesammelt!“ mit den ersten n Gebäuden des Mockups (eingesammelt:1, :4, :8)
+					menu.show_tab(parts[1])
+					var demo := [["01", "gold", 960], ["03", "cards", 12], ["05", "energy", 6], ["13", "gems", 3],
+						["07", "gold", 1440], ["25", "gold", 2400], ["26", "cards", 22], ["16", "stars", 1]]
+					menu.open_collected(demo.slice(0, maxi(1, parts[2].get_slice(":", 1).to_int())))
 				elif parts.size() > 2 and parts[2] == "munition-beispiel":
 					# Beispielstand wie im Mockup: drei Zustände (kaufbar, zu teuer, MAX), 662 Gold
 					Save.data["ammo_up"] = {"rate": 6, "cap": 4, "start": 10, "lever": 3, "count": 0, "gate": 0}
@@ -2545,7 +2560,7 @@ func _finish_challenge(won: bool) -> void:
 				_:
 					Save.add(str(r[0]), int(r[1]))
 	else:
-		var gold := int(round((battle.kills * 2 + (MetaData.win_gold(level) if won else MetaData.LOSS_GOLD)) * (1.0 + float(bonus.get("gold", 0.0)))))
+		var gold := int(round((battle.kills * 2 + (MetaData.win_gold(level) if won else MetaData.LOSS_GOLD)) * (1.0 + float(bonus.get("gold", 0.0))) * Save.loot_mult()))
 		Save.add("gold", gold)
 		info["rewards"] = [["gold", gold]]
 	Save.save_game()
@@ -2619,13 +2634,13 @@ func _finish_survival() -> void:
 ## Belohnung nach Platz (MpData): Gold, Heldenkarten für die Helden im Kampf, Pass-Punkte
 func _grant_mp_rewards(place: int) -> Dictionary:
 	var i := clampi(place, 1, 4) - 1
-	var mult := 1.0 + float(bonus.get("gold", 0.0))
+	var mult := (1.0 + float(bonus.get("gold", 0.0))) * Save.loot_mult()
 	var gold := int(round(MetaData.win_gold(level) * float(MpData.GOLD_SHARE[i]) * mult))
 	Save.data["gold"] = Save.gold() + gold
 	var pass_pts := int(MpData.PASS_POINTS[i]) + int(round(float(bonus.get("pass_bonus", 0.0))))
 	var out := {"gold": gold, "pass": pass_pts, "cards": []}
 	for h in battle.heroes:
-		var n := int(round(MetaData.win_cards(level) * float(MpData.CARD_SHARE[i]) * (1.0 + float(bonus.get("cards_bonus", 0.0)))))
+		var n := int(round(MetaData.win_cards(level) * float(MpData.CARD_SHARE[i]) * (1.0 + float(bonus.get("cards_bonus", 0.0))) * Save.loot_mult()))
 		Save.add_hero_cards(h.id, n)
 		out["cards"].append({"hero": h.id, "amount": n})
 	Save.add_pass_points(pass_pts)
@@ -2694,7 +2709,7 @@ func _exit_tree() -> void:
 
 ## Vergibt Belohnungen und gibt die Werte für das Belohnungsfenster zurück.
 func _grant_rewards(won: bool) -> Dictionary:
-	var mult := (1.5 if hard else 1.0) * (1.0 + float(bonus.get("gold", 0.0)))
+	var mult := (1.5 if hard else 1.0) * (1.0 + float(bonus.get("gold", 0.0))) * Save.loot_mult()
 	var out := {"gold": 0, "stars": 0, "pass": 0, "cards": []}
 	# Abgestimmt mit scripts/economy-sim.py: ohne Käufe reicht das Gold für die Heldenstufen,
 	# von denen die Schwierigkeitskurve ausgeht. Bei Niederlage gibt es einen Trostpreis.
@@ -2702,7 +2717,7 @@ func _grant_rewards(won: bool) -> Dictionary:
 	Save.data["gold"] = Save.gold() + gold
 	out["gold"] = gold
 	for h in battle.heroes:
-		var n := int(round((MetaData.win_cards(level) if won else MetaData.win_cards(level) / 2) * (1.0 + float(bonus.get("cards_bonus", 0.0)))))
+		var n := int(round((MetaData.win_cards(level) if won else MetaData.win_cards(level) / 2) * (1.0 + float(bonus.get("cards_bonus", 0.0))) * Save.loot_mult()))
 		Save.add_hero_cards(h.id, n)
 		out["cards"].append({"hero": h.id, "amount": n})
 	if won:

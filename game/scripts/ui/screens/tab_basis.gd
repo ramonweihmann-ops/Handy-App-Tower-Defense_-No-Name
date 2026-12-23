@@ -13,7 +13,6 @@ const MAP_BOTTOM := 0.0
 ## „Alle Lager einsammeln“: ab so vielen Champions, Lage über der Reiterleiste (Mockup-Punkte)
 const COLLECT_ALL_FROM := 10
 const COLLECT_ALL_RECT := Rect2(95, 696, 200, 46)
-const ITEM_NAMES := {"gold": "Gold", "gems": "Edelsteine", "energy": "Energie", "cards": "Heldenkarten", "stars": "Sterne"}
 
 var map: BaseMap
 var _all: CollectAll
@@ -82,31 +81,19 @@ func _collect(id: String) -> void:
 	menu._refresh_top()
 
 
-## Alle Lager auf einmal: je Gebäude „+…“ auf der Karte, zusammen eine kurze Feier
+## Alle Lager auf einmal: das Fenster CollectBoard zeigt die Summen und was jedes Gebäude geliefert hat
 func collect_all() -> void:
-	var sums := {}
+	var got := []
 	for id in ready_buildings():
 		var r := Save.base_collect(id)
-		var n := int(r["amount"])
-		if n <= 0:
-			continue
-		var item := str(r["type"])
-		sums[item] = int(sums.get(item, 0)) + n
-		map.popup(id, "+%s" % MockScreen.num(n), item)
-	if sums.is_empty():
+		if int(r["amount"]) > 0:
+			got.append([id, str(r["type"]), int(r["amount"])])
+	if got.is_empty():
 		menu.toast("Noch nichts bereit.")
 		return
-	var parts := []
-	var main_item := ""
-	var best := -1
-	for item in sums.keys():
-		parts.append("+%s %s" % [MockScreen.num(int(sums[item])), ITEM_NAMES.get(item, item)])
-		if int(sums[item]) > best:
-			best = int(sums[item])
-			main_item = item
-	menu.celebrate({"gems": "gem", "stars": "star"}.get(main_item, main_item), " · ".join(parts))
 	refresh()
 	menu._refresh_top()
+	menu.open_collected(got)
 
 
 ## Rote Punkte der Reiterleiste an derselben Stelle wie auf dem Abenteuer-Pfad

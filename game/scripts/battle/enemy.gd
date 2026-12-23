@@ -337,10 +337,58 @@ func take_damage(amount: float) -> float:
 	if battle.ink_t > 0.0 and lane_progress() < BossSkills.INK_SHARE:
 		dealt *= BossSkills.INK_TAKEN   # Tintenwolke: hinten in der Tinte nur halber Schaden
 	_hurt(dealt)
+	if field:
+		dealt = _passed   # Schadenszahl: nur, was durch das Kraftfeld kam
 	_flash = 1.0
 	if hp <= 0.0:
 		_die()
 	return dealt
+
+
+## Kraftfeld (GameData.has_field): was es gerade noch durchlässt, als Anteil des Lebens
+var field := false
+var _field := 0.0
+var _field_rate := 0.0
+var _field_fx: ShieldBubble
+var _passed := 0.0
+const FIELD_COL := Color(0.1, 1.0, 0.75)
+
+
+func raise_field(rate: float) -> void:
+	field = true
+	_field_rate = rate
+	_field = rate * GameData.FIELD_BURST
+
+
+func _refill_field(delta: float) -> void:
+	_field = minf(_field_rate * GameData.FIELD_BURST, _field + delta * _field_rate)
+
+
+func _through_field(dealt: float) -> float:
+	var out := minf(dealt, _field * max_hp)
+	_field -= out / max_hp
+	_passed = out
+	if out < dealt * 0.5:
+		MonsterTraits.note("kraftfeld")
+		if not is_instance_valid(_field_fx):
+			_field_fx = ShieldBubble.attach(self, false, FIELD_COL)
+			_field_fx.position.y = _body_mid()
+		_field_fx.flash()
+	return out
+
+
+## Mitte des sichtbaren Modells über dem Boden (schwebende Monster wie die Schattenkugel sitzen höher)
+func _body_mid() -> float:
+	var lo := INF
+	var hi := -INF
+	for n in _visual.find_children("*", "MeshInstance3D", true, false):
+		var m := n as MeshInstance3D
+		if not m.visible or m.mesh == null:
+			continue
+		var b := global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		lo = minf(lo, b.position.y)
+		hi = maxf(hi, b.end.y)
+	return clampf((lo + hi) * 0.5, size * 0.45, size * 1.4) if hi > lo else size * 0.6
 
 
 ## Schaden erst auf die Schale, der Rest aufs Leben; Brüter werfen bei 75/50/25 % ihre Brut ab
@@ -348,6 +396,8 @@ func _hurt(dealt: float) -> void:
 	if _stone_t > 0.0 or _hidden_t > 0.0:
 		return   # Stein (Wiederkehr), unter der Erde, im Portal: auch Brand und Flächenschaden prallen ab
 	_since_hit = 0.0
+	if field and dealt > 0.0:
+		dealt = _through_field(dealt)
 	if shell > 0.0:
 		shell -= dealt
 		if shell > 0.0:
@@ -582,6 +632,8 @@ func _process(delta: float) -> void:
 	if not battle.running:
 		_animate(delta, false)
 		return
+	if field:
+		_refill_field(delta)
 	_update_effects(delta)
 	if not alive:
 		return

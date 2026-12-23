@@ -15,6 +15,8 @@ var _target := 1.0
 var _hit := 1.0
 var _ending := false
 var _t := 0.0
+var _flash_only := false
+var _flash := 0.0
 
 
 ## Hängt die Kugel an das Monster: Mitte auf Höhe des Körpers, groß genug für das ganze Modell
@@ -65,6 +67,15 @@ func hit() -> void:
 	set_instance_shader_parameter("hit_dir", Vector3(sin(a) * 0.6, 0.25 + 0.2 * cos(a * 1.3), 1.0).normalized())
 
 
+## Kraftfeld: leuchtet nur auf, solange Schüsse abprallen, sonst unsichtbar
+func flash() -> void:
+	_flash_only = true
+	_flash = 0.5
+	_shown = 1.5   # sofort hell, nicht erst einblenden
+	visible = true
+	hit()
+
+
 ## Schild bricht: kurz hell aufblähen, dann Splitter
 func shatter(battle: Node) -> void:
 	if _ending:
@@ -96,8 +107,12 @@ func _process(delta: float) -> void:
 	if _ending:
 		return
 	_t += delta
+	if _flash_only:
+		_flash -= delta
+		visible = _flash > 0.0
+		_target = clampf(_flash / 0.35, 0.0, 1.0) * 1.5
 	# einblenden, danach der Stärke folgen
-	_shown = move_toward(_shown, _target, delta * 3.0)
+	_shown = move_toward(_shown, _target, delta * (6.0 if _flash_only else 3.0))
 	set_instance_shader_parameter("strength", maxf(_shown, 0.18 if _target > 0.0 else 0.0))
 	if _hit < 1.0:
 		_hit = minf(1.0, _hit + delta * 2.2)

@@ -2,7 +2,8 @@
 
 **Stand 22.12.2026:** Mockup und Talentsterne 3/6/9 sind vom Nutzer freigegeben, der Modus ist im Spiel
 (`game/scripts/challenge_data.gd`, `Save.challenge_*`, `ui/screens/challenge_board.gd`, `ui/challenge_result.gd`,
-`main.start_challenge`; Prüfung `--challengecheck`). Das Gegnerleben je Planet stimmt `scripts/challenge-lab.py` ab.
+`main.start_challenge`; Prüfung `--challengecheck`). Das Gegnerleben je Planet ist im Labor
+abgestimmt und vom Nutzer am 23.12.2026 freigegeben (Abschnitt 3, <https://claude.ai/artifact/LB7ACdsf6DUmbmmCyBeYmJ>, privat).
 Die Abschnitte 1 bis 6 beschreiben den gebauten Stand, Entscheidungen stehen in Abschnitt 7.
 
 Wunsch des Nutzers vom 21.12.2026: ein neuer Modus **Challenge** mit **drei Kisten pro Planet** (einfach, mittel,
@@ -57,7 +58,19 @@ Vorgaben des Nutzers vom 22.12.2026, gemessen mit Helden, die gerade auf diesem 
   Boss-Level, mit dem der Planet im Abenteuer endet.
 - **überlevelt:** Wer im Abenteuer schon auf Planet 8 ist und Planet 1 spielt, soll auch mittel und schwer schaffen.
 
-Zielwerte im Labor (erster Versuch): einfach 80 % und mittel 45 % für `sparsam`, schwer 37 % für `zahlend`.
+Zielwerte im Labor (erster Versuch): einfach 80 % und mittel 45 % für `sparsam`, schwer 42 % für `zahlend`.
+
+Ergebnis vom 23.12.2026 (1.803 Kämpfe mit Helden, die gerade auf dem Planeten sind; Werte in `ChallengeData.TUNE`):
+
+| Kiste | Nichtzahler | Bezahler mit Prime | Highpayer |
+|---|---|---|---|
+| einfach | 80 % | 91 % | 97 % |
+| mittel | 46 % | 67 % | 93 % |
+| schwer | 5 % | 12 % | 43 % |
+
+Das sind berechnete Quoten über alle 16 Planeten. Der letzte Kontrolllauf (576 dieser Kämpfe) lief noch mit etwas niedrigeren
+Werten für schwer: Highpayer gewannen dort 58 %, deshalb ist schwer auf acht Planeten danach um 6 bis 24 % angehoben worden.
+Mit Helden, die 60 Level weiter sind, gewannen Nichtzahler 63 von 66 Kämpfen auf mittel und schwer.
 
 - Kein Rückenwind in der Challenge; er gehört zum Abenteuer, damit dort niemand feststeckt.
 - Alle spielen nach denselben sichtbaren Regeln. Das Spiel macht nichts heimlich schwerer für Nichtzahler

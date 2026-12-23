@@ -17,20 +17,20 @@ BOSS_EVERY = 5
 
 # Zielkurve: (von, bis) Siegquote beim ersten Versuch; None = keine Vorgabe.
 def target(level, profile):
+    """Ziel beim ersten Versuch (Nutzer, 22.12.2026): Nichtzahler / Bezahler / Highpayer, je Planet ±10 Punkte"""
     profile = profile.split("+")[0]   # „+basis“: gleiche Vorgabe, zum Vergleich mit und ohne Basislager
-    if profile.startswith("sparsam"):
-        # realistischer Spieler ohne Käufe (Heldenstufen und Basislager aus scripts/economy-sim.py). Regel des Nutzers (18.12.2026):
-        # auch ohne Bezahlen muss jedes Level machbar bleiben, mindestens 33 % Siege beim ersten Versuch
-        return None if level <= 30 else (0.33, 1.0)
-    boss = level % BOSS_EVERY == 0
+    if profile.startswith("anfaenger"):
+        return (0.70, 1.0) if level <= 20 else (0.85, 1.0) if level <= 30 else None
+    i = 0 if profile.startswith("sparsam") else 1 if profile == "durchschnitt" else 2
     if level <= 20:
-        return {"anfaenger": (0.70, 1.0), "durchschnitt": (0.85, 1.0), "zahlend": (0.95, 1.0)}[profile]
+        return (0.85, 1.0)
     if level <= 30:
-        # Level 21–30 entspannt, auch ohne Käufe fast immer ein Sieg (Entscheidung 16.11.2026)
-        return {"anfaenger": (0.85, 1.0), "durchschnitt": (0.88, 1.0), "zahlend": (0.95, 1.0)}[profile]
-    if boss:
-        return {"anfaenger": None, "durchschnitt": (0.35, 0.55), "zahlend": (0.70, 1.0)}[profile]
-    return {"anfaenger": None, "durchschnitt": (0.55, 0.75), "zahlend": (0.85, 1.0)}[profile]
+        return ((0.80, 1.0), (0.83, 1.0), (0.87, 1.0))[i]
+    z = ((0.55, 0.72, 0.78) if level <= 60 else (0.50, 0.70, 0.76) if level < 90 else (0.40, 0.68, 0.75) if level <= 120
+         else (0.33, 0.67, 0.75))[i]
+    if level < 36:   # sanfter Übergang nach Level 30
+        z += (36 - level) / 5 * (0.20, 0.13, 0.12)[i]
+    return (round(z - 0.10, 2), round(min(1.0, z + 0.10), 2))
 
 
 def run(godot, level, profile, seed):
