@@ -20,6 +20,7 @@ Freiwillige Videos bleiben für alle, auch nach einem Kauf, und setzen den Zähl
 | Belohnung verdoppeln (Sieg) | 5× am Tag, mit Prime ohne Video |
 | Energie zurück (Niederlage) und Energie auffüllen | zusammen 3× am Tag, je +5 Energie |
 | Talent ohne Stern | 3× am Tag |
+| Gratis-Heldenkarte im Shop | 1× am Tag; solange keine Werbung eingebaut ist, gibt es die Karte ohne Video |
 
 Geschenkte Käufe der Testphase schalten die Pflichtwerbung ebenfalls ab, aber nur solange `MetaData.GIFT_PHASE` gilt.
 
