@@ -59,8 +59,8 @@ Andere Fassungen zur Auswahl:
   Kommandanten Computergegner; der Absatz sagt das jetzt ausdrücklich. Sobald echte Mitspieler dazukommen, wird daraus
   „Tritt gegen drei andere Kommandanten an“ (und Datensicherheit auf Fassung 2, siehe `DATENSICHERHEIT_UND_ALTER.md`).
 - **„Keine Werbung“** stimmt. „Werbefrei“ und „Werbefrei Plus“ sind seit 09.12. aus dem Shop genommen (Mockup und
-  Spiel). Der Satz in der Beschreibung muss weg, sobald freiwillige Belohnungs-Videos kommen. Noch offen: Die
-  Prime-Karte wirbt mit „Keine Werbung + 5 Vorteile“; das sollte vor dem Verkauf „5 Vorteile jeden Tag“ heißen.
+  Spiel). Der Satz in der Beschreibung muss weg, sobald freiwillige Belohnungs-Videos kommen. Die
+  Prime-Karte nennt seit 23.12. ihre echten Vorteile: +50 % Gold & Heldenkarten, 4 statt 3 Karten zur Wahl, keine Werbung.
 - **Weltraumschlacht** („kommt bald“) steht absichtlich nicht drin: Google erlaubt keine Funktionen, die es noch
   nicht gibt.
 - Kategorie: **Spiele → Strategie** (Tower Defense). Tags z. B. Tower Defense, Casual, Science-Fiction.

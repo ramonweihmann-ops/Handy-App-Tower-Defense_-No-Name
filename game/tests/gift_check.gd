@@ -165,9 +165,10 @@ func _run() -> void:
 	_check(Save.gift_block("starter") == "once" and Save.gift_count("starter") == 1, "Starterpaket ein zweites Mal")
 
 	# Prime: Schalter an, nichts zu zeigen, einmal
-	_check(not Save.has_prime(), "Prime im neuen Spielstand schon aktiv")
+	_check(not Save.has_prime() and is_equal_approx(Save.loot_mult(), 1.0), "Prime im neuen Spielstand schon aktiv")
 	got = Save.gift_take("prime")
 	_check(Save.has_prime() and got.is_empty() and Save.gift_block("prime") == "once" and Save.gift_count("prime") == 1, "Prime falsch verbucht")
+	_check(is_equal_approx(Save.loot_mult(), 1.5), "Prime bringt nicht +50 % Gold und Heldenkarten")
 
 	# Premium-Pass: abgeholte Stufen bekommen die Premium-Belohnung nachträglich, spätere Stufen beim Abholen
 	Save.data["pass_points"] = 3 * MetaData.PASS_POINTS_PER_LEVEL
