@@ -137,6 +137,7 @@ func _profile_power(runs: Array) -> Dictionary:
 	if save == null:
 		return out
 	var profiles: GDScript = load("res://tests/balance_profiles.gd")
+	profiles.set("mp_stand", true)
 	var saved: Dictionary = save.data
 	var saved_sim: bool = save.sim
 	var saved_mode: bool = save.test_mode

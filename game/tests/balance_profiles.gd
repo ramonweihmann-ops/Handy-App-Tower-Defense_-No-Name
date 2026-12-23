@@ -55,6 +55,12 @@ const SPARSAM := [
 ## mit wenigen Kämpfen am Tag bis zu diesem Level hat (der großzügige Fall aus scripts/economy-sim.py,
 ## docs/BASISLAGER.md): alle bis dahin baubaren Gebäude, alle auf Stufe 3 + (Level − 1) / 12.
 ## Ohne Endung bleibt das Basislager wie in einem neuen Spielstand (nur die Startgebäude auf Stufe 1).
+## Multiplayer-Messungen (mp_runs.json, MpData.POWER_TYPICAL) stammen von „durchschnitt“ und „zahlend“ vor dem 22.12.2026. Seitdem
+## stehen beide im Abenteuer-Labor nie hinter „sparsam“; die Multiplayer-Prüfungen setzen mp_stand und rechnen weiter mit dem
+## Stand, mit dem gemessen wurde. Nach einer neuen Multiplayer-Messung kann das entfallen.
+static var mp_stand := false
+
+
 static func apply(save: Node, profile: String, level: int) -> void:
 	var with_base := profile.ends_with("+basis")
 	profile = profile.trim_suffix("+basis")
@@ -81,7 +87,7 @@ static func apply(save: Node, profile: String, level: int) -> void:
 			b[id] = {"level": lvl, "stock": 0.0, "time": 0}
 		if b.has("01"):
 			b["01"]["level"] = maxi(lvl, int(ceil((int(row[0]) - 10) / 2.0)))
-	elif not with_base and not profile.begins_with("anfaenger"):
+	elif not mp_stand and not with_base and not profile.begins_with("anfaenger"):
 		# Wer zahlt, hat mindestens das Lager der Nichtzahler, dazu eine bzw. zwei Stufen mehr (22.12.2026)
 		var row: Array = SPARSAM[clampi(done, 0, SPARSAM.size() - 1)]
 		var lvl := clampi(int(round(float(row[2]))) + (2 if profile == "zahlend" else 1), 1, BaseData.MAX_LEVEL)
@@ -129,7 +135,7 @@ static func _apply(save: Node, profile: String, level: int) -> void:
 	elif profile == "kaeufer":
 		hero_lvl = int(KAEUFER[clampi(done, 0, KAEUFER.size() - 1)])
 		d["prime"] = true
-	elif profile != "anfaenger":
+	elif profile != "anfaenger" and not mp_stand:
 		# Wer zahlt, steht nie hinter einem Nichtzahler (seit den doppelten Heldenkarten lag „sparsam“ bis Level 50 gleichauf
 		# oder davor): mindestens zwei Heldenstufen Vorsprung, am Anfang weniger (22.12.2026)
 		hero_lvl = maxi(hero_lvl, int(SPARSAM[clampi(done, 0, SPARSAM.size() - 1)][0]) + mini(2, done / 3))

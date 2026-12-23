@@ -817,8 +817,8 @@ static var HARDEN := 1.5
 ## Level 11–30 ziehen langsam an (Vorgabe 22.12.2026: „ab Level 11 langsam anziehen, aber wirklich sehr langsam“): Faktor auf
 ## das Leben der Gegner, nur im Abenteuer
 static var EARLY_TUNE := {
-	11: 1.05, 12: 1.1, 13: 1.15, 14: 1.2, 15: 1.25, 16: 1.3, 17: 1.35, 18: 1.4, 19: 1.45, 20: 1.5, 21: 1.75, 22: 2,
-	23: 2.25, 24: 2.5, 25: 2.75, 26: 3.05, 27: 3.35, 28: 3.65, 29: 3.95, 30: 4.2}
+	11: 1.05, 12: 1.1, 13: 1.15, 14: 1.2, 15: 1.25, 16: 1.3, 17: 1.35, 18: 1.4, 19: 1.45, 20: 1.5, 21: 5.3, 22: 4.5,
+	23: 5.2, 24: 3.2, 25: 3, 26: 8.8, 27: 9.7, 28: 6.2, 29: 7.3, 30: 5.2}
 
 
 ## Kraftfeld (23.12.2026, docs/BALANCE_LAUF_2026-12-23.md): Ab Level 31 tragen alle Monster außer dem Boss ein Kraftfeld. Es
