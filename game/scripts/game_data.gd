@@ -622,15 +622,9 @@ static var HARD_BOSS_HP := 0.8
 ## Feinabstimmung der Boss-Level (Level -> Faktor auf das Leben aller Gegner dieses Levels).
 ## Boss-Level haben mehr und gemischtere Wellen; verloren wird meist mitten im Level, nicht am
 ## Boss. Die Welten sind unterschiedlich, ein gemeinsamer Wert trifft die Zielkurve nicht.
-## 130–155 am 08.12.2026 angehoben (docs/BALANCE_LAUF_2026-12-08.md): „durchschnitt“ gewann dort 75–100 % statt 35–55 %.
-## 55, 85, 95, 120 am 09.12.2026 angehoben (docs/BALANCE_LAUF_2026-12-09.md): dort 70–96 % statt 35–55 %.
-## 18.12.2026 nach dem vollen Lauf mit Boss-Fähigkeiten und Kinderbossen (docs/BALANCE_LAUF_2026-12-18.md): zu schwere Bosse
-## (35, 90, 95, 105, 130–155) gesenkt, zu leichte (60–85, 110, 115) angehoben; danach zweite Runde nach dem Bestätigungslauf.
-## 46–49 am 18.12.2026 gesenkt (docs/BALANCE_LAUF_2026-12-18.md, Nachtrag): Welt 10 hat als „leichte“ Gegner Tentakler
-## (95 Leben statt etwa 30) und den Ausgleich world_hp_norm erst ab Level 51; „durchschnitt“ gewann 47 und 49 nie.
-## 134, 135 am 21.12.2026 gesenkt (docs/BALANCE_LAUF_2026-12-20.md): „durchschnitt“ gewann 134 nie, „sparsam“ 135 auch
-## mit vollem Rückenwind nicht.
-## 153, 154 am 22.12.2026 gesenkt: „sparsam“ gewann 154 auch mit vollem Rückenwind nicht (Welt 31 insgesamt zu stark).
+## Seit 23.12.2026 ab Level 31 für jedes Level gemeinsam mit dem Kraftfeld (FIELD_RATES) neu bestimmt, aus einem Modell über
+## alle Testkämpfe (docs/BALANCE_LAUF_2026-12-23.md). Ziele beim ersten Versuch: Nichtzahler um 50 % (131–140 43 %, ab 141
+## 35 %), Bezahler um 75 %. Level 11–30 stehen in EARLY_TUNE. Frühere Läufe: docs/BALANCE_LAUF_2026-12-*.md.
 static var BOSS_TUNE := {24: 0.7, 25: 0.7, 30: 0.85,
 	31: 3.48, 32: 2.14, 33: 2.57, 34: 2.19, 35: 1.57, 36: 4.82, 37: 3.46, 38: 2.87, 39: 1.93, 40: 2.6, 41: 2.7, 42: 3.03,
 	43: 1.99, 44: 1.88, 45: 1.82, 46: 1.46, 47: 1.25, 48: 1.26, 49: 1.13, 50: 1.15, 51: 3.49, 52: 3.55, 53: 2.79, 54: 2.39,
