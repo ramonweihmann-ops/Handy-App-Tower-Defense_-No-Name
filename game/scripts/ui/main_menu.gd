@@ -756,7 +756,7 @@ func gift(id: String) -> bool:
 	elif items.is_empty():
 		match str(o.get("flag", "")):
 			"prime":
-				info("Prime-Karte", L.t("Geschenkt in der Testphase! Ab jetzt wählst du im Kampf aus vier statt drei Fähigkeitskarten.\n%s.") % later, "gems")
+				info("Prime-Karte", L.t("Geschenkt in der Testphase! Jeder Kampf bringt ab jetzt 50 %% mehr Gold und Heldenkarten, und du wählst aus vier statt drei Fähigkeitskarten.\n%s.") % later, "gems")
 			"pass_premium":
 				info("Premium-Pass", L.t("Geschenkt in der Testphase! Die Premium-Spur ist offen: Jede Stufe gibt ab jetzt zusätzlich die Premium-Belohnung.\n%s.") % later, "gems")
 	return true

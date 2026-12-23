@@ -2518,7 +2518,7 @@ func _finish_challenge(won: bool) -> void:
 				_:
 					Save.add(str(r[0]), int(r[1]))
 	else:
-		var gold := int(round((battle.kills * 2 + (MetaData.win_gold(level) if won else MetaData.LOSS_GOLD)) * (1.0 + float(bonus.get("gold", 0.0)))))
+		var gold := int(round((battle.kills * 2 + (MetaData.win_gold(level) if won else MetaData.LOSS_GOLD)) * (1.0 + float(bonus.get("gold", 0.0))) * Save.loot_mult()))
 		Save.add("gold", gold)
 		info["rewards"] = [["gold", gold]]
 	Save.save_game()
@@ -2588,13 +2588,13 @@ func _finish_survival() -> void:
 ## Belohnung nach Platz (MpData): Gold, Heldenkarten für die Helden im Kampf, Pass-Punkte
 func _grant_mp_rewards(place: int) -> Dictionary:
 	var i := clampi(place, 1, 4) - 1
-	var mult := 1.0 + float(bonus.get("gold", 0.0))
+	var mult := (1.0 + float(bonus.get("gold", 0.0))) * Save.loot_mult()
 	var gold := int(round(MetaData.win_gold(level) * float(MpData.GOLD_SHARE[i]) * mult))
 	Save.data["gold"] = Save.gold() + gold
 	var pass_pts := int(MpData.PASS_POINTS[i]) + int(round(float(bonus.get("pass_bonus", 0.0))))
 	var out := {"gold": gold, "pass": pass_pts, "cards": []}
 	for h in battle.heroes:
-		var n := int(round(MetaData.win_cards(level) * float(MpData.CARD_SHARE[i]) * (1.0 + float(bonus.get("cards_bonus", 0.0)))))
+		var n := int(round(MetaData.win_cards(level) * float(MpData.CARD_SHARE[i]) * (1.0 + float(bonus.get("cards_bonus", 0.0))) * Save.loot_mult()))
 		Save.add_hero_cards(h.id, n)
 		out["cards"].append({"hero": h.id, "amount": n})
 	Save.add_pass_points(pass_pts)
@@ -2663,7 +2663,7 @@ func _exit_tree() -> void:
 
 ## Vergibt Belohnungen und gibt die Werte für das Belohnungsfenster zurück.
 func _grant_rewards(won: bool) -> Dictionary:
-	var mult := (1.5 if hard else 1.0) * (1.0 + float(bonus.get("gold", 0.0)))
+	var mult := (1.5 if hard else 1.0) * (1.0 + float(bonus.get("gold", 0.0))) * Save.loot_mult()
 	var out := {"gold": 0, "stars": 0, "pass": 0, "cards": []}
 	# Abgestimmt mit scripts/economy-sim.py: ohne Käufe reicht das Gold für die Heldenstufen,
 	# von denen die Schwierigkeitskurve ausgeht. Bei Niederlage gibt es einen Trostpreis.
@@ -2671,7 +2671,7 @@ func _grant_rewards(won: bool) -> Dictionary:
 	Save.data["gold"] = Save.gold() + gold
 	out["gold"] = gold
 	for h in battle.heroes:
-		var n := int(round((MetaData.win_cards(level) if won else MetaData.win_cards(level) / 2) * (1.0 + float(bonus.get("cards_bonus", 0.0)))))
+		var n := int(round((MetaData.win_cards(level) if won else MetaData.win_cards(level) / 2) * (1.0 + float(bonus.get("cards_bonus", 0.0))) * Save.loot_mult()))
 		Save.add_hero_cards(h.id, n)
 		out["cards"].append({"hero": h.id, "amount": n})
 	if won:

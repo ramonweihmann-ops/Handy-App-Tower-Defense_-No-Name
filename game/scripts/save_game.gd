@@ -242,6 +242,11 @@ func has_prime() -> bool:
 	return bool(data.get("prime", false))
 
 
+## Faktor auf Gold und Heldenkarten aus Kämpfen (Abenteuer, Mehrspieler, Challenge-Trostgold): mit Prime +50 %
+func loot_mult() -> float:
+	return 1.0 + (MetaData.PRIME_LOOT if has_prime() else 0.0)
+
+
 ## Neutrale Testwerte (alles frei, keine Boni) – nur im Test ohne Spielerprofil.
 func _neutral() -> bool:
 	return test_mode and not sim

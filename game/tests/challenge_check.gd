@@ -139,6 +139,17 @@ func _fight() -> void:
 	_check(GameData.challenge == 0 and GameData.waves_in_level(20) == waves20, "Menü rechnet noch mit den Wellen der Kiste")
 	main.start_level(5)
 	_check(main.challenge == 0 and is_equal_approx(main.battle.hp_scale, 1.0), "Abenteuer nach der Challenge falsch")
+	# Prime: +50 % Gold und Heldenkarten aus demselben Kampf
+	main._on_hero_picked("dusty")
+	Save.data["prime"] = false
+	var ohne: Dictionary = main._grant_rewards(false)
+	Save.data["prime"] = true
+	var mit: Dictionary = main._grant_rewards(false)
+	Save.data["prime"] = false
+	_check(absi(int(mit["gold"]) - roundi(int(ohne["gold"]) * 1.5)) <= 1 and int(ohne["gold"]) > 0 and not (ohne["cards"] as Array).is_empty(), "Prime-Gold: %s statt %s" % [mit["gold"], ohne["gold"]])
+	for i in (ohne["cards"] as Array).size():
+		_check(absi(int(mit["cards"][i]["amount"]) - roundi(int(ohne["cards"][i]["amount"]) * 1.5)) <= 1, "Prime-Heldenkarten falsch")
+	print("Prime: Gold ", ohne["gold"], " -> ", mit["gold"], ", Karten ", ohne["cards"], " -> ", mit["cards"])
 	main.show_menu()
 	# zu wenig Energie: Fenster „Energie“ statt Kampf
 	Save.data["energy"] = 0
