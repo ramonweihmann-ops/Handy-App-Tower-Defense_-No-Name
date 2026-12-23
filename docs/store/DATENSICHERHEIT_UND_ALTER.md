@@ -33,6 +33,29 @@ werden) und eine Web-Adresse für Löschanfragen (Pflicht bei Konten).
 Nicht erhoben: Geräte-Kennung, Standort, E-Mail, Kontakte, Fotos, Absturzdaten, Diagnosedaten. Die IP-Adresse wird nur
 kurz im Arbeitsspeicher gegen zu viele Anfragen genutzt und nicht gespeichert.
 
+### Fassung 3: sobald eine Ausgabe mit Werbung hochgeladen wird (Entwurf 23.12.2026)
+
+Gilt auch schon für Googles Testanzeigen, weil die Werbebibliothek dann in der App steckt. Vor dem Absenden mit Googles
+Seite „Google Play data disclosure“ zum Mobile Ads SDK abgleichen.
+
+| Datentyp (Google-Kategorie) | Erhoben | Weitergegeben | Zweck |
+|---|---|---|---|
+| Standort → Ungefährer Standort (aus der IP-Adresse) | Ja | Ja | Werbung, Analyse, Betrugsprävention |
+| App-Aktivität → App-Interaktionen | Ja | Ja | Werbung, Analyse, Betrugsprävention |
+| App-Informationen und -Leistung → Absturzprotokolle, Diagnosedaten | Ja | Ja | Werbung, Analyse, Betrugsprävention |
+| Geräte- oder andere IDs (Werbe-ID, App-Set-ID) | Ja | Ja | Werbung, Analyse, Betrugsprävention |
+
+Verschlüsselt übertragen: **Ja**. Konto anlegen möglich: **Nein**.
+
+Dazu in der Play Console unter **App-Inhalte**:
+
+| Formular | Antwort |
+|---|---|
+| Werbung | **Ja, meine App enthält Werbung** |
+| Werbe-ID | **Ja**, Zweck: Werbung oder Marketing (und Analyse, Betrugsprävention) |
+| Zielgruppe | bleibt 13–15, 16–17, 18 und älter |
+| Datenschutzerklärung | Adresse bleibt, Text vorher auf Teil C umstellen |
+
 ## 2. Alterseinstufung (IARC-Fragebogen)
 
 | Bereich | Antwort | Begründung |

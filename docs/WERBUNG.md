@@ -42,15 +42,51 @@ Geschenkte Käufe der Testphase schalten die Pflichtwerbung ebenfalls ab, aber n
   „werbetest-apk“: eine eigene App „Werbetest“, die neben dem richtigen Spiel installiert wird und nichts daran ändert.
 - Prüfung: `--werbungcheck` (in `scripts/test.sh`). Bilder: `--werbung --menushot=bild.png,niederlage|werbung|werbung:anzeige|energie`.
 
-## Noch offen
+## Stand
 
-1. ~~Erster Bau mit Werbung auf GitHub.~~ Erledigt am 23.12.2026: Der Bau klappt, Googles Bibliothek ist vollständig
-   enthalten (135 MB statt 129 MB).
-2. Googles Testanzeigen und das Einwilligungsfenster auf einem echten Handy prüfen.
-3. Erst zum Einschalten: `OWN_LIVE` in `ads_google.gd` auf `true`. Die eigenen Kennungen sind eingetragen (22.12.), bis
-   dahin lädt das Spiel nur Googles Testanzeigen.
-4. Datenschutztext, Angaben zur Datensicherheit, Werbe-ID und „Enthält Werbung“ in der Play Console anpassen.
-5. Werberegeln von Google vor dem Einschalten noch einmal lesen.
+- 23.12.2026: Bau mit Werbung auf GitHub klappt, Googles Bibliothek ist vollständig enthalten (135 MB statt 129 MB).
+- 23.12.2026: Vom Nutzer auf dem Handy mit „Werbetest“ geprüft: Einwilligung, freiwilliges Video und Pflichtwerbung
+  funktionieren (Googles Testanzeigen).
+
+## Googles Regeln, geprüft am 23.12.2026
+
+| Regel | Bei uns |
+|---|---|
+| Vollbildwerbung nur an natürlichen Pausen, z. B. nach einem Level | ja: zwischen Kampfende und Beute |
+| nie beim Start der App, beim Beenden oder zu Beginn eines Levels | ja |
+| höchstens eine Vollbildanzeige auf zwei Aktionen | ja: nach jedem zweiten Kampf |
+| nach 15 Sekunden schließbar (Ausnahme: freiwillige Videos) | Sache von Googles Anzeige |
+| Videos gegen Belohnung nur freiwillig, Belohnung vorher genannt | ja |
+| Neue Apps brauchen `app-ads.txt` auf der Entwickler-Website | vorbereitet, siehe unten |
+| Volle Werbung erst, wenn die App im Store steht, in AdMob verknüpft und geprüft ist (meist 2–3 Tage) | offen |
+
+Folge: Im geschlossenen Test bringt echte Werbung kaum etwas ein, und Tester könnten durch Antippen das Konto gefährden.
+Vorschlag: Tester sehen nur Googles Testanzeigen, echte Werbung kommt mit der öffentlichen Veröffentlichung.
+
+## Jugendliche (Entscheidung des Nutzers offen)
+
+Die Zielgruppe beginnt bei 13 Jahren. Für Jugendliche soll es keine persönlich zugeschnittene Werbung geben. Möglich sind:
+
+1. **Altersfrage** einmal vor der Einwilligung (Vorschlag): Jugendliche bekommen Werbung ohne Zuschnitt, Erwachsene
+   Googles Einwilligungsfenster. Das Alter bleibt auf dem Gerät.
+2. **Für alle ohne Zuschnitt:** kein zusätzliches Fenster, bringt aber weniger ein.
+
+Technik: Googles neue Einstellung `AgeRestrictedTreatment.TEEN` reicht unser Baustein (5.1.0) noch nicht durch, er kennt
+nur `tag_for_under_age_of_consent`. Diese ältere Kennzeichnung schaltet ebenfalls den Zuschnitt und die Werbe-ID ab.
+
+## Reihenfolge zum Einschalten
+
+1. Entscheidung „Jugendliche“ umsetzen.
+2. Datenschutzseite auf Teil C umstellen (`docs/store/DATENSCHUTZ_ENTWURF.md`), am selben Tag wie Schritt 3.
+3. Play Console: „Enthält Werbung“, Werbe-ID, Datensicherheit Fassung 3 (`docs/store/DATENSICHERHEIT_UND_ALTER.md`);
+   im Store-Text den Satz „Keine Werbung.“ streichen.
+4. Ausgabe mit Werbung und Googles Testanzeigen an die Tester.
+5. `app-ads.txt` in das Projekt `wormholeheroes.github.io` legen, sodass sie unter
+   `https://wormholeheroes.github.io/app-ads.txt` steht, und diese Website im Store-Eintrag als Entwickler-Website
+   eintragen. Inhalt vorher in AdMob vergleichen (Apps → Alle Apps → app-ads.txt):
+   `google.com, pub-6138969095510032, DIRECT, f08c47fec0942fa0`
+6. Nach der öffentlichen Veröffentlichung: App in AdMob mit dem Store verknüpfen und Googles Prüfung abwarten.
+7. Erst mit ausdrücklichem OK des Nutzers: `OWN_LIVE` in `ads_google.gd` auf `true`, neue Ausgabe bauen.
 
 ## Was in Google AdMob angelegt ist (erledigt 22.12.)
 

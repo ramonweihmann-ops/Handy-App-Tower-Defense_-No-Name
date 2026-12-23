@@ -97,3 +97,44 @@ Löschung auch ohne App anfordern kann: [Adresse/E-Mail].
 
 **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO (damit du online mitspielen kannst) und lit. f (Schutz vor Missbrauch
 und Schummeln).
+
+---
+
+## Teil C – erst einfügen, wenn die erste Ausgabe mit Werbung zu Google Play geht (Entwurf 23.12.2026)
+
+Vorher nicht veröffentlichen: Die Seite muss zu der App passen, die gerade im Store ist. Auch Googles Testanzeigen
+brauchen diese Fassung schon, denn die Bibliothek ist dann in der App. Von einer fachkundigen Person prüfen lassen.
+
+**Abschnitt 2 „Kurz gesagt“ ersetzen durch:**
+
+„Wormhole Heroes“ verlangt kein Konto, keine E-Mail-Adresse und keinen Zugriff auf Kontakte, Fotos, Mikrofon, Kamera
+oder den genauen Standort. Dein Spielstand bleibt auf deinem Gerät. Das Spiel zeigt Werbung von Google. Dafür
+verarbeitet Google Daten deines Geräts; wir selbst bekommen nur zusammengefasste Zahlen, keine Daten über dich.
+
+**Neuer Abschnitt „Werbung“:**
+
+Das Spiel finanziert sich auch durch Werbung. Wir nutzen dafür Google AdMob, einen Dienst der Google Ireland Limited,
+Gordon House, Barrow Street, Dublin 4, Irland.
+
+*Welche Daten Google dabei verarbeitet:* die IP-Adresse (daraus lässt sich der ungefähre Standort ableiten), die
+Werbe-ID und andere Kennungen des Geräts, welche Anzeigen du siehst und antippst, sowie technische Angaben zur App und
+zum Gerät (zum Beispiel Startzeit und Fehler). Google nutzt sie, um Werbung zu zeigen und zu messen und um Betrug zu
+verhindern. Die Übertragung ist verschlüsselt.
+
+*Deine Einwilligung:* In der EU, im EWR, in Großbritannien und in der Schweiz fragt dich ein Fenster von Google, bevor
+Werbung geladen wird. Dort stehen auch die Partnerfirmen. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a
+DSGVO, § 25 Abs. 1 TDDDG). Lehnst du ab, siehst du Werbung ohne Bezug zu deinen Interessen oder gar keine; spielen
+kannst du genauso.
+
+*Ändern oder widerrufen:* jederzeit im Spiel unter Einstellungen → „Einwilligung für Werbung“. Die Werbe-ID kannst du
+in den Android-Einstellungen unter Google → Werbung löschen.
+
+*Jugendliche:* [Text je nach Entscheidung, siehe `docs/WERBUNG.md`, Abschnitt „Jugendliche“.]
+
+*Übermittlung in andere Länder:* Google kann Daten auch in den USA verarbeiten. [Grundlage bei der Prüfung bestätigen:
+Angemessenheitsbeschluss zum EU-US Data Privacy Framework, Standardvertragsklauseln.]
+
+*Mehr dazu:* https://policies.google.com/technologies/partner-sites und https://policies.google.com/privacy.
+
+**Abschnitt 7 „Deine Rechte“, vorletzten Satz ersetzen durch:** Bei uns selbst liegen keine Daten über dich. Für Daten,
+die Google für die Werbung verarbeitet, kannst du dich an uns oder direkt an Google wenden.
