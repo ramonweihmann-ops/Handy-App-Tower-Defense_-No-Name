@@ -48,7 +48,21 @@ Berechnete Quoten der Endwerte, je Planet:
 | 141–150 | 35 % | 63 % | 98 % |
 | 151–160 | 35 % | 57 % | 94 % |
 
-<!--BESTAETIGUNG-->
+## Kontrolle mit den eingebauten Werten
+
+| Bereich | Gruppe | gewonnen | berechnet |
+|---|---|---|---|
+| 31–160 | Nichtzahler | 57 % (147/260) | 48 % |
+| 31–160 | Bezahler mit Prime | 74 % (96/130) | 73 % |
+| 31–160 | Nichtzahler mit vollem Rückenwind | 80 % (104/130) | – |
+| 11–20 | Nichtzahler / Bezahler / Highpayer | 30/30, 10/10, 10/10 | fast 100 % |
+| 21–25 | Nichtzahler / Bezahler / Highpayer | 38/40, 20/20, 20/20 | 95 % (Nichtzahler) |
+| 26–30 | Nichtzahler / Bezahler / Highpayer | 32/40, 17/20, 19/20 | 89 % (Nichtzahler) |
+
+Die 26 Level, die Nichtzahler dabei mit vollem Rückenwind verloren hatten, liefen danach noch einmal mit vollem Rückenwind:
+94 von 128 Kämpfen gewonnen, jedes Level mindestens einmal. Am härtesten war Level 138 (3 von 10); dessen Gegnerleben ist
+deshalb nachträglich von 1,16 auf 1,03 gesenkt worden (nicht nachgemessen).
+
 
 ## Was ein gekaufter Champion bringt (Level 131–160, 390 Kämpfe)
 
