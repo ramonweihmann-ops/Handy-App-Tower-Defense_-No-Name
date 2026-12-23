@@ -114,6 +114,7 @@ func show_state(state_name: String) -> void:
 	if overlay == "":
 		_fill.rows = _bg_rows.rows
 		_fill.page_h = page_h
+		_fill.sides = _side_textures(dir, state_name)
 		_fill.texture = tex
 	for b in _buttons:
 		b.queue_free()
@@ -141,6 +142,18 @@ func show_state(state_name: String) -> void:
 				if int(mb.info["i"]) == int(l["button"]):
 					mb.badge_rect = Rect2(r[0], r[1], r[2], r[3])
 	_layout()
+
+
+## Gemalte Fortsetzung des Bilds links und rechts (<zustand>_rand_l/_r.webp, tools/mock2game/rand_home.py), leer = keine
+func _side_textures(dir: String, state_name: String) -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for side in ["l", "r"]:
+		var path := "%s%s_rand_%s.webp" % [dir, state_name, side]
+		if screen == "" or not ResourceLoader.exists(path):
+			return []
+		out.append(load(path))
+		TexCache.hold(path, out[-1])
+	return out
 
 
 func _layout() -> void:
@@ -540,6 +553,10 @@ class FillBands:
 	## Streifen-Hintergrund (RowBands): [[oben, unten, Lage im Bild, Höhe im Bild], …] in Mockup-Punkten, leer = ganzes Bild
 	var rows: Array = []
 	var page_h := H
+	## Gemalte Fortsetzung links und rechts (MockView._side_textures): nichts wird gespiegelt, Planeten laufen über den Rand
+	var sides: Array[Texture2D] = []
+	## So viele Bildpunkte liegen die gemalten Streifen unter dem Bild (rand_home.py, UNTER)
+	const UNDER := 3.0
 	## Breite Ränder leer lassen: im Kampf liegt dort das Schlachtfeld, das Anzeigebild enthält nur einzelne Teile
 	var leer := false
 
@@ -584,6 +601,13 @@ class FillBands:
 
 	func _draw_sides(ts: Vector2) -> void:
 		var undim := Color(1.0 / modulate.r, 1.0 / modulate.g, 1.0 / modulate.b, 1.0)
+		if sides.size() == 2:
+			var kb := inner.size.x / ts.x   # Bildschirmpunkte je Bildpunkt
+			for side in 2:
+				var wide := sides[side].get_width() * kb
+				var x := inner.position.x + UNDER * kb - wide if side == 0 else inner.end.x - UNDER * kb
+				draw_texture_rect(sides[side], Rect2(x, inner.position.y, wide, inner.size.y), false, undim)
+			return
 		var parts: Array = []   # [oben auf dem Bildschirm, Höhe, oben im Bild, Höhe im Bild]
 		if rows.is_empty():
 			parts.append([inner.position.y, inner.size.y, 0.0, ts.y])
@@ -603,6 +627,11 @@ class FillBands:
 			var gap := inner.position.x if side == 0 else size.x - inner.end.x
 			if gap <= 0.5:
 				continue
+			# Das Bild liegt auf ganzen Bildschirmpunkten, der Streifen nicht: die Randspalte darunterlegen, sonst bleibt
+			# an der Naht eine feine dunkle Linie (Meldung 23.12.2026)
+			for p in parts:
+				draw_texture_rect_region(texture, Rect2((inner.position.x if side == 0 else inner.end.x) - 1.5, p[0], 3.0, p[1]),
+					Rect2(0.0 if side == 0 else ts.x - 1.0, p[2], 1.0, p[3]), undim)
 			var n := int(ceil(gap / step))
 			for i in n:
 				# Stück i liegt i Schritte außerhalb des Mockups; gerade Stücke gespiegelt, ungerade wie im Bild

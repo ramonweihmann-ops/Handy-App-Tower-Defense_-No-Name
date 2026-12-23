@@ -531,6 +531,28 @@ func _run() -> bool:
 			shop.show_page("truhen")
 			shop._free_chest()
 			var chest_ok: bool = not save.daily_ready("shop_chest_date")
+			# Knöpfe der langen Seite wirklich drücken: Seite und Rahmen zählen getrennt (Meldung 23.12.2026: 39,99 €,
+			# Gratis-Heldenkarte und „i“ der Goldtruhe führten zu „Truhen“)
+			var press_ok := true
+			for pair in [["aufladen", "#paket5"], ["angebote", "#tages0"], ["truhen", "Truhen-Chancen-Gold.dc.html"]]:
+				shop.show_page(pair[0])
+				save.shop_daily()["bought"][0] = false
+				var had: int = save.gift_count("paket5")
+				var open_before: int = m._boards.size()
+				shop._page_view.button_pressed.emit(shop._page_view.button(pair[1]).info)
+				var did: bool = {"#paket5": save.gift_count("paket5") == had + 1, "#tages0": bool(save.shop_daily()["bought"][0]),
+					"Truhen-Chancen-Gold.dc.html": m._boards.size() == open_before + 1}[pair[1]]
+				if shop.page != pair[0] or not did:
+					press_ok = false
+					print("SMOKE FEHLER: Shop-Knopf ", pair[1], " auf ", pair[0], " landet auf ", shop.page, ", ausgeführt: ", did)
+			for b in m._boards.duplicate():
+				m.close_board(b)
+			for word in ["TRUHEN", "AUFLADEN", "ANGEBOTE"]:
+				shop.button_pressed.emit(shop._tab_button(word).info)
+				if shop.page != str(word).to_lower():
+					press_ok = false
+					print("SMOKE FEHLER: Shop-Reiter ", word, " zeigt ", shop.page)
+			print("SMOKE shop-knöpfe: ", press_ok)
 			print("SMOKE shop: gratis-gold ", free_ok, " gold für edelsteine ", paid_ok, " scrollen ", scroll_ok,
 				" tagesangebot ", daily_ok, " gratis-truhe ", chest_ok, " seite ", shop._page_view != null)
 			if not (free_ok and paid_ok and scroll_ok and daily_ok and chest_ok):

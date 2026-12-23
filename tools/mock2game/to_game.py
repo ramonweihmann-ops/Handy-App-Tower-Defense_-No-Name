@@ -95,10 +95,10 @@ def convert(src, name):
             b['img'] = add(f'ov_{ov}_btn{b["i"]}.png', 0.9, False) if 'img_rect' in b else ''
         for l in d.get('live', []):
             l['img'] = add(f'ov_{ov}_live_{l["id"]}.png', 0.9, False) if l.get('img') else ''
-    # alte Bilder dieses Bildschirms entfernen
+    # alte Bilder dieses Bildschirms entfernen (gemalte Randstreifen aus rand_home.py bleiben)
     for f in os.listdir(dst):
         base = f[:-7] if f.endswith('.import') else f
-        if base.endswith('.webp') and base not in keep:
+        if base.endswith('.webp') and base not in keep and '_rand_' not in base:
             os.remove(os.path.join(dst, f))
     json.dump(lay, open(os.path.join(dst, 'layout.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if lay.get('transparent'):

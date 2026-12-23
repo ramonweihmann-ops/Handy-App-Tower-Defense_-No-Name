@@ -31,6 +31,12 @@ func _ready() -> void:
 	map.collect_pressed.connect(_collect)
 	add_child(map)
 	move_child(map, 0)
+	var shade := HeadShade.new()
+	shade.tab = self
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg_rows.add_child(shade)
+	_bg_rows.resized.connect(shade.queue_redraw)
+	resized.connect(shade.queue_redraw)
 	resized.connect(_fit_map)
 	_fit_map()
 	copy_nav_badges(self)
@@ -177,3 +183,23 @@ class CollectAll:
 					tab.collect_all()
 					_check = 0.0
 			accept_event()
+
+
+## Der dunkle Verlauf hinter Kopfleiste und Titel reicht bis zu den Bildschirmrändern: oben unter die Selfie-Kamera, links
+## und rechts über die schmalen Streifen neben dem Mockup (sonst lag er als Kasten auf der Karte, Meldung 23.12.2026).
+class HeadShade:
+	extends Control
+	var tab: BaseTab
+
+	func _draw() -> void:
+		var tex := tab._bg_rows.texture
+		if tex == null:
+			return
+		var w := tab._bg_rows.size.x
+		var deep := float(tab._bg_rows.rows[0][1])   # so weit reicht der Verlauf (oberer Streifen des Bilds)
+		var h := deep * tab.s
+		var side := tab.off.x + 1.0
+		var src := Rect2(1, 0, 1, deep * tex.get_width() / W)
+		draw_texture_rect_region(tex, Rect2(-side, 0, side, h), src)
+		draw_texture_rect_region(tex, Rect2(w, 0, side, h), src)
+		draw_texture_rect_region(tex, Rect2(-side, -tab.off.y - 1.0, w + side * 2.0, tab.off.y + 1.0), Rect2(1, 0, 1, 1))

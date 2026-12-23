@@ -229,6 +229,9 @@ class Paint:
 
 	func _draw() -> void:
 		view._hits.clear()
-		view.box(self, Rect2(0, 0, MockView.W, MockView.H), 0, Color(view.BG_TOP, 0.0 if view.see_through else 1.0),
-			Color(view.BG_BOT, 0.0 if view.see_through else 1.0))
+		if not view.see_through:
+			# bis zu den Bildschirmrändern, auch unter die Selfie-Kamera (sonst stand der Verlauf als Kasten im Bild)
+			var o := view.off / view.s + Vector2.ONE
+			view.box(self, Rect2(-o.x, -o.y, MockView.W + o.x * 2.0, o.y + 1.0), 0, view.BG_TOP)
+			view.box(self, Rect2(-o.x, 0, MockView.W + o.x * 2.0, MockView.H), 0, view.BG_TOP, view.BG_BOT)
 		view.paint(self)

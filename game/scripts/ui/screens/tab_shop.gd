@@ -8,7 +8,7 @@ extends MockScreen
 ## gratis), Gratis-Truhe und Heldentruhe, Energie, Gold-Shop (zwei Gratis-Pakete am Tag, dann Gold gegen
 ## Edelsteine). Echtgeld-Angebote (Prime, 3× Tempo, Edelstein-Pakete …) sind in der Testphase
 ## geschenkt: Tippen auf den Preis übergibt das Angebot sofort (menu.gift, MetaData.TEST_OFFERS; einmal oder
-## einmal am Tag). Die Preise bleiben stehen. „Gratis“ braucht in der Testphase kein Werbevideo.
+## einmal am Tag). Die Preise bleiben stehen. Die Gratis-Heldenkarte kostet ein Video, sobald Werbung an ist (Ads.on).
 ## „Werbefrei“ und „Werbefrei Plus“ sind seit 09.12.2026 aus dem Mockup und dem Shop genommen: Solange es keine
 ## Werbung gibt, darf so etwas nicht verkauft werden (Google Play). Die Angebote bleiben in MetaData.TEST_OFFERS.
 
@@ -37,6 +37,7 @@ var _press := Vector2.ZERO
 var _press_scroll := 0.0
 var _pressing := false
 var _dragging := false
+var _from_page := false   # der gedrückte Knopf liegt auf der langen Seite, nicht im Rahmen
 var _last_y := 0.0
 ## Prüfbilder: so weit nach unten gescrollt öffnen (--shop-scroll=N, Mockup-Punkte)
 static var debug_scroll := 0.0
@@ -107,7 +108,7 @@ func _build_page() -> void:
 	# MockView füllt sonst seinen Platz aus; hier bestimmt die Seite selbst ihre Höhe
 	v.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	v._fill.visible = false
-	v.button_pressed.connect(_on_pressed)
+	v.button_pressed.connect(_on_page_pressed)
 	_page_view = v
 	if page == "angebote":
 		_chest = v.live_image("chest", true)
@@ -342,13 +343,20 @@ static func bought_all(daily: Dictionary) -> bool:
 	return bool(daily["bought"][0])
 
 
+## Knopf auf der langen Seite. Seite und Rahmen zählen ihre Knöpfe je für sich; ohne die Unterscheidung galt Knopf 6 der
+## Seite (39,99 €, Gratis-Heldenkarte, „i“ der Goldtruhe) als Reiter „TRUHEN“ des Rahmens (Meldung 23.12.2026).
+func _on_page_pressed(b: Dictionary) -> void:
+	_from_page = true
+	_on_pressed(b)
+	_from_page = false
+
+
 func handle(b: Dictionary) -> bool:
 	var href := str(b.get("href", ""))
 	var on := str(b.get("on", ""))
 	var label := str(b.get("label", ""))
-	var words := _words(b)
 	# Reiter des Shops
-	if words == "TRUHEN":
+	if not _from_page and _words(b) == "TRUHEN":
 		show_page("truhen")
 		return true
 	match href:
@@ -486,6 +494,18 @@ func _buy_daily(k: int) -> void:
 	if Save.gems() < cost:
 		_missing_gems(cost)
 		return
+	if cost > 0:
+		_give_daily(k)
+		return
+	# Die Gratis-Karte kostet ein freiwilliges Video; ohne Werbung im Spiel gibt es sie so
+	Ads.video(func(ok: bool) -> void:
+		if ok:
+			_give_daily(k)
+		else:
+			menu.toast("Gerade ist kein Video da. Versuch es später noch einmal."))
+
+
+func _give_daily(k: int) -> void:
 	var got := Save.shop_daily_buy(k)
 	if got.is_empty():
 		return

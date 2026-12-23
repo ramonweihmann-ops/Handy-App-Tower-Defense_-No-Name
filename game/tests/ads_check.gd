@@ -151,6 +151,16 @@ func _videos() -> void:
 		for id in MetaData.TALENTS.keys():
 			sum += Save.talent_level(id)
 		_check(sum == 1 and AdRules.left("talent") == 2, "Talent für Video: %d" % sum)
+	# Shop: Die Gratis-Heldenkarte gibt es erst nach dem Video
+	menu.show_tab("shop")
+	await get_tree().process_frame
+	var shop: Node = menu._mock
+	var hero := str(Save.shop_daily()["heroes"][0])
+	var had := Save.hero_cards(hero)
+	shop._buy_daily(0)
+	_check(Save.hero_cards(hero) == had, "Gratis-Karte schon vor dem Video")
+	await _finish_video()
+	_check(Save.hero_cards(hero) > had and bool(Save.shop_daily()["bought"][0]), "Gratis-Karte fehlt nach dem Video")
 	menu.show_tab("kampf")
 	_fresh()
 	Save.data["energy"] = 0
