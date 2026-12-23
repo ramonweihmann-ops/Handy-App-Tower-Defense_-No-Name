@@ -60,8 +60,9 @@ Berechnete Quoten der Endwerte, je Planet:
 | 26–30 | Nichtzahler / Bezahler / Highpayer | 32/40, 17/20, 19/20 | 89 % (Nichtzahler) |
 
 Die 26 Level, die Nichtzahler dabei mit vollem Rückenwind verloren hatten, liefen danach noch einmal mit vollem Rückenwind:
-94 von 128 Kämpfen gewonnen, jedes Level mindestens einmal. Am härtesten war Level 138 (3 von 10); dessen Gegnerleben ist
-deshalb nachträglich von 1,16 auf 1,03 gesenkt worden (nicht nachgemessen).
+94 von 128 Kämpfen gewonnen, jedes Level mindestens einmal. Am härtesten war Level 138 (3 von 10), dort ist
+deshalb das Gegnerleben von 1,16 auf 0,88 gesenkt und das Kraftfeld von 0,217 auf 0,25 geöffnet worden. Nachgemessen:
+Nichtzahler 4 von 6, mit vollem Rückenwind 8 von 8, Bezahler 6 von 6.
 
 
 ## Was ein gekaufter Champion bringt (Level 131–160, 390 Kämpfe)
