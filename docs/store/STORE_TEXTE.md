@@ -61,6 +61,6 @@ Andere Fassungen zur Auswahl:
 - **„Keine Werbung“** stimmt. „Werbefrei“ und „Werbefrei Plus“ sind seit 09.12. aus dem Shop genommen (Mockup und
   Spiel). Der Satz in der Beschreibung muss weg, sobald freiwillige Belohnungs-Videos kommen. Die
   Prime-Karte nennt seit 23.12. ihre echten Vorteile: +50 % Gold & Heldenkarten, 4 statt 3 Karten zur Wahl, keine Werbung.
-- **Weltraumschlacht** („kommt bald“) steht absichtlich nicht drin: Google erlaubt keine Funktionen, die es noch
-  nicht gibt.
+- **Weltraumschlacht** steht noch nicht drin: Der Modus ist seit 24.12.2026 eingebaut, aber noch in keiner
+  veröffentlichten Fassung. Mit dem nächsten Bundle in den Text aufnehmen.
 - Kategorie: **Spiele → Strategie** (Tower Defense). Tags z. B. Tower Defense, Casual, Science-Fiction.

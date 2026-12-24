@@ -1,0 +1,119 @@
+class_name SpaceFigures
+extends Node
+## Helden und Boss der Weltraumschlacht als 3D-Modelle (SpaceRunner) in einem gemeinsamen kleinen Fenster: links drei
+## Felder für die Helden, rechts ein doppelt so großes für den Boss. SpaceField zeichnet daraus Ausschnitte, so
+## laufen sie flüssig in jede Richtung und brauchen keine Bilderbögen.
+
+## Breite eines Heldenfelds in Einheiten des Modells
+const SPAN := 2.7
+const TILT_DEG := 46.0
+## Fußpunkt als Anteil der Feldhöhe
+const FOOT := 0.76
+const FOOT_BOSS := 0.78
+const BOSS_FILL := 1.3
+const FILES := {"dusty": "dusty_jo", "iska": "iska", "brocken": "brocken", "volta": "volta"}
+
+var view: SubViewport
+var runners := {}      # Held → SpaceRunner
+var boss: SpaceRunner
+var _cell := 208
+var _shots := {}
+var _slots := 0
+var _acts := 0
+
+
+func _init(cell := 208) -> void:
+	_cell = cell
+
+
+func _ready() -> void:
+	view = SubViewport.new()
+	view.size = Vector2i(_cell * 5, _cell * 2)
+	view.transparent_bg = true
+	view.own_world_3d = true
+	view.msaa_3d = Viewport.MSAA_4X if _cell > 160 else Viewport.MSAA_2X
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(view)
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0, 0, 0, 0)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.80, 0.78, 0.95)
+	e.ambient_light_energy = 0.75
+	env.environment = e
+	view.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, -35, 0)
+	sun.light_energy = 1.25
+	view.add_child(sun)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = SPAN * 2.0
+	view.add_child(cam)
+	var a := deg_to_rad(TILT_DEG)
+	cam.look_at_from_position(Vector3(0, sin(a), cos(a)) * 30.0, Vector3.ZERO, Vector3.UP)
+	cam.far = 80.0
+
+
+## Stelle im Raum, die im Bild x Einheiten rechts und y Einheiten über der Mitte liegt
+func _place(x: float, y: float) -> Vector3:
+	var a := deg_to_rad(TILT_DEG)
+	return Vector3(x, 0, 0) + Vector3(0, cos(a), -sin(a)) * y
+
+
+func add_hero(id: String) -> void:
+	if runners.has(id):
+		return
+	var r := SpaceRunner.new()
+	view.add_child(r)
+	r.setup(id, "res://models/heroes_v2/%s.glb" % FILES[id])
+	r.position = _place(SPAN * (_slots - 2.0), -SPAN * FOOT)
+	r.set_meta("slot", _slots)
+	_slots += 1
+	runners[id] = r
+	_shots[id] = 0
+
+
+func add_boss(model: String) -> void:
+	if boss:
+		boss.queue_free()
+	boss = SpaceRunner.new()
+	view.add_child(boss)
+	boss.setup("boss", "res://models/enemies_v2/%s.glb" % model, false)
+	boss.scale = Vector3.ONE * SPAN * 2.0 / (boss.height * BOSS_FILL)
+	boss.position = _place(SPAN * 1.5, SPAN - SPAN * 2.0 * FOOT_BOSS)
+
+
+## Ausschnitt für einen Helden
+func region(id: String) -> Rect2:
+	return Rect2(int(runners[id].get_meta("slot")) * _cell, _cell, _cell, _cell)
+
+
+func boss_region() -> Rect2:
+	return Rect2(_cell * 3, 0, _cell * 2, _cell * 2)
+
+
+## Bewegungen eine Bildlänge weiter; Wege und Schüsse kommen aus der Simulation
+func update(sim: SpaceSim, dt: float) -> void:
+	for h in sim.team:
+		add_hero(h.id)
+		var r: SpaceRunner = runners[h.id]
+		var unit := (100.0 if h == sim.chief() else 90.0) / SPAN
+		r.move(dt, Vector2(h.moved.x, h.moved.y / SpaceData.LOOK) / unit, Vector2(h.look.x, h.look.y / SpaceData.LOOK))
+		h.moved = Vector2.ZERO
+		if h.shots != int(_shots[h.id]):
+			_shots[h.id] = h.shots
+			r.shoot()
+	if sim.boss:
+		if boss == null:
+			add_boss(SpaceData.BOSS["model"])
+			boss.yaw = -sim.boss.face
+		var way := sim.boss.moved
+		sim.boss.moved = Vector2.ZERO
+		boss.rotation.y = -sim.boss.face
+		if sim.boss.act_nr != _acts:
+			_acts = sim.boss.act_nr
+			boss.shoot()
+		var fast := way.length() / maxf(0.001, dt) / 52.0
+		boss.clip(dt, clampf(fast, 0.0, 3.0))

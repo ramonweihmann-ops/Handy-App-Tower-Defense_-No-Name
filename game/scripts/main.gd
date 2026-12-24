@@ -43,6 +43,8 @@ var tempo := 1
 var hard := false
 ## Multiplayer-Kampf läuft (MpMatch hält die Computergegner)
 var mp := false
+## Laufende Weltraumschlacht
+var space: SpaceBattle
 ## Modus Überleben (SurvivalData): endlos, gewertet wird die Zeit
 var survival := false
 var mp_match: MpMatch
@@ -351,6 +353,10 @@ func _parse_args() -> void:
 		elif arg == "--ueberlebencheck":
 			var uc2: Node = load("res://tests/survival_check.gd").new()
 			add_child.call_deferred(uc2)
+		elif arg == "--raumcheck":
+			var rc: Node = load("res://tests/space_check.gd").new()
+			rc.set("main", self)
+			add_child.call_deferred(rc)
 		elif arg == "--challengecheck":
 			var hc: Node = load("res://tests/challenge_check.gd").new()
 			hc.set("main", self)
@@ -746,6 +752,7 @@ func _build_layout() -> void:
 	menu.test_requested.connect(start_test)
 	menu.mp_requested.connect(func(m: MpMatch) -> void: start_mp(0, m))
 	menu.survival_requested.connect(func() -> void: start_survival())
+	menu.space_requested.connect(start_space)
 	menu.challenge_requested.connect(start_challenge)
 	menu.quality_changed.connect(battle.apply_quality)
 
@@ -1071,7 +1078,7 @@ func _process(delta: float) -> void:
 	_side_bg.visible = not menu.visible
 	_watch_performance(delta)
 	# Kampfmusik nur im laufenden Kampf (auch Pause und Kartenwahl), sonst die ruhige Menümusik
-	Sfx.set_track("battle" if state in ["battle", "paused", "cards"] else "menu")
+	Sfx.set_track("battle" if state in ["battle", "paused", "cards", "space"] else "menu")
 	if state == "battle":
 		_update_boosters(delta)
 		if mp and mp_match:
@@ -1321,6 +1328,21 @@ func _process(delta: float) -> void:
 						menu.open_survival("rangliste" if what == "beste" else what)
 						if what == "beste":
 							(menu._boards[-1] as SurvivalBoard).list = "best"
+				elif parts.size() > 2 and parts[2].begins_with("raum"):
+					# Weltraumschlacht fürs Bild (setzt einen Beispielstand): raum:kachel, raum:start, raum:wahl, raum:liga,
+					# raum:kampf:<Arena>:<Sekunde>, raum:karten, raum:held, raum:pause, raum:sieg, raum:niederlage
+					Save.data["won_levels"].append("N30")
+					Save.space()["comets"] = 185
+					var rp := parts[2].split(":")
+					menu.show_tab(parts[1])
+					if rp[1] == "kachel":
+						menu.open_board("Spielmodi.dc.html")
+					elif rp[1] in ["start", "wahl", "liga"]:
+						menu.open_space(rp[1])
+					else:
+						start_space("dusty", "mittel", rp[2] if rp.size() > 2 else "neon")
+						space.demo_state(rp[1], float(rp[3]) if rp.size() > 3 else 90.0)
+						return
 				elif parts.size() > 2 and parts[2].begins_with("challenge"):
 					# Modus Challenge fürs Bild, z. B. --menushot=bild.png,kampf,challenge (Liste), challenge:<Planet>:<Kiste>
 					# (Fenster der Kiste), challenge:kachel, challenge:sieg:<Planet>:<Kiste>, challenge:niederlage:<Planet>:<Kiste>;
@@ -1564,6 +1586,30 @@ func _old_menu() -> void:
 		grid.add_child(b)
 	v.add_child(UiKit.label("Grafik: Platzhalter aus einfachen Formen", 18, UiKit.C_MUTED))
 	_set_screen(s)
+
+
+## Weltraumschlacht (SpaceBattle): läuft für sich auf der Oberfläche, die 3D-Station dahinter ruht so lange.
+func start_space(hero: String, tier: String, arena := "") -> void:
+	if arena == "":
+		arena = Save.space_start(hero, tier)
+	if arena == "":
+		menu.open_cells()
+		return
+	menu.visible = false
+	_column.visible = false
+	hud.visible = false
+	state = "space"
+	get_viewport().disable_3d = true
+	space = SpaceBattle.new(hero, tier, arena)
+	space.left.connect(_leave_space)
+	_set_screen(space)
+
+
+func _leave_space(view: String) -> void:
+	get_viewport().disable_3d = false
+	space = null
+	show_menu()
+	menu.open_space(view)
 
 
 ## Modus Überleben starten (SurvivalData): Station nach dem Fortschritt im Abenteuer, Gegner ohne Ende.

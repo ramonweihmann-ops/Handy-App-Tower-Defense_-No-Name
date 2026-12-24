@@ -83,6 +83,10 @@ echo "$out" | grep -E "^SURVIVAL"
 if grep -qE "SCRIPT ERROR" <<< "$out" || ! grep -q "^SURVIVAL" <<< "$out"; then echo "$out" | grep -E "ERROR" | head -5; fail=1; fi
 secs=$(sed -n 's/^SURVIVAL .* secs=\([0-9]*\) .*/\1/p' <<< "$out" | head -1)
 if [ "${secs:-0}" -lt 300 ]; then echo "Überleben: Lauf endet nach ${secs:-0} s, erwartet mindestens 300 s"; fail=1; fi
+echo "== Weltraumschlacht: Regeln, Karten, ein ganzer Lauf =="
+out=$("$GODOT" --headless --fixed-fps 60 --path game -- --raumcheck 2>&1)
+echo "$out" | grep -E "RAUMCHECK"
+if grep -qE "SCRIPT ERROR|RAUMCHECK FEHLER" <<< "$out" || ! grep -q "RAUMCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
 echo "== Modus Challenge: Regeln, Kampf, Belohnung =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --challengecheck 2>&1)
 echo "$out" | grep -E "CHALLENGECHECK"

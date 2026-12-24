@@ -90,7 +90,7 @@ nach denselben, sichtbaren Regeln.
 ## 7. Gilden (neu, für alle Modi)
 
 Gilden gibt es im Spiel noch nicht. Vorschlag, damit sie im Truhenmodus und später im Gilden-Raid
-(`docs/WELTRAUMSCHLACHT.md`) ein gemeinsames Ziel haben:
+ein gemeinsames Ziel haben:
 
 - **Gründen** ab Level 20 für 500 Gold ❓; höchstens **30 Mitglieder**; beitreten frei oder auf Anfrage
   (Einstellung der Gilde).
@@ -101,7 +101,7 @@ Gilden gibt es im Spiel noch nicht. Vorschlag, damit sie im Truhenmodus und spä
 - **Gildenziel der Woche:** Alle Truhenpunkte der Mitglieder zählen zusammen. Stufen schalten eine **Gildentruhe**
   frei, die jedes Mitglied bekommt, das mindestens 10 Punkte beigetragen hat.
 - **Gilden-Rangliste:** Summe der Wochenpunkte.
-- **Später:** Gilden-Raid gegen das Mutterschiff (Weltraumschlacht C).
+- **Später:** Gilden-Raid gegen das Mutterschiff (eigener Entwurf nötig; der alte Entwurf „Flottenschlacht“ ist verworfen).
 - Rollen: Anführer, Stellvertreter, Mitglied; Anführer kann Mitglieder entfernen. Wer 14 Tage nicht spielt,
   verliert den Anführerposten an den aktivsten Stellvertreter.
 

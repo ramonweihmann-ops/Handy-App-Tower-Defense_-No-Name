@@ -1,0 +1,172 @@
+class_name SpaceData
+## Modus „Weltraumschlacht“ (docs/WELTRAUMSCHLACHT.md, Mockup https://claude.ai/artifact/1V6XZJUVLDKELpPXYYZuJQ,
+## freigegeben am 24.12.2026): ein Held in einer großen Arena, gelenkt mit dem Finger, Monster von allen Seiten, keine
+## Wellen, nur die Uhr. Nach vier Minuten kommt der Boss. Hier stehen Regeln und Werte; der Ablauf ist SpaceSim.
+## Die Heldenstufen aus der Sammlung zählen hier nicht: alle starten gleich.
+
+## Spielbar, sobald dieses Abenteuer-Level gewonnen ist
+const UNLOCK_LEVEL := 30
+## Freie Läufe am Tag, danach kostet ein Lauf Kampfzellen (wie im Modus Überleben)
+const FREE_RUNS := 2
+
+# --- Ablauf -------------------------------------------------------------------------------
+
+## Dauer bis zum Boss (Sekunden)
+const END := 240.0
+## Zu diesen Zeiten darf man einen weiteren Helden dazuholen
+const JOIN := [120.0, 180.0]
+const HERO_HP := 100.0
+## Lebenspunkte beim Dazukommen eines Helden, beim Erscheinen des Bosses und bei jeder neuen Stufe
+const HEAL_JOIN := 40.0
+const HEAL_LEVEL := 9.0
+## So lange kann man nach einem Treffer nicht noch einmal getroffen werden
+const HIT_PAUSE := 0.28
+const HERO_SPEED := 138.0
+
+# --- Arena --------------------------------------------------------------------------------
+
+## Blick schräg von oben: senkrechte Wege sind so viel kürzer als waagerechte (Lieferung der Arenen, 345 / 632)
+const TILT := 345.0 / 632.0
+## So steil schauen Kamera und Figuren nach unten (46°): Umrechnung eines Weges auf dem Bildschirm in eine Blickrichtung
+const LOOK := 0.7193
+## Maßstab: Bildpunkte der Arena (1536 × 1024) → Feldeinheiten
+const SCALE := 980.0 / 632.0
+const IMAGE := Vector2(1536, 1024)
+const ARENAS := ["neon", "frost", "lava"]
+
+# --- Helden -------------------------------------------------------------------------------
+
+## dmg Schaden, iv Sekunden zwischen zwei Schüssen, range Reichweite; cards: Kürzel → [Name, Höchststufe, Bild]
+const HEROES := {
+	"dusty": {"name": "Dusty Jo", "weapon": "Revolver", "color": Color("#ffb14a"), "dmg": 24.0, "iv": 0.34, "range": 330.0,
+		"sound": "shot", "cards": {"s1": ["Fächerschuss", 3, "revolver_skill1"], "ult": ["Kugelhagel", 3, "revolver_ult"]}},
+	"iska": {"name": "Iska", "weapon": "Maschinengewehr", "color": Color("#5fe3ff"), "dmg": 8.0, "iv": 0.115, "range": 310.0,
+		"sound": "shot_light", "cards": {"s1": ["Durchschlag", 3, "mg_special"], "s2": ["Leuchtspur", 3, "mg_skill1"],
+			"ult": ["Dauerfeuer", 3, "mg_ult"]}},
+	"brocken": {"name": "Brocken", "weapon": "Raketen", "color": Color("#ff7b5c"), "dmg": 58.0, "iv": 0.95, "range": 340.0,
+		"sound": "launch", "cards": {"s1": ["Größere Explosion", 3, "rocket_special"], "s2": ["Splitterregen", 3, "rocket_skill1"],
+			"ult": ["Raketensalve", 3, "rocket_ult"]}},
+	"volta": {"name": "Volta", "weapon": "Blitze", "color": Color("#d58bff"), "dmg": 31.0, "iv": 0.6, "range": 280.0,
+		"sound": "shot_tesla", "cards": {"s1": ["Kettenblitz", 3, "tesla_special"], "ult": ["Gewittersturm", 3, "tesla_ult"]}},
+}
+const HERO_ORDER := ["dusty", "iska", "brocken", "volta"]
+## Karten, die jeder Held hat
+const COMMON := {"dmg": ["Mehr Schaden", 5, "held_damage"], "rate": ["Feuerrate", 5, "held_rate"], "crit": ["Volltreffer", 4, "held_crit"]}
+## Karten für die ganze Gruppe
+const MOVE := {"flink": ["Flinke Stiefel", 3, "lauf_flink"], "magnet": ["Magnet", 3, "lauf_magnet"], "heil": ["Reparatur", 9, "lauf_heil"]}
+
+# --- Monster ------------------------------------------------------------------------------
+
+## hp, v Tempo, px Bildgröße im Feld, r Radius, ep Erfahrung, dmg, from ab wann (s), w Häufigkeit, stride Weg je Bewegungsrunde
+## (aus tools/arena/figuren.sh gemessen, damit die Füße nicht rutschen), beat Bewegungsrunden je Sekunde ohne Weg (Flügel)
+const MOBS := {
+	"schleim": {"hp": 26.0, "v": 50.0, "px": 58.0, "r": 17.0, "ep": 1, "dmg": 5.0, "from": 0.0, "w": 5.0, "color": Color("#4fe9ff"), "stride": 46.0},
+	"krabbler": {"hp": 20.0, "v": 84.0, "px": 58.0, "r": 14.0, "ep": 1, "dmg": 5.0, "from": 45.0, "w": 3.0, "color": Color("#b6e84d"), "stride": 27.0},
+	"flatterer": {"hp": 24.0, "v": 98.0, "px": 64.0, "r": 15.0, "ep": 2, "dmg": 6.0, "from": 90.0, "w": 2.0, "color": Color("#8ff0c8"), "stride": 400.0, "beat": 1.15, "air": true},
+	"zombie": {"hp": 62.0, "v": 60.0, "px": 78.0, "r": 17.0, "ep": 3, "dmg": 8.0, "from": 135.0, "w": 3.0, "color": Color("#b46cff"), "stride": 42.0},
+	"brecher": {"hp": 250.0, "v": 42.0, "px": 112.0, "r": 27.0, "ep": 9, "dmg": 14.0, "from": 180.0, "w": 1.0, "color": Color("#a4e04a"), "stride": 57.0},
+}
+const BOSS := {"name": "Schlundwächter", "call": "Der Schlundwächter", "hp": 5000.0, "v": 52.0, "px": 236.0, "r": 50.0, "dmg": 20.0, "color": Color("#a85cff"), "model": "bosse/schlund_waechter"}
+## Aus der Ferne rennen die Monster bis zu so viel schneller heran, in der Nähe laufen sie normal
+const RUSH := 1.5
+## Schaden der Monster insgesamt
+const DMG_TUNE := 0.42
+
+# --- Schwierigkeit und Liga -----------------------------------------------------------------
+
+const TIERS := ["einfach", "mittel", "schwer"]
+## hp Leben, dmg Schaden, n Menge der Monster, boss Schaden des Bosses dazu; win Kometen für den Sieg; cap bis zu diesem Stand zählt die Stufe
+const TIER := {
+	"einfach": {"name": "Einfach", "hp": 1.0, "dmg": 0.95, "n": 0.97, "boss": 2.4, "win": 20, "cap": 500,
+		"text": "Weniger und schwächere Monster. Zählt in der Liga bis Silber."},
+	"mittel": {"name": "Mittel", "hp": 1.15, "dmg": 1.18, "n": 1.08, "boss": 2.9, "win": 40, "cap": 1400,
+		"text": "So ist das Spiel gedacht. Zählt in der Liga bis Diamant."},
+	"schwer": {"name": "Schwer", "hp": 1.36, "dmg": 1.33, "n": 1.15, "boss": 3.0, "win": 60, "cap": 1000000000,
+		"text": "Mehr, stärkere und zähere Monster. Zählt in jeder Liga."},
+}
+## Kometen-Liga: Wappen wie im Mehrspieler (ui/liga/liga_<id>.webp), eigene Grenzen; need = was man dort spielen muss
+const LEAGUES := [
+	{"id": "bronze", "name": "Bronze", "from": 0, "need": "ab Einfach"},
+	{"id": "silber", "name": "Silber", "from": 200, "need": "ab Einfach"},
+	{"id": "gold", "name": "Gold", "from": 500, "need": "ab Mittel"},
+	{"id": "diamant", "name": "Diamant", "from": 900, "need": "ab Mittel"},
+	{"id": "kristall", "name": "Kristall", "from": 1400, "need": "nur Schwer"},
+	{"id": "galaxie", "name": "Galaxie", "from": 2000, "need": "nur Schwer"},
+	{"id": "legende", "name": "Legende", "from": 2800, "need": "nur Schwer"},
+]
+## Wer nicht bis zum zweiten Helden kommt, verliert so viele Kometen
+const LOSS := -10
+
+static var _geo := {}
+
+
+## Tore, Laufgrenze und Fußpunkte der Figuren (tools/arena/bilder.py)
+static func geo() -> Dictionary:
+	if _geo.is_empty():
+		var f := FileAccess.open("res://data/arena.json", FileAccess.READ)
+		_geo = JSON.parse_string(f.get_as_text())
+	return _geo
+
+
+## Versteckter Zeitplan: n Monster gleichzeitig, rate neue je Sekunde, hp und dmg als Faktor
+static func plan(t: float) -> Dictionary:
+	var m := minf(t, END) / 60.0
+	return {"n": 12.0 + 7.0 * m, "rate": 1.7 + 0.8 * m, "hp": 1.0 + 0.26 * m + 0.035 * m * m, "dmg": 1.0 + 0.09 * m}
+
+
+## Erfahrung bis zur nächsten Stufe
+static func need(level: int) -> float:
+	return round(6.6 * pow(level, 1.26) + 5.0)
+
+
+static func league(comets: int) -> int:
+	var i := 0
+	for k in LEAGUES.size():
+		if comets >= int(LEAGUES[k]["from"]):
+			i = k
+	return i
+
+
+## Kometen für einen Lauf nach Ergebnis, ohne die Grenze der Stufe
+static func comets_for(tier: String, secs: float, won: bool) -> int:
+	var win := int(TIER[tier]["win"])
+	if won:
+		return win
+	if secs >= float(JOIN[1]):
+		return win / 4
+	return 0 if secs >= float(JOIN[0]) else LOSS
+
+
+## Neuer Stand nach einem Lauf: nie unter 0; eine leichte Stufe hebt höchstens bis zu ihrer Grenze und senkt nichts
+static func comets_after(before: int, tier: String, secs: float, won: bool) -> int:
+	var d := comets_for(tier, secs, won)
+	if d <= 0:
+		return maxi(0, before + d)
+	return maxi(before, mini(int(TIER[tier]["cap"]), before + d))
+
+
+## Text der Karte key für Stufe lvl (1 = neu)
+static func card_text(key: String, lvl: int, hero := "") -> String:
+	match key:
+		"dmg": return L.t("Schaden +%d %%.") % (lvl * 20)
+		"rate": return L.t("Feuerrate +%d %%.") % (lvl * 15)
+		"crit": return L.t("%d %% Chance auf doppelten Schaden.") % (lvl * 10)
+		"flink": return L.t("Du läufst %d %% schneller.") % (lvl * 10)
+		"magnet": return "Kristalle fliegen von weiter weg zu dir."
+		"heil": return "Füllt sofort die Hälfte deiner Lebenspunkte auf."
+	match hero + ":" + key:
+		"dusty:s1": return L.t("Jeder %d. Schuss teilt sich in drei Kugeln.") % (5 - lvl)
+		"dusty:ult": return L.t("%d Sekunden dreifach schnell, jeder Schuss fächert auf.") % (5 + lvl)
+		"iska:s1": return L.t("Kugeln treffen %d Monster mehr.") % lvl
+		"iska:s2": return L.t("Jede %d. Kugel explodiert und trifft Monster daneben.") % (10 - lvl * 2)
+		"iska:ult": return L.t("%d Sekunden dreifach schnelles Feuer.") % (6 + lvl)
+		"brocken:s1": return L.t("Explosionsradius +%d %%.") % (lvl * 25)
+		"brocken:s2": return L.t("Nach jedem Treffer fliegen %d Splitter in die Menge.") % (lvl + 1)
+		"brocken:ult": return L.t("Feuert sofort einen Schwarm aus %d Raketen.") % (6 + lvl * 3)
+		"volta:s1": return L.t("Der Blitz springt auf %d Monster weiter.") % (lvl + 2)
+		"volta:ult": return "Ein Blitz trifft alle Monster auf dem Bildschirm."
+	return ""
+
+
+static func time_text(secs: float) -> String:
+	return MpData.time_text(secs)

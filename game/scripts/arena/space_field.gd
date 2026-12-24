@@ -1,0 +1,322 @@
+class_name SpaceField
+extends Control
+## Spielfeld der Weltraumschlacht: zeichnet, was SpaceSim ausrechnet (Arena, Tore, Kristalle, Figuren, Schüsse, Effekte,
+## Zahlen). Maße in Feldeinheiten; die Kamera folgt dem ersten Helden und zeigt nie etwas neben dem Arenabild.
+
+const TILT := SpaceData.TILT
+## Ausschnitt: weit genug, dass man sieht, woher die Monster kommen (Wunsch 24.12.2026)
+const ZOOM := 0.7
+## Platz für die Anzeige über dem Arenabild (Mockup-Punkte)
+const HUD_H := 112.0
+const ATLAS := 64.0
+const INK := Color("#1a1238")
+
+var sim: SpaceSim
+var zoom := ZOOM
+## Vorschau im Startbildschirm: fester Kasten statt ganzer Bildschirm
+var preview := false
+var top := 0.0
+var _low := false
+var figures: SpaceFigures
+var _world: Node2D
+var _layers := {}
+var _tex := {}
+var _arena_tex: Texture2D
+var _fx_tex: Texture2D
+var _font: Font
+var _bg: Texture2D
+var _seen := Vector2.ZERO   # Kameramitte im Feld
+var _half := Vector2(300, 620)
+
+
+## low = Gerät ist langsam (Save „perf_level“): Figuren gröber
+func _init(preview_ := false, low := false) -> void:
+	preview = preview_
+	_low = low
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+
+func _ready() -> void:
+	figures = SpaceFigures.new(144 if _low or preview else 208)
+	add_child(figures)
+	_fx_tex = load("res://ui/arena/effekte.webp")
+	_font = MockFonts.font("Fredoka", 700, 0)
+	for k in SpaceData.MOBS:
+		_tex[k] = load("res://ui/arena/%s.webp" % k)
+	_world = Node2D.new()
+	add_child(_world)
+	for l in ["arena", "glow", "floor", "actors", "flash", "air", "nums"]:
+		var n := Node2D.new()
+		if l in ["glow", "flash"]:
+			var m := CanvasItemMaterial.new()
+			m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			n.material = m
+		_world.add_child(n)
+		_layers[l] = n
+		n.draw.connect(Callable(self, "_draw_" + l).bind(n))
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 1.0])
+	g.colors = PackedColorArray([Color("#1c0f4d"), Color("#0c0628")])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_to = Vector2(1, 1)
+	_bg = gt
+
+
+func show_sim(s: SpaceSim) -> void:
+	sim = s
+	_arena_tex = load("res://ui/arena/arena_%s.webp" % s.arena)
+	(_layers["arena"] as Node2D).queue_redraw()
+
+
+## Ein Bild: Bewegungen weiter, Kamera nachführen, neu zeichnen
+func frame(dt: float) -> void:
+	if sim == null or size.x < 1.0:
+		return
+	figures.update(sim, dt)
+	var sc := (size.x / 346.0 if preview else minf(size.x / 390.0, size.y / 844.0))
+	var z := zoom * sc
+	var start: Array = SpaceData.geo()["arenen"][sim.arena]["start"]
+	var lo := -Vector2(start[0], start[1]) * SpaceData.SCALE + Vector2(8, 0)
+	var hi := lo + SpaceData.IMAGE * SpaceData.SCALE - Vector2(16, 8)
+	if preview:
+		lo.y += 100.0
+	var c := sim.chief().pos
+	# der Held steht etwas unter der Mitte, damit oben Platz für die Anzeige und den Boss bleibt
+	var o := size * Vector2(0.5, 0.5 if preview else 0.54) - c * z
+	var head := 0.0 if preview else top + HUD_H * sc
+	o.x = clampf(o.x, size.x - hi.x * z, -lo.x * z) if (hi.x - lo.x) * z > size.x else size.x * 0.5 - (lo.x + hi.x) * 0.5 * z
+	o.y = clampf(o.y, size.y - hi.y * z, head - lo.y * z) if (hi.y - lo.y) * z > size.y - head else size.y * 0.5 - (lo.y + hi.y) * 0.5 * z
+	_seen = (size * 0.5 - o) / z
+	_half = size * 0.5 / z
+	sim.set_view(_half + Vector2(20, 20))
+	if sim.shake > 0.0:
+		o += Vector2(randf_range(-4, 4), randf_range(-4, 4)) * sc
+	_world.position = o
+	_world.scale = Vector2(z, z)
+	queue_redraw()
+	for l in _layers:
+		if l != "arena":
+			(_layers[l] as Node2D).queue_redraw()
+
+
+func _visible(p: Vector2, m := 130.0) -> bool:
+	return absf(p.x - _seen.x) < _half.x + m and absf(p.y - _seen.y) < _half.y + m + 20.0
+
+
+func _draw() -> void:
+	draw_texture_rect(_bg, Rect2(Vector2.ZERO, size), false)
+
+
+# --- Bausteine ----------------------------------------------------------------------------------
+
+## Bild aus dem Effektblatt, Mitte at
+func _fx(n: CanvasItem, cell: int, at: Vector2, sz: Vector2, mod := Color.WHITE) -> void:
+	n.draw_texture_rect_region(_fx_tex, Rect2(at - sz * 0.5, sz), Rect2(cell * ATLAS, 0, ATLAS, ATLAS), mod)
+
+
+func _shadow(n: CanvasItem, at: Vector2, r: float, a := 0.42) -> void:
+	_fx(n, 2, at, Vector2(r, r * TILT) * 2.35, Color(1, 1, 1, a))
+
+
+## Liegender Ring auf dem Boden
+func _oval(n: CanvasItem, at: Vector2, r: float, w: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 33:
+		var a := TAU * i / 32.0
+		pts.append(at + Vector2(cos(a), sin(a) * TILT) * r)
+	n.draw_polyline(pts, col, w, true)
+
+
+func _oval_fill(n: CanvasItem, at: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 32:
+		var a := TAU * i / 32.0
+		pts.append(at + Vector2(cos(a), sin(a) * TILT) * r)
+	n.draw_colored_polygon(pts, col)
+
+
+# --- Ebenen -------------------------------------------------------------------------------------
+
+func _draw_arena(n: Node2D) -> void:
+	if sim == null:
+		return
+	var start: Array = SpaceData.geo()["arenen"][sim.arena]["start"]
+	n.draw_texture_rect(_arena_tex, Rect2(-Vector2(start[0], start[1]) * SpaceData.SCALE, SpaceData.IMAGE * SpaceData.SCALE), false)
+
+
+func _draw_glow(n: Node2D) -> void:
+	if sim == null:
+		return
+	var col := Color(str(SpaceData.geo()["arenen"][sim.arena]["farbe"]))
+	for i in 8:
+		if sim.glow[i] > 0.0:
+			var at := sim.gate(i)
+			_fx(n, 5, at, Vector2(240, 240 * TILT), Color(col, 0.75 * sim.glow[i]))
+
+
+func _draw_floor(n: Node2D) -> void:
+	if sim == null:
+		return
+	for w in sim.warns:
+		if w.t < 0.0:
+			continue
+		var k := clampf(w.t / w.dur, 0.0, 1.0)
+		if not w.lane:
+			_oval_fill(n, w.pos, w.size, Color(1.0, 0.235, 0.353, 0.24))
+			_oval_fill(n, w.pos, maxf(1.0, w.size * k), Color(1.0, 0.235, 0.353, 0.4))
+			_oval(n, w.pos, w.size, 3.0, Color(1.0, 0.373, 0.478, 0.95))
+			continue
+		var dir := Vector2(cos(w.angle), sin(w.angle))
+		var side := Vector2(-dir.y, dir.x) * w.size
+		var flat := func(p: Vector2) -> Vector2: return w.pos + Vector2(p.x, p.y * TILT)
+		var full := PackedVector2Array([flat.call(-side), flat.call(dir * w.length - side), flat.call(dir * w.length + side), flat.call(side)])
+		n.draw_colored_polygon(full, Color(1.0, 0.235, 0.353, 0.24))
+		if k > 0.02:
+			n.draw_colored_polygon(PackedVector2Array([flat.call(-side), flat.call(dir * w.length * k - side), flat.call(dir * w.length * k + side), flat.call(side)]), Color(1.0, 0.235, 0.353, 0.4))
+		full.append(full[0])
+		n.draw_polyline(full, Color(1.0, 0.373, 0.478, 0.95), 3.0, true)
+	for g in sim.gems:
+		if not _visible(g.pos, 30.0):
+			continue
+		var big := 1.55 if g.ep >= 9 else (1.25 if g.ep >= 3 else 1.0)
+		_shadow(n, g.pos + Vector2(0, 3), 6.0 * big)
+		_fx(n, 1 if g.ep >= 3 else 0, g.pos - Vector2(0, 6.0 - sin(sim.real * 4.0 + g.phase) * 2.0), Vector2(24, 24) * big)
+
+
+func _mob_rect(m: SpaceSim.Mob) -> Array:
+	var px := m.px * (0.5 + 0.5 * m.grow)
+	var up := 20.0 + sin(m.frame * TAU) * 4.0 if m.air else 0.0
+	var foot := float(SpaceData.geo()["fuss"][m.kind])
+	var r := Rect2(m.pos - Vector2(px * 0.5, px * foot + up), Vector2(px, px))
+	# neun Blickrichtungen von vorn über links nach hinten, rechts gespiegelt
+	var row := clampi(roundi(absf(m.face) / (PI / 8.0)), 0, 8)
+	var tex: Texture2D = _tex[m.kind]
+	var z := tex.get_width() / 12.0
+	var src := Rect2(int(m.frame * 12.0) % 12 * z, row * z, z, z)
+	if m.face < 0.0:
+		r.size.x = -r.size.x   # gespiegelt
+	return [tex, r, src]
+
+
+func _draw_actors(n: Node2D) -> void:
+	if sim == null:
+		return
+	var all: Array = []
+	for m in sim.mobs:
+		if _visible(m.pos):
+			all.append(m)
+	all.append_array(sim.team)
+	all.sort_custom(func(a: Variant, b: Variant) -> bool: return a.pos.y < b.pos.y)
+	for a in all:
+		if a is SpaceSim.Mob:
+			var m := a as SpaceSim.Mob
+			_shadow(n, m.pos + Vector2(0, 2), m.r * (0.7 if m.air else 1.0) * m.grow)
+			if m.boss:
+				_boss(n, m, Color(1.06, 1.06, 1.06, m.grow))
+				continue
+			var d := _mob_rect(m)
+			n.draw_texture_rect_region(d[0], d[1], d[2], Color(1, 1, 1, m.grow))
+		else:
+			_hero(n, a as SpaceSim.Pal)
+
+
+func _boss(n: CanvasItem, m: SpaceSim.Mob, mod: Color) -> void:
+	if figures.boss == null:
+		return
+	var px := m.px * (0.5 + 0.5 * m.grow)
+	n.draw_texture_rect_region(figures.view.get_texture(), Rect2(m.pos - Vector2(px * 0.5, px * SpaceFigures.FOOT_BOSS), Vector2(px, px)),
+		figures.boss_region(), mod)
+
+
+func _hero(n: CanvasItem, h: SpaceSim.Pal) -> void:
+	var first := h == sim.chief()
+	_shadow(n, h.pos + Vector2(0, 2), 22.0 if first else 18.0)
+	if first:
+		_oval(n, h.pos + Vector2(0, 2), 22.0, 2.5, Color("#ffd367"))
+	if h.ult_t > 0.0:
+		_oval(n, h.pos + Vector2(0, 2), 27.0 + sin(sim.real * 14.0) * 3.0, 4.0, SpaceData.HEROES[h.id]["color"])
+	if figures.runners.has(h.id):
+		var px := 100.0 if first else 90.0
+		n.draw_texture_rect_region(figures.view.get_texture(), Rect2(h.pos - Vector2(px * 0.5, px * SpaceFigures.FOOT), Vector2(px, px)), figures.region(h.id))
+	if not first or preview:
+		return
+	var at := h.pos + Vector2(-24, 15)
+	MockPaint.rrect(n, Rect2(at - Vector2(2, 2), Vector2(52, 9)), 4.5, Color("#120a33"))
+	var p := sim.hp / sim.max_hp
+	if p > 0.02:
+		MockPaint.rrect(n, Rect2(at, Vector2(maxf(5.0, 48.0 * p), 5)), 2.5, Color("#7be04f") if p > 0.5 else (Color("#ffb14a") if p > 0.25 else Color("#ff5d7a")))
+
+
+## Aufleuchten getroffener Monster und Mündungsfeuer
+func _draw_flash(n: Node2D) -> void:
+	if sim == null:
+		return
+	for m in sim.mobs:
+		if m.hit <= 0.0 or not _visible(m.pos):
+			continue
+		if m.boss:
+			_boss(n, m, Color(0.2, 0.2, 0.2, m.grow))
+		else:
+			var d := _mob_rect(m)
+			n.draw_texture_rect_region(d[0], d[1], d[2], Color(0.7, 0.7, 0.7, m.grow))
+	for h in sim.team:
+		if h.flash > 0.0 and h.look != Vector2.ZERO:
+			var to := Vector2(h.look.x, h.look.y).normalized()
+			_fx(n, 5, h.pos + Vector2(to.x * 34.0, to.y * 26.0 - 27.0), Vector2(34, 34), Color(SpaceData.HEROES[h.id]["color"], 0.9))
+
+
+func _draw_air(n: Node2D) -> void:
+	if sim == null:
+		return
+	for k in sim.shots:
+		if not _visible(k.pos, 40.0):
+			continue
+		if k.evil:
+			_fx(n, 4, k.pos, Vector2(22, 22))
+			continue
+		n.draw_set_transform(k.pos, k.vel.angle(), Vector2.ONE)
+		if k.rocket:
+			_fx(n, 7, Vector2(-7, 0), Vector2(36, 26))
+		else:
+			var l := k.len * 1.6
+			_fx(n, 6, Vector2(-l * 0.42, 0), Vector2(l, 13), k.color)
+			_fx(n, 6, Vector2(-l * 0.25, 0), Vector2(l * 0.62, 6))
+	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for f in sim.fx:
+		var k := f.t / f.dur
+		match f.kind:
+			"ring":
+				var r := f.r * (0.35 + 0.65 * sqrt(k))
+				_oval_fill(n, f.pos, r, Color(f.color, (1.0 - k) * 0.22))
+				_oval(n, f.pos, r, 9.0 * (1.0 - k) + 1.0, Color(f.color, 1.0 - k))
+			"dot":
+				var d := f.r * (1.0 - k * 0.6) * 2.2
+				_fx(n, 3, f.pos, Vector2(d, d), Color(f.color, 1.0 - k))
+			"bolt":
+				var pts := PackedVector2Array([f.pos])
+				var s := f.seed
+				for i in range(1, 6):
+					s = (s * 16807 + 1) % 997
+					var a := s / 997.0 - 0.5
+					s = (s * 16807 + 1) % 997
+					pts.append(f.pos.lerp(f.to, i / 6.0) + Vector2(a, s / 997.0 - 0.5) * 24.0)
+				pts.append(f.to)
+				n.draw_polyline(pts, Color(f.color, 1.0 - k), 8.0, true)
+				n.draw_polyline(pts, Color(1, 1, 1, 1.0 - k), 3.0, true)
+
+
+func _draw_nums(n: Node2D) -> void:
+	if sim == null or preview:
+		return
+	for z in sim.nums:
+		var k := z.t / 0.6
+		var a := 1.0 if k < 0.6 else (1.0 - k) / 0.4
+		var fs := 27 if z.crit else 19
+		var txt := str(z.val)
+		var w := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var at := z.pos - Vector2(w * 0.5, 26.0 * k)
+		n.draw_string_outline(_font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(INK, a))
+		n.draw_string(_font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Color("#ffd367") if z.crit else Color.WHITE, a))

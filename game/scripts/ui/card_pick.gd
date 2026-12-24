@@ -19,6 +19,7 @@ const CATS := {
 	"champion": ["CHAMPION", Color("dfa0fc"), "crown"],
 	"schild": ["SCHILD", Color("8ff04d"), "shield"],
 	"symbiose": ["SYMBIOSE", Color("7cf2c2"), "infinity"],
+	"lauf": ["BEWEGUNG", Color("8ff04d"), "bolt"],   # nur Weltraumschlacht (SpaceCards)
 }
 const GOLD := Color("ffd367")
 const GREEN := Color("8ff04d")
@@ -66,6 +67,9 @@ var cards: Array = []
 var wave := 1
 ## Zusatzkarte (Talent Lernfreude, Technik, Hologrammakademie): eigene Überschrift
 var extra := false
+## Eigene Überschrift statt „WELLE n GESCHAFFT!“ / „Wähle eine Karte“ (Weltraumschlacht)
+var head_small := ""
+var head_big := "Wähle eine Karte"
 var s := 1.0
 var off := Vector2.ZERO
 var _sel := 0
@@ -222,10 +226,11 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(16 / 255.0, 13 / 255.0, 34 / 255.0, 0.62))
 	# Überschrift
 	var f1 := _font("Nunito", 800, 13, 0.06)
-	_text_center(f1, L.t("GLÜCK GEHABT: ZUSATZKARTE!") if extra else L.t("WELLE %d GESCHAFFT!") % wave, 195, 142, 13, GOLD if extra else GREEN)
+	var small := head_small if head_small != "" else L.t("WELLE %d GESCHAFFT!") % wave
+	_text_center(f1, L.t("GLÜCK GEHABT: ZUSATZKARTE!") if extra else small, 195, 142, 13, GOLD if extra else GREEN)
 	var f2 := _font("Fredoka", 700, 26)
-	_text_center(f2, "Wähle eine Karte", 195, 162, 26, Color("5a3a00"))
-	_text_center(f2, "Wähle eine Karte", 195, 160, 26, GOLD)
+	_text_center(f2, head_big, 195, 162, 26, Color("5a3a00"))
+	_text_center(f2, head_big, 195, 160, 26, GOLD)
 	for i in cards.size():
 		var u := _deal(i)
 		if u <= 0.0:
@@ -299,7 +304,7 @@ func _draw_tile(i: int) -> void:
 		while psz > 7.0 and _font("Nunito", 800, psz, 0.04).get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(psz)).x / s > inner.size.x - 8:
 			psz -= 0.5
 		_text_center(_font("Nunito", 800, psz, 0.04), pn, inner.get_center().x, inner.position.y + 109 + (9.0 - psz) * 0.5, psz, col)
-	else:
+	elif not f.get("once", false):
 		_dots(f, Vector2(inner.get_center().x, inner.position.y + 115), true)
 	if f["hero"] != "":
 		_portrait(f["hero"], Rect2(inner.end.x - 31, inner.position.y + 24, 28, 28), 2.5)
@@ -366,6 +371,9 @@ func _draw_panel(c: Dictionary) -> void:
 		var nr := Rect2(x, row_y, nw, 18)
 		_round_border(nr, 8, 1.5, GREEN)
 		_text_center(nf, "NEU IM TEAM", nr.get_center().x, row_y + 1.5, 11, GREEN)
+		if not f.get("plaque", true):
+			_effect_text(str(f["text"]), Rect2(o.x + 14, o.y + 128, inner_w - 28, 56))
+			return   # Weltraumschlacht: die Heldenstufe zählt dort nicht
 		# Heldenstufe als goldenes Schild wie bei der Heldenwahl und in der Sammlung
 		var pl := Rect2(nr.end.x + 6, row_y - 4, 70, 26)
 		var plaque := _load("res://ui/helden_v2/stufe_plakette.webp")
@@ -377,7 +385,7 @@ func _draw_panel(c: Dictionary) -> void:
 		var lw := pf.get_string_size(lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var pc := _p(pl.get_center())
 		draw_string(pf, Vector2(pc.x - lw * 0.5, pc.y + (pf.get_ascent(fs) - pf.get_descent(fs)) * 0.5), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color8(74, 32, 0))
-	else:
+	elif not f.get("once", false):
 		var dw := _dots(f, Vector2(x, row_y + 7.5), false)
 		var sf := _font("Nunito", 800, 11)
 		var sx := x + dw + 8

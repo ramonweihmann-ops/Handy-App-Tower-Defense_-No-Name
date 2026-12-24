@@ -1,8 +1,8 @@
 class_name ModesBoard
 extends SurvivalView
 ## Spielmodi, geöffnet über die Kachel „Spielmodi“ im Hauptbildschirm. Seit 22.12.2026 vier Karten nach dem freigegebenen
-## Challenge-Mockup: Multiplayer (4 Kommandanten), Challenge (drei Kisten je Planet), Überleben, Weltraumschlacht (kommt
-## bald). Dazu der Knopf „Testkarte“ (Werkzeug zum Testen; nur mit Save.dev_tools sichtbar).
+## Challenge-Mockup: Multiplayer (4 Kommandanten), Challenge (drei Kisten je Planet), Überleben, Weltraumschlacht (ab
+## Level 30). Dazu der Knopf „Testkarte“ (Werkzeug zum Testen; nur mit Save.dev_tools sichtbar).
 
 const PINK := "rgb(255, 154, 208)"
 const BLUE := "rgb(143, 208, 255)"
@@ -148,7 +148,25 @@ func _open_survival(view: String) -> void:
 
 
 func _space(ci: CanvasItem, r: Rect2) -> void:
-	card(ci, r, Color("#241a5e"), Color("#4b3aa8"))
-	image(ci, tex("res://ui/challenge/modus_raumschlacht.webp"), Rect2(28, r.position.y + 14, 80, 80), Color(1, 1, 1, 0.75))
-	label(ci, "WELTRAUMSCHLACHT", Rect2(120, r.position.y + 18, 236, 26), 20, BLUE, "left", "Fredoka", 700, SHADOW)
-	para(ci, "Kommt mit einem der nächsten Updates.", Rect2(120, r.position.y + 48, 236, 40), 13, MUTED)
+	var open := Save.space_unlocked()
+	card(ci, r, Color("#241a5e"), Color("#4b8ae8") if open else Color("#4b3aa8"))
+	image(ci, tex("res://ui/challenge/modus_raumschlacht.webp"), Rect2(28, r.position.y + 14, 80, 80), Color.WHITE if open else Color(1, 1, 1, 0.75))
+	label(ci, "WELTRAUMSCHLACHT", Rect2(120, r.position.y + 8, 236, 24), 19, BLUE, "left", "Fredoka", 700, SHADOW)
+	if not open:
+		para(ci, L.t("Ein Held, eine Arena, Monster von allen Seiten. Spielbar, sobald du Level %d gewonnen hast.") % SpaceData.UNLOCK_LEVEL,
+			Rect2(120, r.position.y + 34, 240, 66), 13, MUTED)
+		_hits.append([r, _open_space])
+		return
+	para(ci, "Ein Held, eine Arena, Monster von überall.", Rect2(120, r.position.y + 33, 246, 20), 11, SOFT)
+	var comets := int(Save.space()["comets"])
+	image(ci, tex("res://ui/liga/liga_%s.webp" % SpaceData.LEAGUES[SpaceData.league(comets)]["id"]), Rect2(118, r.end.y - 50, 38, 38))
+	label(ci, L.t("%s Kometen") % MockScreen.num(comets), Rect2(160, r.end.y - 50, 84, 38), 13, SOFT, "left", "Nunito", 800)
+	btn(ci, Rect2(r.end.x - 124, r.end.y - 52, 112, 40), "SPIELEN", "gold", _open_space, 18)
+
+
+func _open_space() -> void:
+	if not Save.space_unlocked():
+		menu.toast(L.t("Die Weltraumschlacht öffnet sich, sobald du Level %d gewonnen hast.") % SpaceData.UNLOCK_LEVEL)
+		return
+	menu.close_board(self)
+	menu.open_space()

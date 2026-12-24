@@ -8,6 +8,7 @@ signal play_requested(level: int, hard: bool)
 signal mp_requested(found: MpMatch)
 ## Modus Überleben: einen Lauf starten (bezahlt wird beim Start, main.gd)
 signal survival_requested
+signal space_requested(hero: String, tier: String)
 ## Kiste der Challenge starten (ChallengeBoard)
 signal challenge_requested(planet: int, tier: int)
 signal quality_changed
@@ -593,6 +594,13 @@ func mission_ready() -> bool:
 ## Modus Überleben: Start, Werkstatt oder Rangliste (scripts/ui/screens/survival_board.gd)
 func open_survival(view := "start") -> void:
 	var b := SurvivalBoard.new(self, view)
+	_boards.append(b)
+	add_child(b)
+
+
+## Weltraumschlacht: "start", "wahl" (Held und Schwierigkeit) oder "liga" (scripts/ui/screens/space_board.gd)
+func open_space(view := "start") -> void:
+	var b := SpaceBoard.new(self, view)
 	_boards.append(b)
 	add_child(b)
 

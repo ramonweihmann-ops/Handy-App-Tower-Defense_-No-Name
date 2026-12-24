@@ -1948,6 +1948,68 @@ func challenge_win(planet: int, tier: int) -> Dictionary:
 	return {"first": true, "new": fresh}
 
 
+# --- Weltraumschlacht (SpaceData) ---------------------------------------------------
+
+## Stand in der Weltraumschlacht: Kometen, Läufe, freie Läufe heute, letzte Arena, zuletzt gewählter Held und Stufe
+func space() -> Dictionary:
+	var s = data.get("space")
+	if not s is Dictionary:
+		s = {}
+		data["space"] = s
+	s.merge({"comets": 0, "games": 0, "wins": 0, "runs": 0, "runs_date": "", "arena": "", "hero": "dusty", "tier": "einfach"})
+	return s
+
+
+func space_unlocked() -> bool:
+	var need := SpaceData.UNLOCK_LEVEL
+	return test_mode or data["won_levels"].has("N%d" % need) or data["won_levels"].has("S%d" % need) or max_level() > need
+
+
+## Freie Läufe, die heute noch übrig sind
+func space_free_left() -> int:
+	var s := space()
+	if str(s["runs_date"]) != today():
+		return SpaceData.FREE_RUNS
+	return maxi(0, SpaceData.FREE_RUNS - int(s["runs"]))
+
+
+func space_can_start() -> bool:
+	return space_free_left() > 0 or cells_can_pay()
+
+
+## Einen Lauf bezahlen (erst die freien des Tages, danach Kampfzellen) und die Arena auslosen, nie zweimal dieselbe
+## hintereinander. Gibt die Arena zurück, "" = nicht bezahlt.
+func space_start(hero: String, tier: String) -> String:
+	var s := space()
+	if not test_mode:
+		if space_free_left() > 0:
+			if str(s["runs_date"]) != today():
+				s["runs_date"] = today()
+				s["runs"] = 0
+			s["runs"] = int(s["runs"]) + 1
+		elif not use_cells():
+			return ""
+	var pool: Array = SpaceData.ARENAS.filter(func(a: String) -> bool: return a != str(s["arena"]))
+	s["arena"] = pool.pick_random()
+	s["hero"] = hero
+	s["tier"] = tier
+	save_game()
+	return str(s["arena"])
+
+
+## Ein Lauf ist zu Ende: Kometen gutschreiben. capped = die Stufe zählt bei diesem Stand nicht mehr
+func space_record(tier: String, secs: float, won: bool) -> Dictionary:
+	var s := space()
+	var before := int(s["comets"])
+	var after := SpaceData.comets_after(before, tier, secs, won)
+	if not test_mode:
+		s["comets"] = after
+		s["games"] = int(s["games"]) + 1
+		s["wins"] = int(s["wins"]) + int(won)
+		save_game()
+	return {"before": before, "comets": after, "tier": tier, "capped": after == before and SpaceData.comets_for(tier, secs, won) > 0}
+
+
 # --- Modus Überleben (SurvivalData) ------------------------------------------------
 
 ## Stand im Modus Überleben: Bestzeit, freie Läufe heute, Sternensplitter, Werkstatt, Woche

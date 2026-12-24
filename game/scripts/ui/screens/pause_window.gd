@@ -9,7 +9,7 @@ extends ComicWindow
 ## "weiter", "neu", "menu", "auswahl" oder "aufgeben"
 signal chosen(what: String)
 
-## Angaben zum Kampf: mode ("level", "survival", "test", "mp", "challenge"), level, world, wave, waves; Challenge: tier; Überleben: stage, secs;
+## Angaben zum Kampf: mode ("level", "survival", "test", "mp", "challenge", "space"), level, world, wave, waves; Challenge: tier; Überleben: stage, secs;
 ## Mehrspieler: place, left (Sekunden), wave
 var info := {}
 
@@ -17,7 +17,7 @@ var info := {}
 func _init(info_: Dictionary) -> void:
 	info = info_
 	var mode := str(info_.get("mode", "level"))
-	super("pause", null, "mp" if mode == "mp" else ("test" if mode == "test" else "main"))
+	super("pause", null, "mp" if mode in ["mp", "space"] else ("test" if mode == "test" else "main"))
 
 
 func bind() -> void:
@@ -28,6 +28,11 @@ func bind() -> void:
 		"mp":
 			set_text("Mehrspieler · Platz 2", L.t("Mehrspieler · Platz %d") % int(info.get("place", 1)))
 			set_text("Noch 2:14 · Welle 6", L.t("Noch %s · Welle %d") % [MpData.time_text(maxf(0.0, float(info.get("left", 0.0)))), int(info.get("wave", 1))])
+		"space":
+			set_text("Mehrspieler · Platz 2", L.t("Weltraumschlacht"))
+			set_text("Noch 2:14 · Welle 6", L.t("%s · %s · Stufe %d") % [L.t(SpaceData.TIER[str(info.get("tier", "mittel"))]["name"]),
+				MpData.time_text(float(info.get("secs", 0.0))), int(info.get("step", 1))])
+			set_text("Aufgeben zählt, als wäre deine Station gefallen.", "Aufgeben zählt, als wärst du überrannt worden.")
 		"survival":
 			var st := int(info.get("stage", 1))
 			set_text_center("12", str(mini(st, SurvivalData.LAST_STAGE)) if st <= SurvivalData.LAST_STAGE else "!", 34.0)
