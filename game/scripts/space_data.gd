@@ -79,7 +79,7 @@ const TIERS := ["einfach", "mittel", "schwer"]
 const TIER := {
 	"einfach": {"name": "Einfach", "hp": 1.0, "dmg": 0.95, "n": 0.97, "boss": 2.4, "win": 20, "cap": 500,
 		"text": "Weniger und schwächere Monster. Zählt in der Liga bis Silber."},
-	"mittel": {"name": "Mittel", "hp": 1.15, "dmg": 1.18, "n": 1.08, "boss": 2.9, "win": 40, "cap": 1400,
+	"mittel": {"name": "Mittel", "hp": 1.28, "dmg": 1.27, "n": 1.12, "boss": 3.0, "win": 40, "cap": 1400,
 		"text": "So ist das Spiel gedacht. Zählt in der Liga bis Diamant."},
 	"schwer": {"name": "Schwer", "hp": 1.36, "dmg": 1.33, "n": 1.15, "boss": 3.0, "win": 60, "cap": 1000000000,
 		"text": "Mehr, stärkere und zähere Monster. Zählt in jeder Liga."},

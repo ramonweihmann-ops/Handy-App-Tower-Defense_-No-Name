@@ -44,8 +44,9 @@ Laufrichtung, der Oberkörper dreht sich zum Ziel. Monster: 12 Bilder in 16 Rich
 ## Schwierigkeit messen
 
 `godot --headless --path game --script tests/space_lab.gd -- <Stufe> <Läufe> [erste Zufallszahl]` lässt eine Automatik
-mit 0,25 s Reaktionszeit spielen. Stand 24.12.2026 mit dem Schlundwächter: Einfach 29 von 32, Mittel 42 von 64, Schwer
-17 von 64 Läufen gewonnen (Ziel etwa 90/60/30 %). Echte Menschen spielen anders, die Testphase entscheidet.
+mit 0,25 s Reaktionszeit spielen. Stand 24.12.2026 mit dem Schlundwächter: Einfach 56 von 64, Mittel
+80 von 160, Schwer 62 von 192 Läufen gewonnen, also 88/50/32 %. Ziel etwa 90/50/30 %; Mittel soll nach Wunsch des
+Nutzers vom 24.12.2026 schwer bleiben und liegt deshalb bei 50 statt 60 %. Echte Menschen spielen anders, die Testphase entscheidet.
 
 Prüfung der Regeln und eines ganzen Laufs: `--raumcheck` (in `scripts/test.sh`). Bilder: `--menushot=bild.png,kampf,raum:<was>`.
 
