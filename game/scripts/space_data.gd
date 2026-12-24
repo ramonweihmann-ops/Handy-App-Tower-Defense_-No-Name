@@ -65,8 +65,37 @@ const MOBS := {
 	"flatterer": {"hp": 24.0, "v": 98.0, "px": 64.0, "r": 15.0, "ep": 2, "dmg": 6.0, "from": 90.0, "w": 2.0, "color": Color("#8ff0c8"), "stride": 400.0, "beat": 1.15, "air": true},
 	"zombie": {"hp": 62.0, "v": 60.0, "px": 78.0, "r": 17.0, "ep": 3, "dmg": 8.0, "from": 135.0, "w": 3.0, "color": Color("#b46cff"), "stride": 42.0},
 	"brecher": {"hp": 250.0, "v": 42.0, "px": 112.0, "r": 27.0, "ep": 9, "dmg": 14.0, "from": 180.0, "w": 1.0, "color": Color("#a4e04a"), "stride": 57.0},
+	"schlange": {"hp": 44.0, "v": 92.0, "px": 72.0, "r": 15.0, "ep": 2, "dmg": 7.0, "from": 100000.0, "w": 0.0, "color": Color("#a04ae0"), "stride": 400.0, "beat": 1.3},
 }
-const BOSS := {"name": "Schlundwächter", "call": "Der Schlundwächter", "hp": 5000.0, "v": 52.0, "px": 236.0, "r": 50.0, "dmg": 20.0, "color": Color("#a85cff"), "model": "bosse/schlund_waechter"}
+## Gefolge der Schlangenkönigin: kommt nur, wenn sie ruft (from liegt hinter dem Ende)
+const SNAKE := "schlange"
+## Bosse (Vorschlag vom 24.12.2026, vom Nutzer freigegeben): je Stufe drei, ausgelost, nie zweimal derselbe hintereinander.
+## acts = Angriffe reihum (SpaceSim._boss_act), hp und bite = Leben und Schaden im Vergleich, gemessen mit tests/space_lab.gd,
+## damit kein Boss einer Stufe leichter ist als der andere; fill = Bildrand (breite Figuren brauchen mehr)
+const BOSS_HP := 5000.0
+const BOSS_PX := 236.0
+const BOSS_R := 50.0
+const BOSS_DMG := 20.0
+const BOSSES := {
+	"pilz": {"name": "Pilzriese", "call": "Der Pilzriese", "model": "bosse/pilz_riese", "v": 50.0, "hp": 1.0, "bite": 1.0,
+		"color": Color("#ffa53d"), "acts": ["sporen", "ruf"]},
+	"kroete": {"name": "Giftkröte", "call": "Die Giftkröte", "model": "bosse/gift_kroete", "v": 46.0, "hp": 1.0, "bite": 0.8,
+		"color": Color("#8fe04a"), "acts": ["sprung"], "fill": 2.17},
+	"yeti": {"name": "Frost-Yeti", "call": "Der Frost-Yeti", "model": "bosse/frost_yeti", "v": 54.0, "hp": 1.0, "bite": 0.65,
+		"color": Color("#9fe8ff"), "acts": ["schnee", "schneering"]},
+	"schlund": {"name": "Schlundwächter", "call": "Der Schlundwächter", "model": "bosse/schlund_waechter", "v": 52.0, "hp": 1.0, "bite": 1.0,
+		"color": Color("#a85cff"), "acts": ["ansturm", "einschlag", "kugeln"]},
+	"magma": {"name": "Magma-Golem", "call": "Der Magma-Golem", "model": "bosse/magma_golem", "v": 46.0, "hp": 1.0, "bite": 0.5,
+		"color": Color("#ff8a3d"), "acts": ["fels"], "fill": 1.4},
+	"donner": {"name": "Donnerriese", "call": "Der Donnerriese", "model": "bosse/donner_riese", "v": 54.0, "hp": 1.0, "bite": 0.65,
+		"color": Color("#7fc4ff"), "acts": ["blitzstern", "blitzgitter"]},
+	"kristall": {"name": "Kristallriese", "call": "Der Kristallriese", "model": "bosse/kristall_riese", "v": 50.0, "hp": 1.0, "bite": 0.6,
+		"color": Color("#ff7be0"), "acts": ["wand", "splitter"], "fill": 1.5},
+	"schlange": {"name": "Schlangenkönigin", "call": "Die Schlangenkönigin", "model": "bosse/schlangen_koenigin", "v": 52.0, "hp": 0.9, "bite": 1.05,
+		"color": Color("#c06cff"), "acts": ["spirale", "schlangen"]},
+	"schatten": {"name": "Schattenwesen", "call": "Das Schattenwesen", "model": "bosse/schatten_wesen", "v": 58.0, "hp": 0.9, "bite": 2.2,
+		"color": Color("#b07cff"), "acts": ["schatten", "kugeln"]},
+}
 ## Aus der Ferne rennen die Monster bis zu so viel schneller heran, in der Nähe laufen sie normal
 const RUSH := 1.5
 ## Schaden der Monster insgesamt
@@ -77,11 +106,11 @@ const DMG_TUNE := 0.42
 const TIERS := ["einfach", "mittel", "schwer"]
 ## hp Leben, dmg Schaden, n Menge der Monster, boss Schaden des Bosses dazu; win Kometen für den Sieg; cap bis zu diesem Stand zählt die Stufe
 const TIER := {
-	"einfach": {"name": "Einfach", "hp": 1.0, "dmg": 0.95, "n": 0.97, "boss": 2.4, "win": 20, "cap": 500,
+	"einfach": {"name": "Einfach", "bosses": ["pilz", "kroete", "yeti"], "hp": 1.0, "dmg": 0.95, "n": 0.97, "boss": 2.4, "win": 20, "cap": 500,
 		"text": "Weniger und schwächere Monster. Zählt in der Liga bis Silber."},
-	"mittel": {"name": "Mittel", "hp": 1.28, "dmg": 1.27, "n": 1.12, "boss": 3.0, "win": 40, "cap": 1400,
+	"mittel": {"name": "Mittel", "bosses": ["schlund", "magma", "donner"], "hp": 1.28, "dmg": 1.27, "n": 1.12, "boss": 3.0, "win": 40, "cap": 1400,
 		"text": "So ist das Spiel gedacht. Zählt in der Liga bis Diamant."},
-	"schwer": {"name": "Schwer", "hp": 1.36, "dmg": 1.33, "n": 1.15, "boss": 3.0, "win": 60, "cap": 1000000000,
+	"schwer": {"name": "Schwer", "bosses": ["kristall", "schlange", "schatten"], "hp": 1.36, "dmg": 1.33, "n": 1.15, "boss": 3.0, "win": 60, "cap": 1000000000,
 		"text": "Mehr, stärkere und zähere Monster. Zählt in jeder Liga."},
 }
 ## Kometen-Liga: Wappen wie im Mehrspieler (ui/liga/liga_<id>.webp), eigene Grenzen; need = was man dort spielen muss

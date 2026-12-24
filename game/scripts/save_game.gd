@@ -1956,7 +1956,7 @@ func space() -> Dictionary:
 	if not s is Dictionary:
 		s = {}
 		data["space"] = s
-	s.merge({"comets": 0, "games": 0, "wins": 0, "runs": 0, "runs_date": "", "arena": "", "hero": "dusty", "tier": "einfach"})
+	s.merge({"comets": 0, "games": 0, "wins": 0, "runs": 0, "runs_date": "", "arena": "", "hero": "dusty", "tier": "einfach", "bosses": {}})
 	return s
 
 
@@ -1977,8 +1977,8 @@ func space_can_start() -> bool:
 	return space_free_left() > 0 or cells_can_pay()
 
 
-## Einen Lauf bezahlen (erst die freien des Tages, danach Kampfzellen) und die Arena auslosen, nie zweimal dieselbe
-## hintereinander. Gibt die Arena zurück, "" = nicht bezahlt.
+## Einen Lauf bezahlen (erst die freien des Tages, danach Kampfzellen) und Arena und Boss auslosen, nie zweimal
+## dasselbe hintereinander. Gibt die Arena zurück, "" = nicht bezahlt.
 func space_start(hero: String, tier: String) -> String:
 	var s := space()
 	if not test_mode:
@@ -1991,10 +1991,17 @@ func space_start(hero: String, tier: String) -> String:
 			return ""
 	var pool: Array = SpaceData.ARENAS.filter(func(a: String) -> bool: return a != str(s["arena"]))
 	s["arena"] = pool.pick_random()
+	var foes: Array = (SpaceData.TIER[tier]["bosses"] as Array).filter(func(b: String) -> bool: return b != str(s["bosses"].get(tier, "")))
+	s["bosses"][tier] = foes.pick_random()
 	s["hero"] = hero
 	s["tier"] = tier
 	save_game()
 	return str(s["arena"])
+
+
+## Boss des zuletzt gestarteten Laufs auf dieser Stufe (space_start lost ihn aus)
+func space_boss(tier: String) -> String:
+	return str(space()["bosses"].get(tier, SpaceData.TIER[tier]["bosses"][0]))
 
 
 ## Ein Lauf ist zu Ende: Kometen gutschreiben. capped = die Stufe zählt bei diesem Stand nicht mehr

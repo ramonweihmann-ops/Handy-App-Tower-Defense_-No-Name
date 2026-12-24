@@ -1330,7 +1330,7 @@ func _process(delta: float) -> void:
 							(menu._boards[-1] as SurvivalBoard).list = "best"
 				elif parts.size() > 2 and parts[2].begins_with("raum"):
 					# Weltraumschlacht fürs Bild (setzt einen Beispielstand): raum:kachel, raum:start, raum:wahl, raum:liga,
-					# raum:kampf:<Arena>:<Sekunde>, raum:karten, raum:held, raum:pause, raum:sieg, raum:niederlage
+					# raum:kampf:<Arena>:<Sekunde>[:<Boss>], raum:karten, raum:held, raum:pause, raum:sieg, raum:niederlage
 					Save.data["won_levels"].append("N30")
 					Save.space()["comets"] = 185
 					var rp := parts[2].split(":")
@@ -1340,7 +1340,7 @@ func _process(delta: float) -> void:
 					elif rp[1] in ["start", "wahl", "liga"]:
 						menu.open_space(rp[1])
 					else:
-						start_space("dusty", "mittel", rp[2] if rp.size() > 2 else "neon")
+						start_space("dusty", "mittel", rp[2] if rp.size() > 2 else "neon", rp[4] if rp.size() > 4 else "")
 						space.demo_state(rp[1], float(rp[3]) if rp.size() > 3 else 90.0)
 						return
 				elif parts.size() > 2 and parts[2].begins_with("challenge"):
@@ -1589,9 +1589,10 @@ func _old_menu() -> void:
 
 
 ## Weltraumschlacht (SpaceBattle): läuft für sich auf der Oberfläche, die 3D-Station dahinter ruht so lange.
-func start_space(hero: String, tier: String, arena := "") -> void:
+func start_space(hero: String, tier: String, arena := "", boss := "") -> void:
 	if arena == "":
 		arena = Save.space_start(hero, tier)
+		boss = Save.space_boss(tier)
 	if arena == "":
 		menu.open_cells()
 		return
@@ -1600,7 +1601,7 @@ func start_space(hero: String, tier: String, arena := "") -> void:
 	hud.visible = false
 	state = "space"
 	get_viewport().disable_3d = true
-	space = SpaceBattle.new(hero, tier, arena)
+	space = SpaceBattle.new(hero, tier, arena, 0, boss)
 	space.left.connect(_leave_space)
 	_set_screen(space)
 

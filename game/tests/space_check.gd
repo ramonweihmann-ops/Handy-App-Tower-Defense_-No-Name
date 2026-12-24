@@ -15,6 +15,7 @@ func _ready() -> void:
 	Save.test_mode = false
 	_rules()
 	_sim()
+	await _bosses()
 	await _screen()
 	print("RAUMCHECK ", "FEHLER" if failed else "ok")
 	get_tree().quit(1 if failed else 0)
@@ -38,6 +39,21 @@ func _rules() -> void:
 		var a := Save.space_start("iska", "mittel")
 		_check(a in D.ARENAS and a != last, "Arena %s nach %s" % [a, last])
 		last = a
+	# auch der Boss wechselt, jede Stufe hat ihre eigenen drei
+	var seen := {}
+	for tier in D.TIERS:
+		_check((D.TIER[tier]["bosses"] as Array).size() == 3, "%s hat nicht drei Bosse" % tier)
+		var before := ""
+		for i in 12:
+			Save.test_mode = true
+			Save.space_start("iska", tier)
+			Save.test_mode = false
+			var b := Save.space_boss(tier)
+			_check(b != before and b in D.TIER[tier]["bosses"], "Boss %s nach %s auf %s" % [b, before, tier])
+			before = b
+			seen[b] = tier
+	_check(seen.size() == D.BOSSES.size(), "nicht jeder Boss kommt vor")
+	last = str(Save.space()["arena"])
 	var cells := Save.cells_free()
 	_check(Save.space_free_left() == 0 and Save.space_start("iska", "mittel") != "" and Save.cells_free() == cells - MetaData.CELL_COST, "dritter Lauf kostet keine Kampfzellen")
 	_check(str(Save.space()["hero"]) == "iska" and str(Save.space()["tier"]) == "mittel", "Wahl nicht gemerkt")
@@ -102,6 +118,73 @@ func _sim() -> void:
 	q.ended.connect(func(won: bool) -> void: said[0] = 1 if won else -1)
 	q.give_up()
 	_check(q.over and said[0] == -1, "Aufgeben beendet den Lauf nicht")
+
+
+## Jeder Boss kämpft eine Weile im echten Spielfeld: alle Angriffe laufen, alles wird gezeichnet, er lässt sich besiegen
+func _bosses() -> void:
+	for tier in SpaceData.TIERS:
+		for id in SpaceData.TIER[tier]["bosses"]:
+			var data: Dictionary = SpaceData.BOSSES[id]
+			_check(ResourceLoader.exists("res://models/enemies_v2/%s.glb" % data["model"]), "%s: Modell fehlt" % id)
+			var sim := SpaceSim.new("dusty", tier, "neon", 11)
+			sim.boss_id = id
+			sim.auto = true
+			sim.max_hp = 1e9
+			sim.hp = 1e9
+			sim.t = SpaceData.END
+			var field := SpaceField.new(false, true)
+			add_child(field)
+			field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			field.show_sim(sim)
+			sim.step(1.0 / 30.0)
+			_check(sim.boss != null and sim.boss_name() == str(data["name"]), "%s kommt nicht" % id)
+			sim.boss.max_hp = 1e9
+			var hurt := false
+			var left := {}
+			for i in 900:
+				# erste Hälfte ruhig, zweite Hälfte gereizt
+				sim.boss.hp = 1e9 if i < 450 else 4e8
+				if i % 30 == 0 or sim.boss.hidden:
+					field.frame(1.0 / 30.0)
+					if i % 90 == 0:
+						await get_tree().process_frame
+				var hp := sim.boss.hp
+				if sim.boss.hidden:
+					sim._blast(sim.boss.pos, 60, 50, sim.chief(), Color.WHITE)
+					_check(sim.boss.hp == hp, "%s wird getroffen, während er verschwunden ist" % id)
+				sim.step(1.0 / 30.0)
+				hurt = hurt or sim.hp < 1e9
+				for k in [["pool", not sim.pools.is_empty()], ["block", not sim.blocks.is_empty()], ["weg", sim.boss.hidden], ["hoch", sim.boss.lift > 20.0], ["bahn", sim.warns.any(func(w: SpaceSim.Warn) -> bool: return w.lane)]]:
+					if k[1]:
+						left[k[0]] = true
+				_check(sim.edge(sim.boss.pos) < 1.05 and sim.edge(sim.chief().pos) < 1.05, "%s: jemand steht außerhalb der Arena" % id)
+			_check(sim.boss.act_nr >= 6, "%s greift nur %d-mal an" % [id, sim.boss.act_nr])
+			var want: Array = {"kroete": ["pool", "hoch"], "schlund": ["bahn"], "magma": ["pool"], "donner": ["bahn"], "kristall": ["block"], "schatten": ["weg"]}.get(id, [])
+			for w in want:
+				_check(left.has(w), "%s: Angriff fehlt (%s)" % [id, w])
+			sim.boss.hidden = false
+			sim.boss.hp = 1.0
+			for i in 3000:
+				if sim.over:
+					break
+				sim.step(1.0 / 30.0)
+			_check(sim.over and sim.won, "%s lässt sich nicht besiegen" % id)
+			field.queue_free()
+	# Schneeball bremst, ein Kristall versperrt den Weg
+	var q := SpaceSim.new("iska", "einfach", "frost", 2)
+	q.steer = Vector2.RIGHT
+	q.step(0.1)
+	var free := q.chief().pos.x
+	q.slow = 2.0
+	q.step(0.1)
+	_check(q.chief().pos.x - free < free * 0.7, "Schneeball bremst nicht")
+	q.slow = 0.0
+	var b := SpaceSim.Block.new()
+	b.pos = q.chief().pos + Vector2(60, 0)
+	q.blocks.append(b)
+	for i in 30:
+		q.step(1.0 / 30.0)
+	_check(q.chief().pos.x < b.pos.x - 20.0, "Held läuft durch den Kristall")
 
 
 func _screen() -> void:

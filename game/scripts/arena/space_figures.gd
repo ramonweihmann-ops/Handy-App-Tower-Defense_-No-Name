@@ -20,6 +20,7 @@ var _cell := 208
 var _shots := {}
 var _slots := 0
 var _acts := 0
+var _fill := BOSS_FILL
 
 
 func _init(cell := 208) -> void:
@@ -75,13 +76,15 @@ func add_hero(id: String) -> void:
 	_shots[id] = 0
 
 
-func add_boss(model: String) -> void:
+func add_boss(id: String) -> void:
+	var data: Dictionary = SpaceData.BOSSES[id]
+	_fill = data.get("fill", BOSS_FILL)
 	if boss:
 		boss.queue_free()
 	boss = SpaceRunner.new()
 	view.add_child(boss)
-	boss.setup("boss", "res://models/enemies_v2/%s.glb" % model, false)
-	boss.scale = Vector3.ONE * SPAN * 2.0 / (boss.height * BOSS_FILL)
+	boss.setup("boss", "res://models/enemies_v2/%s.glb" % data["model"], false)
+	boss.scale = Vector3.ONE * SPAN * 2.0 / (boss.height * _fill)
 	boss.position = _place(SPAN * 1.5, SPAN - SPAN * 2.0 * FOOT_BOSS)
 
 
@@ -107,7 +110,7 @@ func update(sim: SpaceSim, dt: float) -> void:
 			r.shoot()
 	if sim.boss:
 		if boss == null:
-			add_boss(SpaceData.BOSS["model"])
+			add_boss(sim.boss_id)
 			boss.yaw = -sim.boss.face
 		var way := sim.boss.moved
 		sim.boss.moved = Vector2.ZERO
@@ -115,5 +118,9 @@ func update(sim: SpaceSim, dt: float) -> void:
 		if sim.boss.act_nr != _acts:
 			_acts = sim.boss.act_nr
 			boss.shoot()
-		var fast := way.length() / maxf(0.001, dt) / 52.0
-		boss.clip(dt, clampf(fast, 0.0, 3.0))
+		# Weg in Einheiten des Modells, damit die Füße zum Tempo passen; Ansturm und Sprung sind kein Laufen
+		var unit := sim.boss.px / (boss.height * _fill)
+		var far := Vector2(way.x, way.y / SpaceData.LOOK).length() / unit
+		if sim.boss.rush_t > 0.0 or sim.boss.lift > 0.0:
+			far = minf(far, dt * boss.pace * 2.2)
+		boss.clip(dt, far)

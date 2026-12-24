@@ -64,6 +64,19 @@ class Mob:
 	var act_nr := 0
 	var rush_t := 0.0
 	var rush := Vector2.ZERO
+	## Sprung (Giftkröte): lift = Höhe über dem Boden
+	var leap_t := -1.0
+	var leap_from := Vector2.ZERO
+	var leap_to := Vector2.ZERO
+	var lift := 0.0
+	## Serie von Würfen oder Spirale: noch so viele, Abstand, Winkel
+	var burst := 0
+	var burst_t := 0.0
+	var burst_a := 0.0
+	var more := 0
+	## Verschwinden (Schattenwesen): fade 1 = zu sehen; solange hidden, trifft ihn nichts
+	var fade := 1.0
+	var hidden := false
 
 
 class Shot:
@@ -76,6 +89,10 @@ class Shot:
 	var color := Color.WHITE
 	var len := 16.0
 	var evil := false
+	## Aussehen der Boss-Geschosse: "" Kugel, schnee, gift, spore, splitter; r Größe, slow = so lange verlangsamt ein Treffer
+	var skin := ""
+	var r := 0.0
+	var slow := 0.0
 	var rocket := false
 	var target: Mob
 	var blast := 0.0
@@ -110,7 +127,28 @@ class Num:
 	var t := 0.0
 
 
+## Fläche, die eine Weile am Boden bleibt und dem Helden schadet
+class Pool:
+	var kind := "gift"   # gift, lava
+	var pos := Vector2.ZERO
+	var r := 60.0
+	var t := 0.0
+	var dur := 4.0
+
+
+## Kristall einer Wand: versperrt dem Helden den Weg und zersplittert am Ende
+class Block:
+	var pos := Vector2.ZERO
+	var r := 25.0
+	var t := 0.0
+	var dur := 2.8
+	var seed := 0
+
+
+## Angekündigte Stelle; was am Ende passiert, sagt kind (_warn_done)
 class Warn:
+	var kind := ""
+	var from := Vector2.ZERO
 	var lane := false
 	var pos := Vector2.ZERO
 	var angle := 0.0
@@ -138,7 +176,13 @@ var gems: Array[Gem] = []
 var fx: Array[Spark] = []
 var nums: Array[Num] = []
 var warns: Array[Warn] = []
+var pools: Array[Pool] = []
+var blocks: Array[Block] = []
+## So lange läuft der Held noch langsamer (Schneeball)
+var slow := 0.0
 var boss: Mob
+## Welcher Boss am Ende kommt (SpaceData.BOSSES)
+var boss_id := ""
 var boss_time := 0.0
 var move := {"flink": 0, "magnet": 0}
 ## Leuchten der acht Tore (0–1), wenn ein Monster hereinkommt
@@ -156,6 +200,7 @@ var _think := 0.0
 ## Vorschau: läuft endlos, niemand stirbt, kein Boss
 var demo := false
 var _hit_pause := 0.0
+var _burn_pause := 0.0
 var _spawn := 0.6
 var _joined := 0
 var _trail: Array[Vector2] = []
@@ -169,6 +214,7 @@ func _init(hero: String, tier_: String, arena_: String, seed_ := 0) -> void:
 	tier = tier_
 	arena = arena_
 	d = (SpaceData.TIER[tier] as Dictionary).duplicate()
+	boss_id = d["bosses"][0]
 	if seed_ != 0:
 		rng.seed = seed_
 	else:
@@ -291,7 +337,7 @@ func _near(at: Vector2, r: float, n := 1, without: Array[Mob] = []) -> Array[Mob
 	var far := PackedFloat32Array()
 	var rr := r * r
 	for m in mobs:
-		if m.dead or m.grow < 0.3 or absf(m.pos.x - at.x) > r:
+		if m.dead or m.hidden or m.grow < 0.3 or absf(m.pos.x - at.x) > r:
 			continue
 		var dy := (m.pos.y - at.y) / TILT
 		var dx := m.pos.x - at.x
@@ -438,7 +484,7 @@ func _blast(at: Vector2, r: float, dmg: float, by: Pal, color: Color) -> void:
 	_puff(at, color, 6)
 	sound.emit("boom")
 	for m in mobs:
-		if m.dead or absf(m.pos.x - at.x) > r + m.r:
+		if m.dead or m.hidden or absf(m.pos.x - at.x) > r + m.r:
 			continue
 		var q := Vector2(m.pos.x - at.x, (m.pos.y - at.y) / TILT)
 		if q.length_squared() < (r + m.r) * (r + m.r):
@@ -551,20 +597,24 @@ func use_ult(h: Pal) -> bool:
 		_:
 			sound.emit("zap")
 			for m in mobs.duplicate():
-				if absf(m.pos.x - h.pos.x) < _in_view.x and absf(m.pos.y - h.pos.y) < _in_view.y:
+				if not m.hidden and absf(m.pos.x - h.pos.x) < _in_view.x and absf(m.pos.y - h.pos.y) < _in_view.y:
 					_bolt(m.pos + Vector2(rng.randf_range(-30, 30), -260), m.pos - Vector2(0, 10), Color("#e9c8ff"), 0.32)
 					_hurt(m, power(h) * (2 + l), h, 20)
 	return true
 
 
-func _hurt_us(dmg: float, from_boss := false) -> void:
-	if over or _hit_pause > 0.0:
+## pool = Pfütze am Boden: schadet in eigenem Takt, damit sie nicht vor anderen Treffern schützt
+func _hurt_us(dmg: float, from_boss := false, pool := false) -> void:
+	if over or (_burn_pause if pool else _hit_pause) > 0.0:
 		return
 	red = 0.25
-	_hit_pause = SpaceData.HIT_PAUSE
+	if pool:
+		_burn_pause = 0.5
+	else:
+		_hit_pause = SpaceData.HIT_PAUSE
 	if demo:
 		return
-	hp -= dmg * float(d["dmg"]) * float(SpaceData.plan(t)["dmg"]) * SpaceData.DMG_TUNE * (float(d["boss"]) if from_boss else 1.0)
+	hp -= dmg * float(d["dmg"]) * float(SpaceData.plan(t)["dmg"]) * SpaceData.DMG_TUNE * (float(d["boss"]) * float(boss_data()["bite"]) if from_boss else 1.0)
 	sound.emit("clack")
 	if hp <= 0.0:
 		hp = 0.0
@@ -576,13 +626,17 @@ func give_up() -> void:
 	_end(false)
 
 
+func boss_data() -> Dictionary:
+	return SpaceData.BOSSES[boss_id]
+
+
 func boss_name() -> String:
-	return str(SpaceData.BOSS["name"])
+	return str(boss_data()["name"])
 
 
 ## Mit Artikel, für ganze Sätze
 func boss_call() -> String:
-	return str(SpaceData.BOSS["call"])
+	return str(boss_data()["call"])
 
 
 func _end(win: bool) -> void:
@@ -635,6 +689,10 @@ func _through_gate(kind: String) -> void:
 		if z <= 0.0 and w[i] > 0.0:
 			break
 		i += 1
+	_from_gate(i, kind)
+
+
+func _from_gate(i: int, kind: String) -> void:
 	var from: Vector2 = _gates[i][0]
 	var to: Vector2 = _gates[i][1]
 	var way := Vector2(to.x - from.x, (to.y - from.y) / TILT).normalized()
@@ -668,7 +726,7 @@ func _bring_boss() -> void:
 		_drop(m.pos, m.ep)
 	mobs.clear()
 	hp = minf(max_hp, hp + SpaceData.HEAL_JOIN)
-	var b: Dictionary = SpaceData.BOSS
+	var b := boss_data()
 	var m := Mob.new()
 	m.boss = true
 	m.kind = "boss"
@@ -676,12 +734,12 @@ func _bring_boss() -> void:
 	var q := edge(m.pos)
 	if q > 0.9:
 		m.pos *= 0.9 / q
-	m.max_hp = float(b["hp"]) * float(d["hp"])
+	m.max_hp = SpaceData.BOSS_HP * float(b["hp"]) * float(d["hp"])
 	m.hp = m.max_hp
 	m.v = b["v"]
-	m.r = b["r"]
-	m.px = b["px"]
-	m.dmg = b["dmg"]
+	m.r = SpaceData.BOSS_R
+	m.px = SpaceData.BOSS_PX
+	m.dmg = SpaceData.BOSS_DMG
 	m.color = b["color"]
 	boss = m
 	mobs.append(m)
@@ -696,56 +754,313 @@ func _boss_acts(b: Mob, dt: float) -> void:
 		b.rush_t -= dt
 		b.pos += b.rush * dt
 		if b.rush_t <= 0.0:
-			b.v = SpaceData.BOSS["v"]
-	if b.act > 0.0:
+			_boss_walks(b)
+	if b.leap_t >= 0.0:
+		_leaping(b, dt)
+	if b.burst > 0:
+		b.burst_t -= dt
+		if b.burst_t <= 0.0:
+			b.burst -= 1
+			_burst(b)
+	b.fade = move_toward(b.fade, 0.0 if b.hidden else 1.0, dt * (2.6 if b.hidden else 6.0))
+	if b.act > 0.0 or b.leap_t >= 0.0 or b.hidden:
 		return
-	b.act = 2.7 if b.hp < b.max_hp * 0.5 else 3.5
-	var c := chief().pos
-	var nr := b.act_nr % 3
+	b.act = 2.7 if _angry(b) else 3.5
+	var acts: Array = boss_data()["acts"]
+	var what := str(acts[b.act_nr % acts.size()])
 	b.act_nr += 1
-	if nr == 0:
-		# Ansturm auf einer angekündigten Bahn
-		b.v = 0.0
-		var w := Warn.new()
-		w.lane = true
-		w.pos = b.pos
-		w.angle = Vector2(c.x - b.pos.x, (c.y - b.pos.y) / TILT).angle()
-		w.size = 46.0
-		w.dur = 0.95
-		warns.append(w)
-	elif nr == 1:
-		for i in 6:
-			var w := Warn.new()
-			w.pos = c + (Vector2(rng.randf_range(-170, 170), rng.randf_range(-170, 170)) if i > 0 else Vector2.ZERO)
-			w.t = -i * 0.09
-			w.dur = 1.15
-			warns.append(w)
-	else:
-		for i in 14:
-			var a := i * TAU / 14.0 + b.act_nr
-			var k := Shot.new()
-			k.evil = true
-			k.pos = b.pos - Vector2(0, 34)
-			k.vel = Vector2(cos(a), sin(a) * TILT) * 125.0
-			k.life = 4.0
-			shots.append(k)
-		sound.emit("launch")
+	_boss_act(b, what)
+
+
+## In der zweiten Hälfte greift der Boss schneller und öfter an
+func _angry(b: Mob) -> bool:
+	return b.hp < b.max_hp * 0.5
+
+
+func _boss_walks(b: Mob) -> void:
+	b.v = boss_data()["v"]
+
+
+func _boss_act(b: Mob, what: String) -> void:
+	var c := chief().pos
+	match what:
+		"ansturm":
+			b.v = 0.0
+			var w := _warn("ansturm", b.pos, 46.0, 0.95)
+			w.lane = true
+			w.angle = Vector2(c.x - b.pos.x, (c.y - b.pos.y) / TILT).angle()
+		"einschlag":
+			for i in 6:
+				var at := c + (Vector2(rng.randf_range(-170, 170), rng.randf_range(-170, 170)) if i > 0 else Vector2.ZERO)
+				_warn("", at, 56.0, 1.15, i * 0.09)
+		"kugeln":
+			for i in 14:
+				_evil(b, i * TAU / 14.0 + b.act_nr, 125.0)
+			sound.emit("launch")
+		"sporen":
+			# langsame Wolken, die dem Helden nachtreiben
+			for i in (6 if _angry(b) else 5):
+				var k := _evil(b, i * TAU / 5.0 + b.act_nr, 300.0, "spore")   # erst ausschwärmen, dann treiben
+				k.r = 30.0
+				k.life = 7.5
+			sound.emit("launch")
+		"ruf":
+			for i in (5 if _angry(b) else 4):
+				var a := i * TAU / 5.0 + b.act_nr
+				var m := _mob("schleim", _inside(b.pos + Vector2(cos(a), sin(a) * TILT) * 95.0))
+				_puff(m.pos, b.color, 5)
+			ring(b.pos, 130, b.color, 0.5)
+			sound.emit("whoosh")
+		"sprung":
+			b.more = 2 if _angry(b) else 1
+			_leap(b)
+		"schnee":
+			b.burst = 4 if _angry(b) else 3
+			b.burst_t = 0.25
+		"schneering":
+			for i in 12:
+				_evil(b, i * TAU / 12.0 + b.act_nr, 135.0, "schnee").slow = 2.0
+			sound.emit("launch")
+		"fels":
+			for i in (5 if _angry(b) else 4):
+				var a := rng.randf() * TAU
+				var at := c + (Vector2(cos(a), sin(a) * TILT) * rng.randf_range(110, 260) if i > 0 else Vector2.ZERO)
+				_warn("fels", _inside(at), 54.0, 1.2, i * 0.12).from = b.pos - Vector2(0, 120)
+			sound.emit("launch")
+		"blitzstern":
+			var a0 := rng.randf() * PI
+			for i in (4 if _angry(b) else 3):
+				_flash_lane(c, a0 + i * PI / (4.0 if _angry(b) else 3.0), i * 0.22)
+		"blitzgitter":
+			# fünf gleichlaufende Bahnen, dazwischen ist Platz
+			var a := rng.randf() * PI
+			var side := Vector2(-sin(a), cos(a))
+			for i in 5:
+				var o := side * (i - 2) * 140.0
+				_flash_lane(c + Vector2(o.x, o.y * TILT), a, 0.0)
+		"wand":
+			# Bogen hinter dem Helden, zum Boss hin offen
+			var back := Vector2(c.x - b.pos.x, (c.y - b.pos.y) / TILT).angle()
+			for i in 6:
+				var a := back + (i - 2.5) * 0.4
+				_warn("wand", c + Vector2(cos(a), sin(a) * TILT) * 130.0, 27.0, 0.75, absf(i - 2.5) * 0.06)
+		"splitter":
+			b.burst = 3 if _angry(b) else 2
+			b.burst_t = 0.2
+		"spirale":
+			b.burst = 26 if _angry(b) else 20
+			b.burst_t = 0.1
+			b.burst_a = rng.randf() * TAU
+		"schlangen":
+			for i in 8:
+				if mobs.size() < 22:
+					_from_gate(i, SpaceData.SNAKE)
+			ring(b.pos, 150, b.color, 0.6)
+			sound.emit("whoosh")
+		"schatten":
+			b.more = 3 if _angry(b) else 2
+			_vanish(b)
+
+
+func _warn(kind: String, at: Vector2, r: float, dur: float, wait := 0.0) -> Warn:
+	var w := Warn.new()
+	w.kind = kind
+	w.pos = at
+	w.size = r
+	w.dur = dur
+	w.t = -wait
+	warns.append(w)
+	return w
+
+
+## Blitzbahn quer durch die Arena mit der Mitte at
+func _flash_lane(at: Vector2, a: float, wait: float) -> void:
+	var w := _warn("blitz", at - Vector2(cos(a), sin(a) * TILT) * 1100.0, 30.0, 1.15, wait)
+	w.lane = true
+	w.angle = a
+	w.length = 2200.0
+
+
+## Geschoss des Bosses in Richtung a
+func _evil(b: Mob, a: float, v: float, skin := "") -> Shot:
+	var k := Shot.new()
+	k.evil = true
+	k.skin = skin
+	k.pos = b.pos - Vector2(0, 34)
+	k.vel = Vector2(cos(a), sin(a) * TILT) * v
+	k.life = 4.0
+	shots.append(k)
+	return k
+
+
+## Serien: Schneebälle und Splitter zielen neu, die Spirale dreht weiter
+func _burst(b: Mob) -> void:
+	var c := chief().pos
+	var to := Vector2(c.x - b.pos.x, (c.y - b.pos.y) / TILT).angle()
+	match str(boss_data()["acts"][(b.act_nr - 1) % (boss_data()["acts"] as Array).size()]):
+		"schnee":
+			b.burst_t = 0.42
+			for i in 3:
+				_evil(b, to + (i - 1) * 0.22, 205.0, "schnee").slow = 2.0
+			sound.emit("launch")
+		"splitter":
+			b.burst_t = 0.5
+			for i in 5:
+				_evil(b, to + (i - 2) * 0.2, 180.0, "splitter")
+			sound.emit("launch")
+		"spirale":
+			b.burst_t = 0.11
+			b.burst_a += 0.37
+			for i in 2:
+				_evil(b, b.burst_a + i * PI, 118.0, "gift").life = 5.0
+			if b.burst % 5 == 0:
+				sound.emit("launch")
+
+
+## Stelle innerhalb der Laufgrenze
+func _inside(at: Vector2, most := 0.92) -> Vector2:
+	return at / maxf(1.0, edge(at) / most)
+
+
+## Die Kröte springt dorthin, wo der Held gerade steht
+func _leap(b: Mob) -> void:
+	b.more -= 1
+	b.v = 0.0
+	b.leap_t = 0.0
+	b.leap_from = b.pos
+	b.leap_to = _inside(chief().pos)
+	_warn("sprung", b.leap_to, 80.0, 1.1)
+
+
+func _leaping(b: Mob, dt: float) -> void:
+	b.leap_t += dt
+	var k := clampf((b.leap_t - 0.3) / 0.8, 0.0, 1.0)   # erst ducken, dann fliegen
+	b.pos = b.leap_from.lerp(b.leap_to, k)
+	b.lift = sin(PI * k) * 150.0
+	if k >= 1.0:
+		b.leap_t = -1.0
+		b.lift = 0.0
+		if b.more > 0:
+			_leap(b)
+		else:
+			_boss_walks(b)
+
+
+## Das Schattenwesen löst sich auf und taucht hinter dem Helden wieder auf
+func _vanish(b: Mob) -> void:
+	b.more -= 1
+	b.v = 0.0
+	b.hidden = true
+	_puff(b.pos, b.color, 14)
+	sound.emit("whoosh")
+	var c := chief()
+	var back := -Vector2(steer.x, steer.y) if not auto else -_bot
+	if back.length() < 0.15:
+		back = c.pos - b.pos
+	back = back.normalized()
+	_warn("schatten", _inside(c.pos + Vector2(back.x, back.y * TILT) * 70.0), 92.0, 1.0, 0.45)
 
 
 func _warn_done(w: Warn) -> void:
-	if w.lane:
+	if w.kind == "ansturm":
 		if boss and not boss.dead:
 			boss.rush = Vector2(cos(w.angle), sin(w.angle) * TILT) * 520.0
 			boss.rush_t = 0.75
 		shake = 0.3
 		sound.emit("whoosh")
 		return
-	ring(w.pos, w.size, Color("#ff5d7a"), 0.35)
-	_puff(w.pos, Color("#ff7b5c"), 9)
-	sound.emit("boom")
 	var q := chief().pos - w.pos
-	if Vector2(q.x, q.y / TILT).length() < w.size + 8.0:
+	q.y /= TILT
+	var hit := q.length() < w.size + 8.0
+	match w.kind:
+		"blitz":
+			var dir := Vector2(cos(w.angle), sin(w.angle))
+			hit = absf(q.dot(Vector2(-dir.y, dir.x))) < w.size + 6.0
+			var mid := q.dot(dir)
+			var at := func(l: float) -> Vector2: return w.pos + Vector2(dir.x, dir.y * TILT) * l
+			for i in 6:
+				_bolt(at.call(mid + (i - 3) * 230.0), at.call(mid + (i - 2) * 230.0), Color("#8fd0ff"), 0.38)
+			shake = 0.2
+			sound.emit("zap")
+		"wand":
+			var b := Block.new()
+			b.pos = w.pos
+			b.seed = rng.randi() % 997
+			blocks.append(b)
+			_puff(w.pos, Color("#ff9bea"), 4)
+			return   # versperrt nur den Weg
+		"fels":
+			_pool("lava", w.pos, 52.0, 7.5)
+			ring(w.pos, w.size, Color("#ff8a3d"), 0.35)
+			_puff(w.pos, Color("#ffb14a"), 8)
+			sound.emit("boom")
+		"sprung":
+			_pool("gift", w.pos, 74.0, 4.5)
+			ring(w.pos, w.size, Color("#a6f04a"), 0.4)
+			_puff(w.pos, Color("#8fe04a"), 12)
+			shake = 0.3
+			sound.emit("boom")
+		"schatten":
+			ring(w.pos, w.size, Color("#c79bff"), 0.4)
+			_puff(w.pos, Color("#b07cff"), 14)
+			sound.emit("boom")
+			if boss and not boss.dead:
+				boss.pos = w.pos
+				boss.hidden = false
+				boss.act = maxf(boss.act, 1.0)
+				for i in 10:
+					_evil(boss, i * TAU / 10.0 + boss.more, 130.0)
+				_boss_walks(boss)
+				if boss.more > 0:
+					_vanish(boss)
+		_:
+			ring(w.pos, w.size, Color("#ff5d7a"), 0.35)
+			_puff(w.pos, Color("#ff7b5c"), 9)
+			sound.emit("boom")
+	if hit:
 		_hurt_us(17, true)
+
+
+func _pool(kind: String, at: Vector2, r: float, dur: float) -> void:
+	var p := Pool.new()
+	p.kind = kind
+	p.pos = at
+	p.r = r
+	p.dur = dur
+	pools.append(p)
+
+
+## Pfützen und Kristalle: schaden, versperren den Weg, vergehen
+func _ground(c: Pal, dt: float) -> void:
+	_burn_pause -= dt
+	for p in pools:
+		p.t += dt
+		var q := c.pos - p.pos
+		if p.t < p.dur - 0.4 and Vector2(q.x, q.y / TILT).length() < p.r - 4.0:
+			_hurt_us(6, true, true)
+	pools = pools.filter(func(p: Pool) -> bool: return p.t < p.dur)
+	for b in blocks:
+		b.t += dt
+		if b.t < b.dur:
+			var q := Vector2(c.pos.x - b.pos.x, (c.pos.y - b.pos.y) / TILT)
+			var far := q.length()
+			if far < b.r + 13.0:
+				q = q / far if far > 0.1 else Vector2.RIGHT
+				c.pos = b.pos + Vector2(q.x, q.y * TILT) * (b.r + 13.0)
+			continue
+		_puff(b.pos, Color("#ff9bea"), 6)
+		for i in 4:
+			var k := Shot.new()
+			var a := i * TAU / 4.0 + b.seed
+			k.evil = true
+			k.skin = "splitter"
+			k.pos = b.pos - Vector2(0, 18)
+			k.vel = Vector2(cos(a), sin(a) * TILT) * 130.0
+			k.life = 1.5
+			shots.append(k)
+	if not blocks.is_empty() and blocks[0].t >= blocks[0].dur:
+		sound.emit("boom")
+	blocks = blocks.filter(func(b: Block) -> bool: return b.t < b.dur)
 
 
 # --- Ein Schritt --------------------------------------------------------------------------------
@@ -766,7 +1081,8 @@ func step(dt: float) -> void:
 	for i in 8:
 		glow[i] = maxf(0.0, glow[i] - dt * 1.1)
 	_move_shots(c, dt)
-	for w in warns:
+	_ground(c, dt)
+	for w in warns.duplicate():   # ein Ende kann die nächste Ankündigung auslösen
 		w.t += dt
 		if w.t >= w.dur:
 			_warn_done(w)
@@ -808,7 +1124,8 @@ func _walk(c: Pal, dt: float) -> void:
 	j = j.limit_length(1.0)
 	if over and not won:
 		j = Vector2.ZERO
-	var v := SpaceData.HERO_SPEED * (1.0 + int(move["flink"]) * 0.1)
+	slow = maxf(0.0, slow - dt)
+	var v := SpaceData.HERO_SPEED * (1.0 + int(move["flink"]) * 0.1) * (0.6 if slow > 0.0 else 1.0)
 	var before := c.pos
 	c.pos += Vector2(j.x, j.y * TILT * 1.12) * v * dt
 	c.walks = j.length() > 0.12
@@ -887,7 +1204,7 @@ func _move_mobs(c: Pal, dt: float) -> void:
 			m.face = rotate_toward(m.face, facing(c.pos - m.pos), dt * 7.0)
 		m.pos += Vector2(m.push.x, m.push.y * TILT) * dt * 5.0
 		m.push *= fade
-		if far < m.r + 13.0 and m.grow > 0.8:
+		if far < m.r + 13.0 and m.grow > 0.8 and not m.hidden and m.lift < 30.0:
 			_hurt_us(m.dmg, m.boss)
 	# auseinanderschieben
 	for i in mobs.size():
@@ -936,12 +1253,17 @@ func _move_shots(c: Pal, dt: float) -> void:
 		k.pos += k.vel * dt
 		k.life -= dt
 		if k.evil:
-			if Vector2(k.pos.x - c.pos.x, (k.pos.y + 20.0 - c.pos.y) / TILT).length() < 17.0:
+			var way := Vector2(c.pos.x - k.pos.x, (c.pos.y - 20.0 - k.pos.y) / TILT)
+			if k.skin == "spore":   # treibt dem Helden langsam nach
+				var to := way.normalized() * 78.0
+				k.vel += (Vector2(to.x, to.y * TILT) - k.vel) * minf(1.0, dt * 1.3)
+			if way.length() < 17.0 + k.r * 0.7:
 				_hurt_us(11, true)
+				slow = maxf(slow, k.slow)
 				k.life = 0.0
 			continue
 		var hit := false
-		if boss and not boss.dead and not k.seen.has(boss):
+		if boss and not boss.dead and not boss.hidden and not k.seen.has(boss):
 			var bq := Vector2(boss.pos.x - k.pos.x, (boss.pos.y - 34.0 - k.pos.y) / TILT)
 			hit = bq.length_squared() < 59.0 * 59.0 and _strike(k, boss)
 		if not hit:
@@ -1023,19 +1345,39 @@ func bot_steer() -> Vector2:
 	for m in mobs:
 		var q := c - m.pos
 		var far := maxf(1.0, q.length())
+		if m.hidden:
+			continue
 		if far < (195.0 if m.boss else 135.0):
 			v += q / far * (5.0 if m.boss else 1.6) * (1.0 - far / 200.0)
 	for w in warns:
-		if not w.lane:
-			var q := c - w.pos
-			var far := maxf(1.0, q.length())
-			if far < 80.0:
-				v += q / far * 4.0
+		if w.t < 0.0 or w.kind == "wand":
+			continue
+		var q := c - w.pos
+		if w.lane:
+			# quer aus der Bahn laufen
+			var side := Vector2(-sin(w.angle), cos(w.angle))
+			var off := Vector2(q.x, q.y / TILT).dot(side)
+			if absf(off) < w.size + 26.0:
+				v += Vector2(side.x, side.y * TILT) * (3.0 if off >= 0.0 else -3.0)
+			continue
+		var far := maxf(1.0, q.length())
+		if far < w.size + 24.0:
+			v += q / far * 4.0
+	for b in blocks:
+		var q := c - b.pos
+		var far := maxf(1.0, q.length())
+		if far < 75.0:
+			v += q / far * 1.8
+	for p in pools:
+		var q := c - p.pos
+		var far := maxf(1.0, q.length())
+		if far < p.r + 22.0:
+			v += q / far * 3.0
 	for k in shots:
 		if k.evil:
 			var q := c - k.pos - Vector2(0, 20)
 			var far := maxf(1.0, q.length())
-			if far < 60.0:
+			if far < 60.0 + k.r:
 				v += q / far * 2.0
 	var best := 230.0
 	var gem := Vector2.ZERO

@@ -138,6 +138,113 @@ func _oval_fill(n: CanvasItem, at: Vector2, r: float, col: Color) -> void:
 	n.draw_colored_polygon(pts, col)
 
 
+# --- Angriffe der Bosse ---------------------------------------------------------------------------
+
+## Giftpfütze oder brennender Boden
+func _pool(n: CanvasItem, p: SpaceSim.Pool) -> void:
+	if not _visible(p.pos):
+		return
+	var a := minf(1.0, p.t * 5.0) * clampf((p.dur - p.t) / 0.8, 0.0, 1.0)
+	var r := p.r * (0.6 + 0.4 * minf(1.0, p.t * 5.0))
+	var lava := p.kind == "lava"
+	_oval_fill(n, p.pos, r, Color(Color("#5c1408") if lava else Color("#1f5a1c"), 0.8 * a))
+	_oval_fill(n, p.pos, r * 0.84, Color(Color("#e8501c") if lava else Color("#58b52c"), 0.85 * a))
+	_oval_fill(n, p.pos + Vector2(-r * 0.08, -r * 0.03), r * 0.55, Color(Color("#ffb03a") if lava else Color("#a6ec4a"), 0.8 * a))
+	for i in 5:
+		# Blasen steigen auf und zerplatzen
+		var k := fposmod(sim.real * 0.9 + i * 0.37, 1.0)
+		var w := i * 2.4 + floorf(sim.real * 0.9 + i * 0.37) * 1.7
+		var at := p.pos + Vector2(cos(w), sin(w) * TILT) * r * 0.6 - Vector2(0, k * (16.0 if lava else 8.0))
+		var d := (4.0 + 7.0 * k) * (1.0 if k < 0.85 else 0.5)
+		_fx(n, 3, at, Vector2(d, d), Color(Color("#ffe08a") if lava else Color("#dcff9e"), a * (1.0 - k * 0.7)))
+
+
+const SHARDS := [[0.0, 74.0, 15.0], [-17.0, 46.0, 11.0], [17.0, 52.0, 12.0]]
+
+## Kristall einer Wand: wächst schnell aus dem Boden, bebt vor dem Zersplittern
+func _crystal(n: CanvasItem, b: SpaceSim.Block) -> void:
+	if not _visible(b.pos):
+		return
+	var up := minf(1.0, b.t * 7.0)
+	var left := b.dur - b.t
+	var at := b.pos + (Vector2(sin(sim.real * 70.0) * 2.0, 0) if left < 0.6 else Vector2.ZERO)
+	_shadow(n, b.pos + Vector2(0, 2), b.r)
+	for i in [1, 2, 0]:
+		var s: Array = SHARDS[i]
+		var lean: float = (b.seed % 7 - 3.0) * 1.6 + float(s[0]) * 0.35
+		var foot := at + Vector2(s[0], 5.0 if i == 0 else 1.0)
+		var h: float = s[1] * up * (0.88 + (b.seed % (5 + i)) * 0.05)
+		var w: float = s[2]
+		var tip := foot + Vector2(lean, -h)
+		var l := foot + Vector2(-w + lean * 0.6, -h * 0.68)
+		var r := foot + Vector2(w + lean * 0.6, -h * 0.68)
+		var bl := foot + Vector2(-w * 0.75, 0)
+		var br := foot + Vector2(w * 0.75, 0)
+		var mid := foot + Vector2(-w * 0.15 + lean * 0.6, -h * 0.62)
+		n.draw_colored_polygon(PackedVector2Array([tip, r, br, bl, l]), Color("#d64fd0"))
+		n.draw_colored_polygon(PackedVector2Array([tip, mid, foot, bl, l]), Color("#ff9bea"))
+		n.draw_colored_polygon(PackedVector2Array([tip, mid, l]), Color("#ffe0fa"))
+		n.draw_polyline(PackedVector2Array([tip, r, br, bl, l, tip]), INK, 3.0, true)
+
+
+func _evil(n: CanvasItem, k: SpaceSim.Shot) -> void:
+	match k.skin:
+		"spore":
+			# weiche Wolke mit ein paar leuchtenden Sporen darin
+			var a := clampf(k.life * 1.5, 0.0, 1.0) * clampf((7.5 - k.life) * 3.0, 0.0, 1.0)
+			_shadow(n, k.pos + Vector2(0, 34), 20.0, 0.3 * a)
+			_fx(n, 5, k.pos, Vector2(104, 92), Color(Color("#7a2f08"), a))
+			for i in 6:
+				var w := i * TAU / 6.0 + sim.real * 0.7
+				var d := 60.0 + sin(sim.real * 2.4 + i * 2.0) * 7.0
+				_fx(n, 5, k.pos + Vector2(cos(w) * 17.0, sin(w) * 12.0), Vector2(d, d), Color(Color("#ffc46a") if i % 2 else Color("#ff8f2e"), 0.85 * a))
+			for i in 6:
+				var w := i * TAU / 6.0 - sim.real * 1.3
+				var far := 9.0 + 9.0 * (i % 3)
+				_fx(n, 3, k.pos + Vector2(cos(w) * far, sin(w) * far * 0.8), Vector2(6, 6), Color(Color("#fff3cf"), a))
+		"schnee":
+			_ball(n, k.pos, 25.0, Color("#2b5f94"), Color("#dff4ff"), Color.WHITE)
+		"gift":
+			_ball(n, k.pos, 22.0, Color("#1f5a1c"), Color("#7ddb35"), Color("#e4ffb0"))
+		"splitter":
+			var dir := Vector2(k.vel.x, k.vel.y).normalized()
+			var side := Vector2(-dir.y, dir.x)
+			var tip := k.pos + dir * 17.0
+			var end := k.pos - dir * 13.0
+			var l := k.pos + side * 7.0
+			var r := k.pos - side * 7.0
+			n.draw_colored_polygon(PackedVector2Array([tip, r, end, l]), Color("#d64fd0"))
+			n.draw_colored_polygon(PackedVector2Array([tip, k.pos, end, l]), Color("#ffc2f3"))
+			n.draw_polyline(PackedVector2Array([tip, r, end, l, tip]), INK, 2.5, true)
+		_:
+			_fx(n, 4, k.pos, Vector2(22, 22))
+
+
+func _ball(n: CanvasItem, at: Vector2, d: float, edge: Color, fill: Color, light: Color) -> void:
+	_fx(n, 3, at, Vector2(d, d) * 1.14, edge)
+	_fx(n, 3, at, Vector2(d, d) * 0.92, fill)
+	_fx(n, 3, at + Vector2(-d, -d) * 0.13, Vector2(d, d) * 0.38, light)
+
+
+## Lavabrocken im Flug vom Boss zur angekündigten Stelle
+func _rock(n: CanvasItem, w: SpaceSim.Warn) -> void:
+	var k := clampf(w.t / w.dur, 0.0, 1.0)
+	var at := w.from.lerp(w.pos, k) - Vector2(0, sin(PI * k) * 170.0)
+	for i in 3:
+		var j := maxf(0.0, k - 0.035 * (i + 1))
+		_fx(n, 3, w.from.lerp(w.pos, j) - Vector2(0, sin(PI * j) * 170.0), Vector2(30, 30) * (1.0 - i * 0.22), Color(Color("#ff8a2a"), 0.45 - i * 0.12))
+	n.draw_set_transform(at, k * 9.0, Vector2.ONE)
+	var pts := PackedVector2Array()
+	for i in 8:
+		pts.append(Vector2.RIGHT.rotated(i * TAU / 8.0) * (20.0 if i % 2 else 16.0))
+	n.draw_colored_polygon(pts, Color("#6b3420"))
+	n.draw_polyline(PackedVector2Array([Vector2(-12, -6), Vector2(-2, 1), Vector2(4, -9)]), Color("#ffb03a"), 4.0, true)
+	n.draw_polyline(PackedVector2Array([Vector2(-3, 1), Vector2(6, 9)]), Color("#ff7a2a"), 4.0, true)
+	pts.append(pts[0])
+	n.draw_polyline(pts, INK, 3.0, true)
+	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 # --- Ebenen -------------------------------------------------------------------------------------
 
 func _draw_arena(n: Node2D) -> void:
@@ -160,6 +267,8 @@ func _draw_glow(n: Node2D) -> void:
 func _draw_floor(n: Node2D) -> void:
 	if sim == null:
 		return
+	for p in sim.pools:
+		_pool(n, p)
 	for w in sim.warns:
 		if w.t < 0.0:
 			continue
@@ -209,13 +318,16 @@ func _draw_actors(n: Node2D) -> void:
 		if _visible(m.pos):
 			all.append(m)
 	all.append_array(sim.team)
+	all.append_array(sim.blocks)
 	all.sort_custom(func(a: Variant, b: Variant) -> bool: return a.pos.y < b.pos.y)
 	for a in all:
-		if a is SpaceSim.Mob:
+		if a is SpaceSim.Block:
+			_crystal(n, a as SpaceSim.Block)
+		elif a is SpaceSim.Mob:
 			var m := a as SpaceSim.Mob
-			_shadow(n, m.pos + Vector2(0, 2), m.r * (0.7 if m.air else 1.0) * m.grow)
+			_shadow(n, m.pos + Vector2(0, 2), m.r * (0.7 if m.air else 1.0) * m.grow * (1.0 - m.lift / 400.0), 0.42 * m.fade)
 			if m.boss:
-				_boss(n, m, Color(1.06, 1.06, 1.06, m.grow))
+				_boss(n, m, Color(1.06, 1.06, 1.06, m.grow * m.fade))
 				continue
 			var d := _mob_rect(m)
 			n.draw_texture_rect_region(d[0], d[1], d[2], Color(1, 1, 1, m.grow))
@@ -227,7 +339,7 @@ func _boss(n: CanvasItem, m: SpaceSim.Mob, mod: Color) -> void:
 	if figures.boss == null:
 		return
 	var px := m.px * (0.5 + 0.5 * m.grow)
-	n.draw_texture_rect_region(figures.view.get_texture(), Rect2(m.pos - Vector2(px * 0.5, px * SpaceFigures.FOOT_BOSS), Vector2(px, px)),
+	n.draw_texture_rect_region(figures.view.get_texture(), Rect2(m.pos - Vector2(px * 0.5, px * SpaceFigures.FOOT_BOSS + m.lift), Vector2(px, px)),
 		figures.boss_region(), mod)
 
 
@@ -240,7 +352,8 @@ func _hero(n: CanvasItem, h: SpaceSim.Pal) -> void:
 		_oval(n, h.pos + Vector2(0, 2), 27.0 + sin(sim.real * 14.0) * 3.0, 4.0, SpaceData.HEROES[h.id]["color"])
 	if figures.runners.has(h.id):
 		var px := 100.0 if first else 90.0
-		n.draw_texture_rect_region(figures.view.get_texture(), Rect2(h.pos - Vector2(px * 0.5, px * SpaceFigures.FOOT), Vector2(px, px)), figures.region(h.id))
+		n.draw_texture_rect_region(figures.view.get_texture(), Rect2(h.pos - Vector2(px * 0.5, px * SpaceFigures.FOOT), Vector2(px, px)), figures.region(h.id),
+			Color(0.55, 0.82, 1.0) if sim.slow > 0.0 else Color.WHITE)
 	if not first or preview:
 		return
 	var at := h.pos + Vector2(-24, 15)
@@ -258,7 +371,7 @@ func _draw_flash(n: Node2D) -> void:
 		if m.hit <= 0.0 or not _visible(m.pos):
 			continue
 		if m.boss:
-			_boss(n, m, Color(0.2, 0.2, 0.2, m.grow))
+			_boss(n, m, Color(0.2, 0.2, 0.2, m.grow * m.fade))
 		else:
 			var d := _mob_rect(m)
 			n.draw_texture_rect_region(d[0], d[1], d[2], Color(0.7, 0.7, 0.7, m.grow))
@@ -275,7 +388,7 @@ func _draw_air(n: Node2D) -> void:
 		if not _visible(k.pos, 40.0):
 			continue
 		if k.evil:
-			_fx(n, 4, k.pos, Vector2(22, 22))
+			_evil(n, k)
 			continue
 		n.draw_set_transform(k.pos, k.vel.angle(), Vector2.ONE)
 		if k.rocket:
@@ -285,6 +398,9 @@ func _draw_air(n: Node2D) -> void:
 			_fx(n, 6, Vector2(-l * 0.42, 0), Vector2(l, 13), k.color)
 			_fx(n, 6, Vector2(-l * 0.25, 0), Vector2(l * 0.62, 6))
 	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for w in sim.warns:
+		if w.kind == "fels" and w.t > 0.0:
+			_rock(n, w)
 	for f in sim.fx:
 		var k := f.t / f.dur
 		match f.kind:

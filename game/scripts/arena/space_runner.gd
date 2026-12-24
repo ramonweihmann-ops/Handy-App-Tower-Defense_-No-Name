@@ -34,6 +34,10 @@ var _leg := 0.5
 var _y0 := 0.0
 var _toe := 0.14
 var _shot := 9.0
+## Bosse: Weg je Sekunde bei normaler Laufbewegung und wie groß die Schritte sind (Anteil der mitgebrachten)
+var pace := 1.0
+var _small := 1.0
+var _mean := {}
 
 
 func setup(id_: String, path: String, hero := true) -> void:
@@ -52,6 +56,7 @@ func setup(id_: String, path: String, hero := true) -> void:
 		for n in ["Walk", "Run"]:
 			if _an.has_animation(n):
 				_an.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+		_measure()
 		_an.play("Walk")
 		return
 	_an.play("Shoot")
@@ -135,9 +140,45 @@ func shoot() -> void:
 		_an.queue("Walk")
 
 
-## Bosse: Tempo der mitgebrachten Laufbewegung
-func clip(dt: float, speed: float) -> void:
-	_an.advance(dt * (speed if _an.current_animation == "Walk" else 1.0))
+## Bosse gehen gemächlich, ihre Laufbewegung ist für schnelle Läufer gemacht: Schrittweite messen und die Schritte
+## verkleinern (Mittelstellung jedes Knochens), damit sie bei ihrem Tempo weder rutschen noch in Zeitlupe gehen
+func _measure() -> void:
+	const N := 24
+	var secs := _an.get_animation("Walk").length
+	var lo := {}
+	var hi := {}
+	_an.play("Walk")
+	for k in N:
+		_an.seek(secs * k / N, true)
+		for b in _sk.get_bone_count():
+			var q := _sk.get_bone_pose_rotation(b)
+			_mean[b] = q if k == 0 else (_mean[b] as Quaternion).slerp(q, 1.0 / (k + 1))
+			var nm := _sk.get_bone_name(b).to_lower()
+			if nm.contains("foot"):
+				var z := (_sk.transform * _at(b)).z
+				lo[b] = minf(lo.get(b, INF), z)
+				hi[b] = maxf(hi.get(b, -INF), z)
+	var reach := 0.0
+	for b in lo:
+		reach = maxf(reach, hi[b] - lo[b])
+	if reach < 0.02:   # kein Fuß (Schlangenkönigin gleitet)
+		pace = height * 0.3
+		return
+	if reach > height * 0.3:
+		_small = 0.55
+	# ein Fuß steht etwa 60 % der Runde am Boden
+	pace = reach * _small / (secs * 0.6)
+
+
+## Bosse: ein Bild weiter, far = Weg in Einheiten des Modells
+func clip(dt: float, far: float) -> void:
+	var walk := _an.current_animation == "Walk"
+	_an.advance(clampf(far / pace, 0.0, dt * 3.0) if walk else dt)
+	_w = move_toward(_w, 1.0 if walk else 0.0, dt * 6.0)
+	if _small < 1.0 and _w > 0.0:
+		var keep := lerpf(1.0, _small, _w)
+		for b in _mean:
+			_sk.set_bone_pose_rotation(b, (_mean[b] as Quaternion).slerp(_sk.get_bone_pose_rotation(b), keep))
 
 
 ## Weg je Doppelschritt

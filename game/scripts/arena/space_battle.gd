@@ -25,10 +25,12 @@ var _end_t := -1.0
 var _slow := 0.0
 
 
-func _init(hero_: String, tier_: String, arena := "", seed_ := 0) -> void:
+func _init(hero_: String, tier_: String, arena := "", seed_ := 0, boss := "") -> void:
 	hero = hero_
 	tier = tier_
 	sim = SpaceSim.new(hero, tier, arena if arena != "" else SpaceData.ARENAS[0], seed_)
+	if boss != "":
+		sim.boss_id = boss
 	sim.open_with_mobs()
 	sim.cards_due.connect(_cards)
 	sim.hero_due.connect(_join)

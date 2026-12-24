@@ -10,5 +10,6 @@ bogen() { xvfb-run -a "$GODOT" --path game --resolution 64x64 -s "$PWD/tools/are
 bogen "schleim|$E/schleimling.glb|112|12|Walk|1.3" "krabbler|$E/krabbler.glb|112|12|Run|1.35" &
 bogen "flatterer|$E/monster/mond_flatterer.glb|128|12|Fly|1.3" &
 bogen "zombie|$E/monster/schatten_zombie.glb|152|12|Walk|1.3" &
+bogen "schlange|$E/monster/nest_schleimling.glb|128|12|Walk|1.3" &
 bogen "brecher|$E/brecher.glb|208|12|Walk|1.3" &
 wait

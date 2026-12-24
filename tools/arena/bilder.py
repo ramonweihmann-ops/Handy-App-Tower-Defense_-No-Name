@@ -9,7 +9,7 @@ W = pathlib.Path(__file__).resolve().parents[2]
 AUS = W / "game/ui/arena"
 AUS.mkdir(parents=True, exist_ok=True)
 QU = pathlib.Path(sys.argv[1])
-MONSTER = ["schleim", "krabbler", "flatterer", "zombie", "brecher"]
+MONSTER = ["schleim", "krabbler", "flatterer", "zombie", "brecher", "schlange"]
 HELL = {"zombie": 1.55, "flatterer": 1.55}  # dunkle Figuren, sonst auf Lava und Neon kaum zu sehen
 fuss = {}
 for n in MONSTER:
