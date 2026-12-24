@@ -1,0 +1,111 @@
+{
+  "bild": "arena_2_frostkrater.png",
+  "bildgroesse": [
+    3072,
+    2048
+  ],
+  "heldenstart": [
+    1536,
+    1010
+  ],
+  "empfohlene_laufellipse": {
+    "zentrum": [
+      1536,
+      1010
+    ],
+    "radien": [
+      1224,
+      700
+    ]
+  },
+  "tore": [
+    {
+      "tor": "N",
+      "markierung": [
+        1536,
+        218
+      ],
+      "eintritt": [
+        1536,
+        352
+      ]
+    },
+    {
+      "tor": "NO",
+      "markierung": [
+        2448,
+        408
+      ],
+      "eintritt": [
+        2289,
+        513
+      ]
+    },
+    {
+      "tor": "O",
+      "markierung": [
+        2890,
+        960
+      ],
+      "eintritt": [
+        2684,
+        968
+      ]
+    },
+    {
+      "tor": "SO",
+      "markierung": [
+        2508,
+        1540
+      ],
+      "eintritt": [
+        2369,
+        1464
+      ]
+    },
+    {
+      "tor": "S",
+      "markierung": [
+        1536,
+        1800
+      ],
+      "eintritt": [
+        1536,
+        1668
+      ]
+    },
+    {
+      "tor": "SW",
+      "markierung": [
+        546,
+        1540
+      ],
+      "eintritt": [
+        696,
+        1460
+      ]
+    },
+    {
+      "tor": "W",
+      "markierung": [
+        166,
+        960
+      ],
+      "eintritt": [
+        388,
+        968
+      ]
+    },
+    {
+      "tor": "NW",
+      "markierung": [
+        602,
+        408
+      ],
+      "eintritt": [
+        772,
+        518
+      ]
+    }
+  ]
+}

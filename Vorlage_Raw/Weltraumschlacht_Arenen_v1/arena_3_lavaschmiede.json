@@ -1,0 +1,111 @@
+{
+  "bild": "arena_3_lavaschmiede.png",
+  "bildgroesse": [
+    3072,
+    2048
+  ],
+  "heldenstart": [
+    1536,
+    1010
+  ],
+  "empfohlene_laufellipse": {
+    "zentrum": [
+      1536,
+      1010
+    ],
+    "radien": [
+      1200,
+      688
+    ]
+  },
+  "tore": [
+    {
+      "tor": "N",
+      "markierung": [
+        1536,
+        244
+      ],
+      "eintritt": [
+        1536,
+        363
+      ]
+    },
+    {
+      "tor": "NO",
+      "markierung": [
+        2436,
+        448
+      ],
+      "eintritt": [
+        2299,
+        534
+      ]
+    },
+    {
+      "tor": "O",
+      "markierung": [
+        2826,
+        1010
+      ],
+      "eintritt": [
+        2664,
+        1010
+      ]
+    },
+    {
+      "tor": "SO",
+      "markierung": [
+        2434,
+        1572
+      ],
+      "eintritt": [
+        2298,
+        1487
+      ]
+    },
+    {
+      "tor": "S",
+      "markierung": [
+        1536,
+        1780
+      ],
+      "eintritt": [
+        1536,
+        1657
+      ]
+    },
+    {
+      "tor": "SW",
+      "markierung": [
+        648,
+        1572
+      ],
+      "eintritt": [
+        779,
+        1489
+      ]
+    },
+    {
+      "tor": "W",
+      "markierung": [
+        250,
+        1010
+      ],
+      "eintritt": [
+        408,
+        1010
+      ]
+    },
+    {
+      "tor": "NW",
+      "markierung": [
+        630,
+        448
+      ],
+      "eintritt": [
+        770,
+        535
+      ]
+    }
+  ]
+}
