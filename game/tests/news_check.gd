@@ -91,8 +91,9 @@ func _window() -> void:
 	for sec in NewsBoard.ENTRIES:
 		for it in sec[3]:
 			_check(str(it[3]) == "" or ResourceLoader.exists(str(it[3])), "Bild fehlt: %s" % it[3])
-	for n in NewsBoard.MONSTERS:
-		_check(ResourceLoader.exists("res://ui/neu/%s.webp" % n), "Bild fehlt: %s" % n)
+	for k in NewsBoard.ROWS:
+		for f in NewsBoard.ROWS[k][0]:
+			_check(ResourceLoader.exists(f), "Bild fehlt: %s" % f)
 	# Zeile in den Einstellungen
 	_old_player(5)
 	m.open_settings()
