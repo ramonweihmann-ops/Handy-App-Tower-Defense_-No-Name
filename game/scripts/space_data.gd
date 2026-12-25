@@ -36,17 +36,18 @@ const ARENAS := ["neon", "frost", "lava"]
 
 # --- Helden -------------------------------------------------------------------------------
 
+## (Schaden der vier Helden im Labor abgeglichen, 25.12.2026)
 ## dmg Schaden, iv Sekunden zwischen zwei Schüssen, range Reichweite; cards: Kürzel → [Name, Höchststufe, Bild]
 const HEROES := {
-	"dusty": {"name": "Dusty Jo", "weapon": "Revolver", "color": Color("#ffb14a"), "dmg": 24.0, "iv": 0.34, "range": 330.0,
+	"dusty": {"name": "Dusty Jo", "weapon": "Revolver", "color": Color("#ffb14a"), "dmg": 22.0, "iv": 0.34, "range": 330.0,
 		"sound": "shot", "cards": {"s1": ["Fächerschuss", 3, "revolver_skill1"], "ult": ["Kugelhagel", 3, "revolver_ult"]}},
-	"iska": {"name": "Iska", "weapon": "Maschinengewehr", "color": Color("#5fe3ff"), "dmg": 8.0, "iv": 0.115, "range": 310.0,
+	"iska": {"name": "Iska", "weapon": "Maschinengewehr", "color": Color("#5fe3ff"), "dmg": 8.5, "iv": 0.115, "range": 310.0,
 		"sound": "shot_light", "cards": {"s1": ["Durchschlag", 3, "mg_special"], "s2": ["Leuchtspur", 3, "mg_skill1"],
 			"ult": ["Dauerfeuer", 3, "mg_ult"]}},
 	"brocken": {"name": "Brocken", "weapon": "Raketen", "color": Color("#ff7b5c"), "dmg": 58.0, "iv": 0.95, "range": 340.0,
 		"sound": "launch", "cards": {"s1": ["Größere Explosion", 3, "rocket_special"], "s2": ["Splitterregen", 3, "rocket_skill1"],
 			"ult": ["Raketensalve", 3, "rocket_ult"]}},
-	"volta": {"name": "Volta", "weapon": "Blitze", "color": Color("#d58bff"), "dmg": 31.0, "iv": 0.6, "range": 280.0,
+	"volta": {"name": "Volta", "weapon": "Blitze", "color": Color("#d58bff"), "dmg": 35.0, "iv": 0.6, "range": 280.0,
 		"sound": "shot_tesla", "cards": {"s1": ["Kettenblitz", 3, "tesla_special"], "ult": ["Gewittersturm", 3, "tesla_ult"]}},
 }
 const HERO_ORDER := ["dusty", "iska", "brocken", "volta"]

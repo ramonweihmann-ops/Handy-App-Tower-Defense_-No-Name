@@ -70,6 +70,21 @@ zweimal. Die Prozente oben zählen ganze Läufe (Stand 24.12.2026; Einfach 64, M
 90/50/30 %; Mittel soll nach Wunsch des Nutzers schwer bleiben. Einzelne Läufe streuen, Unterschiede unter 8 Punkten
 sagen nichts. Echte Menschen spielen anders, die Testphase entscheidet.
 
+**Helden (25.12.2026):** `tests/space_heroes_lab.gd -- <Stufe> <Held> <Läufe> <erste Zufallszahl> <Reaktionszeit>` spielt ganze
+Läufe mit einem festen Starthelden. 1.296 Läufe zeigten Dusty Jo zu stark und Volta zu schwach; danach Schaden Dusty Jo
+24 → 22, Volta 31 → 35, Iska 8 → 8,5 (Brocken bleibt 58), vom Nutzer freigegeben. Siege vorher → nachher:
+
+| Startheld | Einfach | Mittel | Schwer |
+|---|---|---|---|
+| Dusty Jo | 89 → 94 % | 68 → 55 % | 43 → 39 % |
+| Brocken | 96 → 93 % | 51 → 58 % | 28 → 34 % |
+| Iska | 90 → 92 % | 49 → 46 % | 21 → 27 % |
+| Volta | 92 → 89 % | 44 → 46 % | 14 → 30 % |
+| alle | 92 → 92 % | 53 → 51 % | 26 → 32 % |
+
+Vorher je 72 Läufe, nachher 72 (Einfach) und 108 (Mittel, Schwer); ein einzelner Wert streut um etwa ±10. Mit 0,45 s
+Reaktionszeit (langsame Spieler, alte Werte): Einfach 96 %, Mittel 36 %, Schwer 14 %.
+
 Prüfung der Regeln, aller Bosse und eines ganzen Laufs: `--raumcheck` (in `scripts/test.sh`). Bilder:
 `--menushot=bild.png,kampf,raum:<was>`, Boss ab Sekunde 240 mit `raum:kampf:<Arena>:<Sekunde>:<Boss>`.
 
