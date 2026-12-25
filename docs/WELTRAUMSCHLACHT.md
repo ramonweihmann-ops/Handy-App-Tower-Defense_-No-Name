@@ -7,7 +7,9 @@ Wellen, nur Zeit. Vom Nutzer am 23. und 24.12.2026 am Mockup abgenommen. Der fr�
 ## Regeln (`game/scripts/space_data.gd`)
 
 - **Dauer:** 4 Minuten, danach der Boss; zusammen etwa 5 Minuten.
-- **Helden:** Dusty Jo, Iska, Brocken, Volta. Einer am Start, der zweite kommt bei 2:00, der dritte bei 3:00 (Auswahl).
+- **Helden:** Dusty Jo, Iska, Brocken und Volta für alle; Fünkchen, Bello, Lilli, Nerd, Biker, Mister Smoking und Jaspa
+  nur, wenn sie im Spiel freigeschaltet sind (`Save.space_hero`). Einer am Start, der zweite kommt bei 2:00, der dritte
+  bei 3:00 (Auswahl aus drei eigenen, ein freigeschalteter ist immer dabei). Tippen auf einen gesperrten zeigt sein Fenster.
   Heldenstufen zählen nicht, alle haben dieselben Bedingungen.
 - **Karten:** Besiegte Monster lassen Kristalle fallen. Voller Balken = neue Stufe = eine von drei Karten.
 - **Arenen:** Neonring, Frostkrater, Lavaschmiede; ausgelost, nie zweimal dieselbe hintereinander. Monster hängen nicht
@@ -33,13 +35,15 @@ der Server gebraucht.
 |---|---|
 | `scripts/space_data.gd` | Werte, Karten, Monster, Boss, Stufen, Liga |
 | `scripts/arena/space_sim.gd` | Ablauf ohne Darstellung (auch für das Labor) |
+| `scripts/arena/space_arms.gd` | Angriffe, Karten und Superfähigkeiten der sieben Helden zum Freischalten |
 | `scripts/arena/space_field.gd`, `space_figures.gd`, `space_runner.gd` | Spielfeld; Helden und Boss als 3D-Modelle mit Laufbewegung |
 | `scripts/arena/space_hud.gd`, `space_cards.gd`, `space_battle.gd` | Anzeige, Kartenfenster, Ablauf auf dem Bildschirm |
 | `scripts/ui/screens/space_board.gd`, `scripts/ui/space_result.gd` | Start, Heldenwahl, Liga, Ergebnis |
 | `tools/arena/` | Bilder der Arenen und Monster erzeugen (`figuren.sh`, `bilder.py`) |
 
-**Laufen:** Der Fuß am Boden wandert so schnell nach hinten, wie die Figur vorankommt. Der Körper zeigt in
-Laufrichtung, der Oberkörper dreht sich zum Ziel. Monster: 12 Bilder in 16 Richtungen, weitergeschaltet nach Weg.
+**Laufen:** Der Fuß am Boden wandert so schnell nach hinten, wie die Figur vorankommt. Der ganze Körper
+dreht sich zum Ziel, der Oberkörper höchstens 35° weiter als die Beine; dabei läuft die Figur schräg, seitwärts oder
+rückwärts. Beim Angriff bleibt der Blick kurz auf dem Ziel, damit Atem und Schüsse aus Mund oder Waffe kommen. Monster: 12 Bilder in 16 Richtungen, weitergeschaltet nach Weg.
 
 ## Bosse
 
@@ -85,8 +89,27 @@ Läufe mit einem festen Starthelden. 1.296 Läufe zeigten Dusty Jo zu stark und 
 Vorher je 72 Läufe, nachher 72 (Einfach) und 108 (Mittel, Schwer); ein einzelner Wert streut um etwa ±10. Mit 0,45 s
 Reaktionszeit (langsame Spieler, alte Werte): Einfach 96 %, Mittel 36 %, Schwer 14 %.
 
-Prüfung der Regeln, aller Bosse und eines ganzen Laufs: `--raumcheck` (in `scripts/test.sh`). Bilder:
-`--menushot=bild.png,kampf,raum:<was>`, Boss ab Sekunde 240 mit `raum:kampf:<Arena>:<Sekunde>:<Boss>`.
+**Helden zum Freischalten (25.12.2026):** Sie sollen sich anders spielen, aber nicht stärker sein. Siege als Startheld, mit
+den vier anderen als Verstärkung:
+
+| Startheld | Einfach | Mittel | Schwer |
+|---|---|---|---|
+| Fünkchen | 83 % | 53 % | 30 % |
+| Bello | 100 % | 47 % | 26 % |
+| Lilli | 89 % | 47 % | 28 % |
+| Nerd | 94 % | 49 % | 28 % |
+| Biker | 94 % | 53 % | 30 % |
+| Mister Smoking | 100 % | 51 % | 28 % |
+| Jaspa | 100 % | 44 % | 22 % |
+| die vier vom Anfang, gleiche Zufallszahlen | – | 50 % | 28 % |
+
+Einfach 18 Läufe, Mittel und Schwer mindestens 72 je Held (±11; Biker 108, Fünkchen 180; Einfach beim Biker mit 140 statt 144
+Reichweite gemessen). Die Stahlkette trifft Bosse 1,4-mal so hart (`SpaceArms.CHAIN_BOSS`, steht in der Beschreibung):
+Ohne das kam der Biker fast immer zum Boss und verlor dort. Wer alle elf besitzt (letzter Wert `alle` beim Labor), gewann
+in 684 Läufen quer über die Helden auf Mittel 50 %, auf Schwer 33 %.
+
+Prüfung der Regeln, aller Helden, aller Bosse und eines ganzen Laufs: `--raumcheck` (in `scripts/test.sh`). Bilder:
+`--menushot=bild.png,kampf,raum:<was>`, Boss ab Sekunde 240 mit `raum:kampf:<Arena>:<Sekunde>:<Boss>[:<Held>]`, gesperrter Held mit `raum:schloss:<Held>`.
 
 ## Offen
 

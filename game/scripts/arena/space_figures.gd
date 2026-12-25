@@ -11,7 +11,8 @@ const TILT_DEG := 46.0
 const FOOT := 0.76
 const FOOT_BOSS := 0.78
 const BOSS_FILL := 1.3
-const FILES := {"dusty": "dusty_jo", "iska": "iska", "brocken": "brocken", "volta": "volta"}
+## Helle Figuren abtönen, sonst überstrahlt das Weiß im Licht der Arena
+const TINT := {"lilli": Color(0.90, 0.83, 0.79), "nerd": Color(0.82, 0.76, 0.72)}
 
 var view: SubViewport
 var runners := {}      # Held → SpaceRunner
@@ -68,7 +69,9 @@ func add_hero(id: String) -> void:
 		return
 	var r := SpaceRunner.new()
 	view.add_child(r)
-	r.setup(id, "res://models/heroes_v2/%s.glb" % FILES[id])
+	r.setup(id, "res://models/%s.glb" % Models.HEROES[id]["file"])
+	if TINT.has(id):
+		Models.tint_all(r, TINT[id])
 	r.position = _place(SPAN * (_slots - 2.0), -SPAN * FOOT)
 	r.set_meta("slot", _slots)
 	_slots += 1
@@ -97,12 +100,22 @@ func boss_region() -> Rect2:
 	return Rect2(_cell * 3, 0, _cell * 2, _cell * 2)
 
 
+## Wo das Maul im Bild gerade ist, vom Standpunkt des Helden aus (Feldeinheiten; at = Stelle am Modell, unit = Feldeinheiten je Einheit)
+func mouth(id: String, at: Vector3, unit: float) -> Vector2:
+	var r: SpaceRunner = runners[id]
+	var p := at.rotated(Vector3.UP, r.rotation.y)
+	var a := deg_to_rad(TILT_DEG)
+	return Vector2(p.x, p.z * sin(a) - p.y * cos(a)) * unit
+
+
 ## Bewegungen eine Bildlänge weiter; Wege und Schüsse kommen aus der Simulation
 func update(sim: SpaceSim, dt: float) -> void:
 	for h in sim.team:
 		add_hero(h.id)
 		var r: SpaceRunner = runners[h.id]
 		var unit := (100.0 if h == sim.chief() else 90.0) / SPAN
+		if h.shots != int(_shots[h.id]):
+			r.face(Vector2(h.look.x, h.look.y / SpaceData.LOOK))
 		r.move(dt, Vector2(h.moved.x, h.moved.y / SpaceData.LOOK) / unit, Vector2(h.look.x, h.look.y / SpaceData.LOOK))
 		h.moved = Vector2.ZERO
 		if h.shots != int(_shots[h.id]):

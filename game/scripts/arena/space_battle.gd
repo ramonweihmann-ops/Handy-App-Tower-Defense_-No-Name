@@ -31,6 +31,7 @@ func _init(hero_: String, tier_: String, arena := "", seed_ := 0, boss := "") ->
 	sim = SpaceSim.new(hero, tier, arena if arena != "" else SpaceData.ARENAS[0], seed_)
 	if boss != "":
 		sim.boss_id = boss
+	sim.owned = SpaceData.HERO_ORDER.filter(Save.space_hero)
 	sim.open_with_mobs()
 	sim.cards_due.connect(_cards)
 	sim.hero_due.connect(_join)

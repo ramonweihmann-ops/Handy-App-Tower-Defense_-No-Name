@@ -7,6 +7,7 @@ const PREVIEW := Rect2(22, 88, 346, 380)
 const LINE := Color("#4b3aa8")
 const SEL := Color("#ffd367")
 const SOFT := "rgb(221, 211, 255)"
+const GEM := "res://ui/icons/gems.webp"
 
 var menu: MainMenu
 var view := "start"
@@ -22,6 +23,8 @@ func _init(m: MainMenu, v := "start") -> void:
 	menu = m
 	view = v
 	hero = str(Save.space()["hero"])
+	if not Save.space_hero(hero):
+		hero = SpaceData.HERO_ORDER[0]
 	tier = str(Save.space()["tier"])
 
 
@@ -133,21 +136,31 @@ func _runs_text() -> String:
 
 func _paint_pick(ci: CanvasItem) -> void:
 	topbar(ci, "DEIN HELD", _back, false)
-	label(ci, "Wer geht in die Mitte?", Rect2(22, 78, 346, 26), 19, TEXT, "left")
+	# oben der gewählte Held mit seinem Angriff, darunter alle; gesperrte öffnen das Fenster zum Freischalten
+	var d: Dictionary = SpaceData.HEROES[hero]
+	var top := Rect2(22, 74, 346, 92)
+	box(ci, top, 18, Color("#3b2a8a"))
+	frame(ci, top, 18, SEL, 3)
+	_face(ci, Vector2(70, 120), 38, hero, false)
+	label(ci, d["name"], Rect2(120, 82, 160, 26), 20, TEXT, "left")
+	label(ci, d["weapon"], Rect2(200, 82, 156, 26), 13.5, "rgb(203, 194, 240)", "right", "Nunito", 700)
+	para(ci, str(d["text"]), Rect2(120, 111, 238, 50), 13.5, SOFT)
 	for i in SpaceData.HERO_ORDER.size():
 		var id: String = SpaceData.HERO_ORDER[i]
-		var r := Rect2(22 + (i % 2) * 178, 112 + (i / 2) * 174, 168, 164)
+		var r := Rect2(22 + (i % 4) * 88, 176 + (i / 4) * 96, 82, 90)
 		var on := id == hero
-		box(ci, r, 18, Color("#3b2a8a") if on else Color("#241a5e"))
-		frame(ci, r, 18, SEL if on else LINE, 3)
-		var col: Color = SpaceData.HEROES[id]["color"]
-		var c := r.position + Vector2(84, 60)
-		disc(ci, c, 48, col)
-		disc(ci, c, 45, col.lerp(Color("#241a5e"), 0.45))
-		MpPaint.avatar(ci, c * s, 88 * s, id, col, 0.0)
-		label(ci, SpaceData.HEROES[id]["name"], Rect2(r.position.x, r.position.y + 112, 168, 24), 18)
-		label(ci, SpaceData.HEROES[id]["weapon"], Rect2(r.position.x, r.position.y + 136, 168, 18), 13.5, "rgb(203, 194, 240)", "center", "Nunito", 700)
-		_hits.append([r, func() -> void: hero = id])
+		var shut := not Save.space_hero(id)
+		box(ci, r, 14, Color("#3b2a8a") if on else Color("#241a5e") if not shut else Color("#1a1344"))
+		frame(ci, r, 14, SEL if on else LINE, 2.5)
+		var c := r.position + Vector2(41, 34)
+		_face(ci, c, 27, id, shut)
+		label(ci, SpaceData.HEROES[id]["name"], Rect2(r.position.x + 1, r.position.y + 65, 80, 20), 10.8 if id == "agent" else 13.5, TEXT if not shut else "rgb(158, 147, 208)")
+		if shut:
+			_lock(ci, c + Vector2(0, -3))
+			_price(ci, Rect2(r.position.x + 8, r.position.y + 46, 66, 18), id)
+			_hits.append([r, func() -> void: _open_locked(id)])
+		else:
+			_hits.append([r, func() -> void: hero = id])
 	label(ci, "Schwierigkeit", Rect2(22, 470, 346, 26), 19, TEXT, "left")
 	for i in 3:
 		var id: String = SpaceData.TIERS[i]
@@ -164,6 +177,40 @@ func _paint_pick(ci: CanvasItem) -> void:
 	var chip_icon := "" if free > 0 else SurvivalBoard.CELL_ICON
 	btn(ci, Rect2(22, 660, 346, 62), "LOS GEHT’S", "green", _go, 24,
 		func(c: CanvasItem, cr: Rect2) -> float: return chip(c, cr, chip_txt, chip_icon, "rgb(18, 58, 10)"))
+
+
+## Kopf im Kreis, gesperrt grau
+func _face(ci: CanvasItem, c: Vector2, r: float, id: String, shut: bool) -> void:
+	var col: Color = SpaceData.HEROES[id]["color"]
+	disc(ci, c, r + 2.5, col if not shut else Color("#4b4378"))
+	MpPaint.avatar(ci, c * s, r * 2.0 * s, id, col, 0.0, shut)
+
+
+func _lock(ci: CanvasItem, c: Vector2) -> void:
+	ci.draw_arc((c + Vector2(0, -4)) * s, 5.5 * s, PI, TAU, 16, Color("#1a1238"), 6.5 * s, true)
+	box(ci, Rect2(c.x - 10.5, c.y - 5.5, 21, 17), 5, Color("#1a1238"))
+	ci.draw_arc((c + Vector2(0, -4)) * s, 5.5 * s, PI, TAU, 16, Color("#ffe9b0"), 3.0 * s, true)
+	box(ci, Rect2(c.x - 8.5, c.y - 3.5, 17, 13), 3.5, Color("#ffd367"))
+	disc(ci, c + Vector2(0, 2.5), 2.2, Color("#5a3a00"))
+
+
+## Preis auf der Karte: Edelsteine, bei Jaspa Sternensplitter
+func _price(ci: CanvasItem, r: Rect2, id: String) -> void:
+	var txt := MockScreen.num(int(MetaData.hero_price(id)[1]))
+	var w := MockPaint.text_width(txt, "Fredoka", 700, 12.5) + 25.0
+	var b := Rect2(r.position.x + (r.size.x - w) * 0.5, r.position.y, w, r.size.y)
+	box(ci, b, 9, Color(12 / 255.0, 8 / 255.0, 32 / 255.0, 0.94))
+	if MetaData.is_shard_hero(id):
+		shard(ci, Rect2(b.position.x + 1.5, b.position.y - 0.5, 19, 19))
+	else:
+		image(ci, tex(GEM), Rect2(b.position.x + 4, b.position.y + 2, 14, 14))
+	label(ci, txt, Rect2(b.position.x + 20, b.position.y, w - 22, b.size.y), 12.5, TEXT, "left")
+
+
+## Fenster „Champion noch gesperrt“ mit dem Knopf FREISCHALTEN; danach ist er hier gleich wählbar
+func _open_locked(id: String) -> void:
+	HeroLockBoard.hero = id
+	menu.open_board("Helden-Meldung.dc.html")
 
 
 func _go() -> void:

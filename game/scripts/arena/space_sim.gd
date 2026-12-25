@@ -22,6 +22,7 @@ class Pal:
 	## Weg seit dem letzten Bild und Richtung zum Ziel (für die Laufbewegung, SpaceFigures)
 	var moved := Vector2.ZERO
 	var look := Vector2.ZERO
+	var hold := 0.0
 	var walks := false
 	var cd := 0.3
 	var shots := 0
@@ -29,6 +30,10 @@ class Pal:
 	var flash := 0.0
 	var ult_cd := 0.0
 	var ult_t := 0.0
+	## Takt der Superfähigkeit oder Winkel des Lasers, zweiter Schuss, gezählte Treffer (SpaceArms)
+	var beat := 0.0
+	var again := 0.0
+	var hits := 0
 	var lv := {"dmg": 0, "rate": 0, "crit": 0, "s1": 0, "s2": 0, "ult": 0}
 
 
@@ -55,6 +60,13 @@ class Mob:
 	var moved := Vector2.ZERO
 	var hit := 0.0
 	var grow := 0.0
+	## Gebremst um slow_by, festgehalten, läuft rückwärts, im Fadenkreuz (+mark_by Schaden): noch so viele Sekunden
+	var slow := 0.0
+	var slow_by := 0.0
+	var held := 0.0
+	var back := 0.0
+	var mark := 0.0
+	var mark_by := 0.0
 	## Weg durch das Tor: Ziel hinter dem Rand; solange gilt die Laufgrenze nicht
 	var enter := false
 	var enter_to := Vector2.ZERO
@@ -97,6 +109,14 @@ class Shot:
 	var target: Mob
 	var blast := 0.0
 	var split := 0
+	## fliegt seinem Ziel mit diesem Tempo nach (0 = geradeaus)
+	var homes := 0.0
+	## springt noch so oft weiter, Zuwachs je Sprung; Goldstaub, Hack jeder n. Treffer, sicherer Volltreffer (SpaceArms)
+	var jumps := 0
+	var sharp := 0.0
+	var dust := 0.0
+	var hack := 0
+	var sure := false
 	var seen: Array[Mob] = []
 
 
@@ -109,7 +129,11 @@ class Gem:
 
 
 class Spark:
-	var kind := "dot"   # dot, ring, bolt
+	var kind := "dot"   # dot, ring, bolt; atem, bellen, kette, goldstaub (effect)
+	var by: Pal
+	var angle := 0.0
+	var wild := false
+	var whole := false
 	var pos := Vector2.ZERO
 	var to := Vector2.ZERO
 	var vel := Vector2.ZERO
@@ -170,6 +194,8 @@ var hp := SpaceData.HERO_HP
 var max_hp := SpaceData.HERO_HP
 var kills := 0
 var team: Array[Pal] = []
+## Helden, die der Spieler besitzt (SpaceBattle setzt sie)
+var owned: Array = SpaceData.HERO_BASE
 var mobs: Array[Mob] = []
 var shots: Array[Shot] = []
 var gems: Array[Gem] = []
@@ -305,6 +331,19 @@ func ring(at: Vector2, r: float, color: Color, dur := 0.45) -> void:
 	fx.append(f)
 
 
+## Bild eines Angriffs aus SpaceArms: by = Held, dem es folgt, a = Richtung auf dem Boden
+func effect(kind: String, by: Pal, at: Vector2, a: float, r: float, dur: float) -> Spark:
+	var f := Spark.new()
+	f.kind = kind
+	f.by = by
+	f.pos = at
+	f.angle = a
+	f.r = r
+	f.dur = dur
+	fx.append(f)
+	return f
+
+
 func _puff(at: Vector2, color: Color, n := 7) -> void:
 	if fx.size() >= MAX_FX:
 		return
@@ -403,15 +442,21 @@ func take_card(c: Dictionary) -> void:
 		move[key] = int(move[key]) + 1
 
 
-## Helden, die noch dazukommen können
+## Helden, die noch dazukommen können: nur eigene, höchstens drei zur Wahl. Wer Helden freigeschaltet hat, bekommt
+## immer mindestens einen davon angeboten.
 func join_options() -> Array:
 	var out: Array = []
-	for id in SpaceData.HERO_ORDER:
+	for id in owned:
 		var there := false
 		for h in team:
 			there = there or h.id == id
 		if not there:
 			out.append(id)
+	while out.size() > 3:
+		var i := rng.randi() % out.size()
+		var more := out.filter(func(id: String) -> bool: return not id in SpaceData.HERO_BASE)
+		if more.size() != 1 or out[i] != more[0]:
+			out.remove_at(i)
 	return out
 
 
@@ -436,10 +481,12 @@ func _shove(m: Mob, from: Vector2, force: float) -> void:
 	m.push += (m.pos - from).normalized() * force
 
 
-func _hurt(m: Mob, dmg: float, by: Pal, force := 26.0) -> void:
+func _hurt(m: Mob, dmg: float, by: Pal, force := 26.0, sure := false) -> void:
 	if m.dead:
 		return
-	var crit := rng.randf() < int(by.lv["crit"]) * 0.1
+	if m.mark > 0.0:
+		dmg *= 1.0 + m.mark_by
+	var crit := rng.randf() < int(by.lv["crit"]) * 0.1 or sure
 	if crit:
 		dmg *= 2.0
 	m.hp -= dmg
@@ -507,6 +554,7 @@ func _rocket(h: Pal, a: float, target: Mob) -> void:
 	k.vel = Vector2(cos(a), sin(a) * TILT) * 330.0
 	k.life = 1.3
 	k.rocket = true
+	k.homes = 380.0
 	k.target = target
 	k.blast = 62.0 * (1.0 + int(h.lv["s1"]) * 0.25)
 	k.split = int(h.lv["s2"]) + 1 if int(h.lv["s2"]) > 0 else 0
@@ -534,8 +582,9 @@ func _fire(h: Pal, dt: float) -> void:
 	h.ult_t -= dt
 	h.ult_cd -= dt
 	h.flash -= dt
-	h.cd -= dt * (1.0 + int(h.lv["rate"]) * 0.15) * (3.0 if ult else 1.0)
-	var found := _near(h.pos, float(data["range"]))
+	h.cd -= dt * (1.0 + int(h.lv["rate"]) * 0.15) * (SpaceArms.ult_rate(h) if ult else 1.0)
+	SpaceArms.tick(self, h, dt)
+	var found := _near(h.pos, SpaceArms.reach(h))
 	if found.is_empty():
 		h.aim -= dt
 		if h.aim <= 0.0:
@@ -543,11 +592,16 @@ func _fire(h: Pal, dt: float) -> void:
 		return
 	var m := found[0]
 	var to := Vector2(m.pos.x - h.pos.x, (m.pos.y - h.pos.y) / TILT)
-	h.look = m.pos - h.pos
+	# Solange ein Angriff zu sehen ist, bleibt der Blick in seiner Richtung
+	h.hold -= dt
+	if h.hold <= 0.0 or h.look == Vector2.ZERO:
+		h.look = m.pos - h.pos
 	h.aim = 0.4
 	if h.cd > 0.0:
 		return
 	h.cd = float(data["iv"])
+	h.look = m.pos - h.pos
+	h.hold = minf(0.34, h.cd * 0.55 / (SpaceArms.ult_rate(h) if ult else 1.0))
 	h.shots += 1
 	h.flash = 0.06
 	sound.emit(str(data["sound"]))
@@ -567,8 +621,10 @@ func _fire(h: Pal, dt: float) -> void:
 				k.color = Color("#fff2a0")
 		"brocken":
 			_rocket(h, a, m)
-		_:
+		"volta":
 			_lightning(h, m, power(h), 2 + int(h.lv["s1"]))
+		_:
+			SpaceArms.fire(self, h, m, a)
 
 
 static func ult_wait(h: Pal) -> float:
@@ -594,13 +650,19 @@ func use_ult(h: Pal) -> bool:
 			var goals := _near(h.pos, 420, n)
 			for i in n:
 				_rocket(h, i * TAU / n, goals[i % goals.size()] if not goals.is_empty() else null)
-		_:
+		"volta":
 			sound.emit("zap")
 			for m in mobs.duplicate():
-				if not m.hidden and absf(m.pos.x - h.pos.x) < _in_view.x and absf(m.pos.y - h.pos.y) < _in_view.y:
+				if not m.hidden and on_screen(m.pos, h.pos):
 					_bolt(m.pos + Vector2(rng.randf_range(-30, 30), -260), m.pos - Vector2(0, 10), Color("#e9c8ff"), 0.32)
 					_hurt(m, power(h) * (2 + l), h, 20)
+		_:
+			SpaceArms.ult(self, h)
 	return true
+
+
+func on_screen(p: Vector2, from: Vector2) -> bool:
+	return absf(p.x - from.x) < _in_view.x and absf(p.y - from.y) < _in_view.y
 
 
 ## pool = Pfütze am Boden: schadet in eigenem Takt, damit sie nicht vor anderen Treffern schützt
@@ -1179,6 +1241,10 @@ func _move_mobs(c: Pal, dt: float) -> void:
 	for m in mobs:
 		m.grow = minf(1.0, m.grow + dt * 2.4)
 		m.hit -= dt
+		m.slow -= dt
+		m.held -= dt
+		m.back -= dt
+		m.mark -= dt
 		var before := m.pos
 		var to := Vector2(c.pos.x - m.pos.x, (c.pos.y - m.pos.y) / TILT)
 		var far := maxf(1.0, to.length())
@@ -1194,7 +1260,14 @@ func _move_mobs(c: Pal, dt: float) -> void:
 			if l < 16.0 or m.enter_t > 2.5:
 				m.enter = false
 		elif far > m.r * 0.6:
-			m.pos += Vector2(to.x, to.y * TILT) / far * m.v * rush * dt
+			var pace := 1.0
+			if m.held > 0.0:
+				pace = 0.0
+			elif m.back > 0.0:
+				pace = -0.8
+			elif m.slow > 0.0:
+				pace = 1.0 - m.slow_by
+			m.pos += Vector2(to.x, to.y * TILT) / far * m.v * rush * pace * dt
 		var by := m.pos - before
 		if by != Vector2.ZERO:
 			m.moved += by
@@ -1247,9 +1320,9 @@ func _first_from(x: float) -> int:
 func _move_shots(c: Pal, dt: float) -> void:
 	for i in shots.size():   # neue Splitter hängen hinten und fliegen ab dem nächsten Schritt
 		var k := shots[i]
-		if k.rocket and k.target and not k.target.dead:
+		if k.homes > 0.0 and k.target and not k.target.dead:
 			var a := Vector2(k.target.pos.x - k.pos.x, (k.target.pos.y - 14.0 - k.pos.y) / TILT).angle()
-			k.vel += (Vector2(cos(a), sin(a) * TILT) * 380.0 - k.vel) * minf(1.0, dt * 6.0)
+			k.vel += (Vector2(cos(a), sin(a) * TILT) * k.homes - k.vel) * minf(1.0, dt * (6.0 if k.rocket else 9.0))
 		k.pos += k.vel * dt
 		k.life -= dt
 		if k.evil:
@@ -1294,7 +1367,9 @@ func _strike(k: Shot, m: Mob) -> bool:
 			s.life = 0.3
 			s.len = 9.0
 	else:
-		_hurt(m, k.dmg, k.by)
+		_hurt(m, k.dmg, k.by, 26.0, k.sure)
+		if k.skin != "" and SpaceArms.after_hit(self, k, m):
+			return true
 	if k.pierce > 0:
 		k.pierce -= 1
 		k.seen.append(m)

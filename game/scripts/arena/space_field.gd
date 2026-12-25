@@ -43,6 +43,8 @@ func _ready() -> void:
 	add_child(figures)
 	_fx_tex = load("res://ui/arena/effekte.webp")
 	_font = MockFonts.font("Fredoka", 700, 0)
+	for k in ["fuenkchen_geschoss.webp", "bello_ring_norm.png", "bello_ring_wut.png", "lilli_blatt.png", "agent_fadenkreuz.png"]:
+		_tex[k] = load("res://fx/" + k)
 	for k in SpaceData.MOBS:
 		_tex[k] = load("res://ui/arena/%s.webp" % k)
 	_world = Node2D.new()
@@ -245,6 +247,200 @@ func _rock(n: CanvasItem, w: SpaceSim.Warn) -> void:
 	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+# --- Angriffe der Helden zum Freischalten (SpaceArms) ------------------------------------------------
+
+const STEEL := Color("#d4d8ea")
+const HOT := Color("#ff9a3d")
+const CODE := Color("#5dff84")
+
+
+## Punkt auf dem Boden im Abstand r und Winkel a, wie ihn die schräge Kamera sieht
+func _flat(a: float, r: float) -> Vector2:
+	return Vector2(cos(a), sin(a) * TILT) * r
+
+
+func _digit(n: CanvasItem, txt: String, at: Vector2, fs: int, col: Color) -> void:
+	var w := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var p := at + Vector2(-w * 0.5, fs * 0.36)
+	n.draw_string_outline(_font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(3, fs / 5), Color(Color("#06361a"), col.a))
+	n.draw_string(_font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+
+func _petal(n: CanvasItem, at: Vector2, a: float, sz: float, alpha := 1.0) -> void:
+	n.draw_set_transform(at, a, Vector2.ONE)
+	n.draw_texture_rect(_tex["lilli_blatt.png"], Rect2(-sz * 0.5, -sz * 0.5, sz, sz), false, Color(1, 1, 1, alpha))
+	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Schüsse mit eigenem Aussehen
+func _arm_shot(n: CanvasItem, k: SpaceSim.Shot) -> void:
+	match k.skin:
+		"blatt":
+			for i in 2:
+				_petal(n, k.pos - k.vel * 0.028 * (i + 1), sim.real * 13.0 - i * 0.5, 22.0 - i * 5.0, 0.4 - i * 0.16)
+			_petal(n, k.pos, sim.real * 13.0, 27.0)
+		"bit0", "bit1":
+			_digit(n, k.skin.right(1), k.pos - k.vel * 0.035, 21, Color(CODE, 0.35))
+			_fx(n, 5, k.pos, Vector2(34, 34), Color(CODE, 0.35))
+			_digit(n, k.skin.right(1), k.pos, 26, CODE)
+		"eins":
+			_fx(n, 5, k.pos, Vector2(70, 70), Color(CODE, 0.5))
+			_digit(n, "1", k.pos, 40, Color("#c8ffd4"))
+		_:
+			# Kristallsplitter mit Lichtspur
+			var big := 2.1 if k.skin == "prachtstueck" else 1.0
+			var dir := k.vel.normalized()
+			var side := Vector2(-dir.y, dir.x)
+			for i in 3:
+				var d := 13.0 - i * 3.5
+				_fx(n, 5, k.pos - dir * (12.0 + i * 13.0) * big, Vector2(d, d) * 2.0 * big, Color(Color("#38c8ff"), 0.5 - i * 0.14))
+			var tip := k.pos + dir * 15.0 * big
+			var end := k.pos - dir * 13.0 * big
+			var l := k.pos + side * 6.5 * big
+			var q := k.pos - side * 6.5 * big
+			n.draw_colored_polygon(PackedVector2Array([tip, q, end, l]), Color("#1fa9e0"))
+			n.draw_colored_polygon(PackedVector2Array([tip, k.pos, end, l]), Color("#b8f6ff"))
+			n.draw_polyline(PackedVector2Array([tip, q, end, l, tip]), INK, 2.5, true)
+
+
+func _arm_fx(n: CanvasItem, f: SpaceSim.Spark) -> void:
+	var k := f.t / f.dur
+	match f.kind:
+		"atem":
+			# Flammenzunge aus dem Maul; das Blatt hat acht Bilder, die Spitze der Flamme liegt unten in der Mitte
+			var way := _flat(f.angle, f.r)
+			var at := f.by.pos + figures.mouth(f.by.id, Vector3(0, 1.45, 0.45), (100.0 if f.by == sim.chief() else 90.0) / SpaceFigures.SPAN)
+			var goal := f.by.pos + way * 1.06 - Vector2(0, 14)
+			var len := at.distance_to(goal) * minf(1.0, 0.45 + k * 2.6)
+			var cell := mini(7, int(k * 8.0))
+			var sc := len / 217.0
+			n.draw_set_transform(at, (goal - at).angle() + PI * 0.5, Vector2(maxf(sc, 0.55) * 1.35, sc))
+			n.draw_texture_rect_region(_tex["fuenkchen_geschoss.webp"], Rect2(-133, -236, 256, 256), Rect2(cell % 4 * 256, cell / 4 * 256, 256, 256), Color(1.15, 1.1, 1.15))
+			n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		"bellen":
+			# Schallbögen vom Maul zum Ziel, dort geht die Druckwelle auf
+			var from := f.by.pos - Vector2(0, 30)
+			var to := f.pos - Vector2(0, 14)
+			var a := (to - from).angle()
+			var col := Color("#ff5a3c") if not f.wild else Color("#ffc53a")
+			for i in 3:
+				var u := k * 2.4 - i * 0.16
+				if u > 0.0 and u < 1.0:
+					n.draw_arc(from.lerp(to, u) - Vector2.from_angle(a) * 20.0, 14.0 + 14.0 * u, a - 0.85, a + 0.85, 12, Color(INK, 0.7 * (1.0 - u * 0.4)), 8.0, true)
+					n.draw_arc(from.lerp(to, u) - Vector2.from_angle(a) * 20.0, 14.0 + 14.0 * u, a - 0.8, a + 0.8, 12, Color(Color("#fff0dc"), 1.0 - u * 0.4), 4.5, true)
+			var w := clampf((k - 0.12) / 0.88, 0.0, 1.0)
+			if w > 0.0:
+				var r := f.r * (0.3 + 0.7 * sqrt(w)) * 1.1
+				_oval_fill(n, f.pos, r * 0.9, Color(col, 0.24 * (1.0 - w)))
+				n.draw_set_transform(f.pos, 0.0, Vector2(1.0, TILT))
+				n.draw_texture_rect(_tex["bello_ring_wut.png" if f.wild else "bello_ring_norm.png"], Rect2(-r * 1.06, -r * 1.06, r * 2.12, r * 2.12), false, Color(1, 1, 1, 1.0 - w * w))
+				n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				if not f.wild:
+					_oval(n, f.pos, r, 7.0 * (1.0 - w) + 2.0, Color(col, 1.0 - w * w))
+					_oval(n, f.pos, r * 0.78, 3.0, Color(Color("#fff0dc"), 0.8 * (1.0 - w)))
+		"kette":
+			_chain(n, f, k)
+		"goldstaub":
+			for i in 9:
+				var a := i * 2.4 + f.pos.x
+				var d := f.r * (0.25 + 0.75 * fposmod(i * 0.37, 1.0)) * minf(1.0, 0.4 + k * 3.0)
+				var z := 5.0 + 3.0 * sin(sim.real * 9.0 + i * 2.0)
+				_fx(n, 3, f.pos + _flat(a, d) - Vector2(0, 6.0 * k), Vector2(z, z), Color(Color("#ffd75a"), 1.0 - k))
+
+
+## Kette: schwingt vom Handgelenk aus durch den Bogen, die Glieder hängen der Spitze etwas nach
+func _chain(n: CanvasItem, f: SpaceSim.Spark, k: float) -> void:
+	var span := TAU if f.whole else 2.7
+	var turn := (1.0 if f.seed == 0 else -1.0)
+	var u := smoothstep(0.0, 0.85, k)
+	var now := f.angle + turn * (u - 0.5) * span
+	var hand := f.by.pos - Vector2(0, 24)
+	var a := 1.0 - smoothstep(0.75, 1.0, k)
+	var col := HOT if f.wild else STEEL
+	# Schweif hinter der Spitze
+	var pts := PackedVector2Array()
+	var back := PackedVector2Array()
+	var trail := minf(1.15, u * span)
+	for i in 13:
+		var w := now - turn * trail * i / 12.0
+		pts.append(hand + _flat(w, f.r) + Vector2(0, 16))
+		back.append(hand + _flat(w, f.r * lerpf(0.45, 0.98, i / 12.0)) + Vector2(0, 16))
+	back.reverse()
+	pts.append_array(back)
+	if trail > 0.1:
+		n.draw_colored_polygon(pts, Color(col, 0.28 * a))
+	for i in range(1, 15):
+		var j := i / 14.0
+		var at := hand + _flat(now - turn * 0.5 * (1.0 - j) * j * 2.0, f.r * j) + Vector2(0, 16.0 * j)
+		var next := hand + _flat(now - turn * 0.5 * (1.0 - j - 0.05) * (j + 0.05) * 2.0, f.r * (j + 0.05)) + Vector2(0, 16.0 * (j + 0.05))
+		n.draw_set_transform(at, (next - at).angle(), Vector2(1.0, 0.62 if i % 2 else 0.3))
+		n.draw_circle(Vector2.ZERO, 7.4, Color(INK, a))
+		n.draw_circle(Vector2.ZERO, 5.6, Color(col, a))
+		if i % 2:
+			n.draw_circle(Vector2.ZERO, 2.6, Color(INK, a))
+	var tip := hand + _flat(now, f.r) + Vector2(0, 16)
+	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_ball(n, tip, 15.0, Color(INK, a), Color(col, a), Color(1, 1, 1, a))
+	if f.wild:
+		_fx(n, 5, tip, Vector2(60, 60), Color(HOT, 0.7 * a))
+
+
+## Superfähigkeiten, die eine Weile laufen
+func _ults(n: CanvasItem, over: bool) -> void:
+	for h in sim.team:
+		if h.ult_t <= 0.0:
+			continue
+		var a := clampf(h.ult_t * 2.5, 0.0, 1.0)
+		match h.id:
+			"lilli":
+				for i in 34:
+					var r := SpaceArms.STORM_R * (0.28 + 0.72 * fposmod(i * 0.618, 1.0))
+					var w := sim.real * (3.4 - r / SpaceArms.STORM_R * 1.5) + i * 2.4
+					if (sin(w) > 0.0) != over:
+						continue
+					var up := 12.0 + 46.0 * fposmod(i * 0.37 + sim.real * 0.6, 1.0)
+					_petal(n, h.pos + _flat(w, r) - Vector2(0, up), w * 2.0 + i, 16.0 + 9.0 * fposmod(i * 0.41, 1.0), a * 0.95)
+			"nerd":
+				if not over:
+					continue
+				for i in 26:
+					var v := 340.0 + 160.0 * fposmod(i * 0.29, 1.0)
+					var x := h.pos.x - _half.x + fposmod(i * 0.618, 1.0) * _half.x * 2.0
+					var y := h.pos.y - _half.y + fposmod(sim.real * v + i * 211.0, _half.y * 2.0)
+					for j in 5:
+						_digit(n, "1" if (i * 7 + j * 3 + int(sim.real * 9.0)) % 3 else "0", Vector2(x, y - j * 21.0), 19, Color(Color("#dcffe4") if j == 0 else CODE, a * (0.95 - j * 0.18)))
+			"agent":
+				if not over:
+					continue
+				var from := h.pos - Vector2(0, 28)
+				for i in 7:
+					var to := h.pos + _flat(h.beat - i * 0.05, SpaceArms.LASER_R) - Vector2(0, 14)
+					n.draw_line(from, to, Color(Color("#ff2a48"), a * (0.5 if i == 0 else 0.16 - i * 0.02)), 17.0 if i == 0 else 14.0, true)
+				var end := h.pos + _flat(h.beat, SpaceArms.LASER_R) - Vector2(0, 14)
+				n.draw_line(from, end, Color(Color("#ff5d72"), a), 8.0, true)
+				n.draw_line(from, end, Color(1, 1, 1, a), 3.0, true)
+				_fx(n, 5, from, Vector2(46, 46), Color(Color("#ffb0bc"), a))
+
+
+## Zeichen über gebremsten, festgehaltenen, gehackten und anvisierten Monstern
+func _states(n: CanvasItem) -> void:
+	for m in sim.mobs:
+		if not _visible(m.pos):
+			continue
+		var top_ := m.pos - Vector2(0, m.px * 0.72)
+		if m.held > 0.0:
+			for i in 12:
+				var p := m.pos - Vector2(0, 15) + _flat(i * TAU / 12.0, m.r * 0.95)
+				n.draw_circle(p, 3.6, INK)
+				n.draw_circle(p, 2.3, STEEL)
+		if m.back > 0.0:
+			for i in 3:
+				_digit(n, str(i % 2), top_ + Vector2((i - 1) * 13.0, sin(sim.real * 8.0 + i) * 3.0), 16, CODE)
+		if m.mark > 0.0:
+			var d := (92.0 if m.boss else 46.0) + 3.0 * sin(sim.real * 7.0)
+			n.draw_texture_rect(_tex["agent_fadenkreuz.png"], Rect2(m.pos - Vector2(d * 0.5, d * 0.5 + (60.0 if m.boss else 18.0)), Vector2(d, d)), false, Color(1, 1, 1, 0.85 * clampf(m.mark, 0.0, 1.0)))
+
+
 # --- Ebenen -------------------------------------------------------------------------------------
 
 func _draw_arena(n: Node2D) -> void:
@@ -313,6 +509,7 @@ func _mob_rect(m: SpaceSim.Mob) -> Array:
 func _draw_actors(n: Node2D) -> void:
 	if sim == null:
 		return
+	_ults(n, false)
 	var all: Array = []
 	for m in sim.mobs:
 		if _visible(m.pos):
@@ -390,6 +587,10 @@ func _draw_air(n: Node2D) -> void:
 		if k.evil:
 			_evil(n, k)
 			continue
+		if k.skin != "":
+			n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			_arm_shot(n, k)
+			continue
 		n.draw_set_transform(k.pos, k.vel.angle(), Vector2.ONE)
 		if k.rocket:
 			_fx(n, 7, Vector2(-7, 0), Vector2(36, 26))
@@ -398,6 +599,8 @@ func _draw_air(n: Node2D) -> void:
 			_fx(n, 6, Vector2(-l * 0.42, 0), Vector2(l, 13), k.color)
 			_fx(n, 6, Vector2(-l * 0.25, 0), Vector2(l * 0.62, 6))
 	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_ults(n, true)
+	_states(n)
 	for w in sim.warns:
 		if w.kind == "fels" and w.t > 0.0:
 			_rock(n, w)
@@ -422,6 +625,8 @@ func _draw_air(n: Node2D) -> void:
 				pts.append(f.to)
 				n.draw_polyline(pts, Color(f.color, 1.0 - k), 8.0, true)
 				n.draw_polyline(pts, Color(1, 1, 1, 1.0 - k), 3.0, true)
+			_:
+				_arm_fx(n, f)
 
 
 func _draw_nums(n: Node2D) -> void:

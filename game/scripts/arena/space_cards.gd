@@ -17,7 +17,7 @@ func face(c: Dictionary) -> Dictionary:
 		var n := str(SpaceData.HEROES[id]["name"])
 		f.merge({"cat": "champion", "new": true, "champ": id, "title": SpaceData.HEROES[id]["weapon"], "short": n,
 			"image": "res://ui/heroes2d/%s.png" % id,
-			"text": L.t("%s läuft ab jetzt neben dir her und schießt mit. Die nächsten Karten gibt es für alle deine Helden.") % n}, true)
+			"text": L.t("%s läuft ab jetzt neben dir her und greift mit an. Die nächsten Karten gibt es für alle deine Helden.") % n}, true)
 		return f
 	var key := str(c["key"])
 	var hero := str(c["hero"])

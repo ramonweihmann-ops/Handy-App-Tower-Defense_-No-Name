@@ -1,7 +1,8 @@
 extends SceneTree
 ## Weltraumschlacht: ganze Läufe mit festem Starthelden, der Boss reihum. Je Lauf eine Zeile:
 ## LAUF;Stufe;Held;Reaktion;Arena;Boss;Sieg;beendet;Dauer;Bosszeit;Karten;Rechenzeit ms;langsamster Schritt µs
-##   godot --headless --path game --script tests/space_heroes_lab.gd -- <Stufe> <Held> <Läufe> <erste Zufallszahl> <Reaktionszeit>
+##   godot --headless --path game --script tests/space_heroes_lab.gd -- <Stufe> <Held> <Läufe> <erste Zufallszahl> <Reaktionszeit> [alle]
+## alle = der Spieler besitzt alle elf Helden, sonst kommen nur die vier vom Anfang dazu
 func _init() -> void:
 	var a := OS.get_cmdline_user_args()
 	var foes: Array = SpaceData.TIER[a[0]]["bosses"]
@@ -10,6 +11,8 @@ func _init() -> void:
 		sim.auto = true
 		sim.lag = float(a[4])
 		sim.boss_id = foes[i % 3]
+		if a.size() > 5:
+			sim.owned = SpaceData.HERO_ORDER
 		sim.open_with_mobs()
 		var took := Time.get_ticks_usec()
 		var worst := 0

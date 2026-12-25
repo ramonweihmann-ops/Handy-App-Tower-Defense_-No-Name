@@ -39,18 +39,53 @@ const ARENAS := ["neon", "frost", "lava"]
 ## (Schaden der vier Helden im Labor abgeglichen, 25.12.2026)
 ## dmg Schaden, iv Sekunden zwischen zwei Schüssen, range Reichweite; cards: Kürzel → [Name, Höchststufe, Bild]
 const HEROES := {
-	"dusty": {"name": "Dusty Jo", "weapon": "Revolver", "color": Color("#ffb14a"), "dmg": 22.0, "iv": 0.34, "range": 330.0,
+	"dusty": {"name": "Dusty Jo", "weapon": "Revolver", "text": "Schießt auf das nächste Monster. Stark gegen einzelne.",
+		"color": Color("#ffb14a"), "dmg": 22.0, "iv": 0.34, "range": 330.0,
 		"sound": "shot", "cards": {"s1": ["Fächerschuss", 3, "revolver_skill1"], "ult": ["Kugelhagel", 3, "revolver_ult"]}},
-	"iska": {"name": "Iska", "weapon": "Maschinengewehr", "color": Color("#5fe3ff"), "dmg": 8.5, "iv": 0.115, "range": 310.0,
+	"iska": {"name": "Iska", "weapon": "Maschinengewehr", "text": "Sehr schnelles Feuer, viele kleine Treffer.",
+		"color": Color("#5fe3ff"), "dmg": 8.5, "iv": 0.115, "range": 310.0,
 		"sound": "shot_light", "cards": {"s1": ["Durchschlag", 3, "mg_special"], "s2": ["Leuchtspur", 3, "mg_skill1"],
 			"ult": ["Dauerfeuer", 3, "mg_ult"]}},
-	"brocken": {"name": "Brocken", "weapon": "Raketen", "color": Color("#ff7b5c"), "dmg": 58.0, "iv": 0.95, "range": 340.0,
+	"brocken": {"name": "Brocken", "weapon": "Raketen", "text": "Raketen, die beim Aufprall alles daneben mittreffen.",
+		"color": Color("#ff7b5c"), "dmg": 58.0, "iv": 0.95, "range": 340.0,
 		"sound": "launch", "cards": {"s1": ["Größere Explosion", 3, "rocket_special"], "s2": ["Splitterregen", 3, "rocket_skill1"],
 			"ult": ["Raketensalve", 3, "rocket_ult"]}},
-	"volta": {"name": "Volta", "weapon": "Blitze", "color": Color("#d58bff"), "dmg": 35.0, "iv": 0.6, "range": 280.0,
+	"volta": {"name": "Volta", "weapon": "Blitze", "text": "Blitze springen von Monster zu Monster.",
+		"color": Color("#d58bff"), "dmg": 35.0, "iv": 0.6, "range": 280.0,
 		"sound": "shot_tesla", "cards": {"s1": ["Kettenblitz", 3, "tesla_special"], "ult": ["Gewittersturm", 3, "tesla_ult"]}},
+	# Helden zum Freischalten: Angriffe in SpaceArms
+	"fuenkchen": {"name": "Fünkchen", "weapon": "Sternenatem", "text": "Feuerstoß, der alle Monster in einer Linie trifft.",
+		"color": Color("#ff8af0"), "dmg": 41.0, "iv": 0.62, "range": 215.0,
+		"sound": "shot_beam", "cards": {"s1": ["Längerer Atem", 3, "beam_special"], "s2": ["Kometenschweif", 3, "beam_skill2"],
+			"ult": ["Sternenschweif", 3, "beam_ult"]}},
+	"bello": {"name": "Bello", "weapon": "Bellen", "text": "Bellen als Druckwelle: trifft im Kreis und stößt zurück.",
+		"color": Color("#ff9a4a"), "dmg": 32.0, "iv": 0.6, "range": 260.0,
+		"sound": "bark", "cards": {"s1": ["Großes Wuff", 3, "bark_special"], "s2": ["Wachhund", 3, "bark_skill2"],
+			"ult": ["Ausraster", 3, "bark_ult"]}},
+	"lilli": {"name": "Lilli", "weapon": "Blütenwirbel", "text": "Drei Blütenblätter, die sich drei Ziele suchen.",
+		"color": Color("#c9b2ff"), "dmg": 21.0, "iv": 0.7, "range": 310.0,
+		"sound": "shot_petal", "cards": {"s1": ["Blütenregen", 3, "petal_special"], "s2": ["Goldstaub", 3, "petal_skill1"],
+			"ult": ["Blütensturm", 3, "petal_ult"]}},
+	"nerd": {"name": "Nerd", "weapon": "Bitstrom", "text": "Zwei Ziffern je Schuss, jede durchschlägt ein Monster.",
+		"color": Color("#5dff84"), "dmg": 18.0, "iv": 0.5, "range": 320.0,
+		"sound": "zap", "cards": {"s1": ["Überlauf", 3, "code_special"], "s2": ["Hack", 3, "code_skill1"],
+			"ult": ["Systemabsturz", 3, "code_ult"]}},
+	"biker": {"name": "Biker", "weapon": "Stahlkette", "text": "Schwingt die Kette im Halbkreis. Trifft Bosse besonders hart.",
+		"color": Color("#ffb35c"), "dmg": 44.0, "iv": 0.62, "range": 144.0,
+		"sound": "shot_chain", "cards": {"s1": ["Rundumschlag", 3, "chain_special"], "s2": ["Festgezurrt", 3, "chain_skill1"],
+			"ult": ["Vollgas", 3, "chain_ult"]}},
+	"agent": {"name": "Mister Smoking", "weapon": "Dienstpistole", "text": "Zwei Schüsse, der zweite ist immer ein Volltreffer.",
+		"color": Color("#ff6d86"), "dmg": 20.0, "iv": 0.78, "range": 350.0,
+		"sound": "shot_light", "cards": {"s1": ["Im Visier", 3, "pistol_special"], "s2": ["Agentenuhr", 3, "pistol_skill1"],
+			"ult": ["Zugriff", 3, "pistol_ult"]}},
+	"jaspa": {"name": "Jaspa", "weapon": "Splitterarmbrust", "text": "Ein Splitter, der auf zwei weitere Monster springt.",
+		"color": Color("#4fe0ff"), "dmg": 43.0, "iv": 0.65, "range": 330.0,
+		"sound": "shot_light", "cards": {"s1": ["Querschläger", 3, "crossbow_special"], "s2": ["Scharfe Kanten", 3, "crossbow_skill1"],
+			"ult": ["Prachtstück", 3, "crossbow_ult"]}},
 }
-const HERO_ORDER := ["dusty", "iska", "brocken", "volta"]
+## Die vier vom Anfang hat jeder, der bis zur Weltraumschlacht gekommen ist; die übrigen nur, wer sie freigeschaltet hat
+const HERO_BASE := ["dusty", "iska", "brocken", "volta"]
+const HERO_ORDER := ["dusty", "iska", "brocken", "volta", "fuenkchen", "bello", "lilli", "nerd", "biker", "agent", "jaspa"]
 ## Karten, die jeder Held hat
 const COMMON := {"dmg": ["Mehr Schaden", 5, "held_damage"], "rate": ["Feuerrate", 5, "held_rate"], "crit": ["Volltreffer", 4, "held_crit"]}
 ## Karten für die ganze Gruppe
@@ -195,7 +230,35 @@ static func card_text(key: String, lvl: int, hero := "") -> String:
 		"brocken:ult": return L.t("Feuert sofort einen Schwarm aus %d Raketen.") % (6 + lvl * 3)
 		"volta:s1": return L.t("Der Blitz springt auf %d Monster weiter.") % (lvl + 2)
 		"volta:ult": return "Ein Blitz trifft alle Monster auf dem Bildschirm."
+		"fuenkchen:s1": return L.t("Der Atem reicht %d %% weiter.") % (lvl * 15)
+		"fuenkchen:s2": return L.t("Jeder %d. Atemzug teilt sich in drei.") % (6 - lvl)
+		"fuenkchen:ult": return L.t("%d Sekunden lang drei Atemzüge auf einmal, und das schneller.") % (5 + lvl)
+		"bello:s1": return L.t("Die Druckwelle ist %d %% größer.") % (lvl * 18)
+		"bello:s2": return L.t("Bellen wirft Monster %s so weit zurück. Bosse bleiben stehen.") % L.t(TIMES[lvl + 1])
+		"bello:ult": return L.t("%d Sekunden lang kläfft Bello dreimal so schnell.") % (4 + lvl)
+		"lilli:s1": return L.t("Jeder 4. Wurf hat %d Blütenblätter mehr.") % (lvl + 1)
+		"lilli:s2": return L.t("Wo ein Blatt trifft, werden Monster %d %% langsamer.") % (20 + lvl * 10)
+		"lilli:ult": return L.t("%d Sekunden fegt ein Blütenwirbel um sie herum, trifft alles darin und bremst.") % (4 + lvl)
+		"nerd:s1": return L.t("Jeder 4. Schuss ist eine große 1, die in %d Nullen zerfällt.") % (lvl + 2)
+		"nerd:s2": return L.t("Jeder %d. Treffer hackt ein Monster: Es läuft rückwärts.") % (7 - lvl)
+		"nerd:ult": return L.t("%d Sekunden Code-Regen: Alle Monster auf dem Bildschirm nehmen Schaden und werden langsamer.") % (4 + lvl)
+		"biker:s1": return L.t("Jeder %d. Hieb geht ganz herum und reicht weiter.") % (5 - lvl)
+		"biker:s2": return L.t("Jeder 3. Hieb hält die Monster %s fest.") % _secs(0.5 + lvl * 0.5)
+		"biker:ult": return L.t("%d Sekunden glüht die Kette: dreimal so schnelle Hiebe ringsum.") % (5 + lvl)
+		"agent:s1": return L.t("Das Fadenkreuz bleibt am Monster: Alle Helden machen dort %d %% mehr Schaden.") % (lvl * 10)
+		"agent:s2": return L.t("Jeder 8. Schuss betäubt ein starkes Monster %s lang.") % _secs(0.6 + lvl * 0.4)
+		"agent:ult": return L.t("Der Laser aus seiner Uhr fährt %s im Kreis über das Feld.") % L.t(TIMES[2 + lvl])
+		"jaspa:s1": return L.t("Der Splitter springt auf %d Monster weiter.") % (lvl + 2)
+		"jaspa:s2": return L.t("Mit jedem Sprung %d %% mehr Schaden.") % (lvl * 12)
+		"jaspa:ult": return L.t("Ihr größter Splitter zerspringt in %d kleine, die dreimal weiterspringen.") % (6 + lvl * 2)
 	return ""
+
+
+const TIMES := ["", "einmal", "zweimal", "dreimal", "viermal", "fünfmal"]
+
+
+static func _secs(v: float) -> String:
+	return L.t("1 Sekunde") if absf(v - 1.0) < 0.05 else L.t("%s Sekunden") % String.num(v, 1).trim_suffix(".0").replace(".", ",")
 
 
 static func time_text(secs: float) -> String:

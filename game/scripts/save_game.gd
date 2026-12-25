@@ -1960,6 +1960,11 @@ func space() -> Dictionary:
 	return s
 
 
+## Helden der Weltraumschlacht: die vier vom Anfang immer, die übrigen nur, wer sie freigeschaltet hat
+func space_hero(id: String) -> bool:
+	return id in SpaceData.HERO_BASE or hero_unlocked(id)
+
+
 func space_unlocked() -> bool:
 	var need := SpaceData.UNLOCK_LEVEL
 	return test_mode or data["won_levels"].has("N%d" % need) or data["won_levels"].has("S%d" % need) or max_level() > need

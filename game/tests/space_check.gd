@@ -15,6 +15,8 @@ func _ready() -> void:
 	Save.test_mode = false
 	_rules()
 	_sim()
+	_owned()
+	await _arms()
 	await _bosses()
 	await _screen()
 	print("RAUMCHECK ", "FEHLER" if failed else "ok")
@@ -81,6 +83,7 @@ func _rules() -> void:
 func _sim() -> void:
 	for hero in SpaceData.HERO_ORDER:
 		var sim := SpaceSim.new(hero, "einfach", SpaceData.ARENAS[0], 7)
+		var base: bool = hero in SpaceData.HERO_BASE
 		var l := sim.roll_cards()
 		var keys := {}
 		for c in l:
@@ -89,7 +92,7 @@ func _sim() -> void:
 		var o := sim.join_options()
 		_check(o.size() == 3 and not hero in o, "%s: falsche Auswahl für den zweiten Helden" % hero)
 		sim.join(o[0])
-		_check(sim.team.size() == 2 and sim.join_options().size() == 2, "%s: zweiter Held nicht dabei" % hero)
+		_check(sim.team.size() == 2 and sim.join_options().size() == (2 if base else 3), "%s: zweiter Held nicht dabei" % hero)
 	# alle Karten bis zum Ende nehmen: jede hat Text und Bild, keine geht über ihre letzte Stufe
 	var sim := SpaceSim.new("dusty", "mittel", "lava", 3)
 	sim.join("iska")
@@ -118,6 +121,66 @@ func _sim() -> void:
 	q.ended.connect(func(won: bool) -> void: said[0] = 1 if won else -1)
 	q.give_up()
 	_check(q.over and said[0] == -1, "Aufgeben beendet den Lauf nicht")
+
+
+## Helden zum Freischalten gibt es nur für den, der sie hat: bei der Heldenwahl und beim zweiten und dritten Helden
+func _owned() -> void:
+	var free := SpaceData.HERO_ORDER.filter(Save.space_hero)
+	_check(free == SpaceData.HERO_BASE, "ohne Freischalten nicht genau die vier vom Anfang wählbar: %s" % [free])
+	Save.data["unlocked"].append("lilli")
+	_check(Save.space_hero("lilli") and not Save.space_hero("fuenkchen"), "freigeschalteter Held fehlt oder fremder dabei")
+	for i in 60:
+		var sim := SpaceSim.new("dusty", "einfach", SpaceData.ARENAS[0], i)
+		sim.owned = SpaceData.HERO_ORDER.filter(Save.space_hero)
+		var o := sim.join_options()
+		_check(o.size() == 3 and "lilli" in o and not "dusty" in o and o.all(Save.space_hero), "Auswahl enthält fremde Helden oder den eigenen nicht: %s" % [o])
+		sim = SpaceSim.new("dusty", "einfach", SpaceData.ARENAS[0], i)
+		sim.owned = SpaceData.HERO_ORDER
+		o = sim.join_options()
+		_check(o.size() == 3 and o.any(func(id: String) -> bool: return not id in SpaceData.HERO_BASE), "keiner der freigeschalteten Helden zur Wahl")
+	Save.data["unlocked"].erase("lilli")
+
+
+## Jeder Held zum Freischalten kämpft mit allen Karten auf der letzten Stufe im echten Spielfeld, auch als Gruppe
+func _arms() -> void:
+	var view := SpaceCards.new([], "", "")
+	for hero in SpaceData.HERO_ORDER:
+		var data: Dictionary = SpaceData.HEROES[hero]
+		_check(str(data["text"]) != "" and ResourceLoader.exists("res://ui/heroes2d/%s.png" % hero), "%s: Beschreibung oder Bild fehlt" % hero)
+		if hero in SpaceData.HERO_BASE:
+			continue
+		var sim := SpaceSim.new(hero, "mittel", "neon", 21)
+		sim.max_hp = 1e9
+		sim.hp = 1e9
+		sim.demo = true
+		sim.t = 170.0
+		var h := sim.chief()
+		for key in data["cards"]:
+			for lvl in int(data["cards"][key][1]):
+				var f := view.face({"cat": "champion", "key": key, "hero": hero, "lvl": lvl})
+				_check(str(f["text"]) != "" and not "%" in str(f["text"]).replace(" %", "") and ResourceLoader.exists(str(f["image"])), "%s: Karte %s Stufe %d unvollständig" % [hero, key, lvl + 1])
+			h.lv[key] = int(data["cards"][key][1])
+		var field := SpaceField.new(false, true)
+		add_child(field)
+		field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		field.show_sim(sim)
+		sim.steer = Vector2.RIGHT * 0.4
+		var used := false
+		for i in 900:
+			if i == 300:
+				h.ult_cd = 0.0
+				used = sim.use_ult(h)
+			sim.step(1.0 / 30.0)
+			if i % 3 == 0:
+				field.frame(1.0 / 10.0)
+			if i % 90 == 0:
+				await get_tree().process_frame
+		_check(sim.kills > 20 and h.shots > 20, "%s besiegt nur %d Monster" % [hero, sim.kills])
+		_check(used, "%s: Superfähigkeit löst nicht aus" % hero)
+		var r: SpaceRunner = field.figures.runners[hero]
+		_check(absf(r._twist) <= SpaceRunner.TWIST + 0.01, "%s verdreht den Oberkörper" % hero)
+		field.queue_free()
+	view.free()
 
 
 ## Jeder Boss kämpft eine Weile im echten Spielfeld: alle Angriffe laufen, alles wird gezeichnet, er lässt sich besiegen
@@ -195,6 +258,13 @@ func _screen() -> void:
 	Save.space()["runs_date"] = "2000-01-01"
 	m.open_space("wahl")
 	var b := m._boards[-1] as SpaceBoard
+	# gesperrter Held: Tippen öffnet das Fenster zum Freischalten und wählt ihn nicht
+	b._open_locked("lilli")
+	_check(b.hero in SpaceData.HERO_BASE and HeroLockBoard.hero == "lilli" and m._boards[-1] != b, "Fenster zum Freischalten fehlt")
+	m.close_board(m._boards[-1])
+	await get_tree().process_frame
+	Save.space()["hero"] = "jaspa"
+	_check(SpaceBoard.new(m, "wahl").hero == SpaceData.HERO_ORDER[0], "gesperrter Held bleibt vorausgewählt")
 	b.hero = "brocken"
 	b.tier = "einfach"
 	await get_tree().process_frame

@@ -3,7 +3,9 @@ extends Node3D
 ## Eine Figur der Weltraumschlacht als echtes 3D-Modell mit richtiger Laufbewegung (Rückmeldung zum Mockup, 24.12.2026:
 ## „Die Beine springen und laufen nicht in die richtige Richtung“). Die Helden-Modelle haben keine Laufbewegung, deshalb
 ## führt dieses Skript die Füße: Der Fuß am Boden wandert genau so schnell nach hinten, wie die Figur vorankommt, und
-## rutscht deshalb nicht. Knie und Hüfte folgen dem Fuß. Der Körper zeigt in Laufrichtung, der Oberkörper dreht sich zum Ziel.
+## rutscht deshalb nicht. Knie und Hüfte folgen dem Fuß. Der Blick gehört dem Ziel: Der Oberkörper dreht sich höchstens 35°
+## gegen die Hüfte, den Rest dreht der ganze Körper mit. Der Held läuft dann schräg, seitwärts oder rückwärts weiter
+## (Rückmeldung 25.12.2026: „Hüfte mehr als 90 Grad gedreht“, „Atem kommt, Kopf schaut schon woanders hin“).
 ## Bosse bringen ihre Bewegungen mit (Walk, Attack).
 
 ## Fuß vor und hinter der Hüfte (Anteil der Beinlänge) und Anteil des Schritts am Boden
@@ -11,9 +13,10 @@ const FRONT := 0.40
 const BACK := 0.62
 const DUTY := 0.31
 const LIFT := 0.34
-## So weit dreht sich der Oberkörper höchstens aus der Laufrichtung
-const TWIST := 1.35
+## So weit dreht sich der Oberkörper höchstens gegen die Hüfte
+const TWIST := 0.61
 const TURN := 13.0
+const TURN_AIM := 19.0
 
 var id := ""
 var height := 2.0
@@ -30,6 +33,9 @@ var _mine := {}            # Knochen → zuletzt selbst gesetzte Haltung
 var _phase := 0.0
 var _w := 0.0              # 0 steht, 1 läuft
 var _twist := 0.0
+var _dir := 0.0            # Laufrichtung, vom Körper aus gesehen (0 = vorwärts, PI = rückwärts)
+var _back := false
+var _arm := {}             # Schussarm, der näher an den Körper geholt wird (Mister Smoking)
 var _leg := 0.5
 var _y0 := 0.0
 var _toe := 0.14
@@ -38,6 +44,17 @@ var _shot := 9.0
 var pace := 1.0
 var _small := 1.0
 var _mean := {}
+## Bewegung im Stand und beim Angriff; flies = schwebt ohne Beine (Fünkchen); _nod = Kopfnicken beim Bellen
+var _rest := "Shoot"
+var _act := "Shoot"
+var flies := false
+var _nod := 0.0
+
+## Pistole vor der Brust statt am ausgestreckten Arm neben dem Körper: Lage der Hand (Einheiten des Modells)
+const GUN := {"agent": Vector3(-0.07, 0.98, 0.36)}
+
+## Die Helden zum Freischalten haben andere Knochennamen als die ersten vier
+const NAMES := {"mixamorig_LeftFoot": ["Foot.L", "Foot_L"], "mixamorig_RightFoot": ["Foot.R", "Foot_R"], "mixamorig_Spine2": ["Chest"]}
 
 
 func setup(id_: String, path: String, hero := true) -> void:
@@ -59,7 +76,18 @@ func setup(id_: String, path: String, hero := true) -> void:
 		_measure()
 		_an.play("Walk")
 		return
-	_an.play("Shoot")
+	if not _an.has_animation("Shoot"):
+		_act = "Idle"   # Bello bellt: Oberkörper nickt nach vorn, der Rotor dreht weiter
+		_rest = "Idle"
+	if _an.has_animation("Idle"):
+		_an.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
+	if _bone("mixamorig_LeftFoot") < 0:
+		flies = true
+		_rest = "Idle"
+		_y0 += 0.35
+		_an.play("Idle")
+		return
+	_an.play(_rest)
 	_an.seek(0.0, true)
 	for side in ["Left", "Right"]:
 		var foot := _bone("mixamorig_%sFoot" % side)
@@ -74,11 +102,21 @@ func setup(id_: String, path: String, hero := true) -> void:
 			_base[k] = _sk.get_bone_pose_rotation(k)
 	_spine = _bone("mixamorig_Spine2")
 	_base[_spine] = _sk.get_bone_pose_rotation(_spine)
+	if GUN.has(id):
+		var up := _sk.find_bone("UpperArm.R")
+		var fore := _sk.find_bone("ForeArm.R")
+		var hand := _sk.find_bone("Hand.R")
+		_arm = {"up": up, "fore": fore, "hand": hand, "l1": _at(up).distance_to(_at(fore)), "l2": _at(fore).distance_to(_at(hand)), "rest": _at(hand)}
+		for k in [up, fore, hand]:
+			_base[k] = _sk.get_bone_pose_rotation(k)
 
 
 func _bone(n: String) -> int:
-	var b := _sk.find_bone(n)
-	return b if b >= 0 else _sk.find_bone(n.replace("mixamorig_", "mixamorig:"))
+	for k in [n, n.replace("mixamorig_", "mixamorig:")] + NAMES.get(n, []):
+		var b := _sk.find_bone(k)
+		if b >= 0:
+			return b
+	return -1
 
 
 func _at(b: int) -> Vector3:
@@ -103,36 +141,69 @@ func move(dt: float, way: Vector2, aim := Vector2.ZERO) -> void:
 	var walks := far > dt * 0.35
 	_w = move_toward(_w, 1.0 if walks else 0.0, dt * 9.0)
 	var want := yaw
-	if walks:
-		want = atan2(way.x, way.y)
-	elif aim != Vector2.ZERO:
+	var way_yaw := atan2(way.x, way.y)
+	if aim != Vector2.ZERO:
 		want = atan2(aim.x, aim.y)
-	yaw = lerp_angle(yaw, want, 1.0 - exp(-dt * TURN))
+		if walks and not flies and _hero:
+			# Hüfte so nah an der Laufrichtung wie möglich, aber nie weiter vom Ziel weg, als der Oberkörper sich drehen darf
+			var to := angle_difference(way_yaw, want)
+			_back = absf(to) > (1.35 if _back else 1.8)
+			var legs := way_yaw + (PI if _back else 0.0)
+			to = angle_difference(legs, want)
+			want = legs + signf(to) * maxf(0.0, absf(to) - TWIST * 0.8)
+	elif walks:
+		want = way_yaw
+		_back = false
+	yaw = lerp_angle(yaw, want, 1.0 - exp(-dt * (TURN if aim == Vector2.ZERO else TURN_AIM)))
 	rotation.y = yaw
 	if not _hero:
 		return
-	# Wendet die Figur, zählt nur der Weg nach vorn
-	var ahead := far * maxf(0.0, cos(angle_difference(yaw, want))) if walks else 0.0
-	_phase = fposmod(_phase + ahead / stride(), 1.0)
+	if walks:
+		_dir = angle_difference(yaw, way_yaw)
+		_phase = fposmod(_phase + far / (stride() * _short()), 1.0)
 	_shot += dt
-	if _shot > 0.4 and _an.current_animation != "Shoot":
-		_an.play("Shoot")
-	if _shot > 0.4:
+	_nod = maxf(0.0, _nod - dt * 5.0)
+	if flies:
+		# schaut im Flug ganz zum Ziel und neigt sich in Flugrichtung
+		if _shot > 0.45 and _an.current_animation != "Idle":
+			_an.play("Idle", 0.15)
+		_an.advance(dt * (0.6 if _an.current_animation == "Idle" else 1.0))
+		_model.position.y = _y0
+		_model.rotation.x = 0.22 * _w * cos(_dir)
+		_model.rotation.z = -0.22 * _w * sin(_dir)
+		return
+	if _shot > 0.4 and _an.current_animation != _rest:
+		_an.play(_rest)
+	if _rest == "Idle":
+		_an.advance(dt)
+	elif _shot > 0.4:
 		_an.seek(0.0, true)   # Waffe im Anschlag
 	else:
 		_an.advance(dt)
 	var tw := 0.0
 	if aim != Vector2.ZERO:
 		tw = clampf(angle_difference(yaw, atan2(aim.x, aim.y)), -TWIST, TWIST)
-	_twist = lerpf(_twist, tw, 1.0 - exp(-dt * 16.0))
+	_twist = lerpf(_twist, tw, 1.0 - exp(-dt * TURN_AIM))
 	_pose()
+
+
+## Im Moment des Angriffs schaut die Figur schon fast ganz zum Ziel, damit nichts aus dem Rücken kommt
+func face(aim: Vector2) -> void:
+	if aim == Vector2.ZERO:
+		return
+	var to := atan2(aim.x, aim.y)
+	var off := angle_difference(yaw + _twist, to)
+	if absf(off) > 0.5:
+		yaw += off - signf(off) * 0.5
 
 
 ## Rückstoß beim Schuss
 func shoot() -> void:
 	if _hero:
-		if _shot > 0.16:
-			_an.play("Shoot")
+		if _act == "Idle":
+			_nod = 1.0
+		elif _shot > 0.16:
+			_an.play(_act)
 			_an.seek(0.02, true)
 			_shot = 0.0
 	elif _an.has_animation("Attack"):
@@ -186,6 +257,11 @@ func stride() -> float:
 	return (FRONT + BACK) * _leg / DUTY
 
 
+## Seitwärts werden die Schritte kürzer, damit sich die Beine nicht kreuzen
+func _short() -> float:
+	return 1.0 - 0.45 * absf(sin(_dir))
+
+
 func _pose() -> void:
 	for b in _base:
 		if not _mine.has(b) or _sk.get_bone_pose_rotation(b).is_equal_approx(_mine[b]):
@@ -196,11 +272,32 @@ func _pose() -> void:
 	_model.position.y = _y0 - dip
 	for i in 2:
 		_step(_legs[i], fposmod(_phase + i * 0.5, 1.0), e, dip)
+	if not _arm.is_empty():
+		_aim_arm()
 	# Oberkörper: Ziel, leichte Vorlage beim Laufen und Gegenbewegung zu den Beinen
 	var sway := sin(TAU * _phase) * 0.12 * e
-	_turn(_spine, Basis(Vector3.UP, _twist + sway) * Basis(Vector3.RIGHT, 0.16 * e))
+	_turn(_spine, Basis(Vector3.UP, _twist + sway) * Basis(Vector3.RIGHT, 0.16 * e * cos(_dir) + 0.45 * sin(PI * _nod)))
 	for b in _base:
 		_mine[b] = _sk.get_bone_pose_rotation(b)
+
+
+## Die Hand mit der Pistole vor die Brust führen; der Rückstoß aus der Schussbewegung bleibt erhalten
+func _aim_arm() -> void:
+	var goal: Vector3 = GUN[id] + _at(_arm["hand"]) - (_arm["rest"] as Vector3)
+	var hold := _sk.get_bone_global_pose(_arm["hand"]).basis.orthonormalized()
+	var from := _at(_arm["up"])
+	var way := goal - from
+	var l1: float = _arm["l1"]
+	var l2: float = _arm["l2"]
+	var d := clampf(way.length(), absf(l1 - l2) + 0.01, (l1 + l2) * 0.999)
+	var dir := way.normalized()
+	# Ellbogen nach unten und etwas nach außen
+	var out := Vector3(-0.5, -1.0, -0.1)
+	out = (out - dir * out.dot(dir)).normalized()
+	var ca := clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0)
+	_point(_arm["up"], _arm["fore"], (dir * ca + out * sqrt(1.0 - ca * ca)) * l1)
+	_point(_arm["fore"], _arm["hand"], from + dir * d - _at(_arm["fore"]))
+	_set_global(_arm["hand"], hold)
 
 
 ## Ein Bein: p < DUTY steht der Fuß am Boden und wandert gleichmäßig nach hinten, danach schwingt er nach vorn
@@ -219,8 +316,10 @@ func _step(leg: Dictionary, p: float, e: float, dip: float) -> void:
 		y = LIFT * pow(sin(PI * pow(k, 0.8)), 1.3)
 		pitch = lerpf(0.95, -0.22, smoothstep(0.15, 0.9, k)) + 0.35 * sin(PI * minf(1.0, k * 1.6))
 	var rest: Vector3 = leg["rest"]
+	pitch *= cos(_dir)
 	y = y * _leg + maxf(0.0, sin(maxf(0.0, pitch))) * _toe
-	var goal := Vector3(rest.x * lerpf(1.0, 0.72, e), rest.y + dip + y * e, rest.z + z * _leg * e)
+	z *= _short()
+	var goal := Vector3(rest.x * lerpf(1.0, 0.72 + 0.28 * absf(sin(_dir)), e) + z * _leg * e * sin(_dir), rest.y + dip + y * e, rest.z + z * _leg * e * cos(_dir))
 	var hip := _at(leg["thigh"])
 	var way := goal - hip
 	var l1: float = leg["l1"]

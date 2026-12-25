@@ -1330,17 +1330,24 @@ func _process(delta: float) -> void:
 							(menu._boards[-1] as SurvivalBoard).list = "best"
 				elif parts.size() > 2 and parts[2].begins_with("raum"):
 					# Weltraumschlacht fürs Bild (setzt einen Beispielstand): raum:kachel, raum:start, raum:wahl, raum:liga,
-					# raum:kampf:<Arena>:<Sekunde>[:<Boss>], raum:karten, raum:held, raum:pause, raum:sieg, raum:niederlage
+					# raum:kampf:<Arena>:<Sekunde>[:<Boss>[:<Held>]], raum:karten, raum:held, raum:pause, raum:sieg, raum:niederlage
 					Save.data["won_levels"].append("N30")
 					Save.space()["comets"] = 185
+					Save.data["won_levels"].append_array(["N1", "N2"])
+					for id in ["fuenkchen", "bello"]:   # zwei freigeschaltet, die übrigen mit Schloss
+						if not Save.data["unlocked"].has(id):
+							Save.data["unlocked"].append(id)
 					var rp := parts[2].split(":")
 					menu.show_tab(parts[1])
 					if rp[1] == "kachel":
 						menu.open_board("Spielmodi.dc.html")
 					elif rp[1] in ["start", "wahl", "liga"]:
 						menu.open_space(rp[1])
+					elif rp[1] == "schloss":   # Fenster zum Freischalten über der Heldenwahl: raum:schloss:<Held>
+						menu.open_space("wahl")
+						(menu._boards[-1] as SpaceBoard)._open_locked(rp[2] if rp.size() > 2 else "lilli")
 					else:
-						start_space("dusty", "mittel", rp[2] if rp.size() > 2 else "neon", rp[4] if rp.size() > 4 else "")
+						start_space(rp[5] if rp.size() > 5 else "dusty", "mittel", rp[2] if rp.size() > 2 else "neon", rp[4] if rp.size() > 4 else "")
 						space.demo_state(rp[1], float(rp[3]) if rp.size() > 3 else 90.0)
 						return
 				elif parts.size() > 2 and parts[2].begins_with("challenge"):
