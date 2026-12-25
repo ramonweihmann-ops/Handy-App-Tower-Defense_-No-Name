@@ -128,7 +128,6 @@ func _survival(ci: CanvasItem, r: Rect2) -> void:
 	card(ci, r, Color("#2e2076"), Color("#7a63e6"))
 	var ic := Rect2(28, r.position.y + 12, 80, 80)
 	image(ci, tex("res://ui/challenge/modus_ueberleben.webp"), ic)
-	label(ci, "∞", ic, 30, TEXT, "center", "Fredoka", 700, "0px 2px 0px #5a1a3a")
 	label(ci, "ÜBERLEBEN", Rect2(120, r.position.y + 12, 210, 26), 20, PINK, "left", "Fredoka", 700, SHADOW)
 	para(ci, "Gegner ohne Ende, alle 3 Minuten stärker. Wie lange hält deine Station?" if open
 		else L.t("Gegner ohne Ende, alle 3 Minuten stärker. Spielbar ab Level %d.") % SurvivalData.UNLOCK_LEVEL,
