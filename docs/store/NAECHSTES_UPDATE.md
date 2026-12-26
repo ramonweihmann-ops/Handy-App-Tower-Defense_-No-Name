@@ -31,9 +31,10 @@ Im Pilot dazu wie bisher: „Testphase: Alle Käufe sind geschenkt, tippe im Sho
 - Werbung und Altersfrage: bleiben in der Ausgabe für Spieler aus, bis der Nutzer sie freigibt. Wird vorher
   eingeschaltet, gehört beides in alle drei Texte (und „Keine Werbung.“ aus dem Store-Text).
 
-## Bau vorbereitet (Pilot 0.10.73, Google Play 1.0.7)
+## Gebaut am 26.12.2026 (Pilot 0.10.73, Google Play 1.0.7)
 
-Erst starten, wenn der Nutzer „Bundle bauen“ sagt:
+Pilot 0.10.73 (Code 518067) ist veröffentlicht. Bundle 1.0.7 (Code 518066) liegt am Lauf 51989517662 bis 09.01.2027,
+mit dem Upload-Schlüssel signiert, ohne Werbung. Schritte 1 und 2 sind erledigt, offen sind 3 und 4:
 
 1. `release.json` durch diese Zeile ersetzen und hochladen (startet „Android-Release“ für den Pilot):
 
