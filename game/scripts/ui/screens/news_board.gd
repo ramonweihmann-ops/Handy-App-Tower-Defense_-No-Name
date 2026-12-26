@@ -18,12 +18,14 @@ const ENTRIES := [
 		["bild", "Zwei Läufe am Tag frei", "Danach kostet ein Lauf Kampfzellen. Du findest die Weltraumschlacht unter „Spielmodi“.", "res://ui/icons/cells.webp"],
 	]],
 	["Angepasst", Color("#7fd3ff"), "rgb(6, 38, 60)", [
-		["text", "Bilder bis zum Rand", "Startkarte, Basis und Spielmodi füllen jetzt den ganzen Bildschirm.", ""],
+		["text", "Bilder bis zum Rand", "Startkarte, Basis und Spielmodi füllen jetzt den ganzen Bildschirm, ohne doppelten Planetenrand.", ""],
+		["bild", "Neues Logo für Überleben", "Zu sehen unter „Spielmodi“.", "res://ui/challenge/modus_ueberleben.webp"],
 		["text", "Neuer Zurückpfeil", "In Spielmodi, Challenge und Überleben.", ""],
 		["text", "Hinweis auf neue Versionen", "Er erscheint jetzt auch, wenn du ins Spiel zurückkehrst.", ""],
 	]],
 	["Repariert", Color("#9df08e"), "rgb(12, 50, 16)", [
 		["text", "", "Einige Knöpfe im Shop führten zu den Truhen statt zum richtigen Angebot.", ""],
+		["text", "", "Im Fenster gesperrter Helden stand ein weißer Kasten hinter dem Bild.", ""],
 	]],
 ]
 ## Bilderreihen unter einem Eintrag: Bilder, so viele je Reihe, Höhe einer Reihe

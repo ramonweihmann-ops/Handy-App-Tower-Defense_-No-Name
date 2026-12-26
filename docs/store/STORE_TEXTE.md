@@ -38,6 +38,14 @@ Andere Fassungen zur Auswahl:
     seinem Bitstrom, Mister Smoking mit Betäubungspfeil und viele mehr. Jeder Held hat eine Superfähigkeit und eigene
     Kampfkarten. Level deine Helden auf und verbessere ihre Fähigkeiten Stufe um Stufe.
 
+    ☄️ WELTRAUMSCHLACHT
+    Lauf selbst los! Steuere deinen Helden mit dem Finger durch eine riesige Arena, während Monster von allen Seiten
+    kommen. Sammle Kristalle, wähle Karten, hol dir Verstärkung und stell dich am Ende dem Boss. 9 Bosse, 3 Arenen und
+    eine eigene Liga von Bronze bis Legende.
+
+    🏆 CHALLENGE
+    Drei Schwierigkeiten für jeden Planeten: Hol dir auf jedem drei Kisten, in der schwersten warten 9 Talentsterne.
+
     ♾️ ÜBERLEBEN
     Wie lange hält deine Station? Im Modus Überleben wird es Minute um Minute härter. Sammle Sternensplitter, baue
     deine Werkstatt aus und schalte die Kristallsammlerin Jaspa frei.
@@ -51,7 +59,7 @@ Andere Fassungen zur Auswahl:
 
     Keine Werbung. Kein Blut. Nur Monster, die mit einem „Plopp“ verschwinden.
 
-(etwa 1.600 Zeichen)
+(etwa 2.100 Zeichen)
 
 ## Vor dem Hochladen klären
 
@@ -61,6 +69,6 @@ Andere Fassungen zur Auswahl:
 - **„Keine Werbung“** stimmt. „Werbefrei“ und „Werbefrei Plus“ sind seit 09.12. aus dem Shop genommen (Mockup und
   Spiel). Der Satz in der Beschreibung muss weg, sobald freiwillige Belohnungs-Videos kommen. Die
   Prime-Karte nennt seit 23.12. ihre echten Vorteile: +50 % Gold & Heldenkarten, 4 statt 3 Karten zur Wahl, keine Werbung.
-- **Weltraumschlacht** steht noch nicht drin: Der Modus ist seit 24.12.2026 eingebaut, aber noch in keiner
-  veröffentlichten Fassung. Mit dem nächsten Bundle in den Text aufnehmen.
+- **Weltraumschlacht und Challenge** stehen seit 26.12.2026 im Text. Erst in die Konsole übernehmen, wenn 1.0.7
+  freigegeben ist (die Weltraumschlacht gibt es vorher nicht).
 - Kategorie: **Spiele → Strategie** (Tower Defense). Tags z. B. Tower Defense, Casual, Science-Fiction.

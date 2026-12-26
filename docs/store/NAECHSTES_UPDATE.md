@@ -1,9 +1,9 @@
-# Nächstes Update: Texte (Entwurf vom 24.12.2026)
+# Nächstes Update: Texte (Stand 26.12.2026)
 
 Noch nicht veröffentlicht. Der ausführliche Text steht im Spiel: `game/scripts/ui/screens/news_board.gd` („Was ist neu?“).
 Kommt bis zum Bundle noch etwas dazu, alle drei Texte ergänzen. Danach diese Datei für das übernächste Update leeren.
 
-## Google Play, Versionshinweise (429 von 500 Zeichen)
+## Google Play, Versionshinweise (454 von 500 Zeichen)
 
 ```
 Neu: Weltraumschlacht ab Level 30. Lauf mit dem Finger durch die Arena, Monster kommen von allen Seiten, am Ende wartet der Boss.
@@ -12,15 +12,15 @@ Neu: Weltraumschlacht ab Level 30. Lauf mit dem Finger durch die Arena, Monster 
 • Kometen-Liga von Bronze bis Legende
 • 2 Läufe am Tag frei
 
-Angepasst: Startkarte, Basis und Spielmodi füllen den ganzen Bildschirm. Neuer Zurückpfeil.
+Angepasst: Bilder bis zum Bildschirmrand, neuer Zurückpfeil, neues Logo für Überleben.
 
-Repariert: Einige Knöpfe im Shop führten zum falschen Angebot.
+Repariert: Knöpfe im Shop führten zum falschen Angebot, weißer Kasten bei gesperrten Helden.
 ```
 
 ## Hinweis in der App (`docs/pilot/play.json` erst nach der Freigabe bei Google; `release.json` erst zum Bau, startet ihn)
 
 ```
-Neu: Weltraumschlacht ab Level 30. Lauf mit dem Finger durch die Arena, Monster kommen von allen Seiten, am Ende wartet der Boss. 11 Helden und 9 Bosse mit eigenen Angriffen, 3 Arenen, 3 Schwierigkeiten, Kometen-Liga von Bronze bis Legende, 2 Läufe am Tag frei. Angepasst: Startkarte, Basis und Spielmodi füllen den ganzen Bildschirm. Neuer Zurückpfeil. Hinweis auf neue Versionen auch bei der Rückkehr ins Spiel. Repariert: Einige Knöpfe im Shop führten zum falschen Angebot.
+Neu: Weltraumschlacht ab Level 30. Lauf mit dem Finger durch die Arena, Monster kommen von allen Seiten, am Ende wartet der Boss. 11 Helden und 9 Bosse mit eigenen Angriffen, 3 Arenen, 3 Schwierigkeiten, Kometen-Liga von Bronze bis Legende, 2 Läufe am Tag frei. Angepasst: Startkarte, Basis und Spielmodi füllen den ganzen Bildschirm. Neuer Zurückpfeil, neues Logo für Überleben. Hinweis auf neue Versionen auch bei der Rückkehr ins Spiel. Repariert: Einige Knöpfe im Shop führten zum falschen Angebot, weißer Kasten bei gesperrten Helden.
 ```
 
 Im Pilot dazu wie bisher: „Testphase: Alle Käufe sind geschenkt, tippe im Shop einfach auf einen Preis in Euro.“
@@ -29,3 +29,18 @@ Im Pilot dazu wie bisher: „Testphase: Alle Käufe sind geschenkt, tippe im Sho
 
 - Werbung und Altersfrage: bleiben in der Ausgabe für Spieler aus, bis der Nutzer sie freigibt. Wird vorher
   eingeschaltet, gehört beides in alle drei Texte (und „Keine Werbung.“ aus dem Store-Text).
+
+## Bau vorbereitet (Pilot 0.10.73, Google Play 1.0.7)
+
+Erst starten, wenn der Nutzer „Bundle bauen“ sagt:
+
+1. `release.json` durch diese Zeile ersetzen und hochladen (startet „Android-Release“ für den Pilot):
+
+```
+{"name": "0.10.73", "notes": "Neu: Weltraumschlacht ab Level 30. Lauf mit dem Finger durch die Arena, Monster kommen von allen Seiten, am Ende wartet der Boss. 11 Helden und 9 Bosse mit eigenen Angriffen, 3 Arenen, 3 Schwierigkeiten, Kometen-Liga von Bronze bis Legende, 2 Läufe am Tag frei. Angepasst: Startkarte, Basis und Spielmodi füllen den ganzen Bildschirm. Neuer Zurückpfeil, neues Logo für Überleben. Hinweis auf neue Versionen auch bei der Rückkehr ins Spiel. Repariert: Einige Knöpfe im Shop führten zum falschen Angebot, weißer Kasten bei gesperrten Helden. Testphase: Alle Käufe sind geschenkt, tippe im Shop einfach auf einen Preis in Euro."}
+```
+
+2. „Android-Play“ mit `version` = `1.0.7` starten, ohne `app_id` und ohne `werbung`; Bundle prüfen lassen.
+3. Bundle hochladen (Nutzer), Versionshinweise von oben einfügen, Beschreibung aus `STORE_TEXTE.md` übernehmen.
+4. Nach der Freigabe bei Google: `docs/pilot/play.json` mit Code, `1.0.7` und dem Hinweis von oben, Eintrag in
+   `docs/GOOGLE_PLAY.md`, danach diese Datei leeren.
