@@ -47,6 +47,7 @@ func _ready() -> void:
 		_tex[k] = load("res://fx/" + k)
 	for k in SpaceData.MOBS:
 		_tex[k] = load("res://ui/arena/%s.webp" % k)
+	_tex["schuetze_los"] = load("res://ui/arena/schuetze_los.webp")   # holt aus und schießt
 	_world = Node2D.new()
 	add_child(_world)
 	for l in ["arena", "glow", "floor", "actors", "flash", "air", "nums"]:
@@ -189,8 +190,42 @@ func _crystal(n: CanvasItem, b: SpaceSim.Block) -> void:
 		n.draw_polyline(PackedVector2Array([tip, r, br, bl, l, tip]), INK, 3.0, true)
 
 
+## Kometling: leuchtet beim Ausholen immer heller, zieht beim Sturz einen Schweif hinter sich her
+func _dive(n: CanvasItem, m: SpaceSim.Mob) -> void:
+	var at := m.pos - Vector2(0, 20.0 + m.px * 0.36)
+	if not m.fired:
+		var k := clampf(m.act_t / float(SpaceData.DIVE["draw"]), 0.0, 1.0)
+		var d := m.px * (0.9 + 1.0 * k)
+		_fx(n, 5, at, Vector2(d, d) * 1.25, Color(Color("#38e0ff"), 0.9 * k))
+		_fx(n, 5, at, Vector2(d, d) * 0.8, Color(1, 1, 1, 0.8 * k))
+		return
+	var dir := Vector2(cos(m.dir), sin(m.dir) * TILT)
+	for i in 7:
+		var p := at - dir * (10.0 + i * 15.0)
+		var d := m.px * (1.05 - i * 0.12)
+		_fx(n, 5, p, Vector2(d, d) * 1.25, Color(Color("#2fc4ff").lerp(Color("#8a5cff"), i / 6.0), 0.75 - i * 0.09))
+		_fx(n, 3, p + Vector2(sin(i * 2.4 + sim.real * 30.0) * 9.0, cos(i * 3.1) * 6.0), Vector2(7, 7) * (1.0 - i * 0.1), Color(Color("#e6fdff"), 0.9 - i * 0.12))
+
+
 func _evil(n: CanvasItem, k: SpaceSim.Shot) -> void:
 	match k.skin:
+		"pfeil":
+			# Giftpfeil: grüner Schaft mit dunklem Rand, lila Federn, helle Spitze, darunter der Schatten
+			_shadow(n, k.pos + Vector2(0, 24), 9.0, 0.35)
+			var dir := k.vel.normalized()
+			var side := Vector2(-dir.y, dir.x)
+			for i in 3:
+				_fx(n, 5, k.pos - dir * (16.0 + i * 9.0), Vector2(26, 26) * (1.0 - i * 0.22), Color(Color("#a6f04a"), 0.6 - i * 0.16))
+			n.draw_line(k.pos - dir * 15.0, k.pos + dir * 11.0, INK, 9.0, true)
+			n.draw_line(k.pos - dir * 14.0, k.pos + dir * 10.0, Color("#8fe04a"), 4.5, true)
+			var feder := PackedVector2Array([k.pos - dir * 9.0, k.pos - dir * 20.0 + side * 8.0, k.pos - dir * 16.0, k.pos - dir * 20.0 - side * 8.0])
+			n.draw_colored_polygon(feder, Color("#f03cd8"))
+			feder.append(feder[0])
+			n.draw_polyline(feder, INK, 2.0, true)
+			var tip := PackedVector2Array([k.pos + dir * 20.0, k.pos + dir * 8.0 + side * 7.0, k.pos + dir * 8.0 - side * 7.0])
+			n.draw_colored_polygon(tip, Color("#f4ffd0"))
+			tip.append(tip[0])
+			n.draw_polyline(tip, INK, 2.0, true)
 		"spore":
 			# weiche Wolke mit ein paar leuchtenden Sporen darin
 			var a := clampf(k.life * 1.5, 0.0, 1.0) * clampf((7.5 - k.life) * 3.0, 0.0, 1.0)
@@ -501,6 +536,15 @@ func _mob_rect(m: SpaceSim.Mob) -> Array:
 	var tex: Texture2D = _tex[m.kind]
 	var z := tex.get_width() / 12.0
 	var src := Rect2(int(m.frame * 12.0) % 12 * z, row * z, z, z)
+	if m.act_t >= 0.0:
+		if m.skill == "pfeil":
+			tex = _tex["schuetze_los"]
+			src.position.x = mini(11, int(m.act_t / float(SpaceData.ARROW["act"]) * 12.0)) * z
+		elif not m.fired:   # bebt vor dem Sturz
+			r.position.x += sin(sim.real * 75.0) * 2.5 * m.act_t / float(SpaceData.DIVE["draw"])
+	elif m.still and m.skill == "pfeil":   # steht mit beiden Füßen am Boden
+		tex = _tex["schuetze_los"]
+		src.position.x = 0.0
 	if m.face < 0.0:
 		r.size.x = -r.size.x   # gespiegelt
 	return [tex, r, src]
@@ -527,6 +571,8 @@ func _draw_actors(n: Node2D) -> void:
 				_boss(n, m, Color(1.06, 1.06, 1.06, m.grow * m.fade))
 				continue
 			var d := _mob_rect(m)
+			if m.skill == "sturz" and m.act_t >= 0.0:
+				_dive(n, m)
 			n.draw_texture_rect_region(d[0], d[1], d[2], Color(1, 1, 1, m.grow))
 		else:
 			_hero(n, a as SpaceSim.Pal)

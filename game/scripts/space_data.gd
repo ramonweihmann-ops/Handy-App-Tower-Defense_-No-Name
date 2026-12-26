@@ -101,8 +101,15 @@ const MOBS := {
 	"flatterer": {"hp": 24.0, "v": 98.0, "px": 64.0, "r": 15.0, "ep": 2, "dmg": 6.0, "from": 90.0, "w": 2.0, "color": Color("#8ff0c8"), "stride": 400.0, "beat": 1.15, "air": true},
 	"zombie": {"hp": 62.0, "v": 60.0, "px": 78.0, "r": 17.0, "ep": 3, "dmg": 8.0, "from": 135.0, "w": 3.0, "color": Color("#b46cff"), "stride": 42.0},
 	"brecher": {"hp": 250.0, "v": 42.0, "px": 112.0, "r": 27.0, "ep": 9, "dmg": 14.0, "from": 180.0, "w": 1.0, "color": Color("#a4e04a"), "stride": 57.0},
+	"schuetze": {"hp": 40.0, "v": 62.0, "px": 86.0, "r": 16.0, "ep": 4, "dmg": 6.0, "from": 75.0, "w": 1.3, "color": Color("#8fe04a"), "stride": 47.0, "most": 3, "skill": "pfeil"},
+	"komet": {"hp": 46.0, "v": 74.0, "px": 74.0, "r": 18.0, "ep": 4, "dmg": 13.0, "from": 135.0, "w": 1.1, "color": Color("#5fe6ff"), "stride": 400.0, "beat": 1.2, "air": true, "most": 2, "skill": "sturz"},
 	"schlange": {"hp": 44.0, "v": 92.0, "px": 72.0, "r": 15.0, "ep": 2, "dmg": 7.0, "from": 100000.0, "w": 0.0, "color": Color("#a04ae0"), "stride": 400.0, "beat": 1.3},
 }
+## Besondere Monster (Wunsch 26.12.2026): most = höchstens so viele gleichzeitig, skill = was sie können (SpaceSim._skill).
+## Sie kommen nur vor dem Boss. Giftpfeilschütze: bleibt auf Abstand, holt aus und schießt einen langsamen Pfeil auf die Stelle,
+## an der der Held gerade steht. Kometling: zeigt seine Bahn rot an und rast sie dann entlang, schneller als jeder Held.
+const ARROW := {"near": 150.0, "far": 235.0, "load": 2.8, "draw": 0.7, "act": 1.1, "v": 165.0, "dmg": 10.0}
+const DIVE := {"far": 235.0, "load": 2.6, "draw": 0.95, "v": 400.0, "way": 430.0, "wide": 19.0}
 ## Gefolge der Schlangenkönigin: kommt nur, wenn sie ruft (from liegt hinter dem Ende)
 const SNAKE := "schlange"
 ## Bosse (Vorschlag vom 24.12.2026, vom Nutzer freigegeben): je Stufe drei, ausgelost, nie zweimal derselbe hintereinander.
@@ -146,7 +153,7 @@ const TIER := {
 		"text": "Weniger und schwächere Monster. Zählt in der Liga bis Silber."},
 	"mittel": {"name": "Mittel", "bosses": ["schlund", "magma", "donner"], "hp": 1.28, "dmg": 1.27, "n": 1.12, "boss": 3.0, "win": 40, "cap": 1400,
 		"text": "So ist das Spiel gedacht. Zählt in der Liga bis Diamant."},
-	"schwer": {"name": "Schwer", "bosses": ["kristall", "schlange", "schatten"], "hp": 1.36, "dmg": 1.33, "n": 1.15, "boss": 3.0, "win": 60, "cap": 1000000000,
+	"schwer": {"name": "Schwer", "bosses": ["kristall", "schlange", "schatten"], "hp": 1.37, "dmg": 1.35, "n": 1.15, "boss": 3.0, "win": 60, "cap": 1000000000,
 		"text": "Mehr, stärkere und zähere Monster. Zählt in jeder Liga."},
 }
 ## Kometen-Liga: Wappen wie im Mehrspieler (ui/liga/liga_<id>.webp), eigene Grenzen; need = was man dort spielen muss

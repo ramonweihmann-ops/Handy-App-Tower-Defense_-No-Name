@@ -17,6 +17,7 @@ func _ready() -> void:
 	_sim()
 	_owned()
 	_feet()
+	_special()
 	await _arms()
 	await _bosses()
 	await _screen()
@@ -215,6 +216,91 @@ func _feet() -> void:
 		r.queue_free()
 
 
+## Giftpfeilschütze und Kometling: Zeitpunkt, Höchstzahl, Abstand, Vorwarnung, Ausweichen, Schaden
+func _special() -> void:
+	var alone := func(kind: String, at: Vector2) -> SpaceSim:
+		var s := SpaceSim.new("dusty", "mittel", "neon", 5)
+		s.t = 150.0
+		s.max_hp = 1e6
+		s.hp = 1e6
+		s._spawn = 1e9
+		s.mobs.clear()
+		var m := s._mob(kind, at)
+		m.hp = 1e9
+		m.wait = 0.5
+		return s
+	for kind in ["schuetze", "komet"]:
+		var from := float(SpaceData.MOBS[kind]["from"])
+		var most := int(SpaceData.MOBS[kind]["most"])
+		var s := SpaceSim.new("dusty", "mittel", "neon", 5)
+		s.t = from - 1.0
+		for i in 300:
+			_check(s._pick_kind() != kind, "%s kommt zu früh" % kind)
+		s.t = from + 1.0
+		var came := 0
+		for i in 300:
+			var k := s._pick_kind()
+			if k == kind:
+				came += 1
+				s._mob(k, Vector2(300, 0))
+		_check(came == most, "%s: %d gleichzeitig statt %d" % [kind, came, most])
+		# steht der Held still, trifft der Angriff mit dem Schaden des Monsters (ohne den Boss-Zuschlag)
+		s = alone.call(kind, Vector2(210, 0))
+		var mob: SpaceSim.Mob = s.mobs[0]
+		var want := float(SpaceData.ARROW["dmg"] if kind == "schuetze" else mob.dmg) * float(s.d["dmg"]) * float(SpaceData.plan(150.0)["dmg"]) * SpaceData.DMG_TUNE
+		var warned := 0.0
+		var fast := 0.0
+		var near := 1e9
+		for i in 180:
+			var was := mob.pos
+			s.step(1.0 / 30.0)
+			if mob.warn:
+				_check(mob.pos.distance_to(was) < 1.0, "Kometling rast vor dem Ende der Warnung los")
+				warned += 1.0 / 30.0
+			fast = maxf(fast, mob.pos.distance_to(was) * 30.0)
+			near = minf(near, mob.pos.distance_to(s.chief().pos))
+			if s.hp < 1e6:
+				break
+		_check(absf(1e6 - s.hp - want) < want * 0.1, "%s: Schaden %.2f statt %.2f" % [kind, 1e6 - s.hp, want])
+		if kind == "komet":
+			_check(warned > 0.8, "Kometling warnt nur %.2f s" % warned)
+			_check(fast > SpaceData.HERO_SPEED * 2.0, "Kometling rast nur mit %.0f" % fast)
+		else:
+			_check(near > 120.0, "Giftpfeilschütze kommt bis auf %.0f heran" % near)
+			_check(float(SpaceData.ARROW["v"]) < SpaceData.HERO_SPEED * 1.3, "Giftpfeil fliegt zu schnell")
+		# wer quer zum Angriff läuft, wird nicht getroffen
+		s = alone.call(kind, Vector2(210, 0))
+		s.steer = Vector2.UP
+		for i in 75:
+			s.step(1.0 / 30.0)
+		_check(s.hp == 1e6, "%s trifft, obwohl der Held ausweicht" % kind)
+	# besiegt, gebremst oder vom Boss abgelöst: keine Warnbahn bleibt liegen
+	for how in ["besiegt", "boss", "gebremst"]:
+		var s: SpaceSim = alone.call("komet", Vector2(210, 0))
+		var mob: SpaceSim.Mob = s.mobs[0]
+		for i in 60:
+			s.step(1.0 / 30.0)
+			if mob.warn:
+				break
+		_check(mob.warn != null, "Kometling warnt nicht")
+		if how == "gebremst":
+			mob.slow = 9.0
+			mob.slow_by = 0.5
+			while mob.act_t >= 0.0 and not mob.fired:
+				_check(s.warns.size() == 1, "gebremst: Bahn verschwindet vor dem Sturz")
+				s.step(1.0 / 30.0)
+			s.step(1.0 / 30.0)
+			_check(s.warns.is_empty(), "Bahn bleibt nach dem Start liegen")
+			continue
+		if how == "besiegt":
+			mob.hp = 1.0
+			s._hurt(mob, 50.0, s.chief())
+		else:
+			s._bring_boss()
+		s.step(1.0 / 30.0)
+		_check(not s.warns.any(func(w: SpaceSim.Warn) -> bool: return w.kind == "sturz"), "%s: Bahn bleibt liegen" % how)
+
+
 func _bosses() -> void:
 	for tier in SpaceData.TIERS:
 		for id in SpaceData.TIER[tier]["bosses"]:
@@ -256,9 +342,16 @@ func _bosses() -> void:
 			var want: Array = {"kroete": ["pool", "hoch"], "schlund": ["bahn"], "magma": ["pool"], "donner": ["bahn"], "kristall": ["block"], "schatten": ["weg"]}.get(id, [])
 			for w in want:
 				_check(left.has(w), "%s: Angriff fehlt (%s)" % [id, w])
+			# besiegen muss ihn eine Gruppe wie nach vier Minuten (drei Helden, elf Karten); ein Held ohne Karten kommt gegen
+			# das Gefolge oft nicht durch, das entschied früher nur der Zufall
+			sim.join("iska")
+			sim.join("brocken")
+			sim.team[0].lv.merge({"dmg": 3, "rate": 2, "s1": 2}, true)
+			for h in [sim.team[1], sim.team[2]]:
+				h.lv.merge({"dmg": 1, "rate": 1}, true)
 			sim.boss.hidden = false
 			sim.boss.hp = 1.0
-			for i in 3000:
+			for i in 600:
 				if sim.over:
 					break
 				sim.step(1.0 / 30.0)

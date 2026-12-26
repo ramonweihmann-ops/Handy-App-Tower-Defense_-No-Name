@@ -71,6 +71,14 @@ class Mob:
 	var enter := false
 	var enter_to := Vector2.ZERO
 	var enter_t := 0.0
+	## Besondere Monster: Pause bis zum nächsten Angriff, Zeit seit dem Ausholen (−1 = keiner), Richtung, Warnbahn
+	var skill := ""
+	var wait := 1.2
+	var act_t := -1.0
+	var dir := 0.0
+	var fired := false
+	var warn: Warn
+	var still := false
 	# nur Boss
 	var act := 2.6
 	var act_nr := 0
@@ -491,7 +499,7 @@ func _hurt(m: Mob, dmg: float, by: Pal, force := 26.0, sure := false) -> void:
 		dmg *= 2.0
 	m.hp -= dmg
 	m.hit = 0.09
-	if not m.boss:
+	if not m.boss and (m.skill != "sturz" or m.act_t < 0.0):   # im Sturz bleibt der Kometling in seiner Bahn
 		_shove(m, by.pos, force * 0.3 if m.kind == "brecher" else force)
 	if nums.size() < MAX_NUMS:
 		var n := Num.new()
@@ -502,6 +510,7 @@ func _hurt(m: Mob, dmg: float, by: Pal, force := 26.0, sure := false) -> void:
 	if m.hp > 0.0:
 		return
 	m.dead = true
+	_calm(m)
 	kills += 1
 	_puff(m.pos, m.color, 40 if m.boss else 7)
 	sound.emit("boom" if m.boss else "pop")
@@ -728,6 +737,7 @@ func _mob(kind: String, at: Vector2) -> Mob:
 	m.beat = b.get("beat", 0.0)
 	m.color = b["color"]
 	m.air = b.has("air")
+	m.skill = b.get("skill", "")
 	m.frame = rng.randf()
 	m.face = facing(chief().pos - at)
 	mobs.append(m)
@@ -770,6 +780,8 @@ func _pick_kind() -> String:
 	var sum := 0.0
 	for k in SpaceData.MOBS:
 		var from := float(SpaceData.MOBS[k]["from"])
+		if SpaceData.MOBS[k].has("most") and (boss or mobs.filter(func(m: Mob) -> bool: return m.kind == k).size() >= int(SpaceData.MOBS[k]["most"])):
+			continue
 		if from <= t:
 			# neue Arten kommen in ihrer ersten Minute öfter
 			w[k] = float(SpaceData.MOBS[k]["w"]) * (1.0 + maxf(0.0, 1.0 - (t - from) / 60.0) * (1.2 if from > 0.0 else 0.0))
@@ -784,6 +796,7 @@ func _pick_kind() -> String:
 
 func _bring_boss() -> void:
 	for m in mobs:
+		_calm(m)
 		_puff(m.pos, m.color, 4)
 		_drop(m.pos, m.ep)
 	mobs.clear()
@@ -1024,6 +1037,8 @@ func _vanish(b: Mob) -> void:
 
 
 func _warn_done(w: Warn) -> void:
+	if w.kind == "sturz":
+		return   # der Kometling rast selbst los (_skill)
 	if w.kind == "ansturm":
 		if boss and not boss.dead:
 			boss.rush = Vector2(cos(w.angle), sin(w.angle) * TILT) * 520.0
@@ -1259,6 +1274,8 @@ func _move_mobs(c: Pal, dt: float) -> void:
 			m.enter_t += dt
 			if l < 16.0 or m.enter_t > 2.5:
 				m.enter = false
+		elif m.skill != "" and _skill(m, c, far, dt):
+			pass
 		elif far > m.r * 0.6:
 			var pace := 1.0
 			if m.held > 0.0:
@@ -1269,10 +1286,13 @@ func _move_mobs(c: Pal, dt: float) -> void:
 				pace = 1.0 - m.slow_by
 			m.pos += Vector2(to.x, to.y * TILT) / far * m.v * rush * pace * dt
 		var by := m.pos - before
+		m.still = m.skill != "" and by == Vector2.ZERO
+		if m.still:   # Flügelschlag auch im Stehen
+			m.frame = fposmod(m.frame + dt * m.beat, 1.0)
 		if by != Vector2.ZERO:
 			m.moved += by
 			m.frame = fposmod(m.frame + Vector2(by.x, by.y / SpaceData.LOOK).length() / m.stride + dt * m.beat, 1.0)
-			m.face = rotate_toward(m.face, facing(by), dt * 7.0)
+			m.face = rotate_toward(m.face, facing(by if m.skill == "" else (Vector2(cos(m.dir), sin(m.dir) * TILT) if m.act_t >= 0.0 else c.pos - m.pos)), dt * 7.0)
 		elif m.v > 0.0:
 			m.face = rotate_toward(m.face, facing(c.pos - m.pos), dt * 7.0)
 		m.pos += Vector2(m.push.x, m.push.y * TILT) * dt * 5.0
@@ -1304,6 +1324,78 @@ func _move_mobs(c: Pal, dt: float) -> void:
 				m.pos *= 1.02 / q
 
 
+## Angriff abbrechen (besiegt oder festgehalten): Die Warnbahn verschwindet
+func _calm(m: Mob) -> void:
+	if m.warn:
+		m.warn.t = m.warn.dur
+		m.warn = null
+	m.act_t = -1.0
+	m.fired = false
+
+
+## Besondere Monster: Abstand halten und schießen, oder ausholen und losrasen. true = hat sich selbst bewegt
+func _skill(m: Mob, c: Pal, far: float, dt: float) -> bool:
+	if over or m.held > 0.0 or m.back > 0.0:
+		_calm(m)
+		return false
+	if m.slow > 0.0:
+		dt *= 1.0 - m.slow_by
+	var to := Vector2(c.pos.x - m.pos.x, (c.pos.y - m.pos.y) / TILT) / far
+	m.wait -= dt
+	var pfeil := m.skill == "pfeil"
+	var what: Dictionary = SpaceData.ARROW if pfeil else SpaceData.DIVE
+	if m.act_t < 0.0:
+		if m.wait <= 0.0 and far < float(what["far"]) and m.grow >= 1.0 and on_screen(m.pos, c.pos) and edge(m.pos) < 0.97:
+			m.act_t = 0.0
+			m.fired = false
+			m.dir = to.angle()
+			m.wait = float(what["load"]) * rng.randf_range(0.85, 1.25)
+			if not pfeil:
+				m.push = Vector2.ZERO
+				m.warn = _warn("sturz", m.pos, what["wide"], what["draw"])
+				m.warn.lane = true
+				m.warn.angle = m.dir
+				m.warn.length = what["way"]
+			return true
+		if pfeil and far < float(what["near"]):   # zu nah: zurückweichen
+			m.pos -= Vector2(to.x, to.y * TILT) * m.v * 0.8 * dt
+			return true
+		return far < float(what["far"]) * (0.85 if pfeil else 0.7)
+	m.act_t += dt
+	if pfeil:
+		if not m.fired:
+			m.dir = to.angle()
+			if m.act_t >= float(what["draw"]):
+				m.fired = true
+				var k := Shot.new()
+				k.evil = true
+				k.skin = "pfeil"
+				k.dmg = what["dmg"]
+				k.pos = m.pos + Vector2(to.x * 16.0, to.y * TILT * 16.0 - 24.0)
+				k.vel = Vector2(to.x, to.y * TILT) * float(what["v"])
+				k.life = 2.6
+				shots.append(k)
+				sound.emit("whoosh")
+		if m.act_t >= float(what["act"]):
+			_calm(m)
+		return true
+	if m.act_t < float(what["draw"]):
+		if m.warn:
+			m.warn.pos = m.pos
+			m.warn.t = minf(m.act_t, m.warn.dur - 0.05)   # gebremst dauert auch die Warnung länger
+		return true
+	if not m.fired:
+		m.fired = true
+		if m.warn:
+			m.warn.t = m.warn.dur
+			m.warn = null
+		sound.emit("whoosh")
+	m.pos += Vector2(cos(m.dir), sin(m.dir) * TILT) * float(what["v"]) * dt
+	if m.act_t >= float(what["draw"]) + float(what["way"]) / float(what["v"]) or edge(m.pos) > 0.99:
+		_calm(m)
+	return true
+
+
 ## Erste Stelle in mobs (nach x sortiert) mit pos.x >= x; die Verschiebungen eines Schritts gleicht der Rand aus
 func _first_from(x: float) -> int:
 	var a := 0
@@ -1331,7 +1423,7 @@ func _move_shots(c: Pal, dt: float) -> void:
 				var to := way.normalized() * 78.0
 				k.vel += (Vector2(to.x, to.y * TILT) - k.vel) * minf(1.0, dt * 1.3)
 			if way.length() < 17.0 + k.r * 0.7:
-				_hurt_us(11, true)
+				_hurt_us(k.dmg if k.skin == "pfeil" else 11.0, k.skin != "pfeil")
 				slow = maxf(slow, k.slow)
 				k.life = 0.0
 			continue
@@ -1432,7 +1524,8 @@ func bot_steer() -> Vector2:
 			# quer aus der Bahn laufen
 			var side := Vector2(-sin(w.angle), cos(w.angle))
 			var off := Vector2(q.x, q.y / TILT).dot(side)
-			if absf(off) < w.size + 26.0:
+			var along := Vector2(q.x, q.y / TILT).dot(Vector2(cos(w.angle), sin(w.angle)))
+			if absf(off) < w.size + 26.0 and (w.kind != "sturz" or (along > -30.0 and along < w.length + 30.0)):
 				v += Vector2(side.x, side.y * TILT) * (3.0 if off >= 0.0 else -3.0)
 			continue
 		var far := maxf(1.0, q.length())

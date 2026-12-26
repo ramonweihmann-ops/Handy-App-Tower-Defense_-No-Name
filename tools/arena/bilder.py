@@ -9,10 +9,12 @@ W = pathlib.Path(__file__).resolve().parents[2]
 AUS = W / "game/ui/arena"
 AUS.mkdir(parents=True, exist_ok=True)
 QU = pathlib.Path(sys.argv[1])
-MONSTER = ["schleim", "krabbler", "flatterer", "zombie", "brecher", "schlange"]
+MONSTER = ["schleim", "krabbler", "flatterer", "zombie", "brecher", "schlange", "schuetze", "schuetze_los", "komet"]
 HELL = {"zombie": 1.55, "flatterer": 1.55}  # dunkle Figuren, sonst auf Lava und Neon kaum zu sehen
 fuss = {}
 for n in MONSTER:
+    if "--nur-figuren" in sys.argv and not (QU / f"{n}.png").exists():
+        continue   # nur die gelieferten Bögen erneuern
     im = Image.open(QU / f"{n}.png").convert("RGBA")
     z = im.width // 12
     a = im.getchannel("A")
@@ -27,7 +29,7 @@ for n in MONSTER:
 if "--nur-figuren" in sys.argv:
     p = W / "game/data/arena.json"
     alt = json.load(open(p))
-    alt["fuss"] = fuss
+    alt["fuss"].update(fuss)
     json.dump(alt, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
     print(fuss)
     sys.exit()

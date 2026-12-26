@@ -12,6 +12,7 @@ const ENTRIES := [
 	["Neu", Color("#ffc933"), "rgb(42, 21, 0)", [
 		["gross", "Weltraumschlacht", "Lauf mit dem Finger durch die Arena. Monster kommen von allen Seiten, nach 4 Minuten der Boss. Ab Level 30.", "res://ui/challenge/modus_raumschlacht.webp"],
 		["bosse", "Neun Bosse", "Drei je Schwierigkeit, jeder mit eigenen Angriffen. Wer kommt, entscheidet das Los.", ""],
+		["text", "Pfeile und Kometen", "Giftpfeilschützen schießen aus der Ferne. Kometlinge leuchten auf und rasen dann die rote Bahn entlang.", ""],
 		["arenen", "Drei Arenen", "Neonring, Frostkrater und Lavaschmiede.", ""],
 		["bild", "Elf Helden", "Wer Fünkchen, Bello, Lilli, Nerd, Biker, Mister Smoking oder Jaspa freigeschaltet hat, wählt sie auch hier. Jeder hat einen eigenen Angriff und eigene Karten.", "res://ui/heroes2d/fuenkchen.png"],
 		["bild", "Kometen-Liga", "Sammle Kometen und steige von Bronze bis Legende auf. Deine Heldenstufen zählen dort nicht, alle starten gleich.", "res://ui/liga/liga_gold.webp"],
