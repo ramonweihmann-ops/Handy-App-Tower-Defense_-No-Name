@@ -309,7 +309,7 @@ func _arm_fx(n: CanvasItem, f: SpaceSim.Spark) -> void:
 		"atem":
 			# Flammenzunge aus dem Maul; das Blatt hat acht Bilder, die Spitze der Flamme liegt unten in der Mitte
 			var way := _flat(f.angle, f.r)
-			var at := f.by.pos + figures.mouth(f.by.id, Vector3(0, 1.45, 0.45), (100.0 if f.by == sim.chief() else 90.0) / SpaceFigures.SPAN)
+			var at := f.by.pos + figures.mouth(f.by.id, (100.0 if f.by == sim.chief() else 90.0) / SpaceFigures.SPAN)
 			var goal := f.by.pos + way * 1.06 - Vector2(0, 14)
 			var len := at.distance_to(goal) * minf(1.0, 0.45 + k * 2.6)
 			var cell := mini(7, int(k * 8.0))

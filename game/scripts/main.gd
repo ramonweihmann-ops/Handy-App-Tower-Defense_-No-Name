@@ -1607,6 +1607,8 @@ func start_space(hero: String, tier: String, arena := "", boss := "") -> void:
 	_column.visible = false
 	hud.visible = false
 	state = "space"
+	# Die Uhr läuft in echten Sekunden, nicht im gebremsten Tempo des Abenteuers; ×2 und ×3 rechnet SpaceBattle selbst
+	Engine.time_scale = 1.0
 	get_viewport().disable_3d = true
 	space = SpaceBattle.new(hero, tier, arena, 0, boss)
 	space.left.connect(_leave_space)

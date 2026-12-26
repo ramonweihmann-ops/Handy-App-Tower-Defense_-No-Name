@@ -9,6 +9,8 @@ signal left(view: String)
 ## Ab diesem Weg (Mockup-Punkte) lenkt der Finger, ab FULL läuft der Held mit vollem Tempo
 const DEAD := 6.0
 const FULL := 40.0
+## Längster Rechenschritt der Simulation (so misst auch das Balance-Labor)
+const STEP := 1.0 / 30.0
 
 var hero := "dusty"
 var tier := "mittel"
@@ -18,6 +20,8 @@ var hud: SpaceHud
 var window: Control
 var halt := false
 var result := {}
+## Tempo wie im Abenteuer: ×2 hat jeder, ×3 nur mit dem Shop-Angebot „3× Tempo“
+var tempo := 1
 var _finger := -1
 var _base := Vector2.ZERO
 var _keys := Vector2.ZERO
@@ -57,8 +61,13 @@ func _process(delta: float) -> void:
 	field.top = hud.off.y
 	if not halt:
 		sim.steer = _keys if _finger < 0 else hud.pull
-		sim.step(dt)
-		field.frame(dt)
+		var secs := dt * tempo
+		var n := maxi(1, ceili(secs / STEP - 0.05))
+		for i in n:
+			sim.step(secs / n)
+			if halt:   # Kartenwahl oder neuer Held: der Rest des Bildes wartet
+				break
+		field.frame(secs)
 		_watch(delta)
 	if _end_t >= 0.0:
 		_end_t -= delta
@@ -98,7 +107,11 @@ func _touch(i: int, p: Vector2, pressed: bool) -> void:
 			_let_go()
 		return
 	var what: Variant = hud.at(p)
-	if what is String:
+	if what is String and what == "tempo":
+		tempo = tempo % (3 if Save.dev_tools or Save.tempo3_active() else 2) + 1
+		hud.tempo = tempo
+		Sfx.play("ping")
+	elif what is String:
 		pause()
 	elif what is SpaceSim.Pal:
 		if sim.use_ult(what):

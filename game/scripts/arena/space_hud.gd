@@ -6,6 +6,7 @@ extends SurvivalView
 
 const DARK := Color(18 / 255.0, 10 / 255.0, 51 / 255.0, 0.82)
 const PAUSE := Rect2(14, 69, 44, 44)
+const TEMPO := Rect2(66, 69, 50, 44)
 
 var sim: SpaceSim
 var hint := true
@@ -14,6 +15,7 @@ var call_t := 0.0
 ## Lenkkreis: Mitte (bleibt, wo der Finger aufgesetzt hat) und Auslenkung −1..1; INF = kein Finger
 var stick := Vector2.INF
 var pull := Vector2.ZERO
+var tempo := 1
 
 
 func _init(sim_: SpaceSim) -> void:
@@ -47,11 +49,13 @@ func super_rect(i: int, n: int) -> Rect2:
 	return Rect2(308, 844 - 26 - 66 - (n - 1 - i) * 78, 66, 66)
 
 
-## Was liegt an dieser Stelle (Bildschirmpunkte)? "pause", ein Held oder null
+## Was liegt an dieser Stelle (Bildschirmpunkte)? "pause", "tempo", ein Held oder null
 func at(p: Vector2) -> Variant:
 	var q: Vector2 = (p - off) / s
-	if PAUSE.grow(8).has_point(q):
+	if PAUSE.grow_individual(8, 8, 4, 8).has_point(q):
 		return "pause"
+	if TEMPO.grow_individual(4, 8, 4, 8).has_point(q):
+		return "tempo"
 	var l := supers()
 	for i in l.size():
 		if super_rect(i, l.size()).grow(5).has_point(q):
@@ -77,6 +81,9 @@ func paint(ci: CanvasItem) -> void:
 	box(ci, PAUSE, 12, DARK)
 	for x in [29.0, 39.0]:
 		box(ci, Rect2(x, 82, 5, 18), 2.5, Color.WHITE)
+	# Tempo
+	box(ci, TEMPO, 12, DARK)
+	label(ci, "x%d" % tempo, Rect2(TEMPO.position.x, 74, TEMPO.size.x, 34), 21, TEXT if tempo == 1 else "rgb(255, 211, 103)")
 	# Uhr mit Zeitbalken
 	box(ci, Rect2(124, 69, 142, 52), 12, DARK)
 	label(ci, "BOSS" if sim.boss else MpData.time_text(sim.t), Rect2(124, 71, 142, 32), 27)

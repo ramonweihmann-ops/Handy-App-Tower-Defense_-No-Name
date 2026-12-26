@@ -16,6 +16,7 @@ func _ready() -> void:
 	_rules()
 	_sim()
 	_owned()
+	_feet()
 	await _arms()
 	await _bosses()
 	await _screen()
@@ -46,7 +47,7 @@ func _rules() -> void:
 	for tier in D.TIERS:
 		_check((D.TIER[tier]["bosses"] as Array).size() == 3, "%s hat nicht drei Bosse" % tier)
 		var before := ""
-		for i in 12:
+		for i in 40:
 			Save.test_mode = true
 			Save.space_start("iska", tier)
 			Save.test_mode = false
@@ -184,6 +185,36 @@ func _arms() -> void:
 
 
 ## Jeder Boss kämpft eine Weile im echten Spielfeld: alle Angriffe laufen, alles wird gezeichnet, er lässt sich besiegen
+## Jeder Held setzt beim Laufen wirklich die Füße: Sie wandern vor und zurück, heben ab und wechseln sich ab
+## (Rückmeldung 26.12.2026: Fünkchens Pfoten bewegten sich nicht, nur der Körper hüpfte)
+func _feet() -> void:
+	for id in SpaceData.HERO_ORDER:
+		var r := SpaceRunner.new()
+		add_child(r)
+		r.setup(id, "res://models/%s.glb" % Models.HEROES[id]["file"])
+		var n := r.feet().size()
+		_check(n == (4 if id == "fuenkchen" else 2), "%s: %d Füße" % [id, n])
+		for back in [false, true]:
+			var lo := []
+			var hi := []
+			var top := []
+			for i in 120:
+				r.move(1.0 / 60.0, Vector2(0, 0.062), Vector2(0, -1 if back else 1))
+				if i < 40:
+					continue
+				var f := r.feet()
+				for k in f.size():
+					if lo.size() <= k:
+						lo.append(f[k])
+						hi.append(f[k])
+					lo[k] = (lo[k] as Vector3).min(f[k])
+					hi[k] = (hi[k] as Vector3).max(f[k])
+			for k in lo.size():
+				var way: Vector3 = hi[k] - lo[k]
+				_check(way.z > 0.3 and way.y > 0.12, "%s: Fuß %d bewegt sich nicht (%s)" % [id, k, way])
+		r.queue_free()
+
+
 func _bosses() -> void:
 	for tier in SpaceData.TIERS:
 		for id in SpaceData.TIER[tier]["bosses"]:
@@ -285,6 +316,22 @@ func _screen() -> void:
 	_check(run.sim.chief().pos.x > x0 + 30.0, "Held läuft nicht dem Finger nach")
 	run._touch(0, at, false)
 	_check(run.hud.stick == Vector2.INF and run.hud.pull == Vector2.ZERO, "Loslassen hält nicht an")
+	# Tempo: die Uhr läuft in echten Sekunden, ×2 verdoppelt sie, ×3 nur mit dem Shop-Angebot
+	_check(is_equal_approx(Engine.time_scale, 1.0), "Weltraumschlacht läuft gebremst (%s)" % Engine.time_scale)
+	var knopf: Vector2 = SpaceHud.TEMPO.get_center() * run.hud.s + run.hud.off
+	var laps := []
+	var tools := Save.dev_tools
+	Save.dev_tools = false   # die Testwerkzeuge schalten x3 immer frei
+	for k in 2:
+		var from := run.sim.t
+		for i in 30:
+			await get_tree().process_frame
+		laps.append(run.sim.t - from)
+		run._touch(0, knopf, true)
+		run._touch(0, knopf, false)
+	_check(absf(laps[0] - 0.5) < 0.05 and absf(laps[1] - 1.0) < 0.08, "Tempo stimmt nicht: %s Sekunden in einer halben" % [laps])
+	_check(run.tempo == 1 and run.hud.tempo == 1, "x3 ohne Shop-Angebot")
+	Save.dev_tools = tools
 	# Pause hält alles an
 	run.pause()
 	var t0 := run.sim.t

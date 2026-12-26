@@ -15,6 +15,7 @@ const ENTRIES := [
 		["arenen", "Drei Arenen", "Neonring, Frostkrater und Lavaschmiede.", ""],
 		["bild", "Elf Helden", "Wer Fünkchen, Bello, Lilli, Nerd, Biker, Mister Smoking oder Jaspa freigeschaltet hat, wählt sie auch hier. Jeder hat einen eigenen Angriff und eigene Karten.", "res://ui/heroes2d/fuenkchen.png"],
 		["bild", "Kometen-Liga", "Sammle Kometen und steige von Bronze bis Legende auf. Deine Heldenstufen zählen dort nicht, alle starten gleich.", "res://ui/liga/liga_gold.webp"],
+		["text", "Doppeltes Tempo", "Oben links neben der Pause schaltest du auf x2 um.", ""],
 		["bild", "Zwei Läufe am Tag frei", "Danach kostet ein Lauf Kampfzellen. Du findest die Weltraumschlacht unter „Spielmodi“.", "res://ui/icons/cells.webp"],
 	]],
 	["Angepasst", Color("#7fd3ff"), "rgb(6, 38, 60)", [

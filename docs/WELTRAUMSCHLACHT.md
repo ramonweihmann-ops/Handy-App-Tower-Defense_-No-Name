@@ -113,4 +113,4 @@ Prüfung der Regeln, aller Helden, aller Bosse und eines ganzen Laufs: `--raumch
 
 ## Offen
 
-- Test auf dem Handy: Lenkgefühl, Tempo auf schwachen Geräten, Schwierigkeit der Bosse.
+- Test auf dem Handy: Lenkgefühl im echten Tempo (bis 1.0.7-test2 lief der Modus mit der Bremse des Abenteuers, 0,68), Tempo auf schwachen Geräten, Schwierigkeit der Bosse.

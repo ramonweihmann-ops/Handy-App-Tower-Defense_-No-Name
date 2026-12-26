@@ -100,10 +100,9 @@ func boss_region() -> Rect2:
 	return Rect2(_cell * 3, 0, _cell * 2, _cell * 2)
 
 
-## Wo das Maul im Bild gerade ist, vom Standpunkt des Helden aus (Feldeinheiten; at = Stelle am Modell, unit = Feldeinheiten je Einheit)
-func mouth(id: String, at: Vector3, unit: float) -> Vector2:
-	var r: SpaceRunner = runners[id]
-	var p := at.rotated(Vector3.UP, r.rotation.y)
+## Wo das Maul im Bild gerade ist, vom Standpunkt des Helden aus (Feldeinheiten; unit = Feldeinheiten je Einheit des Modells)
+func mouth(id: String, unit: float) -> Vector2:
+	var p: Vector3 = (runners[id] as SpaceRunner).mouth()
 	var a := deg_to_rad(TILT_DEG)
 	return Vector2(p.x, p.z * sin(a) - p.y * cos(a)) * unit
 

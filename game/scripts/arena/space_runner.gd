@@ -44,11 +44,26 @@ var _shot := 9.0
 var pace := 1.0
 var _small := 1.0
 var _mean := {}
-## Bewegung im Stand und beim Angriff; flies = schwebt ohne Beine (Fünkchen); _nod = Kopfnicken beim Bellen
+## Bewegung im Stand und beim Angriff; _nod = Kopfnicken beim Bellen
 var _rest := "Shoot"
 var _act := "Shoot"
-var flies := false
 var _nod := 0.0
+## Vierbeiner (Fünkchen): Pfoten mit eigenen Gelenken (tools/heroes/fuenkchen_beine.py), Kopf und Rumpf
+var _paws: Array = []      # je Bein: paw, thigh, rest (Pfote), hip (Hüfte), off (Takt)
+var _head := -1
+var _tail := {}
+var _body := -1
+var _body_at := Vector3.ZERO
+var _mine_at := Vector3.INF
+
+## Trab: Weg einer Pfote am Boden, Anteil des Schritts am Boden, Höhe beim Vorschwingen; das Maul am Modell
+const TROT := {"FL": 0.0, "HR": 0.95, "FR": 0.5, "HL": 0.45}
+const PAW_WAY := 0.46
+const PAW_DUTY := 0.42
+const PAW_LIFT := 0.17
+## Schwanz in der Arena aufgestellt (Drehung je Glied), sonst ragt der Kristall aus dem Bildausschnitt
+const TAIL := {"Tail3": 0.34, "Tail4": 0.38, "Tail5": 0.38}
+const MOUTH := Vector3(0, 1.24, 0.70)
 
 ## Pistole vor der Brust statt am ausgestreckten Arm neben dem Körper: Lage der Hand (Einheiten des Modells)
 const GUN := {"agent": Vector3(-0.07, 0.98, 0.36)}
@@ -81,11 +96,24 @@ func setup(id_: String, path: String, hero := true) -> void:
 		_rest = "Idle"
 	if _an.has_animation("Idle"):
 		_an.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
-	if _bone("mixamorig_LeftFoot") < 0:
-		flies = true
+	if _sk.find_bone("Paw.FL") >= 0:
 		_rest = "Idle"
-		_y0 += 0.35
 		_an.play("Idle")
+		_an.seek(0.0, true)
+		# im Trab gehen die Pfoten über Kreuz zusammen, die hinteren setzen einen Hauch später auf
+		for k in TROT:
+			var paw := _sk.find_bone("Paw." + k)
+			var thigh := _sk.find_bone("Thigh." + k)
+			_paws.append({"paw": paw, "thigh": thigh, "rest": _sk.get_bone_global_rest(paw).origin,
+				"hip": _sk.get_bone_global_rest(thigh).origin, "off": TROT[k]})
+		_head = _sk.find_bone("Head")
+		_body = _sk.find_bone("Body")
+		_body_at = _sk.get_bone_pose_position(_body)
+		for k in TAIL:
+			_tail[_sk.find_bone(k)] = TAIL[k]
+		_model.position.z = 0.15
+		for k in [_head, _body] + _tail.keys():
+			_base[k] = _sk.get_bone_pose_rotation(k)
 		return
 	_an.play(_rest)
 	_an.seek(0.0, true)
@@ -144,7 +172,7 @@ func move(dt: float, way: Vector2, aim := Vector2.ZERO) -> void:
 	var way_yaw := atan2(way.x, way.y)
 	if aim != Vector2.ZERO:
 		want = atan2(aim.x, aim.y)
-		if walks and not flies and _hero:
+		if walks and _hero:
 			# Hüfte so nah an der Laufrichtung wie möglich, aber nie weiter vom Ziel weg, als der Oberkörper sich drehen darf
 			var to := angle_difference(way_yaw, want)
 			_back = absf(to) > (1.35 if _back else 1.8)
@@ -163,17 +191,8 @@ func move(dt: float, way: Vector2, aim := Vector2.ZERO) -> void:
 		_phase = fposmod(_phase + far / (stride() * _short()), 1.0)
 	_shot += dt
 	_nod = maxf(0.0, _nod - dt * 5.0)
-	if flies:
-		# schaut im Flug ganz zum Ziel und neigt sich in Flugrichtung
-		if _shot > 0.45 and _an.current_animation != "Idle":
-			_an.play("Idle", 0.15)
-		_an.advance(dt * (0.6 if _an.current_animation == "Idle" else 1.0))
-		_model.position.y = _y0
-		_model.rotation.x = 0.22 * _w * cos(_dir)
-		_model.rotation.z = -0.22 * _w * sin(_dir)
-		return
 	if _shot > 0.4 and _an.current_animation != _rest:
-		_an.play(_rest)
+		_an.play(_rest, 0.0 if _paws.is_empty() else 0.15)
 	if _rest == "Idle":
 		_an.advance(dt)
 	elif _shot > 0.4:
@@ -184,7 +203,10 @@ func move(dt: float, way: Vector2, aim := Vector2.ZERO) -> void:
 	if aim != Vector2.ZERO:
 		tw = clampf(angle_difference(yaw, atan2(aim.x, aim.y)), -TWIST, TWIST)
 	_twist = lerpf(_twist, tw, 1.0 - exp(-dt * TURN_AIM))
-	_pose()
+	if _paws.is_empty():
+		_pose()
+	else:
+		_trot()
 
 
 ## Im Moment des Angriffs schaut die Figur schon fast ganz zum Ziel, damit nichts aus dem Rücken kommt
@@ -254,6 +276,8 @@ func clip(dt: float, far: float) -> void:
 
 ## Weg je Doppelschritt
 func stride() -> float:
+	if not _paws.is_empty():
+		return PAW_WAY / PAW_DUTY
 	return (FRONT + BACK) * _leg / DUTY
 
 
@@ -279,6 +303,70 @@ func _pose() -> void:
 	_turn(_spine, Basis(Vector3.UP, _twist + sway) * Basis(Vector3.RIGHT, 0.16 * e * cos(_dir) + 0.45 * sin(PI * _nod)))
 	for b in _base:
 		_mine[b] = _sk.get_bone_pose_rotation(b)
+
+
+## Vierbeiner im Trab: Die Pfoten am Boden wandern genau so schnell nach hinten, wie die Figur vorankommt, der Oberschenkel
+## zeigt immer zur Pfote, der Rumpf federt zweimal je Schritt und der Kopf schaut zum Ziel
+func _trot() -> void:
+	for b in _base:
+		if _mine.has(b) and _sk.get_bone_pose_rotation(b).is_equal_approx(_mine[b]):
+			_sk.set_bone_pose_rotation(b, _base[b])
+	if _sk.get_bone_pose_position(_body).is_equal_approx(_mine_at):
+		_sk.set_bone_pose_position(_body, _body_at)
+	var e := smoothstep(0.0, 1.0, _w)
+	var bob := (0.035 * cos(TAU * 2.0 * (_phase - PAW_DUTY * 0.5)) - 0.02) * -e
+	_sk.set_bone_pose_position(_body, _sk.get_bone_pose_position(_body) + Vector3(0, bob, 0))
+	_turn(_body, Basis(Vector3.BACK, 0.05 * e * sin(TAU * _phase)) * Basis(Vector3.RIGHT, 0.05 * e * cos(_dir)))
+	_turn(_head, Basis(Vector3.UP, _twist) * Basis(Vector3.RIGHT, 0.04 * e * cos(TAU * 2.0 * _phase)))
+	for b in _tail:
+		_turn(b, Basis(Vector3.RIGHT, _tail[b]) * Basis(Vector3.UP, 0.07 * e * sin(TAU * _phase - b * 0.8)))
+	for leg in _paws:
+		var p := fposmod(_phase + float(leg["off"]), 1.0)
+		var z := 0.0
+		var y := 0.0
+		var pitch := 0.0
+		if p < PAW_DUTY:
+			var k := p / PAW_DUTY
+			z = lerpf(0.5, -0.5, k)
+			pitch = 0.45 * smoothstep(0.6, 1.0, k)
+		else:
+			var k := (p - PAW_DUTY) / (1.0 - PAW_DUTY)
+			z = lerpf(-0.5, 0.5, smoothstep(0.0, 1.0, k)) - 0.08 * sin(TAU * k)
+			y = PAW_LIFT * sin(PI * pow(k, 0.85))
+			pitch = lerpf(0.45, 0.0, smoothstep(0.2, 0.9, k)) + 0.35 * sin(PI * k)
+		pitch *= cos(_dir) * e
+		z *= PAW_WAY * _short() * e
+		y = y * e + maxf(0.0, sin(maxf(0.0, pitch))) * 0.16
+		var at: Vector3 = leg["rest"] + Vector3(z * sin(_dir), y, z * cos(_dir))
+		var root := _sk.get_bone_global_pose(_sk.get_bone_parent(leg["paw"]))
+		var local := root.affine_inverse() * Transform3D(Basis(Vector3.RIGHT, pitch), at)
+		_sk.set_bone_pose_position(leg["paw"], local.origin)
+		_sk.set_bone_pose_rotation(leg["paw"], local.basis.get_rotation_quaternion())
+		_sk.reset_bone_pose(leg["thigh"])
+		var hip := _sk.get_bone_global_pose(leg["thigh"])
+		var from: Vector3 = hip.basis.orthonormalized() * ((leg["rest"] as Vector3) - (leg["hip"] as Vector3))
+		_turn(leg["thigh"], Basis(Quaternion(from.normalized(), (at - hip.origin).normalized())))
+	for b in _base:
+		_mine[b] = _sk.get_bone_pose_rotation(b)
+	_mine_at = _sk.get_bone_pose_position(_body)
+
+
+## Wo das Maul gerade ist (Einheiten des Modells, mitgedreht), damit der Flammenatem genau dort beginnt
+func mouth() -> Vector3:
+	var p := MOUTH
+	if _head >= 0:
+		p = _sk.get_bone_global_pose(_head) * (_sk.get_bone_global_rest(_head).affine_inverse() * MOUTH)
+	return (p + _model.position).rotated(Vector3.UP, yaw)
+
+
+## Fußpunkte in Einheiten des Modells, ohne Drehung des Körpers (für tests/space_check.gd)
+func feet() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for l in _legs:
+		out.append(_at(l["foot"]) + _model.position)
+	for l in _paws:
+		out.append(_at(l["paw"]) + _model.position)
+	return out
 
 
 ## Die Hand mit der Pistole vor die Brust führen; der Rückstoß aus der Schussbewegung bleibt erhalten
