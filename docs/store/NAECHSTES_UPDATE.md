@@ -11,6 +11,9 @@
   andere Helden oder Karten als eben. Auch im Mehrspieler, in Überleben und bei den Karten der Weltraumschlacht. Sobald
   Werbung eingeschaltet ist: im Abenteuer und in der Challenge zusätzlich bis zu zwei Videos je Kampf.
   Textvorschlag: „Neu: Neu mischen! Passen dir Starthelden oder Karten nicht, tauschst du sie einmal je Kampf aus.“
+- Challenge: „Mittel“ ab Planet 3 etwas leichter (es war schwerer als gedacht), „Schwer“ auf den Planeten 3, 4 und 13
+  leichter und auf Planet 9 etwas härter.
+  Textvorschlag: „Angepasst: Die mittleren Kisten der Challenge sind fairer.“
 - Repariert: Im Kartenfenster lief bei langen Heldennamen „Plätze 0/3“ in den Namen hinein.
 
 ## Nicht erwähnt

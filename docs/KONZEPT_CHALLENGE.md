@@ -72,6 +72,12 @@ Das sind berechnete Quoten über alle 16 Planeten. Der letzte Kontrolllauf (576 
 Werten für schwer: Highpayer gewannen dort 58 %, deshalb ist schwer auf acht Planeten danach um 6 bis 24 % angehoben worden.
 Mit Helden, die 60 Level weiter sind, gewannen Nichtzahler 63 von 66 Kämpfen auf mittel und schwer.
 
+**Nachgestellt am 27.12.2026:** Eine Nachmessung mit 512 Kämpfen auf allen 16 Planeten ergab für mittel nur 34 % (Nichtzahler)
+statt der berechneten 46 %; schwer lag mit 41 % (Highpayer) richtig. Seitdem ist das Gegnerleben auf mittel ab Planet 3 um 2 bis
+18 % niedriger, auf schwer bei Planet 3, 4 und 13 um 9 bis 15 % niedriger und bei Planet 9 um 10 % höher. Gegenprobe mit 320 Kämpfen: mittel
+46 % (118/256), die vier geänderten schweren Kisten 45 % (29/64). Planet 6, 10 und 12 sind auf mittel eher hart (25 bis 31 %).
+„Neu mischen“ macht die Challenge nicht messbar leichter.
+
 - Kein Rückenwind in der Challenge; er gehört zum Abenteuer, damit dort niemand feststeckt.
 - Alle spielen nach denselben sichtbaren Regeln. Das Spiel macht nichts heimlich schwerer für Nichtzahler
   (siehe `docs/TRUHENMODUS.md`, Abschnitt 3: Store-Regeln und EU-Recht).
