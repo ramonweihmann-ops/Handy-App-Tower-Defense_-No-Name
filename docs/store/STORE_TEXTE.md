@@ -69,6 +69,6 @@ Andere Fassungen zur Auswahl:
 - **„Keine Werbung“** stimmt. „Werbefrei“ und „Werbefrei Plus“ sind seit 09.12. aus dem Shop genommen (Mockup und
   Spiel). Der Satz in der Beschreibung muss weg, sobald freiwillige Belohnungs-Videos kommen. Die
   Prime-Karte nennt seit 23.12. ihre echten Vorteile: +50 % Gold & Heldenkarten, 4 statt 3 Karten zur Wahl, keine Werbung.
-- **Weltraumschlacht und Challenge** stehen seit 26.12.2026 im Text. Erst in die Konsole übernehmen, wenn 1.0.7
-  freigegeben ist (die Weltraumschlacht gibt es vorher nicht).
+- **Weltraumschlacht und Challenge** stehen seit 26.12.2026 im Text. 1.0.7 ist seit 27.12.2026 freigegeben, der Text
+  kann in die Konsole.
 - Kategorie: **Spiele → Strategie** (Tower Defense). Tags z. B. Tower Defense, Casual, Science-Fiction.

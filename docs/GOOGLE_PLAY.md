@@ -70,6 +70,9 @@ ins Leere). Inhalt: `{"code": <Versionscode des Bundles>, "name": "1.0.x", "note
 - **Update 1.0.6 im Alpha-Test verfügbar seit 23.12.2026** (Code 513658, Stand der Pilot-Version 0.10.72): Challenge,
   fünf besondere Monster, neue Balance mit Kraftfeldern ab Level 31, Plasma-Anzeige, Zielmarkierung, Prime-Bonus,
   Fenster „Alles eingesammelt!“. Ohne Werbung. `play.json` eingetragen.
+- **Update 1.0.7 im Alpha-Test verfügbar seit 27.12.2026** (Code 518066, Stand der Pilot-Version 0.10.73):
+  Weltraumschlacht mit elf Helden, neun Bossen, Kometen-Liga, Giftpfeilschütze und Kometling; Bilder bis zum
+  Bildschirmrand, neuer Zurückpfeil, Logo für Überleben. Ohne Werbung. `play.json` eingetragen.
 
 ## Offen
 
