@@ -445,6 +445,14 @@ func _screen() -> void:
 				joins += 1
 			else:
 				cards += 1
+				if cards == 1:
+					# einmal frei neu mischen, danach ohne Video verbraucht
+					var old := w.cards.duplicate()
+					w.mix_button.pressed.emit()
+					_check(w.cards.size() == 3 and w.cards.all(func(c: Dictionary) -> bool: return not old.any(func(o: Dictionary) -> bool: return o["key"] == c["key"] and o["hero"] == c["hero"])), "Neu mischen zeigt dieselben Karten")
+					_check(w.mix_button.mode == "leer", "mehr als einmal frei gemischt")
+				elif cards == 2:
+					_check(w.mix_button.mode == "leer", "freies Mischen kommt im selben Lauf wieder")
 			w.picked.emit(w.cards[0])
 			continue
 		if run.sim.over:

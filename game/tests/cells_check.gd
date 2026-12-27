@@ -163,6 +163,23 @@ func _offer() -> void:
 	_check(again.parse(cfg.encode_to_text()) == OK, "Spielstand nicht lesbar")
 	Save.data = again.get_value("spiel", "data")
 	_check(Save.start_offer() == first, "Neustart der App lost neu")
+	# „Neu mischen“: drei andere Helden, bleibt auch nach Zurück so; das freie Mischen kommt erst mit dem nächsten Kampf wieder
+	var second := Save.start_offer_next(1)
+	_check(second.size() == 3 and second.all(func(id: String) -> bool: return not first.has(id)), "Neu mischen zeigt wieder dieselben Helden: %s" % [second])
+	_check(Save.start_offer() == second and int(Save.data["pick_mixed"]) == 1, "Neu mischen bleibt nicht stehen")
+	Save.start_offer_used()
+	_check(int(Save.data["pick_mixed"]) == 0, "freies Mischen kommt nach dem Kampfstart nicht wieder")
+	# vier Helden in der Aufstellung: der eine andere ist sicher dabei
+	Save.data["squad"] = Array(team.slice(0, 4))
+	var four := Save.start_offer()
+	var rest: Array = Save.squad().filter(func(id: String) -> bool: return not four.has(id))
+	_check(rest.size() == 1 and Save.start_offer_next(1).has(rest[0]), "bei vier Helden fehlt der vierte nach dem Mischen")
+	Save.start_offer_used()
+	# Regeln: einmal frei, ohne Werbung danach nichts mehr
+	var r := Reroll.new(true)
+	_check(r.mode() == "frei", "erstes Mischen nicht frei")
+	r.used = 1
+	_check(r.mode() == ("video" if Ads.on else "leer"), "nach dem freien Mischen falscher Knopf: " + r.mode())
 	# Kleine Aufstellung: nur so viele Karten wie Helden
 	Save.data["squad"] = [first[1]]
 	_check(Save.start_offer() == [first[1]], "Aufstellung mit einem Helden: falsches Angebot")

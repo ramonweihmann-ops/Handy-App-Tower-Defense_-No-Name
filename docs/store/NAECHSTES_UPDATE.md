@@ -7,6 +7,10 @@
 - Heldenauswahl beim Kampfstart: Die drei angebotenen Helden bleiben gleich, bis ein Kampf wirklich beginnt. Wer
   zurück ins Menü geht, bekommt die Energie wieder, aber keine neuen Helden.
   Textvorschlag: „Angepasst: Gehst du in der Heldenauswahl zurück ins Menü, warten dieselben Helden auf dich.“
+- Neu mischen: Knopf bei den Starthelden und in jeder Kartenwahl, einmal je Kampf frei (für beides zusammen). Es kommen
+  andere Helden oder Karten als eben. Auch im Mehrspieler, in Überleben und bei den Karten der Weltraumschlacht. Sobald
+  Werbung eingeschaltet ist: im Abenteuer und in der Challenge zusätzlich bis zu zwei Videos je Kampf.
+  Textvorschlag: „Neu: Neu mischen! Passen dir Starthelden oder Karten nicht, tauschst du sie einmal je Kampf aus.“
 - Repariert: Im Kartenfenster lief bei langen Heldennamen „Plätze 0/3“ in den Namen hinein.
 
 ## Nicht erwähnt

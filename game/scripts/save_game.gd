@@ -80,6 +80,8 @@ func default_data() -> Dictionary:
 		"squad": [],
 		# Ausgeloste Reihenfolge der Helden für die nächste Heldenauswahl (start_offer); leer = beim nächsten Start neu losen
 		"pick_order": [],
+		# So oft wurde für den nächsten Kampf schon neu gemischt (Reroll.used); bleibt wie die Reihenfolge stehen
+		"pick_mixed": 0,
 		"ammo_up": {},
 		"quality": "hoch",
 		"sound": true,
@@ -695,8 +697,20 @@ func start_offer(count := 3) -> Array:
 	return order.filter(func(id: String) -> bool: return team.has(id)).slice(0, count)
 
 
-## Der Kampf hat begonnen: Die nächste Heldenauswahl wird neu ausgelost
+## „Neu mischen“ (Reroll) in der Heldenauswahl: Die gezeigten Helden rücken ans Ende der Reihenfolge, die nächsten
+## stehen vorn. used = so oft wurde für diesen Kampf jetzt gemischt; das bleibt auch bei „Zurück zum Menü“ stehen.
+func start_offer_next(used: int) -> Array:
+	var shown := start_offer()
+	var order: Array = data["pick_order"]
+	data["pick_order"] = order.filter(func(id: String) -> bool: return not shown.has(id)) + shown
+	data["pick_mixed"] = used
+	save_game()
+	return start_offer()
+
+
+## Der Kampf hat begonnen: Die nächste Heldenauswahl wird neu ausgelost, und das freie Mischen ist wieder da
 func start_offer_used() -> void:
+	data["pick_mixed"] = 0
 	data["pick_order"] = []
 	save_game()
 

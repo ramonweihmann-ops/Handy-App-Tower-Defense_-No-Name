@@ -20,6 +20,7 @@ Freiwillige Videos bleiben für alle, auch nach einem Kauf, und setzen den Zähl
 | Belohnung verdoppeln (Sieg) | 5× am Tag, mit Prime ohne Video |
 | Energie zurück (Niederlage) und Energie auffüllen | zusammen 3× am Tag, je +5 Energie |
 | Talent ohne Stern | 3× am Tag |
+| Neu mischen (Starthelden oder Karten) | einmal je Kampf frei, danach höchstens 2 Videos je Kampf; nur Abenteuer und Challenge. Mehrspieler, Überleben und Weltraumschlacht: nur das freie (Rangliste, Liga). Abgebrochenes Video: nichts verbraucht. Ohne Werbung oder ohne beantwortete Altersfrage: nur das freie. Code: `game/scripts/reroll.gd` |
 | Gratis-Heldenkarte im Shop | 1× am Tag; solange keine Werbung eingebaut ist, gibt es die Karte ohne Video |
 
 Geschenkte Käufe der Testphase schalten die Pflichtwerbung ebenfalls ab, aber nur solange `MetaData.GIFT_PHASE` gilt.

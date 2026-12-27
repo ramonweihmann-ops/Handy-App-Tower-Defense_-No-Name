@@ -170,6 +170,11 @@ static func first_pick() -> bool:
 	return not (t is Dictionary and bool(t.get("picked", false)))
 
 
+## Vor dem ersten Sieg im geführten Einstieg: kein „Neu mischen“ (dort steht die Sprechblase, ein Knopf weniger)
+static func first_fight() -> bool:
+	return enabled and not Save.test_mode and _wins() == 0
+
+
 static func _wins() -> int:
 	return (Save.data.get("won_levels", []) as Array).size()
 

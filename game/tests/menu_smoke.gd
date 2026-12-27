@@ -577,6 +577,7 @@ func _run() -> bool:
 			print("SMOKE starthelden bleiben: ", same, " ", offer)
 			if not same or offer.is_empty():
 				print("SMOKE FEHLER: Rein und raus lost neue Starthelden oder kostet Energie")
+			_check_mix(main, save, e0)
 			print("SMOKE level gestartet, zustand ", main.state, " energie ", save.energy())
 		11:
 			# Heldenauswahl nach dem Mockup: Box, Karten je angebotenem Held, Antippen wählt
@@ -922,3 +923,53 @@ func _offered(main: Node) -> Array:
 			if c is HeroPickBoard:
 				return c.options
 	return []
+
+
+## „Neu mischen“ über die Knöpfe: Starthelden einmal frei, danach ohne Werbung verbraucht, auch nach Zurück und in den Karten
+func _check_mix(main: Node, save: Node, e0: int) -> void:
+	var bad: Array = []
+	var a := _offered(main)
+	_picker(main).mix_button.pressed.emit()
+	var b := _offered(main)
+	# so viele neue Helden, wie die Aufstellung außer den gezeigten noch hat
+	var fresh := b.filter(func(id: String) -> bool: return not a.has(id)).size()
+	if b.size() != a.size() or fresh != mini(3, save.squad().size() - 3) or fresh == 0 or _picker(main).mix_button.mode != "leer":
+		bad.append("Helden nicht neu: %s -> %s" % [a, b])
+	_picker(main).mix_button.pressed.emit()
+	main._on_pick_back()
+	if save.energy() != e0:
+		bad.append("Energie fehlt")
+	main.start_level(1, false)
+	if _offered(main) != b or _picker(main).mix_button.mode != "leer":
+		bad.append("nach Zurück ist das Mischen wieder frei")
+	main._on_hero_picked(b[0])
+	main.pending_levelups = 1
+	main._open_card_pick()
+	if (main._screen as CardPick).mix_button.mode != "leer":
+		bad.append("Karten trotz verbrauchtem Mischen frei")
+	# neuer Kampf: wieder frei, diesmal bei den Karten; keine der gezeigten kommt noch einmal
+	main.start_level(1, false)
+	main._on_hero_picked(_offered(main)[0])
+	for i in 40:
+		main.mix.used = 0
+		main.state = "battle"
+		main.pending_levelups = 1
+		main._open_card_pick()
+		var w := main._screen as CardPick
+		var old: Array = main._keys(w.cards)
+		w.mix_button.pressed.emit()
+		var new: Array = main._keys(w.cards)
+		if new.size() != old.size() or new.any(func(k: String) -> bool: return old.has(k)) or w.mix_button.mode != "leer" or main._screen != w:
+			bad.append("Karten nicht neu: %s -> %s" % [old, new])
+			break
+	main.start_level(1, false)
+	print("SMOKE neu mischen: ", "ok" if bad.is_empty() else "FEHLER")
+	for x in bad:
+		print("SMOKE FEHLER: Neu mischen: ", x)
+
+
+func _picker(main: Node) -> HeroPickBoard:
+	for c in main._screen.get_children():
+		if c is HeroPickBoard:
+			return c
+	return null

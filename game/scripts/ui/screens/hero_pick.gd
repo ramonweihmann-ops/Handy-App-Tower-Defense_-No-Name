@@ -9,6 +9,8 @@ extends MockView
 signal picked(id: String)
 ## „Zurück zum Menü“ unter der Box: versehentlich gestartet (main gibt Energie bzw. Kampfzellen zurück)
 signal back
+## „Neu mischen“ neben „Zurück zum Menü“ (main lost aus und öffnet die Auswahl neu)
+signal reroll
 
 ## Karten im Mockup (Punkte): Box links 12, oben 222; Karten 112 × 274, 5 Abstand, oben 325.
 ## GROW: Box und Karten sind um diese Höhe nach oben größer als im Mockup, damit unter dem Namen das
@@ -28,8 +30,18 @@ var options: Array = []
 var _hint_text := ""
 ## Im geführten Einstieg (erste Heldenauswahl) aus: dort steht die Sprechblase an dieser Stelle
 var show_back := true
+## Knopf „Neu mischen“; null = keiner (geführter Einstieg, Aufstellung mit höchstens drei Helden)
+var mix: Reroll
+var mix_button: RerollButton
+## Gerade läuft ein Video: nichts antippbar
+var locked := false
+## Frisch gemischt: die Karten blättern sich wie bei der Kartenwahl auf
+var dealt := false
 ## Knopf unter der Box (Punkte): Box endet bei 640, die Kampfleiste beginnt bei 690
 const BACK_RECT := Rect2(100, 650, 190, 34)
+## Beide Knöpfe nebeneinander (Mockup „Neu mischen“)
+const BACK_LEFT := Rect2(16, 649, 162, 36)
+const REROLL_RECT := Rect2(188, 647, 186, 40)
 
 
 func _init(ids: Array) -> void:
@@ -55,10 +67,30 @@ func _ready() -> void:
 		card.board = self
 		card.hero_id = str(options[i])
 		place_at(card, Rect2(195.0 - total * 0.5 + i * (CARD_W + CARD_GAP), CARD_TOP, CARD_W, CARD_H), true)
+		if dealt:
+			_deal(card, i)
 	if show_back:
 		var b := BackButton.new()
 		b.board = self
-		place_at(b, BACK_RECT, true)
+		place_at(b, BACK_LEFT if mix else BACK_RECT, true)
+	if mix:
+		mix_button = RerollButton.new()
+		mix_button.bind(mix)
+		mix_button.pressed.connect(func() -> void:
+			if not locked:
+				mix.press(mix_button, self, reroll.emit))
+		place_at(mix_button, REROLL_RECT, true)
+
+
+## Karte schnell aufblättern, eine nach der anderen, jede mit einem „Fluff“
+func _deal(card: Card, i: int) -> void:
+	card.scale.x = 0.02
+	var tw := create_tween()
+	tw.tween_interval(i * CardPick.DEAL_DELAY)
+	tw.tween_callback(func() -> void:
+		card.pivot_offset = card.size * 0.5
+		Sfx.play("flip", 0.05))
+	tw.tween_property(card, "scale:x", 1.0, CardPick.DEAL_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Box um GROW nach oben verlängern: Überschriften rücken hoch, ein schlichter Streifen der Box (ohne Rand-
@@ -97,13 +129,13 @@ class BackButton:
 		elif _pressed:
 			_pressed = false
 			scale = Vector2.ONE
-			if Rect2(Vector2.ZERO, size).has_point(e.position):
+			if Rect2(Vector2.ZERO, size).has_point(e.position) and not board.locked:
 				Sfx.play("click")
 				board.back.emit()
 		accept_event()
 
 	func _draw() -> void:
-		var k := size.x / BACK_RECT.size.x
+		var k := size.x / (BACK_LEFT if board.mix else BACK_RECT).size.x
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color("#241c58")
 		sb.set_corner_radius_all(roundi(17 * k))
@@ -115,7 +147,7 @@ class BackButton:
 		sb.anti_aliasing = true
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var f := MockFonts.font("Fredoka", 700)
-		var fs := maxi(1, roundi(15 * k))
+		var fs := maxi(1, roundi((14 if board.mix else 15) * k))
 		var tw := f.get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var arrow := 12.0 * k
 		var x0 := (size.x - tw - arrow) * 0.5
@@ -155,7 +187,7 @@ class Card:
 		elif _pressed:
 			_pressed = false
 			scale = Vector2.ONE
-			if Rect2(Vector2.ZERO, size).has_point(e.position):
+			if Rect2(Vector2.ZERO, size).has_point(e.position) and not board.locked:
 				Sfx.play("click")
 				board.picked.emit(hero_id)
 		accept_event()

@@ -404,8 +404,9 @@ func _near(at: Vector2, r: float, n := 1, without: Array[Mob] = []) -> Array[Mob
 
 # --- Karten -------------------------------------------------------------------------------------
 
-## Drei zufällige Karten: {hero, key, lvl, cat}; hero leer = für die ganze Gruppe
-func roll_cards() -> Array:
+## Drei zufällige Karten: {hero, key, lvl, cat}; hero leer = für die ganze Gruppe. avoid = die eben gezeigten Karten
+## („Neu mischen“): Sie kommen nur wieder dran, wenn es nicht genug andere gibt.
+func roll_cards(avoid: Array = []) -> Array:
 	var pool: Array = []
 	for h in team:
 		var own: Dictionary = SpaceData.HEROES[h.id]["cards"]
@@ -419,8 +420,16 @@ func roll_cards() -> Array:
 	for k in SpaceData.MOVE:
 		if hp < max_hp * 0.7 if k == "heil" else int(move[k]) < int(SpaceData.MOVE[k][1]):
 			pool.append([0.75, {"hero": "", "key": k, "lvl": 0 if k == "heil" else int(move[k]), "cat": "lauf"}])
+	var seen: Array = []
+	if not avoid.is_empty():
+		var known := func(p: Array) -> bool: return avoid.any(func(a: Dictionary) -> bool: return a["hero"] == p[1]["hero"] and a["key"] == p[1]["key"])
+		seen = pool.filter(known)
+		pool = pool.filter(func(p: Array) -> bool: return not known.call(p))
 	var out: Array = []
-	while out.size() < 3 and not pool.is_empty():
+	while out.size() < 3 and not (pool.is_empty() and seen.is_empty()):
+		if pool.is_empty():
+			pool = seen
+			seen = []
 		var sum := 0.0
 		for p in pool:
 			sum += float(p[0])

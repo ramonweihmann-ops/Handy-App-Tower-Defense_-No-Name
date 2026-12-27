@@ -23,6 +23,7 @@ func _ready() -> void:
 	_rules()
 	await _forced()
 	await _videos()
+	await _mix()
 	await _age()
 	await _google()
 	Ads.Placeholder.offline = false
@@ -122,6 +123,49 @@ func _finish_video() -> void:
 		await _wait(AdWindow.SECS + 0.3)
 		w.close()
 		await get_tree().process_frame
+
+
+## „Neu mischen“ in der Kartenwahl: erst frei, dann zwei Videos, dazwischen ist nichts antippbar; der Kampf ist angehalten
+func _mix() -> void:
+	_fresh()
+	Save.data["won_levels"] = ["N1"]
+	main.start_level(1, false)
+	main._on_hero_picked("dusty")
+	main.pending_levelups = 1
+	main._open_card_pick()
+	var w := main._screen as CardPick
+	_check(w != null and w.mix_button.mode == "frei", "Mischen nicht frei")
+	if w == null:
+		return
+	w.mix_button.pressed.emit()
+	_check(w.mix_button.mode == "video" and w.mix_button.left == 2, "nach dem freien Mischen kein Video-Knopf")
+	# ohne Netz: nichts verbraucht, Karten bleiben
+	var held: Array = main._keys(w.cards)
+	Ads.Placeholder.offline = true
+	w.mix_button.pressed.emit()
+	Ads.Placeholder.offline = false
+	_check(main.mix.used == 1 and w.mix_button._miss and not w.locked and main._keys(w.cards) == held, "Video ohne Netz verbraucht etwas")
+	for i in 2:
+		held = main._keys(w.cards)
+		w.mix_button.pressed.emit()
+		_check(w.locked and get_tree().paused and main._keys(w.cards) == held, "während des Videos nicht gesperrt")
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = true
+		tap.position = w.off + CardPick.OK_RECT.get_center() * w.s
+		w._gui_input(tap)
+		_check(main._screen == w, "Karte lässt sich während des Videos nehmen")
+		await _finish_video()
+		_check(main.mix.used == 2 + i and not w.locked and main._keys(w.cards) != held, "Video %d mischt nicht" % (i + 1))
+	_check(w.mix_button.mode == "leer", "mehr als zwei Videos je Kampf")
+	# Mehrspieler, Überleben und Weltraumschlacht: nur das freie Mischen
+	_check(Reroll.new(false, 1).mode() == "leer", "Video trotz Rangliste")
+	# ohne beantwortete Altersfrage keine Videos im Kampf
+	_fresh("")
+	_check(Reroll.new(true, 1).mode() == "leer", "Altersfrage mitten im Kampf")
+	get_tree().paused = false
+	main.show_menu()
+	await get_tree().process_frame
 
 
 ## Freiwillige Videos: Energie im Fenster „Energie“, Talent ohne Stern, Energie zurück nach der Niederlage

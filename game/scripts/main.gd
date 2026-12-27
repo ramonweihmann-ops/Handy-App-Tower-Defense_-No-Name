@@ -114,6 +114,10 @@ var _event_foes := 0
 var _pick_shot := ""
 ## Stand vor dem Bezahlen des laufenden Kampfstarts (Save.pay_snapshot), für „Zurück zum Menü“ in der Heldenauswahl
 var _pay_undo: Dictionary = {}
+## „Neu mischen“ in diesem Kampf, für Starthelden und Karten zusammen
+var mix := Reroll.new()
+## Labor (--mischen=N): so oft mischt die Automatik je Kampf neu, wenn keine gute Karte dabei ist
+var _mix_test := 0
 var _card_shot := ""
 var _tailwind_test := -1   # Labor: --rueckenwind=N spielt mit N Stufen Rückenwind (0–4)
 var _tail_note := ""       # Rückenwind-Hinweis, der beim Start von Welle 1 erscheint
@@ -632,6 +636,8 @@ func _parse_args() -> void:
 		elif arg.begins_with("--cardshot="):
 			# Prüfbild der Kartenwahl beim Aufleveln: --cardshot=bild.png,plasma|mix (mit --autotest --level=N)
 			_card_shot = arg.get_slice("=", 1)
+		elif arg.begins_with("--mischen="):
+			_mix_test = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--pickshot="):
 			_pick_shot = arg.get_slice("=", 1)
 		elif arg.begins_with("--testkarte="):
@@ -1813,6 +1819,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	else:
 		# Bleibt gleich, bis ein Kampf beginnt: Rein und raus bringt keine neuen Starthelden
 		options = Save.start_offer()
+	mix = Reroll.new(not mp and not survival, 0 if _autotest else int(Save.data.get("pick_mixed", 0)))
 	if _pick_shot != "":
 		# Prüfbild der Heldenauswahl: --pickshot=pfad.png[,held1,held2,held3]
 		var parts := _pick_shot.split(",")
@@ -1831,7 +1838,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	_show_hero_picker(options)
 
 
-func _show_hero_picker(options: Array) -> void:
+func _show_hero_picker(options: Array, dealt := false) -> void:
 	# Heldenauswahl nach dem freigegebenen Mockup (screens/hero_pick.gd); der Kampf bleibt dahinter sichtbar
 	var s := _full_screen()
 	s.add_child(UiKit.dim(0.2))
@@ -1839,6 +1846,10 @@ func _show_hero_picker(options: Array) -> void:
 	board.picked.connect(_on_hero_picked)
 	board.back.connect(_on_pick_back)
 	board.show_back = not Tutorial.first_pick()
+	board.dealt = dealt
+	if not Tutorial.first_fight() and Save.squad().size() > options.size():
+		board.mix = mix
+		board.reroll.connect(func() -> void: _show_hero_picker(Save.start_offer_next(mix.used), true))
 	s.add_child(board)
 	_set_screen(s)
 
@@ -1963,6 +1974,7 @@ func _show_card_shot() -> void:
 	state = "cards"
 	get_tree().paused = true
 	var pick := CardPick.new(cards, 3, parts.has("extra"))   # „extra“: als Zusatzkarte
+	pick.mix = mix
 	_set_screen(pick)
 	if parts.size() > 2 and parts[2].is_valid_int():
 		pick.select(int(parts[2]))   # dritte Angabe: gewählte Karte
@@ -1983,11 +1995,17 @@ func _open_card_pick() -> void:
 	state = "cards"
 	get_tree().paused = true
 	if _autotest:
+		while mix.used < _mix_test and _auto_best(cards) < AUTO_MIX_BELOW and _other_cards(cards):
+			mix.used += 1
+			cards = _roll_cards(cards.size(), _keys(cards))
 		_on_card_picked(_auto_choose(cards))
 		return
 	# keine Fanfare: die Karten blättern sich mit je einem „Fluff“ auf (CardPick, Wunsch 15.12.2026)
 	var pick := CardPick.new(cards, _card_wave, pending_levelups <= _extra_cards)
 	pick.picked.connect(_on_card_picked)
+	if not Tutorial.first_fight() and _other_cards(cards):
+		pick.mix = mix
+		pick.reroll.connect(func() -> void: pick.deal_new(_roll_cards(pick.cards.size(), _keys(pick.cards))))
 	_set_screen(pick)
 
 
@@ -1995,31 +2013,42 @@ func _open_card_pick() -> void:
 func _auto_choose(cards: Array) -> Dictionary:
 	var best: Dictionary = cards[0]
 	var best_score := -1.0
-	var starving := battle.ammo_wait_ratio() > 0.25
 	for c in cards:
-		var score := 3.0
-		var key: String = c["key"]
-		if c["kind"] == "add_hero":
-			score = 10.0 if battle.heroes.size() < 3 else 6.0
-		elif c["kind"] == "machine":
-			score = 7.0 if starving else 3.5
-		elif c["kind"] == "station":
-			score = 9.0 if battle.fence_hp < battle.fence_max * 0.5 else 1.0
-		elif c["kind"] == "symbiosis":
-			score = 8.0
-		elif key.ends_with(":ult"):
-			score = 6.5 if int(c["stars"]) == 0 else 4.0
-		elif key.ends_with(":damage") or key.ends_with(":special"):
-			score = 5.0
-		elif key.ends_with(":rate"):
-			score = 4.0
-		if CardRules.has("meister") and c["kind"] == "hero" and not key.ends_with(":ult") and int(c["stars"]) == CardRules.MEISTER_LEVEL - 1:
-			score += 1.5   # Meisterfähigkeit fertig machen
-		score += randf()
+		var score := _auto_score(c) + randf()
 		if score > best_score:
 			best_score = score
 			best = c
 	return best
+
+
+## Mischt die Automatik (--mischen=N), dann nur, wenn die beste Karte weniger wert ist als das
+const AUTO_MIX_BELOW := 6.0
+
+
+func _auto_best(cards: Array) -> float:
+	return cards.map(_auto_score).max()
+
+
+func _auto_score(c: Dictionary) -> float:
+	var score := 3.0
+	var key: String = c["key"]
+	if c["kind"] == "add_hero":
+		score = 10.0 if battle.heroes.size() < 3 else 6.0
+	elif c["kind"] == "machine":
+		score = 7.0 if battle.ammo_wait_ratio() > 0.25 else 3.5
+	elif c["kind"] == "station":
+		score = 9.0 if battle.fence_hp < battle.fence_max * 0.5 else 1.0
+	elif c["kind"] == "symbiosis":
+		score = 8.0
+	elif key.ends_with(":ult"):
+		score = 6.5 if int(c["stars"]) == 0 else 4.0
+	elif key.ends_with(":damage") or key.ends_with(":special"):
+		score = 5.0
+	elif key.ends_with(":rate"):
+		score = 4.0
+	if CardRules.has("meister") and c["kind"] == "hero" and not key.ends_with(":ult") and int(c["stars"]) == CardRules.MEISTER_LEVEL - 1:
+		score += 1.5   # Meisterfähigkeit fertig machen
+	return score
 
 
 func _on_card_picked(card: Dictionary) -> void:
@@ -2037,7 +2066,8 @@ func _on_card_picked(card: Dictionary) -> void:
 		_open_card_pick.call_deferred()
 
 
-func _roll_cards(n: int) -> Array:
+## Alle Karten, die gerade kommen können
+func _card_pool() -> Array:
 	var pool: Array = []
 	var heroes_ok := not CardRules.has("held5") or _card_wave >= CardRules.HERO_FROM_WAVE \
 		or battle.mode == "mp" or battle.level < CardRules.HELD5_FROM_LEVEL
@@ -2051,10 +2081,33 @@ func _roll_cards(n: int) -> Array:
 	pool.append(_card_repair())
 	if CardRules.has("symbiose"):
 		pool.append_array(_symbiosis_cards())
-	pool = pool.filter(func(c: Dictionary) -> bool: return int(c["stars"]) < int(c["max"]) and bool(c.get("available", true)))
+	return pool.filter(func(c: Dictionary) -> bool: return int(c["stars"]) < int(c["max"]) and bool(c.get("available", true)))
+
+
+static func _keys(cards: Array) -> Array:
+	return cards.map(func(c: Dictionary) -> String: return str(c["key"]))
+
+
+## Gibt es außer den gezeigten Karten noch andere? Sonst wäre „Neu mischen“ sinnlos.
+func _other_cards(shown: Array) -> bool:
+	var keys := _keys(shown)
+	return _card_pool().any(func(c: Dictionary) -> bool: return not keys.has(str(c["key"])))
+
+
+## n Karten auslosen. avoid = Schlüssel der eben gezeigten Karten („Neu mischen“): Sie kommen nur wieder dran, wenn es
+## nicht genug andere gibt.
+func _roll_cards(n: int, avoid: Array = []) -> Array:
+	var pool := _card_pool()
+	var seen: Array = []
+	if not avoid.is_empty():
+		seen = pool.filter(func(c: Dictionary) -> bool: return avoid.has(str(c["key"])))
+		pool = pool.filter(func(c: Dictionary) -> bool: return not avoid.has(str(c["key"])))
 	var picked: Array = []
 	var has_add := false
-	while picked.size() < n and not pool.is_empty():
+	while picked.size() < n and not (pool.is_empty() and seen.is_empty()):
+		if pool.is_empty():
+			pool = seen
+			seen = []
 		var total := 0.0
 		for c in pool:
 			total += float(c["weight"])
@@ -2075,7 +2128,7 @@ func _roll_cards(n: int) -> Array:
 	# (Tutorial: Pflichtschritt beim ersten „TIPPEN!“)
 	if battle.mode != "mp" and Tutorial.ult_card_wanted() and not battle.heroes.any(func(h: Hero) -> bool: return h.ult_level() > 0) \
 			and not picked.any(func(c: Dictionary) -> bool: return str(c["key"]).ends_with(":ult")):
-		var ults: Array = pool.filter(func(c: Dictionary) -> bool: return str(c["key"]).ends_with(":ult"))
+		var ults: Array = (pool + seen).filter(func(c: Dictionary) -> bool: return str(c["key"]).ends_with(":ult"))
 		for k in range(picked.size() - 1, -1, -1):
 			if not ults.is_empty() and picked[k]["kind"] != "add_hero":
 				picked[k] = ults[0]

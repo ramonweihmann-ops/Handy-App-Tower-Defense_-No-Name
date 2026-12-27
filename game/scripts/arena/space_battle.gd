@@ -14,6 +14,7 @@ const STEP := 1.0 / 30.0
 
 var hero := "dusty"
 var tier := "mittel"
+var mix := Reroll.new()
 var sim: SpaceSim
 var field: SpaceField
 var hud: SpaceHud
@@ -166,6 +167,9 @@ func _cards() -> void:
 		sim.take_card(c)
 		Sfx.play("ping")
 		_close())
+	# Neu mischen: einmal je Lauf frei, ohne Videos, weil die Kometen-Liga zählt
+	w.mix = mix
+	w.reroll.connect(func() -> void: w.deal_new(sim.roll_cards(w.cards)))
 	_open(w)
 
 

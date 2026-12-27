@@ -7,6 +7,8 @@ extends Control
 ## Die Schriften haben keine Zeichen wie ⚡ ★ ♛ →, deshalb werden diese Symbole als Flächen gezeichnet.
 
 signal picked(card: Dictionary)
+## „Neu mischen“ unter NEHMEN: der Besitzer lost aus und ruft deal_new()
+signal reroll
 
 const W := 390.0
 const H := 844.0
@@ -39,6 +41,7 @@ const ROW_X := 24.0
 const ROW_W := 342.0
 const PANEL := Rect2(20, 361, 350, 196)
 const OK_RECT := Rect2(95, 579, 200, 50)
+const REROLL_AT := Vector2(102, 644)
 
 ## Motive je Karte: zuerst res://ui/karten/<Name>.webp (Heldenkarten: <Waffenfamilie>_<Art>, dann
 ## held_<Art>; Plasma/Schild: Schlüssel mit „_“ statt „:“), sonst diese Ersatzbilder, sonst ein Kreis mit
@@ -73,6 +76,11 @@ var head_big := "Wähle eine Karte"
 var s := 1.0
 var off := Vector2.ZERO
 var _sel := 0
+## Knopf „Neu mischen“ (vor dem Einhängen setzen); null = keiner
+var mix: Reroll
+var mix_button: RerollButton
+## Gerade läuft ein Video: nichts antippbar
+var locked := false
 var _tex := {}
 ## Aufblättern (Wunsch 15.12.2026): die Karten erscheinen schnell nacheinander, jede mit einem „Fluff“
 const DEAL_DELAY := 0.11
@@ -94,8 +102,27 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_sel = 1 if cards.size() >= 3 else 0
 	process_mode = Node.PROCESS_MODE_ALWAYS   # der Kampf ist während der Wahl angehalten
+	if mix:
+		mix_button = RerollButton.new()
+		mix_button.bind(mix)
+		mix_button.pressed.connect(func() -> void:
+			if not locked:
+				mix.press(mix_button, self, reroll.emit))
+		add_child(mix_button)
 	resized.connect(_layout)
 	_layout()
+
+
+## Neue Karten nach „Neu mischen“: wieder von vorn aufblättern. Leer = es gibt keine anderen
+func deal_new(cards_: Array) -> void:
+	if not cards_.is_empty():
+		cards = cards_
+		_sel = 1 if cards.size() >= 3 else 0
+		_age = 0.0
+		_dealt = 0
+		set_process(true)
+	mix_button.bind(mix)
+	queue_redraw()
 
 
 func _deal_end() -> float:
@@ -127,6 +154,9 @@ func _pop_transform(c: Vector2, sx: float, sy: float, dy: float) -> void:
 func _layout() -> void:
 	s = minf(size.x / W, size.y / H) if size.x > 0.0 and size.y > 0.0 else 1.0
 	off = Vector2((size.x - W * s) * 0.5, (size.y - H * s) * 0.5)
+	if mix_button:
+		mix_button.position = off + REROLL_AT * s
+		mix_button.size = RerollButton.SIZE * s
 	queue_redraw()
 
 
@@ -752,6 +782,8 @@ func _gui_input(e: InputEvent) -> void:
 		return
 	var p: Vector2 = (e.position - off) / s
 	accept_event()
+	if locked:
+		return
 	if _age < _deal_end() and shot_age < 0.0:
 		# Antippen während des Aufblätterns: gleich alles zeigen, das Antippen zählt trotzdem
 		_age = _deal_end()
