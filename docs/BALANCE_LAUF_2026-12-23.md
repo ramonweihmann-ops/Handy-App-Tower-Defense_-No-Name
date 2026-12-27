@@ -75,3 +75,16 @@ Gemessen mit etwas härteren Werten als den Endwerten. Profil-Endung `+<held>`, 
 | Bezahler mit Prime | 52 % (31/60) | 67 % (60/90) | 71 % (64/90) |
 
 Ein schwächeres Kraftfeld auf den letzten Planeten wurde geprüft und hat den Bezahlern nicht geholfen.
+
+
+## Nachtrag 27.12.2026: „Neu mischen“ ändert die Schwierigkeit nicht messbar
+
+1.482 Kämpfe im Abenteuer (26 Level von 31 bis 160, Lauf `m2`), jeweils dieselben Startbedingungen ohne, mit einmal und mit
+dreimal Mischen. Der Autopilot mischt, wenn keine gute Karte dabei ist. Alle Werte ± 6 bis 7 Punkte.
+
+| Gruppe | ohne | 1× (frei) | 3× (frei + 2 Videos) | Ziel |
+|---|---|---|---|---|
+| Nichtzahler | 50 % | 51 % | 49 % | um 50 % |
+| Bezahler mit Prime | 71 % | 69 % | 77 % | um 75 % |
+
+Deshalb bleiben die Werte im Abenteuer unverändert.
