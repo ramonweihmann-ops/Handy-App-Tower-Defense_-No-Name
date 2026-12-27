@@ -51,7 +51,7 @@ const HEROES := {
 		"sound": "launch", "cards": {"s1": ["Größere Explosion", 3, "rocket_special"], "s2": ["Splitterregen", 3, "rocket_skill1"],
 			"ult": ["Raketensalve", 3, "rocket_ult"]}},
 	"volta": {"name": "Volta", "weapon": "Blitze", "text": "Blitze springen von Monster zu Monster.",
-		"color": Color("#d58bff"), "dmg": 35.0, "iv": 0.6, "range": 280.0,
+		"color": Color("#d58bff"), "dmg": 45.0, "iv": 0.6, "range": 280.0,
 		"sound": "shot_tesla", "cards": {"s1": ["Kettenblitz", 3, "tesla_special"], "ult": ["Gewittersturm", 3, "tesla_ult"]}},
 	# Helden zum Freischalten: Angriffe in SpaceArms
 	"fuenkchen": {"name": "Fünkchen", "weapon": "Sternenatem", "text": "Feuerstoß, der alle Monster in einer Linie trifft.",
@@ -151,9 +151,9 @@ const TIERS := ["einfach", "mittel", "schwer"]
 const TIER := {
 	"einfach": {"name": "Einfach", "bosses": ["pilz", "kroete", "yeti"], "hp": 1.0, "dmg": 0.95, "n": 0.97, "boss": 2.4, "win": 20, "cap": 500,
 		"text": "Weniger und schwächere Monster. Zählt in der Liga bis Silber."},
-	"mittel": {"name": "Mittel", "bosses": ["schlund", "magma", "donner"], "hp": 1.28, "dmg": 1.27, "n": 1.12, "boss": 3.0, "win": 40, "cap": 1400,
+	"mittel": {"name": "Mittel", "bosses": ["schlund", "magma", "donner"], "hp": 1.39, "dmg": 1.38, "n": 1.12, "boss": 3.0, "win": 40, "cap": 1400,
 		"text": "So ist das Spiel gedacht. Zählt in der Liga bis Diamant."},
-	"schwer": {"name": "Schwer", "bosses": ["kristall", "schlange", "schatten"], "hp": 1.37, "dmg": 1.35, "n": 1.15, "boss": 3.0, "win": 60, "cap": 1000000000,
+	"schwer": {"name": "Schwer", "bosses": ["kristall", "schlange", "schatten"], "hp": 1.48, "dmg": 1.47, "n": 1.15, "boss": 3.0, "win": 60, "cap": 1000000000,
 		"text": "Mehr, stärkere und zähere Monster. Zählt in jeder Liga."},
 }
 ## Kometen-Liga: Wappen wie im Mehrspieler (ui/liga/liga_<id>.webp), eigene Grenzen; need = was man dort spielen muss

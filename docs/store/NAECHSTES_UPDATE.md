@@ -14,6 +14,8 @@
 - Challenge: „Mittel“ ab Planet 3 etwas leichter (es war schwerer als gedacht), „Schwer“ auf den Planeten 3, 4 und 13
   leichter und auf Planet 9 etwas härter.
   Textvorschlag: „Angepasst: Die mittleren Kisten der Challenge sind fairer.“
+- Weltraumschlacht: „Mittel“ und „Schwer“ etwas härter, Volta macht mehr Schaden.
+  Textvorschlag: „Angepasst: Mittel und Schwer sind in der Weltraumschlacht kniffliger, Volta ist stärker.“
 - Repariert: Im Kartenfenster lief bei langen Heldennamen „Plätze 0/3“ in den Namen hinein.
 
 ## Nicht erwähnt

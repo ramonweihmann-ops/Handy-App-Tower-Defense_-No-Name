@@ -86,6 +86,19 @@ zweimal. Die Prozente oben zählen ganze Läufe (Stand 26.12.2026, je Boss 36, a
 90/50/30 %; Mittel soll nach Wunsch des Nutzers schwer bleiben. Einzelne Läufe streuen, Unterschiede unter 8 Punkten
 sagen nichts. Echte Menschen spielen anders, die Testphase entscheidet.
 
+**Stand 27.12.2026 (gilt):** Die Automatik oben nimmt zufällige Karten. Mit sinnvoller Kartenwahl gewann sie viel öfter
+(Mittel 59 %, Schwer 47 % bei 0,45 s Reaktionszeit). Deshalb stiegen Mittel von Leben 1,28 / Schaden 1,27 auf 1,39 / 1,38
+und Schwer von 1,37 / 1,35 auf 1,48 / 1,47; Volta bekam Schaden 45 statt 35. Vom Nutzer freigegeben. Gemessen mit den
+eingebauten Werten, je 96 Läufe (±10):
+
+| Reaktionszeit | Mittel | Schwer |
+|---|---|---|
+| 0,45 s (normal) | 53 % | 32 % |
+| 0,25 s (sehr schnell) | 77 % | 60 % |
+
+Volta bleibt bei 0,45 s die schwächste (Mittel 25 %, Schwer 21 %, je 24 Läufe, ±17); bei 0,25 s hält sie mit. Alle Zahlen
+weiter unten und in der Boss-Tabelle stammen von vor dieser Änderung.
+
 **Mit den besonderen Monstern (26.12.2026):** Einfach 93 %, Mittel 52 % (je 108 Läufe), Schwer 28 % (144 Läufe). Dafür stieg
 Schwer von Leben 1,36 / Schaden 1,33 auf 1,37 / 1,35; mit den alten Werten und schwächeren Pfeilen waren es 41 %. Startheld:
 
@@ -139,3 +152,6 @@ Prüfung der Regeln, aller Helden, aller Bosse und eines ganzen Laufs: `--raumch
 ## Offen
 
 - Test auf dem Handy: Lenkgefühl im echten Tempo (bis 1.0.7-test2 lief der Modus mit der Bremse des Abenteuers, 0,68), Tempo auf schwachen Geräten, Schwierigkeit der Bosse.
+- Rangliste, Gleichstand und Saison mit Liga-Finale: Vorschlag vom 27.12.2026 liegt dem Nutzer vor, nichts davon ist gebaut.
+- Leitlinie des Nutzers (27.12.2026) für alle Ranglisten, auch bei Events: Langzeitspaß im Blick behalten. Spieler sollen
+  sich immer wieder beweisen müssen, und Neue müssen mithalten können oder wenigstens das Gefühl haben.
