@@ -403,8 +403,15 @@ func _draw_panel(c: Dictionary) -> void:
 	if hero_name != "":
 		var cf := _font("Nunito", 800, 12, 0.04)
 		var champ: Array = CATS["champion"]
-		var w := _symbol_label_width(champ[0], cf, 12)
-		_label_with_symbol(champ[0], champ[2], Vector2(x + w * 0.5, o.y + 88 + 8.5), 12, 0.04, champ[1], false)
+		# Mit „Plätze 2/3“ rechts daneben reicht der Platz bei langen Namen nicht: dann nur die Krone vor dem Namen
+		var word := str(champ[0])
+		var room := PANEL.end.x - 2.5 - 10.0 - x
+		if int(f["slots"]) >= 0:
+			room -= 36.0 + _font("Nunito", 800, 11).get_string_size(L.t("Plätze %d/%d") % [int(f["slots"]), CardRules.SLOTS], HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(11)).x / s
+		if _symbol_label_width(word, cf, 12) + 6 + _font("Nunito", 800, 12).get_string_size(hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12)).x / s > room:
+			word = ""
+		var w := _symbol_label_width(word, cf, 12)
+		_label_with_symbol(word, champ[2], Vector2(x + w * 0.5, o.y + 88 + 8.5), 12, 0.04, champ[1], false)
 		_text_left(_font("Nunito", 800, 12), hero_name, x + w + 6, o.y + 88, 12, TEXT)
 		if int(f["slots"]) >= 0:
 			# „Plätze 2/3“ mit drei Kästchen, rechtsbündig (Platzgrenze, CardRules „plaetze“)

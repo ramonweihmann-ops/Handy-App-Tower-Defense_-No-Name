@@ -1805,10 +1805,14 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 		battle.start()
 		plasma.active = true
 		return
-	var options: Array = Save.squad()
-	options.shuffle()
-	if options.size() > 3:
-		options.resize(3)
+	var options: Array
+	if _autotest:
+		options = Save.squad()
+		options.shuffle()
+		options = options.slice(0, 3)
+	else:
+		# Bleibt gleich, bis ein Kampf beginnt: Rein und raus bringt keine neuen Starthelden
+		options = Save.start_offer()
 	if _pick_shot != "":
 		# Prüfbild der Heldenauswahl: --pickshot=pfad.png[,held1,held2,held3]
 		var parts := _pick_shot.split(",")
@@ -1839,7 +1843,8 @@ func _show_hero_picker(options: Array) -> void:
 	_set_screen(s)
 
 
-## „Zurück zum Menü“ in der Heldenauswahl: versehentlich gestartet – Energie, Kampfzellen oder freier Lauf zurück
+## „Zurück zum Menü“ in der Heldenauswahl: versehentlich gestartet – Energie, Kampfzellen oder freier Lauf zurück.
+## Die angebotenen Helden bleiben dabei stehen (Save.start_offer), sonst könnte man kostenlos neu losen
 func _on_pick_back() -> void:
 	if state != "hero_select":
 		return
@@ -1850,6 +1855,8 @@ func _on_pick_back() -> void:
 
 func _on_hero_picked(id: String) -> void:
 	_pay_undo = {}
+	if not _autotest:
+		Save.start_offer_used()
 	_set_screen(null)
 	Tutorial.note_hero(id)
 	battle.add_hero(id)

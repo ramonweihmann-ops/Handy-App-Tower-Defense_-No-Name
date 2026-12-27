@@ -78,6 +78,8 @@ func default_data() -> Dictionary:
 		# Fünkchen ist Premium: neue Spielstände tragen das Zeichen gleich (ältere bekommen ihn beim Laden einmal gutgeschrieben)
 		"fk_premium": true,
 		"squad": [],
+		# Ausgeloste Reihenfolge der Helden für die nächste Heldenauswahl (start_offer); leer = beim nächsten Start neu losen
+		"pick_order": [],
 		"ammo_up": {},
 		"quality": "hoch",
 		"sound": true,
@@ -669,6 +671,34 @@ func squad() -> Array[String]:
 		if _neutral() or chosen.is_empty() or chosen.has(id):
 			out.append(id)
 	return out
+
+
+## Angebot der Heldenauswahl beim Kampfstart: die ersten Helden der ausgelosten Reihenfolge, die in der Aufstellung sind.
+## Die Reihenfolge bleibt gespeichert, bis ein Kampf wirklich beginnt (start_offer_used). „Zurück zum Menü“ gibt die
+## Energie zurück und zeigt danach dieselben Helden, auch in einem anderen Level oder Modus und nach einem Neustart.
+## Gemerkt wird die ganze Reihenfolge, nicht nur das Angebot: Einen Helden aus der Aufstellung nehmen und wieder
+## hineinsetzen lost also auch nicht neu.
+func start_offer(count := 3) -> Array:
+	var order: Array = data.get("pick_order", [])
+	var team := squad()
+	var before := order.size()
+	if order.is_empty():
+		order = Array(team)
+		order.shuffle()
+	else:
+		for id in team:
+			if not order.has(id):
+				order.insert(randi_range(0, order.size()), id)
+	if order.size() != before:
+		data["pick_order"] = order
+		save_game()
+	return order.filter(func(id: String) -> bool: return team.has(id)).slice(0, count)
+
+
+## Der Kampf hat begonnen: Die nächste Heldenauswahl wird neu ausgelost
+func start_offer_used() -> void:
+	data["pick_order"] = []
+	save_game()
 
 
 func in_squad(id: String) -> bool:

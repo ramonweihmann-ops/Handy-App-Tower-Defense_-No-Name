@@ -46,3 +46,10 @@ mit dem Upload-Schlüssel signiert, ohne Werbung. Schritte 1 und 2 sind erledigt
 3. Bundle hochladen (Nutzer), Versionshinweise von oben einfügen, Beschreibung aus `STORE_TEXTE.md` übernehmen.
 4. Nach der Freigabe bei Google: `docs/pilot/play.json` mit Code, `1.0.7` und dem Hinweis von oben, Eintrag in
    `docs/GOOGLE_PLAY.md`, danach diese Datei leeren.
+
+## Schon für das Update danach (nach 1.0.7, nicht im Bundle vom 26.12.2026)
+
+- Heldenauswahl beim Kampfstart: Die drei angebotenen Helden bleiben gleich, bis ein Kampf wirklich beginnt. Wer
+  zurück ins Menü geht, bekommt die Energie wieder, aber keine neuen Helden.
+  Textvorschlag: „Angepasst: Gehst du in der Heldenauswahl zurück ins Menü, warten dieselben Helden auf dich.“
+- Repariert: Im Kartenfenster lief bei langen Heldennamen „Plätze 0/3“ in den Namen hinein.

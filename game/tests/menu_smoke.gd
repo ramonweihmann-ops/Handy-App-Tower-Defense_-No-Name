@@ -562,7 +562,21 @@ func _run() -> bool:
 				m._success.queue_free()
 		10:
 			m._close_modal()
+			# Rein und raus in der Heldenauswahl: Energie zurück, aber dieselben Starthelden (Save.start_offer)
+			var e0: int = save.energy()
 			main.start_level(1, false)
+			var offer: Array = save.start_offer()
+			var same := true
+			for i in 6:
+				main._on_pick_back()
+				same = same and main.state == "menu" and save.energy() == e0
+				main.start_level(1 + i % 2, false)
+				same = same and main.state == "hero_select" and _offered(main) == offer
+			main._on_pick_back()
+			main.start_level(1, false)
+			print("SMOKE starthelden bleiben: ", same, " ", offer)
+			if not same or offer.is_empty():
+				print("SMOKE FEHLER: Rein und raus lost neue Starthelden oder kostet Energie")
 			print("SMOKE level gestartet, zustand ", main.state, " energie ", save.energy())
 		11:
 			# Heldenauswahl nach dem Mockup: Box, Karten je angebotenem Held, Antippen wählt
@@ -580,6 +594,8 @@ func _run() -> bool:
 			if pick == null or cards == 0:
 				print("SMOKE FEHLER: Heldenauswahl fehlt")
 			main._on_hero_picked("dusty")
+			if not (save.data["pick_order"] as Array).is_empty():
+				print("SMOKE FEHLER: Nach dem Kampfstart bleiben die alten Starthelden stehen")
 		200:
 			main._booster_cd[0] = 0.0
 			main._booster_cd[1] = 0.0
@@ -897,3 +913,12 @@ func _check_collected(m: MainMenu, save: Node) -> void:
 	print("SMOKE alles eingesammelt: ", cb.sums, " ok ", ok)
 	if not ok:
 		print("SMOKE FEHLER: Fenster „Alles eingesammelt!“")
+
+
+## Helden, die die offene Heldenauswahl gerade anbietet
+func _offered(main: Node) -> Array:
+	if main._screen:
+		for c in main._screen.get_children():
+			if c is HeroPickBoard:
+				return c.options
+	return []
