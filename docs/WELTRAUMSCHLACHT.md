@@ -158,5 +158,9 @@ Prüfung der Regeln, aller Helden, aller Bosse und eines ganzen Laufs: `--raumch
   Kristall −15, Galaxie −25, Legende −35 und je 300 Kometen darüber 10 mehr.
 - Monats-Event mit Rangliste: ja, aber niemals zweimal dasselbe und nicht dem klassischen Modus nachgestellt. Sechs Ideen
   liegen dem Nutzer vor (Kometenflug, Licht aus, Goldrausch, Du bist der Boss, Turmbau, Heldenkanone).
+- Mehrspieler-Rangliste (Nutzer, 27.12.2026): großer Neustart zusammen mit jedem großen Update, zum Beispiel einem Redesign
+  oder neuen Event; am Anfang etwa alle 3 Monate, später alle 6. Vorschlag im Mockup, noch nicht freigegeben: Name „Ära“, alle
+  bei null Pokalen, doppelte Saisontruhe und Abzeichen; der Saisonwechsel alle 2 Wochen bleibt.
+- Logos der Laufkarten und die Liga kommen erst ins Spiel, wenn der Nutzer alle Fenster im Mockup freigegeben hat.
 - Leitlinie des Nutzers (27.12.2026) für alle Ranglisten, auch bei Events: Langzeitspaß im Blick behalten. Spieler sollen
   sich immer wieder beweisen müssen, und Neue müssen mithalten können oder wenigstens das Gefühl haben.
