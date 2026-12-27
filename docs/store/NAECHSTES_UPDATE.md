@@ -19,6 +19,11 @@
 - Weltraumschlacht: neue Logos für Flinke Stiefel, Magnet und Reparatur; der Magnet zeigt, wie viel weiter er zieht
   (60, 120, 180 %).
   Textvorschlag: „Neu: Eigene Logos für Flinke Stiefel, Magnet und Reparatur in der Weltraumschlacht.“
+- Weltraumschlacht: Die Kometen-Liga läuft in Saisons. Rangliste gegen alle Kommandanten, alle 4 Wochen ein Liga-Finale
+  mit Belohnung, danach starten alle bei null. Ab Kristall kosten Niederlagen Kometen. Erreichte Ligen bleiben als
+  Abzeichen im Profil. Beim ersten Öffnen erklärt ein Fenster den Neustart; die Kometen der Tester gehen dabei auf null.
+  Textvorschlag: „Neu: Die Kometen-Liga hat jetzt Saisons! Steig in der Rangliste auf, hol dir alle 4 Wochen deine
+  Belohnung im Liga-Finale und sammle Abzeichen für dein Profil. Zum Start beginnen alle bei null.“
 - Repariert: Im Kartenfenster lief bei langen Heldennamen „Plätze 0/3“ in den Namen hinein.
 
 ## Nicht erwähnt

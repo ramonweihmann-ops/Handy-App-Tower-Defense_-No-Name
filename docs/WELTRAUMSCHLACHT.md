@@ -25,20 +25,35 @@ Wellen, nur Zeit. Vom Nutzer am 23. und 24.12.2026 am Mockup abgenommen. Der fr�
 | unter 2:00 | −10 | −10 | −10 |
 | zählt in der Liga | bis Silber (500) | bis Diamant (1.400) | immer |
 
-**Liga:** Bronze 0, Silber 200, Gold 500, Diamant 900, Kristall 1.400, Galaxie 2.000, Legende 2.800 Kometen. Sobald
-genug Leute spielen, Wechsel auf Wochengruppen (30 Personen, die ersten 7 steigen auf, die letzten 7 ab); dafür wird
-der Server gebraucht.
+Die Zeilen unter „Boss besiegt“ gelten bis Gold. Ab Diamant hängt eine Niederlage nur noch von der Liga ab.
+
+**Liga:** Bronze 0, Silber 200, Gold 500, Diamant 900, Kristall 1.400, Galaxie 2.000, Legende 2.800 Kometen.
+
+**Niederlage ab Diamant:** Diamant 0, Kristall −15, Galaxie −25, Legende −35 und je 300 Kometen darüber 10 mehr. Eine
+Stufe, die in der eigenen Liga nicht mehr zählt, bringt nichts und kostet nichts. Aufgeben ist eine Niederlage. Wird das
+Spiel mitten im Lauf geschlossen, zählt das ab Kristall wie Aufgeben (`Save.space_aborted`), darunter kostet es nichts.
+
+**Saison** (`scripts/space_league.gd`, freigegeben und eingebaut am 27.12.2026): 28 Tage, Saison 1 endet am 25.01.2027
+um 0 Uhr Weltzeit. Danach Liga-Finale mit der Saisontruhe des Mehrspielers nach der höchsten Liga der Saison (nur, wer
+gespielt hat), ein Abzeichen im Profil, und alle starten bei null. Spielstände von vorher werden einmal auf null
+gestellt, ihre Liga bleibt als Abzeichen „Vorsaison“.
+
+**Rangliste:** gegen alle Kommandanten, gezeigt wird die eigene Liga: Kometen, dann der bessere Sieg der Saison (höhere
+Schwierigkeit, dann kürzere Zeit), dann wer den Stand zuerst hatte. Bis zum Livegang sind die anderen 400
+Computergegner, deren Stand über die Saison ohne Zutun wächst; danach kommen die Plätze vom Server auf dem Mini-PC.
 
 ## Aufbau
 
 | Datei | Inhalt |
 |---|---|
 | `scripts/space_data.gd` | Werte, Karten, Monster, Boss, Stufen, Liga |
+| `scripts/space_league.gd` | Saison, Niederlagen je Liga, Rangliste, Computergegner |
 | `scripts/arena/space_sim.gd` | Ablauf ohne Darstellung (auch für das Labor) |
 | `scripts/arena/space_arms.gd` | Angriffe, Karten und Superfähigkeiten der sieben Helden zum Freischalten |
 | `scripts/arena/space_field.gd`, `space_figures.gd`, `space_runner.gd` | Spielfeld; Helden und Boss als 3D-Modelle mit Laufbewegung |
 | `scripts/arena/space_hud.gd`, `space_cards.gd`, `space_battle.gd` | Anzeige, Kartenfenster, Ablauf auf dem Bildschirm |
 | `scripts/ui/screens/space_board.gd`, `scripts/ui/space_result.gd` | Start, Heldenwahl, Liga, Ergebnis |
+| `scripts/ui/screens/space_season_board.gd` | Hinweis zur neuen Liga, Liga-Finale, neue Saison |
 | `tools/arena/` | Bilder der Arenen und Monster erzeugen (`figuren.sh`, `bilder.py`) |
 
 **Laufen:** Der Fuß am Boden wandert so schnell nach hinten, wie die Figur vorankommt. Der ganze Körper
@@ -147,22 +162,20 @@ Ohne das kam der Biker fast immer zum Boss und verlor dort. Wer alle elf besitzt
 in 684 Läufen quer über die Helden auf Mittel 50 %, auf Schwer 33 %.
 
 Prüfung der Regeln, aller Helden, aller Bosse und eines ganzen Laufs: `--raumcheck` (in `scripts/test.sh`). Bilder:
-`--menushot=bild.png,kampf,raum:<was>`, Boss ab Sekunde 240 mit `raum:kampf:<Arena>:<Sekunde>:<Boss>[:<Held>]`, gesperrter Held mit `raum:schloss:<Held>`.
+`--menushot=bild.png,kampf,raum:<was>`, Boss ab Sekunde 240 mit `raum:kampf:<Arena>:<Sekunde>:<Boss>[:<Held>]`, gesperrter Held mit `raum:schloss:<Held>`,
+Liga mit `raum:liga:<Kometen>:rang:<Tag der Saison>`, dazu `raum:hinweis`, `raum:finale`, `raum:saison`, `raum:abzeichen` und
+`raum:ergebnis:<Kometen vorher>:<Stufe>:<Sekunden>:<0|1>`.
 
 ## Offen
 
 - Test auf dem Handy: Lenkgefühl im echten Tempo (bis 1.0.7-test2 lief der Modus mit der Bremse des Abenteuers, 0,68), Tempo auf schwachen Geräten, Schwierigkeit der Bosse.
-- Rangliste und Saison, vom Nutzer entschieden (27.12.2026), noch nicht gebaut: Saison 4 Wochen mit Liga-Finale, danach
-  starten alle bei null. Bis zum Livegang Computergegner, danach echte Spieler über den Server auf dem Mini-PC. Vorschlag für
-  Gleichstand: besserer Sieg (Schwierigkeit, dann Zeit), danach wer zuerst dort war. Vorschlag für Niederlagen: Diamant 0,
-  Kristall −15, Galaxie −25, Legende −35 und je 300 Kometen darüber 10 mehr.
 - Monats-Event mit Rangliste: ja, aber niemals zweimal dasselbe. Die ersten sechs Ideen (Kometenflug, Licht aus, Goldrausch,
   Du bist der Boss, Turmbau, Heldenkanone) hat der Nutzer verworfen: Minispiele wirken billig.
 - Mehrspieler-Rangliste (Nutzer, 27.12.2026): großer Neustart zusammen mit jedem großen Update, zum Beispiel einem Redesign
   oder neuen Event; am Anfang etwa alle 3 Monate, später alle 6. Vorschlag im Mockup, noch nicht freigegeben: Name „Ära“, alle
   bei null Pokalen, doppelte Saisontruhe und Abzeichen; der Saisonwechsel alle 2 Wochen bleibt.
 - Logos der Laufkarten (`game/ui/karten/lauf_*.webp`, aus `Vorlage_Raw/Laufkarten_Logos_v1`) sind freigegeben und eingebaut
-  (27.12.2026), der Magnet nennt seine Reichweite in Prozent. Die Liga kommt erst nach der Freigabe im Mockup ins Spiel.
+  (27.12.2026), der Magnet nennt seine Reichweite in Prozent. Die Liga ist seit demselben Tag eingebaut.
 - Monats-Events (Nutzer, 27.12.2026): keine Minispiele. Nur auf Basis der zwei vorhandenen Spielabläufe (Helden schießen auf
   Monster in der Bahn, Weltraumschlacht), zum Beispiel andere Zeitläufe, eine neue Kartenart oder eine Planetengruppe mit
   mindestens 20 Planeten. Im Mockup zur Auswahl, noch nicht freigegeben: Expedition Nebelgürtel (20 Planeten),

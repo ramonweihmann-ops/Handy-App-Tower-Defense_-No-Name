@@ -2000,8 +2000,81 @@ func space() -> Dictionary:
 	if not s is Dictionary:
 		s = {}
 		data["space"] = s
-	s.merge({"comets": 0, "games": 0, "wins": 0, "runs": 0, "runs_date": "", "arena": "", "hero": "dusty", "tier": "einfach", "bosses": {}})
+	s.merge({"comets": 0, "games": 0, "wins": 0, "runs": 0, "runs_date": "", "arena": "", "hero": "dusty", "tier": "einfach", "bosses": {},
+		# Saison (SpaceLeague): Nummer (-1 = noch nie), Läufe, höchste Liga, bester Sieg und Zeitpunkt des jetzigen Standes;
+		# Finale zum Abholen, Abzeichen [[Saison, Liga], …], beste Liga überhaupt, offener Lauf, Hinweis „startet neu“
+		"season": -1, "season_games": 0, "season_best": 0, "win": {}, "at": 0, "finale": {}, "badges": [], "best_league": 0,
+		"open": "", "notice": false})
 	return s
+
+
+## Saisonwechsel der Kometen-Liga: Wer gespielt hat, bekommt ein Finale zum Abholen und ein Abzeichen, danach beginnt er
+## bei null. Beim ersten Mal (Spielstand von vor den Saisons) bleibt die Liga als Abzeichen „Vorsaison“ (Saison 0).
+func space_season_check(now := -1) -> void:
+	var s := space()
+	var cur := SpaceLeague.season(now if now >= 0 else _now())
+	var last := int(s["season"])
+	if cur <= last:
+		return
+	if last < 0:
+		if int(s["games"]) > 0:
+			var had := SpaceData.league(int(s["comets"]))
+			s["best_league"] = had
+			(s["badges"] as Array).append([0, had])
+			s["notice"] = true
+	elif int(s["season_games"]) > 0:
+		space_claim()   # ein altes, nie abgeholtes Finale geht nicht verloren
+		var best := maxi(int(s["season_best"]), SpaceData.league(int(s["comets"])))
+		s["finale"] = {"season": last, "league": best, "comets": int(s["comets"]), "rank": space_rank(SpaceLeague.ends(last) - 1)}
+		(s["badges"] as Array).append([last, best])
+		s["best_league"] = maxi(int(s["best_league"]), best)
+	s.merge({"season": cur, "season_games": 0, "season_best": 0, "win": {}, "at": 0, "comets": 0, "open": ""}, true)
+	save_game()
+
+
+## Belohnung des Finales abholen; leer = nichts da
+func space_claim() -> Array:
+	var s := space()
+	var f: Dictionary = s["finale"]
+	if f.is_empty():
+		return []
+	s["finale"] = {}
+	var got: Array = []
+	for r in SpaceLeague.chest(int(f["league"])):
+		got.append(grant(r))
+	save_game()
+	return got
+
+
+## Rangliste der eigenen Liga in der laufenden Saison, bester zuerst
+func space_board(now := -1) -> Array:
+	var s := space()
+	return SpaceLeague.board({"name": "DU", "hero": str(s["hero"]), "comets": int(s["comets"]), "win": s["win"], "at": int(s["at"]), "me": true},
+		now if now >= 0 else _now())
+
+
+func space_rank(now := -1) -> int:
+	for r in space_board(now):
+		if r["me"]:
+			return int(r["rank"])
+	return 1
+
+
+## Ein Lauf, der ohne Ergebnis endete (Spiel mitten im Kampf geschlossen), zählt ab Kristall als Niederlage wie „Aufgeben“.
+## Gibt die verlorenen Kometen zurück.
+func space_aborted() -> int:
+	var s := space()
+	var tier := str(s["open"])
+	if tier == "":
+		return 0
+	s["open"] = ""
+	var before := int(s["comets"])
+	if SpaceLeague.loss(before) > 0:
+		s["comets"] = SpaceData.comets_after(before, tier, 0.0, false)
+		s["at"] = _now()
+		s["season_games"] = int(s["season_games"]) + 1
+	save_game()
+	return before - int(s["comets"])
 
 
 ## Helden der Weltraumschlacht: die vier vom Anfang immer, die übrigen nur, wer sie freigeschaltet hat
@@ -2029,6 +2102,7 @@ func space_can_start() -> bool:
 ## Einen Lauf bezahlen (erst die freien des Tages, danach Kampfzellen) und Arena und Boss auslosen, nie zweimal
 ## dasselbe hintereinander. Gibt die Arena zurück, "" = nicht bezahlt.
 func space_start(hero: String, tier: String) -> String:
+	space_season_check()
 	var s := space()
 	if not test_mode:
 		if space_free_left() > 0:
@@ -2044,6 +2118,7 @@ func space_start(hero: String, tier: String) -> String:
 	s["bosses"][tier] = foes.pick_random()
 	s["hero"] = hero
 	s["tier"] = tier
+	s["open"] = "" if test_mode else tier
 	save_game()
 	return str(s["arena"])
 
@@ -2055,6 +2130,7 @@ func space_boss(tier: String) -> String:
 
 ## Ein Lauf ist zu Ende: Kometen gutschreiben. capped = die Stufe zählt bei diesem Stand nicht mehr
 func space_record(tier: String, secs: float, won: bool) -> Dictionary:
+	space_season_check()
 	var s := space()
 	var before := int(s["comets"])
 	var after := SpaceData.comets_after(before, tier, secs, won)
@@ -2062,8 +2138,16 @@ func space_record(tier: String, secs: float, won: bool) -> Dictionary:
 		s["comets"] = after
 		s["games"] = int(s["games"]) + 1
 		s["wins"] = int(s["wins"]) + int(won)
+		s["open"] = ""
+		s["season_games"] = int(s["season_games"]) + 1
+		s["season_best"] = maxi(int(s["season_best"]), SpaceData.league(after))
+		if after != before:
+			s["at"] = _now()
+		var win := {"tier": SpaceData.TIERS.find(tier), "secs": secs}
+		if won and SpaceLeague.better(win, s["win"]):
+			s["win"] = win
 		save_game()
-	return {"before": before, "comets": after, "tier": tier, "capped": after == before and SpaceData.comets_for(tier, secs, won) > 0}
+	return {"before": before, "comets": after, "tier": tier, "capped": not SpaceLeague.counts(tier, before)}
 
 
 # --- Modus Überleben (SurvivalData) ------------------------------------------------

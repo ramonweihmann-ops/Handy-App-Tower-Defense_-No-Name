@@ -1338,7 +1338,10 @@ func _process(delta: float) -> void:
 					# Weltraumschlacht fürs Bild (setzt einen Beispielstand): raum:kachel, raum:start, raum:wahl, raum:liga,
 					# raum:kampf:<Arena>:<Sekunde>[:<Boss>[:<Held>]], raum:karten, raum:held, raum:pause, raum:sieg, raum:niederlage
 					Save.data["won_levels"].append("N30")
-					Save.space()["comets"] = 185
+					# mit Liga: raum:liga:<Kometen>[:rang|ligen[:<Tag>]], raum:start:<Kometen>, raum:hinweis, raum:finale, raum:saison,
+					# raum:ergebnis:<vorher>:<Stufe>:<Sekunden>:<gewonnen 0/1>, raum:abzeichen
+					var rs := Save.space()
+					rs.merge({"comets": 185, "season": SpaceLeague.season(Save._now()), "season_games": 9, "games": 9, "win": {"tier": 2, "secs": 268.0}, "at": Save._now()}, true)
 					Save.data["won_levels"].append_array(["N1", "N2"])
 					for id in ["fuenkchen", "bello"]:   # zwei freigeschaltet, die übrigen mit Schloss
 						if not Save.data["unlocked"].has(id):
@@ -1348,7 +1351,31 @@ func _process(delta: float) -> void:
 					if rp[1] == "kachel":
 						menu.open_board("Spielmodi.dc.html")
 					elif rp[1] in ["start", "wahl", "liga"]:
+						if rp.size() > 2:
+							rs["comets"] = int(rp[2])
+							rs["tier"] = "schwer"
 						menu.open_space(rp[1])
+						if rp.size() > 3:
+							(menu._boards[-1] as SpaceBoard).tab = rp[3]
+						if rp.size() > 4:   # Rangliste an diesem Tag der Saison
+							(menu._boards[-1] as SpaceBoard)._rows = SpaceLeague.window(Save.space_board(SpaceLeague.START + int(rp[4]) * 86400))
+							(menu._boards[-1] as SpaceBoard)._rows_t = 1e9
+					elif rp[1] in ["hinweis", "finale", "saison"]:
+						rs["notice"] = rp[1] == "hinweis"
+						if rp[1] != "hinweis":
+							rs["finale"] = {"season": 1, "league": 4, "comets": 1720, "rank": 5}
+							rs["best_league"] = 4
+						menu.show_space_season()
+						if rp[1] == "saison":
+							(menu._boards[-1] as SpaceSeasonBoard).view = "saison"
+					elif rp[1] == "abzeichen":
+						rs["badges"] = [[0, 3], [1, 4], [2, 2]]
+						menu.open_profile()
+					elif rp[1] == "ergebnis":
+						rs["comets"] = int(rp[2])
+						var res := Save.space_record(rp[3], float(rp[4]), rp[5] == "1")
+						res.merge({"won": rp[5] == "1", "secs": float(rp[4]), "kills": 214, "level": 13, "boss": "Der Kristallriese", "boss_seen": true, "team": ["dusty", "iska", "brocken"]})
+						_set_screen(SpaceResult.new(res))
 					elif rp[1] == "schloss":   # Fenster zum Freischalten über der Heldenwahl: raum:schloss:<Held>
 						menu.open_space("wahl")
 						(menu._boards[-1] as SpaceBoard)._open_locked(rp[2] if rp.size() > 2 else "lilli")
@@ -1553,7 +1580,7 @@ func show_menu() -> void:
 	menu.selected_level = Save.max_level()
 	menu.refresh()
 	# „Was ist neu?“ einmal nach einem Update; sonst das Tagesangebot einmal am Tag (nie beide am selben Start)
-	if not menu.maybe_show_news():
+	if not menu.maybe_show_news() and not menu.maybe_show_space_season():
 		menu.maybe_show_daily_offer()
 	Ads.at_menu(menu)
 	if L.just_changed:

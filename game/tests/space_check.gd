@@ -14,6 +14,7 @@ func _ready() -> void:
 	Save.data = Save.default_data()
 	Save.test_mode = false
 	_rules()
+	_season()
 	_sim()
 	_owned()
 	_feet()
@@ -21,6 +22,7 @@ func _ready() -> void:
 	await _arms()
 	await _bosses()
 	await _screen()
+	await _windows()
 	print("RAUMCHECK ", "FEHLER" if failed else "ok")
 	get_tree().quit(1 if failed else 0)
 
@@ -71,7 +73,11 @@ func _rules() -> void:
 	_check(D.comets_after(4, "einfach", 60.0, false) == 0, "Kometen unter null")
 	_check(D.comets_after(490, "einfach", 290.0, true) == 500 and D.comets_after(800, "einfach", 290.0, true) == 800, "Einfach zählt über Silber hinaus")
 	_check(D.comets_after(1390, "mittel", 290.0, true) == 1400 and D.comets_after(2900, "schwer", 290.0, true) == 2960, "Grenze für Mittel oder Schwer falsch")
-	_check(D.comets_after(800, "einfach", 60.0, false) == 790, "Niederlage auf Einfach zieht oben nichts ab")
+	_check(D.comets_after(800, "einfach", 60.0, false) == 800, "Einfach kostet in Gold noch Kometen")
+	# ab Diamant zählt für die Niederlage nur noch die Liga, egal wie lange der Lauf ging
+	for e in [[600, 590], [1000, 1000], [1500, 1485], [2100, 2075], [2800, 2765], [3100, 3055], [3400, 3345]]:
+		_check(D.comets_after(e[0], "schwer", 60.0, false) == e[1], "Niederlage bei %d Kometen: %d" % [e[0], D.comets_after(e[0], "schwer", 60.0, false)])
+	_check(D.comets_after(1500, "schwer", 235.0, false) == 1485 and D.comets_after(1500, "mittel", 60.0, false) == 1500, "Niederlage in Kristall falsch")
 	var froms := [0, 200, 500, 900, 1400, 2000, 2800]
 	for i in froms.size():
 		_check(D.league(froms[i]) == i and (i == 0 or D.league(froms[i] - 1) == i - 1), "Liga ab %d falsch" % froms[i])
@@ -80,6 +86,67 @@ func _rules() -> void:
 	_check(int(rec["before"]) == 185 and int(Save.space()["comets"]) == 225 and int(Save.space()["wins"]) == 1, "Lauf falsch gewertet")
 	for id in D.LEAGUES:
 		_check(ResourceLoader.exists("res://ui/liga/liga_%s.webp" % id["id"]), "Liga-Bild fehlt: %s" % id["id"])
+
+
+## Saison der Kometen-Liga: Umstellung alter Spielstände, Rangliste mit Gleichstand, Finale, Neustart, Abzeichen
+func _season() -> void:
+	var keep: Dictionary = Save.data["space"]
+	var t1: int = SpaceLeague.START + 86400 * 10
+	_check(SpaceLeague.season(SpaceLeague.START - 5000) == 1 and SpaceLeague.season(t1) == 1 and SpaceLeague.season(SpaceLeague.ends(1)) == 2, "Saison falsch gezählt")
+	_check(SpaceLeague.left_text(t1) == "Finale in 18 Tagen" and SpaceLeague.left_text(SpaceLeague.ends(1) - 3600) == "Finale in 1 Stunde", "Zeit bis zum Finale falsch")
+	# Spielstand von vor den Saisons: Stand auf null, alte Liga als Abzeichen, einmal der Hinweis
+	Save.data["space"] = {"comets": 950, "games": 12, "wins": 5}
+	Save.space_season_check(t1)
+	var s := Save.space()
+	_check(int(s["comets"]) == 0 and s["notice"] and s["badges"] == [[0, 3]] and int(s["best_league"]) == 3 and (s["finale"] as Dictionary).is_empty(), "alter Spielstand falsch umgestellt")
+	# neuer Spieler: kein Hinweis
+	Save.data["space"] = {}
+	Save.space_season_check(t1)
+	_check(not Save.space()["notice"] and (Save.space()["badges"] as Array).is_empty(), "Hinweis für neue Spieler")
+	# Gleichstand: besserer Sieg, dann wer zuerst da war
+	var a := {"comets": 100, "win": {"tier": 2, "secs": 280.0}, "at": 50, "me": false}
+	var b := {"comets": 100, "win": {"tier": 1, "secs": 250.0}, "at": 10, "me": true}
+	_check(SpaceLeague._before(a, b) and not SpaceLeague._before(b, a), "höhere Schwierigkeit zählt nicht mehr")
+	b["win"] = {"tier": 2, "secs": 270.0}
+	_check(SpaceLeague._before(b, a), "kürzere Zeit zählt nicht mehr")
+	b["win"] = a["win"]
+	_check(SpaceLeague._before(b, a) and not SpaceLeague._before(a, b), "wer zuerst da war, steht nicht vorn")
+	# Rangliste: nur die eigene Liga, richtig sortiert, der Spieler immer im Ausschnitt
+	for day in [1, 4, 14, 27]:
+		var sizes := []
+		for c in [0, 300, 700, 1000, 1500, 2200, 2900]:
+			s = Save.space()
+			s["comets"] = c
+			var rows := Save.space_board(SpaceLeague.START + day * 86400)
+			sizes.append(rows.size())
+			var ok := true
+			for i in rows.size():
+				ok = ok and int(rows[i]["rank"]) == i + 1 and SpaceData.league(int(rows[i]["comets"])) == SpaceData.league(c)
+				ok = ok and (i == 0 or int(rows[i - 1]["comets"]) >= int(rows[i]["comets"]))
+			_check(ok, "Rangliste an Tag %d bei %d Kometen falsch" % [day, c])
+			var shown := SpaceLeague.window(rows)
+			_check(shown.size() <= 6 and shown.filter(func(e: Dictionary) -> bool: return not e.is_empty() and e["me"]).size() == 1, "Spieler fehlt im Ausschnitt")
+		print("Rangliste Tag ", day, ": Kommandanten je Liga ", sizes)
+	# Lauf, der mitten im Kampf geschlossen wurde: kostet ab Kristall wie Aufgeben, darunter nichts
+	s["comets"] = 1500
+	s["open"] = "schwer"
+	_check(Save.space_aborted() == 15 and int(s["comets"]) == 1485 and Save.space_aborted() == 0, "abgebrochener Lauf in Kristall falsch")
+	s["comets"] = 700
+	s["open"] = "schwer"
+	_check(Save.space_aborted() == 0 and int(s["comets"]) == 700, "abgebrochener Lauf in Gold kostet etwas")
+	# Finale: die höchste Liga der Saison zählt, abholen geht einmal
+	s.merge({"comets": 1385, "season_games": 20, "season_best": 4, "win": {"tier": 2, "secs": 270.0}}, true)
+	var t2: int = SpaceLeague.ends(1) + 100
+	Save.space_season_check(t2)
+	var f: Dictionary = s["finale"]
+	_check(int(f["season"]) == 1 and int(f["league"]) == 4 and int(f["comets"]) == 1385 and int(f["rank"]) >= 1, "Finale falsch: %s" % f)
+	_check(int(s["comets"]) == 0 and int(s["season_games"]) == 0 and (s["win"] as Dictionary).is_empty() and s["badges"] == [[1, 4]] and int(s["best_league"]) == 4, "Neustart der Saison falsch")
+	var gems := int(Save.data["gems"])
+	_check(Save.space_claim().size() == 3 and int(Save.data["gems"]) == gems + 55 and Save.space_claim().is_empty(), "Belohnung im Finale falsch")
+	# nicht gespielt: kein Finale, kein Abzeichen
+	Save.space_season_check(SpaceLeague.ends(2) + 100)
+	_check((s["finale"] as Dictionary).is_empty() and (s["badges"] as Array).size() == 1, "Finale ohne einen Lauf")
+	Save.data["space"] = keep
 
 
 func _sim() -> void:
@@ -485,3 +552,38 @@ func _screen() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_check(main.get("state") == "menu" and m.visible and (m._boards[-1] as SpaceBoard).view == "liga" and not get_viewport().disable_3d, "nach dem Ergebnis nicht in der Liga")
+
+
+## Hinweis, Liga-Finale und neue Saison nacheinander: jeder Knopf führt weiter, am Ende ist nichts mehr offen
+func _windows() -> void:
+	var m: MainMenu = main.menu
+	m.close_all_boards()
+	var s := Save.space()
+	s.merge({"season": SpaceLeague.season(Save._now()), "notice": true, "best_league": 4,
+		"finale": {"season": 1, "league": 4, "comets": 1385, "rank": 12}}, true)
+	m.open_space()
+	await get_tree().process_frame
+	var w := m._boards[-1] as SpaceSeasonBoard
+	_check(w != null and w.view == "hinweis" and m._boards.size() == 2, "Hinweis zur neuen Liga fehlt")
+	if w == null:
+		return
+	w._seen()
+	await get_tree().process_frame
+	w = m._boards[-1] as SpaceSeasonBoard
+	_check(w != null and w.view == "finale" and not s["notice"], "Finale kommt nicht nach dem Hinweis")
+	if w == null:
+		return
+	w._claim()
+	await get_tree().process_frame
+	_check(w.view == "saison" and (s["finale"] as Dictionary).is_empty() and is_instance_valid(m._success), "Abholen führt nicht zur neuen Saison")
+	w._close()
+	await get_tree().process_frame
+	_check(m._boards.size() == 1 and m._boards[-1] is SpaceBoard, "nach der neuen Saison bleibt ein Fenster offen")
+	# Rangliste und Ligen auf dem Bildschirm
+	var b := m._boards[-1] as SpaceBoard
+	b.view = "liga"
+	for id in ["rang", "ligen"]:
+		b.tab = id
+		for i in 3:
+			await get_tree().process_frame
+	m.close_all_boards()

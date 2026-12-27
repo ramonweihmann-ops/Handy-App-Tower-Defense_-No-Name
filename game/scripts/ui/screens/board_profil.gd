@@ -2,12 +2,17 @@ class_name ProfileBoard
 extends ComicWindow
 ## Fenster „Profil“ nach dem freigegebenen Mockup „Profil“ (Export ui_mock/profil, cfg/profil.json): Spielerbild mit dem
 ## Rahmen der Liga, Kontoname, Liga und Pokale, „Name ändern“, vier Erfolge (Mehrspieler-Kämpfe, Siege, höchste Liga,
-## Bestzeit im Überleben) und der Weg zu den Einstellungen. Der Bereich „Online“ des Mockups kommt erst mit dem
+## Bestzeit im Überleben), die Abzeichen der Kometen-Liga (freigegeben 27.12.2026) und der Weg zu den Einstellungen. Der Bereich „Online“ des Mockups kommt erst mit dem
 ## Online-Modus; der Export nimmt ihn heraus.
 
 ## Spielerbild im Mockup: Rundbild 74 Punkte, Rahmen 104 Punkte (Live-Element „av“)
 const AVATAR_D := 74.0
 const FRAME_D := 104.0
+## Abzeichen: Schnitt im Fenster zwischen Erfolgen und Einstellungen, vier je Reihe, höchstens zwei Reihen (neueste zuerst)
+const CUT := 581.0
+const BADGE_HEAD := 24.0
+const BADGE_ROW := 80.0
+const BADGES := 8
 
 
 func _init(m: MainMenu) -> void:
@@ -22,6 +27,16 @@ func _ready() -> void:
 	var liga := _icon(_liga_tex(Save.mp_league()))
 	place("liga", liga)
 	place("liga_best", _icon(_liga_tex(best_league())))
+	var got: Array = (Save.space()["badges"] as Array).duplicate()
+	if not got.is_empty():
+		got.reverse()
+		var b := Badges.new()
+		b.board = self
+		b.more = maxi(0, got.size() - BADGES)
+		b.list = got.slice(0, BADGES)
+		var h := BADGE_HEAD + BADGE_ROW * ceilf(b.list.size() / 4.0)
+		stretch(CUT, h)
+		place_at(b, Rect2(32, CUT - h * 0.5, 326, h))
 
 
 func bind() -> void:
@@ -76,3 +91,35 @@ class Avatar:
 		MpPaint.avatar(self, c, AVATAR_D * sc, hero, Color(1, 1, 1, 0), 0.1)
 		# MpPaint.frame zeichnet den Rahmen 512/326 so groß wie den übergebenen Durchmesser
 		MpPaint.frame(self, c, FRAME_D * sc * 326.0 / 512.0, Save.mp_league())
+
+
+## „DEINE ABZEICHEN“: je Saison das Wappen der höchsten Liga; Saison 0 ist die Zeit vor den Saisons
+class Badges:
+	extends Control
+	var board: ProfileBoard
+	var list: Array = []
+	var more := 0
+	var _tex: Array[Texture2D] = []   # behalten, solange das Fenster offen ist (sonst zeichnet Godot weiße Flächen)
+
+	func _ready() -> void:
+		for e in list:
+			_tex.append(load("res://ui/liga/liga_%s.webp" % SpaceData.LEAGUES[int(e[1])]["id"]))
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		resized.connect(queue_redraw)
+
+	func _line(txt: String, cx: float, y: float, w: float, pt: float) -> void:
+		var tw := minf(w, MockPaint.text_width(txt, "Nunito", 800, pt))
+		MockPaint.text(board, self, txt, Rect2(cx - tw * 0.5, y, tw, pt * 1.3), "Nunito", 800, pt, "rgb(138, 90, 42)", "")
+
+	func _draw() -> void:
+		var sc := board.s
+		var head: String = L.t("DEINE ABZEICHEN")
+		if more > 0:
+			head += L.t(" · %d weitere") % more
+		_line(head, 163.0, 2.0, 320.0, 12.0)
+		for i in list.size():
+			var cx := 40.75 + (i % 4) * 81.5
+			var y := BADGE_HEAD + (i / 4) * BADGE_ROW
+			draw_texture_rect(_tex[i], Rect2(Vector2(cx - 21.0, y) * sc, Vector2(42, 42) * sc), false)
+			_line(L.t("Weltraum"), cx, y + 43.0, 80.0, 11.0)
+			_line(L.t("Saison %d") % int(list[i][0]) if int(list[i][0]) > 0 else L.t("Vorsaison"), cx, y + 57.0, 80.0, 11.0)

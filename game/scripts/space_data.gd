@@ -166,7 +166,7 @@ const LEAGUES := [
 	{"id": "galaxie", "name": "Galaxie", "from": 2000, "need": "nur Schwer"},
 	{"id": "legende", "name": "Legende", "from": 2800, "need": "nur Schwer"},
 ]
-## Wer nicht bis zum zweiten Helden kommt, verliert so viele Kometen
+## Bis Gold: Wer nicht bis zum zweiten Helden kommt, verliert so viele Kometen. Ab Diamant gilt SpaceLeague.LOSS.
 const LOSS := -10
 
 static var _geo := {}
@@ -209,8 +209,13 @@ static func comets_for(tier: String, secs: float, won: bool) -> int:
 	return 0 if secs >= float(JOIN[0]) else LOSS
 
 
-## Neuer Stand nach einem Lauf: nie unter 0; eine leichte Stufe hebt höchstens bis zu ihrer Grenze und senkt nichts
+## Neuer Stand nach einem Lauf: nie unter 0; eine leichte Stufe hebt höchstens bis zu ihrer Grenze. Ist die erreicht,
+## bringt sie nichts und kostet nichts. Ab Diamant hängt die Niederlage nur noch von der Liga ab (SpaceLeague.loss).
 static func comets_after(before: int, tier: String, secs: float, won: bool) -> int:
+	if not SpaceLeague.counts(tier, before):
+		return before
+	if not won and SpaceLeague.loss(before) >= 0:
+		return before - SpaceLeague.loss(before)
 	var d := comets_for(tier, secs, won)
 	if d <= 0:
 		return maxi(0, before + d)

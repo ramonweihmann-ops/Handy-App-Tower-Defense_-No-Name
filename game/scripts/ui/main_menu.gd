@@ -600,9 +600,34 @@ func open_survival(view := "start") -> void:
 
 ## Weltraumschlacht: "start", "wahl" (Held und Schwierigkeit) oder "liga" (scripts/ui/screens/space_board.gd)
 func open_space(view := "start") -> void:
+	var lost := Save.space_aborted()
+	Save.space_season_check()
 	var b := SpaceBoard.new(self, view)
 	_boards.append(b)
 	add_child(b)
+	if lost > 0:
+		toast(L.t("Abgebrochener Kampf: −%d Kometen") % lost)
+	show_space_season()
+
+
+## Offenes Fenster der Kometen-Liga zeigen: Hinweis nach dem Update oder Liga-Finale (SpaceSeasonBoard)
+func show_space_season() -> bool:
+	var sp := Save.space()
+	var view := "hinweis" if bool(sp["notice"]) else ("finale" if not (sp["finale"] as Dictionary).is_empty() else "")
+	if view == "" or _boards.any(func(b: Control) -> bool: return b is SpaceSeasonBoard):
+		return false
+	var b := SpaceSeasonBoard.new(self, view)
+	_boards.append(b)
+	add_child(b)
+	return true
+
+
+## Beim Öffnen des Menüs: Saisonwechsel der Kometen-Liga prüfen und ein offenes Fenster zeigen
+func maybe_show_space_season() -> bool:
+	if not Tutorial.enabled or not _boards.is_empty() or Tutorial.active() or not Save.space_unlocked():
+		return false
+	Save.space_season_check()
+	return show_space_season()
 
 
 ## Modus Challenge: Planetenliste mit den Kisten (ChallengeBoard)
