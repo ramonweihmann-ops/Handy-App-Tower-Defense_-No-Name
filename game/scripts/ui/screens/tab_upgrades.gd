@@ -107,6 +107,9 @@ func bind() -> void:
 		tech.badge = talents and (Save.can_buy_tech() or Save.any_ammo_upgrade() or Save.any_booster_upgrade())
 		tal.badge = not talents and Save.can_draw_talent()
 	if talents:
+		if Ads.on:
+			set_text("3/3", "%d/%d" % [AdRules.left("talent"), AdRules.PER_DAY["talent"]])
+			button("draw_ad").modulate.a = 1.0 if AdRules.left("talent") > 0 else 0.6
 		var one := button("draw_star")
 		if one:
 			one.modulate.a = 1.0 if Save.can_draw_talent() else 0.6
@@ -145,6 +148,9 @@ func handle(b: Dictionary) -> bool:
 			_draw_talents(5)
 			return true
 		"draw_ad":
+			if Ads.on:
+				_draw_by_video()
+				return true
 			menu.info("Talent für Werbung", "In der Testphase gibt es keine Werbung. Talente gibt es hier für Sterne – Sterne bekommst du für gewonnene Level.", "stars")
 			return true
 	if label == "Sterne kaufen":
@@ -414,8 +420,30 @@ func _draw_talents(n: int) -> void:
 	var before := {}
 	for id in MetaData.TALENTS.keys():
 		before[id] = Save.talent_level(id)
-	var got: Array[String] = Save.draw_talents(n)
-	if got.is_empty():
+	_show_talents(before, Save.draw_talents(n))
+
+
+## Ein Talent für ein freiwilliges Video, ohne Stern (3× am Tag)
+func _draw_by_video() -> void:
+	if AdRules.left("talent") <= 0:
+		menu.toast("Morgen gibt es wieder Talente für ein Video.")
+		return
+	if MetaData.TALENTS.keys().all(func(id: String) -> bool: return Save.talent_level(id) >= MetaData.TALENT_MAX):
+		menu.toast("Alle Talente sind schon auf Stufe %d." % MetaData.TALENT_MAX)
+		return
+	Ads.video(func(ok: bool) -> void:
+		if not ok:
+			menu.toast("Gerade ist kein Video da. Versuch es später noch einmal.")
+			return
+		var before := {}
+		for id in MetaData.TALENTS.keys():
+			before[id] = Save.talent_level(id)
+		AdRules.use("talent")
+		_show_talents(before, [Save.draw_talent(true)]))
+
+
+func _show_talents(before: Dictionary, got: Array[String]) -> void:
+	if got.is_empty() or got[0] == "":
 		return
 	var shown: Array = []
 	for id in got:

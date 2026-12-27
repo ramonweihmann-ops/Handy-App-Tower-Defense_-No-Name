@@ -105,6 +105,7 @@ func _run() -> bool:
 			save.base()["01"]["stock"] = 30.0
 			bt.collect_all()
 			print("SMOKE lager eingesammelt: ", save.gold() - g0, " noch bereit ", bt.ready_buildings().size())
+			_check_collected(m, save)
 		2:
 			# Handybreite nachstellen (720 Pixel), damit nichts über den Rand ragt
 			m._frame.offset_left = -360.0
@@ -530,6 +531,28 @@ func _run() -> bool:
 			shop.show_page("truhen")
 			shop._free_chest()
 			var chest_ok: bool = not save.daily_ready("shop_chest_date")
+			# Knöpfe der langen Seite wirklich drücken: Seite und Rahmen zählen getrennt (Meldung 23.12.2026: 39,99 €,
+			# Gratis-Heldenkarte und „i“ der Goldtruhe führten zu „Truhen“)
+			var press_ok := true
+			for pair in [["aufladen", "#paket5"], ["angebote", "#tages0"], ["truhen", "Truhen-Chancen-Gold.dc.html"]]:
+				shop.show_page(pair[0])
+				save.shop_daily()["bought"][0] = false
+				var had: int = save.gift_count("paket5")
+				var open_before: int = m._boards.size()
+				shop._page_view.button_pressed.emit(shop._page_view.button(pair[1]).info)
+				var did: bool = {"#paket5": save.gift_count("paket5") == had + 1, "#tages0": bool(save.shop_daily()["bought"][0]),
+					"Truhen-Chancen-Gold.dc.html": m._boards.size() == open_before + 1}[pair[1]]
+				if shop.page != pair[0] or not did:
+					press_ok = false
+					print("SMOKE FEHLER: Shop-Knopf ", pair[1], " auf ", pair[0], " landet auf ", shop.page, ", ausgeführt: ", did)
+			for b in m._boards.duplicate():
+				m.close_board(b)
+			for word in ["TRUHEN", "AUFLADEN", "ANGEBOTE"]:
+				shop.button_pressed.emit(shop._tab_button(word).info)
+				if shop.page != str(word).to_lower():
+					press_ok = false
+					print("SMOKE FEHLER: Shop-Reiter ", word, " zeigt ", shop.page)
+			print("SMOKE shop-knöpfe: ", press_ok)
 			print("SMOKE shop: gratis-gold ", free_ok, " gold für edelsteine ", paid_ok, " scrollen ", scroll_ok,
 				" tagesangebot ", daily_ok, " gratis-truhe ", chest_ok, " seite ", shop._page_view != null)
 			if not (free_ok and paid_ok and scroll_ok and daily_ok and chest_ok):
@@ -539,7 +562,22 @@ func _run() -> bool:
 				m._success.queue_free()
 		10:
 			m._close_modal()
+			# Rein und raus in der Heldenauswahl: Energie zurück, aber dieselben Starthelden (Save.start_offer)
+			var e0: int = save.energy()
 			main.start_level(1, false)
+			var offer: Array = save.start_offer()
+			var same := true
+			for i in 6:
+				main._on_pick_back()
+				same = same and main.state == "menu" and save.energy() == e0
+				main.start_level(1 + i % 2, false)
+				same = same and main.state == "hero_select" and _offered(main) == offer
+			main._on_pick_back()
+			main.start_level(1, false)
+			print("SMOKE starthelden bleiben: ", same, " ", offer)
+			if not same or offer.is_empty():
+				print("SMOKE FEHLER: Rein und raus lost neue Starthelden oder kostet Energie")
+			_check_mix(main, save, e0)
 			print("SMOKE level gestartet, zustand ", main.state, " energie ", save.energy())
 		11:
 			# Heldenauswahl nach dem Mockup: Box, Karten je angebotenem Held, Antippen wählt
@@ -557,6 +595,8 @@ func _run() -> bool:
 			if pick == null or cards == 0:
 				print("SMOKE FEHLER: Heldenauswahl fehlt")
 			main._on_hero_picked("dusty")
+			if not (save.data["pick_order"] as Array).is_empty():
+				print("SMOKE FEHLER: Nach dem Kampfstart bleiben die alten Starthelden stehen")
 		200:
 			main._booster_cd[0] = 0.0
 			main._booster_cd[1] = 0.0
@@ -721,6 +761,31 @@ func _check_dev_tools(m: MainMenu) -> void:
 	if up._last_check != last:
 		bad.append("Updater fragt in der Play-Ausgabe ab")
 	up.enabled = true
+	# Hinweis auf eine neue Version: erscheint im Menü, eine ältere Antwort blendet ihn nicht aus, und wer aus dem
+	# Hintergrund ins Menü zurückkommt, bekommt eine frische Abfrage
+	var had := up.latest
+	var code_was := up.current_code
+	up.current_code = 100
+	up.latest = {}
+	up.store = true
+	m._banner.visible = false
+	up._found({"code": 100, "name": "1.0.6"})
+	if m._banner.visible:
+		bad.append("Update-Hinweis ohne neue Version")
+	up._found({"code": 200, "name": "1.0.7"})
+	up._found({"code": 100, "name": "1.0.6"})
+	if not m._banner.visible or not up.has_update() or not m._banner_label.text.contains("1.0.7"):
+		bad.append("Update-Hinweis fehlt oder wird von einer älteren Antwort verdrängt")
+	up.latest = {}
+	up._last_check = -1000.0
+	m.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	if up._last_check < 0.0:
+		bad.append("Keine Abfrage nach neuer Version beim Zurückkehren ins Menü")
+	up._check_req.cancel_request()
+	m._banner.visible = false
+	up.store = false
+	up.latest = had
+	up.current_code = code_was
 	Save.dev_tools = was
 	Save.no_write = nw
 	print("SMOKE testwerkzeuge versteckt, versteckter Schalter, Play-Ausgabe ohne Updater: fehler ", bad)
@@ -805,3 +870,106 @@ func _check_close_buttons(m: MainMenu) -> void:
 		while m._boards.size() > nb:
 			m.close_board(m._boards[-1])
 	print("SMOKE schließen geprüft: ", n, " fenster, fehler ", bad)
+
+
+## Fenster „Alles eingesammelt!“ (CollectBoard): Summen je Sorte stimmen, passt auch mit fast allen Erzeugern und allen fünf Sorten auf den
+## Bildschirm, Doppeltipp schließt es nicht, Tipp daneben schließt es
+func _check_collected(m: MainMenu, save: Node) -> void:
+	var cb := m._boards[-1] as CollectBoard if not m._boards.is_empty() else null
+	if cb == null or cb.got != [["01", "gold", 30]] or cb.sums != [["gold", 30]]:
+		print("SMOKE FEHLER: Fenster „Alles eingesammelt!“ fehlt oder zeigt falsche Mengen")
+		return
+	m.close_all_boards()
+	for d in BaseData.BUILDINGS:
+		if d["kind"] == "prod":
+			save.base()[d["id"]] = {"level": 3, "stock": 1.0e6, "time": Time.get_unix_time_from_system()}
+	var all := (m._mock as BaseTab).ready_buildings()
+	var before := {"gold": save.gold(), "gems": save.gems(), "stars": save.stars(), "energy": save.energy()}
+	(m._mock as BaseTab).collect_all()
+	cb = m._boards[-1] as CollectBoard
+	var now := {"gold": save.gold(), "gems": save.gems(), "stars": save.stars(), "energy": save.energy()}
+	var ok := all.size() >= 7 and cb.got.size() == all.size() and cb.sums.size() == 5
+	for x in cb.sums:
+		if now.has(x[0]) and int(now[x[0]]) - int(before[x[0]]) != int(x[1]):
+			ok = false
+	cb.t = 99.0
+	for i in cb.sums.size():
+		ok = ok and cb.shown(i) == int(cb.sums[i][1])
+	for g in cb.got:
+		ok = ok and ResourceLoader.exists("res://ui/base/bild_%s.webp" % g[0]) and CollectBoard.NAMES.has(g[1])
+	ok = ok and Rect2(0, 0, MockView.W, MockView.H).grow(-8.0).encloses(cb._win)
+	var tap := func() -> void:
+		for down in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = down
+			ev.position = cb.off + Vector2(195, cb._win.position.y * 0.4) * cb.s
+			cb._gui_input(ev)
+	cb.t = 0.1
+	tap.call()
+	ok = ok and not cb._closed
+	cb.t = 1.0
+	tap.call()
+	ok = ok and cb._closed and m._boards.is_empty()
+	print("SMOKE alles eingesammelt: ", cb.sums, " ok ", ok)
+	if not ok:
+		print("SMOKE FEHLER: Fenster „Alles eingesammelt!“")
+
+
+## Helden, die die offene Heldenauswahl gerade anbietet
+func _offered(main: Node) -> Array:
+	if main._screen:
+		for c in main._screen.get_children():
+			if c is HeroPickBoard:
+				return c.options
+	return []
+
+
+## „Neu mischen“ über die Knöpfe: Starthelden einmal frei, danach ohne Werbung verbraucht, auch nach Zurück und in den Karten
+func _check_mix(main: Node, save: Node, e0: int) -> void:
+	var bad: Array = []
+	var a := _offered(main)
+	_picker(main).mix_button.pressed.emit()
+	var b := _offered(main)
+	# so viele neue Helden, wie die Aufstellung außer den gezeigten noch hat
+	var fresh := b.filter(func(id: String) -> bool: return not a.has(id)).size()
+	if b.size() != a.size() or fresh != mini(3, save.squad().size() - 3) or fresh == 0 or _picker(main).mix_button.mode != "leer":
+		bad.append("Helden nicht neu: %s -> %s" % [a, b])
+	_picker(main).mix_button.pressed.emit()
+	main._on_pick_back()
+	if save.energy() != e0:
+		bad.append("Energie fehlt")
+	main.start_level(1, false)
+	if _offered(main) != b or _picker(main).mix_button.mode != "leer":
+		bad.append("nach Zurück ist das Mischen wieder frei")
+	main._on_hero_picked(b[0])
+	main.pending_levelups = 1
+	main._open_card_pick()
+	if (main._screen as CardPick).mix_button.mode != "leer":
+		bad.append("Karten trotz verbrauchtem Mischen frei")
+	# neuer Kampf: wieder frei, diesmal bei den Karten; keine der gezeigten kommt noch einmal
+	main.start_level(1, false)
+	main._on_hero_picked(_offered(main)[0])
+	for i in 40:
+		main.mix.used = 0
+		main.state = "battle"
+		main.pending_levelups = 1
+		main._open_card_pick()
+		var w := main._screen as CardPick
+		var old: Array = main._keys(w.cards)
+		w.mix_button.pressed.emit()
+		var new: Array = main._keys(w.cards)
+		if new.size() != old.size() or new.any(func(k: String) -> bool: return old.has(k)) or w.mix_button.mode != "leer" or main._screen != w:
+			bad.append("Karten nicht neu: %s -> %s" % [old, new])
+			break
+	main.start_level(1, false)
+	print("SMOKE neu mischen: ", "ok" if bad.is_empty() else "FEHLER")
+	for x in bad:
+		print("SMOKE FEHLER: Neu mischen: ", x)
+
+
+func _picker(main: Node) -> HeroPickBoard:
+	for c in main._screen.get_children():
+		if c is HeroPickBoard:
+			return c
+	return null

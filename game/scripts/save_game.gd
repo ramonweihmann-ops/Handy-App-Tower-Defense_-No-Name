@@ -78,6 +78,10 @@ func default_data() -> Dictionary:
 		# Fünkchen ist Premium: neue Spielstände tragen das Zeichen gleich (ältere bekommen ihn beim Laden einmal gutgeschrieben)
 		"fk_premium": true,
 		"squad": [],
+		# Ausgeloste Reihenfolge der Helden für die nächste Heldenauswahl (start_offer); leer = beim nächsten Start neu losen
+		"pick_order": [],
+		# So oft wurde für den nächsten Kampf schon neu gemischt (Reroll.used); bleibt wie die Reihenfolge stehen
+		"pick_mixed": 0,
 		"ammo_up": {},
 		"quality": "hoch",
 		"sound": true,
@@ -671,6 +675,46 @@ func squad() -> Array[String]:
 	return out
 
 
+## Angebot der Heldenauswahl beim Kampfstart: die ersten Helden der ausgelosten Reihenfolge, die in der Aufstellung sind.
+## Die Reihenfolge bleibt gespeichert, bis ein Kampf wirklich beginnt (start_offer_used). „Zurück zum Menü“ gibt die
+## Energie zurück und zeigt danach dieselben Helden, auch in einem anderen Level oder Modus und nach einem Neustart.
+## Gemerkt wird die ganze Reihenfolge, nicht nur das Angebot: Einen Helden aus der Aufstellung nehmen und wieder
+## hineinsetzen lost also auch nicht neu.
+func start_offer(count := 3) -> Array:
+	var order: Array = data.get("pick_order", [])
+	var team := squad()
+	var before := order.size()
+	if order.is_empty():
+		order = Array(team)
+		order.shuffle()
+	else:
+		for id in team:
+			if not order.has(id):
+				order.insert(randi_range(0, order.size()), id)
+	if order.size() != before:
+		data["pick_order"] = order
+		save_game()
+	return order.filter(func(id: String) -> bool: return team.has(id)).slice(0, count)
+
+
+## „Neu mischen“ (Reroll) in der Heldenauswahl: Die gezeigten Helden rücken ans Ende der Reihenfolge, die nächsten
+## stehen vorn. used = so oft wurde für diesen Kampf jetzt gemischt; das bleibt auch bei „Zurück zum Menü“ stehen.
+func start_offer_next(used: int) -> Array:
+	var shown := start_offer()
+	var order: Array = data["pick_order"]
+	data["pick_order"] = order.filter(func(id: String) -> bool: return not shown.has(id)) + shown
+	data["pick_mixed"] = used
+	save_game()
+	return start_offer()
+
+
+## Der Kampf hat begonnen: Die nächste Heldenauswahl wird neu ausgelost, und das freie Mischen ist wieder da
+func start_offer_used() -> void:
+	data["pick_mixed"] = 0
+	data["pick_order"] = []
+	save_game()
+
+
 func in_squad(id: String) -> bool:
 	return squad().has(id)
 
@@ -1099,12 +1143,12 @@ func talent_level(id: String) -> int:
 
 
 ## Zieht ein zufälliges Talent für einen Stern. Gibt die ID zurück oder "".
-func draw_talent() -> String:
+func draw_talent(free := false) -> String:
 	var pool: Array[String] = []
 	for id in MetaData.TALENTS.keys():
 		if talent_level(id) < MetaData.TALENT_MAX:
 			pool.append(id)
-	if pool.is_empty() or not spend("stars", 1):
+	if pool.is_empty() or (not free and not spend("stars", 1)):
 		return ""
 	var id: String = pool[randi() % pool.size()]
 	data["talents"][id] = talent_level(id) + 1
@@ -1570,6 +1614,7 @@ func gift_take(id: String) -> Array:
 		g["count"][id] = gift_count(id) + 1
 	g["day"][id] = today()
 	save_game()
+	AdRules.bought(str(o.get("price", "0")))
 	return items
 
 
@@ -1945,6 +1990,80 @@ func challenge_win(planet: int, tier: int) -> Dictionary:
 		fresh.append([planet + 1, ChallengeData.EASY])
 	save_game()
 	return {"first": true, "new": fresh}
+
+
+# --- Weltraumschlacht (SpaceData) ---------------------------------------------------
+
+## Stand in der Weltraumschlacht: Kometen, Läufe, freie Läufe heute, letzte Arena, zuletzt gewählter Held und Stufe
+func space() -> Dictionary:
+	var s = data.get("space")
+	if not s is Dictionary:
+		s = {}
+		data["space"] = s
+	s.merge({"comets": 0, "games": 0, "wins": 0, "runs": 0, "runs_date": "", "arena": "", "hero": "dusty", "tier": "einfach", "bosses": {}})
+	return s
+
+
+## Helden der Weltraumschlacht: die vier vom Anfang immer, die übrigen nur, wer sie freigeschaltet hat
+func space_hero(id: String) -> bool:
+	return id in SpaceData.HERO_BASE or hero_unlocked(id)
+
+
+func space_unlocked() -> bool:
+	var need := SpaceData.UNLOCK_LEVEL
+	return test_mode or data["won_levels"].has("N%d" % need) or data["won_levels"].has("S%d" % need) or max_level() > need
+
+
+## Freie Läufe, die heute noch übrig sind
+func space_free_left() -> int:
+	var s := space()
+	if str(s["runs_date"]) != today():
+		return SpaceData.FREE_RUNS
+	return maxi(0, SpaceData.FREE_RUNS - int(s["runs"]))
+
+
+func space_can_start() -> bool:
+	return space_free_left() > 0 or cells_can_pay()
+
+
+## Einen Lauf bezahlen (erst die freien des Tages, danach Kampfzellen) und Arena und Boss auslosen, nie zweimal
+## dasselbe hintereinander. Gibt die Arena zurück, "" = nicht bezahlt.
+func space_start(hero: String, tier: String) -> String:
+	var s := space()
+	if not test_mode:
+		if space_free_left() > 0:
+			if str(s["runs_date"]) != today():
+				s["runs_date"] = today()
+				s["runs"] = 0
+			s["runs"] = int(s["runs"]) + 1
+		elif not use_cells():
+			return ""
+	var pool: Array = SpaceData.ARENAS.filter(func(a: String) -> bool: return a != str(s["arena"]))
+	s["arena"] = pool.pick_random()
+	var foes: Array = (SpaceData.TIER[tier]["bosses"] as Array).filter(func(b: String) -> bool: return b != str(s["bosses"].get(tier, "")))
+	s["bosses"][tier] = foes.pick_random()
+	s["hero"] = hero
+	s["tier"] = tier
+	save_game()
+	return str(s["arena"])
+
+
+## Boss des zuletzt gestarteten Laufs auf dieser Stufe (space_start lost ihn aus)
+func space_boss(tier: String) -> String:
+	return str(space()["bosses"].get(tier, SpaceData.TIER[tier]["bosses"][0]))
+
+
+## Ein Lauf ist zu Ende: Kometen gutschreiben. capped = die Stufe zählt bei diesem Stand nicht mehr
+func space_record(tier: String, secs: float, won: bool) -> Dictionary:
+	var s := space()
+	var before := int(s["comets"])
+	var after := SpaceData.comets_after(before, tier, secs, won)
+	if not test_mode:
+		s["comets"] = after
+		s["games"] = int(s["games"]) + 1
+		s["wins"] = int(s["wins"]) + int(won)
+		save_game()
+	return {"before": before, "comets": after, "tier": tier, "capped": after == before and SpaceData.comets_for(tier, secs, won) > 0}
 
 
 # --- Modus Überleben (SurvivalData) ------------------------------------------------

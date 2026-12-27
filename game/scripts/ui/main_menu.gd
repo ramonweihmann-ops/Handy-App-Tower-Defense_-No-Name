@@ -8,6 +8,7 @@ signal play_requested(level: int, hard: bool)
 signal mp_requested(found: MpMatch)
 ## Modus Überleben: einen Lauf starten (bezahlt wird beim Start, main.gd)
 signal survival_requested
+signal space_requested(hero: String, tier: String)
 ## Kiste der Challenge starten (ChallengeBoard)
 signal challenge_requested(planet: int, tier: int)
 signal quality_changed
@@ -135,6 +136,13 @@ func _fit() -> void:
 		_banner.offset_right = bw * 0.5
 		_banner.offset_top = top
 		_banner.offset_bottom = top
+
+
+## Zurück aus dem Hintergrund: nach einer neuen Version sehen, sonst erführe davon nicht, wer das Spiel nie schließt.
+## Nur im Menü, damit Googles Update-Fenster nie in einen Kampf platzt.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and updater and is_visible_in_tree():
+		updater.check()
 
 
 func refresh() -> void:
@@ -526,6 +534,13 @@ func open_news() -> void:
 	add_child(b)
 
 
+## Fenster „Alles eingesammelt!“ im Basislager (CollectBoard); got = je Gebäude [Kennung, Sorte, Menge]
+func open_collected(got: Array) -> void:
+	var b := CollectBoard.new(self, got)
+	_boards.append(b)
+	add_child(b)
+
+
 ## Einmal je Update beim ersten Öffnen des Menüs; nicht während der Führung für neue Spieler (dann danach)
 func maybe_show_news() -> bool:
 	if not Tutorial.enabled or not _boards.is_empty() or Tutorial.active() or str(Save.data.get("news_seen", "")) == NewsBoard.ID:
@@ -579,6 +594,13 @@ func mission_ready() -> bool:
 ## Modus Überleben: Start, Werkstatt oder Rangliste (scripts/ui/screens/survival_board.gd)
 func open_survival(view := "start") -> void:
 	var b := SurvivalBoard.new(self, view)
+	_boards.append(b)
+	add_child(b)
+
+
+## Weltraumschlacht: "start", "wahl" (Held und Schwierigkeit) oder "liga" (scripts/ui/screens/space_board.gd)
+func open_space(view := "start") -> void:
+	var b := SpaceBoard.new(self, view)
 	_boards.append(b)
 	add_child(b)
 
@@ -881,6 +903,9 @@ func _tab_kampf() -> Control:
 		_info("Ranglisten", "Ranglisten kommen, sobald es einen Spielserver gibt. Dann misst du dich mit anderen Kommandanten.", "pokal")
 	))
 	tiles.add_child(_side_button("noads", "Werbefrei", false, func() -> void:
+		if Ads.on:
+			_info("Werbung", "Freiwillige Videos geben dir Belohnungen. Jeder Kauf ab 1,99 € schaltet die übrige Werbung dauerhaft ab.")
+			return
 		_info("Keine Werbung", "In der Testphase gibt es keine Werbung. Später soll Werbung nur freiwillig sein – gegen eine Belohnung, nie erzwungen.")
 	))
 	tiles.add_child(_side_button("swords", "Spielmodi", false, func() -> void:

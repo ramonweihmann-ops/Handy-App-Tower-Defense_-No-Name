@@ -14,6 +14,10 @@ const SHADE := Color(8 / 255.0, 6 / 255.0, 24 / 255.0, 0.62)
 ## Nummern der Texte, die look_like aus einem anderen Zustand übernimmt (ALT_TEXT + Nummer dort)
 const ALT_TEXT := 700000
 
+## So weit reicht der weiche Schatten im Hintergrundbild über den goldenen Rahmen hinaus (Mockup-Punkte)
+const SHADOW_TOP := 19.0
+const SHADOW_BOTTOM := 55.0
+
 var _shade: ColorRect
 var _free := {}   # Text-Nummer im Mockup -> eigener Text mit Zeilenumbruch (write)
 
@@ -271,18 +275,28 @@ func stretch(cut_y: float, extra: float) -> void:
 		return [r[0], y0, r[2], y1 - y0]
 	# Hintergrund: Streifen oberhalb, gedehnter Streifen (eine Bildzeile), Streifen unterhalb
 	var rows: Array = []
+	var line := 1.0 / float(MockView.layout_of(screen).get("scale", 3))
 	for r in _bg_rows.rows:
 		var y0 := float(r[0])
 		var y1 := float(r[1])
 		var src := float(r[2]) if r.size() > 2 else y0
 		if y1 <= cut_y or y0 >= cut_y:
 			var dy := -extra * 0.5 if y1 <= cut_y else extra * 0.5
-			rows.append([y0 + dy, y1 + dy, src])
+			var moved := [y0 + dy, y1 + dy, src]
+			if r.size() > 3:
+				moved.append(r[3])   # schon gedehnter Streifen bleibt eine Bildzeile
+			rows.append(moved)
+			if extra > 0.0 and absf(y1 - cut_y) < 0.01:
+				# Schnitt genau an der Kante eines Streifens (zweite Zeile an derselben Stelle): seine letzte Bildzeile dehnen
+				rows.append([cut_y - extra * 0.5, cut_y + extra * 0.5, src if r.size() > 3 else src + y1 - y0 - line, line])
+			continue
+		if r.size() > 3:
+			rows.append([y0 - extra * 0.5, y1 + extra * 0.5, src, r[3]])
 			continue
 		var top_h := cut_y - y0 + minf(extra, 0.0)
 		rows.append([y0 - extra * 0.5, y0 - extra * 0.5 + top_h, src])
 		if extra > 0.0:
-			rows.append([cut_y - extra * 0.5, cut_y + extra * 0.5, src + cut_y - y0, 1.0 / float(MockView.layout_of(screen).get("scale", 3))])
+			rows.append([cut_y - extra * 0.5, cut_y + extra * 0.5, src + cut_y - y0, line])
 		rows.append([cut_y + extra * 0.5, y1 + extra * 0.5, src + cut_y - y0])
 	_bg_rows.rows = rows
 	# Texte
@@ -317,6 +331,12 @@ func stretch(cut_y: float, extra: float) -> void:
 				var ir: Array = l["img_rect"]
 				l["img_rect"] = [ir[0], float(ir[1]) + float(a[1]) - r.position.y, ir[2], ir[3]]
 			_live_info[id] = l
+	# höher als der Bildschirm (viele Zeilen mit Testwerkzeugen): alles etwas kleiner statt abgeschnitten
+	var half := 0.0
+	for r in _bg_rows.rows:
+		half = maxf(half, page_h * 0.5 - float(r[0]) - SHADOW_TOP)
+		half = maxf(half, float(r[1]) - SHADOW_BOTTOM - page_h * 0.5)
+	grow_h = maxf(0.0, half * 2.0 + 8.0 - page_h)
 	_layout()
 
 

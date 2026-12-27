@@ -17,8 +17,26 @@ const WAVES := {EASY: 6, MEDIUM: 7, HARD: 8}
 const STARS := {EASY: 3, MEDIUM: 6, HARD: 9}
 ## Gegnerleben im Verhältnis zum Boss-Level des Planeten im Abenteuer
 static var HP := {EASY: 1.0, MEDIUM: 1.25, HARD: 1.6}
-## Feinabstimmung je Planet (1–16) und Kiste aus dem Balance-Labor: {Planet: {Kiste: Faktor}}
-static var TUNE := {}
+## Feinabstimmung je Planet (1–16) und Kiste aus dem Balance-Labor (23.12.2026, 1.803 Kämpfe,
+## docs/KONZEPT_CHALLENGE.md Abschnitt 3): {Planet: {Kiste: Faktor}}
+static var TUNE := {
+	1: {EASY: 1.92, MEDIUM: 2.35, HARD: 3.51},
+	2: {EASY: 1.47, MEDIUM: 1.49, HARD: 1.86},
+	3: {EASY: 1.01, MEDIUM: 1.27, HARD: 1.54},
+	4: {EASY: 0.68, MEDIUM: 0.98, HARD: 1.09},
+	5: {EASY: 0.66, MEDIUM: 0.8, HARD: 1.29},
+	6: {EASY: 0.72, MEDIUM: 0.91, HARD: 0.91},
+	7: {EASY: 0.66, MEDIUM: 0.92, HARD: 1.04},
+	8: {EASY: 0.7, MEDIUM: 0.85, HARD: 1.07},
+	9: {EASY: 0.63, MEDIUM: 0.73, HARD: 1.34},
+	10: {EASY: 0.62, MEDIUM: 0.82, HARD: 0.89},
+	11: {EASY: 0.62, MEDIUM: 0.7, HARD: 1.12},
+	12: {EASY: 0.78, MEDIUM: 1.04, HARD: 1.37},
+	13: {EASY: 0.58, MEDIUM: 0.98, HARD: 1.64},
+	14: {EASY: 0.54, MEDIUM: 0.77, HARD: 1.35},
+	15: {EASY: 0.69, MEDIUM: 0.93, HARD: 2.23},
+	16: {EASY: 0.64, MEDIUM: 0.99, HARD: 1.22},
+}
 
 
 ## Boss-Level im Abenteuer, auf dem die Kisten dieses Planeten (1–16) beruhen

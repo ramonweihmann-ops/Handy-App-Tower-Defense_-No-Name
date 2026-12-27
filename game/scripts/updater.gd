@@ -119,7 +119,14 @@ func _on_check_done(result: int, code: int, _headers: PackedStringArray, body: P
 	var info = JSON.parse_string(body.get_string_from_utf8())
 	if not (info is Dictionary):
 		return
-	latest = info
+	_found(info)
+
+
+## Neue Antwort übernehmen. Eine ältere verdrängt nie eine neuere: Hat Google schon 1.0.7 gemeldet, darf ein noch nicht
+## nachgezogenes play.json den Hinweis nicht wieder ausblenden.
+func _found(info: Dictionary) -> void:
+	if latest.is_empty() or int(info.get("code", 0)) >= int(latest.get("code", 0)):
+		latest = info
 	if has_update():
 		update_available.emit(latest)
 

@@ -14,6 +14,7 @@ var _bar_id := ""
 var _bar_full := 0.0   # Breite des ganzen Balkens (Mockup-Punkte); das Mockup zeigt ihn zu 40 % gefüllt
 var _pad := 0.0        # Rand um den Balken im Bild (Schatten)
 var _sec := 0.0
+var _ad: AdButton
 
 
 func _init(m: MainMenu) -> void:
@@ -42,6 +43,22 @@ func _ready() -> void:
 		if tb:
 			tb.visible = false
 		stretch(TEST_END, TEST_TOP - TEST_END)
+	if Ads.on:
+		# freier Platz zwischen Regeln und „Auffüllen“; ohne Testzeile sitzt alles um deren halbe Höhe tiefer
+		_ad = AdButton.make("+%d ENERGIE" % AdRules.ENERGY, "")
+		place_at(_ad, Rect2(34, 462 + (0.0 if Save.dev_tools else (TEST_END - TEST_TOP) * 0.5), 322, 60), true)
+		_ad.pressed.connect(func() -> void: Ads.video(_refill))
+	bind()
+
+
+## Nach dem freiwilligen Video: 5 Energie, geteiltes Tageskontingent mit „Energie zurück“
+func _refill(ok: bool) -> void:
+	if not ok:
+		menu.toast("Gerade ist kein Video da. Versuch es später noch einmal.")
+	elif AdRules.use("energie"):
+		Save.add("energy", AdRules.ENERGY)
+		Save.save_game()
+		Sfx.play("reward")
 	bind()
 
 
@@ -54,6 +71,10 @@ func _process(delta: float) -> void:
 
 
 func bind() -> void:
+	if _ad:
+		_ad.visible = AdRules.left("energie") > 0
+		_ad.note = L.t("Kurzes Video · noch %d× heute") % AdRules.left("energie")
+		_ad.queue_redraw()
 	var e := Save.energy()
 	var mx := Save.energy_max()
 	set_text("12", str(e))

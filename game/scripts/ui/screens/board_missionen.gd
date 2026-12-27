@@ -332,7 +332,10 @@ func draw_rows(ci: CanvasItem) -> void:
 		if pressed == i:
 			br = br.grow(-br.size.y * 0.04)
 		var mod := Color(1, 1, 1, 0.5) if bool(r["claimed"]) else Color.WHITE
-		draw_piece(ci, load("res://ui_mock/missionen/" + str(bi["img"])), bi, br, -1.0, mod)
+		var bk := "knopf/" + str(bi["img"])   # gemerkt, damit das Bild beim Malen noch da ist
+		if not _tex.has(bk):
+			_tex[bk] = load("res://ui_mock/missionen/" + str(bi["img"]))
+		draw_piece(ci, _tex[bk], bi, br, -1.0, mod)
 		var cap := "Erledigt" if bool(r["claimed"]) else ("Holen" if done else "LOS")
 		label(ci, cap, Rect2(br.position.x, br.position.y + 10.5, br.size.x, 19), "Fredoka", 700, 15,
 			"rgb(15, 61, 18)" if done else "rgb(255, 255, 255)")

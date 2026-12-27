@@ -41,6 +41,7 @@ var _view: Control       # gemaltes Bild (PaintedHero), 3D nur ohne Bild
 var _lock_tex: Texture2D
 var _chip: ShardChip
 var _bg_name := "violett"
+var _bg_tex: Texture2D   # festhalten: Ein nur beim Zeichnen geladenes Bild ist beim Malen schon wieder weg (weißer Kasten)
 
 
 func _init(m: MainMenu) -> void:
@@ -62,6 +63,7 @@ func _ready() -> void:
 	move_child(back, 0)
 	var sammlung: Script = load("res://scripts/ui/screens/tab_sammlung.gd")
 	_bg_name = str(sammlung.BG.get(hero, "violett"))
+	_bg_tex = load("res://ui/helden_v2/portrait_hintergrund_%s.webp" % _bg_name)
 	var l: Dictionary = _live_info.get("schloss", {})
 	_lock_tex = load("res://ui_mock/helden_meldung/" + str(l["img"])) if str(l.get("img", "")) != "" else null
 	_layer = Layer.new()
@@ -97,6 +99,7 @@ func bind() -> void:
 	# Preis in Sternensplittern: Der Edelstein steckt im Knopfbild, deshalb kommt ein eigenes Preisschild darüber
 	var shard := MetaData.is_shard_hero(hero)
 	hide_text("150", shard)
+	shift_text("150", 2.5 if MetaData.hero_gems(hero) >= 1000 else 0.0)   # vierstellig: Abstand zum Edelstein
 	shift_text("FREISCHALTEN", -9.5 if shard else 0.0)
 	for b in buttons():
 		if str(b.info.get("href", "")) == "Artboard-seqx.dc.html" and str(b.info.get("label", "")) == "":
@@ -204,9 +207,8 @@ class Layer:
 			return
 		# Bildfeld: Hintergrund in der Farbe des Helden, heller Rand
 		var box := b.live_rect("bild")
-		var bg: Texture2D = load("res://ui/helden_v2/portrait_hintergrund_%s.webp" % b._bg_name)
-		if bg:
-			draw_texture_rect(bg, Rect2(box.position * s, box.size * s), false)
+		if b._bg_tex:
+			draw_texture_rect(b._bg_tex, Rect2(box.position * s, box.size * s), false)
 		var sb := StyleBoxFlat.new()
 		sb.draw_center = false
 		sb.border_color = Color(1, 1, 1, 0.35)

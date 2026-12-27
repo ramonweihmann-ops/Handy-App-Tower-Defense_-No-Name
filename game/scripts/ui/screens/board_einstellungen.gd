@@ -26,6 +26,7 @@ const NEWS_CUT := 690.0
 
 var _taps := 0
 var _last_tap := 0.0
+var _age_row: NewsRow       # nur mit Werbung: Antwort auf Pips Altersfrage ändern
 
 
 func _init(m: MainMenu) -> void:
@@ -51,6 +52,11 @@ func _ready() -> void:
 		stretch(float(br[1]) + float(br[3]) + 4.0, -(float(br[3]) + 4.0))
 	_add_language_row()
 	_add_news_row()
+	if Ads.privacy_needed():
+		_add_row("Einwilligung für Werbung", Ads.inst.source.open_privacy)
+	if Ads.on and Ads.inst:
+		_age_row = _add_row("Altersangabe", func() -> void: Ads.ask_age(_show_age))
+		_show_age()
 	# unsichtbare Fläche über der Versionszeile für den versteckten Schalter
 	var r: Array = text_info(VERSION_TEXT).get("lines", [{"rect": [76, 697, 237, 16]}])[0]["rect"]
 	var tap := Control.new()
@@ -76,16 +82,29 @@ func _add_language_row() -> void:
 
 ## Schmale Zeile „Was ist neu?“ unter der Karte „Spielstand zurücksetzen“ (öffnet NewsBoard)
 func _add_news_row() -> void:
+	_add_row("Was ist neu?", func() -> void:
+		var m := menu
+		close()
+		m.open_news())
+
+
+## Jede weitere Zeile rückt an dieselbe Stelle, die früheren rutschen darunter
+func _add_row(title: String, action: Callable) -> NewsRow:
 	var lines: Array = text_info("KONTO").get("lines", [])
 	var cut := (float(lines[0]["rect"][1]) if lines.size() > 0 else 611.0) + NEWS_CUT - 611.0
 	stretch(cut, NEWS_H)
 	var row := NewsRow.new()
+	row.title = title
 	row.pressed.connect(func() -> void:
 		Sfx.play("click")
-		var m := menu
-		close()
-		m.open_news())
+		action.call())
 	place_at(row, Rect2(32.0, cut - NEWS_H * 0.5 + 3.0, 326.0, NEWS_H - 6.0), true)
+	return row
+
+
+func _show_age() -> void:
+	_age_row.value = {"unter18": "unter 18", "ab18": "18 oder älter"}.get(AdRules.age(), "")
+	_age_row.queue_redraw()
 
 
 func _on_version_input(e: InputEvent) -> void:
@@ -264,10 +283,12 @@ class LangRow:
 		draw_string(head, Vector2(cx - aw - 8.0 * k - vw, mid + (head.get_ascent(vs) - head.get_descent(vs)) * 0.5), val, HORIZONTAL_ALIGNMENT_LEFT, -1, vs, Color(91 / 255.0, 75 / 255.0, 160 / 255.0))
 
 
-## Zeile „Was ist neu?“: flache weiße Karte mit Titel und Pfeil
+## Zeile wie „Was ist neu?“: flache weiße Karte mit Titel und Pfeil
 class NewsRow:
 	extends Control
 	signal pressed
+	var title := ""
+	var value := ""   # rechts vor dem Pfeil
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -292,8 +313,13 @@ class NewsRow:
 		var f := MockFonts.font("Nunito", 800)
 		var fs := roundi(15.0 * k)
 		var mid := card.size.y * 0.5
-		draw_string(f, Vector2(14.0 * k, mid + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), L.t("Was ist neu?"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(74 / 255.0, 58 / 255.0, 122 / 255.0))
+		draw_string(f, Vector2(14.0 * k, mid + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), L.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(74 / 255.0, 58 / 255.0, 122 / 255.0))
 		var a := MockFonts.font("Nunito", 900)
 		var as_ := roundi(22.0 * k)
 		var aw := a.get_string_size("›", HORIZONTAL_ALIGNMENT_LEFT, -1, as_).x
 		draw_string(a, Vector2(card.end.x - 14.0 * k - aw, mid + (a.get_ascent(as_) - a.get_descent(as_)) * 0.5 - 1.0 * k), "›", HORIZONTAL_ALIGNMENT_LEFT, -1, as_, Color(138 / 255.0, 106 / 255.0, 74 / 255.0))
+		if value != "":
+			var vs := roundi(13.0 * k)
+			var vt := L.t(value)
+			var vw := f.get_string_size(vt, HORIZONTAL_ALIGNMENT_LEFT, -1, vs).x
+			draw_string(f, Vector2(card.end.x - 22.0 * k - aw - vw, mid + (f.get_ascent(vs) - f.get_descent(vs)) * 0.5), vt, HORIZONTAL_ALIGNMENT_LEFT, -1, vs, Color(91 / 255.0, 75 / 255.0, 160 / 255.0))

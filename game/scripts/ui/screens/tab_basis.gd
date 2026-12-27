@@ -13,7 +13,6 @@ const MAP_BOTTOM := 0.0
 ## „Alle Lager einsammeln“: ab so vielen Champions, Lage über der Reiterleiste (Mockup-Punkte)
 const COLLECT_ALL_FROM := 10
 const COLLECT_ALL_RECT := Rect2(95, 696, 200, 46)
-const ITEM_NAMES := {"gold": "Gold", "gems": "Edelsteine", "energy": "Energie", "cards": "Heldenkarten", "stars": "Sterne"}
 
 var map: BaseMap
 var _all: CollectAll
@@ -32,6 +31,12 @@ func _ready() -> void:
 	map.collect_pressed.connect(_collect)
 	add_child(map)
 	move_child(map, 0)
+	var shade := HeadShade.new()
+	shade.tab = self
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg_rows.add_child(shade)
+	_bg_rows.resized.connect(shade.queue_redraw)
+	resized.connect(shade.queue_redraw)
 	resized.connect(_fit_map)
 	_fit_map()
 	copy_nav_badges(self)
@@ -82,31 +87,19 @@ func _collect(id: String) -> void:
 	menu._refresh_top()
 
 
-## Alle Lager auf einmal: je Gebäude „+…“ auf der Karte, zusammen eine kurze Feier
+## Alle Lager auf einmal: das Fenster CollectBoard zeigt die Summen und was jedes Gebäude geliefert hat
 func collect_all() -> void:
-	var sums := {}
+	var got := []
 	for id in ready_buildings():
 		var r := Save.base_collect(id)
-		var n := int(r["amount"])
-		if n <= 0:
-			continue
-		var item := str(r["type"])
-		sums[item] = int(sums.get(item, 0)) + n
-		map.popup(id, "+%s" % MockScreen.num(n), item)
-	if sums.is_empty():
+		if int(r["amount"]) > 0:
+			got.append([id, str(r["type"]), int(r["amount"])])
+	if got.is_empty():
 		menu.toast("Noch nichts bereit.")
 		return
-	var parts := []
-	var main_item := ""
-	var best := -1
-	for item in sums.keys():
-		parts.append("+%s %s" % [MockScreen.num(int(sums[item])), ITEM_NAMES.get(item, item)])
-		if int(sums[item]) > best:
-			best = int(sums[item])
-			main_item = item
-	menu.celebrate({"gems": "gem", "stars": "star"}.get(main_item, main_item), " · ".join(parts))
 	refresh()
 	menu._refresh_top()
+	menu.open_collected(got)
 
 
 ## Rote Punkte der Reiterleiste an derselben Stelle wie auf dem Abenteuer-Pfad
@@ -190,3 +183,23 @@ class CollectAll:
 					tab.collect_all()
 					_check = 0.0
 			accept_event()
+
+
+## Der dunkle Verlauf hinter Kopfleiste und Titel reicht bis zu den Bildschirmrändern: oben unter die Selfie-Kamera, links
+## und rechts über die schmalen Streifen neben dem Mockup (sonst lag er als Kasten auf der Karte, Meldung 23.12.2026).
+class HeadShade:
+	extends Control
+	var tab: BaseTab
+
+	func _draw() -> void:
+		var tex := tab._bg_rows.texture
+		if tex == null:
+			return
+		var w := tab._bg_rows.size.x
+		var deep := float(tab._bg_rows.rows[0][1])   # so weit reicht der Verlauf (oberer Streifen des Bilds)
+		var h := deep * tab.s
+		var side := tab.off.x + 1.0
+		var src := Rect2(1, 0, 1, deep * tex.get_width() / W)
+		draw_texture_rect_region(tex, Rect2(-side, 0, side, h), src)
+		draw_texture_rect_region(tex, Rect2(w, 0, side, h), src)
+		draw_texture_rect_region(tex, Rect2(-side, -tab.off.y - 1.0, w + side * 2.0, tab.off.y + 1.0), Rect2(1, 0, 1, 1))

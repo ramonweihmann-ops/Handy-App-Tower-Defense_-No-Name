@@ -7,6 +7,8 @@ extends Control
 ## Die Schriften haben keine Zeichen wie ⚡ ★ ♛ →, deshalb werden diese Symbole als Flächen gezeichnet.
 
 signal picked(card: Dictionary)
+## „Neu mischen“ unter NEHMEN: der Besitzer lost aus und ruft deal_new()
+signal reroll
 
 const W := 390.0
 const H := 844.0
@@ -19,6 +21,7 @@ const CATS := {
 	"champion": ["CHAMPION", Color("dfa0fc"), "crown"],
 	"schild": ["SCHILD", Color("8ff04d"), "shield"],
 	"symbiose": ["SYMBIOSE", Color("7cf2c2"), "infinity"],
+	"lauf": ["BEWEGUNG", Color("8ff04d"), "bolt"],   # nur Weltraumschlacht (SpaceCards)
 }
 const GOLD := Color("ffd367")
 const GREEN := Color("8ff04d")
@@ -38,6 +41,7 @@ const ROW_X := 24.0
 const ROW_W := 342.0
 const PANEL := Rect2(20, 361, 350, 196)
 const OK_RECT := Rect2(95, 579, 200, 50)
+const REROLL_AT := Vector2(102, 644)
 
 ## Motive je Karte: zuerst res://ui/karten/<Name>.webp (Heldenkarten: <Waffenfamilie>_<Art>, dann
 ## held_<Art>; Plasma/Schild: Schlüssel mit „_“ statt „:“), sonst diese Ersatzbilder, sonst ein Kreis mit
@@ -66,9 +70,17 @@ var cards: Array = []
 var wave := 1
 ## Zusatzkarte (Talent Lernfreude, Technik, Hologrammakademie): eigene Überschrift
 var extra := false
+## Eigene Überschrift statt „WELLE n GESCHAFFT!“ / „Wähle eine Karte“ (Weltraumschlacht)
+var head_small := ""
+var head_big := "Wähle eine Karte"
 var s := 1.0
 var off := Vector2.ZERO
 var _sel := 0
+## Knopf „Neu mischen“ (vor dem Einhängen setzen); null = keiner
+var mix: Reroll
+var mix_button: RerollButton
+## Gerade läuft ein Video: nichts antippbar
+var locked := false
 var _tex := {}
 ## Aufblättern (Wunsch 15.12.2026): die Karten erscheinen schnell nacheinander, jede mit einem „Fluff“
 const DEAL_DELAY := 0.11
@@ -90,8 +102,27 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_sel = 1 if cards.size() >= 3 else 0
 	process_mode = Node.PROCESS_MODE_ALWAYS   # der Kampf ist während der Wahl angehalten
+	if mix:
+		mix_button = RerollButton.new()
+		mix_button.bind(mix)
+		mix_button.pressed.connect(func() -> void:
+			if not locked:
+				mix.press(mix_button, self, reroll.emit))
+		add_child(mix_button)
 	resized.connect(_layout)
 	_layout()
+
+
+## Neue Karten nach „Neu mischen“: wieder von vorn aufblättern. Leer = es gibt keine anderen
+func deal_new(cards_: Array) -> void:
+	if not cards_.is_empty():
+		cards = cards_
+		_sel = 1 if cards.size() >= 3 else 0
+		_age = 0.0
+		_dealt = 0
+		set_process(true)
+	mix_button.bind(mix)
+	queue_redraw()
 
 
 func _deal_end() -> float:
@@ -123,6 +154,9 @@ func _pop_transform(c: Vector2, sx: float, sy: float, dy: float) -> void:
 func _layout() -> void:
 	s = minf(size.x / W, size.y / H) if size.x > 0.0 and size.y > 0.0 else 1.0
 	off = Vector2((size.x - W * s) * 0.5, (size.y - H * s) * 0.5)
+	if mix_button:
+		mix_button.position = off + REROLL_AT * s
+		mix_button.size = RerollButton.SIZE * s
 	queue_redraw()
 
 
@@ -222,10 +256,11 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(16 / 255.0, 13 / 255.0, 34 / 255.0, 0.62))
 	# Überschrift
 	var f1 := _font("Nunito", 800, 13, 0.06)
-	_text_center(f1, L.t("GLÜCK GEHABT: ZUSATZKARTE!") if extra else L.t("WELLE %d GESCHAFFT!") % wave, 195, 142, 13, GOLD if extra else GREEN)
+	var small := head_small if head_small != "" else L.t("WELLE %d GESCHAFFT!") % wave
+	_text_center(f1, L.t("GLÜCK GEHABT: ZUSATZKARTE!") if extra else small, 195, 142, 13, GOLD if extra else GREEN)
 	var f2 := _font("Fredoka", 700, 26)
-	_text_center(f2, "Wähle eine Karte", 195, 162, 26, Color("5a3a00"))
-	_text_center(f2, "Wähle eine Karte", 195, 160, 26, GOLD)
+	_text_center(f2, head_big, 195, 162, 26, Color("5a3a00"))
+	_text_center(f2, head_big, 195, 160, 26, GOLD)
 	for i in cards.size():
 		var u := _deal(i)
 		if u <= 0.0:
@@ -299,7 +334,7 @@ func _draw_tile(i: int) -> void:
 		while psz > 7.0 and _font("Nunito", 800, psz, 0.04).get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(psz)).x / s > inner.size.x - 8:
 			psz -= 0.5
 		_text_center(_font("Nunito", 800, psz, 0.04), pn, inner.get_center().x, inner.position.y + 109 + (9.0 - psz) * 0.5, psz, col)
-	else:
+	elif not f.get("once", false):
 		_dots(f, Vector2(inner.get_center().x, inner.position.y + 115), true)
 	if f["hero"] != "":
 		_portrait(f["hero"], Rect2(inner.end.x - 31, inner.position.y + 24, 28, 28), 2.5)
@@ -366,6 +401,9 @@ func _draw_panel(c: Dictionary) -> void:
 		var nr := Rect2(x, row_y, nw, 18)
 		_round_border(nr, 8, 1.5, GREEN)
 		_text_center(nf, "NEU IM TEAM", nr.get_center().x, row_y + 1.5, 11, GREEN)
+		if not f.get("plaque", true):
+			_effect_text(str(f["text"]), Rect2(o.x + 14, o.y + 128, inner_w - 28, 56))
+			return   # Weltraumschlacht: die Heldenstufe zählt dort nicht
 		# Heldenstufe als goldenes Schild wie bei der Heldenwahl und in der Sammlung
 		var pl := Rect2(nr.end.x + 6, row_y - 4, 70, 26)
 		var plaque := _load("res://ui/helden_v2/stufe_plakette.webp")
@@ -377,7 +415,7 @@ func _draw_panel(c: Dictionary) -> void:
 		var lw := pf.get_string_size(lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var pc := _p(pl.get_center())
 		draw_string(pf, Vector2(pc.x - lw * 0.5, pc.y + (pf.get_ascent(fs) - pf.get_descent(fs)) * 0.5), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color8(74, 32, 0))
-	else:
+	elif not f.get("once", false):
 		var dw := _dots(f, Vector2(x, row_y + 7.5), false)
 		var sf := _font("Nunito", 800, 11)
 		var sx := x + dw + 8
@@ -395,8 +433,15 @@ func _draw_panel(c: Dictionary) -> void:
 	if hero_name != "":
 		var cf := _font("Nunito", 800, 12, 0.04)
 		var champ: Array = CATS["champion"]
-		var w := _symbol_label_width(champ[0], cf, 12)
-		_label_with_symbol(champ[0], champ[2], Vector2(x + w * 0.5, o.y + 88 + 8.5), 12, 0.04, champ[1], false)
+		# Mit „Plätze 2/3“ rechts daneben reicht der Platz bei langen Namen nicht: dann nur die Krone vor dem Namen
+		var word := str(champ[0])
+		var room := PANEL.end.x - 2.5 - 10.0 - x
+		if int(f["slots"]) >= 0:
+			room -= 36.0 + _font("Nunito", 800, 11).get_string_size(L.t("Plätze %d/%d") % [int(f["slots"]), CardRules.SLOTS], HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(11)).x / s
+		if _symbol_label_width(word, cf, 12) + 6 + _font("Nunito", 800, 12).get_string_size(hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12)).x / s > room:
+			word = ""
+		var w := _symbol_label_width(word, cf, 12)
+		_label_with_symbol(word, champ[2], Vector2(x + w * 0.5, o.y + 88 + 8.5), 12, 0.04, champ[1], false)
 		_text_left(_font("Nunito", 800, 12), hero_name, x + w + 6, o.y + 88, 12, TEXT)
 		if int(f["slots"]) >= 0:
 			# „Plätze 2/3“ mit drei Kästchen, rechtsbündig (Platzgrenze, CardRules „plaetze“)
@@ -737,6 +782,8 @@ func _gui_input(e: InputEvent) -> void:
 		return
 	var p: Vector2 = (e.position - off) / s
 	accept_event()
+	if locked:
+		return
 	if _age < _deal_end() and shot_age < 0.0:
 		# Antippen während des Aufblätterns: gleich alles zeigen, das Antippen zählt trotzdem
 		_age = _deal_end()
