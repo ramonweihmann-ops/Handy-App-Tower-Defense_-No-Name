@@ -156,11 +156,17 @@ Prüfung der Regeln, aller Helden, aller Bosse und eines ganzen Laufs: `--raumch
   starten alle bei null. Bis zum Livegang Computergegner, danach echte Spieler über den Server auf dem Mini-PC. Vorschlag für
   Gleichstand: besserer Sieg (Schwierigkeit, dann Zeit), danach wer zuerst dort war. Vorschlag für Niederlagen: Diamant 0,
   Kristall −15, Galaxie −25, Legende −35 und je 300 Kometen darüber 10 mehr.
-- Monats-Event mit Rangliste: ja, aber niemals zweimal dasselbe und nicht dem klassischen Modus nachgestellt. Sechs Ideen
-  liegen dem Nutzer vor (Kometenflug, Licht aus, Goldrausch, Du bist der Boss, Turmbau, Heldenkanone).
+- Monats-Event mit Rangliste: ja, aber niemals zweimal dasselbe. Die ersten sechs Ideen (Kometenflug, Licht aus, Goldrausch,
+  Du bist der Boss, Turmbau, Heldenkanone) hat der Nutzer verworfen: Minispiele wirken billig.
 - Mehrspieler-Rangliste (Nutzer, 27.12.2026): großer Neustart zusammen mit jedem großen Update, zum Beispiel einem Redesign
   oder neuen Event; am Anfang etwa alle 3 Monate, später alle 6. Vorschlag im Mockup, noch nicht freigegeben: Name „Ära“, alle
   bei null Pokalen, doppelte Saisontruhe und Abzeichen; der Saisonwechsel alle 2 Wochen bleibt.
-- Logos der Laufkarten und die Liga kommen erst ins Spiel, wenn der Nutzer alle Fenster im Mockup freigegeben hat.
+- Logos der Laufkarten (`game/ui/karten/lauf_*.webp`, aus `Vorlage_Raw/Laufkarten_Logos_v1`) sind freigegeben und eingebaut
+  (27.12.2026), der Magnet nennt seine Reichweite in Prozent. Die Liga kommt erst nach der Freigabe im Mockup ins Spiel.
+- Monats-Events (Nutzer, 27.12.2026): keine Minispiele. Nur auf Basis der zwei vorhandenen Spielabläufe (Helden schießen auf
+  Monster in der Bahn, Weltraumschlacht), zum Beispiel andere Zeitläufe, eine neue Kartenart oder eine Planetengruppe mit
+  mindestens 20 Planeten. Im Mockup zur Auswahl, noch nicht freigegeben: Expedition Nebelgürtel (20 Planeten),
+  Zeitlauf (Vorschlag für den Anfang), Boss-Ansturm, Endlose Arena, Doppelbahn, Gleiche Truppe. Eine Rangliste für alle,
+  Belohnung nach Bereich (beste 1, 5, 10, 25, 50 %), alle Helden im Event auf derselben Stufe.
 - Leitlinie des Nutzers (27.12.2026) für alle Ranglisten, auch bei Events: Langzeitspaß im Blick behalten. Spieler sollen
   sich immer wieder beweisen müssen, und Neue müssen mithalten können oder wenigstens das Gefühl haben.

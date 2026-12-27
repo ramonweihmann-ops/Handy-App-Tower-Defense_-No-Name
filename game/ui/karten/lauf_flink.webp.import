@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cpyqy3d8ka00j"
-path="res://.godot/imported/lauf_magnet.svg-a87e59a6ca06ba1f427b48af4783ffd6.ctex"
+uid="uid://b5vb61e0edfvq"
+path="res://.godot/imported/lauf_flink.webp-8f57e4cf87ee4e079ef6bd2a5e82d8ac.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/arena/lauf_magnet.svg"
-dest_files=["res://.godot/imported/lauf_magnet.svg-a87e59a6ca06ba1f427b48af4783ffd6.ctex"]
+source_file="res://ui/karten/lauf_flink.webp"
+dest_files=["res://.godot/imported/lauf_flink.webp-8f57e4cf87ee4e079ef6bd2a5e82d8ac.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

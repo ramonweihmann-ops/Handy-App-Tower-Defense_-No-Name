@@ -16,6 +16,9 @@
   Textvorschlag: „Angepasst: Die mittleren Kisten der Challenge sind fairer.“
 - Weltraumschlacht: „Mittel“ und „Schwer“ etwas härter, Volta macht mehr Schaden.
   Textvorschlag: „Angepasst: Mittel und Schwer sind in der Weltraumschlacht kniffliger, Volta ist stärker.“
+- Weltraumschlacht: neue Logos für Flinke Stiefel, Magnet und Reparatur; der Magnet zeigt, wie viel weiter er zieht
+  (60, 120, 180 %).
+  Textvorschlag: „Neu: Eigene Logos für Flinke Stiefel, Magnet und Reparatur in der Weltraumschlacht.“
 - Repariert: Im Kartenfenster lief bei langen Heldennamen „Plätze 0/3“ in den Namen hinein.
 
 ## Nicht erwähnt

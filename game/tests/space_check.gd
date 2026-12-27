@@ -110,6 +110,18 @@ func _sim() -> void:
 			_check(int(f["stars"]) < int(f["max"]) or f.get("once", false), "Karte %s über die letzte Stufe" % c["key"])
 		sim.take_card(l[i % l.size()])
 	view.free()
+	# Magnet: Die Prozentzahl auf der Karte ist genau die größere Reichweite
+	for lvl in [1, 2, 3]:
+		var plus: int = lvl * 60
+		_check(("%d %%" % plus) in SpaceData.card_text("magnet", lvl), "Magnet Stufe %d: falsche Zahl auf der Karte" % lvl)
+		for off in [-1.0, 1.0]:
+			var m := SpaceSim.new("dusty", "einfach", "lava", 9)
+			m.move["magnet"] = lvl
+			var g := SpaceSim.Gem.new()
+			g.pos = m.team[0].pos + Vector2(78.0 * (1.0 + plus / 100.0) + off, 0)
+			m.gems.assign([g])
+			m._collect(m.team[0], 0.001)
+			_check(g.pulled == (off < 0.0), "Magnet Stufe %d: Reichweite passt nicht zur Karte" % lvl)
 	# ohne Lenken endet der Lauf von selbst, Aufgeben sofort
 	var quiet := SpaceSim.new("volta", "schwer", "frost", 5)
 	quiet.open_with_mobs()

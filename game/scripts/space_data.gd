@@ -224,7 +224,7 @@ static func card_text(key: String, lvl: int, hero := "") -> String:
 		"rate": return L.t("Feuerrate +%d %%.") % (lvl * 15)
 		"crit": return L.t("%d %% Chance auf doppelten Schaden.") % (lvl * 10)
 		"flink": return L.t("Du läufst %d %% schneller.") % (lvl * 10)
-		"magnet": return "Kristalle fliegen von weiter weg zu dir."
+		"magnet": return L.t("Zieht Kristalle aus %d %% größerer Entfernung an.") % (lvl * 60)
 		"heil": return "Füllt sofort die Hälfte deiner Lebenspunkte auf."
 	match hero + ":" + key:
 		"dusty:s1": return L.t("Jeder %d. Schuss teilt sich in drei Kugeln.") % (5 - lvl)

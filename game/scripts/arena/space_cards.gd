@@ -26,7 +26,7 @@ func face(c: Dictionary) -> Dictionary:
 	var txt := SpaceData.card_text(key, lvl + 1, hero)
 	if key == "ult" and lvl == 0:
 		txt = L.t(txt) + " " + L.t("Du löst sie mit dem Knopf unten rechts aus.")
-	var img := "res://ui/arena/%s.svg" % d[2] if hero == "" else KARTEN_DIR + "%s.webp" % d[2]
+	var img := KARTEN_DIR + "%s.webp" % d[2]
 	f.merge({"cat": c["cat"], "title": d[0], "short": d[0], "hero": hero, "stars": lvl, "max": 1 if key == "heil" else int(d[1]),
 		"text": txt, "image": img, "once": key == "heil"}, true)
 	return f
