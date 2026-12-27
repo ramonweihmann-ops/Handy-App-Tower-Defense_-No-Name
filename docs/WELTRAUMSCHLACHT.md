@@ -152,6 +152,11 @@ Prüfung der Regeln, aller Helden, aller Bosse und eines ganzen Laufs: `--raumch
 ## Offen
 
 - Test auf dem Handy: Lenkgefühl im echten Tempo (bis 1.0.7-test2 lief der Modus mit der Bremse des Abenteuers, 0,68), Tempo auf schwachen Geräten, Schwierigkeit der Bosse.
-- Rangliste, Gleichstand und Saison mit Liga-Finale: Vorschlag vom 27.12.2026 liegt dem Nutzer vor, nichts davon ist gebaut.
+- Rangliste und Saison, vom Nutzer entschieden (27.12.2026), noch nicht gebaut: Saison 4 Wochen mit Liga-Finale, danach
+  starten alle bei null. Bis zum Livegang Computergegner, danach echte Spieler über den Server auf dem Mini-PC. Vorschlag für
+  Gleichstand: besserer Sieg (Schwierigkeit, dann Zeit), danach wer zuerst dort war. Vorschlag für Niederlagen: Diamant 0,
+  Kristall −15, Galaxie −25, Legende −35 und je 300 Kometen darüber 10 mehr.
+- Monats-Event mit Rangliste: ja, aber niemals zweimal dasselbe und nicht dem klassischen Modus nachgestellt. Sechs Ideen
+  liegen dem Nutzer vor (Kometenflug, Licht aus, Goldrausch, Du bist der Boss, Turmbau, Heldenkanone).
 - Leitlinie des Nutzers (27.12.2026) für alle Ranglisten, auch bei Events: Langzeitspaß im Blick behalten. Spieler sollen
   sich immer wieder beweisen müssen, und Neue müssen mithalten können oder wenigstens das Gefühl haben.
