@@ -80,7 +80,7 @@ var _profile_level := 0
 var challenge := 0
 var _challenge_hp_test := 1.0
 ## Monats-Event „Zeitlauf“ (TimeRun): Strecke des Kampfes, 0 = keine. Labor: --zeitlauf=1…5, --zeitlauf-hp=x ändert das
-## Gegnerleben zusätzlich
+## Gegnerleben zusätzlich, --zeitlauf-schaden=x setzt den Schaden der Gegner
 var time_run := 0
 var _run_hp_test := 1.0
 ## Labor (--werkstatt=): Stufe aller Werkstatt-Verbesserungen im Überleben, -1 = wie im Spielstand
@@ -635,6 +635,8 @@ func _parse_args() -> void:
 			_tailwind_test = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--zeitlauf="):
 			time_run = clampi(int(arg.get_slice("=", 1)), 0, TimeRun.STAGES.size())
+		elif arg.begins_with("--zeitlauf-schaden="):
+			TimeRun.damage = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--zeitlauf-hp="):
 			_run_hp_test = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--challenge="):

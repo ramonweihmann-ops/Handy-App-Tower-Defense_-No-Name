@@ -30,8 +30,10 @@ const WAVE_GROWTH := 0.08
 const HERO_LEVEL := 20
 const BOOSTER_LEVEL := 4
 const BOOSTERS: Array[String] = ["luftangriff", "medipack"]
-## Schild der Station und Schaden der Gegner wie in diesem Abenteuer-Level
+## Schild der Station wie in diesem Abenteuer-Level
 const BASE_LEVEL := 30
+## Schaden der Gegner (Labor: --zeitlauf-schaden=x)
+static var damage := 6.0
 const BONUS := {"shield": 0.2, "start_ammo": 15, "lever": 1.5, "lever_balls": 2, "count": 1, "rate": 0.12, "crit": 0.08, "cap": 24,
 	"xp": 0.0, "gates": ["plus3"], "reload": 0.08, "heal": 0.02, "gold": 0.0, "damage": 0.12, "lucky": 0.08, "ult_rate": 0.08,
 	"booster_cd": 0.08, "enemy_slow": 0.0}

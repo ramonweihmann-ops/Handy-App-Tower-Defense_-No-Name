@@ -75,6 +75,8 @@ func _places(m: MainMenu) -> Array:
 	for view in ["start", "wahl", "liga"]:
 		out.append(["Weltraumschlacht · " + view, func() -> void: m.open_space(view)])
 	out.append(["Challenge", func() -> void: m.open_challenge()])
+	for view in ["start", "strecken"]:
+		out.append(["Zeitlauf · " + view, func() -> void: m.open_time_run(view)])
 	out.append(["Was ist neu?", func() -> void: m.open_news()])
 	out.append(["Gebäudefenster", func() -> void:
 		m.show_tab("basis")
@@ -90,7 +92,7 @@ func _run() -> void:
 	Tutorial.enabled = false
 	Save.data = Save.default_data()
 	# Kämpfe sollen nicht starten: die Wünsche des Menüs gehen im Test ins Leere
-	for sig in ["play_requested", "test_requested", "mp_requested", "survival_requested", "challenge_requested", "space_requested"]:
+	for sig in ["play_requested", "test_requested", "mp_requested", "survival_requested", "challenge_requested", "space_requested", "time_run_requested"]:
 		for c in m.get_signal_connection_list(sig):
 			m.disconnect(sig, c["callable"])
 	# Selbstprüfung: ein Knopf ohne Ziel muss bei „Kommt bald“ landen, sonst misst der Rundgang nichts
