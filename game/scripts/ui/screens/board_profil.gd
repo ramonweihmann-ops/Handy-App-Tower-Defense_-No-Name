@@ -28,6 +28,7 @@ func _ready() -> void:
 	place("liga", liga)
 	place("liga_best", _icon(_liga_tex(best_league())))
 	var got: Array = (Save.space()["badges"] as Array).duplicate()
+	got.append_array(Save.event_badges())
 	if not got.is_empty():
 		got.reverse()
 		var b := Badges.new()
@@ -93,7 +94,8 @@ class Avatar:
 		MpPaint.frame(self, c, FRAME_D * sc * 326.0 / 512.0, Save.mp_league())
 
 
-## „DEINE ABZEICHEN“: je Saison das Wappen der höchsten Liga; Saison 0 ist die Zeit vor den Saisons
+## „DEINE ABZEICHEN“: je Saison das Wappen der höchsten Liga; Saison 0 ist die Zeit vor den Saisons.
+## Abzeichen aus Monats-Events (Save.event_badges) stehen davor
 class Badges:
 	extends Control
 	var board: ProfileBoard
@@ -103,7 +105,7 @@ class Badges:
 
 	func _ready() -> void:
 		for e in list:
-			_tex.append(load("res://ui/liga/liga_%s.webp" % SpaceData.LEAGUES[int(e[1])]["id"]))
+			_tex.append(load("res://ui/event/%s_logo.webp" % e[0] if e[0] is String else "res://ui/liga/liga_%s.webp" % SpaceData.LEAGUES[int(e[1])]["id"]))
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		resized.connect(queue_redraw)
 
@@ -121,5 +123,9 @@ class Badges:
 			var cx := 40.75 + (i % 4) * 81.5
 			var y := BADGE_HEAD + (i / 4) * BADGE_ROW
 			draw_texture_rect(_tex[i], Rect2(Vector2(cx - 21.0, y) * sc, Vector2(42, 42) * sc), false)
+			if list[i][0] is String:   # Monats-Event: ["zeitlauf", Bereich]
+				_line(L.t("Event"), cx, y + 43.0, 80.0, 11.0)
+				_line(L.t(str(list[i][0]).capitalize()), cx, y + 57.0, 80.0, 11.0)
+				continue
 			_line(L.t("Weltraum"), cx, y + 43.0, 80.0, 11.0)
 			_line(L.t("Saison %d") % int(list[i][0]) if int(list[i][0]) > 0 else L.t("Vorsaison"), cx, y + 57.0, 80.0, 11.0)

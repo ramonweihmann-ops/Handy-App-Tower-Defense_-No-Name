@@ -91,6 +91,10 @@ echo "== Modus Challenge: Regeln, Kampf, Belohnung =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --challengecheck 2>&1)
 echo "$out" | grep -E "CHALLENGECHECK"
 if grep -qE "SCRIPT ERROR|CHALLENGECHECK FEHLER" <<< "$out" || ! grep -q "CHALLENGECHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
+echo "== Monats-Event Zeitlauf: Regeln, Rangliste, Kampf, Belohnung =="
+out=$("$GODOT" --headless --fixed-fps 60 --path game -- --zeitlaufcheck 2>&1)
+echo "$out" | grep -E "ZEITLAUFCHECK"
+if grep -qE "SCRIPT ERROR|ZEITLAUFCHECK FEHLER" <<< "$out" || ! grep -q "ZEITLAUFCHECK ok" <<< "$out"; then echo "$out" | grep -E "ERROR|FEHLER" | head -5; fail=1; fi
 echo "== Fenster „Was ist neu?“ und Hinweis auf die Challenge =="
 out=$("$GODOT" --headless --fixed-fps 60 --path game -- --newscheck 2>&1)
 echo "$out" | grep -E "NEWSCHECK"

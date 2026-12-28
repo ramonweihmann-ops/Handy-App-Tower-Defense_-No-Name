@@ -1,4 +1,4 @@
-# Nächstes Update: Texte (Stand 27.12.2026)
+# Nächstes Update: Texte (Stand 28.12.2026)
 
 1.0.7 / 0.10.73 ist draußen (Texte dazu in `release.json` und `docs/pilot/play.json`). Hier sammelt sich das Nächste.
 
@@ -30,3 +30,4 @@
 
 - Werbung und Altersfrage: bleiben in der Ausgabe für Spieler aus, bis der Nutzer sie freigibt. Wird vorher
   eingeschaltet, gehört beides in alle drei Texte (und „Keine Werbung.“ aus dem Store-Text).
+- Monats-Event „Zeitlauf“: fertig eingebaut, startet erst mit dem finalen Release bei Google und ist bis dahin unsichtbar (`docs/MONATSEVENT.md`).

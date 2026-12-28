@@ -11,6 +11,8 @@ signal survival_requested
 signal space_requested(hero: String, tier: String)
 ## Kiste der Challenge starten (ChallengeBoard)
 signal challenge_requested(planet: int, tier: int)
+## Strecke im Monats-Event „Zeitlauf“ starten (TimeRunBoard)
+signal time_run_requested(stage: int)
 signal quality_changed
 ## Testkarte starten (nur Entwickler): {"level", "wave", "heroes", "god"}
 signal test_requested(cfg: Dictionary)
@@ -628,6 +630,30 @@ func maybe_show_space_season() -> bool:
 		return false
 	Save.space_season_check()
 	return show_space_season()
+
+
+## Monats-Event „Zeitlauf“: "start" (Rangliste), "strecken" oder "preise" (scripts/ui/screens/time_run_board.gd)
+func open_time_run(view := "start") -> void:
+	var b := TimeRunBoard.new(self, view)
+	_boards.append(b)
+	add_child(b)
+	show_time_reward()
+
+
+## Nach dem Ende des Zeitlaufs: Fenster mit Platz und Belohnung, bis sie abgeholt ist
+func show_time_reward() -> bool:
+	if not Save.run_reward_ready() or _boards.any(func(b: Control) -> bool: return b is TimeReward):
+		return false
+	var b := TimeReward.new(self)
+	_boards.append(b)
+	add_child(b)
+	return true
+
+
+func maybe_show_time_reward() -> bool:
+	if not Tutorial.enabled or not _boards.is_empty() or Tutorial.active():
+		return false
+	return show_time_reward()
 
 
 ## Modus Challenge: Planetenliste mit den Kisten (ChallengeBoard)

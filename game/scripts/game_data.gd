@@ -749,7 +749,14 @@ static func enemy_name(kind: String, level: int, plural := false) -> String:
 static var challenge := 0
 
 
+## Monats-Event „Zeitlauf“: Strecke des laufenden Kampfes (TimeRun, 1–5, 0 = keine). Bestimmt Wellen, Gegnerleben, Schaden,
+## Schild und die gleiche Stufe für alle (Save.hero_level, skill_level, booster_level); gesetzt und gelöscht wie challenge.
+static var time_run := 0
+
+
 static func waves_in_level(level: int) -> int:
+	if time_run > 0:
+		return TimeRun.WAVES
 	if challenge > 0:
 		return mini(int(ChallengeData.WAVES[challenge]), classic_waves(level))
 	if short_waves:
@@ -839,7 +846,7 @@ static var FIELD_RATES := {
 
 
 static func has_field(level: int) -> bool:
-	return level >= FIELD_FROM
+	return level >= FIELD_FROM and time_run == 0
 
 
 static func field_rate(level: int) -> float:
@@ -899,12 +906,16 @@ static func world_hp_norm(level: int) -> float:
 
 ## Schild der Station in diesem Level (vor Boni).
 static func fence_base(level: int) -> float:
+	if time_run > 0:
+		level = TimeRun.BASE_LEVEL
 	return 1000.0 + 300.0 * (level - 1)
 
 
 ## Schadensfaktor der Gegner: bis Level 10 unverändert, danach wächst er mit dem Schild mit,
 ## damit Gegner den Schild auch in hohen Leveln gefährden.
 static func dps_mult(level: int, easy := true) -> float:
+	if time_run > 0:
+		return float(TimeRun.STAGES[time_run - 1]["dmg"])
 	if level <= 10:
 		return 1.0
 	var fence := fence_base(level) / fence_base(10)
@@ -914,6 +925,8 @@ static func dps_mult(level: int, easy := true) -> float:
 
 
 static func hp_mult(level: int, wave: int) -> float:
+	if time_run > 0:
+		return TimeRun.hp_mult(time_run, wave)
 	var per_wave := WAVE_GROWTH_EASY if level >= PHASE2_FROM and level <= EASY_TO else 0.04
 	var hp := level_hp(level) * (1.0 + per_wave * (source_wave(level, wave) - 1))
 	if has_field(level):

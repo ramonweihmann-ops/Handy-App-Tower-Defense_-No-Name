@@ -63,6 +63,8 @@ var _mp_left := 0.0
 var _mp_tag := ""
 ## Modus Überleben: oben Stufe und Zeit statt Level und Welle, der Balken läuft bis zur nächsten Stufe
 var _surv := false
+## Monats-Event „Zeitlauf“: Strecke (0 = keine), neben der Welle läuft die Zeit mit
+var _run := 0
 ## Kartensymbol am Ende des Wellenbalkens springt kurz auf, wenn nach einer Welle die Kartenwahl kommt
 var _card_pop := 0.0
 const CARD_POP := 0.7
@@ -151,6 +153,11 @@ func set_survival(on: bool) -> void:
 	_update_title()
 
 
+func set_time_run(stage: int) -> void:
+	_run = stage
+	_update_title()
+
+
 func set_mp_state(rows: Array, left: float, wave: int) -> void:
 	_mp_rows = rows
 	_mp_left = left
@@ -174,6 +181,10 @@ func _update_title() -> void:
 		return
 	if _mp:
 		set_text("Schleim-Welt · Level 7", L.t("%s · Station %d") % [GameData.world_name(_level), _level])
+	elif _run > 0:
+		set_text("Schleim-Welt · Level 7", L.t("Zeitlauf · %s") % L.t(TimeRun.stage_name(_run)))
+		set_text("Welle 3/7", L.t("%s · Welle %d/%d") % [TimeRun.time_text(battle.elapsed if battle else 0.0), _wave, _total])
+		return
 	elif GameData.challenge > 0:
 		set_text("Schleim-Welt · Level 7", L.t("%s · Challenge %s") % [L.t(ChallengeData.planet_name(ChallengeData.planet_of(_level))), L.t(ChallengeData.NAMES[GameData.challenge])])
 	else:
@@ -257,7 +268,7 @@ func _process(delta: float) -> void:
 	else:
 		plasma_view.visible = false
 	set_text("480", MockScreen.num(Save.gold()))
-	if _surv:
+	if _surv or _run > 0:
 		_update_title()
 	_layer.queue_redraw()
 	_front.queue_redraw()
