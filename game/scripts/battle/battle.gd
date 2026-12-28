@@ -77,6 +77,10 @@ var mode := "level"
 var _surv_bosses := 0
 var _surv_stage := 0
 var _surv_warned := 0
+## Endphase vorbereiten: so viele Sekunden vorher anfangen, alle PRELOAD_STEP Sekunden eine Welt (höchstens 32 Welten)
+const PRELOAD_AHEAD := 170.0
+const PRELOAD_STEP := 5.0
+var _surv_loaded := 0
 var _surv_rng := RandomNumberGenerator.new()
 ## Sekunden, um die jede Kartenwahl früher kommt (Werkstatt „Schnellere Karten“)
 var card_offset := 0.0
@@ -299,6 +303,7 @@ func setup_survival(level_: int, ammo_: AmmoStore, seed_: int) -> void:
 	_surv_bosses = 0
 	_surv_stage = 0
 	_surv_warned = 0
+	_surv_loaded = 0
 	card_offset = 0.0
 	boss_bonus = 0.0
 	second_wind = 0.0
@@ -499,6 +504,12 @@ func _update_survival(delta: float) -> void:
 	if nxt > 0.0 and nxt <= SurvivalData.WARN_BEFORE and _surv_warned != st + 1:
 		_surv_warned = st + 1
 		survival_stage.emit(st + 1, true)
+	# Endphase: Gegner aus allen Welten. Ihre Modelle schon vorher holen, alle paar Sekunden eine Welt (BattleWarm)
+	var ahead := int((elapsed - SurvivalData.END_FROM + PRELOAD_AHEAD) / PRELOAD_STEP)
+	if ahead > _surv_loaded and ahead <= GameData.world_of(level):
+		_surv_loaded = ahead
+		var ll := (ahead - 1) * GameData.LEVELS_PER_WORLD + 1 + (level - 1) % GameData.LEVELS_PER_WORLD
+		BattleWarm.prefetch_level(ll, GameData.world_kinds(ll))
 	# Bosse nach Plan (6 min, zwei bei 9 min, in der Endphase jede Minute)
 	while _surv_bosses < SurvivalData.bosses_due(elapsed):
 		_surv_bosses += 1
@@ -526,6 +537,20 @@ func cur_hp_mult() -> float:
 		"survival":
 			return SurvivalData.hp_mult(level, elapsed)
 	return GameData.hp_mult(level, maxi(wave, 1))
+
+
+## Alle Gegnerarten, die in diesem Kampf auftauchen können (zum Vorbereiten, BattleWarm)
+func coming_kinds() -> Array:
+	var out: Array = GameData.world_kinds(level).duplicate()
+	if GameData.world_feature(level) != "":
+		out.append(GameData.world_feature(level))
+	if mode == "mp":
+		out.append(MpData.boss_kind(level))
+	for w in _plan:
+		for k in w:
+			if not out.has(k):
+				out.append(k)
+	return out
 
 
 func _next_wave() -> void:

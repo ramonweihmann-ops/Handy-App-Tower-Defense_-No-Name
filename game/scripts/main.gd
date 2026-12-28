@@ -271,17 +271,23 @@ func _warm_up() -> void:
 	]
 	screen.set_progress(steps[0][0], steps[0][1])
 	await _frames(20)
+	# Alles, was gleich gezeigt wird, hinterlässt je Materialart ein Muster (BattleWarm.keep)
+	get_tree().node_added.connect(BattleWarm.keep)
 	battle.setup(1, ammo)
+	# Schlachtfeld wie im Kampf: Ohne es stimmen Himmel, Kamera und Licht nicht, und die Grafik würde für einen
+	# Zustand vorbereitet, den es im Spiel nicht gibt
+	_set_field(Battlefields.for_level(1))
 	screen.set_progress(steps[1][0], steps[1][1])
 	for id in GameData.HERO_IDS:
 		battle.add_hero(id)
 		await _frames(4)
 	screen.set_progress(steps[2][0], steps[2][1])
 	var targets: Array[Enemy] = []
-	var x := -3.5
 	for kind in GameData.ENEMIES.keys():
-		targets.append(battle.spawn_enemy(kind, Vector3(x, 0, -8.0)))
-		x += 1.0
+		var foe := battle.spawn_enemy(kind, BattleWarm.foe_spot(battle, targets.size()))
+		foe.max_hp = 1e12   # hält die Probeschüsse aus: Niemand stirbt, nichts wird gezählt
+		foe.hp = foe.max_hp
+		targets.append(foe)
 		await _frames(4)
 	await _frames(15)
 	screen.set_progress(steps[3][0], steps[3][1])
@@ -291,16 +297,23 @@ func _warm_up() -> void:
 		battle.fire_bullet(from, targets[1], 0.0, false, type, 0, 34.0, 0.75)
 		battle.fire_rocket(from, targets[2], 0.0, false, type, 2.0)
 		battle.fire_chain(from, targets[1], 0.0, false, type, 2)
-		await _frames(6)
+		await _show_frames(4)
 	BarkFx.prewarm(battle, Vector3(0, 0.3, -6.0))   # Bellen in allen Farben (Wut, Eis, Feuer, Blitz)
 	Fx.flash(battle, Vector3(0, 1, -6), Color(1.0, 0.3, 0.9), 3.0, 0.4)
 	Fx.burst(battle, Vector3(0, 1, -6), Color(0.4, 1.0, 0.5), 12, 4.0, 0.1)
-	await _frames(40)
+	for step in BattleWarm.effect_steps(battle, targets):
+		step.call()
+		await _show_frames(3)
+	for i in battle.heroes.size():
+		BattleWarm.hero_shot(battle, battle.heroes[i], targets, -2.4 + 1.2 * (i % 5))
+		await _show_frames(2)
+	await _show_frames(20)
 	screen.set_progress(steps[4][0], steps[4][1])
 	plasma.active = true
-	await _frames(40)
+	await _frames(20)
 	screen.set_progress(1.0, "Bereit!")
 	await _frames(25)
+	get_tree().node_added.disconnect(BattleWarm.keep)
 	plasma.reset()
 	Sfx.muted = false
 	Sfx.start_music()
@@ -310,6 +323,17 @@ func _warm_up() -> void:
 
 func _frames(n: int) -> void:
 	for i in n:
+		await get_tree().process_frame
+
+
+## n Spielbilder zeigen, ohne dass Effekte dabei verloren gehen: Auf dem Handy dauert ein Bild beim ersten Zeichnen
+## eines Effekts oft länger als der Effekt selbst. Liefe die Zeit weiter, wären kurze Effekte vorbei, bevor sie zu sehen
+## waren. Deshalb steht sie jedes zweite Bild still; das lange Bild davor zählt so nicht mit.
+func _show_frames(n: int) -> void:
+	for i in n:
+		Engine.time_scale = 0.0001
+		await get_tree().process_frame
+		Engine.time_scale = 1.0
 		await get_tree().process_frame
 
 
@@ -353,6 +377,10 @@ func _parse_args() -> void:
 			var pp: Node = load("res://tests/perf_probe.gd").new()
 			pp.set("main", self)
 			add_child.call_deferred(pp)
+		elif arg == "--vorbereitencheck":
+			var vc: Node = load("res://tests/warm_check.gd").new()
+			vc.set("main", self)
+			add_child.call_deferred(vc)
 		elif arg == "--eventcheck":
 			var ec: Node = load("res://tests/event_check.gd").new()
 			ec.set("main", self)
@@ -1024,6 +1052,8 @@ func _process(delta: float) -> void:
 	# Das Menü liegt bildschirmfüllend darüber: den Rand darunter nicht zeichnen
 	_side_bg.visible = not menu.visible
 	_watch_performance(delta)
+	if state in ["hero_select", "battle", "cards"]:
+		BattleWarm.poll(battle)
 	# Kampfmusik nur im laufenden Kampf (auch Pause und Kartenwahl), sonst die ruhige Menümusik
 	Sfx.set_track("battle" if state in ["battle", "paused", "cards", "space"] else "menu")
 	if state == "battle":
@@ -1764,6 +1794,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	if wish != "" and Battlefields.FIELDS.has(wish):
 		field = wish
 	_set_field(field)
+	BattleWarm.prefetch_level(n, battle.coming_kinds())   # lädt, während die Heldenwahl offen ist
 	battle.hp_scale = 1.5 if hard else 1.0
 	if challenge > 0:
 		battle.hp_scale = ChallengeData.hp(ChallengeData.planet_of(n), challenge) * _challenge_hp_test

@@ -40,6 +40,7 @@ func _init(preview_ := false, low := false) -> void:
 
 func _ready() -> void:
 	figures = SpaceFigures.new(144 if _low or preview else 208)
+	figures.boss_early = not preview
 	add_child(figures)
 	_fx_tex = load("res://ui/arena/effekte.webp")
 	_font = MockFonts.font("Fredoka", 700, 0)

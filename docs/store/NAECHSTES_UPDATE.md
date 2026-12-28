@@ -32,6 +32,10 @@
 - Repariert: Im Kampf war oben am Bildschirmrand (hinter der Selfie-Kamera) der Planet gespiegelt. Jetzt füllt das
   Schlachtfeld den ganzen Bildschirm, der Planet läuft einfach über den Rand. „TIPPEN!“ steht mittig im Schild.
   Textvorschlag: „Repariert: Das Schlachtfeld reicht jetzt sauber bis an alle Bildschirmränder.“
+- Repariert: kurze Hänger im Kampf, wenn ein Monster oder Effekt zum ersten Mal auftauchte. Effekte werden jetzt beim
+  Laden vorbereitet, die Monster des Levels während der Heldenwahl, der Boss der Weltraumschlacht gleich zu Beginn.
+  Der erste Start nach dem Update lädt dafür etwas länger.
+  Textvorschlag: „Flüssiger: Kämpfe laufen jetzt ohne kurze Nachlade-Hänger.“
 - Repariert: Im Kartenfenster lief bei langen Heldennamen „Plätze 0/3“ in den Namen hinein.
 - Englisch: Das ganze Spiel gibt es auch auf Englisch. Es richtet sich nach der Systemsprache des Handys (Deutsch bleibt
   Deutsch, alle anderen Sprachen spielen Englisch); in den Einstellungen lässt sie sich umstellen.
