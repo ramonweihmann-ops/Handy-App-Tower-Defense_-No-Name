@@ -44,11 +44,11 @@ func _check(ok: bool, msg: String) -> void:
 
 
 func _board() -> void:
-	_check(T.STAGES.size() == 5 and T.LIMIT * 5.0 == 3600.0, "nicht fünf Strecken zu höchstens 12 Minuten")
+	_check(T.STAGES.size() == 5 and T.LIMIT * 5.0 == 3000.0, "nicht fünf Strecken zu höchstens 10 Minuten")
 	_check(not T.running(T.START - 1) and T.running(T.START) and T.running(T.END - 1) and not T.running(T.END), "Zeitraum falsch")
 	_check((T.END - SpaceLeague.START) % (28 * 86400) == 14 * 86400, "Event endet nicht zwei Wochen neben dem Liga-Finale")
 	_check(T.left_text(T.END - 9 * 86400) == L.t("Noch %d Tage") % 9 and T.left_text(T.END - 60) == L.t("Noch 1 Stunde"), "Restzeit falsch")
-	_check(is_equal_approx(T.total({}), 3600.0) and is_equal_approx(T.total({"2": 400.0}), 3280.0), "offene Strecken zählen falsch")
+	_check(is_equal_approx(T.total({}), 3000.0) and is_equal_approx(T.total({"2": 400.0}), 2800.0), "offene Strecken zählen falsch")
 	_check(T.top_of(1, 3) == 1 and T.top_of(5, 100) == 5 and T.top_of(6, 100) == 10 and T.top_of(51, 100) == 100, "Bereiche falsch")
 	_check(T.goal(0) == 50 and T.goal(100) == 50 and T.goal(10) == 5 and T.goal(1) == 1, "nächstes Ziel falsch")
 	for i in T.REWARDS.size() - 1:

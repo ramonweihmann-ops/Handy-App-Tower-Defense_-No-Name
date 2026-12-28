@@ -14,17 +14,19 @@ const UNLOCK_LEVEL := 10
 const TRIES := 3
 const WAVES := 10
 ## So viele Sekunden zählt eine Strecke höchstens, auch eine noch offene
-const LIMIT := 720.0
+const LIMIT := 600.0
 
-## level: Boss-Level des Planeten (Gegner, Schlachtfeld, Boss); hp: Gegnerleben aus dem Labor; mean: mittlere Zeit dort
+## level: Boss-Level des Planeten (Gegner, Schlachtfeld, Boss); hp und dmg: Leben und Schaden der Gegner aus dem Labor;
+## mean: mittlere Zeit dort
 static var STAGES := [
-	{"level": 20, "hp": 1.0, "mean": 400.0},
-	{"level": 40, "hp": 1.0, "mean": 400.0},
-	{"level": 70, "hp": 1.0, "mean": 400.0},
-	{"level": 80, "hp": 1.0, "mean": 400.0},
-	{"level": 150, "hp": 1.0, "mean": 400.0},
+	{"level": 20, "hp": 3.3, "dmg": 10.0, "mean": 300.0},
+	{"level": 40, "hp": 4.0, "dmg": 25.0, "mean": 300.0},
+	{"level": 70, "hp": 4.6, "dmg": 25.0, "mean": 300.0},
+	{"level": 80, "hp": 3.8, "dmg": 10.0, "mean": 300.0},
+	{"level": 150, "hp": 5.0, "dmg": 8.0, "mean": 300.0},
 ]
-const WAVE_GROWTH := 0.08
+## Je Welle so viel mehr Leben: Am Anfang steht erst ein Held da, darum beginnt es sanft und zieht kräftig an
+const WAVE_GROWTH := 0.16
 
 # --- Für alle gleich ---
 const HERO_LEVEL := 20
@@ -32,8 +34,6 @@ const BOOSTER_LEVEL := 4
 const BOOSTERS: Array[String] = ["luftangriff", "medipack"]
 ## Schild der Station wie in diesem Abenteuer-Level
 const BASE_LEVEL := 30
-## Schaden der Gegner (Labor: --zeitlauf-schaden=x)
-static var damage := 6.0
 const BONUS := {"shield": 0.2, "start_ammo": 15, "lever": 1.5, "lever_balls": 2, "count": 1, "rate": 0.12, "crit": 0.08, "cap": 24,
 	"xp": 0.0, "gates": ["plus3"], "reload": 0.08, "heal": 0.02, "gold": 0.0, "damage": 0.12, "lucky": 0.08, "ult_rate": 0.08,
 	"booster_cd": 0.08, "enemy_slow": 0.0}

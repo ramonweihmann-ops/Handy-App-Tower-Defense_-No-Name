@@ -79,10 +79,8 @@ var _profile_level := 0
 ## --challenge-hp=x ändert das Gegnerleben zusätzlich
 var challenge := 0
 var _challenge_hp_test := 1.0
-## Monats-Event „Zeitlauf“ (TimeRun): Strecke des Kampfes, 0 = keine. Labor: --zeitlauf=1…5, --zeitlauf-hp=x ändert das
-## Gegnerleben zusätzlich, --zeitlauf-schaden=x setzt den Schaden der Gegner
+## Monats-Event „Zeitlauf“ (TimeRun): Strecke des Kampfes, 0 = keine. Labor: --zeitlauf=1…5, danach --zeitlauf-werte=Leben,Schaden
 var time_run := 0
-var _run_hp_test := 1.0
 ## Labor (--werkstatt=): Stufe aller Werkstatt-Verbesserungen im Überleben, -1 = wie im Spielstand
 var _test_workshop := -1
 ## Nur für Tests mit Fenster: nach 8 Sekunden Kampf ein Bild speichern und beenden (--shot=pfad.png).
@@ -635,10 +633,8 @@ func _parse_args() -> void:
 			_tailwind_test = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--zeitlauf="):
 			time_run = clampi(int(arg.get_slice("=", 1)), 0, TimeRun.STAGES.size())
-		elif arg.begins_with("--zeitlauf-schaden="):
-			TimeRun.damage = float(arg.get_slice("=", 1))
-		elif arg.begins_with("--zeitlauf-hp="):
-			_run_hp_test = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--zeitlauf-werte="):   # Leben,Schaden der Strecke
+			TimeRun.STAGES[time_run - 1].merge({"hp": float(arg.get_slice("=", 1).get_slice(",", 0)), "dmg": float(arg.get_slice(",", 1))}, true)
 		elif arg.begins_with("--challenge="):
 			challenge = clampi(int(arg.get_slice("=", 1)), 0, ChallengeData.HARD)
 		elif arg.begins_with("--challenge-hp="):
@@ -1555,6 +1551,9 @@ func _process(delta: float) -> void:
 			_tap_focus(battle.camera.unproject_position(big.aim_point()))
 			print("FOKUS gesetzt: ", big.kind, " ok=", battle.focus == big)
 	# Prüfbild: --shot=pfad.png (nach 8 s Kampf) oder --shot=pfad.png@45 (nach 45 s)
+	if _shot_path != "" and _shot_series == 0 and battle != null:
+		# bis kurz vor dem Bild nichts zeichnen, das spart ohne Grafikkarte Minuten (braucht --fixed-fps)
+		RenderingServer.render_loop_enabled = battle.elapsed > float(_shot_path.get_slice("@", 1) if "@" in _shot_path else "8") - 0.5
 	if _shot_path != "" and state == "battle" and battle.elapsed > (float(_shot_path.get_slice("@", 1)) if "@" in _shot_path else 8.0):
 		var sp := _shot_path.get_slice("@", 0)
 		if _shot_series > 0:
@@ -1830,8 +1829,6 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	battle.hp_scale = 1.5 if hard else 1.0
 	if challenge > 0:
 		battle.hp_scale = ChallengeData.hp(ChallengeData.planet_of(n), challenge) * _challenge_hp_test
-	if time_run > 0:
-		battle.hp_scale = _run_hp_test
 	# Rückenwind nach Niederlagen im selben Level (Save.tailwind, nur Abenteuer)
 	var tail := 0
 	_tail_note = ""

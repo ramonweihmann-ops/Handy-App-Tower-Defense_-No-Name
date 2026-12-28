@@ -915,7 +915,7 @@ static func fence_base(level: int) -> float:
 ## damit Gegner den Schild auch in hohen Leveln gefährden.
 static func dps_mult(level: int, easy := true) -> float:
 	if time_run > 0:
-		return TimeRun.damage
+		return float(TimeRun.STAGES[time_run - 1]["dmg"])
 	if level <= 10:
 		return 1.0
 	var fence := fence_base(level) / fence_base(10)
