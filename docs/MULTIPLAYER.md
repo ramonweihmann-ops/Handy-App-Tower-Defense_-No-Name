@@ -7,7 +7,7 @@ laufende Kosten; vorher abstimmen).
 
 ## Ablauf
 
-1. Hauptbildschirm → Kachel **Modi** → **Spielmodi** → Multiplayer **SPIELEN** (5 Energie).
+1. Hauptbildschirm → **SPIELEN** → Auswahl **Spielmodi** → Karte Multiplayer antippen → **SPIELEN** (5 Kampfzellen).
 2. **Gegnersuche**: drei Kommandanten werden nacheinander gefunden („VS“), dann der erste Held.
 3. **Kampf** (5:00 Minuten, festes Tempo für alle, kein Tempo-Knopf): Links oben die Live-Rangliste
    der vier Kommandanten mit besiegten Gegnern, rechts die Restzeit und der Hinweis auf den Boss.

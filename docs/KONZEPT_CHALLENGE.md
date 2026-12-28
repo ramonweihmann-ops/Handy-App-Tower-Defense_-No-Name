@@ -132,6 +132,6 @@ Freigegebenes Mockup: <https://claude.ai/artifact/FYHignf7a8cWsXLryk4Tku> (priva
   lesen: Einstellungen, Zeile „Was ist neu?“.
 - **Hinweis** (Tutorial-Tipp `challenge`): zeigt auf „Modi“, sobald Level 10 gewonnen ist und noch keine Kiste gespielt
   wurde. Höchstens zweimal, wegtippbar mit „Alles klar“. Wer „Ohne Hilfe spielen“ gewählt hat, bekommt ihn nicht.
-- **Spielmodi:** Die Karte „Challenge“ leuchtet, bis die erste Kiste gespielt wurde.
+- **Spielmodi:** Die Karte „Challenge“ trägt das Schild „NEU“, bis die erste Kiste gespielt wurde.
 - **Beim nächsten Update:** in `game/scripts/ui/screens/news_board.gd` `ID` ändern und `ENTRIES` neu schreiben.
 - Prüfung: `--newscheck` (in `scripts/test.sh`).

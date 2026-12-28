@@ -1317,6 +1317,16 @@ func _process(delta: float) -> void:
 					menu.show_tab(parts[1])
 					if parts[2].get_slice_count(":") > 2:
 						show_planet(lv, func() -> void: pass)
+				elif parts.size() > 2 and parts[2].begins_with("modi:"):
+					# Auswahl „Spielmodi“ fürs Bild: modi:<Level>[:<Modus>], Modus wie in ModesBoard.picked (ändert den Spielstand)
+					var mp := parts[2].split(":")
+					Save.data["max_level"] = int(mp[1])
+					menu.selected_level = int(mp[1])
+					Save.data["won_levels"].append("N%d" % (int(mp[1]) - 1))
+					menu.show_tab(parts[1])
+					menu.open_board("Spielmodi.dc.html")
+					if mp.size() > 2:
+						(menu._boards[-1] as ModesBoard).pick(mp[2])
 				elif parts.size() > 2 and parts[2].begins_with("ueberleben"):
 					# Modus Überleben fürs Bild, z. B. --menushot=bild.png,kampf,ueberleben:werkstatt (start, werkstatt,
 					# rangliste, vorn, beste, ergebnis, kachel); setzt einen Beispielstand (ändert den Spielstand).

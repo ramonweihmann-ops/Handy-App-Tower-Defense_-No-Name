@@ -2,6 +2,7 @@ extends Node
 ## Prüft „Was ist neu?“ und den Hinweis auf die Challenge (NewsBoard, MainMenu.maybe_show_news, Tutorial „challenge“):
 ##   godot --headless --fixed-fps 60 --path game -- --newscheck
 ## Einmal je Update, nur für Spieler von vorher, nie zusammen mit dem Tagesangebot, Blättern, Zeile in den Einstellungen;
+## Dazu die Auswahl „Spielmodi“ hinter dem großen Spielen-Knopf (_modes).
 ## Hinweis erst nach Level 10, höchstens zweimal, wegtippbar, vorbei nach der ersten Kiste. Spielstand bleibt unberührt.
 ## Ausgabe „NEWSCHECK ok“ oder „NEWSCHECK FEHLER …“.
 
@@ -20,6 +21,7 @@ func _ready() -> void:
 	Tutorial.enabled = true
 	await _window()
 	await _hint()
+	await _modes()
 	Save.data = saved_data
 	Save.test_mode = saved_mode
 	print("NEWSCHECK ", "FEHLER" if failed else "ok")
@@ -151,3 +153,86 @@ func _hint() -> void:
 	await _frames(4)
 	_check(int(Save.data["tut"]["tips"].get("challenge", 0)) == -1, "Hinweis nach dem Öffnen der Spielmodi nicht erledigt")
 	main.menu.close_all_boards()
+
+
+# --- Auswahl „Spielmodi“ -------------------------------------------------------------------
+
+## Mitte einer Fläche (Mockup-Punkte) antippen, wie ein Finger
+func _tap(b: MockView, at: Vector2) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = b.to_screen(at)
+		b._gui_input(e)
+
+
+## SPIELEN auf der Startseite antippen; gibt die geöffnete Auswahl zurück
+func _open_modes() -> ModesBoard:
+	var m: MainMenu = main.menu
+	m.close_all_boards()
+	m.show_tab("kampf")
+	await _frames(3)
+	for b in m._mock.buttons():
+		if str(b.info["href"]) == "#kampf" and float(b.info["rect"][1]) < 740.0:
+			m._mock.button_pressed.emit(b.info)
+			break
+	await _frames(3)
+	return _top() as ModesBoard
+
+
+func _modes() -> void:
+	var m: MainMenu = main.menu
+	Tutorial.enabled = false
+	_old_player(5)
+	m.selected_level = 5
+	var b := await _open_modes()
+	if b == null:
+		_check(false, "SPIELEN öffnet die Auswahl nicht")
+		return
+	for x in m._mock.buttons():
+		_check(str(x.info["label"]) != "Spielmodi", "Symbol „Modi“ noch auf der Startseite")
+	_check(b.picked == "kampagne", "Kampagne nicht vorausgewählt")
+	# gesperrte Modi lassen sich nicht auswählen
+	for id in ["challenge", "ueberleben", "raum"]:
+		_tap(b, b.card_rect(id).get_center())
+		_check(b.picked == "kampagne", "gesperrter Modus auswählbar: " + id)
+	_tap(b, b.card_rect("multi").get_center())
+	_check(b.picked == "multi", "Mehrspieler nicht auswählbar")
+	# neu geöffnet steht wieder die Kampagne da
+	b = await _open_modes()
+	_check(b.picked == "kampagne", "Auswahl bleibt auf dem letzten Modus stehen")
+	# ohne Energie bleibt die Auswahl offen, das Nachladen liegt darüber
+	Save.data["energy"] = 0
+	Save.data["energy_at"] = Save._now()
+	var started: Array = []
+	var on_play := func(l: int, h: bool) -> void: started.append([l, h])
+	for c in m.play_requested.get_connections():
+		m.play_requested.disconnect(c["callable"])
+	m.play_requested.connect(on_play)
+	_tap(b, HomeScreen.PLAY.get_center())
+	_check(started.is_empty() and m._boards.size() == 2 and m._boards[0] == b, "ohne Energie: Auswahl zu oder Kampf gestartet")
+	m.close_board(m._boards[-1])
+	Save.data["energy"] = 30
+	await _frames(2)
+	_tap(b, HomeScreen.PLAY.get_center())
+	_check(started == [[5, false]] and m._boards.is_empty(), "Kampagne startet nicht das gewählte Level: %s" % [started])
+	# jeder Modus öffnet sein Fenster
+	_old_player(40)
+	Save.cells()["stock"] = 20
+	var want_of := {"multi": null, "challenge": ChallengeBoard, "ueberleben": SurvivalBoard, "raum": SpaceBoard}
+	for id in want_of:
+		b = await _open_modes()
+		_tap(b, b.card_rect(id).get_center() - Vector2(0, 20))
+		_check(b.picked == id, "nicht auswählbar: " + id)
+		await _frames(2)
+		_tap(b, HomeScreen.PLAY.get_center())
+		var want: Variant = want_of[id]
+		_check(m._boards.size() == 1 and _top() != b and (want == null or is_instance_of(_top(), want)), "falsches Fenster: " + id)
+	# Werkstatt direkt aus der Karte; Reiterleiste schließt die Auswahl
+	b = await _open_modes()
+	_tap(b, b.card_rect("ueberleben").end - Vector2(60, 20))
+	_check(_top() is SurvivalBoard, "Werkstatt öffnet nicht")
+	b = await _open_modes()
+	_check(b._nav != null and b._nav.size.y > 0.0, "Reiterleiste fehlt")
+	m.close_all_boards()

@@ -1,18 +1,16 @@
 class_name PaintedLabels
 extends Control
-## Wörter, die im Startbild und in der Reiterleiste zum gemalten Bild gehören (SPIELEN, Täglich, Glücksrad, Reiter …).
+## Wörter, die im Startbild und in der Reiterleiste zum gemalten Bild gehören (Täglich, Glücksrad, Reiter …).
 ## Auf Deutsch bleibt das Bild, wie es ist. In anderen Sprachen liegt ein textfreier Flicken darüber und das Wort wird
 ## geschrieben. Die Flicken baut tools/i18n/textfrei.py (gleiche Reihenfolge und Lage wie hier).
 
 ## [Wort, Flicken im Mockup, Mitte des Worts (x) – oder linke Kante, wenn „links“ –, Schriftgröße, Farbe, Schatten]
 const HOME := [
 	["Battle Pass · Saison 1", Rect2(56, 71, 140, 19), 58.7, 14.2, Color8(74, 40, 0), Color(1, 1, 1, 0.0)],
-	["SPIELEN", Rect2(164, 660, 92, 26), 209.7, 21.4, Color8(92, 52, 0), Color(1, 1, 1, 0.0)],
 	["Täglich", Rect2(322, 242, 60, 16), 351.5, 10.4, Color8(255, 255, 255), Color(0.05, 0.02, 0.15, 0.7)],
 	["Glücksrad", Rect2(322, 301, 60, 16), 351.5, 10.4, Color8(255, 255, 255), Color(0.05, 0.02, 0.15, 0.7)],
 	["Missionen", Rect2(322, 360, 60, 16), 351.5, 10.4, Color8(255, 255, 255), Color(0.05, 0.02, 0.15, 0.7)],
 	["Shop", Rect2(322, 419, 60, 16), 351.5, 10.4, Color8(255, 255, 255), Color(0.05, 0.02, 0.15, 0.7)],
-	["Modi", Rect2(322, 479, 60, 16), 351.5, 10.4, Color8(255, 255, 255), Color(0.05, 0.02, 0.15, 0.7)],
 ]
 const NAV := [
 	["Shop", Rect2(14, 820, 60, 18), 42.0, 12.8, Color8(238, 234, 255), Color(0.05, 0.02, 0.15, 0.6)],

@@ -87,6 +87,7 @@ func _use_shared_nav() -> void:
 		if _nav_bar == null:
 			_nav_bar = NavBar.new()
 			_nav_bar.screen = self
+			_nav_bar.menu = menu
 			_nav_bar.edges_only = true
 			place_at(_nav_bar, Rect2(0, NAV_TOP, W, H - NAV_TOP), true)
 		return
@@ -103,6 +104,7 @@ func _use_shared_nav() -> void:
 		return
 	_nav_bar = NavBar.new()
 	_nav_bar.screen = self
+	_nav_bar.menu = menu
 	# eigene Leiste beginnt höher als die einheitliche (Helden, Upgrades): Rand darüber verdecken
 	_nav_bar.cover_from = 762.0 if top < 788.0 else 0.0
 	place_at(_nav_bar, Rect2(0, NAV_TOP, W, H - NAV_TOP), true)
@@ -337,7 +339,8 @@ func _on_pressed(b: Dictionary) -> void:
 ## der aktive Reiter bekommt eine goldene Marke unter dem Namen
 class NavBar:
 	extends Control
-	var screen: MockScreen
+	var screen: MockView
+	var menu: MainMenu
 	var badges := {}
 	var cover_from := 0.0
 	## nur die Enden in den Randstreifen zeichnen (Kampf-Bildschirm: Leiste und Knöpfe kommen dort aus dem Mockup)
@@ -364,7 +367,7 @@ class NavBar:
 		if PaintedLabels.needed():
 			PaintedLabels.paint(self, PaintedLabels.NAV, PaintedLabels.NAV_SHEET, Vector2(0, NAV_TOP), screen.s)
 		_draw_sides(bg)
-		var cur := str(screen.menu.current_tab) if screen.menu else ""
+		var cur := str(menu.current_tab) if menu else ""
 		for href in NAV_HITS:
 			if TAB_OF[href] == cur and href != "#kampf":
 				var r: Rect2 = NAV_HITS[href]
@@ -420,7 +423,7 @@ class NavBar:
 				if (NAV_HITS[href] as Rect2).has_point(m):
 					accept_event()
 					Sfx.play("click")
-					var mm: MainMenu = screen.menu
+					var mm := menu
 					mm.close_all_boards()   # in einem Fenster (z. B. „Held aufleveln“): Fenster zu, dann der Reiter
 					mm.show_tab(TAB_OF[href])
 					return

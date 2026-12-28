@@ -57,7 +57,7 @@ func _hidden() -> void:
 	modes.queue_redraw()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_check(not modes._hits.is_empty() and modes._hits.all(func(h: Array) -> bool: return (h[1] as Callable).get_method() != "_open_event"), "Karte des Events trotz Reserve in „Spielmodi“")
+	_check(not modes._hits.is_empty() and not modes.modes().has("zeitlauf") and modes._hits.all(func(h: Array) -> bool: return not (h[1] as Callable).get_bound_arguments().has("zeitlauf")), "Karte des Events trotz Reserve in „Spielmodi“")
 	main.menu.close_board(modes)
 	Save.data = Save.default_data()
 

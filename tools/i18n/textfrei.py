@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gemalte Beschriftungen aus dem Startbild und der Reiterleiste entfernen.
 
-Im Mockup „Abenteuer-Pfad“ sind einige Wörter Teil des Bildes (SPIELEN, Täglich, Glücksrad, …, Reiterleiste). Auf Deutsch
+Im Mockup „Abenteuer-Pfad“ sind einige Wörter Teil des Bildes (Täglich, Glücksrad, …, Reiterleiste). Auf Deutsch
 bleibt das Bild, wie es ist; in anderen Sprachen legt das Spiel diese textfreien Flicken darüber und schreibt das Wort
 selbst (scripts/ui/mock/painted_labels.gd). Braucht OpenCV:  pip install opencv-python-headless
 
@@ -17,8 +17,8 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "game")
 K = 3  # Bildpunkte je Mockup-Punkt
 # (x, y, Breite, Höhe) in Mockup-Punkten, dazu die Schriftfarbe im Bild: hell oder dunkel
-HOME = [(56, 71, 140, 19, "dunkel"), (164, 660, 92, 26, "dunkel"),
-        (322, 242, 60, 16, "hell"), (322, 301, 60, 16, "hell"), (322, 360, 60, 16, "hell"), (322, 419, 60, 16, "hell"), (322, 479, 60, 16, "hell")]
+HOME = [(56, 71, 140, 19, "dunkel"), 
+        (322, 242, 60, 16, "hell"), (322, 301, 60, 16, "hell"), (322, 360, 60, 16, "hell"), (322, 419, 60, 16, "hell")]
 NAV = [(14, 820, 60, 18, "hell"), (87, 820, 60, 18, "hell"), (163, 817, 64, 20, "gelb"), (243, 820, 62, 18, "hell"), (320, 820, 60, 18, "hell")]
 
 

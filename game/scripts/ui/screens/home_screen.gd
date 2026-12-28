@@ -1,7 +1,8 @@
 class_name HomeScreen
 extends MockScreen
 ## Hauptbildschirm „Abenteuer-Pfad“ (Mockup „1 · Abenteuer-Pfad“): Welt mit fünf Leveln als Pfad,
-## Angebote links, Täglich/Glücksrad/Missionen/Shop rechts, großer Spielen-Knopf.
+## Angebote links, Täglich/Glücksrad/Missionen/Shop rechts, großer Spielen-Knopf: Er öffnet die Auswahl „Spielmodi“
+## (ModesBoard) mit vorausgewählter Kampagne (seit 28.12.2026).
 ## Die Level-Knoten zeichnet das Spiel selbst (geschafft, ausgewählt, gesperrt) mit den Bildern
 ## aus dem Mockup.
 
@@ -12,8 +13,10 @@ const BOSS_RECT := Rect2(168, 224, 64, 64)
 const BOSS_PORTRAIT := Rect2(171.5, 229.5, 57, 57)
 
 var _path: PathLayer
-## Zeile „Level X · 5 ⚡“ unter SPIELEN (Mockup: Energiekosten mit Energielogo direkt an der Zahl)
-var _play_line: PlayLine
+## Goldfläche des Spielen-Knopfs im Startbild (ohne die dunkle Unterkante); in „Spielmodi“ liegt der Knopf genau dort
+const PLAY := Rect2(68.7, 653.7, 251, 51.5)
+
+var _play_line: PlayLabel
 
 
 func _init(m: MainMenu) -> void:
@@ -30,9 +33,9 @@ func _ready() -> void:
 		var words := PaintedLabels.new()
 		words.view = self
 		place_at(words, Rect2(0, 0, W, H))
-	_play_line = PlayLine.new()
+	_play_line = PlayLabel.new()
 	_play_line.icon = load("res://ui/icons/energy.webp")
-	place_at(_play_line, Rect2(68.7, 686.5, 251.8, 14), true)
+	place_at(_play_line, PLAY, true)
 	bind()
 
 
@@ -62,11 +65,11 @@ func bind() -> void:
 		shown = name.substr(0, best) + "\n" + name.substr(best + 1)
 	set_text("Schleim-Welt", shown)
 	if _play_line:
-		_play_line.level = menu.selected_level
-		_play_line.cost = MetaData.ENERGY_COST
+		_play_line.left = L.t("Level %d") % menu.selected_level
+		_play_line.right = str(MetaData.ENERGY_COST)
 		_play_line.queue_redraw()
 	var badges := {"Tägliche Belohnung": Save.daily_ready("daily_date"), "Glücksrad": Save.daily_ready("wheel_date"),
-		"Missionen": menu.mission_ready(), "Spielmodi": int(Save.mp()["games"]) == 0}
+		"Missionen": menu.mission_ready()}
 	for b in buttons():
 		var lab := str(b.info.get("label", ""))
 		if badges.has(lab):
@@ -99,7 +102,7 @@ func handle(b: Dictionary) -> bool:
 			menu.open_board("Artboard-zqpq.dc.html")
 			return true
 	if href == "#kampf" and b.get("rect", [0, 0, 0, 0])[1] > 600 and b.get("rect")[1] < 760:
-		menu.play_selected()  # großer Spielen-Knopf
+		menu.open_board("Spielmodi.dc.html")  # großer Spielen-Knopf: erst die Auswahl, Kampagne vorausgewählt
 		return true
 	return false
 
@@ -301,37 +304,56 @@ class PathLayer:
 					return
 
 
-## „Level 4“, Abstand, dezenter Punkt, Abstand, „5“ mit dem Energielogo direkt daran – mittig auf dem Knopf
-class PlayLine:
+## Beschriftung des Spielen-Knopfs (Fassung A, freigegeben 28.12.2026): „SPIELEN“ und darunter eine Zeile, beides genau
+## mittig untereinander. Zeile: links ein Text, dann ein Strich und rechts Kosten mit Symbol oder ein kurzer Text.
+## Auf der Startseite und in „Spielmodi“ (ModesBoard) dieselbe, damit beide Knöpfe gleich aussehen.
+class PlayLabel:
 	extends Control
-	var level := 1
-	var cost := 5
+	const INK := Color("#4a2500")
+	var left := ""
+	var right := ""
 	var icon: Texture2D
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		var k := size.y / 14.0
-		var f := MockFonts.font("Nunito", 800)
-		var fs := maxi(1, roundi(10.0 * k))
-		var col := Color("#3d1d00")
-		col.a = 0.85
-		var a := L.t("Level %d") % level
-		var b := str(cost)
-		var wa := f.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var wd := f.get_string_size("·", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var wb := f.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		paint(self, Rect2(Vector2.ZERO, size), L.t("SPIELEN"), left, right, icon)
+
+	## r: Fläche des Knopfs in Bildpunkten (51,5 Mockup-Punkte hoch)
+	static func paint(ci: CanvasItem, r: Rect2, title: String, a: String, b: String, tx: Texture2D) -> void:
+		var k := r.size.y / 51.5
+		var room := r.size.x - 36.0 * k
+		var f := MockFonts.font("Fredoka", 700)
+		var fs := roundi(25.0 * k)
+		while fs > 8 and f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+			fs -= 1
+		_line(ci, f, title, r.get_center().x - f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * 0.5, r.position.y + 18.5 * k, fs)
+		f = MockFonts.font("Nunito", 800)
+		var iw := 15.0 * k if tx else 0.0
 		var gap := 7.0 * k
-		var iw := 12.0 * k
-		var total := wa + gap + wd + gap + wb - 0.5 * k + iw
-		var x := (size.x - total) * 0.5
-		var base := size.y * 0.5 + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5
-		draw_string(f, Vector2(x, base), a, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+		fs = roundi(13.0 * k)
+		var wa := 0.0
+		var wb := 0.0
+		var total := 0.0
+		while true:
+			wa = f.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			wb = f.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + (iw + 2.0 * k if tx else 0.0)
+			total = wa + (gap * 2.0 + 1.5 * k + wb if b != "" else 0.0)
+			if total <= room or fs <= 6:
+				break
+			fs -= 1
+		var x := r.get_center().x - total * 0.5
+		var y := r.position.y + 38.5 * k
+		_line(ci, f, a, x, y, fs)
+		if b == "":
+			return
 		x += wa + gap
-		draw_string(f, Vector2(x, base), "·", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(col.r, col.g, col.b, col.a * 0.7))
-		x += wd + gap
-		draw_string(f, Vector2(x, base), b, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
-		x += wb - 0.5 * k
-		if icon:
-			draw_texture_rect(icon, Rect2(Vector2(x, base + 2.5 * k - iw), Vector2(iw, iw)), false)
+		ci.draw_rect(Rect2(x, y - 6.0 * k, 1.5 * k, 12.0 * k), Color(INK, 0.5))
+		x += 1.5 * k + gap
+		_line(ci, f, b, x, y, fs)
+		if tx:
+			ci.draw_texture_rect(tx, Rect2(x + wb - iw, y - iw * 0.5, iw, iw), false)
+
+	static func _line(ci: CanvasItem, f: Font, txt: String, x: float, mid: float, fs: int) -> void:
+		ci.draw_string(f, Vector2(x, mid + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)

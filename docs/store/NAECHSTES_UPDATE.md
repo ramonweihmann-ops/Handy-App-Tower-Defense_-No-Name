@@ -26,6 +26,9 @@
   Belohnung im Liga-Finale und sammle Abzeichen für dein Profil. Zum Start beginnen alle bei null.“
 - Neuer Ladebildschirm mit dem Namen „Wormhole Heroes“ (bisher stand dort noch „Station am Wurmloch“).
   Textvorschlag: „Neu: Der Ladebildschirm trägt jetzt unseren Namen: Wormhole Heroes.“
+- Spielen-Knopf und Auswahl: SPIELEN öffnet jetzt zuerst „Spielmodi“. Oben steht die Kampagne mit dem aktuellen Level
+  (immer vorausgewählt), darunter alle Modi. Das Symbol „Modi“ rechts entfällt, die Beschriftung des Knopfs steht mittig.
+  Textvorschlag: „Neu: Tippst du auf SPIELEN, siehst du Kampagne und alle Spielmodi auf einen Blick.“
 - Repariert: Im Kartenfenster lief bei langen Heldennamen „Plätze 0/3“ in den Namen hinein.
 - Englisch: Das ganze Spiel gibt es auch auf Englisch. Es richtet sich nach der Systemsprache des Handys (Deutsch bleibt
   Deutsch, alle anderen Sprachen spielen Englisch); in den Einstellungen lässt sie sich umstellen.
