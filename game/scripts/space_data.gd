@@ -51,7 +51,7 @@ const HEROES := {
 		"sound": "launch", "cards": {"s1": ["Größere Explosion", 3, "rocket_special"], "s2": ["Splitterregen", 3, "rocket_skill1"],
 			"ult": ["Raketensalve", 3, "rocket_ult"]}},
 	"volta": {"name": "Volta", "weapon": "Blitze", "text": "Blitze springen von Monster zu Monster.",
-		"color": Color("#d58bff"), "dmg": 35.0, "iv": 0.6, "range": 280.0,
+		"color": Color("#d58bff"), "dmg": 45.0, "iv": 0.6, "range": 280.0,
 		"sound": "shot_tesla", "cards": {"s1": ["Kettenblitz", 3, "tesla_special"], "ult": ["Gewittersturm", 3, "tesla_ult"]}},
 	# Helden zum Freischalten: Angriffe in SpaceArms
 	"fuenkchen": {"name": "Fünkchen", "weapon": "Sternenatem", "text": "Feuerstoß, der alle Monster in einer Linie trifft.",
@@ -151,9 +151,9 @@ const TIERS := ["einfach", "mittel", "schwer"]
 const TIER := {
 	"einfach": {"name": "Einfach", "bosses": ["pilz", "kroete", "yeti"], "hp": 1.0, "dmg": 0.95, "n": 0.97, "boss": 2.4, "win": 20, "cap": 500,
 		"text": "Weniger und schwächere Monster. Zählt in der Liga bis Silber."},
-	"mittel": {"name": "Mittel", "bosses": ["schlund", "magma", "donner"], "hp": 1.28, "dmg": 1.27, "n": 1.12, "boss": 3.0, "win": 40, "cap": 1400,
+	"mittel": {"name": "Mittel", "bosses": ["schlund", "magma", "donner"], "hp": 1.39, "dmg": 1.38, "n": 1.12, "boss": 3.0, "win": 40, "cap": 1400,
 		"text": "So ist das Spiel gedacht. Zählt in der Liga bis Diamant."},
-	"schwer": {"name": "Schwer", "bosses": ["kristall", "schlange", "schatten"], "hp": 1.37, "dmg": 1.35, "n": 1.15, "boss": 3.0, "win": 60, "cap": 1000000000,
+	"schwer": {"name": "Schwer", "bosses": ["kristall", "schlange", "schatten"], "hp": 1.48, "dmg": 1.47, "n": 1.15, "boss": 3.0, "win": 60, "cap": 1000000000,
 		"text": "Mehr, stärkere und zähere Monster. Zählt in jeder Liga."},
 }
 ## Kometen-Liga: Wappen wie im Mehrspieler (ui/liga/liga_<id>.webp), eigene Grenzen; need = was man dort spielen muss
@@ -166,7 +166,7 @@ const LEAGUES := [
 	{"id": "galaxie", "name": "Galaxie", "from": 2000, "need": "nur Schwer"},
 	{"id": "legende", "name": "Legende", "from": 2800, "need": "nur Schwer"},
 ]
-## Wer nicht bis zum zweiten Helden kommt, verliert so viele Kometen
+## Bis Gold: Wer nicht bis zum zweiten Helden kommt, verliert so viele Kometen. Ab Diamant gilt SpaceLeague.LOSS.
 const LOSS := -10
 
 static var _geo := {}
@@ -209,8 +209,13 @@ static func comets_for(tier: String, secs: float, won: bool) -> int:
 	return 0 if secs >= float(JOIN[0]) else LOSS
 
 
-## Neuer Stand nach einem Lauf: nie unter 0; eine leichte Stufe hebt höchstens bis zu ihrer Grenze und senkt nichts
+## Neuer Stand nach einem Lauf: nie unter 0; eine leichte Stufe hebt höchstens bis zu ihrer Grenze. Ist die erreicht,
+## bringt sie nichts und kostet nichts. Ab Diamant hängt die Niederlage nur noch von der Liga ab (SpaceLeague.loss).
 static func comets_after(before: int, tier: String, secs: float, won: bool) -> int:
+	if not SpaceLeague.counts(tier, before):
+		return before
+	if not won and SpaceLeague.loss(before) >= 0:
+		return before - SpaceLeague.loss(before)
 	var d := comets_for(tier, secs, won)
 	if d <= 0:
 		return maxi(0, before + d)
@@ -224,7 +229,7 @@ static func card_text(key: String, lvl: int, hero := "") -> String:
 		"rate": return L.t("Feuerrate +%d %%.") % (lvl * 15)
 		"crit": return L.t("%d %% Chance auf doppelten Schaden.") % (lvl * 10)
 		"flink": return L.t("Du läufst %d %% schneller.") % (lvl * 10)
-		"magnet": return "Kristalle fliegen von weiter weg zu dir."
+		"magnet": return L.t("Zieht Kristalle aus %d %% größerer Entfernung an.") % (lvl * 60)
 		"heil": return "Füllt sofort die Hälfte deiner Lebenspunkte auf."
 	match hero + ":" + key:
 		"dusty:s1": return L.t("Jeder %d. Schuss teilt sich in drei Kugeln.") % (5 - lvl)

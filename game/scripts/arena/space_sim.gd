@@ -1480,7 +1480,7 @@ func _strike(k: Shot, m: Mob) -> bool:
 
 
 func _collect(c: Pal, dt: float) -> void:
-	var reach := 78.0 + int(move["magnet"]) * 46.0
+	var reach := 78.0 * (1.0 + int(move["magnet"]) * 0.6)
 	var got := false
 	for g in gems:
 		g.t += dt

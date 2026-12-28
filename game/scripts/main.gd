@@ -79,6 +79,10 @@ var _profile_level := 0
 ## --challenge-hp=x ändert das Gegnerleben zusätzlich
 var challenge := 0
 var _challenge_hp_test := 1.0
+## Monats-Event „Zeitlauf“ (TimeRun): Strecke des Kampfes, 0 = keine. Labor: --zeitlauf=1…5, --zeitlauf-hp=x ändert das
+## Gegnerleben zusätzlich
+var time_run := 0
+var _run_hp_test := 1.0
 ## Labor (--werkstatt=): Stufe aller Werkstatt-Verbesserungen im Überleben, -1 = wie im Spielstand
 var _test_workshop := -1
 ## Nur für Tests mit Fenster: nach 8 Sekunden Kampf ein Bild speichern und beenden (--shot=pfad.png).
@@ -193,6 +197,8 @@ func _ready() -> void:
 		start_mp(level)
 	elif _autotest and survival:
 		start_survival(level)
+	elif _autotest and time_run > 0:
+		start_time_run(time_run)
 	elif _autotest and not test_run.is_empty():
 		start_test(test_run)
 	elif _autotest:
@@ -361,6 +367,10 @@ func _parse_args() -> void:
 			var rc: Node = load("res://tests/space_check.gd").new()
 			rc.set("main", self)
 			add_child.call_deferred(rc)
+		elif arg == "--zeitlaufcheck":
+			var zc: Node = load("res://tests/time_run_check.gd").new()
+			zc.main = self
+			add_child.call_deferred(zc)
 		elif arg == "--challengecheck":
 			var hc: Node = load("res://tests/challenge_check.gd").new()
 			hc.set("main", self)
@@ -623,6 +633,10 @@ func _parse_args() -> void:
 			MonsterTraits.off = arg.get_slice("=", 1).split(",")
 		elif arg.begins_with("--rueckenwind="):
 			_tailwind_test = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--zeitlauf="):
+			time_run = clampi(int(arg.get_slice("=", 1)), 0, TimeRun.STAGES.size())
+		elif arg.begins_with("--zeitlauf-hp="):
+			_run_hp_test = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--challenge="):
 			challenge = clampi(int(arg.get_slice("=", 1)), 0, ChallengeData.HARD)
 		elif arg.begins_with("--challenge-hp="):
@@ -760,6 +774,7 @@ func _build_layout() -> void:
 	menu.survival_requested.connect(func() -> void: start_survival())
 	menu.space_requested.connect(start_space)
 	menu.challenge_requested.connect(start_challenge)
+	menu.time_run_requested.connect(start_time_run)
 	menu.quality_changed.connect(battle.apply_quality)
 
 	get_viewport().size_changed.connect(_fit_column)
@@ -1338,7 +1353,10 @@ func _process(delta: float) -> void:
 					# Weltraumschlacht fürs Bild (setzt einen Beispielstand): raum:kachel, raum:start, raum:wahl, raum:liga,
 					# raum:kampf:<Arena>:<Sekunde>[:<Boss>[:<Held>]], raum:karten, raum:held, raum:pause, raum:sieg, raum:niederlage
 					Save.data["won_levels"].append("N30")
-					Save.space()["comets"] = 185
+					# mit Liga: raum:liga:<Kometen>[:rang|ligen[:<Tag>]], raum:start:<Kometen>, raum:hinweis, raum:finale, raum:saison,
+					# raum:ergebnis:<vorher>:<Stufe>:<Sekunden>:<gewonnen 0/1>, raum:abzeichen
+					var rs := Save.space()
+					rs.merge({"comets": 185, "season": SpaceLeague.season(Save._now()), "season_games": 9, "games": 9, "win": {"tier": 2, "secs": 268.0}, "at": Save._now()}, true)
 					Save.data["won_levels"].append_array(["N1", "N2"])
 					for id in ["fuenkchen", "bello"]:   # zwei freigeschaltet, die übrigen mit Schloss
 						if not Save.data["unlocked"].has(id):
@@ -1348,7 +1366,31 @@ func _process(delta: float) -> void:
 					if rp[1] == "kachel":
 						menu.open_board("Spielmodi.dc.html")
 					elif rp[1] in ["start", "wahl", "liga"]:
+						if rp.size() > 2:
+							rs["comets"] = int(rp[2])
+							rs["tier"] = "schwer"
 						menu.open_space(rp[1])
+						if rp.size() > 3:
+							(menu._boards[-1] as SpaceBoard).tab = rp[3]
+						if rp.size() > 4:   # Rangliste an diesem Tag der Saison
+							(menu._boards[-1] as SpaceBoard)._rows = SpaceLeague.window(Save.space_board(SpaceLeague.START + int(rp[4]) * 86400))
+							(menu._boards[-1] as SpaceBoard)._rows_t = 1e9
+					elif rp[1] in ["hinweis", "finale", "saison"]:
+						rs["notice"] = rp[1] == "hinweis"
+						if rp[1] != "hinweis":
+							rs["finale"] = {"season": 1, "league": 4, "comets": 1720, "rank": 5}
+							rs["best_league"] = 4
+						menu.show_space_season()
+						if rp[1] == "saison":
+							(menu._boards[-1] as SpaceSeasonBoard).view = "saison"
+					elif rp[1] == "abzeichen":
+						rs["badges"] = [[0, 3], [1, 4], [2, 2]]
+						menu.open_profile()
+					elif rp[1] == "ergebnis":
+						rs["comets"] = int(rp[2])
+						var res := Save.space_record(rp[3], float(rp[4]), rp[5] == "1")
+						res.merge({"won": rp[5] == "1", "secs": float(rp[4]), "kills": 214, "level": 13, "boss": "Der Kristallriese", "boss_seen": true, "team": ["dusty", "iska", "brocken"]})
+						_set_screen(SpaceResult.new(res))
 					elif rp[1] == "schloss":   # Fenster zum Freischalten über der Heldenwahl: raum:schloss:<Held>
 						menu.open_space("wahl")
 						(menu._boards[-1] as SpaceBoard)._open_locked(rp[2] if rp.size() > 2 else "lilli")
@@ -1356,6 +1398,38 @@ func _process(delta: float) -> void:
 						start_space(rp[5] if rp.size() > 5 else "dusty", "mittel", rp[2] if rp.size() > 2 else "neon", rp[4] if rp.size() > 4 else "")
 						space.demo_state(rp[1], float(rp[3]) if rp.size() > 3 else 90.0)
 						return
+				elif parts.size() > 2 and parts[2].begins_with("zeit"):
+					# Monats-Event „Zeitlauf“ fürs Bild (setzt einen Beispielstand): zeit:kachel, zeit:start, zeit:strecken,
+					# zeit:neu, zeit:ende (Belohnung), zeit:abzeichen, zeit:ergebnis:<Sekunden>:<gewonnen 0/1>, zeit:kampf
+					Save.data["won_levels"].append("N10")
+					var zp := parts[2].split(":")
+					var zr := Save.run_state()
+					zr.merge({"at": Save._now(), "tries": 1, "date": Save.today(), "games": 6}, true)
+					if zp[1] != "neu":
+						zr["best"] = {"1": 412.0, "2": 455.0, "3": 498.0, "4": 471.0}
+					menu.show_tab(parts[1])
+					match zp[1]:
+						"kachel":
+							menu.open_board("Spielmodi.dc.html")
+						"ende":
+							menu.add_child(TimeReward.new(menu))
+						"abzeichen":
+							Save.space()["badges"] = [[1, 4], [2, 2]]
+							Save.event_badges().append(["zeitlauf", 5])
+							menu.open_profile()
+						"ergebnis":
+							var zi := Save.run_record(2, float(zp[2]), zp[3] == "1")
+							zi.merge({"wave": 7, "gold": 640})
+							menu.visible = false
+							_column.visible = true
+							_show_time_result(zi)
+							return
+						"kampf":
+							start_time_run(3)
+							return
+						_:
+							menu.open_time_run("strecken" if zp[1] == "strecken" else "start")
+							(menu._boards[-1] as TimeRunBoard).now_test = TimeRun.START + 33 * 86400
 				elif parts.size() > 2 and parts[2].begins_with("challenge"):
 					# Modus Challenge fürs Bild, z. B. --menushot=bild.png,kampf,challenge (Liste), challenge:<Planet>:<Kiste>
 					# (Fenster der Kiste), challenge:kachel, challenge:sieg:<Planet>:<Kiste>, challenge:niederlage:<Planet>:<Kiste>;
@@ -1553,7 +1627,7 @@ func show_menu() -> void:
 	menu.selected_level = Save.max_level()
 	menu.refresh()
 	# „Was ist neu?“ einmal nach einem Update; sonst das Tagesangebot einmal am Tag (nie beide am selben Start)
-	if not menu.maybe_show_news():
+	if not menu.maybe_show_news() and not menu.maybe_show_space_season() and not menu.maybe_show_time_reward():
 		menu.maybe_show_daily_offer()
 	Ads.at_menu(menu)
 	if L.just_changed:
@@ -1641,6 +1715,12 @@ func start_challenge(planet: int, tier: int) -> void:
 	_start(ChallengeData.level_of(planet), false, false, null, false, tier)
 
 
+## Strecke im Zeitlauf starten (TimeRun): Boss-Level des Planeten, zehn Wellen, für alle dieselbe Stärke
+func start_time_run(stage: int) -> void:
+	test_run = {}
+	_start(TimeRun.level_of(stage), false, false, null, false, 0, stage)
+
+
 ## Multiplayer starten: Station nach dem Fortschritt im Abenteuer, drei Kommandanten als Gegner.
 ## found: schon gefundene Gegner (Gegnersuche); leer = neue würfeln
 func start_mp(station := 0, found: MpMatch = null) -> void:
@@ -1678,7 +1758,7 @@ func show_planet(n: int, then: Callable) -> void:
 	_set_screen(ps)
 
 
-func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv := false, tier := 0) -> void:
+func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv := false, tier := 0, stage := 0) -> void:
 	if multi or surv:
 		test_run = {}
 	# Abenteuer kostet Energie, der Mehrspieler Kampfzellen (eigene Ausdauer, seit Dezember 2026), Überleben erst die
@@ -1686,9 +1766,12 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	_pay_undo = {}
 	if test_run.is_empty() and not _autotest:
 		_pay_undo = Save.pay_snapshot()
-		var paid := Save.use_cells() if multi else (Save.survival_pay() if surv else Save.use_energy(MetaData.ENERGY_COST))
+		# Der Zeitlauf hat eigene Versuche am Tag und kostet sonst nichts
+		var paid := Save.use_cells() if multi else (Save.survival_pay() if surv else (Save.run_pay() if stage > 0 else Save.use_energy(MetaData.ENERGY_COST)))
 		if not paid:
 			show_menu()
+			if stage > 0:
+				menu.open_time_run()
 			if multi or surv:
 				menu.open_cells()
 			return
@@ -1696,6 +1779,8 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	survival = surv
 	if not _autotest:
 		challenge = tier   # im Labor bleibt es bei --challenge
+	time_run = stage
+	GameData.time_run = stage   # schon hier: Heldenstufe und Boni sind im Zeitlauf für alle gleich
 	mp_match = found
 	level = n
 	hard = hard_mode
@@ -1731,7 +1816,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 		battle.boss_bonus = Save.survival_effect("bossjaeger")
 		battle.second_wind = Save.survival_effect("atem")
 	else:
-		battle.setup(n, ammo, challenge)
+		battle.setup(n, ammo, challenge, time_run)
 	if not test_run.is_empty():
 		battle.test_wave = clampi(int(test_run["wave"]), 1, battle.total_waves)
 		battle.test_god = bool(test_run.get("god", false))
@@ -1743,10 +1828,12 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	battle.hp_scale = 1.5 if hard else 1.0
 	if challenge > 0:
 		battle.hp_scale = ChallengeData.hp(ChallengeData.planet_of(n), challenge) * _challenge_hp_test
+	if time_run > 0:
+		battle.hp_scale = _run_hp_test
 	# Rückenwind nach Niederlagen im selben Level (Save.tailwind, nur Abenteuer)
 	var tail := 0
 	_tail_note = ""
-	if not mp and not survival and challenge == 0 and test_run.is_empty():
+	if not mp and not survival and challenge == 0 and time_run == 0 and test_run.is_empty():
 		tail = _tailwind_test if _tailwind_test >= 0 else Save.tailwind(level, hard)
 		tail = clampi(tail, 0, Save.TAILWIND_MAX)
 		battle.hp_scale *= 1.0 - Save.TAILWIND_STEP * tail
@@ -1777,7 +1864,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	for g in bonus["gates"]:
 		plasma.add_gate(g)
 	hud.visible = true
-	_boosters = Save.booster_slots() if _boost_override.is_empty() else _boost_override.duplicate()
+	_boosters = (TimeRun.BOOSTERS.duplicate() if time_run > 0 else Save.booster_slots()) if _boost_override.is_empty() else _boost_override.duplicate()
 	_booster_cd.clear()
 	for id in _boosters:
 		# Zu Beginn sind Booster halb geladen
@@ -1785,11 +1872,14 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	hud.reset(level, battle.total_waves)
 	hud.set_mp(mp)
 	hud.set_survival(survival)
+	hud.set_time_run(time_run)
 	if not test_run.is_empty():
 		hud.show_banner("Testkarte · Level %d · Welle %d" % [level, battle.test_wave])
 	else:
 		if survival:
 			hud.show_banner("Überleben · Halte durch!")
+		elif time_run > 0:
+			hud.show_banner(L.t("Zeitlauf · %s") % L.t(TimeRun.stage_name(time_run)))
 		elif challenge > 0:
 			hud.show_banner(L.t("Challenge · %s · %s") % [L.t(ChallengeData.planet_name(ChallengeData.planet_of(level))), L.t(ChallengeData.NAMES[challenge])])
 		else:
@@ -1819,7 +1909,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	else:
 		# Bleibt gleich, bis ein Kampf beginnt: Rein und raus bringt keine neuen Starthelden
 		options = Save.start_offer()
-	mix = Reroll.new(not mp and not survival, 0 if _autotest else int(Save.data.get("pick_mixed", 0)))
+	mix = Reroll.new(not mp and not survival and time_run == 0, 0 if _autotest else int(Save.data.get("pick_mixed", 0)))
 	if _pick_shot != "":
 		# Prüfbild der Heldenauswahl: --pickshot=pfad.png[,held1,held2,held3]
 		var parts := _pick_shot.split(",")
@@ -1988,7 +2078,7 @@ func _open_card_pick() -> void:
 	if state != "battle" or pending_levelups <= 0 or not battle.running:
 		return
 	# Prime: 4 statt 3 Karten zur Auswahl
-	var cards := _roll_cards(4 if Save.has_prime() else 3)
+	var cards := _roll_cards(4 if Save.has_prime() and time_run == 0 else 3)
 	if cards.is_empty():
 		pending_levelups = 0
 		return
@@ -2470,6 +2560,10 @@ func _pause_info() -> Dictionary:
 		info["mode"] = "survival"
 		info["stage"] = SurvivalData.stage(battle.elapsed)
 		info["secs"] = battle.elapsed
+	elif time_run > 0:
+		info["mode"] = "time_run"
+		info["stage"] = time_run
+		info["secs"] = battle.elapsed
 	elif challenge > 0:
 		info["mode"] = "challenge"
 		info["tier"] = challenge
@@ -2480,7 +2574,7 @@ func _pause_info() -> Dictionary:
 
 func _on_pause_choice(what: String) -> void:
 	# Abgebrochene Kämpfe zählen für die Werbung mit, gezeigt wird sie erst nach dem nächsten beendeten Kampf
-	if what in ["neu", "menu"] and Ads.on and test_run.is_empty() and not mp and not survival:
+	if what in ["neu", "menu"] and Ads.on and test_run.is_empty() and not mp and not survival and time_run == 0:
 		AdRules.count_abort(level, battle.elapsed)
 	match what:
 		"weiter":
@@ -2488,6 +2582,8 @@ func _on_pause_choice(what: String) -> void:
 		"neu":
 			if not test_run.is_empty():
 				start_test(test_run)
+			elif time_run > 0:
+				_again_time_run()
 			elif challenge > 0:
 				_again_challenge()
 			else:
@@ -2522,6 +2618,9 @@ func _on_level_won() -> void:
 	if _autotest:
 		_finish_autotest("win")
 		return
+	if time_run > 0:
+		_finish_time_run(true)
+		return
 	if challenge > 0:
 		_finish_challenge(true)
 		return
@@ -2547,6 +2646,9 @@ func _on_level_lost() -> void:
 		return
 	if _autotest:
 		_finish_autotest("lost")
+		return
+	if time_run > 0:
+		_finish_time_run(false)
 		return
 	if challenge > 0:
 		_finish_challenge(false)
@@ -2683,6 +2785,47 @@ func _finish_challenge(won: bool) -> void:
 		info["rewards"] = [["gold", gold]]
 	Save.save_game()
 	Ads.after_fight(level, won, _show_challenge_result.bind(info))
+
+
+## Strecke im Zeitlauf zu Ende: Nur wer das Ziel erreicht, bekommt eine Zeit. Gold gibt es wie nach einem Kampf im
+## Abenteuer auf dem Stand des Spielers (die Strecke selbst kann viel weiter sein). Ohne Werbung, weil die Rangliste zählt.
+func _finish_time_run(won: bool) -> void:
+	state = "result"
+	_apply_speed(1)
+	var info := Save.run_record(time_run, battle.elapsed, won)
+	info["wave"] = battle.wave
+	info["gold"] = int(round((MetaData.win_gold(Save.max_level()) if won else MetaData.LOSS_GOLD) * Save.loot_mult()))
+	Save.add("gold", int(info["gold"]))
+	if won:
+		Save.track("wins")
+		Save.event_add(int(MetaData.EVENT_POINTS["win"]))
+		Save.add_pass_points(MetaData.PASS_WIN_POINTS)
+	Save.save_game()
+	_show_time_result(info)
+
+
+func _show_time_result(info: Dictionary) -> void:
+	Sfx.play("win" if bool(info["won"]) else "lose", 0.0)
+	hud.visible = false
+	var r := TimeResult.new(info)
+	r.again_pressed.connect(_again_time_run)
+	r.list_pressed.connect(func() -> void:
+		show_menu()
+		menu.open_time_run("strecken"))
+	r.menu_pressed.connect(func() -> void:
+		show_menu()
+		menu.open_time_run())
+	_set_screen(r)
+
+
+## Dieselbe Strecke noch einmal; ohne Versuch zurück in die Übersicht
+func _again_time_run() -> void:
+	if Save.run_tries_left() > 0 and TimeRun.running(Save._now()):
+		start_time_run(time_run)
+		return
+	show_menu()
+	menu.open_time_run()
+	menu.toast("Morgen hast du neue Versuche.")
 
 
 func _show_challenge_result(info: Dictionary) -> void:

@@ -2,7 +2,7 @@ class_name ModesBoard
 extends SurvivalView
 ## Spielmodi, geöffnet über die Kachel „Spielmodi“ im Hauptbildschirm. Seit 22.12.2026 vier Karten nach dem freigegebenen
 ## Challenge-Mockup: Multiplayer (4 Kommandanten), Challenge (drei Kisten je Planet), Überleben, Weltraumschlacht (ab
-## Level 30). Dazu der Knopf „Testkarte“ (Werkzeug zum Testen; nur mit Save.dev_tools sichtbar).
+## Level 30); seit 28.12.2026 darunter das Monats-Event (TimeRun). Dazu der Knopf „Testkarte“ (Werkzeug zum Testen; nur mit Save.dev_tools sichtbar).
 
 const PINK := "rgb(255, 154, 208)"
 const BLUE := "rgb(143, 208, 255)"
@@ -33,7 +33,7 @@ func _ready() -> void:
 	_test_btn.add_theme_stylebox_override("hover", UiKit.box(Color(0.85, 0.28, 0.3, 0.95), 12, 3, Color(1, 1, 1, 0.85)))
 	_test_btn.add_theme_stylebox_override("pressed", UiKit.box(Color(0.6, 0.15, 0.2, 0.95), 12, 3, Color(1, 1, 1, 0.85)))
 	_test_btn.pressed.connect(menu.open_test_map)
-	place_at(_test_btn, Rect2(127, 790, 136, 40), true)
+	place_at(_test_btn, Rect2(228, 90, 136, 34), true)
 
 
 ## Nach dem Nachladen der Kampfzellen ruft das Menü refresh() auf; hier wird ohnehin jedes Bild neu gezeichnet
@@ -53,6 +53,7 @@ func paint(ci: CanvasItem) -> void:
 	_multiplayer(ci, Rect2(16, 76, 358, 204))
 	_survival(ci, Rect2(16, 472, 358, 150))
 	_space(ci, Rect2(16, 634, 358, 108))
+	_event(ci, Rect2(16, 754, 358, 74))
 	# zuletzt: der Schein liegt über den Nachbarkarten
 	_challenge(ci, CHALLENGE_RECT)
 
@@ -161,6 +162,28 @@ func _space(ci: CanvasItem, r: Rect2) -> void:
 	image(ci, tex("res://ui/liga/liga_%s.webp" % SpaceData.LEAGUES[SpaceData.league(comets)]["id"]), Rect2(118, r.end.y - 50, 38, 38))
 	label(ci, L.t("%s Kometen") % MockScreen.num(comets), Rect2(160, r.end.y - 50, 84, 38), 13, SOFT, "left", "Nunito", 800)
 	btn(ci, Rect2(r.end.x - 124, r.end.y - 52, 112, 40), "SPIELEN", "gold", _open_space, 18)
+
+
+## Monats-Event „Zeitlauf“
+func _event(ci: CanvasItem, r: Rect2) -> void:
+	var on := TimeRun.running(Save._now())
+	var open := on and Save.run_unlocked()
+	card(ci, r, Color("#3a2470"), Color("#ffc933") if open else Color("#4b3aa8"))
+	image(ci, tex(TimeRunBoard.LOGO), Rect2(34, r.position.y + 7, 60, 60), Color.WHITE if open else Color(1, 1, 1, 0.75))
+	label(ci, "ZEITLAUF", Rect2(108, r.position.y + 10, 130, 26), 20, YELLOW, "left", "Fredoka", 700, SHADOW)
+	var txt := L.t("Das nächste Event kommt bald.")
+	if on:
+		txt = L.t("Event · %s") % TimeRun.left_text(Save._now()) if open else L.t("Ab Level %d") % TimeRun.UNLOCK_LEVEL
+	label(ci, txt, Rect2(108, r.position.y + 38, 146, 22), 13, SOFT, "left", "Nunito", 800)
+	btn(ci, Rect2(r.end.x - 124, r.position.y + 16, 112, 42), "SPIELEN" if on else "ANSEHEN", "gold" if open or not on else "grey", _open_event, 18)
+
+
+func _open_event() -> void:
+	if not Save.run_unlocked():
+		menu.toast(L.t("Der Zeitlauf öffnet sich, sobald du Level %d gewonnen hast.") % TimeRun.UNLOCK_LEVEL)
+		return
+	menu.close_board(self)
+	menu.open_time_run()
 
 
 func _open_space() -> void:

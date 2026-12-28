@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdgvedkhp1s0n"
-path="res://.godot/imported/lauf_heil.svg-719f65294f075a96dd0779b1d81cc655.ctex"
+uid="uid://hkesuoil15hn"
+path="res://.godot/imported/lauf_heil.webp-b3759e6a80614bb9daf52fc9d1663cc9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/arena/lauf_heil.svg"
-dest_files=["res://.godot/imported/lauf_heil.svg-719f65294f075a96dd0779b1d81cc655.ctex"]
+source_file="res://ui/karten/lauf_heil.webp"
+dest_files=["res://.godot/imported/lauf_heil.webp-b3759e6a80614bb9daf52fc9d1663cc9.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

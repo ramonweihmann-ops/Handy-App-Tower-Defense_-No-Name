@@ -11,6 +11,8 @@ signal survival_requested
 signal space_requested(hero: String, tier: String)
 ## Kiste der Challenge starten (ChallengeBoard)
 signal challenge_requested(planet: int, tier: int)
+## Strecke im Monats-Event „Zeitlauf“ starten (TimeRunBoard)
+signal time_run_requested(stage: int)
 signal quality_changed
 ## Testkarte starten (nur Entwickler): {"level", "wave", "heroes", "god"}
 signal test_requested(cfg: Dictionary)
@@ -600,9 +602,58 @@ func open_survival(view := "start") -> void:
 
 ## Weltraumschlacht: "start", "wahl" (Held und Schwierigkeit) oder "liga" (scripts/ui/screens/space_board.gd)
 func open_space(view := "start") -> void:
+	var lost := Save.space_aborted()
+	Save.space_season_check()
 	var b := SpaceBoard.new(self, view)
 	_boards.append(b)
 	add_child(b)
+	if lost > 0:
+		toast(L.t("Abgebrochener Kampf: −%d Kometen") % lost)
+	show_space_season()
+
+
+## Offenes Fenster der Kometen-Liga zeigen: Hinweis nach dem Update oder Liga-Finale (SpaceSeasonBoard)
+func show_space_season() -> bool:
+	var sp := Save.space()
+	var view := "hinweis" if bool(sp["notice"]) else ("finale" if not (sp["finale"] as Dictionary).is_empty() else "")
+	if view == "" or _boards.any(func(b: Control) -> bool: return b is SpaceSeasonBoard):
+		return false
+	var b := SpaceSeasonBoard.new(self, view)
+	_boards.append(b)
+	add_child(b)
+	return true
+
+
+## Beim Öffnen des Menüs: Saisonwechsel der Kometen-Liga prüfen und ein offenes Fenster zeigen
+func maybe_show_space_season() -> bool:
+	if not Tutorial.enabled or not _boards.is_empty() or Tutorial.active() or not Save.space_unlocked():
+		return false
+	Save.space_season_check()
+	return show_space_season()
+
+
+## Monats-Event „Zeitlauf“: "start" (Rangliste), "strecken" oder "preise" (scripts/ui/screens/time_run_board.gd)
+func open_time_run(view := "start") -> void:
+	var b := TimeRunBoard.new(self, view)
+	_boards.append(b)
+	add_child(b)
+	show_time_reward()
+
+
+## Nach dem Ende des Zeitlaufs: Fenster mit Platz und Belohnung, bis sie abgeholt ist
+func show_time_reward() -> bool:
+	if not Save.run_reward_ready() or _boards.any(func(b: Control) -> bool: return b is TimeReward):
+		return false
+	var b := TimeReward.new(self)
+	_boards.append(b)
+	add_child(b)
+	return true
+
+
+func maybe_show_time_reward() -> bool:
+	if not Tutorial.enabled or not _boards.is_empty() or Tutorial.active():
+		return false
+	return show_time_reward()
 
 
 ## Modus Challenge: Planetenliste mit den Kisten (ChallengeBoard)

@@ -448,7 +448,7 @@ func use_energy(amount: int) -> bool:
 func pay_snapshot() -> Dictionary:
 	var sv := surv()
 	return {"energy": data.get("energy", 0), "energy_time": data.get("energy_time", 0),
-		"cells": cells().duplicate(), "runs": sv.get("runs", 0), "runs_date": sv.get("runs_date", "")}
+		"cells": cells().duplicate(), "time_run": run_state().duplicate(true), "runs": sv.get("runs", 0), "runs_date": sv.get("runs_date", "")}
 
 
 ## Kampfstart abgebrochen (Zurück in der Heldenauswahl): das Bezahlte zurückgeben
@@ -458,6 +458,7 @@ func pay_restore(snap: Dictionary) -> void:
 	data["energy"] = snap["energy"]
 	data["energy_time"] = snap["energy_time"]
 	data["cells"] = (snap["cells"] as Dictionary).duplicate()
+	data["time_run"] = (snap["time_run"] as Dictionary).duplicate(true)
 	var sv := surv()
 	sv["runs"] = snap["runs"]
 	sv["runs_date"] = snap["runs_date"]
@@ -736,6 +737,8 @@ func toggle_squad(id: String) -> String:
 
 
 func hero_level(id: String) -> int:
+	if GameData.time_run > 0:
+		return TimeRun.HERO_LEVEL   # Zeitlauf: für alle gleich
 	if _neutral():
 		return 1
 	return int(data["heroes"][id]["level"])
@@ -815,6 +818,8 @@ func level_hero_max(id: String) -> int:
 # --- Fähigkeiten-Stufen (MetaData.SKILL_KINDS: supe, kett, luft) -----------------------------------------------
 
 func skill_level(id: String, kind: String) -> int:
+	if GameData.time_run > 0:
+		return clampi((TimeRun.HERO_LEVEL + 5) / 4, 1, skill_max(id, kind))   # was auf dieser Heldenstufe möglich ist
 	if _neutral() or not data["heroes"].has(id):
 		return 1
 	var s: Dictionary = data["heroes"][id].get("skills", {})
@@ -973,6 +978,8 @@ func booster_unlocked(id: String) -> bool:
 
 
 func booster_level(id: String) -> int:
+	if GameData.time_run > 0:
+		return TimeRun.BOOSTER_LEVEL
 	return int(data["boosters"].get(id, 1))
 
 
@@ -2000,8 +2007,81 @@ func space() -> Dictionary:
 	if not s is Dictionary:
 		s = {}
 		data["space"] = s
-	s.merge({"comets": 0, "games": 0, "wins": 0, "runs": 0, "runs_date": "", "arena": "", "hero": "dusty", "tier": "einfach", "bosses": {}})
+	s.merge({"comets": 0, "games": 0, "wins": 0, "runs": 0, "runs_date": "", "arena": "", "hero": "dusty", "tier": "einfach", "bosses": {},
+		# Saison (SpaceLeague): Nummer (-1 = noch nie), Läufe, höchste Liga, bester Sieg und Zeitpunkt des jetzigen Standes;
+		# Finale zum Abholen, Abzeichen [[Saison, Liga], …], beste Liga überhaupt, offener Lauf, Hinweis „startet neu“
+		"season": -1, "season_games": 0, "season_best": 0, "win": {}, "at": 0, "finale": {}, "badges": [], "best_league": 0,
+		"open": "", "notice": false})
 	return s
+
+
+## Saisonwechsel der Kometen-Liga: Wer gespielt hat, bekommt ein Finale zum Abholen und ein Abzeichen, danach beginnt er
+## bei null. Beim ersten Mal (Spielstand von vor den Saisons) bleibt die Liga als Abzeichen „Vorsaison“ (Saison 0).
+func space_season_check(now := -1) -> void:
+	var s := space()
+	var cur := SpaceLeague.season(now if now >= 0 else _now())
+	var last := int(s["season"])
+	if cur <= last:
+		return
+	if last < 0:
+		if int(s["games"]) > 0:
+			var had := SpaceData.league(int(s["comets"]))
+			s["best_league"] = had
+			(s["badges"] as Array).append([0, had])
+			s["notice"] = true
+	elif int(s["season_games"]) > 0:
+		space_claim()   # ein altes, nie abgeholtes Finale geht nicht verloren
+		var best := maxi(int(s["season_best"]), SpaceData.league(int(s["comets"])))
+		s["finale"] = {"season": last, "league": best, "comets": int(s["comets"]), "rank": space_rank(SpaceLeague.ends(last) - 1)}
+		(s["badges"] as Array).append([last, best])
+		s["best_league"] = maxi(int(s["best_league"]), best)
+	s.merge({"season": cur, "season_games": 0, "season_best": 0, "win": {}, "at": 0, "comets": 0, "open": ""}, true)
+	save_game()
+
+
+## Belohnung des Finales abholen; leer = nichts da
+func space_claim() -> Array:
+	var s := space()
+	var f: Dictionary = s["finale"]
+	if f.is_empty():
+		return []
+	s["finale"] = {}
+	var got: Array = []
+	for r in SpaceLeague.chest(int(f["league"])):
+		got.append(grant(r))
+	save_game()
+	return got
+
+
+## Rangliste der eigenen Liga in der laufenden Saison, bester zuerst
+func space_board(now := -1) -> Array:
+	var s := space()
+	return SpaceLeague.board({"name": "DU", "hero": str(s["hero"]), "comets": int(s["comets"]), "win": s["win"], "at": int(s["at"]), "me": true},
+		now if now >= 0 else _now())
+
+
+func space_rank(now := -1) -> int:
+	for r in space_board(now):
+		if r["me"]:
+			return int(r["rank"])
+	return 1
+
+
+## Ein Lauf, der ohne Ergebnis endete (Spiel mitten im Kampf geschlossen), zählt ab Kristall als Niederlage wie „Aufgeben“.
+## Gibt die verlorenen Kometen zurück.
+func space_aborted() -> int:
+	var s := space()
+	var tier := str(s["open"])
+	if tier == "":
+		return 0
+	s["open"] = ""
+	var before := int(s["comets"])
+	if SpaceLeague.loss(before) > 0:
+		s["comets"] = SpaceData.comets_after(before, tier, 0.0, false)
+		s["at"] = _now()
+		s["season_games"] = int(s["season_games"]) + 1
+	save_game()
+	return before - int(s["comets"])
 
 
 ## Helden der Weltraumschlacht: die vier vom Anfang immer, die übrigen nur, wer sie freigeschaltet hat
@@ -2029,6 +2109,7 @@ func space_can_start() -> bool:
 ## Einen Lauf bezahlen (erst die freien des Tages, danach Kampfzellen) und Arena und Boss auslosen, nie zweimal
 ## dasselbe hintereinander. Gibt die Arena zurück, "" = nicht bezahlt.
 func space_start(hero: String, tier: String) -> String:
+	space_season_check()
 	var s := space()
 	if not test_mode:
 		if space_free_left() > 0:
@@ -2044,6 +2125,7 @@ func space_start(hero: String, tier: String) -> String:
 	s["bosses"][tier] = foes.pick_random()
 	s["hero"] = hero
 	s["tier"] = tier
+	s["open"] = "" if test_mode else tier
 	save_game()
 	return str(s["arena"])
 
@@ -2055,6 +2137,7 @@ func space_boss(tier: String) -> String:
 
 ## Ein Lauf ist zu Ende: Kometen gutschreiben. capped = die Stufe zählt bei diesem Stand nicht mehr
 func space_record(tier: String, secs: float, won: bool) -> Dictionary:
+	space_season_check()
 	var s := space()
 	var before := int(s["comets"])
 	var after := SpaceData.comets_after(before, tier, secs, won)
@@ -2062,8 +2145,120 @@ func space_record(tier: String, secs: float, won: bool) -> Dictionary:
 		s["comets"] = after
 		s["games"] = int(s["games"]) + 1
 		s["wins"] = int(s["wins"]) + int(won)
+		s["open"] = ""
+		s["season_games"] = int(s["season_games"]) + 1
+		s["season_best"] = maxi(int(s["season_best"]), SpaceData.league(after))
+		if after != before:
+			s["at"] = _now()
+		var win := {"tier": SpaceData.TIERS.find(tier), "secs": secs}
+		if won and SpaceLeague.better(win, s["win"]):
+			s["win"] = win
 		save_game()
-	return {"before": before, "comets": after, "tier": tier, "capped": after == before and SpaceData.comets_for(tier, secs, won) > 0}
+	return {"before": before, "comets": after, "tier": tier, "capped": not SpaceLeague.counts(tier, before)}
+
+
+# --- Monats-Event „Zeitlauf“ (TimeRun) ----------------------------------------------
+
+## Stand im Zeitlauf: beste Zeit je Strecke {"1": Sekunden}, wann der jetzige Stand erreicht wurde, Versuche heute, beendete
+## Kämpfe, ob die Belohnung am Ende abgeholt ist
+func run_state() -> Dictionary:
+	var s = data.get("time_run")
+	if not s is Dictionary:
+		s = {}
+		data["time_run"] = s
+	s.merge({"best": {}, "at": 0, "tries": 0, "date": "", "games": 0, "claimed": false})
+	return s
+
+
+func run_unlocked() -> bool:
+	var need := TimeRun.UNLOCK_LEVEL
+	return test_mode or data["won_levels"].has("N%d" % need) or data["won_levels"].has("S%d" % need) or max_level() > need
+
+
+func run_tries_left() -> int:
+	var s := run_state()
+	return TimeRun.TRIES if str(s["date"]) != today() else maxi(0, TimeRun.TRIES - int(s["tries"]))
+
+
+## Einen Versuch nehmen; false = heute keiner mehr oder das Event läuft nicht
+func run_pay() -> bool:
+	if test_mode:
+		return true
+	if not run_unlocked() or not TimeRun.running(_now()) or run_tries_left() <= 0:
+		return false
+	var s := run_state()
+	if str(s["date"]) != today():
+		s["date"] = today()
+		s["tries"] = 0
+	s["tries"] = int(s["tries"]) + 1
+	save_game()
+	return true
+
+
+## Rangliste des Events, schnellste Gesamtzeit zuerst; nach dem Ende bleibt der Schlussstand stehen
+func run_board(now := -1) -> Array:
+	var s := run_state()
+	var me := {}
+	if not (s["best"] as Dictionary).is_empty():
+		me = {"name": "DU", "hero": squad()[0], "secs": TimeRun.total(s["best"]), "at": int(s["at"]), "me": true}
+	return TimeRun.board(me, mini(now if now >= 0 else _now(), TimeRun.END - 1))
+
+
+## Eigener Platz: {"rank", "count", "top"}; rank 0 = noch keine Zeit
+func run_place(now := -1) -> Dictionary:
+	var rows := run_board(now)
+	for r in rows:
+		if r["me"]:
+			return {"rank": int(r["rank"]), "count": rows.size(), "top": TimeRun.top_of(int(r["rank"]), rows.size())}
+	return {"rank": 0, "count": rows.size(), "top": 0}
+
+
+## Ein Versuch ist zu Ende. Nur wer das Ziel erreicht, bekommt eine Zeit; ein Kampf, der über das Ende des Events hinausgeht,
+## zählt nicht mehr.
+func run_record(stage: int, secs: float, won: bool) -> Dictionary:
+	var s := run_state()
+	var best: Dictionary = s["best"]
+	var key := str(stage)
+	var before := run_place()
+	var old := float(best.get(key, 0.0))
+	secs = minf(secs, TimeRun.LIMIT)
+	var better: bool = won and TimeRun.running(_now()) and (old <= 0.0 or secs < old)
+	s["games"] = int(s["games"]) + 1
+	if better:
+		best[key] = secs
+		s["at"] = _now()
+	save_game()
+	return {"stage": stage, "secs": secs, "won": won, "old": old, "better": better, "total": TimeRun.total(best), "done": best.size(),
+		"before": before, "place": run_place()}
+
+
+## Wartet nach dem Ende des Events eine Belohnung?
+func run_reward_ready(now := -1) -> bool:
+	var s := run_state()
+	return (now if now >= 0 else _now()) >= TimeRun.END and not bool(s["claimed"]) and int(s["games"]) > 0
+
+
+## Belohnung nach Bereich abholen; wer mitgemacht, aber kein Ziel erreicht hat, bekommt die für alle. Leer = nichts da
+func run_claim(now := -1) -> Array:
+	if not run_reward_ready(now):
+		return []
+	var top := int(run_place(now)["top"])
+	var r := TimeRun.reward(top if top > 0 else 100)
+	run_state()["claimed"] = true
+	if bool(r["badge"]):
+		event_badges().append(["zeitlauf", top])
+	var got: Array = []
+	for it in r["items"]:
+		got.append(grant(it))
+	save_game()
+	return got
+
+
+## Abzeichen aus Monats-Events fürs Profil: [[Event, Bereich], …]
+func event_badges() -> Array:
+	if not data.get("event_badges") is Array:
+		data["event_badges"] = []
+	return data["event_badges"]
 
 
 # --- Modus Überleben (SurvivalData) ------------------------------------------------
@@ -2298,6 +2493,8 @@ func survival_week_check(now := -1.0) -> Array:
 
 ## Alle Boni gesammelt, damit main.gd sie beim Levelstart anwenden kann.
 func battle_bonus() -> Dictionary:
+	if GameData.time_run > 0:
+		return TimeRun.BONUS.duplicate(true)
 	var shield := 0.04 * talent_level("bollwerk")
 	if has_tech("shield1"):
 		shield += 0.1

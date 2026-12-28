@@ -229,9 +229,11 @@ func apply_quality() -> void:
 # --- Ablauf ----------------------------------------------------------------
 
 ## challenge: Kiste der Challenge (ChallengeData.EASY … HARD), 0 = gewöhnlicher Kampf
-func setup(level_: int, ammo_: AmmoStore, challenge := 0) -> void:
+## time_run: Strecke im Monats-Event „Zeitlauf“ (TimeRun, 1–5): Die nächste Welle kommt erst, wenn die letzte besiegt ist
+func setup(level_: int, ammo_: AmmoStore, challenge := 0, time_run := 0) -> void:
 	clear()
 	GameData.challenge = challenge
+	GameData.time_run = time_run
 	test_wave = 0
 	test_god = false
 	test_rounds = 0
@@ -305,6 +307,7 @@ func setup_survival(level_: int, ammo_: AmmoStore, seed_: int) -> void:
 
 func clear() -> void:
 	running = false
+	GameData.time_run = 0
 	GameData.challenge = 0   # setup() setzt es für eine Kiste neu; im Menü gelten die Wellen des Abenteuers
 	set_focus(null)
 	for e in enemies:
@@ -451,7 +454,10 @@ func _update_spawning(delta: float) -> void:
 			test_round.emit(test_rounds + 1)
 		return
 	if wave < total_waves:
-		if enemies.size() <= 2 or _wave_timer > GameData.wave_pause(wave + 1 == total_waves):
+		if GameData.time_run > 0:
+			if enemies.is_empty():
+				_next_wave()
+		elif enemies.size() <= 2 or _wave_timer > GameData.wave_pause(wave + 1 == total_waves):
 			_next_wave()
 	elif enemies.is_empty():
 		running = false
