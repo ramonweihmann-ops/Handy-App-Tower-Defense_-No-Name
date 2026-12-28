@@ -20,11 +20,11 @@ const LIMIT := 600.0
 ## level: Boss-Level des Planeten (Gegner, Schlachtfeld, Boss); hp und dmg: Leben und Schaden der Gegner aus dem Labor;
 ## mean: mittlere Zeit dort
 static var STAGES := [
-	{"level": 20, "hp": 3.3, "dmg": 10.0, "mean": 300.0},
-	{"level": 40, "hp": 4.0, "dmg": 25.0, "mean": 300.0},
-	{"level": 70, "hp": 4.6, "dmg": 25.0, "mean": 300.0},
-	{"level": 80, "hp": 3.8, "dmg": 10.0, "mean": 300.0},
-	{"level": 150, "hp": 5.0, "dmg": 8.0, "mean": 300.0},
+	{"level": 20, "hp": 3.9, "dmg": 11.0, "mean": 283.0},
+	{"level": 40, "hp": 6.5, "dmg": 85.0, "mean": 296.0},
+	{"level": 70, "hp": 8.5, "dmg": 115.0, "mean": 284.0},
+	{"level": 80, "hp": 5.2, "dmg": 14.0, "mean": 279.0},
+	{"level": 150, "hp": 8.0, "dmg": 20.0, "mean": 283.0},
 ]
 ## Je Welle so viel mehr Leben: Am Anfang steht erst ein Held da, darum beginnt es sanft und zieht kräftig an
 const WAVE_GROWTH := 0.16

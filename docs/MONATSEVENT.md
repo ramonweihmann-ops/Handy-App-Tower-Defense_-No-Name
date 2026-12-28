@@ -39,7 +39,18 @@ Prüfung: `--zeitlaufcheck`. Bilder: `--menushot=bild.png,kampf,zeit:<was>` mit 
 `abzeichen`, `kampf`, `ergebnis:<Sekunden>:<0|1>`. Labor: `--autotest --zeitlauf=<1–5> [--zeitlauf-werte=Leben,Schaden] --seed=S
 --profile=<name> --profil-level=N`.
 
-MESSUNG
+### Messung (28.12.2026, 100 Kämpfe, automatischer Spieler)
+
+| Strecke | Leben, Schaden | geschafft | mittlere Zeit Nichtzahler (Level 40) | Highpayer (Level 160) |
+|---|---|---|---|---|
+| Eiswelt | 3,9 / 11 | 18 von 20 | 4:23 | 5:04 |
+| Lava-Asteroid | 6,5 / 85 | 19 von 20 | 4:46 | 5:07 |
+| Ozeanwelt | 8,5 / 115 | 20 von 20 | 4:35 | 4:53 |
+| Kristallplanet | 5,2 / 14 | 19 von 20 | 4:34 | 4:44 |
+| Schwarzes Loch | 8 / 20 | 17 von 20 | 4:30 | 4:57 |
+
+Zusammen 93 von 100. Ausbau und Käufe bringen keinen Vorteil; der Highpayer war sogar gut 20 Sekunden langsamer. Vermuteter
+Grund: Ihm werden mehr verschiedene Helden angeboten, er verstärkt darum seltener denselben.
 
 ## Nächstes Event
 
