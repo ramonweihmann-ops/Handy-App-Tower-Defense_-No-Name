@@ -7,12 +7,12 @@ Technik: `game/scripts/i18n/lang.gd` (Klasse `L`) und `game_translation.gd`.
 
 Sprachen der Stufe 1: de (Quelle), en (Rückfall für alle), fr, es, it, pt_BR, nl, pl, tr.
 
-> **Vorschau und fertig (seit 18.12.2026):** Eine Sprache mit Datei in `game/data/` lässt sich im Fenster „Sprache“
-> (Einstellungen → Sprache) von Hand wählen und trägt dort die Unterzeile „Vorschau“. Von selbst nach der Sprache des
-> Handys wählt das Spiel nur Sprachen aus `L.READY` (bisher nur Deutsch). Eine Sprache erst in `READY` aufnehmen, wenn
-> alle Bildschirme übersetzt und in Prüfbildern angesehen sind; dann spielt auch jedes Handy ohne eigene fertige
-> Sprache auf Englisch (Rückfall). Den Entwurf `tools/i18n/entwurf/lang_<code>.json` nach jeder Änderung nach
-> `game/data/` kopieren.
+> **Vorschau und fertig:** Von selbst wählt das Spiel die Systemsprache des Handys, wenn sie in `L.READY` steht (seit
+> 28.12.2026 Deutsch und **Englisch**, vom Nutzer freigegeben). Jedes Handy in einer anderen Sprache spielt Englisch.
+> Eine von Hand gewählte Sprache (Einstellungen → Sprache) hat Vorrang. Sprachen mit Datei in `game/data/`, aber nicht
+> in `READY`, sind nur von Hand wählbar und tragen die Unterzeile „Vorschau“; in `READY` erst nach Prüfbildern aller
+> Bildschirme und Freigabe. Den Entwurf `tools/i18n/entwurf/lang_<code>.json` nach jeder Änderung nach `game/data/`
+> kopieren. Test der Zuordnung: `menu_smoke.gd` (`_check_language`).
 
 ## Regeln für Übersetzungen
 
@@ -90,8 +90,8 @@ Angepasst (freigegeben am 18.12.2026): „Käpt'n Margot“ → „Cap'n Margot�
 ## Stand (28.12.2026)
 
 - Grundgerüst fertig (Klasse `L`, Rückfallkette Sprache → Englisch → Deutsch, Vorlagen mit Zahlen).
-- 2896 Texte gesammelt (`lang_quelle.json`), alle englisch übersetzt; Entwurf und Spieldatei sind gleich. Englisch ist
-  weiter **Vorschau** (nicht automatisch).
+- 2896 Texte gesammelt (`lang_quelle.json`), alle englisch übersetzt; Entwurf und Spieldatei sind gleich. Englisch
+  startet ab der nächsten Version automatisch.
 - **Fenster „Sprache“** eingebaut (18.12.): Zeile „Sprache“ über „Konto“ in den Einstellungen (nur wenn es mehr als
   eine Sprache gibt), Fenster mit allen Sprachen mit Datei, „Übernehmen“ baut das Spiel in der neuen Sprache neu auf
   und meldet „Sprache: English“. Test: `menu_smoke.gd` (`_check_language`). Prüfbild:
@@ -123,7 +123,6 @@ Angepasst (freigegeben am 18.12.2026): „Käpt'n Margot“ → „Cap'n Margot�
   - Das Sammelwerkzeug findet Wert-Teile der Fähigkeitstexte nicht (z. B. „ lang.“, „ still.“, „zusammengezogen“,
     Wörter aus `hero.gd`); sie stehen von Hand im Entwurf, `i18n_extract.py` sollte sie künftig mitnehmen.
 - Offen:
-  - Englisch in `READY` (erst nach Freigabe durch den Nutzer),
   - die anderen sieben Sprachen (aus Deutsch, mit Englisch und diesem Glossar als Hilfe); Namensregel für polnische und
     türkische Buchstaben erweitern,
   - Prüfbilder je Sprache (Überläufe in Knöpfen), Store-Texte je Sprache.

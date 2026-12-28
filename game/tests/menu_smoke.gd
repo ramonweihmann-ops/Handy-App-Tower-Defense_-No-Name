@@ -820,6 +820,13 @@ func _check_language(m: MainMenu) -> void:
 				bad.append("X führt nicht zurück in die Einstellungen")
 	if not L.device_lang() in L.READY and L.device_lang() != L.SOURCE:
 		bad.append("Handysprache wählt eine Vorschau-Sprache")
+	# Sprache des Handys → Sprache des Spiels; fremde Sprachen ohne fertige Übersetzung spielen Englisch
+	for c in [["de_DE", "de"], ["de_AT", "de"], ["de-CH", "de"], ["de", "de"], ["en_US", "en"], ["en_GB", "en"], ["ja_JP", "en"], ["", "en"]]:
+		if L.device_lang(c[0]) != c[1]:
+			bad.append("Handysprache „%s“ wählt „%s“ statt „%s“" % [c[0], L.device_lang(c[0]), c[1]])
+	for l in L.LANGS:
+		if not l[0] in L.READY and L.device_lang(l[0]) != "en":
+			bad.append("„%s“ ist nicht fertig, spielt aber nicht Englisch" % l[0])
 	m.close_all_boards()
 	print("SMOKE sprache: %d Sprachen, fehler %s" % [langs.size(), bad])
 	if not bad.is_empty():

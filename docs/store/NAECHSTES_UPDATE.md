@@ -25,6 +25,9 @@
   Textvorschlag: „Neu: Die Kometen-Liga hat jetzt Saisons! Steig in der Rangliste auf, hol dir alle 4 Wochen deine
   Belohnung im Liga-Finale und sammle Abzeichen für dein Profil. Zum Start beginnen alle bei null.“
 - Repariert: Im Kartenfenster lief bei langen Heldennamen „Plätze 0/3“ in den Namen hinein.
+- Englisch: Das ganze Spiel gibt es auch auf Englisch. Es richtet sich nach der Systemsprache des Handys (Deutsch bleibt
+  Deutsch, alle anderen Sprachen spielen Englisch); in den Einstellungen lässt sie sich umstellen.
+  Textvorschlag: „Neu: Das Spiel gibt es jetzt auch auf Englisch. Umstellen kannst du es in den Einstellungen.“
 
 ## Nicht erwähnt
 

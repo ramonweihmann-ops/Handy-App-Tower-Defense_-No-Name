@@ -283,6 +283,27 @@ func _draw_free_texts() -> void:
 			draw_text(_text_layer, t, off)  # Bildschirmpunkt von Mockup-(0,0)
 
 
+## Fortlaufender Satz aus zwei Texten in einer Zeile (farbiger Anfang, dann der Rest): 1 = Anfang, 2 = Rest, 0 = keins.
+## Nur für Übersetzungen: beide werden an ihrer Nahtstelle ausgerichtet, damit sie sich nicht überlappen.
+func _inline_part(t: Dictionary) -> int:
+	var texts: Array = data.get("texts", [])
+	var at := texts.find(t)
+	if at < 0 or str(t.get("align", "center")) != "center":
+		return 0
+	for step in [1, -1]:
+		if at + step < 0 or at + step >= texts.size():
+			continue
+		var a: Dictionary = t if step == 1 else texts[at - 1]
+		var b: Dictionary = texts[at + 1] if step == 1 else t
+		if a["lines"].size() != 1 or b["lines"].is_empty() or int(a["button"]) >= 0 or int(b["button"]) >= 0:
+			continue
+		var ra: Array = a["lines"][0]["rect"]
+		var rb: Array = b["lines"][0]["rect"]
+		if absf(float(ra[1]) - float(rb[1])) < 1.5 and absf(float(ra[0]) + float(ra[2]) - float(rb[0])) < 1.0:
+			return 1 if step == 1 else 2
+	return 0
+
+
 ## Einen Mockup-Text zeichnen; origin = Bildschirmpunkt, der Mockup-Punkt (0,0) entspricht
 func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 	var i := int(t["i"])
@@ -353,6 +374,7 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 		for ln in lines:
 			while fs > fmin and font.get_string_size(str(ln["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > bw * TRANSLATED_SLACK * s:
 				fs -= 1
+	var inline := _inline_part(t) if translated and rot == 0.0 else 0
 	for ln in lines:
 		var r: Array = ln["rect"]
 		var txt := str(ln["text"])
@@ -374,6 +396,11 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 			var max_t := rect.size.x * (1.1 if mid_title else TRANSLATED_SLACK)
 			while fs > maxi(6, roundi(fs0 * 0.7)) and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_t:
 				fs -= 1
+		var joined := inline == 1 or (inline == 2 and is_same(ln, lines[0]))
+		if joined:
+			var room := rect.size.x - (3.0 * s if inline == 1 else 0.0)
+			while fs > maxi(6, roundi(fs0 * 0.7)) and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+				fs -= 1
 		var asc := font.get_ascent(fs)
 		var desc := font.get_descent(fs)
 		var base_y := rect.position.y + (rect.size.y - (asc + desc)) * 0.5 + asc
@@ -382,7 +409,9 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 			continue
 		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var x := rect.position.x + (rect.size.x - tw) * 0.5
-		if row_left:
+		if joined:
+			x = rect.end.x - 3.0 * s - tw if inline == 1 else rect.position.x
+		elif row_left:
 			x = rect.position.x
 		elif not in_button and not mid_title and (_overrides.has(i) or line_tr) and not _centered.has(i):
 			if align in ["start", "left"]:

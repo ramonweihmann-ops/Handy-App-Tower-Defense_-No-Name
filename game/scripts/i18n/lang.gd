@@ -19,7 +19,7 @@ const LANGS := [
 const SOURCE := "de"
 ## Fertig übersetzte und geprüfte Sprachen: nur diese wählt das Spiel von selbst nach der Sprache des Handys. Sprachen
 ## mit Übersetzungsdatei, die hier fehlen, gibt es zum Ausprobieren im Fenster „Sprache“ (Vorschau, docs/SPRACHEN.md).
-const READY := ["de"]
+const READY := ["de", "en"]   # Englisch vom Nutzer freigegeben am 28.12.2026
 const FALLBACK := "en"
 const CFG := "user://sprache.cfg"
 
@@ -57,9 +57,8 @@ static func setup() -> void:
 
 ## Sprache des Handys auf eine unserer Sprachen abbilden (pt → pt_BR, unbekannte → Englisch), ohne Rücksicht darauf,
 ## ob es sie schon gibt (Fenster „Sprache“: Unterzeile „Sprache des Handys“)
-static func phone_lang() -> String:
-	var loc := OS.get_locale()            # z. B. „de_DE“, „pt_BR“, „en_US“
-	var base := OS.get_locale_language()  # z. B. „de“
+static func phone_lang(loc := OS.get_locale()) -> String:   # z. B. „de_DE“, „pt_BR“, „en_US“
+	var base := loc.replace("-", "_").get_slice("_", 0).to_lower()   # z. B. „de“
 	if has(loc):
 		return loc
 	if base == "pt":
@@ -71,8 +70,8 @@ static func phone_lang() -> String:
 
 ## Sprache beim ersten Start: die des Handys, wenn sie fertig ist (READY), sonst Englisch, solange auch das nicht
 ## fertig ist, Deutsch. Sprachen in der Vorschau wählt man nur von Hand.
-static func device_lang() -> String:
-	var want := phone_lang()
+static func device_lang(loc := OS.get_locale()) -> String:
+	var want := phone_lang(loc)
 	if usable(want) and want in READY:
 		return want
 	return FALLBACK if usable(FALLBACK) and FALLBACK in READY else SOURCE
