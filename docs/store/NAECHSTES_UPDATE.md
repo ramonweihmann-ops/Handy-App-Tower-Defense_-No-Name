@@ -24,6 +24,8 @@
   Abzeichen im Profil. Beim ersten Öffnen erklärt ein Fenster den Neustart; die Kometen der Tester gehen dabei auf null.
   Textvorschlag: „Neu: Die Kometen-Liga hat jetzt Saisons! Steig in der Rangliste auf, hol dir alle 4 Wochen deine
   Belohnung im Liga-Finale und sammle Abzeichen für dein Profil. Zum Start beginnen alle bei null.“
+- Neuer Ladebildschirm mit dem Namen „Wormhole Heroes“ (bisher stand dort noch „Station am Wurmloch“).
+  Textvorschlag: „Neu: Der Ladebildschirm trägt jetzt unseren Namen: Wormhole Heroes.“
 - Repariert: Im Kartenfenster lief bei langen Heldennamen „Plätze 0/3“ in den Namen hinein.
 - Englisch: Das ganze Spiel gibt es auch auf Englisch. Es richtet sich nach der Systemsprache des Handys (Deutsch bleibt
   Deutsch, alle anderen Sprachen spielen Englisch); in den Einstellungen lässt sie sich umstellen.

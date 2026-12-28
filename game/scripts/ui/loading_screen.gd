@@ -1,7 +1,7 @@
 class_name LoadingScreen
 extends Control
 ## Start- und Ladebildschirm (Mockup „Ladebildschirm · Startintro (Comic)“, Vorlage
-## Vorlage_Raw/Ladebildschirm_Comic_v2): das Comic-Startbild mit Titel, fünf Helden und dem
+## Vorlage_Raw/Ladebildschirm_Comic_v3): das Comic-Startbild mit Titel, fünf Helden und dem
 ## Wurmloch-Koloss, darunter ein echter Ladebalken und die Statuszeile.
 ## Das Bild wird gleichmäßig skaliert und nie beschnitten (Titel, Gesichter und Stiefel bleiben
 ## sichtbar); bei anderem Seitenverhältnis füllt eine abgedunkelte, unscharfe Kopie die Ränder.
