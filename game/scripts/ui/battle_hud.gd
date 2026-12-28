@@ -364,6 +364,7 @@ func _update_rail() -> void:
 	var pts: Array[Vector3] = []
 	for c in corners:
 		var px := ((c as Vector2) * s + off - fr.position) / fr.size * vs
+		px.x = (c as Vector2).x / W * vs.x   # immer so breit wie das Schlachtfeld, das über den Bildschirmrand reicht
 		pts.append(battle.to_local(cam.project_position(px, depth)))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -767,6 +768,10 @@ class HudLayer:
 		var fr := hud.world_frame if hud.world_frame.size != Vector2.ZERO else Rect2(Vector2.ZERO, hud.size)
 		return cam.unproject_position(p3) / vs * fr.size + fr.position - hud.off
 
+	## So weit muss etwas mit halber Breite half um x zur Seite rücken, damit es ganz auf dem Bildschirm liegt
+	func _inside(x: float, half: float) -> float:
+		return clampf(x, half - hud.off.x, hud.size.x - half - hud.off.x) - x
+
 	## Ring, Stufe, Magazin und „TIPPEN!“ an jedem Helden
 	func _draw_heroes(b: Battle) -> void:
 		var cam := b.camera
@@ -781,6 +786,8 @@ class HudLayer:
 			var feet := _screen(cam, h.global_position)
 			# Ring unter den Füßen: lädt sich mit der Superfähigkeit auf (Heldenfarbe), voll golden und blinkend
 			_charge_ring(feet + Vector2(0, -_s(2)), h, col)
+			# sehr lange Handys: Abzeichen und Magazin der äußeren Helden bleiben im Bild
+			feet.x += _inside(feet.x, _s(46))
 			# Stufe (Abzeichen aus dem Mockup) links unten am Helden
 			var badge := _tex("badge")
 			var bc := feet + _p(Vector2(-22, 10))
@@ -825,6 +832,7 @@ class HudLayer:
 				if tp:
 					var ir2: Array = hud._live_info["tippen"]["img_rect"]
 					var ts := _p(Vector2(ir2[2], ir2[3]))
+					head.x += _inside(head.x, ts.x * 0.5 + _s(3))
 					# nicht auf den Schild-Balken legen: dann knapp darüber (nur Brücke dahinter)
 					var shield := _p(Vector2(8, 532))   # Schild-Balken im Mockup: links 8, oben 532, 132 × 16
 					var sr := Rect2(shield, _p(Vector2(132, 16))).grow(_s(2))
@@ -835,7 +843,7 @@ class HudLayer:
 				var t3 := L.t("TIPPEN!")
 				var f3 := roundi(_s(12))
 				var w3 := font.get_string_size(t3, HORIZONTAL_ALIGNMENT_LEFT, -1, f3).x
-				draw_string(font, head + Vector2(-w3 * 0.5, -_s(7) + bob), t3, HORIZONTAL_ALIGNMENT_LEFT, -1, f3, Color("5a2400"))
+				draw_string(font, head + Vector2(-w3 * 0.5, -_s(12.5) + bob), t3, HORIZONTAL_ALIGNMENT_LEFT, -1, f3, Color("5a2400"))
 
 	## Ladering der Superfähigkeit wie im Mockup (Ellipse 28 × 11 Punkte): dunkle Spur, Bogen ab rechts im
 	## Uhrzeigersinn; ohne Superfähigkeit nur die Spur

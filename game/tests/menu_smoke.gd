@@ -578,6 +578,7 @@ func _run() -> bool:
 			if not same or offer.is_empty():
 				print("SMOKE FEHLER: Rein und raus lost neue Starthelden oder kostet Energie")
 			_check_mix(main, save, e0)
+			_check_field(main)
 			print("SMOKE level gestartet, zustand ", main.state, " energie ", save.energy())
 		11:
 			# Heldenauswahl nach dem Mockup: Box, Karten je angebotenem Held, Antippen wählt
@@ -968,6 +969,24 @@ func _offered(main: Node) -> Array:
 			if c is HeroPickBoard:
 				return c.options
 	return []
+
+
+## Schlachtfeld reicht auf jedem Handy bis an alle Bildschirmränder (Meldung 28.12.2026: Erde oben gespiegelt), die
+## Brücke bleibt unter dem Wellenbalken; auf breiten Bildschirmen reicht es wenigstens von oben bis unten
+func _check_field(main: Node) -> void:
+	var bad: Array = []
+	for f in [[1080, 2400, 114], [1080, 2340, 90], [1080, 2520, 120], [1080, 2640, 130], [1080, 2160, 0], [1179, 2556, 177],
+			[1080, 1920, 0], [1240, 2000, 0], [1240, 2000, 80]]:
+		var hs := Vector2(f[0], f[1])
+		var r: Rect2 = main.field_frame(hs, float(f[2]))
+		var full := hs.x / hs.y <= 0.501
+		if r.position.y > 0.1 or r.end.y < hs.y - 0.1 or (full and (r.position.x > 0.1 or r.end.x < hs.x - 0.1)):
+			bad.append("%s: Lücke am Rand %s" % [f, r])
+		if r.position.y < -main.FIELD_CUT * r.size.x / MockView.W - 0.1:
+			bad.append("%s: Brücke zu hoch %s" % [f, r])
+	print("SMOKE Schlachtfeld bis zum Rand: ", "ok" if bad.is_empty() else "FEHLER")
+	for x in bad:
+		print("SMOKE FEHLER: Schlachtfeld: ", x)
 
 
 ## „Neu mischen“ über die Knöpfe: Starthelden einmal frei, danach ohne Werbung verbraucht, auch nach Zurück und in den Karten

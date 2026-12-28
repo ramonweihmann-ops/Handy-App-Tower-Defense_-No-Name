@@ -129,11 +129,10 @@ var _world_container: SubViewportContainer
 ## Gemaltes Schlachtfeld hinter dem Kampf; _field_fill füllt Ränder bei anderem Seitenverhältnis
 var _field_bg: TextureRect
 var _field_fill: TextureRect
-var _field_top: Control   # Streifen über dem Schlachtfeld (Kamera-Aussparung): oberer Bildrand gespiegelt
-var _field_frame := Rect2()
-var _field_sides: Control   # schmale Streifen links/rechts vom Schlachtfeld: Bildrand gespiegelt fortgesetzt
-## So viele Mockup-Punkte vom Rand werden in den Streifen gespiegelt (wie MockView.FillBands.EDGE)
-const SIDE_EDGE := 8.0
+## So viele Mockup-Punkte vom oberen Bildrand dürfen aus dem Bildschirm laufen (Brücke beginnt bei 147, Wellenbalken endet bei 75)
+const FIELD_CUT := 70.0
+## Auf dieser Mockup-Höhe (Helden hinter der Mauer) deckt sich das Kampfbild genau mit der Anzeige
+const FIELD_HOLD := 600.0
 var _menu_shot_t := 0
 ## Testkarte (nur Entwickler, Spielmodi): {"level", "wave", "heroes", "god"}; leer = normaler Kampf
 var test_run := {}
@@ -703,11 +702,6 @@ func _build_layout() -> void:
 	_field_fill.modulate = Color(0.45, 0.42, 0.6)
 	_field_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world_holder.add_child(_field_fill)
-	_field_top = Control.new()
-	_field_top.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_field_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_field_top.draw.connect(_draw_field_top)
-	world_holder.add_child(_field_top)
 	_field_bg = TextureRect.new()
 	_field_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_field_bg.stretch_mode = TextureRect.STRETCH_SCALE
@@ -719,11 +713,6 @@ func _build_layout() -> void:
 	container.set_anchors_preset(Control.PRESET_FULL_RECT)
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world_holder.add_child(container)
-	_field_sides = Control.new()
-	_field_sides.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_field_sides.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_field_sides.draw.connect(_draw_field_sides)
-	world_holder.add_child(_field_sides)
 	world_holder.resized.connect(_fit_world)
 	var viewport := SubViewport.new()
 	viewport.transparent_bg = true
@@ -830,20 +819,16 @@ func _build_layout() -> void:
 	hud.tempo_pressed.connect(_toggle_tempo)
 
 
-## Hält das Spiel als Hochformat-Spalte in der Mitte, auch im breiten Fenster.
 ## Kampfbild auf den Rahmen der Anzeige legen (390 × 844, wie die Mockups): Bei gemaltem Schlachtfeld
 ## deckt das 3D-Bild genau das gemalte Bild ab, damit die Gegner auf der gemalten Brücke laufen.
+## Der Rahmen füllt den ganzen Bildschirm, auch hinter der Selfie-Kamera: Planeten laufen einfach über den Rand,
+## nichts wird gespiegelt oder angesetzt (Vorgabe 23.12.2026, Meldung 28.12.2026). Die Anzeige bleibt unter der Kamera.
 func _fit_world() -> void:
 	if _world_container == null or _world_holder == null:
 		return
 	var hs := _world_holder.size
 	var on := battle != null and battle.field != ""
-	# wie MockView._layout: Kamera-Aussparung oben freihalten, darunter mittig
-	var top := MockView.safe_top
-	var avail := Vector2(hs.x, maxf(1.0, hs.y - top))
-	var sc := minf(avail.x / MockView.W, avail.y / MockView.H)
-	var frame := Rect2(Vector2((hs.x - MockView.W * sc) * 0.5, top + (avail.y - MockView.H * sc) * 0.5),
-		Vector2(MockView.W, MockView.H) * sc)
+	var frame := field_frame(hs, MockView.safe_top)
 	if not on:
 		frame = Rect2(Vector2.ZERO, hs)
 	_world_container.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -853,80 +838,23 @@ func _fit_world() -> void:
 	_field_bg.size = frame.size
 	_field_bg.visible = on
 	_field_fill.visible = on
-	_field_frame = frame
-	_field_top.visible = on
-	_field_top.queue_redraw()
-	_field_sides.visible = on
-	_field_sides.queue_redraw()
 	if hud:
 		hud.world_frame = frame
 
 
-## Über dem Schlachtfeld (Kamera-Aussparung) den oberen Bildrand gespiegelt fortsetzen: Kante an Kante ohne Sprung,
-## statt das abgedunkelte Bild noch einmal dahinter zu zeigen (Meldung 23.11.2026)
-func _draw_field_top() -> void:
-	var tex := _field_bg.texture
-	if tex == null or _field_frame.position.y <= 0.5 or _field_frame.size.x <= 0.0:
-		return
-	var h := _field_frame.position.y + 1.0
-	var ts := tex.get_size()
-	var src_h := minf(h * ts.x / _field_frame.size.x, ts.y)
-	_field_top.draw_set_transform(Vector2(0, h), 0.0, Vector2(1, -1))
-	_field_top.draw_texture_rect_region(tex, Rect2(_field_frame.position.x, 0, _field_frame.size.x, h), Rect2(0, 0, ts.x, src_h))
-	_field_top.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# nach oben dunkler werden lassen, damit die Spiegelung nicht auffällt (wie Nachthimmel am Rand)
-	var x0 := _field_frame.position.x
-	var x1 := _field_frame.end.x
-	if _seamless_sides():
-		_draw_side_strips(_field_top, tex, 0.0, h, 0.0, src_h, true)
-		x0 = 0.0
-		x1 = _world_holder.size.x
-	var dark := Color(0.02, 0.02, 0.07, 0.85)
-	var clear := Color(0.02, 0.02, 0.07, 0.0)
-	_field_top.draw_polygon(PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, h), Vector2(x0, h)]),
-		PackedColorArray([dark, dark, clear, clear]))
-
-
-## Schmale Streifen neben dem Schlachtfeld (Handy mit Kamera-Aussparung: das Bild wird etwas schmaler als der
-## Bildschirm)? Dann den Bildrand fortsetzen statt der abgedunkelten Kopie – gleiche Grenze wie in den Menüs
-func _seamless_sides() -> bool:
-	var gap := maxf(_field_frame.position.x, _world_holder.size.x - _field_frame.end.x)
-	return _field_frame.size.x > 0.0 and gap > 0.5 and gap <= _world_holder.size.x * MockView.FillBands.SEAMLESS
-
-
-## Links und rechts vom Schlachtfeld: gemaltes Bild und 3D-Bild (Mauer, Boden) am Rand gespiegelt weiterführen.
-## Vorher stand dort die abgedunkelte, vergrößerte Kopie wie ein zweiter Hintergrund (Meldung 10.12.2026).
-func _draw_field_sides() -> void:
-	var tex := _field_bg.texture
-	if tex == null or not _seamless_sides():
-		return
-	var f := _field_frame
-	_draw_side_strips(_field_sides, tex, f.position.y, f.size.y, 0.0, tex.get_size().y, false)
-	var view := battle.get_viewport().get_texture() if battle else null
-	if view:
-		_draw_side_strips(_field_sides, view, f.position.y, f.size.y, 0.0, view.get_size().y, false)
-
-
-## Zeichnet die äußersten SIDE_EDGE Mockup-Punkte von tex gespiegelt in beide Randstreifen; bei breiteren Streifen
-## hin und her gespiegelt, damit nie ein Sprung entsteht. vflip: zusätzlich oben/unten gespiegelt (Band über dem Bild)
-func _draw_side_strips(ci: Control, tex: Texture2D, dst_y: float, dst_h: float, src_y: float, src_h: float, vflip: bool) -> void:
-	var f := _field_frame
-	var ts := tex.get_size()
-	var step := SIDE_EDGE * f.size.x / MockView.W
-	var tw := SIDE_EDGE * ts.x / MockView.W
-	for side in 2:
-		var gap := f.position.x if side == 0 else _world_holder.size.x - f.end.x
-		if gap <= 0.5:
-			continue
-		var src := Rect2(0.0 if side == 0 else ts.x - tw, src_y, tw, src_h)
-		for i in int(ceil(gap / step)):
-			var left := (f.position.x - (i + 1) * step) if side == 0 else (f.end.x + i * step)
-			var flip := i % 2 == 0
-			ci.draw_set_transform(Vector2(left + step if flip else left, dst_y + dst_h if vflip else dst_y), 0.0,
-				Vector2(-1.0 if flip else 1.0, -1.0 if vflip else 1.0))
-			# halber Bildpunkt Überlappung nach außen, damit zwischen den Stücken keine Fuge bleibt
-			ci.draw_texture_rect_region(tex, Rect2(0, 0, step + 0.5, dst_h), src)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+## Lage des Schlachtfelds auf einem Bildschirm der Größe hs mit top Bildpunkten Kamera-Aussparung
+static func field_frame(hs: Vector2, top: float) -> Rect2:
+	# Anzeige wie MockView._layout: unter der Kamera, mittig. Auf der Höhe der Helden liegen Bild und Anzeige aufeinander
+	var hud_h := maxf(1.0, hs.y - top)
+	var hud_sc := minf(hs.x / MockView.W, hud_h / MockView.H)
+	var feet := top + (hud_h - MockView.H * hud_sc) * 0.5 + FIELD_HOLD * hud_sc
+	# so groß, dass das Bild oben und unten bis zum Bildschirmrand reicht …
+	var sc := maxf(feet / FIELD_HOLD, (hs.y - feet) / (MockView.H - FIELD_HOLD))
+	# … und auch links und rechts; nur auf breiten Bildschirmen (Tablet, Fenster) steht daneben das abgedunkelte (_field_fill)
+	var wide := maxf(sc, hs.x / MockView.W)
+	if FIELD_HOLD - feet / wide <= FIELD_CUT:
+		sc = wide
+	return Rect2((hs.x - MockView.W * sc) * 0.5, feet - FIELD_HOLD * sc, MockView.W * sc, MockView.H * sc)
 
 
 func _set_field(id: String) -> void:
