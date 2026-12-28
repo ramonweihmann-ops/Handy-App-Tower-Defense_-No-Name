@@ -25,14 +25,14 @@ func paint(ci: CanvasItem) -> void:
 	box(ci, r, 22, Color("#2a1d68"))
 	frame(ci, r, 22, Color("#7c5fe6"), 3)
 	label(ci, "IM ZIEL!" if won else "STATION GEFALLEN", Rect2(30, 178, 330, 44), 34 if won else 29, GOLD if won else "rgb(255, 154, 176)", "center", "Fredoka", 700, SHADOW)
-	label(ci, L.t("Zeitlauf · %s") % L.t(TimeRun.stage_name(int(info["stage"]))), Rect2(30, 224, 330, 24), 15, "rgb(221, 211, 255)", "center", "Nunito", 700)
+	label(ci, L.f("Zeitlauf · %s", L.t(TimeRun.stage_name(int(info["stage"])))), Rect2(30, 224, 330, 24), 15, "rgb(221, 211, 255)", "center", "Nunito", 700)
 	var line := ""
 	if won:
 		label(ci, TimeRun.time_text(secs), Rect2(30, 256, 330, 72), 58, TimeRunBoard.TIME, "center", "Fredoka", 700, SHADOW)
 		if better:
-			line = L.t("Neue Bestzeit! %s schneller.") % TimeRun.time_text(old - secs) if old - secs >= 1.0 else L.t("Neue Bestzeit!")
+			line = L.f("Neue Bestzeit! %s schneller.", TimeRun.time_text(old - secs)) if old - secs >= 1.0 else L.t("Neue Bestzeit!")
 		else:
-			line = L.t("Deine Bestzeit bleibt %s.") % TimeRun.time_text(old) if old > 0.0 else L.t("Der Zeitlauf ist vorbei, die Zeit zählt nicht mehr.")
+			line = L.f("Deine Bestzeit bleibt %s.", TimeRun.time_text(old)) if old > 0.0 else L.t("Der Zeitlauf ist vorbei, die Zeit zählt nicht mehr.")
 	else:
 		label(ci, L.t("Welle %d von %d") % [int(info["wave"]), TimeRun.WAVES], Rect2(30, 266, 330, 52), 34)
 		line = L.t("Eine Zeit gibt es erst nach allen zehn Wellen.")
@@ -50,7 +50,7 @@ func paint(ci: CanvasItem) -> void:
 	for i in 3:
 		label(ci, rows[i][0], Rect2(52, 376 + i * 34, 190, 34), 15.5, TEXT, "left", "Nunito", 800)
 		label(ci, rows[i][1], Rect2(178, 376 + i * 34, 160, 34), 18, TimeRunBoard.TIME, "right")
-	label(ci, L.t("+%s Gold · %s") % [MockScreen.num(int(info["gold"])), TimeRunBoard.tries_text()], Rect2(30, 496, 330, 24), 14.5, TimeRunBoard.YELLOW, "center", "Nunito", 800)
+	label(ci, L.f("+%s Gold · %s", [MockScreen.num(int(info["gold"])), TimeRunBoard.tries_text()]), Rect2(30, 496, 330, 24), 14.5, TimeRunBoard.YELLOW, "center", "Nunito", 800)
 	btn(ci, Rect2(36, 532, 318, 56), "ZUR RANGLISTE", "green", func() -> void: menu_pressed.emit(), 22)
 	btn(ci, Rect2(36, 606, 155, 50), "STRECKEN", "violet", func() -> void: list_pressed.emit(), 16)
 	btn(ci, Rect2(199, 606, 155, 50), "NOCHMAL", "violet" if Save.run_tries_left() > 0 else "grey", func() -> void: again_pressed.emit(), 16)

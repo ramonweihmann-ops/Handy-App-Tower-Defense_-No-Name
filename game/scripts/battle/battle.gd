@@ -563,7 +563,7 @@ func next_wave_text() -> String:
 		if counts.has(kind):
 			var n: int = counts[kind]
 			parts.append("%d %s" % [n, GameData.enemy_name(kind, level, n != 1)])
-	var prefix := "Erste Welle: " if wave == 0 else "Als Nächstes: "
+	var prefix := L.t("Erste Welle: ") if wave == 0 else L.t("Als Nächstes: ")
 	return prefix + " · ".join(PackedStringArray(parts))
 
 

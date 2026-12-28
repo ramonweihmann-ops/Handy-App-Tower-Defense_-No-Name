@@ -96,9 +96,9 @@ func _paint_finale(ci: CanvasItem, r: Rect2) -> void:
 	_league(ci, lg, Rect2(X + (PW - 160) * 0.5, r.position.y + 96, 160, 160))
 	label(ci, SpaceData.LEAGUES[lg]["name"], Rect2(X + 14, r.position.y + 268, PW - 28, 36), 30)
 	# wer zuletzt abgestiegen ist, sieht, in welcher Liga der Platz gilt
-	var place := L.t("Platz %s · %s Kometen") % [MockScreen.num(int(_finale["rank"])), MockScreen.num(int(_finale["comets"]))]
+	var place := L.f("Platz %s · %s Kometen", [MockScreen.num(int(_finale["rank"])), MockScreen.num(int(_finale["comets"]))])
 	if at_end != lg:
-		place = L.t("Zuletzt %s, Platz %s · %s Kometen") % [L.t(SpaceData.LEAGUES[at_end]["name"]), MockScreen.num(int(_finale["rank"])), MockScreen.num(int(_finale["comets"]))]
+		place = L.f("Zuletzt %s, Platz %s · %s Kometen", [L.t(SpaceData.LEAGUES[at_end]["name"]), MockScreen.num(int(_finale["rank"])), MockScreen.num(int(_finale["comets"]))])
 	label(ci, place, Rect2(X + 14, r.position.y + 304, PW - 28, 22), 16, SOFT, "center", "Nunito", 700)
 	var gifts := SpaceLeague.chest(lg)
 	var w := (PW - 32 - 16) / 3.0
@@ -120,7 +120,7 @@ func _paint_new(ci: CanvasItem, r: Rect2) -> void:
 	_league(ci, 0, Rect2(c.x + 36, c.y - 45, 90, 90))
 	label(ci, "Alle starten bei Bronze", Rect2(X + 14, r.position.y + 206, PW - 28, 38), 28)
 	label(ci, "Gleiche Chancen für alle, auch für Neue.", Rect2(X + 14, r.position.y + 246, PW - 28, 24), 15.5, SOFT, "center", "Nunito", 700)
-	label(ci, L.t("Deine beste Liga bisher: %s") % L.t(SpaceData.LEAGUES[int(Save.space()["best_league"])]["name"]),
+	label(ci, L.f("Deine beste Liga bisher: %s", L.t(SpaceData.LEAGUES[int(Save.space()["best_league"])]["name"])),
 		Rect2(X + 14, r.position.y + 280, PW - 28, 24), 15.5, SOFT, "center", "Nunito", 700)
 	btn(ci, Rect2(X + 16, r.end.y - 78, PW - 32, 58), "LOS GEHT’S", "green", _close, 23)
 

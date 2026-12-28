@@ -118,5 +118,5 @@ func _save() -> void:
 	if r != "":
 		_show(r)
 		return
-	menu.toast("Dein neuer Name: %s" % Save.account_name())
+	menu.toast(L.f("Dein neuer Name: %s", Save.account_name()))
 	go("Profil.dc.html")

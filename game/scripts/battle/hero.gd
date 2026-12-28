@@ -173,24 +173,24 @@ static func skill_num(fam: String, n: int, lvl: int, mult := 1.0) -> float:
 static func num_text(v: float) -> String:
 	if absf(v - roundf(v)) < 0.05:
 		return str(int(roundf(v)))
-	return ("%.1f" % v).replace(".", ",")
+	return L.dec("%.1f" % v)
 
 
 ## Wert der Fähigkeit wie er auf der Karte steht (Text für die Vorlage in SKILLS)
 static func skill_value(fam: String, n: int, lvl: int, mult := 1.0) -> String:
 	var v := skill_num(fam, n, lvl, mult)
 	match [fam, n]:
-		["rocket", 2], ["bark", 2]: return "1 Feld" if absf(v - 1.0) < 0.05 else num_text(v) + " Felder"
+		["rocket", 2], ["bark", 2]: return L.t("1 Feld") if absf(v - 1.0) < 0.05 else num_text(v) + L.t(" Felder")
 		["drone", 1]:
 			var words := {"2": "doppelt", "2,5": "zweieinhalbmal", "3": "dreimal"}
 			return words.get(num_text(v), num_text(v) + "-mal")
-		["pistol", 1]: return "1 Sekunde" if absf(v - 1.0) < 0.05 else num_text(v) + " Sekunden"
+		["pistol", 1]: return L.t("1 Sekunde") if absf(v - 1.0) < 0.05 else num_text(v) + L.t(" Sekunden")
 	return num_text(v)
 
 
 ## Text der Kampfkarte n dieses Champions: Teile davor, Wert, danach (für das Fähigkeiten-Fenster)
 static func skill_parts(fam: String, n: int, lvl: int, mult := 1.0) -> Array:
-	var t: String = SKILLS[fam][n - 1][1]
+	var t := L.t(SKILLS[fam][n - 1][1])
 	var i := t.find("%s")
 	return [t.left(i).replace("%%", "%"), skill_value(fam, n, lvl, mult), t.substr(i + 2).replace("%%", "%")]
 

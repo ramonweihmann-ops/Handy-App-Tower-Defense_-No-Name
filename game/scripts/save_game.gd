@@ -1588,7 +1588,7 @@ func gift_take(id: String) -> Array:
 	if hero != "" and first and not hero_unlocked(hero):
 		data["unlocked"].append(hero)
 		items.append({"type": "hero", "hero": hero, "amount": 1,
-			"label": L.t("%s ist jetzt im Team!") % str(GameData.HEROES[hero]["name"])})
+			"label": L.f("%s ist jetzt im Team!", str(GameData.HEROES[hero]["name"]))})
 	var list: Array = o.get("items", [])
 	if str(o["limit"]) == "tempo" and not first:
 		list = []   # Edelsteine nur zum Erstkauf
@@ -1919,7 +1919,7 @@ func mp_season_check(now := -1) -> Array:
 			var best := clampi(maxi(int(m.get("season_best", 0)), mp_league()), 0, MetaData.MP_SEASON_CHEST.size() - 1)
 			for r in MetaData.MP_SEASON_CHEST[best]:
 				var g := grant(r)
-				g["source"] = L.t("Saison-Truhe · %s") % MpData.LEAGUES[best]["name"]
+				g["source"] = L.f("Saison-Truhe · %s", MpData.LEAGUES[best]["name"])
 				got.append(g)
 		data["trophies"] = MpData.season_reset(trophies())
 		m["league"] = MpData.league_index(trophies())
@@ -1967,11 +1967,11 @@ func challenge_block(planet: int, tier: int) -> String:
 	if tier > ChallengeData.EASY:
 		if challenge_done(planet, tier - 1):
 			return ""
-		return L.t("Schaffe zuerst „%s“ auf diesem Planeten.") % L.t(ChallengeData.NAMES[tier - 1])
+		return L.f("Schaffe zuerst „%s“ auf diesem Planeten.", L.t(ChallengeData.NAMES[tier - 1]))
 	if not _planet_done(planet):
 		return L.t("Schaffe zuerst Level %d im Abenteuer.") % ChallengeData.level_of(planet)
 	if planet > 1 and not challenge_done(planet - 1, ChallengeData.MEDIUM):
-		return L.t("Schaffe zuerst „mittel“ auf dem Planeten davor: %s.") % L.t(ChallengeData.planet_name(planet - 1))
+		return L.f("Schaffe zuerst „mittel“ auf dem Planeten davor: %s.", L.t(ChallengeData.planet_name(planet - 1)))
 	return ""
 
 

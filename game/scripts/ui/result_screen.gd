@@ -108,7 +108,7 @@ func _process(delta: float) -> void:
 
 func _fill_texts() -> void:
 	var lv := int(info.get("level", 1))
-	set_text("Level 4 · Schleim-Welt", L.t("Level %d · %s") % [lv, str(info.get("world", ""))])
+	set_text("Level 4 · Schleim-Welt", L.f("Level %d · %s", [lv, str(info.get("world", ""))]))
 	var cost := str(MetaData.ENERGY_COST)
 	if won:
 		if bool(info.get("boss", false)):
@@ -148,7 +148,7 @@ func _bind_double() -> void:
 		return
 	var left := Save.videos_left()
 	b.visible = won and not bool(info.get("doubled", false)) and left > 0
-	set_text("Kurzes Video · noch 5× heute", L.t("%s · noch %d× heute") % ["Kein Video nötig" if Save.has_prime() else "Kurzes Video", left])
+	set_text("Kurzes Video · noch 5× heute", L.f("%s · noch %d× heute", ["Kein Video nötig" if Save.has_prime() else "Kurzes Video", left]))
 
 
 ## Nach dem Verdoppeln: neue Werte zeigen, Knopf wird zum grünen Hinweis
@@ -172,7 +172,7 @@ func _tip() -> String:
 	for c in info.get("cards", []):
 		var id := str(c["hero"])
 		if Save.can_level_hero(id):
-			return L.t(" %s kann aufsteigen\n(mehr Schaden). Und nach jeder Welle\nlieber mal eine Plasma-Karte nehmen.") % String(GameData.HEROES[id]["name"])
+			return L.f(" %s kann aufsteigen\n(mehr Schaden). Und nach jeder Welle\nlieber mal eine Plasma-Karte nehmen.", String(GameData.HEROES[id]["name"]))
 	return " Mehr Plasma hilft:\nnach jeder Welle eine Plasma-Karte\nnehmen oder bei Upgrades aufrüsten."
 
 

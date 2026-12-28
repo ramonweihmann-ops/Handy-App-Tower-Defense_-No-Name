@@ -145,7 +145,7 @@ func text_info(key: Variant) -> Dictionary:
 static func wrap_lines(text: String, font: Font, size: float, width: float) -> PackedStringArray:
 	var fs := maxi(1, roundi(size * 4.0))   # vierfach messen: genauer als in kleinen Schriftgrößen
 	var out := PackedStringArray()
-	for para in text.split("\n"):
+	for para in L.t(text).split("\n"):
 		if para.strip_edges() == "":
 			out.append("")
 			continue
@@ -223,9 +223,7 @@ func set_text_center(key: Variant, value: String, max_w: float) -> void:
 		return
 	set_text(key, value)
 	fit_text(key, max_w)
-	var fs := maxi(1, roundi(float(t["size"]) * 4.0))
-	var w_new := minf(max_w, font_of(t, 4.0).get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / 4.0)
-	shift_text(key, (float(t["lines"][0]["rect"][2]) - w_new) * 0.5)
+	center_text(key)
 
 
 ## Text nur dann neu umbrechen, wenn er sich vom Mockup unterscheidet (sonst bleiben die Zeilen genau wie dort)
@@ -402,7 +400,7 @@ class TextBlock:
 		_lines.clear()
 		var y := 0.0
 		var bold := false
-		var paras := text.split("\n")
+		var paras := L.t(text).split("\n")
 		var first := true
 		for para in paras:
 			if para.strip_edges() == "":

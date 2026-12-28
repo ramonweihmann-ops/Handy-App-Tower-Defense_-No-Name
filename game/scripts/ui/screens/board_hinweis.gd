@@ -61,7 +61,7 @@ func _ready() -> void:
 func bind() -> void:
 	if _block == null:
 		return
-	set_text_center(0, title.to_upper(), 240.0)
+	set_text_center(0, L.t(title).to_upper(), 240.0)
 	if sub != "":
 		write(1, sub, 252.0, 0.0, true)
 

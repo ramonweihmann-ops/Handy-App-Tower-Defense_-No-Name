@@ -114,7 +114,7 @@ static func dots(n: int) -> String:
 	var t := str(n)
 	var out := ""
 	while t.length() > 3:
-		out = "." + t.substr(t.length() - 3) + out
+		out = L.sep(1) + t.substr(t.length() - 3) + out
 		t = t.substr(0, t.length() - 3)
 	return t + out
 
@@ -126,7 +126,7 @@ static func hero_unlock_text(id: String) -> String:
 	if is_mode_hero(id):
 		return str(HERO_MODE_UNLOCK[id]["short"])
 	if is_shard_hero(id):
-		return L.t("%s Sternensplitter") % dots(hero_shards(id))
+		return L.f("%s Sternensplitter", dots(hero_shards(id)))
 	return L.t("Level %d gewinnen") % int(HERO_UNLOCK.get(id, 0))
 
 
@@ -135,7 +135,7 @@ static func hero_unlock_sentence(id: String) -> String:
 	if is_mode_hero(id):
 		return str(HERO_MODE_UNLOCK[id]["long"])
 	if is_shard_hero(id):
-		return L.t("Sammle im Modus Überleben %s Sternensplitter") % dots(hero_shards(id))
+		return L.f("Sammle im Modus Überleben %s Sternensplitter", dots(hero_shards(id)))
 	return L.t("Gewinne Level %d") % int(HERO_UNLOCK.get(id, 0))
 ## Höchstzahl der Helden in der Aufstellung (aus ihnen werden die Karten im Kampf gezogen)
 const SQUAD_MAX := 10
@@ -338,7 +338,7 @@ const TALENT_SLOTS := 12
 ## muss zu Save.bonuses passen)
 static func talent_bonus_text(id: String, level: int) -> String:
 	var t: Dictionary = TALENTS[id]
-	return str(t["bonus"]) % ("%d%s" % [int(t["step"]) * level, str(t["unit"])])
+	return L.f(str(t["bonus"]), "%d%s" % [int(t["step"]) * level, str(t["unit"])])
 
 # --- Basislager: siehe base_data.gd (30 Gebäude) -----------------------------------
 
@@ -530,7 +530,7 @@ static func test_offer(id: String) -> Dictionary:
 		var k := int(id.right(1))
 		if k < GEM_PACKS.size():
 			var pack: Dictionary = GEM_PACKS[k]
-			return {"name": L.t("%s Edelsteine") % dots(int(pack["gems"])), "price": str(pack["price"]), "limit": "daily",
+			return {"name": L.f("%s Edelsteine", dots(int(pack["gems"]))), "price": str(pack["price"]), "limit": "daily",
 				"first_double": true, "items": [{"type": "gems", "amount": int(pack["gems"])}]}
 	return {}
 

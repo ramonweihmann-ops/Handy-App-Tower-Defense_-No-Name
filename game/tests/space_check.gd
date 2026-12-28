@@ -239,7 +239,7 @@ func _arms() -> void:
 		for key in data["cards"]:
 			for lvl in int(data["cards"][key][1]):
 				var f := view.face({"cat": "champion", "key": key, "hero": hero, "lvl": lvl})
-				_check(str(f["text"]) != "" and not "%" in str(f["text"]).replace(" %", "") and ResourceLoader.exists(str(f["image"])), "%s: Karte %s Stufe %d unvollständig" % [hero, key, lvl + 1])
+				_check(str(f["text"]) != "" and not "%s" in str(f["text"]) and not "%d" in str(f["text"]) and not "%%" in str(f["text"]) and ResourceLoader.exists(str(f["image"])), "%s: Karte %s Stufe %d unvollständig" % [hero, key, lvl + 1])
 			h.lv[key] = int(data["cards"][key][1])
 		var field := SpaceField.new(false, true)
 		add_child(field)

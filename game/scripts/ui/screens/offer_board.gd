@@ -24,7 +24,7 @@ func _init(screen_name: String, m: MainMenu) -> void:
 
 func bind() -> void:
 	if timer_text != "":
-		set_text(timer_text, timer_prefix + time_left())
+		set_text(timer_text, L.t(timer_prefix) + time_left())
 	var price := str(MetaData.test_offer(offer).get("price", ""))
 	if price != "":
 		var key := mock_price if mock_price != "" else price
@@ -43,7 +43,7 @@ func refresh_top() -> void:
 	super()
 	# Restzeit läuft jede Sekunde mit (MockScreen ruft das sekündlich auf)
 	if timer_text != "" and data.size() > 0:
-		set_text(timer_text, timer_prefix + time_left())
+		set_text(timer_text, L.t(timer_prefix) + time_left())
 
 
 ## Restzeit bis zum Ende des aktuellen Angebotszeitraums, z. B. „22 Std. 04 Min.“

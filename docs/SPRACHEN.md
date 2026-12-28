@@ -87,21 +87,28 @@ Biker, Jaspa, Mister Smoking, Bello.
 Angepasst (freigegeben am 18.12.2026): „Käpt'n Margot“ → „Cap'n Margot“ (en), sonst je Sprache der übliche Kapitänstitel;
 „Fünkchen“ → „Sparky“ (en), weil „ü“ und die Verkleinerung im Ausland nicht trägt.
 
-## Stand (18.12.2026)
+## Stand (28.12.2026)
 
 - Grundgerüst fertig (Klasse `L`, Rückfallkette Sprache → Englisch → Deutsch, Vorlagen mit Zahlen).
-- 2573 Texte gesammelt (`lang_quelle.json`).
-- Englisch: Entwurf aller 2573 Texte (+7 Satzteile von Hand, +6 Texte des Sprachfensters) in
-  `tools/i18n/entwurf/lang_en.json`, Platzhalter geprüft; als **Vorschau** im Spiel (`game/data/lang_en.json`), nicht
-  automatisch.
+- 2896 Texte gesammelt (`lang_quelle.json`), alle englisch übersetzt; Entwurf und Spieldatei sind gleich. Englisch ist
+  weiter **Vorschau** (nicht automatisch).
 - **Fenster „Sprache“** eingebaut (18.12.): Zeile „Sprache“ über „Konto“ in den Einstellungen (nur wenn es mehr als
   eine Sprache gibt), Fenster mit allen Sprachen mit Datei, „Übernehmen“ baut das Spiel in der neuen Sprache neu auf
   und meldet „Sprache: English“. Test: `menu_smoke.gd` (`_check_language`). Prüfbild:
   `--menushot=bild.png,kampf,board:Sprache.dc.html` (mit `--sprache=en` englisch).
-- **Prüfbilder Englisch (18.12.), was noch deutsch ist:** auf dem Startbildschirm „Kampf“ die Reiterleiste unten
-  (Shop, Helden, Kampf …), „SPIELEN“, Weltname („Schleim-Welt“), Levelname („Erster Kontakt“), die Knöpfe am Rand
-  (Täglich, Glücksrad, Missionen, Modi), „Saison 1“. In den Einstellungen steht „Reset progress“ mittig statt links.
-  Vor `READY` für Englisch: diese Texte anschließen (Sprachen B) und alle Reiter und Fenster ansehen.
+- **Englisch angeschlossen (28.12.):** alle Reiter, Fenster, Kampf, Kartenwahl, Heldenwahl, Einführung und Ergebnisse
+  in Prüfbildern angesehen.
+  - Vorlagen mit eingesetzten Wörtern laufen über `L.f(vorlage, werte)`: übersetzt Vorlage und eingesetzte Texte.
+    Selbst gezeichneter Text braucht `L.t()` **vor** dem Messen, Umbrechen oder Großschreiben.
+  - Zahlen: `L.sep()`, `L.dec()`, `L.percent()`; Schreibweise je Sprache in `L.NUMBERS`.
+  - **Gemalte Wörter** im Startbild und in der Reiterleiste: `painted_labels.gd` legt außer im Deutschen Flicken ohne
+    Schrift darüber (`ui_mock/home/textfrei.webp`, `ui/nav_textfrei.webp`, gebaut mit `tools/i18n/textfrei.py`) und
+    schreibt die Übersetzung. Ändert sich das Startbild, die Flicken neu bauen.
+  - Zufallsnamen: außer im Deutschen englische Wörter (`namensregeln.json`: `eigenschaften_en`, `hauptwoerter_en`).
+  - **Lücken finden:** Spiel mit `--sprache=en --sprachlog=datei.json` und einem Rundgang (`--deadends`, `--smoke`,
+    `--raumcheck`, `--challengecheck`) starten, dann `python3 tools/i18n_luecken.py datei.json …`. Übrig bleiben
+    zusammengesetzte englische Texte, Namen und Testtexte. `--smoke` und `--raumcheck` melden mit `--sprache=en`
+    Fehler, weil sie deutsche Wörter vergleichen; maßgeblich ist der deutsche Lauf.
 - **Schriften:** Nunito (Fließtext) hat alle Zeichen der neun Sprachen. Fredoka (Überschriften, Knöpfe) fehlen
   polnische und türkische Buchstaben (ś ź ż ć ń ą ę ğ ş İ). Vor Polnisch/Türkisch: Fredoka in voller Fassung
   (Latin Extended) einbinden oder für diese Sprachen auf Nunito ausweichen (Godot: Ersatzschrift `fallbacks`).
@@ -116,6 +123,7 @@ Angepasst (freigegeben am 18.12.2026): „Käpt'n Margot“ → „Cap'n Margot�
   - Das Sammelwerkzeug findet Wert-Teile der Fähigkeitstexte nicht (z. B. „ lang.“, „ still.“, „zusammengezogen“,
     Wörter aus `hero.gd`); sie stehen von Hand im Entwurf, `i18n_extract.py` sollte sie künftig mitnehmen.
 - Offen:
-  - restliche deutsche Texte im Startbildschirm und den Reitern (siehe Prüfbilder oben), dann Englisch in `READY`,
-  - die anderen sieben Sprachen (aus Deutsch, mit Englisch und diesem Glossar als Hilfe),
+  - Englisch in `READY` (erst nach Freigabe durch den Nutzer),
+  - die anderen sieben Sprachen (aus Deutsch, mit Englisch und diesem Glossar als Hilfe); Namensregel für polnische und
+    türkische Buchstaben erweitern,
   - Prüfbilder je Sprache (Überläufe in Knöpfen), Store-Texte je Sprache.

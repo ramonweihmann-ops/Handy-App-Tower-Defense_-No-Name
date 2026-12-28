@@ -71,6 +71,13 @@ func _run() -> void:
 					_check(MpNames.check(n) == "", "Wortlisten-Name „%s“ wird abgelehnt (%s)" % [n, MpNames.check(n)])
 	print("NAMENSCHECK %d Kombinationen aus den Wortlisten passen in 16 Zeichen, %d verschiedene Zufallsnamen" % [combos, seen.size()])
 
+	# dasselbe für die englischen Wörter (alle Sprachen außer Deutsch)
+	for a in MpNames.ADJ_EN:
+		for noun in MpNames.NOUN_EN:
+			var n := "%s %s 27" % [a, noun]
+			if n.length() <= MpNames.MAX_LEN:
+				_check(MpNames.check(n) == "", "Wortlisten-Name „%s“ wird abgelehnt (%s)" % [n, MpNames.check(n)])
+
 	# 3. Namen der Computergegner halten sich an dieselben Regeln
 	for n in MpData.NAMES:
 		_check(MpNames.check(n) == "", "Computergegner „%s“ verletzt die Namensregeln (%s)" % [n, MpNames.check(n)])

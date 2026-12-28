@@ -148,14 +148,15 @@ class BackButton:
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var f := MockFonts.font("Fredoka", 700)
 		var fs := maxi(1, roundi((14 if board.mix else 15) * k))
-		var tw := f.get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var label := L.t(TEXT)
+		var tw := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var arrow := 12.0 * k
 		var x0 := (size.x - tw - arrow) * 0.5
 		var cy := size.y * 0.5
 		# Pfeil nach links vor dem Text
 		var col := Color("#e8e2ff")
 		draw_polyline(PackedVector2Array([Vector2(x0 + 6 * k, cy - 5 * k), Vector2(x0 + 1 * k, cy), Vector2(x0 + 6 * k, cy + 5 * k)]), col, 2.2 * k, true)
-		draw_string(f, Vector2(x0 + arrow, cy + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+		draw_string(f, Vector2(x0 + arrow, cy + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
 ## Eine Heldenkarte; zeichnet sich in Mockup-Punkten (k = Bildschirmpunkte je Mockup-Punkt)
@@ -212,6 +213,7 @@ class Card:
 		draw_style_box(sb, Rect2(r.position * k, r.size * k))
 
 	func _text(t: String, cx: float, top: float, fam: String, weight: int, px: float, col: Color, shadow := Color(0, 0, 0, 0), sh_y := 0.0) -> void:
+		t = L.t(t)
 		var k := size.x / CARD_W
 		var f := MockFonts.font(fam, weight)
 		var fs := maxi(1, roundi(px * k))
@@ -240,13 +242,15 @@ class Card:
 		var dark := col.get_luminance() > 0.62
 		var tcol := Color("#0b2f4a") if dark else Color.WHITE
 		var tsh := Color(1, 1, 1, 0.45) if dark else col.darkened(0.55)
-		var weapon := str(d["weapon"])
+		var weapon := L.t(str(d["weapon"]))
 		var lines: PackedStringArray = [weapon]
 		var px := 11.5
 		var icon_w := 22.0 if _icon else 0.0
 		if _tw(weapon, "Fredoka", 700, px) + icon_w > head.size.x - 4:
 			if WRAP.has(weapon):
 				lines = WRAP[weapon].split("\n")
+			elif weapon.contains(" "):
+				lines = weapon.split(" ", true, 1)   # Übersetzungen: am Leerzeichen
 			while px > 9.0 and _tw(lines[0], "Fredoka", 700, px) + icon_w > head.size.x - 4:
 				px -= 0.5
 		var tw := 0.0
@@ -315,7 +319,7 @@ class Card:
 			_text(lines[i], 56, 205 + GROW + i * lh, "Nunito", 800, px, Color.WHITE)
 
 	func _wrap(t: String, px: float, avail: float) -> PackedStringArray:
-		var words := t.split(" ")
+		var words := L.t(t).split(" ")
 		if _tw(t, "Nunito", 800, px) > avail:
 			# zwei Zeilen, so gleich lang wie möglich
 			var best: PackedStringArray = []
@@ -331,7 +335,7 @@ class Card:
 				return best
 		var out: PackedStringArray = []
 		var cur := ""
-		for w in t.split(" "):
+		for w in L.t(t).split(" "):
 			var test := w if cur == "" else cur + " " + w
 			if cur != "" and _tw(test, "Nunito", 800, px) > avail:
 				out.append(cur)

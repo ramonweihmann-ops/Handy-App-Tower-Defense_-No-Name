@@ -221,9 +221,9 @@ func _px(r: Rect2) -> Rect2:
 
 
 func _short_name(id: String) -> String:
-	var n := String(GameData.HEROES[id]["name"]).to_upper()
+	var n := L.t(GameData.HEROES[id]["name"]).to_upper()
 	if MockPaint.text_width(n, "Fredoka", 700, 14) > OPEN_COL - 4.0 and GameData.HEROES[id].has("kurz"):
-		n = GameData.short_name(GameData.HEROES[id]).to_upper()   # Rufname, wenn der passt („MR. SMOKING“)
+		n = L.t(GameData.short_name(GameData.HEROES[id])).to_upper()   # Rufname, wenn der passt („MR. SMOKING“)
 	if MockPaint.text_width(n, "Fredoka", 700, 14) > OPEN_COL - 4.0:
 		n = n.get_slice(" ", n.get_slice_count(" ") - 1)
 	return n
@@ -380,17 +380,17 @@ func _buy(id: String) -> void:
 	var name := String(GameData.HEROES[id]["name"])
 	var price := int(MetaData.hero_price(id)[1])
 	if Save.price_have(id) < price:
-		menu.toast("Dafür fehlen noch %s %s" % [MetaData.dots(price - Save.price_have(id)), MetaData.price_word(id)])
+		menu.toast(L.f("Dafür fehlen noch %s %s", [MetaData.dots(price - Save.price_have(id)), MetaData.price_word(id)]))
 		return
 	if _armed != id:
 		_armed = id
 		_armed_t = 3.0
-		menu.toast("Nochmal tippen: %s für %s %s freischalten" % [name, MetaData.dots(price), MetaData.price_word(id)])
+		menu.toast(L.f("Nochmal tippen: %s für %s %s freischalten", [name, MetaData.dots(price), MetaData.price_word(id)]))
 		_front.queue_redraw()
 		return
 	_armed = ""
 	if Save.unlock_now(id):
-		menu.reward_success([{"type": "hero", "hero": id, "amount": 1, "label": L.t("%s ist jetzt im Team!") % name}], "Neuer Held")
+		menu.reward_success([{"type": "hero", "hero": id, "amount": 1, "label": L.f("%s ist jetzt im Team!", name)}], "Neuer Held")
 	refresh()
 
 

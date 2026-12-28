@@ -246,7 +246,7 @@ static func card_text(key: String, lvl: int, hero := "") -> String:
 		"fuenkchen:s2": return L.t("Jeder %d. Atemzug teilt sich in drei.") % (6 - lvl)
 		"fuenkchen:ult": return L.t("%d Sekunden lang drei Atemzüge auf einmal, und das schneller.") % (5 + lvl)
 		"bello:s1": return L.t("Die Druckwelle ist %d %% größer.") % (lvl * 18)
-		"bello:s2": return L.t("Bellen wirft Monster %s so weit zurück. Bosse bleiben stehen.") % L.t(TIMES[lvl + 1])
+		"bello:s2": return L.f("Bellen wirft Monster %s so weit zurück. Bosse bleiben stehen.", L.t(TIMES[lvl + 1]))
 		"bello:ult": return L.t("%d Sekunden lang kläfft Bello dreimal so schnell.") % (4 + lvl)
 		"lilli:s1": return L.t("Jeder 4. Wurf hat %d Blütenblätter mehr.") % (lvl + 1)
 		"lilli:s2": return L.t("Wo ein Blatt trifft, werden Monster %d %% langsamer.") % (20 + lvl * 10)
@@ -255,11 +255,11 @@ static func card_text(key: String, lvl: int, hero := "") -> String:
 		"nerd:s2": return L.t("Jeder %d. Treffer hackt ein Monster: Es läuft rückwärts.") % (7 - lvl)
 		"nerd:ult": return L.t("%d Sekunden Code-Regen: Alle Monster auf dem Bildschirm nehmen Schaden und werden langsamer.") % (4 + lvl)
 		"biker:s1": return L.t("Jeder %d. Hieb geht ganz herum und reicht weiter.") % (5 - lvl)
-		"biker:s2": return L.t("Jeder 3. Hieb hält die Monster %s fest.") % _secs(0.5 + lvl * 0.5)
+		"biker:s2": return L.f("Jeder 3. Hieb hält die Monster %s fest.", _secs(0.5 + lvl * 0.5))
 		"biker:ult": return L.t("%d Sekunden glüht die Kette: dreimal so schnelle Hiebe ringsum.") % (5 + lvl)
 		"agent:s1": return L.t("Das Fadenkreuz bleibt am Monster: Alle Helden machen dort %d %% mehr Schaden.") % (lvl * 10)
-		"agent:s2": return L.t("Jeder 8. Schuss betäubt ein starkes Monster %s lang.") % _secs(0.6 + lvl * 0.4)
-		"agent:ult": return L.t("Der Laser aus seiner Uhr fährt %s im Kreis über das Feld.") % L.t(TIMES[2 + lvl])
+		"agent:s2": return L.f("Jeder 8. Schuss betäubt ein starkes Monster %s lang.", _secs(0.6 + lvl * 0.4))
+		"agent:ult": return L.f("Der Laser aus seiner Uhr fährt %s im Kreis über das Feld.", L.t(TIMES[2 + lvl]))
 		"jaspa:s1": return L.t("Der Splitter springt auf %d Monster weiter.") % (lvl + 2)
 		"jaspa:s2": return L.t("Mit jedem Sprung %d %% mehr Schaden.") % (lvl * 12)
 		"jaspa:ult": return L.t("Ihr größter Splitter zerspringt in %d kleine, die dreimal weiterspringen.") % (6 + lvl * 2)
@@ -270,7 +270,7 @@ const TIMES := ["", "einmal", "zweimal", "dreimal", "viermal", "fünfmal"]
 
 
 static func _secs(v: float) -> String:
-	return L.t("1 Sekunde") if absf(v - 1.0) < 0.05 else L.t("%s Sekunden") % String.num(v, 1).trim_suffix(".0").replace(".", ",")
+	return L.t("1 Sekunde") if absf(v - 1.0) < 0.05 else L.f("%s Sekunden", L.dec(String.num(v, 1).trim_suffix(".0")))
 
 
 static func time_text(secs: float) -> String:

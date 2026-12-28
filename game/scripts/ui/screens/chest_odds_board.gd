@@ -44,6 +44,53 @@ func _ready() -> void:
 		_intro.line_h = 19.6   # 14 px · 1,4 wie im Mockup
 		_intro.relayout()
 		place("intro", _intro)
+	elif L.lang != "de":
+		_flow_intro()
+
+
+## Einleitung von Helden- und Goldtruhe in anderen Sprachen: Der Edelstein steht fest im Bild, der übersetzte Text
+## endet vor ihm („For 150“) und fließt dahinter weiter; das Mockup hat dafür vier einzelne Texte.
+func _flow_intro() -> void:
+	var parts := []
+	for t in data.get("texts", []):
+		if float(t["size"]) == 14.0 and float(t["lines"][0]["rect"][1]) < 400.0:
+			parts.append(t)
+			hide_text(int(t["i"]))
+	if parts.size() < 4:
+		return
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void:
+		var first: Array = parts[0]["lines"][0]["rect"]
+		var gem_l := float(first[0]) + float(first[2])
+		var x := float(parts[1]["lines"][0]["rect"][0])
+		var y := float(first[1])
+		var left := float(first[0])
+		var line_h := 19.6
+		for k in parts.size():
+			var t: Dictionary = parts[k]
+			var font := MockFonts.font(str(t["family"]), int(t["weight"]), 0)
+			var fs := roundi(14.0 * s)
+			var col := MockFonts.color(str(t["color"]))
+			var txt := L.t(str(t["text"])).strip_edges()
+			var base := (line_h * s - font.get_height(fs)) * 0.5 + font.get_ascent(fs)
+			if k == 0:
+				var w0 := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / s
+				c.draw_string(font, Vector2(maxf(gem_l - 2.0 - w0, left - 8.0), y) * s + Vector2(0, base), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+				continue
+			var space := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / s
+			var glue := txt.left(1) in [".", ",", ":"]   # Satzzeichen ohne Lücke
+			for w in txt.split(" ", false):
+				var ww := font.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / s
+				if glue:
+					x -= space
+					glue = false
+				if x + ww > 354.0:
+					x = left
+					y += line_h
+				c.draw_string(font, Vector2(x, y) * s + Vector2(0, base), w, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+				x += ww + space)
+	place_at(c, Rect2(0, 0, W, H), true)
 
 
 func _squad_names() -> Array:
@@ -79,7 +126,7 @@ static func odds(k: String, max_level: int, names: Array) -> Dictionary:
 			var lo := ceili(top * 0.5)   # wie TabShop._free_chest
 			var n := top - lo + 1
 			return {"rows": bands(lo, top, "Karte", "Karten"),
-				"foot": L.t("Jede einzelne Anzahl: 1 zu %d (%s). Jede Karte geht an einen zufälligen freigeschalteten Helden.") % [n, pct(100.0 / n)],
+				"foot": L.f("Jede einzelne Anzahl: 1 zu %d (%s). Jede Karte geht an einen zufälligen freigeschalteten Helden.", [n, pct(100.0 / n)]),
 				"intro": L.t("Einmal am Tag gratis: **%d bis %d Heldenkarten**. Je höher dein Level, desto mehr. Jede Anzahl ist gleich wahrscheinlich.") % [lo, top]}
 		"held":
 			var rows := []
@@ -87,17 +134,17 @@ static func odds(k: String, max_level: int, names: Array) -> Dictionary:
 				rows.append([str(nm), 100.0 / maxf(1.0, names.size())])
 			var hier := "1 Held" if names.size() == 1 else L.t("%d Helden") % names.size()
 			return {"rows": rows, "intro": "",
-				"foot": L.t("Jede Karte geht mit gleicher Chance an einen Helden deiner Aufstellung (hier %s).") % hier}
+				"foot": L.f("Jede Karte geht mit gleicher Chance an einen Helden deiner Aufstellung (hier %s).", hier)}
 		"silber":
 			var p: Array = MetaData.SILVER_CHEST_PARTS
 			return {"rows": bands(p[0], p[1], "Teil", "Teile"),
 				"intro": L.t("Einmal am Tag gratis: **%d bis %d Booster-Teile**. Jede Anzahl ist gleich wahrscheinlich.") % [p[0], p[1]],
-				"foot": L.t("Im Schnitt %s Booster-Teile.") % dec((p[0] + p[1]) * 0.5)}
+				"foot": L.f("Im Schnitt %s Booster-Teile.", dec((p[0] + p[1]) * 0.5))}
 		_:
 			var g: Array = MetaData.GOLD_CHEST_PARTS
 			var n2: int = g[1] - g[0] + 1
 			return {"rows": bands(g[0], g[1], "Teil", "Teile"), "intro": "",
-				"foot": L.t("Jede einzelne Anzahl: 1 zu %d (%s). Im Schnitt %s Booster-Teile.") % [n2, pct(100.0 / n2), dec((g[0] + g[1]) * 0.5)]}
+				"foot": L.f("Jede einzelne Anzahl: 1 zu %d (%s). Im Schnitt %s Booster-Teile.", [n2, pct(100.0 / n2), dec((g[0] + g[1]) * 0.5)])}
 
 
 ## Gleich wahrscheinliche Anzahlen lo … hi: bis fünf eine Zeile je Anzahl, sonst drei Bereiche (die größeren hinten,
@@ -107,14 +154,14 @@ static func bands(lo: int, hi: int, one: String, many: String) -> Array:
 	var out := []
 	if n <= 5:
 		for v in range(lo, hi + 1):
-			out.append([L.t("%d %s") % [v, one if v == 1 else many], 100.0 / n])
+			out.append([L.f("%d %s", [v, one if v == 1 else many]), 100.0 / n])
 		return out
 	var base := int(n / 3.0)
 	var rest := n % 3
 	var a := lo
 	for k in 3:
 		var c := base + (1 if k >= 3 - rest else 0)
-		out.append([L.t("%d–%d %s") % [a, a + c - 1, many], 100.0 * c / n])
+		out.append([L.f("%d–%d %s", [a, a + c - 1, many]), 100.0 * c / n])
 		a += c
 	return out
 
@@ -125,11 +172,11 @@ static func pct(p: float) -> String:
 	var s := "%.1f" % p
 	if absf(p - r2) < 0.000001:
 		s = ("%.2f" % r2).rstrip("0").trim_suffix(".")
-	return s.replace(".", ",") + " %"
+	return L.percent(L.dec(s))
 
 
 static func dec(x: float) -> String:
-	return ("%.1f" % x).trim_suffix(".0").replace(".", ",")
+	return L.dec(("%.1f" % x).trim_suffix(".0"))
 
 
 ## Zeilen mit Beschriftung, Balken und Prozent wie im Mockup: je 33 Punkte hoch, 10 Punkte Abstand, weiße Karte mit
@@ -220,5 +267,6 @@ class OddsRows:
 
 	## Text senkrecht auf der Mitte cy (Mockup-Punkte), x = linke Kante
 	func _text(f: Font, t: String, at: Vector2, fs: int, col: Color, k: float) -> void:
+		t = L.t(t)
 		var base := Vector2(at.x * k, at.y * k + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5)
 		draw_string(f, base, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

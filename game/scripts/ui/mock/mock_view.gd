@@ -332,6 +332,27 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 		var c0 := origin + Vector2(r0[0] + r0[2] * 0.5, r0[1] + r0[3] * 0.5) * s
 		ci.draw_set_transform(c0, deg_to_rad(rot), Vector2.ONE)
 		origin -= c0
+	# Überschrift, die im Mockup mittig steht (dort aber links ausgerichtet ist): Übersetzung um dieselbe Mitte
+	var mid_title := false
+	# Text neben einem Zeichen in einem breiten Knopf (Zeile in den Einstellungen): links bündig lassen
+	var row_left := false
+	if L.lang != "de" and align in ["start", "left"] and not _centered.has(i):
+		var r1: Array = lines[0]["rect"]
+		var mid := float(r1[0]) + float(r1[2]) * 0.5
+		mid_title = not in_button and lines.size() == 1 and (absf(mid - W * 0.5) <= 12.0 and float(t["size"]) >= 15.0)
+		if in_button:
+			for b in data.get("buttons", []):
+				if int(b["i"]) == int(t["button"]):
+					row_left = absf(float(b["rect"][0]) + float(b["rect"][2]) * 0.5 - mid) > 16.0
+	if translated and lines.size() > 1 and not _fit_w.has(i):
+		# mehrere Zeilen: alle gleich groß, gemessen an der breitesten Zeile des Mockups
+		var bw := 0.0
+		for ln in lines:
+			bw = maxf(bw, float(ln["rect"][2]))
+		var fmin := maxi(6, roundi(fs * 0.7))
+		for ln in lines:
+			while fs > fmin and font.get_string_size(str(ln["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > bw * TRANSLATED_SLACK * s:
+				fs -= 1
 	for ln in lines:
 		var r: Array = ln["rect"]
 		var txt := str(ln["text"])
@@ -348,9 +369,9 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 			var max_px := float(_fit_w[i]) * s
 			while fs > 6 and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_px:
 				fs -= 1
-		elif line_tr and not _is_stars(txt):
+		elif line_tr and not _is_stars(txt) and not (translated and lines.size() > 1):
 			# übersetzt und breiter als der deutsche Text: etwas Luft lassen, dann kleiner (höchstens auf 70 %)
-			var max_t := rect.size.x * TRANSLATED_SLACK
+			var max_t := rect.size.x * (1.1 if mid_title else TRANSLATED_SLACK)
 			while fs > maxi(6, roundi(fs0 * 0.7)) and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_t:
 				fs -= 1
 		var asc := font.get_ascent(fs)
@@ -361,7 +382,9 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 			continue
 		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var x := rect.position.x + (rect.size.x - tw) * 0.5
-		if not in_button and (_overrides.has(i) or line_tr) and not _centered.has(i):
+		if row_left:
+			x = rect.position.x
+		elif not in_button and not mid_title and (_overrides.has(i) or line_tr) and not _centered.has(i):
 			if align in ["start", "left"]:
 				x = rect.position.x
 			elif align in ["end", "right"]:

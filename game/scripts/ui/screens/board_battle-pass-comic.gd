@@ -231,6 +231,7 @@ func icon(t: String) -> Texture2D:
 
 
 func text_at(ci: CanvasItem, txt: String, p: Vector2, fam: String, weight: int, px: float, col: Color, align := 0.5, shadow := Color(0, 0, 0, 0), sdy := 2.0) -> float:
+	txt = L.t(txt)
 	var f := MockFonts.font(fam, weight)
 	var fs := maxi(1, roundi(px * s))
 	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -269,7 +270,7 @@ class Head:
 			var y: float = MISSION_Y + k * MISSION_GAP
 			var goal := int(d["goal"])
 			var prog_m := mini(int(m["progress"].get(ids[k], 0)), goal)
-			bd.text_at(self, String(d["text"]) % goal, Vector2(62, y + 11), "Fredoka", 600, 12.5, Color.WHITE, 0.0)
+			bd.text_at(self, L.f(String(d["text"]), goal), Vector2(62, y + 11), "Fredoka", 600, 12.5, Color.WHITE, 0.0)
 			bd.text_at(self, L.t("%d/%d · +%d Pass-Punkte") % [prog_m, goal, int(d["points"])], Vector2(62, y + 23.5), "Nunito", 700, 9.5, Color("#b9b4e8"), 0.0)
 
 
@@ -286,7 +287,7 @@ class BtnLabel:
 		if k < 0 or k >= ids.size():
 			return
 		var st: String = bd.mission_state(str(ids[k]))
-		var txt := "Erledigt" if st == "done" else "Abholen"
+		var txt := L.t("Erledigt" if st == "done" else "Abholen")
 		var col := Color("#0f3d12") if st == "ready" else Color("#d8d4f0")
 		var s: float = bd.s
 		var f := MockFonts.font("Fredoka", 600)

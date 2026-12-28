@@ -135,7 +135,7 @@ func _survival(ci: CanvasItem, r: Rect2) -> void:
 		else L.t("Gegner ohne Ende, alle 3 Minuten stärker. Spielbar ab Level %d.") % SurvivalData.UNLOCK_LEVEL,
 		Rect2(120, r.position.y + 39, 240, 56), 13, SOFT)
 	var best := Save.survival_best()
-	label(ci, "Bestzeit: %s" % (SurvivalData.time_text(best) if best > 0.0 else "–"), Rect2(30, r.end.y - 48, 92, 34), 12, MUTED, "left", "Nunito", 800)
+	label(ci, L.f("Bestzeit: %s", (SurvivalData.time_text(best) if best > 0.0 else "–")), Rect2(30, r.end.y - 48, 92, 34), 12, MUTED, "left", "Nunito", 800)
 	btn(ci, Rect2(126, r.end.y - 50, 118, 36), "WERKSTATT", "violet", _open_survival.bind("werkstatt"), 14)
 	btn(ci, Rect2(r.end.x - 124, r.end.y - 53, 112, 40), "SPIELEN", "gold" if open else "grey", _open_survival.bind("start"), 18)
 
@@ -161,7 +161,7 @@ func _space(ci: CanvasItem, r: Rect2) -> void:
 	para(ci, "Ein Held, eine Arena, Monster von überall.", Rect2(120, r.position.y + 33, 246, 20), 11, SOFT)
 	var comets := int(Save.space()["comets"])
 	image(ci, tex("res://ui/liga/liga_%s.webp" % SpaceData.LEAGUES[SpaceData.league(comets)]["id"]), Rect2(118, r.end.y - 50, 38, 38))
-	label(ci, L.t("%s Kometen") % MockScreen.num(comets), Rect2(160, r.end.y - 50, 84, 38), 13, SOFT, "left", "Nunito", 800)
+	label(ci, L.f("%s Kometen", MockScreen.num(comets)), Rect2(160, r.end.y - 50, 84, 38), 13, SOFT, "left", "Nunito", 800)
 	btn(ci, Rect2(r.end.x - 124, r.end.y - 52, 112, 40), "SPIELEN", "gold", _open_space, 18)
 
 
@@ -174,7 +174,7 @@ func _event(ci: CanvasItem, r: Rect2) -> void:
 	label(ci, "ZEITLAUF", Rect2(108, r.position.y + 10, 130, 26), 20, YELLOW, "left", "Fredoka", 700, SHADOW)
 	var txt := L.t("Das nächste Event kommt bald.")
 	if on:
-		txt = L.t("Event · %s") % TimeRun.left_text(Save._now()) if open else L.t("Ab Level %d") % TimeRun.UNLOCK_LEVEL
+		txt = L.f("Event · %s", TimeRun.left_text(Save._now())) if open else L.t("Ab Level %d") % TimeRun.UNLOCK_LEVEL
 	label(ci, txt, Rect2(108, r.position.y + 38, 146, 22), 13, SOFT, "left", "Nunito", 800)
 	btn(ci, Rect2(r.end.x - 124, r.position.y + 16, 112, 42), "SPIELEN" if on else "ANSEHEN", "gold" if open or not on else "grey", _open_event, 18)
 

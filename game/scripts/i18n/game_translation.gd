@@ -10,8 +10,12 @@ var fallback := {}
 ## Vorlagen nur mit Zahlen-Platzhaltern (%d, %.1f, %02d), nach ihrer Zahlen-Form: „Welle # / #“ → [Übersetzung]
 var _num := {}
 var _cache := {}
+## Nur mit --sprachlog=<Datei>: alles, was beim Übersetzen angefragt wurde (deutsch → Ergebnis), für tools/i18n_luecken.py
+var log_all := false
+var log_seen := {}
 static var _re_num: RegEx
 static var _re_ph: RegEx
+static var _re_en := []
 
 
 func build() -> void:
@@ -37,10 +41,26 @@ func lookup(s: String) -> String:
 	if _cache.has(s):
 		return _cache[s]
 	var out := _find(s)
+	if locale == "en":
+		out = _english_numbers(out)
+	if log_all:
+		log_seen[s] = out
 	if _cache.size() > 4000:
 		_cache.clear()
 	_cache[s] = out
 	return out
+
+
+## Englisch: „1,99 €“ → „€1.99“, „1.200“ → „1,200“, „4,5“ → „4.5“, „50 %“ → „50%“ (Preise und Mengen stehen im Code deutsch)
+static func _english_numbers(s: String) -> String:
+	if _re_en.is_empty():
+		for r in [["(\\d+),(\\d\\d) €", "€$1.$2"], ["(\\d) %", "$1%"], ["(\\d),(\\d{1,2})(?!\\d)", "$1.$2"],
+				["(?<![\\d.])(\\d{1,3})\\.(\\d{3})(?![\\d.])", "$1,$2"]]:
+			_re_en.append([RegEx.create_from_string(r[0]), r[1]])
+	for r in _re_en:
+		if s.contains("€") or s.contains("%") or s.contains(",") or s.contains("."):
+			s = (r[0] as RegEx).sub(s, r[1], true)
+	return s
 
 
 func _find(s: String) -> String:

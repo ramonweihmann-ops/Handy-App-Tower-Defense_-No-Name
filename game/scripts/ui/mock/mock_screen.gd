@@ -293,7 +293,7 @@ static func num_short(n: int) -> String:
 		return num(n)
 	if absi(n) < 1000000:
 		return L.t("%dK") % (n / 1000)
-	return ("%.2fM" % (n / 1000000.0)).replace(".", ",")
+	return L.dec("%.2fM" % (n / 1000000.0))
 
 
 ## Zahl mit Tausenderpunkt wie im Mockup („4.573“)
@@ -301,7 +301,7 @@ static func num(n: int) -> String:
 	var t := str(absi(n))
 	var out := ""
 	while t.length() > 3:
-		out = "." + t.right(3) + out
+		out = L.sep(1) + t.right(3) + out
 		t = t.left(t.length() - 3)
 	return ("-" if n < 0 else "") + t + out
 
@@ -361,6 +361,8 @@ class NavBar:
 			var src := Rect2(0, (cover_from - 1.0) * k, bg.get_width(), 1.0)
 			draw_texture_rect_region(bg, Rect2(_p(Vector2(0, cover_from)), Vector2(size.x, 16.0 * screen.s)), src)
 		draw_texture_rect(_tex, Rect2(Vector2.ZERO, size), false)
+		if PaintedLabels.needed():
+			PaintedLabels.paint(self, PaintedLabels.NAV, PaintedLabels.NAV_SHEET, Vector2(0, NAV_TOP), screen.s)
 		_draw_sides(bg)
 		var cur := str(screen.menu.current_tab) if screen.menu else ""
 		for href in NAV_HITS:

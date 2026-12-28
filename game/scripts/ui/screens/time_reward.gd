@@ -36,7 +36,7 @@ func paint(ci: CanvasItem) -> void:
 	label(ci, "Danke fürs Mitlaufen!", Rect2(X + 14, y + 60, PW - 28, 22), 16, SOFT, "center", "Nunito", 700)
 	image(ci, tex(TimeRunBoard.LOGO), Rect2(X + (PW - 150) * 0.5, y + 98, 150, 150))
 	label(ci, TimeRun.top_text(top), Rect2(X + 14, y + 262, PW - 28, 36), 30)
-	label(ci, L.t("Platz %s · Gesamtzeit %s") % [MockScreen.num(int(_place["rank"])), TimeRun.time_text(_total)] if int(_place["rank"]) > 0
+	label(ci, L.f("Platz %s · Gesamtzeit %s", [MockScreen.num(int(_place["rank"])), TimeRun.time_text(_total)]) if int(_place["rank"]) > 0
 		else L.t("Du hast mitgemacht, das zählt."), Rect2(X + 14, y + 300, PW - 28, 22), 16, SOFT, "center", "Nunito", 700)
 	var w := (PW - 32 - 16) / 3.0
 	for i in 3:

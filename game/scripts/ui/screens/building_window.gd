@@ -193,7 +193,7 @@ func bind() -> void:
 func refresh_top() -> void:
 	super()
 	if state == "lager" and data.size() > 0:
-		set_text(LAGER_TEXT, L.t("Lager: %d von %d %s") % [int(floor(Save.base_stock(id))), int(floor(Save.base_store_cap(id))), BaseData.store_unit(id)])
+		set_text(LAGER_TEXT, L.f("Lager: %d von %d %s", [int(floor(Save.base_stock(id))), int(floor(Save.base_store_cap(id))), BaseData.store_unit(id)]))
 		var col := _collect_button()
 		if col:
 			var ok := Save.base_stock(id) >= 1.0
@@ -207,8 +207,8 @@ func refresh_top() -> void:
 func subtitle() -> String:
 	var kind := "Erzeuger" if BaseData.info(id)["kind"] == "prod" else "Verstärker"
 	if Save.base_state(id) != "built":
-		return kind + " · noch nicht gebaut"
-	return kind + L.t(" · Stufe %d") % Save.base_level(id)
+		return L.t(kind) + L.t(" · noch nicht gebaut")
+	return L.t(kind) + L.t(" · Stufe %d") % Save.base_level(id)
 
 
 ## Hinweis-Kasten der Bauplätze: [Text, baubar]
@@ -224,7 +224,7 @@ func requirement() -> Array:
 	if have < need:
 		return [L.t("Baubar ab Level %d · du bist auf Level %d") % [need, have], false]
 	if st == "locked":
-		return [L.t("Erst %s bauen") % BaseData.info("%02d" % (int(id) - 1))["name"], false]
+		return [L.f("Erst %s bauen", BaseData.info("%02d" % (int(id) - 1))["name"]), false]
 	return [L.t("Baubar ab Level %d · du bist auf Level %d") % [need, have], true]
 
 
@@ -264,7 +264,7 @@ func handle(b: Dictionary) -> bool:
 	if on == "collect":
 		var r := Save.base_collect(id)
 		if int(r["amount"]) > 0:
-			menu.reward_success([r], L.t("Basislager · %s") % BaseData.info(id)["name"])
+			menu.reward_success([r], L.f("Basislager · %s", BaseData.info(id)["name"]))
 		else:
 			menu.toast("Noch nichts bereit.")
 		_changed()
@@ -286,7 +286,7 @@ func _main_action() -> void:
 			if Save.gold() < int(a["gold"]):
 				menu.toast("Nicht genug Gold.")
 			elif Save.base_build(id):
-				menu.celebrate("camp", L.t("%s gebaut!") % d["name"])
+				menu.celebrate("camp", L.f("%s gebaut!", d["name"]))
 				_changed(true)
 		"upgrade":
 			if Save.gold() < int(a["gold"]):
@@ -294,7 +294,7 @@ func _main_action() -> void:
 			elif Save.stars() < int(a["stars"]):
 				menu.toast("Nicht genug Talent-Sterne.")
 			elif Save.base_upgrade(id):
-				menu.celebrate("camp", L.t("%s auf Stufe %d!") % [d["name"], Save.base_level(id)])
+				menu.celebrate("camp", L.f("%s auf Stufe %d!", [d["name"], Save.base_level(id)]))
 				_changed(true)
 
 
@@ -309,7 +309,7 @@ func _max_action() -> void:
 			_main_action()
 		return
 	var d := BaseData.info(id)
-	menu.celebrate("camp", L.t("%s auf Stufe %d!") % [d["name"], Save.base_level(id)])
+	menu.celebrate("camp", L.f("%s auf Stufe %d!", [d["name"], Save.base_level(id)]))
 	_changed(true)
 
 
@@ -343,6 +343,7 @@ func fpx(px: float) -> int:
 
 ## Text in Mockup-Punkten zeichnen; align 0 links, 0.5 mittig, 1 rechts an x
 func text_at(ci: CanvasItem, txt: String, x: float, mid_y: float, fam: String, weight: int, px: float, col: Color, align := 0.0) -> float:
+	txt = L.t(txt)
 	var f := font(fam, weight)
 	var fs := fpx(px)
 	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -352,6 +353,7 @@ func text_at(ci: CanvasItem, txt: String, x: float, mid_y: float, fam: String, w
 
 
 func text_w(txt: String, fam: String, weight: int, px: float) -> float:
+	txt = L.t(txt)
 	return font(fam, weight).get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fpx(px)).x / s
 
 
@@ -504,7 +506,7 @@ class Layer:
 	func _wrap(txt: String, f: Font, fs: int, max_w: float) -> PackedStringArray:
 		var out := PackedStringArray()
 		var cur := ""
-		for word in txt.split(" "):
+		for word in L.t(txt).split(" "):
 			var t := word if cur == "" else cur + " " + word
 			if cur != "" and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_w:
 				out.append(cur)

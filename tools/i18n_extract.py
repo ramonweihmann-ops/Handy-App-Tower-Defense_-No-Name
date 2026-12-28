@@ -19,7 +19,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "game")
 OUT = os.path.join(ROOT, "data", "lang_quelle.json")
 LANGS = ["en", "fr", "es", "it", "pt_BR", "nl", "pl", "tr"]
 
-SKIP_DIRS = ("tests/", "fx_labor/", "addons/")
+SKIP_DIRS = ("tests/", "i18n/", "fx_labor/", "addons/")
+# Dateien, deren kurze Wörter Knochen oder Bausteine meinen, keine Oberflächentexte
+BONES = ("scripts/arena/space_runner.gd",)
 EXT = re.compile(r"\.(png|webp|jpg|glb|gltf|json|gd|tscn|tres|wav|ogg|mp3|html|cfg|txt|svg|woff2|ttf|apk|aab|ipa|import|res)\b", re.I)
 LETTER = re.compile(r"[A-Za-zÄÖÜäöüß]")
 IDENT = re.compile(r"^[a-z0-9_:./#\-+%*?=<>|]+$")
@@ -66,8 +68,15 @@ def strip_comment(line: str) -> str:
     return line
 
 
+# kleingeschriebene Einzelwörter, die im Spiel als Text stehen (sonst gelten sie als Kennung)
+WORDS = {"einfach", "mittel", "schwer", "leicht", "stark", "besiegt", "gesperrt", "drei", "alle", "doppelt", "dreimal",
+         "zweimal", "fünfmal", "zusammengezogen", "zweieinhalbmal", "heute", "Boss", "spielen", "geöffnet", "sie", "ihn"}
+
+
 def ui_like(s: str) -> bool:
     t = s.strip()
+    if t in WORDS:
+        return True
     if not t or not LETTER.search(t):
         return False
     if "://" in t or EXT.search(t) or t.startswith("#") or t.startswith("res:"):
@@ -79,6 +88,8 @@ def ui_like(s: str) -> bool:
     if re.fullmatch(r"[a-z]+[A-Z]\w*", t):   # camelCase-Kennungen wie musFlip
         return False
     if t.startswith("--") or t.startswith("%s/") or "\\\\" in t:
+        return False
+    if t.startswith(("PoingGodot", "0px ")) or t == "PG" or re.fullmatch(r"N\d+", t):   # Werbe-Baustein, Schatten, Farbwerte
         return False
     if t.startswith("rgb") or t.startswith("<") or "=\"" in t:
         return False
@@ -118,6 +129,8 @@ def from_scripts(found: dict) -> None:
     for f in sorted(glob.glob(os.path.join(ROOT, "scripts", "**", "*.gd"), recursive=True)):
         rel = os.path.relpath(f, ROOT).replace(os.sep, "/")
         if any(rel.startswith("scripts/" + d) or ("/" + d) in rel for d in SKIP_DIRS):
+            continue
+        if rel in BONES:
             continue
         for n, line in enumerate(open(f, encoding="utf-8"), 1):
             code = strip_comment(line.rstrip("\n"))

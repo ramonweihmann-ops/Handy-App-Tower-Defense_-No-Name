@@ -74,7 +74,7 @@ func _draw() -> void:
 	var f := MockFonts.font("Fredoka", 700)
 	var fs := maxi(6, roundi(size.y * 0.44))
 	var fs2 := maxi(6, roundi(size.y * 0.38))
-	var label := "MAXIMALES LEVEL" if long_label else "MAX"
+	var label := L.t("MAXIMALES LEVEL" if long_label else "MAX")
 	var plus := " +%d" % levels if on else ""
 	var cost := MockScreen.num(gold) if on else ""
 	var ic := size.y * 0.5
@@ -110,6 +110,7 @@ func _draw() -> void:
 
 
 func _text(f: Font, p: Vector2, t: String, fs: int, c: Color) -> void:
+	t = L.t(t)
 	draw_string_outline(f, p + Vector2(0, size.y * 0.03), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(1, roundi(fs * 0.18)), Color(0, 0, 0, 0.45))
 	draw_string(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c)
 
@@ -143,7 +144,7 @@ func _draw_big() -> void:
 	var cx := r.get_center().x
 	var fs1 := maxi(6, roundi(r.size.y * 0.37))
 	var fs2 := maxi(6, roundi(r.size.y * 0.32))
-	var l1 := "MAX LEVELN"
+	var l1 := L.t("MAX LEVELN")
 	var w1 := f.get_string_size(l1, HORIZONTAL_ALIGNMENT_LEFT, -1, fs1).x
 	if w1 > r.size.x - r.size.y * 0.5:
 		fs1 = maxi(6, roundi(fs1 * (r.size.x - r.size.y * 0.5) / w1))

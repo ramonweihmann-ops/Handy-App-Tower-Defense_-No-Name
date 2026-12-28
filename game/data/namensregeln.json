@@ -46,6 +46,8 @@
   "Fröhlich",
   "Kosmisch"
  ],
+ "eigenschaften_en": ["Swift", "Brave", "Fast", "Wild", "Clever", "Bold", "Happy", "Sly", "Mighty", "Lively", "Bright", "Golden", "Strong", "Rapid", "Funny", "Smart", "Iron", "Silver", "Cheeky", "Zippy", "Nimble", "Jolly", "Sunny", "Loyal", "Blue", "Green", "Merry", "Cosmic", "Lucky", "Turbo"],
+ "hauptwoerter_en": ["Comet", "Star", "Planet", "Moon", "Meteor", "Pulsar", "Quasar", "Crystal", "Spark", "Falcon", "Fox", "Eagle", "Flash", "Robot", "Orbit", "Dragon", "Panda", "Tiger", "Penguin", "Dolphin", "Otter", "Beaver", "Rover", "Lynx", "Rocket", "Galaxy", "Nova", "Owl", "Cat", "Flame", "Wave", "Bee", "Seal", "Capsule", "Probe", "Spiral", "Nebula", "Ufo", "Unicorn", "Atom", "Radar", "Pony", "Zebra"],
  "hauptwoerter_m": [
   "Komet",
   "Stern",

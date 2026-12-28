@@ -28,6 +28,8 @@ static var lang := ""
 ## Prüfbilder und Tests: Sprache fest vorgeben (Startschalter --sprache=en), nichts speichern
 static var forced := ""
 static var _tr: GameTranslation
+## Prüfung auf fehlende Übersetzungen: schreibt beim Beenden alle angefragten Texte in diese Datei
+static var _log_path := ""
 ## Gerade im Fenster „Sprache“ umgeschaltet: das Menü zeigt nach dem Neuaufbau einmal eine Meldung
 static var just_changed := false
 
@@ -39,6 +41,8 @@ static func setup() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--sprache="):
 			forced = a.get_slice("=", 1)
+		elif a.begins_with("--sprachlog="):
+			_log_path = a.get_slice("=", 1)
 	var want := forced
 	if want == "" and OS.has_feature("editor"):
 		want = SOURCE   # Tests und Prüfbilder (Editor-Programm) laufen deutsch, außer mit --sprache=…
@@ -129,6 +133,7 @@ static func _apply(code: String) -> void:
 		_tr.table = _load(code)
 		_tr.fallback = _load(FALLBACK) if code != FALLBACK else {}
 		_tr.build()
+		_tr.log_all = _log_path != ""
 		TranslationServer.add_translation(_tr)
 	TranslationServer.set_locale(code)
 
@@ -137,6 +142,9 @@ static func _apply(code: String) -> void:
 ## sonst stürzt das Spiel beim Schließen ab (gefunden am 21.12.2026 mit --sprache=en).
 static func close() -> void:
 	if _tr:
+		if _tr.log_all:
+			var file := FileAccess.open(_log_path, FileAccess.WRITE)
+			file.store_string(JSON.stringify(_tr.log_seen, " "))
 		TranslationServer.remove_translation(_tr)
 		_tr = null
 
@@ -156,6 +164,36 @@ static func t(s: String) -> String:
 	return _tr.lookup(s)
 
 
-## Vorlage übersetzen und füllen: L.f("Welle %d/%d", [3, 7])
+## Zahlen nach Landessitte: [Komma, Tausender-Trenner, Prozentzeichen]; was fehlt, steht wie im Deutschen
+const NUMBERS := {"en": [".", ",", "%"], "fr": [",", "\u00a0", "\u00a0%"], "pl": [",", "\u00a0", "%"], "tr": [",", ".", "%"],
+	"it": [",", ".", "%"], "pt_BR": [",", ".", "%"], "nl": [",", ".", "%"]}
+
+
+## Trennzeichen der Sprache: 0 = Dezimalkomma, 1 = Tausender
+static func sep(k: int) -> String:
+	return (NUMBERS.get(lang, [",", ".", " %"]) as Array)[k]
+
+
+## „1.5“ (aus dem Rechner) → „1,5“ in den Sprachen mit Dezimalkomma
+static func dec(s: String) -> String:
+	return s.replace(".", sep(0))
+
+
+## Zahl mit Prozentzeichen: „30 %“, englisch „30%“
+static func percent(s: String) -> String:
+	return s + sep(2)
+
+
+## Vorlage übersetzen und füllen: L.f("%s · Welle %d", [Name, 3]). Eingesetzte Texte (Namen von Welten, Monstern,
+## Truhen …) werden mit übersetzt.
 static func f(template: String, args: Variant) -> String:
-	return t(template) % args
+	if _tr == null:
+		return template % args
+	if args is String:
+		args = t(args)
+	elif args is Array:
+		args = (args as Array).map(func(a: Variant) -> Variant: return t(a) if a is String else a)
+	var out := t(template) % args
+	if _tr.log_all:
+		_tr.log_seen[out] = "="   # fertig zusammengesetzt, keine Lücke
+	return out

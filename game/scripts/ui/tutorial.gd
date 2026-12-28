@@ -321,7 +321,7 @@ func _ult_tap(h: Hero) -> void:
 	_unpause()
 	_flag("ult")
 	if is_instance_valid(h) and h.activate_ult():
-		main.hud.show_banner(Hero.ULTS[h.family()][0] + "!")
+		main.hud.show_banner(L.t(Hero.ULTS[h.family()][0]) + "!")
 
 
 ## Kartenwahl: bis die Superfähigkeit einmal gezeigt wurde, soll eine Superkarte dabei sein (main._roll_cards)
@@ -1046,7 +1046,7 @@ func _show(step: Dictionary) -> void:
 		_gift_key = key
 		var parts: Array = (step["gift"] as Callable).call()
 		if not parts.is_empty():
-			_note = "Geschenk: " + ", ".join(parts)
+			_note = L.t("Geschenk: ") + ", ".join(parts)
 	if bool(step.get("pause", false)) and not _paused:
 		_paused = true
 		get_tree().paused = true
@@ -1415,10 +1415,10 @@ void fragment() {
 		var is_tip := bool(_step.get("tip", false))
 		var tour := _step.has("tour")
 		var count := int(_step.get("count", 1))
-		var chip := "Tipp" if is_tip else L.t("Schritt %d von 5%s") % [int(_step.get("n", 1)), " ✓" if done else ""]
+		var chip := "Tipp" if is_tip else L.f("Schritt %d von 5%s", [int(_step.get("n", 1)), " ✓" if done else ""])
 		if tour and count > 1:
 			chip = L.t("%d / %d") % [int(_step.get("idx", 0)) + 1, count]
-		chip = str(_step.get("chip", chip))
+		chip = L.t(str(_step.get("chip", chip)))
 		var f := MockFonts.font("Nunito", 800)
 		var fs := roundi(11.5 * s)
 		var tw := f.get_string_size(chip, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -1431,7 +1431,7 @@ void fragment() {
 		ci.draw_style_box(sb, cr)
 		ci.draw_string(f, Vector2(cr.position.x + 10.0 * s, cr.get_center().y + fs * 0.36), chip, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Tutorial.GOLD)
 		# Geschenk zum Schritt: grünes Schild links oben
-		var note := str(_step.get("note", ""))
+		var note := L.t(str(_step.get("note", "")))
 		if note != "":
 			var nw := f.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			var nr := Rect2(16.0 * s, -11.0 * s, nw + 20.0 * s, 20.0 * s)
@@ -1451,6 +1451,7 @@ void fragment() {
 		if tour:
 			link = str(_step.get("link", "Überspringen"))
 			ls = roundi(12.0 * s)
+		link = L.t(link)
 		var lw := lf.get_string_size(link, HORIZONTAL_ALIGNMENT_LEFT, -1, ls).x
 		var base := Vector2(96.0 * s, size.y - 8.0 * s - 3.0 * s)
 		_go = Rect2()
@@ -1458,7 +1459,7 @@ void fragment() {
 			# Rundgang wie im Mockup: links „Überspringen“, Punkte, rechts der grüne Knopf
 			var gf := MockFonts.font("Fredoka", 700)
 			var gs := roundi(15.0 * s)
-			var go := str(_step.get("go", "Weiter"))
+			var go := L.t(str(_step.get("go", "Weiter")))
 			var gw := gf.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, gs).x + 30.0 * s
 			var gh := 32.0 * s
 			_go = Rect2(size.x - 14.0 * s - gw, size.y - 12.0 * s - gh, gw, gh)

@@ -116,6 +116,7 @@ func card(ci: CanvasItem, r: Rect2, fill := CARD, line := CARD_LINE) -> void:
 ## Text in ein Rechteck (senkrecht mittig); align „center“, „left“ oder „right“. Gibt die Breite zurück.
 func label(ci: CanvasItem, txt: String, r: Rect2, size: float, color := TEXT, align := "center", family := "Fredoka",
 		weight := 700, shadow := "") -> float:
+	txt = L.t(txt)
 	var w := MockPaint.text_width(txt, family, weight, size)
 	if w > r.size.x and r.size.x > 0.0:
 		# zu lang: kleiner schreiben, bis es passt
@@ -133,6 +134,7 @@ func label(ci: CanvasItem, txt: String, r: Rect2, size: float, color := TEXT, al
 
 ## Fließtext über mehrere Zeilen (links), umbricht an Leerzeichen; gibt die Höhe zurück (ohne ci wird nur gemessen)
 func para(ci: CanvasItem, txt: String, r: Rect2, size: float, color := MUTED, align := "left") -> float:
+	txt = L.t(txt)
 	var lines: Array[String] = [""]
 	for word in txt.split(" "):
 		var cand := word if lines[-1] == "" else lines[-1] + " " + word

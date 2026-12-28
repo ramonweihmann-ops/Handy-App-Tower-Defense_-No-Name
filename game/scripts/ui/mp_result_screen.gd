@@ -37,7 +37,7 @@ func _ready() -> void:
 		_live_layer.move_child(_rays, 0)
 	var place := int(info.get("place", 4))
 	set_text("1. PLATZ!", L.t("%d. PLATZ!") % place if place == 1 else L.t("%d. PLATZ") % place)
-	set_text("Bronze-Liga · Multiplayer", L.t("%s · Multiplayer") % str(info.get("rank", MpData.league_name(int(info.get("trophies", 0))))))
+	set_text("Bronze-Liga · Multiplayer", L.f("%s · Multiplayer", str(info.get("rank", MpData.league_name(int(info.get("trophies", 0)))))))
 	var d := int(info.get("delta", 0))
 	set_text("+32", ("+%d" % d) if d >= 0 else L.t("−%d") % absi(d))
 	set_text("×850", "×" + MockScreen.num(int(info.get("gold", 0))))

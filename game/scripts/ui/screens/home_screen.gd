@@ -26,6 +26,10 @@ func _ready() -> void:
 	_path.home = self
 	place_at(_path, Rect2(0, 0, W, H))
 	_path.mouse_filter = Control.MOUSE_FILTER_PASS
+	if PaintedLabels.needed():
+		var words := PaintedLabels.new()
+		words.view = self
+		place_at(words, Rect2(0, 0, W, H))
 	_play_line = PlayLine.new()
 	_play_line.icon = load("res://ui/icons/energy.webp")
 	place_at(_play_line, Rect2(68.7, 686.5, 251.8, 14), true)
@@ -39,9 +43,11 @@ func world() -> int:
 func bind() -> void:
 	set_text("Stufe 2", L.t("Stufe %d") % Save.pass_level())
 	set_text("Abholen!", "Abholen!" if not Save.pass_claimable().is_empty() else "Ansehen")
+	if L.lang != "de":
+		center_text("Abholen!")
 	var w := world()
 	set_text("WELT 1", L.t("WELT %d") % (w + 1))
-	var name: String = GameData.WORLDS[w]["name"]
+	var name := L.t(GameData.WORLDS[w]["name"])
 	var dash := name.find("-")
 	var shown := name
 	if dash > 0:
@@ -200,7 +206,7 @@ class PathLayer:
 			return
 		_draw_at("lvl_tag", sc + tag_off)
 		var tag_rect := home.live_rect("lvl_tag")
-		var name := GameData.level_name(sel)
+		var name := L.t(GameData.level_name(sel))
 		var font := MockFonts.font("Nunito", 800)
 		var fs := roundi(12 * home.s)
 		var tw := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

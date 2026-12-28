@@ -149,9 +149,9 @@ func bind() -> void:
 	_look("accA", plain)
 	_look("accB", plain)
 	var up: Node = menu.updater if menu else null
-	var ver := L.t("Version %s") % (str(up.current_name) if up else "?")
+	var ver := L.f("Version %s", (str(up.current_name) if up else "?"))
 	if up and str(up.current_stamp) != "":
-		ver += L.t(" · Stand %s") % up.current_stamp
+		ver += L.f(" · Stand %s", up.current_stamp)
 	set_text(VERSION_TEXT, ver)
 	fit_text(VERSION_TEXT, 300.0)
 
@@ -193,7 +193,7 @@ func handle(b: Dictionary) -> bool:
 				m.selected_level = Save.max_level()
 				close()
 				m.show_tab("kampf")
-				m.toast("Testkonto: %s" % ("Alles freigeschaltet" if Save.account == "voll" else "Ohne Käufe"))
+				m.toast(L.f("Testkonto: %s", ("Alles freigeschaltet" if Save.account == "voll" else "Ohne Käufe")))
 				return true
 		_:
 			if is_btn(b, "Nach Updates suchen"):

@@ -233,10 +233,10 @@ func bind() -> void:
 		return
 	var d: Dictionary = GameData.HEROES[hero]
 	var lvl := Save.hero_level(hero)
-	set_text(_text_where(data, func(t: Dictionary) -> bool: return float(t["size"]) == 26.0), String(d["name"]).to_upper())
+	set_text(_text_where(data, func(t: Dictionary) -> bool: return float(t["size"]) == 26.0), L.t(d["name"]).to_upper())
 	var typ := GameData.hero_type_name(hero)
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return str(t["text"]).contains("Superfähigkeit")),
-		L.t("%s · Superfähigkeit „%s“") % [typ, _ult_name(hero)])
+		L.f("%s · Superfähigkeit „%s“", [typ, _ult_name(hero)]))
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return str(t["text"]).begins_with("STUFE ")), L.t("STUFE %d") % lvl)
 	# Silberne Sterne (Währung für Fähigkeiten) gibt es im Spiel noch nicht
 	set_text(_text_where(data, func(t: Dictionary) -> bool: return int(t["i"]) == 0), "0")
@@ -525,11 +525,7 @@ func _values() -> Dictionary:
 	var d: Dictionary = GameData.HEROES[hero]
 	var lvl := Save.hero_level(hero)
 	var nxt := mini(lvl + 1, MetaData.HERO_MAX_LEVEL)
-	var reload := String.num(float(d["reload"]), 2).replace(".", ",")
-	if not reload.contains(","):
-		reload += ",00"
-	elif reload.length() - reload.find(",") == 2:
-		reload += "0"
+	var reload := L.dec("%.2f" % float(d["reload"]))
 	return {
 		"dmg": [str(int(round(float(d["damage"]) * MetaData.hero_damage_mult(lvl)))), str(int(round(float(d["damage"]) * MetaData.hero_damage_mult(nxt))))],
 		"rel": [reload, reload],
@@ -633,7 +629,7 @@ func _level_max() -> void:
 func _level_up() -> void:
 	var lvl := Save.hero_level(hero)
 	if lvl >= MetaData.HERO_MAX_LEVEL:
-		menu.toast("%s hat schon die höchste Stufe" % GameData.HEROES[hero]["name"])
+		menu.toast(L.f("%s hat schon die höchste Stufe", GameData.HEROES[hero]["name"]))
 		return
 	var hq := Save.hq_needed(hero)
 	if hq > 0:
@@ -644,7 +640,7 @@ func _level_up() -> void:
 		menu.toast("Noch %d Karten bis zur nächsten Stufe" % (need - Save.hero_cards(hero)))
 		return
 	if Save.gold() < MetaData.hero_gold_needed(lvl):
-		menu.toast("Dafür fehlen noch %s Gold" % MockScreen.num(MetaData.hero_gold_needed(lvl) - Save.gold()))
+		menu.toast(L.f("Dafür fehlen noch %s Gold", MockScreen.num(MetaData.hero_gold_needed(lvl) - Save.gold())))
 		return
 	if not Save.level_hero(hero):
 		return
@@ -677,11 +673,11 @@ func _upgrade_skill() -> bool:
 		"max":
 			_close_skill()
 		"locked":
-			menu.toast("Schalte %s zuerst frei" % GameData.HEROES[hero]["name"])
+			menu.toast(L.f("Schalte %s zuerst frei", GameData.HEROES[hero]["name"]))
 		"hero":
 			menu.toast("Stufe %d gibt es ab Heldenstufe %d" % [lvl + 1, MetaData.skill_hero_level(lvl + 1)])
 		"gold":
-			menu.toast("Dafür fehlen noch %s Gold" % MockScreen.num(MetaData.skill_gold(lvl + 1) - Save.gold()))
+			menu.toast(L.f("Dafür fehlen noch %s Gold", MockScreen.num(MetaData.skill_gold(lvl + 1) - Save.gold())))
 		_:
 			if Save.level_skill(hero, kind):
 				Sfx.play("levelup")
@@ -724,7 +720,7 @@ func _open_skill(kind: String) -> void:
 	var title := _ult_name(hero) if kind == "supe" else String(CARDS[hero][0 if kind == "kett" else 1][0])
 	ov.set_text(_text_where(ov.data, func(t: Dictionary) -> bool: return float(t["size"]) == 20.0 and int(t["button"]) < 0),
 		"SUPERFÄHIGKEIT" if kind == "supe" else "KAMPFKARTE")
-	ov.set_text(_text_where(ov.data, func(t: Dictionary) -> bool: return float(t["size"]) == 24.0 and int(t["button"]) < 0), title.to_upper())
+	ov.set_text(_text_where(ov.data, func(t: Dictionary) -> bool: return float(t["size"]) == 24.0 and int(t["button"]) < 0), L.t(title).to_upper())
 	# Hinweiszeile des Mockups lag unter dem Knopf: das Spiel zeichnet den Hinweis selbst über dem Knopf
 	ov.hide_text(_text_where(ov.data, func(t: Dictionary) -> bool: return float(t["size"]) == 12.0))
 	var layer := SkillLayer.new()
@@ -841,7 +837,7 @@ func _draw_rich(ci: CanvasItem, box: Rect2, parts: Array) -> void:
 	var cols := ["rgb(255, 247, 234)", "rgb(125, 255, 138)", "rgb(255, 247, 234)"]
 	var space := false
 	for k in parts.size():
-		var toks := String(parts[k]).split(" ")
+		var toks := L.t(String(parts[k])).split(" ")
 		for j in toks.size():
 			if j > 0:
 				space = true

@@ -25,7 +25,7 @@ func paint(ci: CanvasItem) -> void:
 	var first := bool(info.get("first", false))
 	label(ci, ("KISTE GEKNACKT!" if first else "GESCHAFFT!") if won else "STATION GEFALLEN", Rect2(16, 52, 358, 44), 31,
 		"rgb(255, 228, 138)" if won else TEXT, "center", "Fredoka", 700, "0px 3px 0px #7a4300" if won else SHADOW)
-	label(ci, L.t("%s · %s") % [L.t(ChallengeData.planet_name(p)), L.t(str(ChallengeData.NAMES[tier])).capitalize()],
+	label(ci, L.f("%s · %s", [L.t(ChallengeData.planet_name(p)), L.t(str(ChallengeData.NAMES[tier])).capitalize()]),
 		Rect2(16, 98, 358, 24), 15, TEXT, "center", "Nunito", 800)
 	# Kiste mit Leuchten; beim ersten Sieg federt sie kurz auf
 	var pop := 1.0 + (0.25 * exp(-t * 5.0) * cos(t * 14.0) if first else 0.0)
@@ -42,7 +42,7 @@ func paint(ci: CanvasItem) -> void:
 	if first:
 		var fresh: Array = info.get("new", [])
 		for n in fresh:
-			_note(ci, y, L.t("%s · %s") % [L.t(ChallengeData.planet_name(int(n[0]))), L.t(str(ChallengeData.NAMES[int(n[1])])).capitalize()], int(n[0]), int(n[1]))
+			_note(ci, y, L.f("%s · %s", [L.t(ChallengeData.planet_name(int(n[0]))), L.t(str(ChallengeData.NAMES[int(n[1])])).capitalize()]), int(n[0]), int(n[1]))
 			y += 74.0
 		if fresh.is_empty():
 			_info_box(ci, y, "Alle Kisten auf diesem Planeten sind geöffnet." if tier == ChallengeData.HARD else "Der nächste Planet öffnet sich, sobald du ihn im Abenteuer schaffst.")

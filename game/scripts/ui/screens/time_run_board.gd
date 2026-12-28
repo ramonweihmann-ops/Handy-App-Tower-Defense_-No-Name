@@ -116,7 +116,7 @@ func _row(ci: CanvasItem, e: Dictionary, y: float) -> void:
 static func goal_text(top: int) -> String:
 	var r := TimeRun.reward(TimeRun.goal(top))
 	var what := "%s, %d Edelsteine + Abzeichen" if r["badge"] else "%s, %d Edelsteine und mehr"
-	return L.t(("Dein Stand: " if top == 1 else "Nächstes Ziel: ") + what) % [TimeRun.top_text(int(r["top"])), int(r["items"][0]["amount"])]
+	return L.t("Dein Stand: " if top == 1 else "Nächstes Ziel: ") + L.f(what, [TimeRun.top_text(int(r["top"])), int(r["items"][0]["amount"])])
 
 
 func _paint_stages(ci: CanvasItem) -> void:
@@ -129,10 +129,10 @@ func _paint_stages(ci: CanvasItem) -> void:
 		frame(ci, r, 16, LINE, 1.5)
 		image(ci, tex("res://ui/planets/icon_%s.webp" % Battlefields.for_level(TimeRun.level_of(stage))), Rect2(30, r.position.y + 11, 72, 72))
 		label(ci, TimeRun.stage_name(stage), Rect2(112, r.position.y + 6, 150, 24), 18, TEXT, "left")
-		label(ci, L.t("Boss: %s") % L.t(TimeRun.boss_name(stage)), Rect2(112, r.position.y + 29, 156, 17), 12.5, FAINT, "left", "Nunito", 700)
+		label(ci, L.f("Boss: %s", L.t(TimeRun.boss_name(stage))), Rect2(112, r.position.y + 29, 156, 17), 12.5, FAINT, "left", "Nunito", 700)
 		label(ci, "Dauer: etwa 5 Minuten", Rect2(112, r.position.y + 45, 160, 17), 12.5, FAINT, "left", "Nunito", 700)
 		var has := best.has(str(stage))
-		label(ci, L.t("Deine Bestzeit %s") % TimeRun.time_text(float(best[str(stage)])) if has else L.t("Offen, zählt %s") % TimeRun.time_text(TimeRun.LIMIT),
+		label(ci, L.f("Deine Bestzeit %s", TimeRun.time_text(float(best[str(stage)]))) if has else L.f("Offen, zählt %s", TimeRun.time_text(TimeRun.LIMIT)),
 			Rect2(112, r.position.y + 65, 160, 22), 14.5, TIME if has else FAINT, "left", "Nunito", 800)
 		btn(ci, Rect2(270, r.position.y + 24, 88, 46), "LOS", "green" if Save.run_tries_left() > 0 else "grey", _go.bind(stage), 19)
 	var y := 126.0 + TimeRun.STAGES.size() * 102.0

@@ -213,7 +213,7 @@ static func effect_text(id: String, lvl: int) -> String:
 	var v := effect(id, lvl)
 	if id in ["schild", "atem", "bossjaeger"]:
 		v *= 100.0
-	return str(it["unit"]) % int(round(v))
+	return L.f(str(it["unit"]), int(round(v)))
 
 
 ## Preis der nächsten Stufe (-1 = fertig)
@@ -245,7 +245,7 @@ static func week_left_text(now: float) -> String:
 	var days := left / 86400
 	var hours := (left % 86400) / 3600
 	if days > 0:
-		return L.t("noch %d %s %d Std.") % [days, "Tag" if days == 1 else "Tage", hours]
+		return L.f("noch %d %s %d Std.", [days, "Tag" if days == 1 else "Tage", hours])
 	return L.t("noch %d Std.") % maxi(1, hours)
 
 

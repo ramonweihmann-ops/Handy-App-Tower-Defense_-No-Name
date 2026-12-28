@@ -34,7 +34,7 @@ static func announce(host: Node, won: bool) -> CanvasLayer:
 	v.add_theme_constant_override("separation", 10)
 	c.add_child(v)
 	v.add_child(_line("Geschafft!" if won else "Schild gefallen", 58, Color("ffc23d"), "Fredoka", 700))
-	v.add_child(_line("Kurze Werbung, dann deine %s." % ("Beute" if won else "Trostpreise"), 28, Color.WHITE, "Nunito", 800))
+	v.add_child(_line(L.f("Kurze Werbung, dann deine %s.", ("Beute" if won else "Trostpreise")), 28, Color.WHITE, "Nunito", 800))
 	host.add_child(l)
 	return l
 

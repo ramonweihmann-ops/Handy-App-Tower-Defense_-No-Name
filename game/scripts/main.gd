@@ -782,9 +782,9 @@ func _build_layout() -> void:
 	battle.survival_stage.connect(func(st: int, warning: bool) -> void:
 		var name := "Endphase" if st > SurvivalData.LAST_STAGE else L.t("Stufe %d") % st
 		if warning:
-			hud.show_banner("In 10 Sekunden: %s!" % name, 3.0)
+			hud.show_banner(L.f("In 10 Sekunden: %s!", name), 3.0)
 		elif st > 1:
-			hud.show_banner("Endphase! Jede Minute ein Boss" if st > SurvivalData.LAST_STAGE else name + "!", 2.5)
+			hud.show_banner("Endphase! Jede Minute ein Boss" if st > SurvivalData.LAST_STAGE else L.t(name) + "!", 2.5)
 			Sfx.play("levelup", 0.0))
 	battle.second_wind_used.connect(func() -> void:
 		hud.show_banner("Zweiter Atem!")
@@ -1004,7 +1004,7 @@ func _use_booster(i: int) -> void:
 			ammo.add("normal", int(25 * power))
 	_booster_cd[i] = MetaData.booster_cd(id, lvl) * (1.0 - float(bonus.get("booster_cd", 0.0)))
 	Sfx.play("whoosh", 0.05)
-	hud.show_banner(String(MetaData.BOOSTERS[id]["title"]) + "!")
+	hud.show_banner(L.t(MetaData.BOOSTERS[id]["title"]) + "!")
 
 
 ## Antippen im Kampfbild: nächster Held mit bereiter Superfähigkeit löst sie aus.
@@ -1028,7 +1028,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			best = h
 			best_d = dist
 	if best and best.activate_ult():
-		hud.show_banner(Hero.ULTS[best.family()][0] + "!")
+		hud.show_banner(L.t(Hero.ULTS[best.family()][0]) + "!")
 		get_viewport().set_input_as_handled()
 		return
 	_tap_focus(local)
@@ -1878,11 +1878,11 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 		if survival:
 			hud.show_banner("Überleben · Halte durch!")
 		elif time_run > 0:
-			hud.show_banner(L.t("Zeitlauf · %s") % L.t(TimeRun.stage_name(time_run)))
+			hud.show_banner(L.f("Zeitlauf · %s", L.t(TimeRun.stage_name(time_run))))
 		elif challenge > 0:
-			hud.show_banner(L.t("Challenge · %s · %s") % [L.t(ChallengeData.planet_name(ChallengeData.planet_of(level))), L.t(ChallengeData.NAMES[challenge])])
+			hud.show_banner(L.f("Challenge · %s · %s", [L.t(ChallengeData.planet_name(ChallengeData.planet_of(level))), L.t(ChallengeData.NAMES[challenge])]))
 		else:
-			hud.show_banner("Multiplayer · Station %d" % level if mp else L.t("%d · %s") % [level, GameData.level_name(level)])
+			hud.show_banner("Multiplayer · Station %d" % level if mp else L.f("%d · %s", [level, GameData.level_name(level)]))
 			# Das Banner „Welle 1“ würde den Hinweis sofort überdecken: deshalb erst beim Start von Welle 1 zeigen
 			_tail_note = L.t("Rückenwind: Gegner %d %% schwächer") % int(round(Save.TAILWIND_STEP * tail * 100.0)) if tail > 0 else ""
 	hud.set_boosters(_boosters)
@@ -2229,7 +2229,7 @@ func _card_add_hero(id: String) -> Dictionary:
 	var d: Dictionary = GameData.HEROES[id]
 	return {
 		"key": "add:" + id, "kind": "add_hero", "target": "Neu im Team", "color": d["color"],
-		"title": d["name"], "desc": L.t("%s mit %s.\n%s\n%s\n+10 Munition") % [d["role"], d["weapon"], d["blurb"], GameData.hero_type_text(id)],
+		"title": d["name"], "desc": L.f("%s mit %s.\n%s\n%s\n+10 Munition", [d["role"], d["weapon"], d["blurb"], GameData.hero_type_text(id)]),
 		"stars": 0, "max": 1, "emblem": String(d["name"]).left(1), "hero_id": id,
 		"weight": 4.0 if battle.heroes.size() < 2 else 2.2,
 		"apply": _apply_add_hero.bind(id),
@@ -2277,9 +2277,9 @@ func _hero_cards(h: Hero) -> Array:
 	var sp: Array = special[h.family()]
 	stats.append(["special", sp[0], sp[1], sp[2]])
 	var ult: Array = Hero.ULTS[h.family()]
-	var ult_desc := L.t("SUPERFÄHIGKEIT: %s\nTippe danach auf %s, um sie auszulösen.") % [ult[1], GameData.short_name(d)]
+	var ult_desc := L.f("SUPERFÄHIGKEIT: %s\nTippe danach auf %s, um sie auszulösen.", [ult[1], GameData.short_name(d)])
 	if h.ult_level() > 0:
-		ult_desc = L.t("%s stärker, länger und schneller wieder bereit.") % ult[0]
+		ult_desc = L.f("%s stärker, länger und schneller wieder bereit.", ult[0])
 	if CardRules.has("meister"):
 		# Waffenfähigkeiten höchstens Stufe 3, die dritte Stufe macht sie zur Meisterfähigkeit
 		# (Zusatzzeile steht in der Karte unter „meister“, die Kartenwahl zeigt sie gold)
@@ -2316,7 +2316,7 @@ func _hero_cards(h: Hero) -> Array:
 func _apply_hero_mod(h: Hero, mod: String) -> void:
 	h.mods[mod] = int(h.mods[mod]) + 1
 	if mod == "ult" and h.mods[mod] == 1:
-		hud.show_banner("Tippe auf %s: %s!" % [GameData.short_name(h.data), Hero.ULTS[h.family()][0]])
+		hud.show_banner(L.f("Tippe auf %s: %s!", [GameData.short_name(h.data), Hero.ULTS[h.family()][0]]))
 
 
 ## Symbiose-Karten: zwei Champions im Team, beide mit ihrer Spezialfähigkeit (CardRules.SYMBIOSES)
@@ -2721,7 +2721,7 @@ func _finish_mp(out: bool) -> void:
 	# Modus-Helden (Pip, Nova): nach diesem Kampf frei? Dann sagen wir es gleich
 	for id in locked_before:
 		if Save.hero_unlocked(id):
-			menu.toast("%s ist jetzt im Team! Freigespielt im Mehrspieler." % GameData.HEROES[id]["name"])
+			menu.toast(L.f("%s ist jetzt im Team! Freigespielt im Mehrspieler.", GameData.HEROES[id]["name"]))
 
 	var rewards := _grant_mp_rewards(place)
 	rewards["delta"] = delta

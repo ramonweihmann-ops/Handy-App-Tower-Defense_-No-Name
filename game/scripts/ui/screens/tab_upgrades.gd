@@ -203,6 +203,7 @@ func pill(ci: CanvasItem, file: String, r: Rect2, origin: Vector2, mod := Color.
 
 ## Text wie ein HTML-Block im Entwurf: links oben bei (x, top), Breite w, align -1/0/1
 func text_box(ci: CanvasItem, txt: String, x: float, top: float, w: float, origin: Vector2, family: String, weight: int, size_pt: float, col: Color, align := 0, shadow := Color(0, 0, 0, 0), shadow_off := Vector2.ZERO) -> void:
+	txt = L.t(txt)
 	var cy := top + size_pt * (0.605 if family == "Fredoka" else 0.682)
 	var ax := x + w * 0.5
 	if align < 0:
@@ -214,6 +215,7 @@ func text_box(ci: CanvasItem, txt: String, x: float, top: float, w: float, origi
 
 ## Größte Schrift (höchstens size_pt), mit der txt in w passt
 func fit_size(txt: String, family: String, weight: int, size_pt: float, w: float, min_pt := 7.0) -> float:
+	txt = L.t(txt)
 	while size_pt > min_pt and text_width(txt, family, weight, size_pt) > w:
 		size_pt -= 0.5
 	return size_pt
@@ -226,6 +228,7 @@ func draw_dot(ci: CanvasItem, p: Vector2) -> void:
 
 ## Text in Mockup-Schrift; p = Ankerpunkt in Bildschirmpunkten (x je nach align, y = Mitte)
 func label_at(ci: CanvasItem, txt: String, p: Vector2, family: String, weight: int, size_pt: float, col: Color, align := 0, shadow := Color(0, 0, 0, 0), shadow_off := Vector2.ZERO) -> float:
+	txt = L.t(txt)
 	var fs := maxi(1, roundi(size_pt * s))
 	var font := MockFonts.font(family, weight)
 	var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -242,12 +245,14 @@ func label_at(ci: CanvasItem, txt: String, p: Vector2, family: String, weight: i
 
 
 func text_width(txt: String, family: String, weight: int, size_pt: float) -> float:
+	txt = L.t(txt)
 	var fs := maxi(1, roundi(size_pt * s))
 	return MockFonts.font(family, weight).get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / s
 
 
 ## Zeilen umbrechen (Breite in Mockup-Punkten)
 func wrap(txt: String, family: String, weight: int, size_pt: float, width: float) -> PackedStringArray:
+	txt = L.t(txt)
 	var out := PackedStringArray()
 	var line := ""
 	for w in txt.split(" ", false):
@@ -323,16 +328,16 @@ func buy_selected() -> void:
 		return
 	match Save.tech_state(selected):
 		"done":
-			menu.toast("%s ist schon erforscht." % t["title"])
+			menu.toast(L.f("%s ist schon erforscht.", t["title"]))
 			return
 		"lock":
-			menu.toast("Erst %s erforschen." % MetaData.tech(str(t["needs"]))["title"])
+			menu.toast(L.f("Erst %s erforschen.", MetaData.tech(str(t["needs"]))["title"]))
 			return
 	if not Save.buy_tech(selected):
 		menu.toast("Nicht genug Gold.")
 		return
 	Sfx.play("levelup")
-	menu.celebrate("check", L.t("%s erforscht!") % t["title"], Color(0.45, 1.0, 0.55))
+	menu.celebrate("check", L.f("%s erforscht!", t["title"]), Color(0.45, 1.0, 0.55))
 	selected = _default_selection(area)
 	refresh()
 
@@ -465,9 +470,9 @@ func open_talent_info(id: String) -> void:
 	var lvl := Save.talent_level(id)
 	# „Nächste Stufe“ als eigener, hervorgehobener Absatz (Wunsch 15.12.2026)
 	var paras := [L.t("Stufe %d von %d") % [lvl, MetaData.TALENT_MAX]]
-	paras.append("Jetzt: " + (MetaData.talent_bonus_text(id, lvl) if lvl > 0 else "noch keine Wirkung"))
+	paras.append(L.t("Jetzt: ") + (MetaData.talent_bonus_text(id, lvl) if lvl > 0 else L.t("noch keine Wirkung")))
 	if lvl < MetaData.TALENT_MAX:
-		paras.append("**Nächste Stufe: %s**" % MetaData.talent_bonus_text(id, lvl + 1))
+		paras.append(L.f("**Nächste Stufe: %s**", MetaData.talent_bonus_text(id, lvl + 1)))
 	else:
 		paras.append("**Höchste Stufe erreicht**")
 	menu.info(str(t["title"]), "\n\n".join(paras), PARTS + str(TALENT_ICON.get(id, "tal_" + id)) + ".webp")
@@ -606,7 +611,7 @@ class TechLayer:
 		if st == "done":
 			line2 = "Erforscht – gilt in jedem Kampf"
 		elif st == "lock":
-			line2 = L.t("Erst %s erforschen") % MetaData.tech(str(t["needs"]))["title"]
+			line2 = L.f("Erst %s erforschen", MetaData.tech(str(t["needs"]))["title"])
 		for j in 2:
 			var line := str(t["desc"]) if j == 0 else line2
 			tab.text_box(self, line, d.position.x + 90.0, d.position.y + 34.0 + 16.0 * j, 240.0, o, "Nunito", 700, tab.fit_size(line, "Nunito", 700, 11.5, 240.0), Color("#e8e2ff"), -1)
@@ -749,6 +754,7 @@ class AmmoPanel:
 		_layer.draw_style_box(sb, Rect2(r.position * s, r.size * s))
 
 	func _text(t: String, cx: float, mid_y: float, fam: String, weight: int, px: float, col: Color, align := 0.5) -> float:
+		t = L.t(t)
 		var f := MockFonts.font(fam, weight)
 		var fs := maxi(1, roundi(px * s))
 		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -821,7 +827,7 @@ class AmmoPanel:
 					return
 				if Save.buy_ammo_upgrade(id):
 					Sfx.play("levelup")
-					tab.menu.toast("%s: Stufe %d" % [u["title"], Save.ammo_level(id)])
+					tab.menu.toast(L.f("%s: Stufe %d", [u["title"], Save.ammo_level(id)]))
 					tab.refresh()
 				else:
 					Sfx.play("click")
@@ -907,7 +913,7 @@ class TalentPop:
 		var sub: PackedStringArray
 		if n == 1:
 			var t: Dictionary = MetaData.TALENTS[cards[0][0]]
-			sub = tab.wrap("%s · Stufe %d: %s" % [t["title"], cards[0][1], t["desc"]], "Nunito", 800, 13.0, 240.0)
+			sub = tab.wrap(L.f("%s · Stufe %d: %s", [t["title"], cards[0][1], t["desc"]]), "Nunito", 800, 13.0, 240.0)
 		else:
 			sub = tab.wrap("Sie gelten ab dem nächsten Kampf.", "Nunito", 800, 13.0, 240.0)
 		var box_h := 12.0 * 2.0 + 3.0 * 2.0 + 22.0 + 18.0 * sub.size()
@@ -1005,6 +1011,7 @@ class BoosterPanel:
 		_layer.draw_style_box(sb, Rect2(r.position * s, r.size * s))
 
 	func _text(t: String, cx: float, mid_y: float, fam: String, weight: int, px: float, col: Color, align := 0.5) -> float:
+		t = L.t(t)
 		var f := MockFonts.font(fam, weight)
 		var fs := maxi(1, roundi(px * s))
 		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -1114,7 +1121,7 @@ class BoosterPanel:
 			if not Save.booster_unlocked(id):
 				if button_rect(k).grow(6.0).has_point(p):
 					Sfx.play("click")
-					tab.menu.toast("%s gibt es ab Level %d" % [MetaData.BOOSTERS[id]["title"], int(MetaData.BOOSTERS[id]["unlock"]) + 1])
+					tab.menu.toast(L.f("%s gibt es ab Level %d", [MetaData.BOOSTERS[id]["title"], int(MetaData.BOOSTERS[id]["unlock"]) + 1]))
 				continue
 			if toggle_rect(k).grow(8.0).has_point(p):
 				Sfx.play("click")
@@ -1129,7 +1136,7 @@ class BoosterPanel:
 					return
 				if Save.upgrade_booster(id):
 					Sfx.play("levelup")
-					tab.menu.toast("%s: Stufe %d" % [MetaData.BOOSTERS[id]["title"], Save.booster_level(id)])
+					tab.menu.toast(L.f("%s: Stufe %d", [MetaData.BOOSTERS[id]["title"], Save.booster_level(id)]))
 				else:
 					Sfx.play("click")
 					if Save.gold() < MetaData.booster_cost(lvl):
