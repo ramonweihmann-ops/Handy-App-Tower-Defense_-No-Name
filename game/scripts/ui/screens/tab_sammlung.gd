@@ -221,9 +221,9 @@ func _px(r: Rect2) -> Rect2:
 
 
 func _short_name(id: String) -> String:
-	var n := L.t(GameData.HEROES[id]["name"]).to_upper()
+	var n := L.upper(L.t(GameData.HEROES[id]["name"]))
 	if MockPaint.text_width(n, "Fredoka", 700, 14) > OPEN_COL - 4.0 and GameData.HEROES[id].has("kurz"):
-		n = L.t(GameData.short_name(GameData.HEROES[id])).to_upper()   # Rufname, wenn der passt („MR. SMOKING“)
+		n = L.upper(L.t(GameData.short_name(GameData.HEROES[id])))   # Rufname, wenn der passt („MR. SMOKING“)
 	if MockPaint.text_width(n, "Fredoka", 700, 14) > OPEN_COL - 4.0:
 		n = n.get_slice(" ", n.get_slice_count(" ") - 1)
 	return n

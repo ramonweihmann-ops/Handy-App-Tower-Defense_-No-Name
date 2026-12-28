@@ -18,6 +18,9 @@ static func font(family: String, weight: int, spacing := 0) -> Font:
 	var key := "%s-%d" % [fam, best]
 	if not _files.has(key):
 		var f: FontFile = load("res://fonts/%s.woff2" % key)
+		if fam == "fredoka":
+			# polnische und türkische Buchstaben (ą ć ę ń ś ź ż ğ ş İ), gebaut mit tools/i18n/fredoka_ext.py
+			f.fallbacks = [load("res://fonts/fredoka-ext-%d.woff2" % best)] as Array[Font]
 		_files[key] = f
 	if spacing == 0:
 		return _files[key]

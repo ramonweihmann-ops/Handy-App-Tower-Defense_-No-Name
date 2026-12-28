@@ -183,7 +183,8 @@ static func skill_value(fam: String, n: int, lvl: int, mult := 1.0) -> String:
 		["rocket", 2], ["bark", 2]: return L.t("1 Feld") if absf(v - 1.0) < 0.05 else num_text(v) + L.t(" Felder")
 		["drone", 1]:
 			var words := {"2": "doppelt", "2,5": "zweieinhalbmal", "3": "dreimal"}
-			return words.get(num_text(v), num_text(v) + "-mal")
+			var word := num_text(v)
+			return L.t(words[word]) if words.has(word) else L.f("%s-mal", [word])
 		["pistol", 1]: return L.t("1 Sekunde") if absf(v - 1.0) < 0.05 else num_text(v) + L.t(" Sekunden")
 	return num_text(v)
 

@@ -144,6 +144,8 @@ static func close() -> void:
 		if _tr.log_all:
 			var file := FileAccess.open(_log_path, FileAccess.WRITE)
 			file.store_string(JSON.stringify(_tr.log_seen, " "))
+			file = FileAccess.open(_log_path + ".breite", FileAccess.WRITE)
+			file.store_string(JSON.stringify(_fit_log, " "))
 		TranslationServer.remove_translation(_tr)
 		_tr = null
 
@@ -178,9 +180,34 @@ static func dec(s: String) -> String:
 	return s.replace(".", sep(0))
 
 
-## Zahl mit Prozentzeichen: „30 %“, englisch „30%“
+## Zahl mit Prozentzeichen: „30 %“, englisch „30%“, türkisch „%30“
 static func percent(s: String) -> String:
-	return s + sep(2)
+	return "%" + s if lang == "tr" else s + sep(2)
+
+
+## Nur mit --sprachlog: übersetzter Text, der im Mockup kleiner gezeichnet werden muss oder trotzdem übersteht.
+## {Text: [Breite im Verhältnis zum Platz, Schriftgröße im Verhältnis zum Deutschen]}
+static var _fit_log := {}
+
+
+static func note_fit(s: String, wide: float, small: float) -> void:
+	if _tr and _tr.log_all and (wide > 1.02 or small < 0.82):
+		_fit_log[s] = [snappedf(wide, 0.01), snappedf(small, 0.01)]
+
+
+## Großschreibung nach den Regeln der Sprache (türkisch: i → İ, ı → I)
+static func upper(s: String) -> String:
+	if lang == "tr":
+		s = s.replace("i", "İ").replace("ı", "I")
+	return s.to_upper()
+
+
+## Vorsilbe der Welt („Frost-“) mit einem Namen verbinden. Die Übersetzung nennt mit „{}“ den Platz des Namens:
+## „Frost {}“, „{} de givre“.
+static func join_name(prefix: String, name: String) -> String:
+	var p := t(prefix)
+	name = upper(name.left(1)) + name.substr(1)
+	return p.replace("{}", name) if p.contains("{}") else p + name
 
 
 ## Vorlage übersetzen und füllen: L.f("%s · Welle %d", [Name, 3]). Eingesetzte Texte (Namen von Welten, Monstern,

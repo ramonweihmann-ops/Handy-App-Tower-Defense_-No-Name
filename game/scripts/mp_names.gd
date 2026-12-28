@@ -60,7 +60,7 @@ static func check(name: String) -> String:
 	var n := clean(name)
 	if n.length() < MIN_LEN or n.length() > MAX_LEN:
 		return MSG_LENGTH
-	var allowed := RegEx.create_from_string("^[A-Za-zÀ-ÖØ-öø-ÿ0-9 \\-]+$")
+	var allowed := RegEx.create_from_string("^[A-Za-zÀ-ÖØ-öø-ÿĄĆĘŁŃŚŹŻąćęłńśźżĞİŞğış0-9 \\-]+$")
 	if allowed.search(n) == null:
 		return MSG_CHARS
 	if n.begins_with("-") or n.ends_with("-") or "--" in n or "- " in n or " -" in n:
@@ -125,7 +125,8 @@ static func _bad_in(s: String, list: Array, mode: String) -> bool:
 static func _plain(s: String) -> String:
 	var map := {"ä": "a", "ö": "o", "ü": "u", "ß": "ss", "à": "a", "á": "a", "â": "a", "ã": "a", "å": "a",
 		"æ": "ae", "ç": "c", "è": "e", "é": "e", "ê": "e", "ë": "e", "ì": "i", "í": "i", "î": "i", "ï": "i",
-		"ñ": "n", "ò": "o", "ó": "o", "ô": "o", "õ": "o", "ø": "o", "ù": "u", "ú": "u", "û": "u", "ý": "y", "ÿ": "y"}
+		"ñ": "n", "ò": "o", "ó": "o", "ô": "o", "õ": "o", "ø": "o", "ù": "u", "ú": "u", "û": "u", "ý": "y", "ÿ": "y",
+		"ą": "a", "ć": "c", "ę": "e", "ł": "l", "ń": "n", "ś": "s", "ź": "z", "ż": "z", "ğ": "g", "ı": "i", "ş": "s", "\u0307": ""}   # polnisch, türkisch (İ klein = i + Punkt)
 	var out := ""
 	for c in s:
 		out += str(map.get(c, c))

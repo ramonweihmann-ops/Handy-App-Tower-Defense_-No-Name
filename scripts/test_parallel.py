@@ -18,7 +18,7 @@ work = out + "/projekt"
 if os.path.isdir(work):
     shutil.rmtree(work)
 for d in ["game", "server"]:
-    shutil.copytree(f"{ROOT}/{d}", f"{work}/{d}")
+    shutil.copytree(f"{ROOT}/{d}", f"{work}/{d}", symlinks=True)  # sonst startet tsc aus node_modules/.bin nicht
 subprocess.run([godot, "--headless", "--path", work + "/game", "--import"], capture_output=True)
 
 

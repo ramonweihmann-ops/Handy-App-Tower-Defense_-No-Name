@@ -229,7 +229,7 @@ func bind() -> void:
 				var id := str(daily["heroes"][k])
 				var bought := bool(daily["bought"][k])
 				var offer: Dictionary = MetaData.DAILY_OFFERS[k]
-				v.set_text(names[k], L.t(GameData.HEROES[id]["name"]).to_upper())
+				v.set_text(names[k], L.upper(L.t(GameData.HEROES[id]["name"])))
 				v.fit_text(names[k], 92.0)   # lange Namen (Mister Smoking, Käpt'n Margot) bleiben in ihrer Karte
 				v.center_text(names[k])
 				var price := "GRATIS" if int(offer["gems"]) == 0 else num(int(offer["gems"]))

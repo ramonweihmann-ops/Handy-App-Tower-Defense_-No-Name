@@ -827,10 +827,48 @@ func _check_language(m: MainMenu) -> void:
 	for l in L.LANGS:
 		if not l[0] in L.READY and L.device_lang(l[0]) != "en":
 			bad.append("„%s“ ist nicht fertig, spielt aber nicht Englisch" % l[0])
+	bad.append_array(_language_rules())
 	m.close_all_boards()
 	print("SMOKE sprache: %d Sprachen, fehler %s" % [langs.size(), bad])
 	if not bad.is_empty():
 		print("SMOKE FEHLER: Sprache: ", bad)
+
+
+## Regeln je Sprache: Zahlen, Großschreibung, Monsternamen mit Vorsilbe; jede Schrift kennt jeden Buchstaben der Tabellen
+func _language_rules() -> Array[String]:
+	var bad: Array[String] = []
+	var was := L.lang
+	var want := {"en": ["Frost Slime", "50% 1,200", "50%"], "fr": ["", "50\u00a0% 1\u00a0200", "50\u00a0%"], "es": ["", "50 % 1.200", "50 %"],
+		"it": ["", "50% 1.200", "50%"], "pt_BR": ["", "50% 1.200", "50%"], "nl": ["", "50% 1.200", "50%"],
+		"pl": ["", "50% 1\u00a0200", "50%"], "tr": ["", "%50 1.200", "%50"]}
+	for code in want.keys():
+		if not L.usable(code):
+			continue
+		L._apply(code)
+		var w: Array = want[code]
+		if L.t("50 % 1.200") != w[1] or L.percent("50") != w[2]:
+			bad.append("%s: Zahlen „%s“ und „%s“" % [code, L.t("50 % 1.200"), L.percent("50")])
+		var frost := L.join_name("Frost-", "slime")
+		if not frost.contains("Slime") or frost.contains("{") or frost == "Slime" or (w[0] != "" and frost != w[0]):
+			bad.append("%s: Vorsilbe „%s“" % [code, frost])
+		var fonts := [MockFonts.font("Fredoka", 700), MockFonts.font("Nunito", 700)]
+		var miss := {}
+		for v in L._tr.table.values():
+			for c in str(v):
+				if c.unicode_at(0) > 32 and not miss.has(c):
+					for f in fonts:
+						if not (f as Font).has_char(c.unicode_at(0)):
+							miss[c] = str(v).left(24)
+		for c in ["★", "☆", "→", "✓", "🔒", "▲"]:   # zeichnet das Spiel selbst oder mit der Schrift des Geräts
+			miss.erase(c)
+		if not miss.is_empty():
+			bad.append("%s: Zeichen fehlt in der Schrift: %s" % [code, miss])
+	if L.usable("tr"):
+		L._apply("tr")
+		if L.upper("ışıl i") != "IŞIL İ":
+			bad.append("tr: Großschreibung „%s“" % L.upper("ışıl i"))
+	L._apply(was)
+	return bad
 
 
 func _check_close_buttons(m: MainMenu) -> void:

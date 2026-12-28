@@ -1222,7 +1222,7 @@ func _hero_card(id: String) -> Control:
 	var banner := PanelContainer.new()
 	banner.add_theme_stylebox_override("panel", UiKit.box(col.darkened(0.25) if unlocked else Color(0.25, 0.27, 0.36), 8))
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var nl := UiKit.label(L.t(d["name"]).to_upper(), 17, Color(1, 1, 1))
+	var nl := UiKit.label(L.upper(L.t(d["name"])), 17, Color(1, 1, 1))
 	nl.clip_text = true
 	banner.add_child(nl)
 	v.add_child(banner)
@@ -1733,7 +1733,7 @@ func _open_bestiary() -> void:
 		var first := wi * GameData.LEVELS_PER_WORLD + 1
 		lines.append(L.f("%s (Level %d–%d):", [w["name"], first, first + GameData.LEVELS_PER_WORLD - 1]))
 		for kind in w["kinds"]:
-			lines.append("   • %s (%s)" % [GameData.enemy_name(kind, first), GameData.ENEMIES[kind]["tier"]])
+			lines.append("   • %s (%s)" % [L.t(GameData.enemy_name(kind, first)), L.t(str(GameData.ENEMIES[kind]["tier"]))])
 	_info("Gegner hinter dem Wurmloch", "\n".join(PackedStringArray(lines)) + "\n\n" + L.t("Alle 5 Level wechselt die Welt hinter dem Wurmloch."))
 
 

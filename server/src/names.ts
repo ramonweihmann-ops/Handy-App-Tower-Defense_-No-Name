@@ -24,12 +24,13 @@ export interface NameRulesFile {
   beispiele_form: Record<string, string>;
 }
 
-const ALLOWED = /^[A-Za-zÀ-ÖØ-öø-ÿ0-9 \-]+$/u;
+const ALLOWED = /^[A-Za-zÀ-ÖØ-öø-ÿĄĆĘŁŃŚŹŻąćęłńśźżĞİŞğış0-9 \-]+$/u;
 const STREET = /(str|strasse|weg|gasse|allee|platz)[ \-]?[0-9]/u;
 const PLAIN: Record<string, string> = {
   "ä": "a", "ö": "o", "ü": "u", "ß": "ss", "à": "a", "á": "a", "â": "a", "ã": "a", "å": "a",
   "æ": "ae", "ç": "c", "è": "e", "é": "e", "ê": "e", "ë": "e", "ì": "i", "í": "i", "î": "i", "ï": "i",
   "ñ": "n", "ò": "o", "ó": "o", "ô": "o", "õ": "o", "ø": "o", "ù": "u", "ú": "u", "û": "u", "ý": "y", "ÿ": "y",
+  "ą": "a", "ć": "c", "ę": "e", "ł": "l", "ń": "n", "ś": "s", "ź": "z", "ż": "z", "ğ": "g", "ı": "i", "ş": "s", "\u0307": "", // polnisch, türkisch
 };
 
 export class NameRules {

@@ -45,6 +45,7 @@ func bind() -> void:
 	set_text("Abholen!", "Abholen!" if not Save.pass_claimable().is_empty() else "Ansehen")
 	if L.lang != "de":
 		center_text("Abholen!")
+		fit_text("Stufe 2", 46.0)  # sonst stößt „Niveau 0“ an den Knopf
 	var w := world()
 	set_text("WELT 1", L.t("WELT %d") % (w + 1))
 	var name := L.t(GameData.WORLDS[w]["name"])
@@ -52,7 +53,7 @@ func bind() -> void:
 	var shown := name
 	if dash > 0:
 		shown = name.substr(0, dash + 1) + "\n" + name.substr(dash + 1)
-	elif name.length() > 14 and name.contains(" "):
+	elif name.length() > (14 if L.lang == "de" else 12) and name.contains(" "):
 		# lange Namen ohne Bindestrich (z. B. „Thron der Zauberin“) am Leerzeichen nahe der Mitte umbrechen
 		var best := -1
 		for i in name.length():

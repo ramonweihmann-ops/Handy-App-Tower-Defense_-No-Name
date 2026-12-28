@@ -304,6 +304,15 @@ func _inline_part(t: Dictionary) -> int:
 	return 0
 
 
+## Feste Breite aus TRANSLATED_ROOM für den Text im Spiel oder seinen Wortlaut im Mockup, 0 = keine
+func _tight_room(t: Dictionary) -> float:
+	var own := str(_overrides.get(int(t["i"]), ""))
+	if TRANSLATED_ROOM.has(own):
+		return TRANSLATED_ROOM[own]
+	var src := str(t["text"]) if t.has("text") else (str(t["lines"][0]["text"]) if t["lines"].size() == 1 else "")
+	return float(TRANSLATED_ROOM.get(src, 0.0))
+
+
 ## Einen Mockup-Text zeichnen; origin = Bildschirmpunkt, der Mockup-Punkt (0,0) entspricht
 func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 	var i := int(t["i"])
@@ -393,8 +402,9 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 				fs -= 1
 		elif line_tr and not _is_stars(txt) and not (translated and lines.size() > 1):
 			# übersetzt und breiter als der deutsche Text: etwas Luft lassen, dann kleiner (höchstens auf 70 %)
-			var max_t := rect.size.x * (1.1 if mid_title else TRANSLATED_SLACK)
-			while fs > maxi(6, roundi(fs0 * 0.7)) and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_t:
+			var tight := _tight_room(t) * s
+			var max_t := tight if tight > 0.0 else rect.size.x * (1.1 if mid_title else TRANSLATED_SLACK)
+			while fs > maxi(6, roundi(fs0 * (0.6 if tight > 0.0 else 0.7))) and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_t:
 				fs -= 1
 		var joined := inline == 1 or (inline == 2 and is_same(ln, lines[0]))
 		if joined:
@@ -408,6 +418,9 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 			_draw_stars(ci, txt, rect, col, sh)
 			continue
 		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		if line_tr:
+			var room := (float(_fit_w[i]) * s if _fit_w.has(i) else (_tight_room(t) if _tight_room(t) > 0.0 else float(r[2]) * TRANSLATED_SLACK) * s) if lines.size() == 1 else W * s
+			L.note_fit(txt, tw / maxf(room, 1.0), fs / maxf(1.0, float(t["size"]) * s))
 		var x := rect.position.x + (rect.size.x - tw) * 0.5
 		if joined:
 			x = rect.end.x - 3.0 * s - tw if inline == 1 else rect.position.x
@@ -435,6 +448,16 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 
 ## Übersetzte Texte dürfen so viel breiter sein als der deutsche im Mockup, bevor sie kleiner werden
 const TRANSLATED_SLACK := 1.2
+
+## Texte, neben denen im Mockup gleich etwas anderes steht (Knopf, Rand, Schildkante): so breit darf eine Übersetzung
+## höchstens werden (Mockup-Punkte), gesucht über den deutschen Wortlaut im Spiel oder im Mockup
+const TRANSLATED_ROOM := {
+	"+50 % Gold & Heldenkarten": 138.0, "4 statt 3 Karten zur Wahl": 138.0, "1× AM TAG": 56.0,
+	"WOCHEN-EVENT": 104.0, "noch 160 bis Stufe 4": 110.0, "+1, bis 20 je Level": 101.0,
+	"GRATIS-TRUHE · CHANCEN": 222.0, "HELDENTRUHE · CHANCEN": 222.0, "SILBERTRUHE · CHANCEN": 217.0,
+	"GOLDTRUHE · CHANCEN": 212.0, "Stufe 2": 48.0, "TROSTPREIS": 104.0, "KAMPF": 74.0, "NOCHMAL": 118.0, "NEU": 32.0,
+	"Werkstatt": 200.0, "HELD": 38.0, "GEKAUFT": 72.0, "GEHOLT": 72.0, "AKTIV": 72.0, "wird gesucht …": 92.0,
+}
 
 
 ## Übersetzten Text auf so viele Zeilen verteilen, wie das Mockup hat (möglichst gleich lang, Wörter bleiben ganz)

@@ -742,7 +742,7 @@ static func enemy_name(kind: String, level: int, plural := false) -> String:
 	var n: String = d["plural"] if plural else d["name"]
 	var prefix: String = "" if bool(d.get("own_look", false)) else WORLDS[world_of(level)].get("prefix", "")
 	n = L.t(n)
-	return n if prefix == "" else L.t(prefix) + n.substr(0, 1).to_upper() + n.substr(1)
+	return n if prefix == "" else L.join_name(prefix, n)
 
 
 ## Challenge: Kiste des laufenden Kampfes (ChallengeData, 0 = keine). Bestimmt die Zahl der Wellen und Feature-Monster;

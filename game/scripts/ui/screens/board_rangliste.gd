@@ -28,7 +28,7 @@ func bind() -> void:
 	rows = Save.leaderboard()
 	var t := Save.trophies()
 	set_text("1.228", MockScreen.num(t))
-	set_text("BRONZE-LIGA", Save.mp_rank_name().to_upper())
+	set_text("BRONZE-LIGA", L.upper(L.t(Save.mp_rank_name())))
 	# Name mit Stufe ist länger als im Mockup: neben dem Abzeichen beginnen und in das Schild einpassen
 	if not _plate_moved:
 		_plate_moved = true

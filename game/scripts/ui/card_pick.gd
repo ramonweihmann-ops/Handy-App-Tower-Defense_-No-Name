@@ -329,7 +329,7 @@ func _draw_tile(i: int) -> void:
 		_text_center(_font("Nunito", 800, 9, 0.04), "NEU IM TEAM", inner.get_center().x, inner.position.y + 109, 9, GREEN)
 	elif f.has("pair_names"):
 		# beide Namen ganz zeigen: lieber etwas kleiner als abgeschnitten
-		var pn := L.t(str(f["pair_names"])).to_upper()
+		var pn := L.upper(L.t(str(f["pair_names"])))
 		var psz := 9.0
 		while psz > 7.0 and _font("Nunito", 800, psz, 0.04).get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(psz)).x / s > inner.size.x - 8:
 			psz -= 0.5

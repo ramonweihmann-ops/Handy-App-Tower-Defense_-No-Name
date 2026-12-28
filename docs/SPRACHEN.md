@@ -90,7 +90,7 @@ Angepasst (freigegeben am 18.12.2026): „Käpt'n Margot“ → „Cap'n Margot�
 ## Stand (28.12.2026)
 
 - Grundgerüst fertig (Klasse `L`, Rückfallkette Sprache → Englisch → Deutsch, Vorlagen mit Zahlen).
-- 2896 Texte gesammelt (`lang_quelle.json`), alle englisch übersetzt; Entwurf und Spieldatei sind gleich. Englisch
+- 2896 Texte gesammelt (`lang_quelle.json`), alle in alle acht Sprachen übersetzt; Entwurf und Spieldatei sind gleich. Englisch
   startet ab der nächsten Version automatisch.
 - **Fenster „Sprache“** eingebaut (18.12.): Zeile „Sprache“ über „Konto“ in den Einstellungen (nur wenn es mehr als
   eine Sprache gibt), Fenster mit allen Sprachen mit Datei, „Übernehmen“ baut das Spiel in der neuen Sprache neu auf
@@ -109,9 +109,18 @@ Angepasst (freigegeben am 18.12.2026): „Käpt'n Margot“ → „Cap'n Margot�
     `--raumcheck`, `--challengecheck`) starten, dann `python3 tools/i18n_luecken.py datei.json …`. Übrig bleiben
     zusammengesetzte englische Texte, Namen und Testtexte. `--smoke` und `--raumcheck` melden mit `--sprache=en`
     Fehler, weil sie deutsche Wörter vergleichen; maßgeblich ist der deutsche Lauf.
-- **Schriften:** Nunito (Fließtext) hat alle Zeichen der neun Sprachen. Fredoka (Überschriften, Knöpfe) fehlen
-  polnische und türkische Buchstaben (ś ź ż ć ń ą ę ğ ş İ). Vor Polnisch/Türkisch: Fredoka in voller Fassung
-  (Latin Extended) einbinden oder für diese Sprachen auf Nunito ausweichen (Godot: Ersatzschrift `fallbacks`).
+- **Sieben Sprachen (28.12.):** fr, es, it, pt_BR, nl, pl, tr sind vollständig übersetzt und als „Vorschau“ von Hand
+  wählbar. In `L.READY` kommen sie erst, wenn der Nutzer die Übersichtsseite „Übersetzungen Wormhole Heroes“ freigibt.
+  - **Prüfen:** `python3 tools/i18n_pruefen.py <code>` vergleicht Vollständigkeit, Platzhalter, Zeilen und Zahlen.
+  - **Breite:** `--sprachlog=datei.json` schreibt auch `datei.json.breite`; `python3 tools/i18n_breite.py <code>
+    datei.json.breite …` nennt Texte, die überstehen (ÜBER) oder stark verkleinert sind (KLEIN). Stand: kein ÜBER.
+  - Eng stehende Beschriftungen haben in `mock_view.gd` eine feste Höchstbreite (`TRANSLATED_ROOM`).
+  - Vorsilben („Frost {}“) und Ligen („-Liga“) setzt `game_translation.gd` je Sprache zusammen (`RULES`).
+  - `L.upper()` schreibt groß wie in der Sprache üblich (türkisch i → İ).
+  - Kontonamen dürfen polnische und türkische Buchstaben enthalten (Spiel und Server gleich).
+- **Schriften:** Nunito (Fließtext) hat alle Zeichen der neun Sprachen. Für Fredoka (Überschriften, Knöpfe) liefert
+  `fonts/fredoka-ext-*.woff2` die polnischen und türkischen Buchstaben (gebaut mit `tools/i18n/fredoka_ext.py`,
+  Ersatzschrift in `mock_fonts.gd`).
 - **Vor dem Umschalten im Code anpassen** (Funde beim Übersetzen, 18.12.):
   - Geprüft und unkritisch: `battle_hud.gd` vergleicht „Reparatur“ mit dem Knopfnamen aus dem Layout, `save_game.gd`
     „Kommandant“ mit dem gespeicherten Namen – beides sind Daten, nicht der angezeigte Text.
@@ -122,7 +131,4 @@ Angepasst (freigegeben am 18.12.2026): „Käpt'n Margot“ → „Cap'n Margot�
   - Ordnungszahlen („%d. PLATZ“, „jeder %s. Schuss“) sind englisch umschrieben („RANK %d“, „Every %s shots“).
   - Das Sammelwerkzeug findet Wert-Teile der Fähigkeitstexte nicht (z. B. „ lang.“, „ still.“, „zusammengezogen“,
     Wörter aus `hero.gd`); sie stehen von Hand im Entwurf, `i18n_extract.py` sollte sie künftig mitnehmen.
-- Offen:
-  - die anderen sieben Sprachen (aus Deutsch, mit Englisch und diesem Glossar als Hilfe); Namensregel für polnische und
-    türkische Buchstaben erweitern,
-  - Prüfbilder je Sprache (Überläufe in Knöpfen), Store-Texte je Sprache.
+- Offen: Freigabe der sieben Sprachen, danach `READY` und Store-Texte je Sprache.

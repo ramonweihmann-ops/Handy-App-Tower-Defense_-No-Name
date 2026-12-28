@@ -562,7 +562,8 @@ func next_wave_text() -> String:
 	for kind in kinds:
 		if counts.has(kind):
 			var n: int = counts[kind]
-			parts.append("%d %s" % [n, GameData.enemy_name(kind, level, n != 1)])
+			# türkisch steht nach einer Zahl die Einzahl, polnisch „3× …“ (Vorlage)
+			parts.append(L.t("%d %s") % [n, L.t(GameData.enemy_name(kind, level, n != 1 and L.lang != "tr"))])
 	var prefix := L.t("Erste Welle: ") if wave == 0 else L.t("Als Nächstes: ")
 	return prefix + " · ".join(PackedStringArray(parts))
 
