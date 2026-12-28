@@ -21,16 +21,16 @@ func _ready() -> void:
 	Save.test_mode = false
 	Tutorial.enabled = false
 	Save.data = Save.default_data()
+	var saved_start := T.start
+	await _hidden()
+	T.start = Save._now() - 86400
 	_board()
 	_reward()
-	if T.running(Save._now()):
-		Save.data = Save.default_data()
-		_tries()
-		await _fight()
-		await _waves()
-	else:
-		print("ZEITLAUFCHECK Hinweis: Das Event läuft gerade nicht, Kämpfe übersprungen")
-		_check(not Save.run_pay(), "Versuch außerhalb des Zeitraums")
+	Save.data = Save.default_data()
+	_tries()
+	await _fight()
+	await _waves()
+	T.start = saved_start
 	Save.data = saved_data
 	Save.test_mode = saved_mode
 	print("ZEITLAUFCHECK ", "FEHLER" if failed else "ok")
@@ -43,11 +43,29 @@ func _check(ok: bool, msg: String) -> void:
 		print("ZEITLAUFCHECK FEHLER: ", msg)
 
 
+## Ohne Beginn ist vom Event nichts zu sehen und nichts zu starten; ein geplantes endet nicht in der Woche eines Liga-Finales
+func _hidden() -> void:
+	if T.planned():
+		var off := posmod(T.end() - SpaceLeague.START, 28 * 86400) / 86400
+		_check(off >= 7 and off <= 21, "Event endet in derselben Woche wie ein Liga-Finale")
+	T.start = 0
+	Save.data["won_levels"].append("N10")
+	Save.run_state()["games"] = 1
+	_check(not T.running(Save._now()) and not Save.run_pay() and not Save.run_reward_ready(), "Event ohne Beginn spielbar oder mit Belohnung")
+	main.menu.open_board("Spielmodi.dc.html")
+	var modes: ModesBoard = main.menu._boards[-1]
+	modes.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(not modes._hits.is_empty() and modes._hits.all(func(h: Array) -> bool: return (h[1] as Callable).get_method() != "_open_event"), "Karte des Events trotz Reserve in „Spielmodi“")
+	main.menu.close_board(modes)
+	Save.data = Save.default_data()
+
+
 func _board() -> void:
 	_check(T.STAGES.size() == 5 and T.LIMIT * 5.0 == 3000.0, "nicht fünf Strecken zu höchstens 10 Minuten")
-	_check(not T.running(T.START - 1) and T.running(T.START) and T.running(T.END - 1) and not T.running(T.END), "Zeitraum falsch")
-	_check((T.END - SpaceLeague.START) % (28 * 86400) == 14 * 86400, "Event endet nicht zwei Wochen neben dem Liga-Finale")
-	_check(T.left_text(T.END - 9 * 86400) == L.t("Noch %d Tage") % 9 and T.left_text(T.END - 60) == L.t("Noch 1 Stunde"), "Restzeit falsch")
+	_check(not T.running(T.start - 1) and T.running(T.start) and T.running(T.end() - 1) and not T.running(T.end()), "Zeitraum falsch")
+	_check(T.left_text(T.end() - 9 * 86400) == L.t("Noch %d Tage") % 9 and T.left_text(T.end() - 60) == L.t("Noch 1 Stunde"), "Restzeit falsch")
 	_check(is_equal_approx(T.total({}), 3000.0) and is_equal_approx(T.total({"2": 400.0}), 2800.0), "offene Strecken zählen falsch")
 	_check(T.top_of(1, 3) == 1 and T.top_of(5, 100) == 5 and T.top_of(6, 100) == 10 and T.top_of(51, 100) == 100, "Bereiche falsch")
 	_check(T.goal(0) == 50 and T.goal(100) == 50 and T.goal(10) == 5 and T.goal(1) == 1, "nächstes Ziel falsch")
@@ -56,8 +74,8 @@ func _board() -> void:
 			_check(int(T.REWARDS[i]["items"][k]["amount"]) > int(T.REWARDS[i + 1]["items"][k]["amount"]), "Belohnung %d nicht besser als die nächste" % i)
 	# Die anderen steigen nach und nach ein und werden nur schneller, nie langsamer
 	var before := {}
-	for day in [0.5, 3, 10, 25, 41.9]:
-		var rows := T.board({}, T.START + int(day * 86400))
+	for day in [0.5, 3, 10, 20, 27.9]:
+		var rows := T.board({}, T.start + int(day * 86400))
 		_check(rows.size() >= before.size(), "Tag %s: weniger Teilnehmer als vorher" % day)
 		for i in rows.size():
 			var e: Dictionary = rows[i]
@@ -66,10 +84,10 @@ func _board() -> void:
 			before[e["name"]] = e["secs"]
 	_check(before.size() > 300, "am Ende nur %d Teilnehmer" % before.size())
 	# Gleichstand: Wer es zuerst geschafft hat, steht oben
-	var some: Dictionary = T.board({}, T.END - 1)[50]
+	var some: Dictionary = T.board({}, T.end() - 1)[50]
 	for late in [true, false]:
 		var me := {"name": "DU", "hero": "dusty", "secs": some["secs"], "at": int(some["at"]) + (1 if late else -1), "me": true}
-		var rows := T.board(me, T.END - 1)
+		var rows := T.board(me, T.end() - 1)
 		var mine := 0
 		var other := 0
 		for e in rows:
@@ -82,19 +100,19 @@ func _board() -> void:
 
 func _reward() -> void:
 	var s := Save.run_state()
-	_check(not Save.run_reward_ready(T.END + 5), "Belohnung ohne Teilnahme")
+	_check(not Save.run_reward_ready(T.end() + 5), "Belohnung ohne Teilnahme")
 	s["games"] = 1
-	_check(not Save.run_reward_ready(T.END - 5) and Save.run_reward_ready(T.END + 5), "Belohnung zur falschen Zeit")
+	_check(not Save.run_reward_ready(T.end() - 5) and Save.run_reward_ready(T.end() + 5), "Belohnung zur falschen Zeit")
 	var gems := Save.gems()
-	Save.run_claim(T.END + 5)   # mitgemacht, aber nie im Ziel
+	Save.run_claim(T.end() + 5)   # mitgemacht, aber nie im Ziel
 	_check(Save.gems() - gems == int(T.reward(100)["items"][0]["amount"]) and Save.event_badges().is_empty(), "Belohnung fürs Mitmachen falsch")
-	_check(Save.run_claim(T.END + 5).is_empty(), "Belohnung zweimal abgeholt")
+	_check(Save.run_claim(T.end() + 5).is_empty(), "Belohnung zweimal abgeholt")
 	s["claimed"] = false
-	s["at"] = T.START + 5
+	s["at"] = T.start + 5
 	for i in 5:
 		s["best"][str(i + 1)] = 60.0
 	gems = Save.gems()
-	Save.run_claim(T.END + 5)
+	Save.run_claim(T.end() + 5)
 	_check(Save.gems() - gems == 100 and Save.event_badges() == [["zeitlauf", 1]], "Belohnung für Platz 1 falsch: %s" % [Save.event_badges()])
 
 

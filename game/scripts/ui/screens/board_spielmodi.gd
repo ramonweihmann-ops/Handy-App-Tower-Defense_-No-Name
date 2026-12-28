@@ -2,7 +2,7 @@ class_name ModesBoard
 extends SurvivalView
 ## Spielmodi, geöffnet über die Kachel „Spielmodi“ im Hauptbildschirm. Seit 22.12.2026 vier Karten nach dem freigegebenen
 ## Challenge-Mockup: Multiplayer (4 Kommandanten), Challenge (drei Kisten je Planet), Überleben, Weltraumschlacht (ab
-## Level 30); seit 28.12.2026 darunter das Monats-Event (TimeRun). Dazu der Knopf „Testkarte“ (Werkzeug zum Testen; nur mit Save.dev_tools sichtbar).
+## Level 30); seit 28.12.2026 darunter das Monats-Event (TimeRun), sobald eines geplant ist. Dazu der Knopf „Testkarte“ (Werkzeug zum Testen; nur mit Save.dev_tools sichtbar).
 
 const PINK := "rgb(255, 154, 208)"
 const BLUE := "rgb(143, 208, 255)"
@@ -33,7 +33,7 @@ func _ready() -> void:
 	_test_btn.add_theme_stylebox_override("hover", UiKit.box(Color(0.85, 0.28, 0.3, 0.95), 12, 3, Color(1, 1, 1, 0.85)))
 	_test_btn.add_theme_stylebox_override("pressed", UiKit.box(Color(0.6, 0.15, 0.2, 0.95), 12, 3, Color(1, 1, 1, 0.85)))
 	_test_btn.pressed.connect(menu.open_test_map)
-	place_at(_test_btn, Rect2(228, 90, 136, 34), true)
+	place_at(_test_btn, Rect2(228, 90, 136, 34) if TimeRun.planned() else Rect2(127, 790, 136, 40), true)
 
 
 ## Nach dem Nachladen der Kampfzellen ruft das Menü refresh() auf; hier wird ohnehin jedes Bild neu gezeichnet
@@ -53,7 +53,8 @@ func paint(ci: CanvasItem) -> void:
 	_multiplayer(ci, Rect2(16, 76, 358, 204))
 	_survival(ci, Rect2(16, 472, 358, 150))
 	_space(ci, Rect2(16, 634, 358, 108))
-	_event(ci, Rect2(16, 754, 358, 74))
+	if TimeRun.planned():
+		_event(ci, Rect2(16, 754, 358, 74))
 	# zuletzt: der Schein liegt über den Nachbarkarten
 	_challenge(ci, CHALLENGE_RECT)
 

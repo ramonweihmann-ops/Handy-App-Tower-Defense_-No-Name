@@ -2201,7 +2201,7 @@ func run_board(now := -1) -> Array:
 	var me := {}
 	if not (s["best"] as Dictionary).is_empty():
 		me = {"name": "DU", "hero": squad()[0], "secs": TimeRun.total(s["best"]), "at": int(s["at"]), "me": true}
-	return TimeRun.board(me, mini(now if now >= 0 else _now(), TimeRun.END - 1))
+	return TimeRun.board(me, mini(now if now >= 0 else _now(), TimeRun.end() - 1))
 
 
 ## Eigener Platz: {"rank", "count", "top"}; rank 0 = noch keine Zeit
@@ -2235,7 +2235,7 @@ func run_record(stage: int, secs: float, won: bool) -> Dictionary:
 ## Wartet nach dem Ende des Events eine Belohnung?
 func run_reward_ready(now := -1) -> bool:
 	var s := run_state()
-	return (now if now >= 0 else _now()) >= TimeRun.END and not bool(s["claimed"]) and int(s["games"]) > 0
+	return TimeRun.planned() and (now if now >= 0 else _now()) >= TimeRun.end() and not bool(s["claimed"]) and int(s["games"]) > 0
 
 
 ## Belohnung nach Bereich abholen; wer mitgemacht, aber kein Ziel erreicht hat, bekommt die für alle. Leer = nichts da

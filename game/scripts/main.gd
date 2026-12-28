@@ -1399,12 +1399,12 @@ func _process(delta: float) -> void:
 				elif parts.size() > 2 and parts[2].begins_with("zeit"):
 					# Monats-Event „Zeitlauf“ fürs Bild (setzt einen Beispielstand): zeit:kachel, zeit:start, zeit:strecken,
 					# zeit:neu, zeit:ende (Belohnung), zeit:abzeichen, zeit:ergebnis:<Sekunden>:<gewonnen 0/1>, zeit:kampf
+					TimeRun.start = Save._now() - 86400
 					Save.data["won_levels"].append("N10")
 					var zp := parts[2].split(":")
 					var zr := Save.run_state()
 					zr.merge({"at": Save._now(), "tries": 1, "date": Save.today(), "games": 6}, true)
-					if zp[1] != "neu":
-						zr["best"] = {"1": 412.0, "2": 455.0, "3": 498.0, "4": 471.0}
+					zr["best"] = {} if zp[1] == "neu" else {"1": 312.0, "2": 335.0, "3": 298.0, "4": 341.0}
 					menu.show_tab(parts[1])
 					match zp[1]:
 						"kachel":
@@ -1427,7 +1427,7 @@ func _process(delta: float) -> void:
 							return
 						_:
 							menu.open_time_run("strecken" if zp[1] == "strecken" else "start")
-							(menu._boards[-1] as TimeRunBoard).now_test = TimeRun.START + 33 * 86400
+							(menu._boards[-1] as TimeRunBoard).now_test = TimeRun.start + 19 * 86400
 				elif parts.size() > 2 and parts[2].begins_with("challenge"):
 					# Modus Challenge fürs Bild, z. B. --menushot=bild.png,kampf,challenge (Liste), challenge:<Planet>:<Kiste>
 					# (Fenster der Kiste), challenge:kachel, challenge:sieg:<Planet>:<Kiste>, challenge:niederlage:<Planet>:<Kiste>;

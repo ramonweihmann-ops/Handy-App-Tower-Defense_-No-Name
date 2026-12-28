@@ -7,9 +7,10 @@ class_name TimeRun
 ## Stand des Spielers: Save.run_state().
 
 const TITLE := "Zeitlauf"
-## Montag, 28.12.2026 bis Montag, 8.2.2027, je 0 Uhr (Weltzeit). Das Ende liegt zwei Wochen nach dem Liga-Finale.
-const START := 1798416000
-const END := START + 42 * 86400
+## In Reserve (Nutzer, 28.12.2026): fertig gebaut, aber für Spieler unsichtbar. Startet mit dem finalen Release bei Google;
+## dann kommt hier der Release-Tag hinein (Unix-Zeit, 0 Uhr Weltzeit). 0 = nicht geplant. Prüfungen und Bilder setzen den Wert selbst.
+static var start := 0
+const DAYS := 28
 const UNLOCK_LEVEL := 10
 const TRIES := 3
 const WAVES := 10
@@ -52,13 +53,21 @@ const BOTS := 400
 static var _bots := []
 
 
+static func planned() -> bool:
+	return start > 0
+
+
+static func end() -> int:
+	return start + DAYS * 86400
+
+
 static func running(now: int) -> bool:
-	return now >= START and now < END
+	return planned() and now >= start and now < end()
 
 
 ## „Noch 9 Tage“, am letzten Tag in Stunden
 static func left_text(now: int) -> String:
-	var left := maxi(0, END - now)
+	var left := maxi(0, end() - now)
 	if left >= 86400:
 		return L.t("Noch %d Tage") % ceili(left / 86400.0)
 	var hours := maxi(1, ceili(left / 3600.0))
@@ -131,7 +140,7 @@ static func board(me: Dictionary, now: int) -> Array:
 	for b in _players():
 		var secs := _bot_total(b, now)
 		if secs > 0.0:
-			rows.append({"name": b["name"], "hero": b["hero"], "secs": secs, "at": int(b["from"]), "me": false})
+			rows.append({"name": b["name"], "hero": b["hero"], "secs": secs, "at": start + int(b["from"]), "me": false})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		# angezeigt werden ganze Sekunden: Bei gleicher Zeit steht oben, wer sie zuerst geschafft hat
 		if int(a["secs"]) != int(b["secs"]):
@@ -157,7 +166,7 @@ static func _players() -> Array:
 			laps.append(float(st["mean"]) * clampf(1.0 + 0.09 * skill + rng.randfn(0.0, 0.035), 0.78, 1.45))
 		# die meisten steigen früh ein; einige hören nach ein paar Strecken wieder auf
 		_bots.append({"name": name, "hero": GameData.HERO_IDS[rng.randi_range(0, GameData.HERO_IDS.size() - 1)], "laps": laps,
-			"from": START + int((END - START) * 0.85 * pow(rng.randf(), 2.2)), "pace": rng.randf_range(0.5, 3.0),
+			"from": int(DAYS * 86400 * 0.85 * pow(rng.randf(), 2.2)), "pace": rng.randf_range(0.5, 3.0),
 			"stop": 99 if rng.randf() < 0.75 else rng.randi_range(1, 4)})
 	return _bots
 
@@ -165,7 +174,7 @@ static func _players() -> Array:
 ## Gesamtzeit eines Computergegners bis now (0 = noch nicht dabei): erst kommen die Strecken nacheinander dazu, danach wird
 ## er mit jedem Versuch etwas schneller, aber immer weniger
 static func _bot_total(b: Dictionary, now: int) -> float:
-	var days := float(now - int(b["from"])) / 86400.0
+	var days := float(now - start - int(b["from"])) / 86400.0
 	if days < 0.0:
 		return 0.0
 	var runs := mini(1 + int(days * float(b["pace"])), int(b["stop"]))
