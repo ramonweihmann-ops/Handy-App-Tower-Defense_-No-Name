@@ -13,7 +13,8 @@ Zum Release dort den Release-Tag eintragen (0 Uhr Weltzeit). Endet das Event dan
 „Neu: Das erste Monats-Event! Im Zeitlauf jagst du auf fünf Strecken die schnellste Zeit. Alle Helden kämpfen auf derselben
 Stufe, drei Versuche hast du jeden Tag.“
 
-Freigegeben als Fenster 12 im Mockup https://claude.ai/artifact/L3r5UkaJTH8EmTaY3u7Hwq. Regeln in `game/scripts/time_run.gd`.
+Freigegeben als Fenster 12 im Mockup https://claude.ai/artifact/L3r5UkaJTH8EmTaY3u7Hwq; die Hinweise zu Zeiten und
+Strecken im Mockup https://claude.ai/artifact/4pFMDkpoLTTpGLzwGdrbFb (28.12.2026). Regeln in `game/scripts/time_run.gd`.
 
 - Fünf Strecken: Eiswelt, Lava-Asteroid, Ozeanwelt, Kristallplanet, Schwarzes Loch, jeweils mit dem Boss des Planeten.
   Je zehn Wellen; die nächste startet, sobald die letzte besiegt ist. Kein Kraftfeld.

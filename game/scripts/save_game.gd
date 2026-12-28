@@ -2200,7 +2200,7 @@ func run_board(now := -1) -> Array:
 	var s := run_state()
 	var me := {}
 	if not (s["best"] as Dictionary).is_empty():
-		me = {"name": "DU", "hero": squad()[0], "secs": TimeRun.total(s["best"]), "at": int(s["at"]), "me": true}
+		me = {"name": "DU", "hero": squad()[0], "secs": TimeRun.total(s["best"]), "at": int(s["at"]), "me": true, "done": (s["best"] as Dictionary).size()}
 	return TimeRun.board(me, mini(now if now >= 0 else _now(), TimeRun.end() - 1))
 
 

@@ -140,7 +140,8 @@ static func board(me: Dictionary, now: int) -> Array:
 	for b in _players():
 		var secs := _bot_total(b, now)
 		if secs > 0.0:
-			rows.append({"name": b["name"], "hero": b["hero"], "secs": secs, "at": start + int(b["from"]), "me": false})
+			rows.append({"name": b["name"], "hero": b["hero"], "secs": secs, "at": start + int(b["from"]), "me": false,
+				"done": mini(STAGES.size(), _bot_runs(b, now))})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		# angezeigt werden ganze Sekunden: Bei gleicher Zeit steht oben, wer sie zuerst geschafft hat
 		if int(a["secs"]) != int(b["secs"]):
@@ -173,11 +174,16 @@ static func _players() -> Array:
 
 ## Gesamtzeit eines Computergegners bis now (0 = noch nicht dabei): erst kommen die Strecken nacheinander dazu, danach wird
 ## er mit jedem Versuch etwas schneller, aber immer weniger
-static func _bot_total(b: Dictionary, now: int) -> float:
+## So viele Versuche hat der Computergegner bis dahin gespielt; 0 = noch nicht dabei
+static func _bot_runs(b: Dictionary, now: int) -> int:
 	var days := float(now - start - int(b["from"])) / 86400.0
-	if days < 0.0:
+	return 0 if days < 0.0 else mini(1 + int(days * float(b["pace"])), int(b["stop"]))
+
+
+static func _bot_total(b: Dictionary, now: int) -> float:
+	var runs := _bot_runs(b, now)
+	if runs == 0:
 		return 0.0
-	var runs := mini(1 + int(days * float(b["pace"])), int(b["stop"]))
 	var sum := 0.0
 	for i in STAGES.size():
 		var again := maxi(0, runs - 1 - i) / STAGES.size()   # so oft hat er diese Strecke schon wiederholt

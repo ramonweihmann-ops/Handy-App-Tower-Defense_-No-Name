@@ -82,6 +82,8 @@ func _board() -> void:
 			_check(int(e["rank"]) == i + 1 and (i == 0 or int(rows[i - 1]["secs"]) <= int(e["secs"])), "Rangliste nicht nach Zeit sortiert")
 			_check(float(e["secs"]) <= float(before.get(e["name"], 9e9)) + 0.01, "%s ist langsamer geworden" % e["name"])
 			before[e["name"]] = e["secs"]
+			var done := int(e["done"])
+			_check(done >= 1 and done <= 5 and float(e["secs"]) > T.LIMIT * (5 - done), "%s: Zahl der Strecken passt nicht zur Zeit" % e["name"])
 	_check(before.size() > 300, "am Ende nur %d Teilnehmer" % before.size())
 	# Gleichstand: Wer es zuerst geschafft hat, steht oben
 	var some: Dictionary = T.board({}, T.end() - 1)[50]

@@ -44,11 +44,11 @@ func paint(ci: CanvasItem) -> void:
 	var rank := int(place["rank"])
 	var up := before - rank if before > 0 and rank > 0 else 0
 	var rows := [
-		["Gesamtzeit", TimeRun.time_text(float(info["total"])) if int(info["done"]) > 0 else "–:––"],
+		["Alle Strecken zusammen", TimeRun.time_text(float(info["total"])) if int(info["done"]) > 0 else "–:––"],
 		["Dein Platz", (MockScreen.num(rank) + (L.t("  (+%d)") % up if up > 0 else "")) if rank > 0 else "–"],
 		["Bereich", TimeRun.top_text(int(place["top"])) if rank > 0 else "–"]]
 	for i in 3:
-		label(ci, rows[i][0], Rect2(52, 376 + i * 34, 140, 34), 15.5, TEXT, "left", "Nunito", 800)
+		label(ci, rows[i][0], Rect2(52, 376 + i * 34, 190, 34), 15.5, TEXT, "left", "Nunito", 800)
 		label(ci, rows[i][1], Rect2(178, 376 + i * 34, 160, 34), 18, TimeRunBoard.TIME, "right")
 	label(ci, L.t("+%s Gold · %s") % [MockScreen.num(int(info["gold"])), TimeRunBoard.tries_text()], Rect2(30, 496, 330, 24), 14.5, TimeRunBoard.YELLOW, "center", "Nunito", 800)
 	btn(ci, Rect2(36, 532, 318, 56), "ZUR RANGLISTE", "green", func() -> void: menu_pressed.emit(), 22)
