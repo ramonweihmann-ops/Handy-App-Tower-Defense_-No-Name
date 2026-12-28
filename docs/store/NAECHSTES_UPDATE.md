@@ -1,5 +1,7 @@
 # Nächstes Update: Texte (Stand 28.12.2026)
 
+Der dauerhafte Changelog mit allem steht in `docs/CHANGELOG.md`; hier stehen nur die kurzen Texte.
+
 1.0.7 / 0.10.73 ist draußen (Texte dazu in `release.json` und `docs/pilot/play.json`). Hier sammelt sich das Nächste.
 
 ## Fertig und noch nicht veröffentlicht
