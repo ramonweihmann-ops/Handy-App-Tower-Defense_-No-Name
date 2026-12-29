@@ -4,6 +4,7 @@ Neueste oben. Einträge werden nie gelöscht.
 
 | Datum | Impuls oder Entscheidung | Stand |
 |---|---|---|
+| 29.12.2026 | Eigenes Dashboard mit Gesamtstatus je Planet, Status je Teil und Verlauf. Zum Planeten gehören Monster, Bosse, Hintergrund, Brücke, Highlights, Portal und Mauer | erstellt; Portale noch nicht entworfen |
 | 29.12.2026 | Bild des großen Bosses für den Goldplaneten (`gold_gross.webp`). Die schwebende Goldfigur ist damit der kleine Boss | eingearbeitet, wartet auf Prüfung |
 | 29.12.2026 | Freigabe-Regel: Der Agent darf den Ablauf anstoßen, aber der Nutzer prüft jedes Ergebnis (Monster, Boss, Planet, Animation) vor dem nächsten Schritt | gilt dauerhaft |
 | 29.12.2026 | Grundablauf: Bilder oder Ideen vom Nutzer, Entwurf durch den Agenten, Prompts für ChatGPT, danach Meshy, Blender und Animationen. Prompts für alle fünf Planeten geschrieben | wartet auf Prüfung der Entwürfe |
