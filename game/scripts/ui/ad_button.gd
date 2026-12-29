@@ -46,6 +46,8 @@ func _draw() -> void:
 	var r := Rect2(0, 0, size.x, size.y - 4.0 * k)
 	var f := MockFonts.font("Fredoka", 700)
 	var fs := roundi(19.0 * k)
+	var title := L.t(self.title)
+	var note := L.t(self.note)
 	if _done:
 		MockPaint.rrect(self, r, 18 * k, Color(20 / 255.0, 70 / 255.0, 30 / 255.0, 0.9))
 		MockPaint.border(self, r, 18 * k, Color("7dff8a"), 2 * k)

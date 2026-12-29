@@ -256,11 +256,28 @@ static var _widths := {}   # Breite (größere von x/z) je Höhe 1, gemessen wie
 
 static func _scene(file: String) -> PackedScene:
 	if not _scenes.has(file):
-		var path := "res://models/%s.gltf" % file
-		if not ResourceLoader.exists(path):
-			path = "res://models/%s.glb" % file
-		_scenes[file] = load(path) if ResourceLoader.exists(path) else null
+		var path := scene_path(file)
+		_scenes[file] = load(path) if path != "" else null
 	return _scenes[file]
+
+
+## Pfad der Modelldatei, leer = gibt es nicht
+static func scene_path(file: String) -> String:
+	for ext in ["gltf", "glb"]:
+		var path := "res://models/%s.%s" % [file, ext]
+		if ResourceLoader.exists(path):
+			return path
+	return ""
+
+
+static func is_loaded(file: String) -> bool:
+	return _scenes.has(file)
+
+
+## Im Hintergrund geladenes Modell übernehmen (BattleWarm)
+static func put_scene(file: String, scene: PackedScene) -> void:
+	if not _scenes.has(file):
+		_scenes[file] = scene
 
 
 ## Neues Comic-Modell (eigene Waffe, Animationen Idle/Shoot/Victory)

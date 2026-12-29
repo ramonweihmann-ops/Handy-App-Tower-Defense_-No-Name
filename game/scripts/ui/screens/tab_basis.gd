@@ -158,7 +158,7 @@ class CollectAll:
 		MockPaint.rrect(self, r, rad, Color("#ffe27a"), Color("#f0a81f"))
 		MockPaint.rrect(self, Rect2(r.position + Vector2(14, 2) * s, Vector2(r.size.x - 28 * s, 4 * s)), 2 * s, Color(1, 1, 1, 0.45))
 		var fs := maxi(6, roundi(15 * s))
-		var txt := "ALLE EINSAMMELN"
+		var txt := L.t("ALLE EINSAMMELN")
 		var tw := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var base := r.get_center().y + (_font.get_ascent(fs) - _font.get_descent(fs)) * 0.5
 		draw_string(_font, Vector2(r.get_center().x - tw * 0.5 - 10 * s, base), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#4a2000"))

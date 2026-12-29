@@ -172,23 +172,23 @@ func set_mp_state(rows: Array, left: float, wave: int) -> void:
 func _update_title() -> void:
 	if _surv:
 		var secs := battle.elapsed if battle else 0.0
-		set_text("Schleim-Welt · Level 7", L.t("Überleben · %s") % SurvivalData.stage_name(secs))
+		set_text("Schleim-Welt · Level 7", L.f("Überleben · %s", SurvivalData.stage_name(secs)))
 		var nxt := SurvivalData.next_stage_in(secs)
-		set_text("Welle 3/7", L.t("%s · nächste Stufe %s") % [SurvivalData.time_text(secs), SurvivalData.time_text(nxt)] if nxt > 0.0 \
-			else L.t("%s · jede Minute ein Boss") % SurvivalData.time_text(secs))
+		set_text("Welle 3/7", L.f("%s · nächste Stufe %s", [SurvivalData.time_text(secs), SurvivalData.time_text(nxt)]) if nxt > 0.0 \
+			else L.f("%s · jede Minute ein Boss", SurvivalData.time_text(secs)))
 		_wave = int(SurvivalData.stage_progress(secs) * 1000.0)
 		_total = 1000
 		return
 	if _mp:
-		set_text("Schleim-Welt · Level 7", L.t("%s · Station %d") % [GameData.world_name(_level), _level])
+		set_text("Schleim-Welt · Level 7", L.f("%s · Station %d", [GameData.world_name(_level), _level]))
 	elif _run > 0:
-		set_text("Schleim-Welt · Level 7", L.t("Zeitlauf · %s") % L.t(TimeRun.stage_name(_run)))
-		set_text("Welle 3/7", L.t("%s · Welle %d/%d") % [TimeRun.time_text(battle.elapsed if battle else 0.0), _wave, _total])
+		set_text("Schleim-Welt · Level 7", L.f("Zeitlauf · %s", L.t(TimeRun.stage_name(_run))))
+		set_text("Welle 3/7", L.f("%s · Welle %d/%d", [TimeRun.time_text(battle.elapsed if battle else 0.0), _wave, _total]))
 		return
 	elif GameData.challenge > 0:
-		set_text("Schleim-Welt · Level 7", L.t("%s · Challenge %s") % [L.t(ChallengeData.planet_name(ChallengeData.planet_of(_level))), L.t(ChallengeData.NAMES[GameData.challenge])])
+		set_text("Schleim-Welt · Level 7", L.f("%s · Challenge %s", [L.t(ChallengeData.planet_name(ChallengeData.planet_of(_level))), L.t(ChallengeData.NAMES[GameData.challenge])]))
 	else:
-		set_text("Schleim-Welt · Level 7", L.t("%s · Level %d") % [GameData.world_name(_level), _level])
+		set_text("Schleim-Welt · Level 7", L.f("%s · Level %d", [GameData.world_name(_level), _level]))
 	set_text("Welle 3/7", L.t("Welle %d/%d") % [_wave, _total])
 
 
@@ -197,7 +197,7 @@ func set_xp(_xp: int, _needed: int) -> void:
 
 
 func set_fence(hp: float, max_hp: float) -> void:
-	set_text("Schild 1.462 / 1.700", L.t("Schild %s / %s") % [MockScreen.num(mini(int(ceil(hp)), int(round(max_hp)))), MockScreen.num(int(round(max_hp)))])
+	set_text("Schild 1.462 / 1.700", L.f("Schild %s / %s", [MockScreen.num(mini(int(ceil(hp)), int(round(max_hp)))), MockScreen.num(int(round(max_hp)))]))
 
 
 func set_boosters(ids: Array[String]) -> void:
@@ -241,7 +241,7 @@ func set_next_wave(_text: String) -> void:
 
 ## dur: Sekunden, die der Hinweis steht (Ansagen im Modus Überleben länger)
 func show_banner(text: String, dur := 1.6) -> void:
-	_banner = text
+	_banner = L.t(text)
 	_banner_t = dur
 
 
@@ -364,6 +364,7 @@ func _update_rail() -> void:
 	var pts: Array[Vector3] = []
 	for c in corners:
 		var px := ((c as Vector2) * s + off - fr.position) / fr.size * vs
+		px.x = (c as Vector2).x / W * vs.x   # immer so breit wie das Schlachtfeld, das über den Bildschirmrand reicht
 		pts.append(battle.to_local(cam.project_position(px, depth)))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -427,7 +428,7 @@ static func _dec(v: float) -> String:
 	var r := roundf(v * 10.0) / 10.0
 	if absf(r - roundf(r)) < 0.05:
 		return str(int(roundf(r)))
-	return ("%.1f" % r).replace(".", ",")
+	return L.dec("%.1f" % r)
 
 
 ## Zeichnet alles, was sich bewegt oder Werte zeigt
@@ -578,7 +579,7 @@ class HudLayer:
 			if out:
 				var ly := y + 3.0
 				_left_text(name, Vector2(47, ly), name_w, 9, tc)
-				_left_text("RAUS · %s" % MpData.time_text(float(e["secs"])), Vector2(47, ly + 11), name_w, 7, "rgba(255, 208, 214, %.2f)" % a, "Nunito", 800)
+				_left_text(L.f("RAUS · %s", MpData.time_text(float(e["secs"]))), Vector2(47, ly + 11), name_w, 7, "rgba(255, 208, 214, %.2f)" % a, "Nunito", 800)
 			else:
 				_left_text(name, Vector2(47, y + 8), name_w, 9, tc)
 			y += 29.0
@@ -632,7 +633,7 @@ class HudLayer:
 		var font := MockFonts.font("Fredoka", 700)
 		if pl.core_ready():
 			# „TIPPEN!“ mitten im Kern (darüber läge es auf der Plasma-Anzeige)
-			var t2 := "TIPPEN!"
+			var t2 := L.t("TIPPEN!")
 			var f2 := roundi(_s(9.5))
 			var w2 := font.get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, f2).x
 			var pill := Rect2(c + Vector2(-w2 * 0.5 - _s(4), -_s(7.5)), Vector2(w2 + _s(8), _s(15)))
@@ -741,7 +742,7 @@ class HudLayer:
 		if e.skills and e.skills.banner_t > 0.0:
 			var font := MockFonts.font("Fredoka", 700)
 			var fs := roundi(_s(12.5))
-			var txt := e.skills.banner
+			var txt := L.t(e.skills.banner)
 			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			var pop := clampf((1.6 - e.skills.banner_t) / 0.15, 0.0, 1.0)
 			var a := clampf(e.skills.banner_t / 0.3, 0.0, 1.0)
@@ -767,6 +768,10 @@ class HudLayer:
 		var fr := hud.world_frame if hud.world_frame.size != Vector2.ZERO else Rect2(Vector2.ZERO, hud.size)
 		return cam.unproject_position(p3) / vs * fr.size + fr.position - hud.off
 
+	## So weit muss etwas mit halber Breite half um x zur Seite rücken, damit es ganz auf dem Bildschirm liegt
+	func _inside(x: float, half: float) -> float:
+		return clampf(x, half - hud.off.x, hud.size.x - half - hud.off.x) - x
+
 	## Ring, Stufe, Magazin und „TIPPEN!“ an jedem Helden
 	func _draw_heroes(b: Battle) -> void:
 		var cam := b.camera
@@ -781,6 +786,8 @@ class HudLayer:
 			var feet := _screen(cam, h.global_position)
 			# Ring unter den Füßen: lädt sich mit der Superfähigkeit auf (Heldenfarbe), voll golden und blinkend
 			_charge_ring(feet + Vector2(0, -_s(2)), h, col)
+			# sehr lange Handys: Abzeichen und Magazin der äußeren Helden bleiben im Bild
+			feet.x += _inside(feet.x, _s(46))
 			# Stufe (Abzeichen aus dem Mockup) links unten am Helden
 			var badge := _tex("badge")
 			var bc := feet + _p(Vector2(-22, 10))
@@ -813,7 +820,7 @@ class HudLayer:
 				draw_style_box(sf, Rect2(inner.position, Vector2(maxf(_s(10), inner.size.x * ratio), inner.size.y)))
 			var mt := L.t("%d / %d") % [have, n]
 			if h.waiting_for_ammo:
-				mt = "Kein Plasma"
+				mt = L.t("Kein Plasma")
 			var mfs := roundi(_s(10))
 			var mw := font.get_string_size(mt, HORIZONTAL_ALIGNMENT_LEFT, -1, mfs).x
 			draw_string(font, pill.get_center() + Vector2(-mw * 0.5, _s(3.5)), mt, HORIZONTAL_ALIGNMENT_LEFT, -1, mfs, Color.WHITE)
@@ -825,6 +832,7 @@ class HudLayer:
 				if tp:
 					var ir2: Array = hud._live_info["tippen"]["img_rect"]
 					var ts := _p(Vector2(ir2[2], ir2[3]))
+					head.x += _inside(head.x, ts.x * 0.5 + _s(3))
 					# nicht auf den Schild-Balken legen: dann knapp darüber (nur Brücke dahinter)
 					var shield := _p(Vector2(8, 532))   # Schild-Balken im Mockup: links 8, oben 532, 132 × 16
 					var sr := Rect2(shield, _p(Vector2(132, 16))).grow(_s(2))
@@ -832,10 +840,10 @@ class HudLayer:
 					if pr.intersects(sr):
 						head.y = sr.position.y - _s(4)
 					draw_texture_rect(tp, Rect2(head - Vector2(ts.x * 0.5, ts.y) + Vector2(0, bob), ts), false)
-				var t3 := "TIPPEN!"
+				var t3 := L.t("TIPPEN!")
 				var f3 := roundi(_s(12))
 				var w3 := font.get_string_size(t3, HORIZONTAL_ALIGNMENT_LEFT, -1, f3).x
-				draw_string(font, head + Vector2(-w3 * 0.5, -_s(7) + bob), t3, HORIZONTAL_ALIGNMENT_LEFT, -1, f3, Color("5a2400"))
+				draw_string(font, head + Vector2(-w3 * 0.5, -_s(12.5) + bob), t3, HORIZONTAL_ALIGNMENT_LEFT, -1, f3, Color("5a2400"))
 
 	## Ladering der Superfähigkeit wie im Mockup (Ellipse 28 × 11 Punkte): dunkle Spur, Bogen ab rechts im
 	## Uhrzeigersinn; ohne Superfähigkeit nur die Spur
@@ -876,7 +884,7 @@ class HudLayer:
 			var crit: bool = f["crit"]
 			var fs := roundi(_s(19.0 if crit else 13.0))
 			var a := clampf(1.7 - t * 2.0, 0.0, 1.0)
-			var txt: String = f["text"]
+			var txt := L.t(f["text"])
 			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			var pos := p + Vector2(-tw * 0.5, 0)
 			draw_string_outline(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, roundi(_s(4)), Color(0.35, 0.1, 0.0, a) if crit else Color(0.05, 0.03, 0.15, a))

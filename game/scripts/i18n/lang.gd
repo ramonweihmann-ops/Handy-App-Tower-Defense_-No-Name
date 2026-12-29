@@ -19,7 +19,7 @@ const LANGS := [
 const SOURCE := "de"
 ## Fertig übersetzte und geprüfte Sprachen: nur diese wählt das Spiel von selbst nach der Sprache des Handys. Sprachen
 ## mit Übersetzungsdatei, die hier fehlen, gibt es zum Ausprobieren im Fenster „Sprache“ (Vorschau, docs/SPRACHEN.md).
-const READY := ["de"]
+const READY := ["de", "en"]   # Englisch vom Nutzer freigegeben am 28.12.2026
 const FALLBACK := "en"
 const CFG := "user://sprache.cfg"
 
@@ -28,6 +28,8 @@ static var lang := ""
 ## Prüfbilder und Tests: Sprache fest vorgeben (Startschalter --sprache=en), nichts speichern
 static var forced := ""
 static var _tr: GameTranslation
+## Prüfung auf fehlende Übersetzungen: schreibt beim Beenden alle angefragten Texte in diese Datei
+static var _log_path := ""
 ## Gerade im Fenster „Sprache“ umgeschaltet: das Menü zeigt nach dem Neuaufbau einmal eine Meldung
 static var just_changed := false
 
@@ -39,6 +41,8 @@ static func setup() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--sprache="):
 			forced = a.get_slice("=", 1)
+		elif a.begins_with("--sprachlog="):
+			_log_path = a.get_slice("=", 1)
 	var want := forced
 	if want == "" and OS.has_feature("editor"):
 		want = SOURCE   # Tests und Prüfbilder (Editor-Programm) laufen deutsch, außer mit --sprache=…
@@ -53,9 +57,8 @@ static func setup() -> void:
 
 ## Sprache des Handys auf eine unserer Sprachen abbilden (pt → pt_BR, unbekannte → Englisch), ohne Rücksicht darauf,
 ## ob es sie schon gibt (Fenster „Sprache“: Unterzeile „Sprache des Handys“)
-static func phone_lang() -> String:
-	var loc := OS.get_locale()            # z. B. „de_DE“, „pt_BR“, „en_US“
-	var base := OS.get_locale_language()  # z. B. „de“
+static func phone_lang(loc := OS.get_locale()) -> String:   # z. B. „de_DE“, „pt_BR“, „en_US“
+	var base := loc.replace("-", "_").get_slice("_", 0).to_lower()   # z. B. „de“
 	if has(loc):
 		return loc
 	if base == "pt":
@@ -67,8 +70,8 @@ static func phone_lang() -> String:
 
 ## Sprache beim ersten Start: die des Handys, wenn sie fertig ist (READY), sonst Englisch, solange auch das nicht
 ## fertig ist, Deutsch. Sprachen in der Vorschau wählt man nur von Hand.
-static func device_lang() -> String:
-	var want := phone_lang()
+static func device_lang(loc := OS.get_locale()) -> String:
+	var want := phone_lang(loc)
 	if usable(want) and want in READY:
 		return want
 	return FALLBACK if usable(FALLBACK) and FALLBACK in READY else SOURCE
@@ -129,6 +132,7 @@ static func _apply(code: String) -> void:
 		_tr.table = _load(code)
 		_tr.fallback = _load(FALLBACK) if code != FALLBACK else {}
 		_tr.build()
+		_tr.log_all = _log_path != ""
 		TranslationServer.add_translation(_tr)
 	TranslationServer.set_locale(code)
 
@@ -137,6 +141,11 @@ static func _apply(code: String) -> void:
 ## sonst stürzt das Spiel beim Schließen ab (gefunden am 21.12.2026 mit --sprache=en).
 static func close() -> void:
 	if _tr:
+		if _tr.log_all:
+			var file := FileAccess.open(_log_path, FileAccess.WRITE)
+			file.store_string(JSON.stringify(_tr.log_seen, " "))
+			file = FileAccess.open(_log_path + ".breite", FileAccess.WRITE)
+			file.store_string(JSON.stringify(_fit_log, " "))
 		TranslationServer.remove_translation(_tr)
 		_tr = null
 
@@ -156,6 +165,61 @@ static func t(s: String) -> String:
 	return _tr.lookup(s)
 
 
-## Vorlage übersetzen und füllen: L.f("Welle %d/%d", [3, 7])
+## Zahlen nach Landessitte: [Komma, Tausender-Trenner, Prozentzeichen]; was fehlt, steht wie im Deutschen
+const NUMBERS := {"en": [".", ",", "%"], "fr": [",", "\u00a0", "\u00a0%"], "pl": [",", "\u00a0", "%"], "tr": [",", ".", "%"],
+	"it": [",", ".", "%"], "pt_BR": [",", ".", "%"], "nl": [",", ".", "%"]}
+
+
+## Trennzeichen der Sprache: 0 = Dezimalkomma, 1 = Tausender
+static func sep(k: int) -> String:
+	return (NUMBERS.get(lang, [",", ".", " %"]) as Array)[k]
+
+
+## „1.5“ (aus dem Rechner) → „1,5“ in den Sprachen mit Dezimalkomma
+static func dec(s: String) -> String:
+	return s.replace(".", sep(0))
+
+
+## Zahl mit Prozentzeichen: „30 %“, englisch „30%“, türkisch „%30“
+static func percent(s: String) -> String:
+	return "%" + s if lang == "tr" else s + sep(2)
+
+
+## Nur mit --sprachlog: übersetzter Text, der im Mockup kleiner gezeichnet werden muss oder trotzdem übersteht.
+## {Text: [Breite im Verhältnis zum Platz, Schriftgröße im Verhältnis zum Deutschen]}
+static var _fit_log := {}
+
+
+static func note_fit(s: String, wide: float, small: float) -> void:
+	if _tr and _tr.log_all and (wide > 1.02 or small < 0.82):
+		_fit_log[s] = [snappedf(wide, 0.01), snappedf(small, 0.01)]
+
+
+## Großschreibung nach den Regeln der Sprache (türkisch: i → İ, ı → I)
+static func upper(s: String) -> String:
+	if lang == "tr":
+		s = s.replace("i", "İ").replace("ı", "I")
+	return s.to_upper()
+
+
+## Vorsilbe der Welt („Frost-“) mit einem Namen verbinden. Die Übersetzung nennt mit „{}“ den Platz des Namens:
+## „Frost {}“, „{} de givre“.
+static func join_name(prefix: String, name: String) -> String:
+	var p := t(prefix)
+	name = upper(name.left(1)) + name.substr(1)
+	return p.replace("{}", name) if p.contains("{}") else p + name
+
+
+## Vorlage übersetzen und füllen: L.f("%s · Welle %d", [Name, 3]). Eingesetzte Texte (Namen von Welten, Monstern,
+## Truhen …) werden mit übersetzt.
 static func f(template: String, args: Variant) -> String:
-	return t(template) % args
+	if _tr == null:
+		return template % args
+	if args is String:
+		args = t(args)
+	elif args is Array:
+		args = (args as Array).map(func(a: Variant) -> Variant: return t(a) if a is String else a)
+	var out := t(template) % args
+	if _tr.log_all:
+		_tr.log_seen[out] = "="   # fertig zusammengesetzt, keine Lücke
+	return out

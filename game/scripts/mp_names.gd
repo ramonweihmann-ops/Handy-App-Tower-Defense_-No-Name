@@ -26,6 +26,9 @@ static var ADJ: Array = RULES["eigenschaften"]
 static var NOUN_M: Array = RULES["hauptwoerter_m"]
 static var NOUN_F: Array = RULES["hauptwoerter_w"]
 static var NOUN_N: Array = RULES["hauptwoerter_s"]
+## Zufallsnamen außerhalb des Deutschen („Swift Comet 27“): englische Wörter für alle anderen Sprachen
+static var ADJ_EN: Array = RULES["eigenschaften_en"]
+static var NOUN_EN: Array = RULES["hauptwoerter_en"]
 ## Zahlen, die in Zufallsnamen nie vorkommen (Anspielungen)
 static var SKIP_NUMBERS: Array = RULES["zahlen_nie"]
 
@@ -57,7 +60,7 @@ static func check(name: String) -> String:
 	var n := clean(name)
 	if n.length() < MIN_LEN or n.length() > MAX_LEN:
 		return MSG_LENGTH
-	var allowed := RegEx.create_from_string("^[A-Za-zÀ-ÖØ-öø-ÿ0-9 \\-]+$")
+	var allowed := RegEx.create_from_string("^[A-Za-zÀ-ÖØ-öø-ÿĄĆĘŁŃŚŹŻąćęłńśźżĞİŞğış0-9 \\-]+$")
 	if allowed.search(n) == null:
 		return MSG_CHARS
 	if n.begins_with("-") or n.ends_with("-") or "--" in n or "- " in n or " -" in n:
@@ -122,7 +125,8 @@ static func _bad_in(s: String, list: Array, mode: String) -> bool:
 static func _plain(s: String) -> String:
 	var map := {"ä": "a", "ö": "o", "ü": "u", "ß": "ss", "à": "a", "á": "a", "â": "a", "ã": "a", "å": "a",
 		"æ": "ae", "ç": "c", "è": "e", "é": "e", "ê": "e", "ë": "e", "ì": "i", "í": "i", "î": "i", "ï": "i",
-		"ñ": "n", "ò": "o", "ó": "o", "ô": "o", "õ": "o", "ø": "o", "ù": "u", "ú": "u", "û": "u", "ý": "y", "ÿ": "y"}
+		"ñ": "n", "ò": "o", "ó": "o", "ô": "o", "õ": "o", "ø": "o", "ù": "u", "ú": "u", "û": "u", "ý": "y", "ÿ": "y",
+		"ą": "a", "ć": "c", "ę": "e", "ł": "l", "ń": "n", "ś": "s", "ź": "z", "ż": "z", "ğ": "g", "ı": "i", "ş": "s", "\u0307": ""}   # polnisch, türkisch (İ klein = i + Punkt)
 	var out := ""
 	for c in s:
 		out += str(map.get(c, c))
@@ -157,10 +161,13 @@ static func random_name(rng: RandomNumberGenerator = null) -> String:
 		var nouns: Array = [NOUN_M, NOUN_F, NOUN_N][g]
 		var adj: String = ADJ[rng.randi_range(0, ADJ.size() - 1)] + ["er", "e", "es"][g]
 		var noun: String = nouns[rng.randi_range(0, nouns.size() - 1)]
+		if L.lang != "de":
+			adj = ADJ_EN[rng.randi_range(0, ADJ_EN.size() - 1)]
+			noun = NOUN_EN[rng.randi_range(0, NOUN_EN.size() - 1)]
 		var num := rng.randi_range(2, 99)
 		while SKIP_NUMBERS.has(num):
 			num = rng.randi_range(2, 99)
-		var n := L.t("%s %s %d") % [adj, noun, num]
+		var n := "%s %s %d" % [adj, noun, num]
 		if n.length() <= MAX_LEN and check(n) == "":
 			return n
 	return L.t("Komet %d") % rng.randi_range(100, 999)

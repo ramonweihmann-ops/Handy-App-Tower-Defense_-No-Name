@@ -67,12 +67,15 @@ static func tries_text() -> String:
 
 
 func _paint_start(ci: CanvasItem) -> void:
-	var pic := Rect2(22, 72, 346, 170)
+	var pic := Rect2(22, 68, 346, 122)
 	cover(ci, tex("res://ui/event/zeitlauf.webp"), pic)
 	frame(ci, pic, 14, Color("#7c5fe6"), 2)
-	label(ci, "Fünf Strecken, zehn Wellen, keine Pause.", Rect2(22, 250, 346, 24), 15, SOFT, "center", "Nunito", 700)
-	_bar(ci, 282)
-	var y := 334.0
+	label(ci, "Die schnellste Gesamtzeit gewinnt!", Rect2(22, 196, 346, 26), 18, YELLOW, "center")
+	para(ci, "Jede Strecke spielst du einzeln. Deine besten Zeiten werden zusammengezählt.", Rect2(30, 222, 330, 40), 13.5, SOFT, "center")
+	_bar(ci, 268)
+	label(ci, "PLATZ", Rect2(26, 316, 60, 18), 11.5, FAINT, "left", "Nunito", 900)
+	label(ci, "GESAMTZEIT", Rect2(238, 316, 120, 18), 11.5, FAINT, "right", "Nunito", 900)
+	var y := 337.0
 	var rows := _rows
 	if int(_place["rank"]) == 0:   # noch keine Zeit: die Besten und darunter die eigene, leere Zeile
 		rows = _rows.slice(0, 4) + [{}, {"rank": 0, "name": "DU", "hero": Save.squad()[0], "secs": 0.0, "me": true}]
@@ -84,7 +87,7 @@ func _paint_start(ci: CanvasItem) -> void:
 			continue
 		_row(ci, e, y)
 		y += 55.0
-	label(ci, _goal_text(), Rect2(22, 652, 346, 22), 14, GOOD, "center", "Nunito", 800)
+	label(ci, goal_text(int(_place["top"])), Rect2(22, 652, 346, 22), 14, GOOD, "center", "Nunito", 800)
 	var on := TimeRun.running(_now())
 	btn(ci, Rect2(22, 684, 346, 60), "STARTEN" if on else "BEENDET", "green" if on else "grey", func() -> void:
 		if TimeRun.running(_now()):
@@ -103,15 +106,17 @@ func _row(ci: CanvasItem, e: Dictionary, y: float) -> void:
 	disc(ci, Vector2(90, y + 25), 21.0, Color.WHITE)
 	MpPaint.avatar(ci, Vector2(90, y + 25) * s, 38.0 * s, str(e["hero"]), Color.WHITE, 0.0)
 	label(ci, e["name"], Rect2(120, y + 4, 160, 24), 16, TEXT, "left", "Nunito", 800)
-	label(ci, TimeRun.top_text(TimeRun.top_of(rank, int(_place["count"]))) if rank > 0 else L.t("Noch keine Zeit"),
-		Rect2(120, y + 26, 160, 18), 12.5, FAINT, "left", "Nunito", 700)
+	var done := int(e.get("done", 0))
+	label(ci, L.t("Alle 5 Strecken geschafft") if done == 5 else (L.t("%d von 5 Strecken geschafft") % done if rank > 0 else L.t("Noch keine Zeit")),
+		Rect2(120, y + 26, 172, 18), 12.5, FAINT, "left", "Nunito", 700)
 	label(ci, TimeRun.time_text(float(e["secs"])) if rank > 0 else "–:––", Rect2(284, y, 74, 50), 17, TIME, "right")
 
 
-## „Beste 5 %: 60 Edelsteine und Abzeichen“: das nächste Ziel über dem eigenen Bereich
-func _goal_text() -> String:
-	var r := TimeRun.reward(TimeRun.goal(int(_place["top"])))
-	return L.t("%s: %d Edelsteine und Abzeichen" if r["badge"] else "%s: %d Edelsteine und mehr") % [TimeRun.top_text(int(r["top"])), int(r["items"][0]["amount"])]
+## „Nächstes Ziel: Beste 5 %, 60 Edelsteine + Abzeichen“; wer schon ganz oben ist, liest stattdessen, was ihn erwartet
+static func goal_text(top: int) -> String:
+	var r := TimeRun.reward(TimeRun.goal(top))
+	var what := "%s, %d Edelsteine + Abzeichen" if r["badge"] else "%s, %d Edelsteine und mehr"
+	return L.t("Dein Stand: " if top == 1 else "Nächstes Ziel: ") + L.f(what, [TimeRun.top_text(int(r["top"])), int(r["items"][0]["amount"])])
 
 
 func _paint_stages(ci: CanvasItem) -> void:
@@ -123,18 +128,20 @@ func _paint_stages(ci: CanvasItem) -> void:
 		box(ci, r, 16, Color("#241a5e"))
 		frame(ci, r, 16, LINE, 1.5)
 		image(ci, tex("res://ui/planets/icon_%s.webp" % Battlefields.for_level(TimeRun.level_of(stage))), Rect2(30, r.position.y + 11, 72, 72))
-		label(ci, TimeRun.stage_name(stage), Rect2(112, r.position.y + 10, 150, 26), 18, TEXT, "left")
-		label(ci, L.t("Boss: %s") % L.t(TimeRun.boss_name(stage)), Rect2(112, r.position.y + 36, 150, 18), 12.5, FAINT, "left", "Nunito", 700)
+		label(ci, TimeRun.stage_name(stage), Rect2(112, r.position.y + 6, 150, 24), 18, TEXT, "left")
+		label(ci, L.f("Boss: %s", L.t(TimeRun.boss_name(stage))), Rect2(112, r.position.y + 29, 156, 17), 12.5, FAINT, "left", "Nunito", 700)
+		label(ci, "Dauer: etwa 5 Minuten", Rect2(112, r.position.y + 45, 160, 17), 12.5, FAINT, "left", "Nunito", 700)
 		var has := best.has(str(stage))
-		label(ci, L.t("Bestzeit %s") % TimeRun.time_text(float(best[str(stage)])) if has else L.t("Noch keine Zeit"),
-			Rect2(112, r.position.y + 60, 150, 22), 15, TIME if has else FAINT, "left", "Nunito", 800)
+		label(ci, L.f("Deine Bestzeit %s", TimeRun.time_text(float(best[str(stage)]))) if has else L.f("Offen, zählt %s", TimeRun.time_text(TimeRun.LIMIT)),
+			Rect2(112, r.position.y + 65, 160, 22), 14.5, TIME if has else FAINT, "left", "Nunito", 800)
 		btn(ci, Rect2(270, r.position.y + 24, 88, 46), "LOS", "green" if Save.run_tries_left() > 0 else "grey", _go.bind(stage), 19)
 	var y := 126.0 + TimeRun.STAGES.size() * 102.0
 	var sum := Rect2(22, y + 2, 346, 48)
 	box(ci, sum, 13, Color("#120a33"))
-	label(ci, "Gesamtzeit", Rect2(34, sum.position.y, 160, 48), 16, TEXT, "left", "Nunito", 800)
+	label(ci, "Gesamtzeit", Rect2(34, sum.position.y + 4, 160, 22), 16, TEXT, "left", "Nunito", 800)
+	label(ci, L.t("%d von 5 Strecken geschafft") % best.size(), Rect2(34, sum.position.y + 26, 180, 17), 12.5, FAINT, "left", "Nunito", 700)
 	label(ci, TimeRun.time_text(TimeRun.total(best)) if not best.is_empty() else "–:––", Rect2(216, sum.position.y, 140, 48), 20, TIME, "right")
-	para(ci, L.t("Je Strecke zählt deine beste Zeit. Eine offene Strecke zählt %s.") % TimeRun.time_text(TimeRun.LIMIT), Rect2(30, y + 62, 330, 40), 13.5, SOFT, "center")
+	para(ci, "Jede Strecke spielst du einzeln. Je kleiner deine Gesamtzeit, desto besser dein Platz.", Rect2(30, y + 62, 330, 40), 13.5, SOFT, "center")
 
 
 func _go(stage: int) -> void:

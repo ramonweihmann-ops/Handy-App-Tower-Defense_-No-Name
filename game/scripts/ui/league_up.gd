@@ -52,6 +52,7 @@ static func _back(x: float) -> float:
 
 
 func _line(font: Font, text: String, y: float, px: float, col: Color, shadow := Color(0.1, 0.05, 0.25)) -> void:
+	text = L.t(text)
 	var fs := int(round(px))
 	draw_string(font, Vector2(0, y + px * 0.08), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, Color(shadow, col.a))
 	draw_string(font, Vector2(0, y), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, col)

@@ -10,6 +10,9 @@ var fallback := {}
 ## Vorlagen nur mit Zahlen-Platzhaltern (%d, %.1f, %02d), nach ihrer Zahlen-Form: „Welle # / #“ → [Übersetzung]
 var _num := {}
 var _cache := {}
+## Nur mit --sprachlog=<Datei>: alles, was beim Übersetzen angefragt wurde (deutsch → Ergebnis), für tools/i18n_luecken.py
+var log_all := false
+var log_seen := {}
 static var _re_num: RegEx
 static var _re_ph: RegEx
 
@@ -37,10 +40,39 @@ func lookup(s: String) -> String:
 	if _cache.has(s):
 		return _cache[s]
 	var out := _find(s)
+	if RULES.has(locale):
+		if _re_for != locale:
+			_re_for = locale
+			_re_rules = (RULES[locale] as Array).map(func(r: Array) -> Array: return [RegEx.create_from_string(r[0]), r[1]])
+		out = _local_numbers(out)
+	if log_all:
+		log_seen[s] = out
 	if _cache.size() > 4000:
 		_cache.clear()
 	_cache[s] = out
 	return out
+
+
+## Preise, Mengen und Prozente stehen im Code deutsch („1,99 €“, „1.200“, „4,5“, „50 %“). Hier je Sprache, was anders ist:
+## englisch „€1.99“, „1,200“, „4.5“, „50%“; französisch und polnisch „1 200“; türkisch „%50“. Spanisch wie deutsch.
+const NBSP := "\u00a0"
+const RULES := {
+	"en": [["(\\d+),(\\d\\d) €", "€$1.$2"], ["(\\d) %", "$1%"], ["(\\d),(\\d{1,2})(?!\\d)", "$1.$2"],
+		["(?<![\\d.])(\\d{1,3})\\.(\\d{3})(?![\\d.])", "$1,$2"]],
+	"fr": [["(\\d) %", "$1" + NBSP + "%"], ["(?<![\\d.])(\\d{1,3})\\.(\\d{3})(?![\\d.])", "$1" + NBSP + "$2"]],
+	"pl": [["(\\d) %", "$1%"], ["(?<![\\d.])(\\d{1,3})\\.(\\d{3})(?![\\d.])", "$1" + NBSP + "$2"]],
+	"it": [["(\\d) %", "$1%"]], "pt_BR": [["(\\d) %", "$1%"]], "nl": [["(\\d) %", "$1%"]],
+	"tr": [["(?<![\\d.,%])(\\d[\\d.,]*) %", "%$1"]],
+}
+static var _re_rules := []
+static var _re_for := ""
+
+
+static func _local_numbers(s: String) -> String:
+	for r in _re_rules:
+		if s.contains("€") or s.contains("%") or s.contains(",") or s.contains("."):
+			s = (r[0] as RegEx).sub(s, r[1], true)
+	return s
 
 
 func _find(s: String) -> String:

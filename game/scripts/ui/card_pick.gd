@@ -193,7 +193,7 @@ func face(c: Dictionary) -> Dictionary:
 			f["champ"] = id
 			f["image"] = "res://ui/heroes2d/%s.png" % id
 			var extra := "Verstärkung: +30 % Schaden, Team +6 %. " if GameData.is_reinforcer(id) else ""
-			f["text"] = L.t("%s mit %s: %s %s+10 Munition.") % [d["role"], d["weapon"], d["blurb"], extra]
+			f["text"] = L.f("%s mit %s: %s %s+10 Munition.", [d["role"], d["weapon"], d["blurb"], extra])
 		"hero":
 			var hid := key.get_slice(":", 0)
 			var mod := key.get_slice(":", 1)
@@ -205,7 +205,7 @@ func face(c: Dictionary) -> Dictionary:
 			f["short"] = SHORT.get(mod, f["title"]) if mod != "special" else SPECIAL_SHORT.get(fam, f["title"])
 			if mod == "ult":
 				var ult: Array = Hero.ULTS[fam]
-				f["text"] = L.t("%s Danach %s antippen.") % [ult[1], first] if f["stars"] == 0 else L.t("%s wird stärker, länger und schneller wieder bereit.") % ult[0]
+				f["text"] = L.f("%s Danach %s antippen.", [ult[1], first]) if f["stars"] == 0 else L.f("%s wird stärker, länger und schneller wieder bereit.", ult[0])
 		"station":
 			f["cat"] = "schild"
 		"symbiosis":
@@ -219,7 +219,7 @@ func face(c: Dictionary) -> Dictionary:
 			if pair.size() == 2:
 				var na := GameData.short_name(GameData.HEROES[pair[0]]) if pair[0] != "margot" else "Margot"
 				var nb := GameData.short_name(GameData.HEROES[pair[1]]) if pair[1] != "margot" else "Margot"
-				f["pair_names"] = L.t("%s + %s") % [na, nb]
+				f["pair_names"] = L.f("%s + %s", [na, nb])
 				if f["image"] == "":
 					f["pair_images"] = [KARTEN_DIR + "%s_special.webp" % GameData.HEROES[pair[0]]["family"],
 						KARTEN_DIR + "%s_special.webp" % GameData.HEROES[pair[1]]["family"]]
@@ -329,7 +329,7 @@ func _draw_tile(i: int) -> void:
 		_text_center(_font("Nunito", 800, 9, 0.04), "NEU IM TEAM", inner.get_center().x, inner.position.y + 109, 9, GREEN)
 	elif f.has("pair_names"):
 		# beide Namen ganz zeigen: lieber etwas kleiner als abgeschnitten
-		var pn := str(f["pair_names"]).to_upper()
+		var pn := L.upper(L.t(str(f["pair_names"])))
 		var psz := 9.0
 		while psz > 7.0 and _font("Nunito", 800, psz, 0.04).get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(psz)).x / s > inner.size.x - 8:
 			psz -= 0.5
@@ -383,21 +383,21 @@ func _draw_panel(c: Dictionary) -> void:
 	# Titel einzeilig (wird bei langen Namen kleiner), darunter Stufen und bei Heldenkarten die Champion-Zeile
 	var tw := inner_w - 128 - 10
 	var size_pt := 18.0 if f["cat"] == "symbiose" else 21.0
-	while size_pt > 15 and _font("Fredoka", 700, size_pt).get_string_size(str(f["title"]), HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(size_pt)).x > tw * s:
+	while size_pt > 15 and _font("Fredoka", 700, size_pt).get_string_size(L.t(str(f["title"])), HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(size_pt)).x > tw * s:
 		size_pt -= 0.5
 	_text_left(_font("Fredoka", 700, size_pt), str(f["title"]), x, o.y + 36 + (21.0 - size_pt) * 0.5, size_pt, TEXT, 1.1)
 	var row_y := o.y + 64.0
 	if f["cat"] == "symbiose":
 		# einmalige Karte: Plakette „EINMALIG“ statt Stufen
 		var ef := _font("Nunito", 800, 11)
-		var ew := ef.get_string_size("EINMALIG", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(11)).x / s + 16
+		var ew := ef.get_string_size(L.t("EINMALIG"), HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(11)).x / s + 16
 		var er := Rect2(x, row_y, ew, 18)
 		_round_border(er, 8, 1.5, col)
 		_text_center(ef, "EINMALIG", er.get_center().x, row_y + 1.5, 11, col)
 	elif f["new"]:
 		# „NEU IM TEAM“ und die Stufe, mit der der Champion dazukommt
 		var nf := _font("Nunito", 800, 11)
-		var nw := nf.get_string_size("NEU IM TEAM", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(11)).x / s + 16
+		var nw := nf.get_string_size(L.t("NEU IM TEAM"), HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(11)).x / s + 16
 		var nr := Rect2(x, row_y, nw, 18)
 		_round_border(nr, 8, 1.5, GREEN)
 		_text_center(nf, "NEU IM TEAM", nr.get_center().x, row_y + 1.5, 11, GREEN)
@@ -549,6 +549,7 @@ func _dots(f: Dictionary, at: Vector2, centered: bool) -> float:
 
 
 func _effect_text(txt: String, box: Rect2, extra := "") -> void:
+	txt = L.t(txt)
 	var size_pt := 13.5
 	var lines: Array = []
 	var gold: Array = []
@@ -570,6 +571,7 @@ func _effect_text(txt: String, box: Rect2, extra := "") -> void:
 
 
 func _lines(font: Font, txt: String, width: float, size_pt: float) -> Array:
+	txt = L.t(txt)
 	var out: Array = []
 	var line := ""
 	for w in txt.split(" ", false):
@@ -585,6 +587,7 @@ func _lines(font: Font, txt: String, width: float, size_pt: float) -> Array:
 
 
 func _ellipsis(font: Font, txt: String, width: float, size_pt := 13.0) -> String:
+	txt = L.t(txt)
 	var fs := _fs(size_pt)
 	if font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= width * s:
 		return txt
@@ -596,6 +599,7 @@ func _ellipsis(font: Font, txt: String, width: float, size_pt := 13.0) -> String
 
 ## Text, dessen Zeilenkasten (wie im Mockup, CSS „top“) bei top beginnt; gibt das rechte Ende zurück
 func _text_left(font: Font, txt: String, x: float, top: float, size_pt: float, col: Color, lh := 0.0) -> float:
+	txt = L.t(txt)
 	var fs := _fs(size_pt)
 	var asc := font.get_ascent(fs)
 	var h := font.get_height(fs)
@@ -606,12 +610,14 @@ func _text_left(font: Font, txt: String, x: float, top: float, size_pt: float, c
 
 
 func _text_center(font: Font, txt: String, cx: float, top: float, size_pt: float, col: Color) -> void:
+	txt = L.t(txt)
 	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(size_pt)).x / s
 	_text_left(font, txt, cx - w * 0.5, top, size_pt, col)
 
 
 ## Breite von Symbol + Leerraum + Wort (Mockup-Punkte)
 func _symbol_label_width(label: String, font: Font, size_pt: float) -> float:
+	label = L.t(label)
 	return size_pt * 0.95 + size_pt * 0.3 + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(size_pt)).x / s
 
 

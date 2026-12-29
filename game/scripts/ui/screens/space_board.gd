@@ -108,7 +108,7 @@ static func next_text(comets: int) -> String:
 	if lg + 1 >= SpaceData.LEAGUES.size():
 		return "Höchste Liga erreicht"
 	var n: Dictionary = SpaceData.LEAGUES[lg + 1]
-	return L.t("Noch %s bis %s") % [MockScreen.num(int(n["from"]) - comets), L.t(n["name"])]
+	return L.f("Noch %s bis %s", [MockScreen.num(int(n["from"]) - comets), L.t(n["name"])])
 
 
 # --- Start --------------------------------------------------------------------------------------
@@ -123,7 +123,7 @@ func _paint_start(ci: CanvasItem) -> void:
 	frame(ci, r, 16, LINE, 2)
 	image(ci, tex("res://ui/liga/liga_%s.webp" % lg["id"]), Rect2(34, 566, 60, 60))
 	label(ci, lg["name"], Rect2(106, 561, 180, 26), 19, TEXT, "left")
-	label(ci, L.t("%s Kometen") % MockScreen.num(comets), Rect2(106, 587, 180, 20), 14, "rgb(203, 194, 240)", "left", "Nunito", 700)
+	label(ci, L.f("%s Kometen", MockScreen.num(comets)), Rect2(106, 587, 180, 20), 14, "rgb(203, 194, 240)", "left", "Nunito", 700)
 	label(ci, SpaceLeague.left_text(Save._now()), Rect2(106, 608, 200, 20), 14, YELLOW, "left", "Nunito", 800)
 	label(ci, "Liga", Rect2(286, 556, 68, 80), 15, "rgb(127, 244, 255)", "right")
 	_hits.append([r, func() -> void: view = "liga"])
@@ -134,7 +134,7 @@ func _paint_start(ci: CanvasItem) -> void:
 func _runs_text() -> String:
 	var free := Save.space_free_left()
 	if free > 0:
-		return L.t("Heute noch %d %s") % [free, L.t("freier Lauf") if free == 1 else L.t("freie Läufe")]
+		return L.f("Heute noch %d %s", [free, L.t("freier Lauf") if free == 1 else L.t("freie Läufe")])
 	return L.t("Freie Läufe für heute verbraucht. Ein Lauf kostet %d Kampfzellen.") % MetaData.CELL_COST
 
 
@@ -211,13 +211,13 @@ func _stake(ci: CanvasItem, id: String, r: Rect2) -> void:
 static func stake_text(id: String, comets: int) -> String:
 	var lg: String = L.t(SpaceData.LEAGUES[SpaceData.league(comets)]["name"])
 	if not SpaceLeague.counts(id, comets):
-		return L.t("%s zählt in %s nicht mehr.\nHier kannst du üben, ohne Kometen zu verlieren.") % [L.t(SpaceData.TIER[id]["name"]), lg]
+		return L.f("%s zählt in %s nicht mehr.\nHier kannst du üben, ohne Kometen zu verlieren.", [L.t(SpaceData.TIER[id]["name"]), lg])
 	var loss := SpaceLeague.loss(comets)
 	if loss < 0:
 		return str(SpaceData.TIER[id]["text"])
 	if loss == 0:
-		return L.t("Sieg: %d Kometen.\nIn %s kostet eine Niederlage nichts.") % [int(SpaceData.TIER[id]["win"]), lg]
-	return L.t("Mehr, stärkere und zähere Monster.\nSieg: %d Kometen. Niederlage in %s: −%d.") % [int(SpaceData.TIER[id]["win"]), lg, loss]
+		return L.f("Sieg: %d Kometen.\nIn %s kostet eine Niederlage nichts.", [int(SpaceData.TIER[id]["win"]), lg])
+	return L.f("Mehr, stärkere und zähere Monster.\nSieg: %d Kometen. Niederlage in %s: −%d.", [int(SpaceData.TIER[id]["win"]), lg, loss])
 
 
 ## Kopf im Kreis, gesperrt grau
@@ -271,7 +271,7 @@ func _paint_league(ci: CanvasItem) -> void:
 	var lg: Dictionary = SpaceData.LEAGUES[at]
 	image(ci, tex("res://ui/liga/liga_%s.webp" % lg["id"]), Rect2(22, 78, 96, 96))
 	label(ci, lg["name"], Rect2(132, 80, 236, 32), 25, TEXT, "left")
-	label(ci, L.t("%s Kometen") % MockScreen.num(comets), Rect2(132, 111, 236, 20), 14.5, SOFT, "left", "Nunito", 700)
+	label(ci, L.f("%s Kometen", MockScreen.num(comets)), Rect2(132, 111, 236, 20), 14.5, SOFT, "left", "Nunito", 700)
 	box(ci, Rect2(132, 135, 236, 13), 6.5, Color("#120a33"))
 	var p := 1.0
 	if at + 1 < SpaceData.LEAGUES.size():
@@ -340,7 +340,7 @@ func _paint_leagues(ci: CanvasItem, mine: String) -> void:
 		var y := r.position.y
 		image(ci, tex("res://ui/liga/liga_%s.webp" % l["id"]), Rect2(32, y + 4, 40, 40))
 		label(ci, l["name"], Rect2(84, y + 3, 110, 24), 16, TEXT, "left")
-		label(ci, (L.t("ab %s") % MockScreen.num(int(l["from"])) if int(l["from"]) > 0 else L.t("Start")) + " · " + L.t(l["need"]), Rect2(84, y + 25, 150, 18), 12.5, "rgb(203, 194, 240)", "left", "Nunito", 700)
+		label(ci, (L.f("ab %s", MockScreen.num(int(l["from"]))) if int(l["from"]) > 0 else L.t("Start")) + " · " + L.t(l["need"]), Rect2(84, y + 25, 150, 18), 12.5, "rgb(203, 194, 240)", "left", "Nunito", 700)
 		var cost := SpaceLeague.loss(int(l["from"]))
 		label(ci, "Niederlage", Rect2(238, y + 4, 120, 18), 12.5, "rgb(203, 194, 240)", "right", "Nunito", 700)
 		label(ci, "bringt etwas" if cost < 0 else ("kostet nichts" if cost == 0 else L.t("−%d Kometen") % cost), Rect2(228, y + 22, 130, 21), 14,

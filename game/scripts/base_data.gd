@@ -126,22 +126,22 @@ static func value_text(id: String, level: int) -> String:
 	if d["kind"] == "prod":
 		match str(d["item"]):
 			"gems":
-				return L.t("%s / Tag") % _num(v * 24.0)
+				return L.f("%s / Tag", _num(v * 24.0))
 			"stars":
-				return L.t("1 alle %s Std.") % _num(1.0 / maxf(0.001, v))
+				return L.f("1 alle %s Std.", _num(1.0 / maxf(0.001, v)))
 			"energy":
-				return L.t("1 alle %s Std.") % _num(1.0 / maxf(0.001, v)) if v < 1.0 else L.t("%s / Std.") % _num(v)
-		return L.t("%s / Std.") % _num(v)
+				return L.f("1 alle %s Std.", _num(1.0 / maxf(0.001, v))) if v < 1.0 else L.f("%s / Std.", _num(v))
+		return L.f("%s / Std.", _num(v))
 	if str(d["bonus"]) in ["pass_bonus", "start_ammo", "energy_max", "cap"]:
 		return "+%d" % roundi(v)
-	return L.t("+%s %%") % _num(v * 100.0)
+	return L.f("+%s %%", _num(v * 100.0))
 
 
 static func _num(v: float) -> String:
 	var r := roundf(v * 10.0) / 10.0
 	if absf(r - roundf(r)) < 0.05:
 		return str(int(roundf(r)))
-	return ("%.1f" % r).replace(".", ",")
+	return L.dec("%.1f" % r)
 
 
 # --- Texte für das Gebäudefenster (Mockup „Basislager · Gebäude“ / „Bauplatz“) ----------------
@@ -211,7 +211,7 @@ static func row_value(id: String, level: int) -> String:
 		return _num(v)
 	if str(d["bonus"]) in ["pass_bonus", "start_ammo", "energy_max", "cap"]:
 		return "+%d" % roundi(v) if level > 0 else "0"
-	return L.t("+%s %%") % _num(v * 100.0) if level > 0 else "0 %"
+	return L.f("+%s %%", _num(v * 100.0)) if level > 0 else "0 %"
 
 
 static func store_hours(id: String) -> float:

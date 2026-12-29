@@ -96,7 +96,7 @@ func _paint_start(ci: CanvasItem) -> void:
 	var chip_icon := "" if free > 0 else CELL_ICON
 	btn(ci, Rect2(16, 640, 358, 72), "START", "green", _start, 30,
 		func(c: CanvasItem, cr: Rect2) -> float: return chip(c, cr, chip_txt, chip_icon, "rgb(18, 58, 10)"))
-	var note := L.t("Heute noch %d %s, danach %d Kampfzellen je Lauf") % [free, "freier Lauf" if free == 1 else "freie Läufe", MetaData.CELL_COST] \
+	var note := L.f("Heute noch %d %s, danach %d Kampfzellen je Lauf", [free, "freier Lauf" if free == 1 else "freie Läufe", MetaData.CELL_COST]) \
 		if free > 0 else L.t("Freie Läufe für heute verbraucht. Ein Lauf kostet %d Kampfzellen.") % MetaData.CELL_COST
 	label(ci, note, Rect2(16, 724, 358, 20), 12, MUTED, "center", "Nunito", 800)
 	label(ci, "Alle 3 Minuten stärker. Wie lange hält deine Station?", Rect2(16, 752, 358, 20), 12, MUTED, "center", "Nunito", 800)
@@ -137,11 +137,11 @@ func _shop_row(ci: CanvasItem, it: Dictionary, y: float) -> void:
 		image(ci, tex(SHOP_ICON[id]), Rect2(34, y + 23, 52, 52))
 	label(ci, str(it["name"]), Rect2(104, y + 10, 172, 24), 16, TEXT, "left")
 	if lvl > 0:
-		label(ci, "Jetzt: " + SurvivalData.effect_text(id, lvl), Rect2(104, y + 34, 172, 18), 11, MUTED, "left", "Nunito", 800)
+		label(ci, L.t("Jetzt: ") + SurvivalData.effect_text(id, lvl), Rect2(104, y + 34, 172, 18), 11, MUTED, "left", "Nunito", 800)
 	else:
 		label(ci, "Noch nicht gebaut", Rect2(104, y + 34, 172, 18), 11, MUTED, "left", "Nunito", 800)
 	if lvl < mx:
-		label(ci, "Als Nächstes: " + SurvivalData.effect_text(id, lvl + 1), Rect2(104, y + 51, 172, 18), 11, SHARD, "left", "Nunito", 800)
+		label(ci, L.t("Als Nächstes: ") + SurvivalData.effect_text(id, lvl + 1), Rect2(104, y + 51, 172, 18), 11, SHARD, "left", "Nunito", 800)
 	else:
 		label(ci, "Fertig ausgebaut", Rect2(104, y + 51, 172, 18), 11, GREEN, "left", "Nunito", 800)
 	# Stufen
@@ -165,9 +165,9 @@ func _shop_row(ci: CanvasItem, it: Dictionary, y: float) -> void:
 func _buy(id: String, price: int) -> void:
 	if Save.survival_buy(id):
 		Sfx.play("levelup")
-		_flash = L.t("%s: Stufe %d") % [SurvivalData.item(id)["name"], Save.survival_shop_level(id)]
+		_flash = L.f("%s: Stufe %d", [SurvivalData.item(id)["name"], Save.survival_shop_level(id)])
 	else:
-		_flash = L.t("Dafür fehlen noch %s Sternensplitter. Die gibt es für jeden Lauf.") % MockScreen.num(price - Save.survival_shards())
+		_flash = L.f("Dafür fehlen noch %s Sternensplitter. Die gibt es für jeden Lauf.", MockScreen.num(price - Save.survival_shards()))
 	_flash_t = 2.5
 
 
@@ -181,7 +181,7 @@ func _paint_ranks(ci: CanvasItem) -> void:
 	var rows: Array = Save.survival_week_board(now) if list == "woche" else Save.survival_best_board()
 	var s := Save.surv()
 	var played := int(s["week"]) == SurvivalData.week(now) and int(s["week_games"]) > 0
-	var head := L.t("Deine Gruppe: %d mit ähnlicher Kampfkraft · %s") % [SurvivalData.GROUP, SurvivalData.week_left_text(now)] \
+	var head := L.f("Deine Gruppe: %d mit ähnlicher Kampfkraft · %s", [SurvivalData.GROUP, SurvivalData.week_left_text(now)]) \
 		if list == "woche" else "Die besten Zeiten aller Kommandanten"
 	label(ci, head, Rect2(16, 120, 358, 20), 12, MUTED, "center", "Nunito", 800)
 	var y := 148.0
@@ -226,7 +226,7 @@ func _paint_ranks(ci: CanvasItem) -> void:
 			if int(rw[1]) > 0:
 				parts.append("%d Heldenkarten" % rw[1])
 			parts.append("%d Sternensplitter" % rw[2])
-			txt = L.t("Am Montag für Platz %d: %s") % [rank, ", ".join(PackedStringArray(parts))]
+			txt = L.f("Am Montag für Platz %d: %s", [rank, ", ".join(PackedStringArray(parts))])
 		else:
 			txt = "Am Montag gibt es eine Belohnung nach deinem Platz – für Platz 1 sogar 60 Edelsteine."
 	else:

@@ -73,6 +73,16 @@ func _play_and_win() -> void:
 	main._on_level_won()
 
 
+## Großen Spielen-Knopf der Startseite antippen (nur, solange kein Fenster offen ist)
+func _home_play(m: MainMenu) -> void:
+	if not m._boards.is_empty():
+		return
+	for b in m._mock.buttons():
+		if str(b.info["href"]) == "#kampf" and float(b.info["rect"][1]) < 740.0:
+			m._mock.button_pressed.emit(b.info)
+			return
+
+
 func _run() -> bool:
 	var m: MainMenu = main.menu
 	match _step:
@@ -87,9 +97,20 @@ func _run() -> bool:
 			_expect("tour:start")
 			tut.tour_next()
 		2:
-			_expect("play1")
-			_check(Save.energy() >= MetaData.ENERGY_COST, "energie-geschenk")
-			m.play_selected()
+			if _count == 0:
+				_expect("play1")
+				_check(Save.energy() >= MetaData.ENERGY_COST, "energie-geschenk")
+			# SPIELEN öffnet erst die Auswahl; dort zeigt die Führung noch einmal auf den gelben Knopf
+			_home_play(m)
+			_again = not tut._key.begins_with("go1") and _count < 30
+			_count += 1
+			if _again:
+				return false
+			_expect("go1")
+			var modes := m._boards[-1] as ModesBoard
+			_check(modes != null and modes.picked == "kampagne", "kampagne-vorausgewählt")
+			modes.go()
+			_check(m._boards.is_empty(), "auswahl-zu")
 		3:
 			_expect("pick")
 			main._on_hero_picked(Save.squad()[0])

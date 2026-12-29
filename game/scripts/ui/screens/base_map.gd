@@ -307,7 +307,7 @@ func _draw_popups(m: float) -> void:
 		var a := clampf(1.0 - maxf(0.0, t - 0.6) / 0.5, 0.0, 1.0)
 		var c := _to_screen(pp["pos"]) + Vector2(0, -34.0 * m * ease(minf(1.0, t / 0.9), 0.4))
 		var fs := maxi(8, roundi(18 * m))
-		var txt := str(pp["text"])
+		var txt := L.t(str(pp["text"]))
 		var tw := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var icon := _icon(str(pp["item"]))
 		var iw := 20.0 * m if icon else 0.0
@@ -340,6 +340,7 @@ func _vignette(c: Vector2, sz: Vector2) -> void:
 
 ## Stufen-Schild „St. 2“ (oben links an p): Verlauf #6a5ad8 → #43349e, weißer Rand, Schatten 0 2px
 func _plaque(p: Vector2, txt: String, m: float) -> void:
+	txt = L.t(txt)
 	var fs := maxi(6, roundi(11 * m))
 	var w := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 14 * m + 3 * m
 	var h := 11 * 1.2 * m + 2 * m + 3 * m
@@ -374,17 +375,18 @@ func _build_button(c: Vector2, m: float) -> void:
 	MockPaint.rrect(self, r, 16 * m, Color("#ffe27a"), Color("#f0a81f"))
 	MockPaint.rrect(self, Rect2(r.position + Vector2(10, 1.5) * m, Vector2(64, 3) * m), 1.5 * m, Color(1, 1, 1, 0.45))
 	var fs := maxi(6, roundi(14 * m))
-	var tw := _font.get_string_size("BAUEN", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var tw := _font.get_string_size(L.t("BAUEN"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var total := 15 * m + 4 * m + tw
 	var x := c.x - total * 0.5
 	if _hammer_tex:
 		draw_texture_rect(_hammer_tex, Rect2(Vector2(x - 3 * m, c.y - 10.5 * m), Vector2(21, 21) * m), false)
 	var base := c.y + (_font.get_ascent(fs) - _font.get_descent(fs)) * 0.5
-	draw_string(_font, Vector2(x + 19 * m, base), "BAUEN", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#4a2000"))
+	draw_string(_font, Vector2(x + 19 * m, base), L.t("BAUEN"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#4a2000"))
 
 
 ## Schloss mit Bedingung darunter (Mitte des Blocks c), Schrift 10 Punkte mit Schatten
 func _lock(c: Vector2, txt: String, m: float) -> void:
+	txt = L.t(txt)
 	var f2 := MockFonts.font("Nunito", 800)
 	var fs := maxi(6, roundi(10 * m))
 	var top := c.y - 18 * m

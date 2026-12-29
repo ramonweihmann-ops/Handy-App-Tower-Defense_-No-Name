@@ -129,11 +129,10 @@ var _world_container: SubViewportContainer
 ## Gemaltes Schlachtfeld hinter dem Kampf; _field_fill füllt Ränder bei anderem Seitenverhältnis
 var _field_bg: TextureRect
 var _field_fill: TextureRect
-var _field_top: Control   # Streifen über dem Schlachtfeld (Kamera-Aussparung): oberer Bildrand gespiegelt
-var _field_frame := Rect2()
-var _field_sides: Control   # schmale Streifen links/rechts vom Schlachtfeld: Bildrand gespiegelt fortgesetzt
-## So viele Mockup-Punkte vom Rand werden in den Streifen gespiegelt (wie MockView.FillBands.EDGE)
-const SIDE_EDGE := 8.0
+## So viele Mockup-Punkte vom oberen Bildrand dürfen aus dem Bildschirm laufen (Brücke beginnt bei 147, Wellenbalken endet bei 75)
+const FIELD_CUT := 70.0
+## Auf dieser Mockup-Höhe (Helden hinter der Mauer) deckt sich das Kampfbild genau mit der Anzeige
+const FIELD_HOLD := 600.0
 var _menu_shot_t := 0
 ## Testkarte (nur Entwickler, Spielmodi): {"level", "wave", "heroes", "god"}; leer = normaler Kampf
 var test_run := {}
@@ -272,17 +271,23 @@ func _warm_up() -> void:
 	]
 	screen.set_progress(steps[0][0], steps[0][1])
 	await _frames(20)
+	# Alles, was gleich gezeigt wird, hinterlässt je Materialart ein Muster (BattleWarm.keep)
+	get_tree().node_added.connect(BattleWarm.keep)
 	battle.setup(1, ammo)
+	# Schlachtfeld wie im Kampf: Ohne es stimmen Himmel, Kamera und Licht nicht, und die Grafik würde für einen
+	# Zustand vorbereitet, den es im Spiel nicht gibt
+	_set_field(Battlefields.for_level(1))
 	screen.set_progress(steps[1][0], steps[1][1])
 	for id in GameData.HERO_IDS:
 		battle.add_hero(id)
 		await _frames(4)
 	screen.set_progress(steps[2][0], steps[2][1])
 	var targets: Array[Enemy] = []
-	var x := -3.5
 	for kind in GameData.ENEMIES.keys():
-		targets.append(battle.spawn_enemy(kind, Vector3(x, 0, -8.0)))
-		x += 1.0
+		var foe := battle.spawn_enemy(kind, BattleWarm.foe_spot(battle, targets.size()))
+		foe.max_hp = 1e12   # hält die Probeschüsse aus: Niemand stirbt, nichts wird gezählt
+		foe.hp = foe.max_hp
+		targets.append(foe)
 		await _frames(4)
 	await _frames(15)
 	screen.set_progress(steps[3][0], steps[3][1])
@@ -292,16 +297,23 @@ func _warm_up() -> void:
 		battle.fire_bullet(from, targets[1], 0.0, false, type, 0, 34.0, 0.75)
 		battle.fire_rocket(from, targets[2], 0.0, false, type, 2.0)
 		battle.fire_chain(from, targets[1], 0.0, false, type, 2)
-		await _frames(6)
+		await _show_frames(4)
 	BarkFx.prewarm(battle, Vector3(0, 0.3, -6.0))   # Bellen in allen Farben (Wut, Eis, Feuer, Blitz)
 	Fx.flash(battle, Vector3(0, 1, -6), Color(1.0, 0.3, 0.9), 3.0, 0.4)
 	Fx.burst(battle, Vector3(0, 1, -6), Color(0.4, 1.0, 0.5), 12, 4.0, 0.1)
-	await _frames(40)
+	for step in BattleWarm.effect_steps(battle, targets):
+		step.call()
+		await _show_frames(3)
+	for i in battle.heroes.size():
+		BattleWarm.hero_shot(battle, battle.heroes[i], targets, -2.4 + 1.2 * (i % 5))
+		await _show_frames(2)
+	await _show_frames(20)
 	screen.set_progress(steps[4][0], steps[4][1])
 	plasma.active = true
-	await _frames(40)
+	await _frames(20)
 	screen.set_progress(1.0, "Bereit!")
 	await _frames(25)
+	get_tree().node_added.disconnect(BattleWarm.keep)
 	plasma.reset()
 	Sfx.muted = false
 	Sfx.start_music()
@@ -311,6 +323,17 @@ func _warm_up() -> void:
 
 func _frames(n: int) -> void:
 	for i in n:
+		await get_tree().process_frame
+
+
+## n Spielbilder zeigen, ohne dass Effekte dabei verloren gehen: Auf dem Handy dauert ein Bild beim ersten Zeichnen
+## eines Effekts oft länger als der Effekt selbst. Liefe die Zeit weiter, wären kurze Effekte vorbei, bevor sie zu sehen
+## waren. Deshalb steht sie jedes zweite Bild still; das lange Bild davor zählt so nicht mit.
+func _show_frames(n: int) -> void:
+	for i in n:
+		Engine.time_scale = 0.0001
+		await get_tree().process_frame
+		Engine.time_scale = 1.0
 		await get_tree().process_frame
 
 
@@ -354,6 +377,10 @@ func _parse_args() -> void:
 			var pp: Node = load("res://tests/perf_probe.gd").new()
 			pp.set("main", self)
 			add_child.call_deferred(pp)
+		elif arg == "--vorbereitencheck":
+			var vc: Node = load("res://tests/warm_check.gd").new()
+			vc.set("main", self)
+			add_child.call_deferred(vc)
 		elif arg == "--eventcheck":
 			var ec: Node = load("res://tests/event_check.gd").new()
 			ec.set("main", self)
@@ -703,11 +730,6 @@ func _build_layout() -> void:
 	_field_fill.modulate = Color(0.45, 0.42, 0.6)
 	_field_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world_holder.add_child(_field_fill)
-	_field_top = Control.new()
-	_field_top.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_field_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_field_top.draw.connect(_draw_field_top)
-	world_holder.add_child(_field_top)
 	_field_bg = TextureRect.new()
 	_field_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_field_bg.stretch_mode = TextureRect.STRETCH_SCALE
@@ -719,11 +741,6 @@ func _build_layout() -> void:
 	container.set_anchors_preset(Control.PRESET_FULL_RECT)
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world_holder.add_child(container)
-	_field_sides = Control.new()
-	_field_sides.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_field_sides.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_field_sides.draw.connect(_draw_field_sides)
-	world_holder.add_child(_field_sides)
 	world_holder.resized.connect(_fit_world)
 	var viewport := SubViewport.new()
 	viewport.transparent_bg = true
@@ -782,9 +799,9 @@ func _build_layout() -> void:
 	battle.survival_stage.connect(func(st: int, warning: bool) -> void:
 		var name := "Endphase" if st > SurvivalData.LAST_STAGE else L.t("Stufe %d") % st
 		if warning:
-			hud.show_banner("In 10 Sekunden: %s!" % name, 3.0)
+			hud.show_banner(L.f("In 10 Sekunden: %s!", name), 3.0)
 		elif st > 1:
-			hud.show_banner("Endphase! Jede Minute ein Boss" if st > SurvivalData.LAST_STAGE else name + "!", 2.5)
+			hud.show_banner("Endphase! Jede Minute ein Boss" if st > SurvivalData.LAST_STAGE else L.t(name) + "!", 2.5)
 			Sfx.play("levelup", 0.0))
 	battle.second_wind_used.connect(func() -> void:
 		hud.show_banner("Zweiter Atem!")
@@ -830,20 +847,16 @@ func _build_layout() -> void:
 	hud.tempo_pressed.connect(_toggle_tempo)
 
 
-## Hält das Spiel als Hochformat-Spalte in der Mitte, auch im breiten Fenster.
 ## Kampfbild auf den Rahmen der Anzeige legen (390 × 844, wie die Mockups): Bei gemaltem Schlachtfeld
 ## deckt das 3D-Bild genau das gemalte Bild ab, damit die Gegner auf der gemalten Brücke laufen.
+## Der Rahmen füllt den ganzen Bildschirm, auch hinter der Selfie-Kamera: Planeten laufen einfach über den Rand,
+## nichts wird gespiegelt oder angesetzt (Vorgabe 23.12.2026, Meldung 28.12.2026). Die Anzeige bleibt unter der Kamera.
 func _fit_world() -> void:
 	if _world_container == null or _world_holder == null:
 		return
 	var hs := _world_holder.size
 	var on := battle != null and battle.field != ""
-	# wie MockView._layout: Kamera-Aussparung oben freihalten, darunter mittig
-	var top := MockView.safe_top
-	var avail := Vector2(hs.x, maxf(1.0, hs.y - top))
-	var sc := minf(avail.x / MockView.W, avail.y / MockView.H)
-	var frame := Rect2(Vector2((hs.x - MockView.W * sc) * 0.5, top + (avail.y - MockView.H * sc) * 0.5),
-		Vector2(MockView.W, MockView.H) * sc)
+	var frame := field_frame(hs, MockView.safe_top)
 	if not on:
 		frame = Rect2(Vector2.ZERO, hs)
 	_world_container.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -853,80 +866,23 @@ func _fit_world() -> void:
 	_field_bg.size = frame.size
 	_field_bg.visible = on
 	_field_fill.visible = on
-	_field_frame = frame
-	_field_top.visible = on
-	_field_top.queue_redraw()
-	_field_sides.visible = on
-	_field_sides.queue_redraw()
 	if hud:
 		hud.world_frame = frame
 
 
-## Über dem Schlachtfeld (Kamera-Aussparung) den oberen Bildrand gespiegelt fortsetzen: Kante an Kante ohne Sprung,
-## statt das abgedunkelte Bild noch einmal dahinter zu zeigen (Meldung 23.11.2026)
-func _draw_field_top() -> void:
-	var tex := _field_bg.texture
-	if tex == null or _field_frame.position.y <= 0.5 or _field_frame.size.x <= 0.0:
-		return
-	var h := _field_frame.position.y + 1.0
-	var ts := tex.get_size()
-	var src_h := minf(h * ts.x / _field_frame.size.x, ts.y)
-	_field_top.draw_set_transform(Vector2(0, h), 0.0, Vector2(1, -1))
-	_field_top.draw_texture_rect_region(tex, Rect2(_field_frame.position.x, 0, _field_frame.size.x, h), Rect2(0, 0, ts.x, src_h))
-	_field_top.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# nach oben dunkler werden lassen, damit die Spiegelung nicht auffällt (wie Nachthimmel am Rand)
-	var x0 := _field_frame.position.x
-	var x1 := _field_frame.end.x
-	if _seamless_sides():
-		_draw_side_strips(_field_top, tex, 0.0, h, 0.0, src_h, true)
-		x0 = 0.0
-		x1 = _world_holder.size.x
-	var dark := Color(0.02, 0.02, 0.07, 0.85)
-	var clear := Color(0.02, 0.02, 0.07, 0.0)
-	_field_top.draw_polygon(PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, h), Vector2(x0, h)]),
-		PackedColorArray([dark, dark, clear, clear]))
-
-
-## Schmale Streifen neben dem Schlachtfeld (Handy mit Kamera-Aussparung: das Bild wird etwas schmaler als der
-## Bildschirm)? Dann den Bildrand fortsetzen statt der abgedunkelten Kopie – gleiche Grenze wie in den Menüs
-func _seamless_sides() -> bool:
-	var gap := maxf(_field_frame.position.x, _world_holder.size.x - _field_frame.end.x)
-	return _field_frame.size.x > 0.0 and gap > 0.5 and gap <= _world_holder.size.x * MockView.FillBands.SEAMLESS
-
-
-## Links und rechts vom Schlachtfeld: gemaltes Bild und 3D-Bild (Mauer, Boden) am Rand gespiegelt weiterführen.
-## Vorher stand dort die abgedunkelte, vergrößerte Kopie wie ein zweiter Hintergrund (Meldung 10.12.2026).
-func _draw_field_sides() -> void:
-	var tex := _field_bg.texture
-	if tex == null or not _seamless_sides():
-		return
-	var f := _field_frame
-	_draw_side_strips(_field_sides, tex, f.position.y, f.size.y, 0.0, tex.get_size().y, false)
-	var view := battle.get_viewport().get_texture() if battle else null
-	if view:
-		_draw_side_strips(_field_sides, view, f.position.y, f.size.y, 0.0, view.get_size().y, false)
-
-
-## Zeichnet die äußersten SIDE_EDGE Mockup-Punkte von tex gespiegelt in beide Randstreifen; bei breiteren Streifen
-## hin und her gespiegelt, damit nie ein Sprung entsteht. vflip: zusätzlich oben/unten gespiegelt (Band über dem Bild)
-func _draw_side_strips(ci: Control, tex: Texture2D, dst_y: float, dst_h: float, src_y: float, src_h: float, vflip: bool) -> void:
-	var f := _field_frame
-	var ts := tex.get_size()
-	var step := SIDE_EDGE * f.size.x / MockView.W
-	var tw := SIDE_EDGE * ts.x / MockView.W
-	for side in 2:
-		var gap := f.position.x if side == 0 else _world_holder.size.x - f.end.x
-		if gap <= 0.5:
-			continue
-		var src := Rect2(0.0 if side == 0 else ts.x - tw, src_y, tw, src_h)
-		for i in int(ceil(gap / step)):
-			var left := (f.position.x - (i + 1) * step) if side == 0 else (f.end.x + i * step)
-			var flip := i % 2 == 0
-			ci.draw_set_transform(Vector2(left + step if flip else left, dst_y + dst_h if vflip else dst_y), 0.0,
-				Vector2(-1.0 if flip else 1.0, -1.0 if vflip else 1.0))
-			# halber Bildpunkt Überlappung nach außen, damit zwischen den Stücken keine Fuge bleibt
-			ci.draw_texture_rect_region(tex, Rect2(0, 0, step + 0.5, dst_h), src)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+## Lage des Schlachtfelds auf einem Bildschirm der Größe hs mit top Bildpunkten Kamera-Aussparung
+static func field_frame(hs: Vector2, top: float) -> Rect2:
+	# Anzeige wie MockView._layout: unter der Kamera, mittig. Auf der Höhe der Helden liegen Bild und Anzeige aufeinander
+	var hud_h := maxf(1.0, hs.y - top)
+	var hud_sc := minf(hs.x / MockView.W, hud_h / MockView.H)
+	var feet := top + (hud_h - MockView.H * hud_sc) * 0.5 + FIELD_HOLD * hud_sc
+	# so groß, dass das Bild oben und unten bis zum Bildschirmrand reicht …
+	var sc := maxf(feet / FIELD_HOLD, (hs.y - feet) / (MockView.H - FIELD_HOLD))
+	# … und auch links und rechts; nur auf breiten Bildschirmen (Tablet, Fenster) steht daneben das abgedunkelte (_field_fill)
+	var wide := maxf(sc, hs.x / MockView.W)
+	if FIELD_HOLD - feet / wide <= FIELD_CUT:
+		sc = wide
+	return Rect2((hs.x - MockView.W * sc) * 0.5, feet - FIELD_HOLD * sc, MockView.W * sc, MockView.H * sc)
 
 
 func _set_field(id: String) -> void:
@@ -1004,7 +960,7 @@ func _use_booster(i: int) -> void:
 			ammo.add("normal", int(25 * power))
 	_booster_cd[i] = MetaData.booster_cd(id, lvl) * (1.0 - float(bonus.get("booster_cd", 0.0)))
 	Sfx.play("whoosh", 0.05)
-	hud.show_banner(String(MetaData.BOOSTERS[id]["title"]) + "!")
+	hud.show_banner(L.t(MetaData.BOOSTERS[id]["title"]) + "!")
 
 
 ## Antippen im Kampfbild: nächster Held mit bereiter Superfähigkeit löst sie aus.
@@ -1028,7 +984,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			best = h
 			best_d = dist
 	if best and best.activate_ult():
-		hud.show_banner(Hero.ULTS[best.family()][0] + "!")
+		hud.show_banner(L.t(Hero.ULTS[best.family()][0]) + "!")
 		get_viewport().set_input_as_handled()
 		return
 	_tap_focus(local)
@@ -1096,6 +1052,8 @@ func _process(delta: float) -> void:
 	# Das Menü liegt bildschirmfüllend darüber: den Rand darunter nicht zeichnen
 	_side_bg.visible = not menu.visible
 	_watch_performance(delta)
+	if state in ["hero_select", "battle", "cards"]:
+		BattleWarm.poll(battle)
 	# Kampfmusik nur im laufenden Kampf (auch Pause und Kartenwahl), sonst die ruhige Menümusik
 	Sfx.set_track("battle" if state in ["battle", "paused", "cards", "space"] else "menu")
 	if state == "battle":
@@ -1317,6 +1275,16 @@ func _process(delta: float) -> void:
 					menu.show_tab(parts[1])
 					if parts[2].get_slice_count(":") > 2:
 						show_planet(lv, func() -> void: pass)
+				elif parts.size() > 2 and parts[2].begins_with("modi:"):
+					# Auswahl „Spielmodi“ fürs Bild: modi:<Level>[:<Modus>], Modus wie in ModesBoard.picked (ändert den Spielstand)
+					var mp := parts[2].split(":")
+					Save.data["max_level"] = int(mp[1])
+					menu.selected_level = int(mp[1])
+					Save.data["won_levels"].append("N%d" % (int(mp[1]) - 1))
+					menu.show_tab(parts[1])
+					menu.open_board("Spielmodi.dc.html")
+					if mp.size() > 2:
+						(menu._boards[-1] as ModesBoard).pick(mp[2])
 				elif parts.size() > 2 and parts[2].begins_with("ueberleben"):
 					# Modus Überleben fürs Bild, z. B. --menushot=bild.png,kampf,ueberleben:werkstatt (start, werkstatt,
 					# rangliste, vorn, beste, ergebnis, kachel); setzt einen Beispielstand (ändert den Spielstand).
@@ -1826,6 +1794,7 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 	if wish != "" and Battlefields.FIELDS.has(wish):
 		field = wish
 	_set_field(field)
+	BattleWarm.prefetch_level(n, battle.coming_kinds())   # lädt, während die Heldenwahl offen ist
 	battle.hp_scale = 1.5 if hard else 1.0
 	if challenge > 0:
 		battle.hp_scale = ChallengeData.hp(ChallengeData.planet_of(n), challenge) * _challenge_hp_test
@@ -1878,11 +1847,11 @@ func _start(n: int, hard_mode: bool, multi: bool, found: MpMatch = null, surv :=
 		if survival:
 			hud.show_banner("Überleben · Halte durch!")
 		elif time_run > 0:
-			hud.show_banner(L.t("Zeitlauf · %s") % L.t(TimeRun.stage_name(time_run)))
+			hud.show_banner(L.f("Zeitlauf · %s", L.t(TimeRun.stage_name(time_run))))
 		elif challenge > 0:
-			hud.show_banner(L.t("Challenge · %s · %s") % [L.t(ChallengeData.planet_name(ChallengeData.planet_of(level))), L.t(ChallengeData.NAMES[challenge])])
+			hud.show_banner(L.f("Challenge · %s · %s", [L.t(ChallengeData.planet_name(ChallengeData.planet_of(level))), L.t(ChallengeData.NAMES[challenge])]))
 		else:
-			hud.show_banner("Multiplayer · Station %d" % level if mp else L.t("%d · %s") % [level, GameData.level_name(level)])
+			hud.show_banner("Multiplayer · Station %d" % level if mp else L.f("%d · %s", [level, GameData.level_name(level)]))
 			# Das Banner „Welle 1“ würde den Hinweis sofort überdecken: deshalb erst beim Start von Welle 1 zeigen
 			_tail_note = L.t("Rückenwind: Gegner %d %% schwächer") % int(round(Save.TAILWIND_STEP * tail * 100.0)) if tail > 0 else ""
 	hud.set_boosters(_boosters)
@@ -2229,7 +2198,7 @@ func _card_add_hero(id: String) -> Dictionary:
 	var d: Dictionary = GameData.HEROES[id]
 	return {
 		"key": "add:" + id, "kind": "add_hero", "target": "Neu im Team", "color": d["color"],
-		"title": d["name"], "desc": L.t("%s mit %s.\n%s\n%s\n+10 Munition") % [d["role"], d["weapon"], d["blurb"], GameData.hero_type_text(id)],
+		"title": d["name"], "desc": L.f("%s mit %s.\n%s\n%s\n+10 Munition", [d["role"], d["weapon"], d["blurb"], GameData.hero_type_text(id)]),
 		"stars": 0, "max": 1, "emblem": String(d["name"]).left(1), "hero_id": id,
 		"weight": 4.0 if battle.heroes.size() < 2 else 2.2,
 		"apply": _apply_add_hero.bind(id),
@@ -2277,9 +2246,9 @@ func _hero_cards(h: Hero) -> Array:
 	var sp: Array = special[h.family()]
 	stats.append(["special", sp[0], sp[1], sp[2]])
 	var ult: Array = Hero.ULTS[h.family()]
-	var ult_desc := L.t("SUPERFÄHIGKEIT: %s\nTippe danach auf %s, um sie auszulösen.") % [ult[1], GameData.short_name(d)]
+	var ult_desc := L.f("SUPERFÄHIGKEIT: %s\nTippe danach auf %s, um sie auszulösen.", [ult[1], GameData.short_name(d)])
 	if h.ult_level() > 0:
-		ult_desc = L.t("%s stärker, länger und schneller wieder bereit.") % ult[0]
+		ult_desc = L.f("%s stärker, länger und schneller wieder bereit.", ult[0])
 	if CardRules.has("meister"):
 		# Waffenfähigkeiten höchstens Stufe 3, die dritte Stufe macht sie zur Meisterfähigkeit
 		# (Zusatzzeile steht in der Karte unter „meister“, die Kartenwahl zeigt sie gold)
@@ -2316,7 +2285,7 @@ func _hero_cards(h: Hero) -> Array:
 func _apply_hero_mod(h: Hero, mod: String) -> void:
 	h.mods[mod] = int(h.mods[mod]) + 1
 	if mod == "ult" and h.mods[mod] == 1:
-		hud.show_banner("Tippe auf %s: %s!" % [GameData.short_name(h.data), Hero.ULTS[h.family()][0]])
+		hud.show_banner(L.f("Tippe auf %s: %s!", [GameData.short_name(h.data), Hero.ULTS[h.family()][0]]))
 
 
 ## Symbiose-Karten: zwei Champions im Team, beide mit ihrer Spezialfähigkeit (CardRules.SYMBIOSES)
@@ -2721,7 +2690,7 @@ func _finish_mp(out: bool) -> void:
 	# Modus-Helden (Pip, Nova): nach diesem Kampf frei? Dann sagen wir es gleich
 	for id in locked_before:
 		if Save.hero_unlocked(id):
-			menu.toast("%s ist jetzt im Team! Freigespielt im Mehrspieler." % GameData.HEROES[id]["name"])
+			menu.toast(L.f("%s ist jetzt im Team! Freigespielt im Mehrspieler.", GameData.HEROES[id]["name"]))
 
 	var rewards := _grant_mp_rewards(place)
 	rewards["delta"] = delta

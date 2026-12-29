@@ -139,7 +139,7 @@ func _ready() -> void:
 	if label == "":
 		label = NAMES.get(kind, "")
 		if kind == "hero":
-			label = "Heldenkarten · " + String(GameData.HEROES[item["hero"]]["name"])
+			label = L.t("Heldenkarten · ") + L.t(GameData.HEROES[item["hero"]]["name"])
 	set_text("Edelsteine", label)
 	fit_text("Edelsteine", 340.0)
 	set_text_color("Edelsteine", MockFonts.color(LABEL_COLOR.get(kind, "rgb(255, 247, 234)")))
@@ -301,7 +301,7 @@ class Layer:
 
 	## „ABGEHOLT!“: weiße Fredoka mit grüner Kante und dunklerer Unterkante (Mitte 195, Grundlinie 164,6)
 	func _banner_text(s: float) -> void:
-		var txt := "ABGEHOLT!"
+		var txt := L.t("ABGEHOLT!")
 		var fs := roundi(36.0 * s)
 		var font := MockFonts.font("Fredoka", 700)
 		var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -338,10 +338,12 @@ class Layer:
 	## [Text, Farbe, Abstand danach] – „Serie:“ weiß, „10 Tage“ gelb, der Rest weiß
 	static func chip_parts(txt: String) -> Array:
 		var white := Color8(250, 249, 252)
-		if txt.begins_with("Serie: ") and txt.contains(" · "):
-			var rest := txt.substr(7)
+		txt = L.t(txt)
+		var head := L.t("Serie: ")
+		if txt.begins_with(head) and txt.contains(" · "):
+			var rest := txt.substr(head.length())
 			var cut := rest.find(" · ")
-			return [["Serie:", white, 6.0], [rest.substr(0, cut), Color8(249, 223, 78), 0.0], [rest.substr(cut), white, 0.0]]
+			return [[head.strip_edges(), white, 6.0], [rest.substr(0, cut), Color8(249, 223, 78), 0.0], [rest.substr(cut), white, 0.0]]
 		return [[txt, white, 0.0]]
 
 	## Fortschritt der Heldenkarten: Name links, Balken rechts (Gruppe mittig), Text im Balken

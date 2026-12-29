@@ -227,8 +227,8 @@ func _window(ci: CanvasItem, p: int, t: int) -> void:
 	draw_chest(self, ci, p, t, done, Rect2(r.end.x - 98, r.position.y + 90, 86, 80))
 	_x(ci, Rect2(r.end.x - 53, r.position.y + 9, 44, 44))
 	var y := r.position.y + 186.0
-	label(ci, L.t("%s · %s") % [L.t(ChallengeData.planet_name(p)), L.t(str(ChallengeData.NAMES[t])).capitalize()], Rect2(28, y, 334, 28), 22)
-	label(ci, L.t("Am Ende wartet: %s") % L.t(ChallengeData.boss_name(p)), Rect2(28, y + 29, 334, 20), 14, "rgb(207, 200, 240)", "center", "Nunito", 700)
+	label(ci, L.f("%s · %s", [L.t(ChallengeData.planet_name(p)), L.t(str(ChallengeData.NAMES[t])).capitalize()]), Rect2(28, y, 334, 28), 22)
+	label(ci, L.f("Am Ende wartet: %s", L.t(ChallengeData.boss_name(p))), Rect2(28, y + 29, 334, 20), 14, "rgb(207, 200, 240)", "center", "Nunito", 700)
 	var facts := [[str(ChallengeData.WAVES[t]), "Wellen"], [["normal", "stark", "sehr stark"][t - 1], "Gegner"],
 		[["normal", "mehr davon", "in Wut"][t - 1], ["Boss", "Besondere Gegner", "Boss von Anfang an"][t - 1]]]
 	for i in 3:

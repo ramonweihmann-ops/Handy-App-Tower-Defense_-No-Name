@@ -125,11 +125,11 @@ func _fill_texts() -> void:
 	var last := n == total
 	var d: Dictionary = Battlefields.FIELDS[_id]
 	var first := (n - 1) * 10 + 1
-	set_text("PLANET 6 VON 15", L.t("PLANET %d VON %d%s") % [n, total, " · FINALE" if last else ""])
+	set_text("PLANET 6 VON 15", L.f("PLANET %d VON %d%s", [n, total, " · FINALE" if last else ""]))
 	set_text("Dschungelmond", str(d["name"]))
-	set_text("Level 51–60", L.t("Level %d–%d%s") % [first, first + 9, " · Finale" if last else ""])
+	set_text("Level 51–60", L.f("Level %d–%d%s", [first, first + 9, " · Finale" if last else ""]))
 	set_text_color("Level 51–60", _accent)
-	set_text("Urwald auf schwebenden Felsen. Hier lauern Gegner mit Ranken und Blüten.", _wrap(str(d.get("desc", "")), 318.0))
+	set_text("Urwald auf schwebenden Felsen. Hier lauern Gegner mit Ranken und Blüten.", _wrap(L.t(str(d.get("desc", ""))), 318.0))
 	var w0 := GameData.world_of(first)
 	set_text("Rankendickicht", str(GameData.WORLDS[w0]["name"]))
 	set_text("51–55", L.t("%d–%d") % [first, first + 4])

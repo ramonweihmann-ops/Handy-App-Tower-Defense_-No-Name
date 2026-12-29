@@ -358,9 +358,9 @@ func _on_update_available(info: Dictionary) -> void:
 	if updater and updater.store:
 		# Ausgabe für Google Play: aktualisiert wird im Play Store
 		var vname := str(info.get("name", ""))
-		_banner_label.text = L.t("Neue Version %sim Play Store%s") % [(vname + " ") if vname != "" else "", ("\n" + notes) if notes != "" else ""]
+		_banner_label.text = L.f("Neue Version %sim Play Store%s", [(vname + " ") if vname != "" else "", ("\n" + notes) if notes != "" else ""])
 		return
-	_banner_label.text = L.t("Neue Version verfügbar (Stand %s)%s") % [str(info.get("stamp", "")), ("\n" + notes) if notes != "" else ""]
+	_banner_label.text = L.f("Neue Version verfügbar (Stand %s)%s", [str(info.get("stamp", "")), ("\n" + notes) if notes != "" else ""])
 
 
 func _on_update_pressed() -> void:
@@ -818,20 +818,21 @@ func gift(id: String) -> bool:
 	var o := MetaData.test_offer(id)
 	var items := Save.gift_take(id)
 	Sfx.play("reward")
-	var later := L.t("Später im Play Store: %s") % str(o["price"])
+	var later := L.f("Später im Play Store: %s", str(o["price"]))
 	if o.has("term"):
-		later += " " + str(o["term"])
+		later += " " + L.t(str(o["term"]))
+	var price_line := later
 	if o.has("tempo_secs"):
-		later = "Im Kampf oben rechts aufs Tempo tippen, bis x3 dasteht. " + later
-	reward_success(items, L.t("%s · Testphase · geschenkt") % str(o["name"]), later)
+		later = L.t("Im Kampf oben rechts aufs Tempo tippen, bis x3 dasteht. ") + L.t(later)
+	reward_success(items, L.f("%s · Testphase · geschenkt", str(o["name"])), later)
 	if items.is_empty() and o.has("tempo_secs"):
-		info(str(o["name"]), L.t("Geschenkt in der Testphase! Tippe im Kampf oben rechts aufs Tempo, bis x3 dasteht.\n%s.") % later.trim_prefix("Im Kampf oben rechts aufs Tempo tippen, bis x3 dasteht. "), "gems")
+		info(str(o["name"]), L.f("Geschenkt in der Testphase! Tippe im Kampf oben rechts aufs Tempo, bis x3 dasteht.\n%s.", price_line), "gems")
 	elif items.is_empty():
 		match str(o.get("flag", "")):
 			"prime":
-				info("Prime-Karte", L.t("Geschenkt in der Testphase! Jeder Kampf bringt ab jetzt 50 %% mehr Gold und Heldenkarten, und du wählst aus vier statt drei Fähigkeitskarten.\n%s.") % later, "gems")
+				info("Prime-Karte", L.f("Geschenkt in der Testphase! Jeder Kampf bringt ab jetzt 50 %% mehr Gold und Heldenkarten, und du wählst aus vier statt drei Fähigkeitskarten.\n%s.", later), "gems")
 			"pass_premium":
-				info("Premium-Pass", L.t("Geschenkt in der Testphase! Die Premium-Spur ist offen: Jede Stufe gibt ab jetzt zusätzlich die Premium-Belohnung.\n%s.") % later, "gems")
+				info("Premium-Pass", L.f("Geschenkt in der Testphase! Die Premium-Spur ist offen: Jede Stufe gibt ab jetzt zusätzlich die Premium-Belohnung.\n%s.", later), "gems")
 	return true
 
 
@@ -922,7 +923,7 @@ func _tab_kampf() -> Control:
 	info.add_child(_wrap_left(GameData.level_name(selected_level), 21, UiKit.C_TEXT))
 	if GameData.is_boss_level(selected_level):
 		var boss_kind: String = GameData.world_kinds(selected_level)[3]
-		info.add_child(_wrap_left("Boss: %s" % GameData.enemy_name(boss_kind, selected_level), 19, Color(1.0, 0.55, 0.5)))
+		info.add_child(_wrap_left(L.f("Boss: %s", GameData.enemy_name(boss_kind, selected_level)), 19, Color(1.0, 0.55, 0.5)))
 	else:
 		info.add_child(_wrap_left("%d Wellen" % GameData.waves_in_level(selected_level), 19, UiKit.C_TEXT))
 	info.add_child(_segments())
@@ -1162,7 +1163,7 @@ func _booster_list(v: VBoxContainer) -> void:
 		h.add_child(ic)
 		var tv := VBoxContainer.new()
 		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var title := L.t("%s · Stufe %d") % [d["title"], lvl] if unlocked else String(d["title"])
+		var title := L.f("%s · Stufe %d", [d["title"], lvl]) if unlocked else String(d["title"])
 		tv.add_child(UiKit.label(title, 22, UiKit.C_GOLD if equipped else UiKit.C_TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 		tv.add_child(_wrap_left(String(d["desc"]).replace("%%", "%"), 17, UiKit.C_MUTED))
 		if unlocked:
@@ -1184,7 +1185,7 @@ func _booster_list(v: VBoxContainer) -> void:
 			btns.add_child(eq)
 			var up := _small_button("Max." if lvl >= MetaData.BOOSTER_MAX else L.t("%d Gold") % MetaData.booster_cost(lvl), func() -> void:
 				if Save.upgrade_booster(booster_id):
-					celebrate("up", L.t("%s: Stufe %d") % [d["title"], Save.booster_level(booster_id)])
+					celebrate("up", L.f("%s: Stufe %d", [d["title"], Save.booster_level(booster_id)]))
 				show_tab("sammlung")
 			, 150, false)
 			up.disabled = lvl >= MetaData.BOOSTER_MAX or Save.gold() < MetaData.booster_cost(lvl)
@@ -1221,7 +1222,7 @@ func _hero_card(id: String) -> Control:
 	var banner := PanelContainer.new()
 	banner.add_theme_stylebox_override("panel", UiKit.box(col.darkened(0.25) if unlocked else Color(0.25, 0.27, 0.36), 8))
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var nl := UiKit.label(String(d["name"]).to_upper(), 17, Color(1, 1, 1))
+	var nl := UiKit.label(L.upper(L.t(d["name"])), 17, Color(1, 1, 1))
 	nl.clip_text = true
 	banner.add_child(nl)
 	v.add_child(banner)
@@ -1274,7 +1275,7 @@ func _open_hero(id: String) -> void:
 	var d: Dictionary = GameData.HEROES[id]
 	var v := _modal_box(String(d["name"]))
 	var unlocked := Save.hero_unlocked(id)
-	v.add_child(UiKit.label("%s · %s" % [d["role"], d["weapon"]], 21, UiKit.C_MUTED))
+	v.add_child(UiKit.label(L.f("%s · %s", [d["role"], d["weapon"]]), 21, UiKit.C_MUTED))
 	var portrait := HeroPortrait.make(id, 260, not unlocked)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(portrait)
@@ -1283,12 +1284,12 @@ func _open_hero(id: String) -> void:
 	if not unlocked:
 		var price := int(MetaData.hero_price(id)[1])
 		if MetaData.is_shard_hero(id):
-			v.add_child(UiKit.wrap_label("Freischaltung: %s." % MetaData.hero_unlock_sentence(id), 20, UiKit.C_MUTED))
+			v.add_child(UiKit.wrap_label(L.f("Freischaltung: %s.", MetaData.hero_unlock_sentence(id)), 20, UiKit.C_MUTED))
 		else:
-			v.add_child(UiKit.wrap_label("Freischaltung: %s – oder sofort für %d Edelsteine." % [MetaData.hero_unlock_sentence(id), price], 20, UiKit.C_MUTED))
-		var buy := UiKit.button("Freischalten · %s %s" % [MetaData.dots(price) if MetaData.is_shard_hero(id) else str(price), MetaData.price_word(id)], func() -> void:
+			v.add_child(UiKit.wrap_label(L.f("Freischaltung: %s – oder sofort für %d Edelsteine.", [MetaData.hero_unlock_sentence(id), price]), 20, UiKit.C_MUTED))
+		var buy := UiKit.button(L.f("Freischalten · %s %s", [MetaData.dots(price) if MetaData.is_shard_hero(id) else str(price), MetaData.price_word(id)]), func() -> void:
 			if Save.unlock_now(id):
-				toast("%s ist jetzt im Team!" % d["name"])
+				toast(L.f("%s ist jetzt im Team!", d["name"]))
 			_close_modal()
 			show_tab("sammlung")
 		, 460)
@@ -1304,7 +1305,7 @@ func _open_hero(id: String) -> void:
 	stats.columns = 2
 	stats.add_theme_constant_override("h_separation", 30)
 	for row in [["Stufe", str(lvl)], ["Schaden", L.t("%d → %d") % [dmg_now, dmg_next] if lvl < MetaData.HERO_MAX_LEVEL else str(dmg_now)],
-			["Nachladezeit", L.t("%s s") % String.num(float(d["reload"]), 1).replace(".", ",")], ["Magazin", str(int(d["mag"]))],
+			["Nachladezeit", L.f("%s s", L.dec(String.num(float(d["reload"]), 1)))], ["Magazin", str(int(d["mag"]))],
 			["Karten", "%d/%d" % [Save.hero_cards(id), need]]]:
 		stats.add_child(UiKit.label(row[0], 21, UiKit.C_MUTED, HORIZONTAL_ALIGNMENT_LEFT))
 		stats.add_child(UiKit.label(row[1], 21, UiKit.C_TEXT, HORIZONTAL_ALIGNMENT_LEFT))
@@ -1314,7 +1315,7 @@ func _open_hero(id: String) -> void:
 	var up_text := "Höchste Stufe erreicht" if lvl >= MetaData.HERO_MAX_LEVEL else L.t("Aufwerten · %d Gold · %d Karten") % [MetaData.hero_gold_needed(lvl), need]
 	var up := UiKit.button(up_text, func() -> void:
 		if Save.level_hero(id):
-			celebrate("up", L.t("%s ist jetzt Stufe %d!") % [d["name"], Save.hero_level(id)], d["color"])
+			celebrate("up", L.f("%s ist jetzt Stufe %d!", [d["name"], Save.hero_level(id)]), d["color"])
 		_open_hero(id)
 		show_tab_keep_modal("sammlung")
 	, 460)
@@ -1361,14 +1362,14 @@ func _hero_row(id: String) -> Control:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 4)
 	h.add_child(info)
-	info.add_child(UiKit.label("%s · %s" % [d["name"], d["weapon"]], 24, UiKit.C_GOLD if unlocked else UiKit.C_MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	info.add_child(UiKit.label(L.f("%s · %s", [d["name"], d["weapon"]]), 24, UiKit.C_GOLD if unlocked else UiKit.C_MUTED, HORIZONTAL_ALIGNMENT_LEFT))
 	if not unlocked:
-		info.add_child(_wrap_left("Freischaltung: %s." % MetaData.hero_unlock_sentence(id), 19, UiKit.C_MUTED))
+		info.add_child(_wrap_left(L.f("Freischaltung: %s.", MetaData.hero_unlock_sentence(id)), 19, UiKit.C_MUTED))
 		h.add_child(Icon.make("lock", 48))
 		return p
 	var lvl := Save.hero_level(id)
 	var need := MetaData.hero_cards_needed(lvl)
-	info.add_child(UiKit.label("Stufe %d  ·  %s" % [lvl, d["role"]], 19, UiKit.C_TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	info.add_child(UiKit.label(L.f("Stufe %d  ·  %s", [lvl, d["role"]]), 19, UiKit.C_TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
 	bar.custom_minimum_size = Vector2(0, 22)
@@ -1382,12 +1383,12 @@ func _hero_row(id: String) -> Control:
 	bar.add_child(bl)
 	var dmg := float(d["damage"]) * MetaData.hero_damage_mult(lvl)
 	var stats := L.t("Schaden %d → %d · Nachladen %s s · Magazin %d") % [int(round(dmg)), int(round(float(d["damage"]) * MetaData.hero_damage_mult(lvl + 1))),
-		String.num(float(d["reload"]), 1).replace(".", ","), int(d["mag"])]
+		L.dec(String.num(float(d["reload"]), 1)), int(d["mag"])]
 	info.add_child(_wrap_left(stats, 16, UiKit.C_MUTED))
 	var btn_text := "Max." if lvl >= MetaData.HERO_MAX_LEVEL else L.t("Aufwerten\n%d Gold") % MetaData.hero_gold_needed(lvl)
 	var b := _small_button(btn_text, func() -> void:
 		if Save.level_hero(id):
-			celebrate("up", L.t("%s ist jetzt Stufe %d!") % [d["name"], Save.hero_level(id)], d["color"])
+			celebrate("up", L.f("%s ist jetzt Stufe %d!", [d["name"], Save.hero_level(id)]), d["color"])
 		show_tab("sammlung")
 	, 150)
 	b.custom_minimum_size = Vector2(150, 84)
@@ -1430,7 +1431,7 @@ func _tab_upgrades() -> Control:
 		if state == "next":
 			var b := _small_button("%d Gold" % int(t["cost"]), func() -> void:
 				if Save.buy_tech(str(t["id"])):
-					celebrate("check", L.t("%s gebaut!") % t["title"], Color(0.45, 1.0, 0.55))
+					celebrate("check", L.f("%s gebaut!", t["title"]), Color(0.45, 1.0, 0.55))
 				else:
 					toast("Nicht genug Gold.")
 				show_tab("upgrades")
@@ -1456,7 +1457,7 @@ func _ammo_upgrades(v: VBoxContainer) -> void:
 		h.add_child(Icon.make("energy" if id == "rate" else ("gold" if id == "cap" else "up"), 48))
 		var tv := VBoxContainer.new()
 		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tv.add_child(UiKit.label("%s · Stufe %d/%d" % [u["title"], lvl, mx], 22, UiKit.C_TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		tv.add_child(UiKit.label(L.f("%s · Stufe %d/%d", [u["title"], lvl, mx]), 22, UiKit.C_TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 		tv.add_child(_wrap_left(String(u["desc"]).replace("%%", "%"), 17, UiKit.C_MUTED))
 		var bar := ProgressBar.new()
 		bar.show_percentage = false
@@ -1472,7 +1473,7 @@ func _ammo_upgrades(v: VBoxContainer) -> void:
 			var cost := MetaData.ammo_cost(u, lvl)
 			var b := _small_button("%d Gold" % cost, func() -> void:
 				if Save.buy_ammo_upgrade(id):
-					celebrate("up", L.t("%s: Stufe %d") % [u["title"], Save.ammo_level(id)])
+					celebrate("up", L.f("%s: Stufe %d", [u["title"], Save.ammo_level(id)]))
 				show_tab("upgrades")
 			, 150)
 			b.disabled = Save.gold() < cost
@@ -1495,7 +1496,7 @@ func _talents(v: VBoxContainer) -> void:
 			toast("Keine Sterne. Sterne gibt es für gewonnene Level.")
 		else:
 			var t: Dictionary = MetaData.TALENTS[id]
-			_info("Talent erhalten", L.t("%s – Stufe %d\n\n%s") % [t["title"], Save.talent_level(id), t["desc"]], "stars")
+			_info("Talent erhalten", L.f("%s – Stufe %d\n\n%s", [t["title"], Save.talent_level(id), t["desc"]]), "stars")
 			celebrate("star", t["title"], t["color"])
 		show_tab("upgrades")
 	, 210)
@@ -1511,7 +1512,7 @@ func _talents(v: VBoxContainer) -> void:
 			var lines := []
 			for id in got:
 				var t: Dictionary = MetaData.TALENTS[id]
-				lines.append("• %s – jetzt Stufe %d" % [t["title"], Save.talent_level(id)])
+				lines.append(L.f("• %s – jetzt Stufe %d", [t["title"], Save.talent_level(id)]))
 			_info("%d Talente erhalten" % got.size(), "\n".join(PackedStringArray(lines)), "stars")
 			celebrate("star", L.t("%d Talente!") % got.size())
 			show_tab_keep_modal("upgrades")
@@ -1645,7 +1646,7 @@ func _info(title: String, text: String, icon := "") -> void:
 
 
 func _reward_text(r: Dictionary) -> String:
-	return L.t("+%d %s") % [int(r["amount"]), MetaData.REWARD_NAMES.get(r["type"], r["type"])]
+	return L.f("+%d %s", [int(r["amount"]), MetaData.REWARD_NAMES.get(r["type"], r["type"])])
 
 
 func _open_daily() -> void:
@@ -1730,10 +1731,10 @@ func _open_bestiary() -> void:
 	for wi in GameData.WORLDS.size():
 		var w: Dictionary = GameData.WORLDS[wi]
 		var first := wi * GameData.LEVELS_PER_WORLD + 1
-		lines.append("%s (Level %d–%d):" % [w["name"], first, first + GameData.LEVELS_PER_WORLD - 1])
+		lines.append(L.f("%s (Level %d–%d):", [w["name"], first, first + GameData.LEVELS_PER_WORLD - 1]))
 		for kind in w["kinds"]:
-			lines.append("   • %s (%s)" % [GameData.enemy_name(kind, first), GameData.ENEMIES[kind]["tier"]])
-	_info("Gegner hinter dem Wurmloch", "\n".join(PackedStringArray(lines)) + "\n\nAlle 5 Level wechselt die Welt hinter dem Wurmloch.")
+			lines.append("   • %s (%s)" % [L.t(GameData.enemy_name(kind, first)), L.t(str(GameData.ENEMIES[kind]["tier"]))])
+	_info("Gegner hinter dem Wurmloch", "\n".join(PackedStringArray(lines)) + "\n\n" + L.t("Alle 5 Level wechselt die Welt hinter dem Wurmloch."))
 
 
 ## Ergebnis eines Kampfs mit Belohnungen anzeigen (von main.gd aufgerufen).
@@ -1833,7 +1834,7 @@ class Wheel extends Control:
 			draw_colored_polygon(pts, Color(0.55, 0.3, 0.95) if i % 2 == 0 else Color(0.25, 0.5, 0.95))
 			var mid := a0 + seg * 0.5
 			var w: Dictionary = MetaData.WHEEL[i]
-			var txt := L.t("%d %s") % [int(w["amount"]), String(MetaData.REWARD_NAMES[w["type"]]).left(4)]
+			var txt := L.f("%d %s", [int(w["amount"]), String(MetaData.REWARD_NAMES[w["type"]]).left(4)])
 			draw_string(font, c + Vector2(cos(mid), sin(mid)) * r * 0.62 - Vector2(40, -6), txt, HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color(1, 1, 1))
 		draw_circle(c, r * 0.14, Color(1.0, 0.82, 0.25))
 		draw_arc(c, r, 0, TAU, 64, Color(1, 1, 1, 0.8), 4.0)

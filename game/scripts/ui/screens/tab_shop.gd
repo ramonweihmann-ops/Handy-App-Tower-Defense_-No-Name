@@ -219,7 +219,7 @@ func bind() -> void:
 	match page:
 		"angebote":
 			v.set_text("23 Std. 59 Min.", until_tomorrow())
-			v.set_text("Neu in 23 Std. 59 Min.", "Neu in " + until_tomorrow())
+			v.set_text("Neu in 23 Std. 59 Min.", L.t("Neu in ") + until_tomorrow())
 			# Im Mockup vom Preisband verdeckt (Texte zeichnet das Spiel sonst obenauf)
 			v.hide_text("×50")
 			v.hide_text("×5")
@@ -229,7 +229,7 @@ func bind() -> void:
 				var id := str(daily["heroes"][k])
 				var bought := bool(daily["bought"][k])
 				var offer: Dictionary = MetaData.DAILY_OFFERS[k]
-				v.set_text(names[k], String(GameData.HEROES[id]["name"]).to_upper())
+				v.set_text(names[k], L.upper(L.t(GameData.HEROES[id]["name"])))
 				v.fit_text(names[k], 92.0)   # lange Namen (Mister Smoking, Käpt'n Margot) bleiben in ihrer Karte
 				v.center_text(names[k])
 				var price := "GRATIS" if int(offer["gems"]) == 0 else num(int(offer["gems"]))
@@ -260,18 +260,18 @@ func bind() -> void:
 			v.set_text("Bis zu 30 Booster-Teile", L.t("Bis zu %d Booster-Teile") % MetaData.GOLD_CHEST_PARTS[1])
 			_gift_state(v, "Kartenpaket.dc.html", "kartentruhe")
 		"event":
-			v.set_text("Endet in 3 T · 14 Std", "Endet in " + event_left())
+			v.set_text("Endet in 3 T · 14 Std", L.t("Endet in ") + event_left())
 			# Beispielwerte im Mockup: 840 Punkte, Stufe 3 erreicht
 			var pts := Save.event_points()
 			var stage := Save.event_stage()
 			var top := MetaData.EVENT_REWARDS.size()
 			if stage >= top:
 				v.set_text("noch 160 bis Stufe 4", "Alle Stufen erreicht!")
-				v.set_text("840 / 1.000", L.t("%s / %s") % [num(pts), num(top * MetaData.EVENT_STEP)])
+				v.set_text("840 / 1.000", L.f("%s / %s", [num(pts), num(top * MetaData.EVENT_STEP)]))
 			else:
 				var goal := (stage + 1) * MetaData.EVENT_STEP
-				v.set_text("noch 160 bis Stufe 4", L.t("noch %s bis Stufe %d") % [num(goal - pts), stage + 1])
-				v.set_text("840 / 1.000", L.t("%s / %s") % [num(pts), num(goal)])
+				v.set_text("noch 160 bis Stufe 4", L.f("noch %s bis Stufe %d", [num(goal - pts), stage + 1]))
+				v.set_text("840 / 1.000", L.f("%s / %s", [num(pts), num(goal)]))
 			if is_instance_valid(_event_bar):
 				_event_bar.ratio = 1.0 if stage >= top else float(pts) / float((stage + 1) * MetaData.EVENT_STEP)
 				_event_bar.queue_redraw()
@@ -763,6 +763,7 @@ class EventCard:
 		draw_style_box(fr, r)
 
 	func _text(t: String, cx: float, top: float, fam: String, weight: int, px: float, col: Color) -> void:
+		t = L.t(t)
 		var f := MockFonts.font(fam, weight)
 		var fs := maxi(1, roundi(px))
 		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

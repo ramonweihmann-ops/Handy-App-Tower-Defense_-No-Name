@@ -70,7 +70,7 @@ static func better(a: Dictionary, b: Dictionary) -> bool:
 static func win_text(win: Dictionary) -> String:
 	if win.is_empty():
 		return L.t("Noch kein Sieg")
-	return L.t("Bester Sieg: %s · %s") % [L.t(SpaceData.TIER[SpaceData.TIERS[int(win["tier"])]]["name"]), SpaceData.time_text(float(win["secs"]))]
+	return L.f("Bester Sieg: %s · %s", [L.t(SpaceData.TIER[SpaceData.TIERS[int(win["tier"])]]["name"]), SpaceData.time_text(float(win["secs"]))])
 
 
 ## Reihenfolge: Kometen, dann der bessere Sieg der Saison, dann wer den Stand zuerst erreicht hat

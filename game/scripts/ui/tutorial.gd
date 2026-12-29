@@ -51,7 +51,7 @@ static var tip_tempo_secs := 25.0
 static var shot_path := ""
 static var shot_stage := ""
 ## Rundgänge: „r-<name>-<station>“, z. B. r-kampf-3 (siehe _shot_want)
-const SHOT_KEY := {"start": "play1", "wahl": "pick", "kern": "core", "karte": "card", "super": "ult",
+const SHOT_KEY := {"start": "play1", "auswahl": "go1", "wahl": "pick", "kern": "core", "karte": "card", "super": "ult",
 	"sieg": "result", "reiter": "nav#helden", "heldkarte": "herocard", "aufleveln": "levelup",
 	"kampf2": "play4", "tech": "tech", "basis": "base01", "bau": "build01", "fertig": "done",
 	"tipp-luftangriff": "tip:luftangriff", "tipp-medipack": "tip:medipack", "tipp-munition": "tip:munition",
@@ -321,7 +321,7 @@ func _ult_tap(h: Hero) -> void:
 	_unpause()
 	_flag("ult")
 	if is_instance_valid(h) and h.activate_ult():
-		main.hud.show_banner(Hero.ULTS[h.family()][0] + "!")
+		main.hud.show_banner(L.t(Hero.ULTS[h.family()][0]) + "!")
 
 
 ## Kartenwahl: bis die Superfähigkeit einmal gezeigt wurde, soll eine Superkarte dabei sein (main._roll_cards)
@@ -418,6 +418,10 @@ func _nav_step(menu: MainMenu, href: String, n: int, title: String, body: String
 
 
 func _play_step(menu: MainMenu, top: Control, n: int, title: String, body: String, pose: String) -> Dictionary:
+	if top is ModesBoard:
+		# zweiter Tipp: Die Auswahl ist offen, die Kampagne schon ausgewählt
+		return {"key": "go%d" % n, "n": n, "pose": pose, "target": _view_rect(top as ModesBoard, HomeScreen.PLAY.grow_side(SIDE_BOTTOM, 5.7)), "mode": "pass",
+			"title": "Deine Kampagne ist schon ausgewählt.", "body": "Tippe noch einmal auf Spielen.", "gift": _gift_energy, "regift": true}
 	if top != null:
 		return {}
 	if not menu._mock is HomeScreen:
@@ -513,8 +517,8 @@ func _menu_stops(home: MockView) -> Array:
 			"b": L.t("Jeder Kampf kostet %d Energie, sie lädt sich mit der Zeit wieder auf. Gold und Edelsteine brauchst du für Verbesserungen.") % MetaData.ENERGY_COST},
 		{"holes": [_hole(home, 8, 62, 374, 46, 14)], "y": 122.0, "t": "Der Battle Pass.",
 			"b": "Mit jedem Sieg sammelst du Pass-Punkte und schaltest hier Belohnungen frei."},
-		{"holes": [_hole(home, 318, 192, 66, 304, 16)], "y": 520.0, "t": "Täglich vorbeischauen lohnt sich.",
-			"b": "Rechts: tägliche Belohnung, Glücksrad, Missionen, Shop und weitere Spielmodi."},
+		{"holes": [_hole(home, 318, 192, 66, 246, 16)], "y": 520.0, "t": "Täglich vorbeischauen lohnt sich.",
+			"b": "Rechts: tägliche Belohnung, Glücksrad, Missionen und Shop."},
 		{"holes": [_hole(home, 9, 198, 64, 292, 16)], "y": 520.0, "t": "Angebote.",
 			"b": "Links stehen Sonderangebote. Darunter siehst du, wie lange sie noch gelten."},
 		{"holes": [_hole(home, 6, 762, 378, 82, 16)], "y": 520.0, "t": "Unten wechselst du die Bereiche.",
@@ -815,10 +819,10 @@ func _tip_def(id: String, keep: bool) -> Dictionary:
 				"title": "Deine Pass-Punkte zählen hier.", "body": "Schau dir deine Belohnungen an."}
 		"challenge":
 			# neuer Modus (22.12.2026): mit Abdunklung und Schild „Neu“, sobald er offen ist und noch keine Kiste gespielt wurde
-			spec = {"label": "Spielmodi", "board": "spielmodi", "on": Save.challenge_unlocked() and int(Save.chal()["games"]) == 0,
+			spec = {"play": true, "board": "spielmodi", "on": Save.challenge_unlocked() and int(Save.chal()["games"]) == 0,
 				"title": "Schau mal, die Challenge ist da!", "body": "Knacke drei Kisten auf jedem Planeten.", "pose": "winken", "new": true}
 		"spielmodi":
-			spec = {"label": "Spielmodi", "board": "spielmodi", "on": _wins() >= 5 and int(Save.mp()["games"]) == 0,
+			spec = {"play": true, "board": "spielmodi", "on": _wins() >= 5 and int(Save.mp()["games"]) == 0,
 				"title": "Lust auf eine neue Herausforderung?", "body": "Hier findest du weitere Spielmodi.", "pose": "winken"}
 		_:
 			return {}
@@ -831,7 +835,7 @@ func _tip_def(id: String, keep: bool) -> Dictionary:
 		return {"followed": true}
 	if not bool(spec["on"]) or not menu._mock is HomeScreen:
 		return {}
-	var hb: MockView.MockButton = null
+	var hb: MockView.MockButton = _find(menu._mock, "#kampf", 600.0, 740.0) if spec.has("play") else null
 	for b in menu._mock.buttons():
 		if (spec.has("label") and str(b.info.get("label", "")) == spec["label"]) or (spec.has("href") and str(b.info.get("href", "")) == spec["href"]):
 			hb = b
@@ -936,6 +940,8 @@ func _shot(delta: float) -> void:
 	var st := str(main.state)
 	if st == "hero_select" and shot_stage != "wahl" and main.get("_screen") != null:
 		main._on_hero_picked(Save.squad()[0])
+	elif st == "menu" and shot_stage == "auswahl" and _key.begins_with("play1"):
+		main.menu.open_board("Spielmodi.dc.html")
 	elif st == "battle" and main.battle.elapsed > 2.0:
 		match shot_stage:
 			"kern":
@@ -1046,7 +1052,7 @@ func _show(step: Dictionary) -> void:
 		_gift_key = key
 		var parts: Array = (step["gift"] as Callable).call()
 		if not parts.is_empty():
-			_note = "Geschenk: " + ", ".join(parts)
+			_note = L.t("Geschenk: ") + ", ".join(parts)
 	if bool(step.get("pause", false)) and not _paused:
 		_paused = true
 		get_tree().paused = true
@@ -1415,10 +1421,10 @@ void fragment() {
 		var is_tip := bool(_step.get("tip", false))
 		var tour := _step.has("tour")
 		var count := int(_step.get("count", 1))
-		var chip := "Tipp" if is_tip else L.t("Schritt %d von 5%s") % [int(_step.get("n", 1)), " ✓" if done else ""]
+		var chip := "Tipp" if is_tip else L.f("Schritt %d von 5%s", [int(_step.get("n", 1)), " ✓" if done else ""])
 		if tour and count > 1:
 			chip = L.t("%d / %d") % [int(_step.get("idx", 0)) + 1, count]
-		chip = str(_step.get("chip", chip))
+		chip = L.t(str(_step.get("chip", chip)))
 		var f := MockFonts.font("Nunito", 800)
 		var fs := roundi(11.5 * s)
 		var tw := f.get_string_size(chip, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -1431,7 +1437,7 @@ void fragment() {
 		ci.draw_style_box(sb, cr)
 		ci.draw_string(f, Vector2(cr.position.x + 10.0 * s, cr.get_center().y + fs * 0.36), chip, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Tutorial.GOLD)
 		# Geschenk zum Schritt: grünes Schild links oben
-		var note := str(_step.get("note", ""))
+		var note := L.t(str(_step.get("note", "")))
 		if note != "":
 			var nw := f.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			var nr := Rect2(16.0 * s, -11.0 * s, nw + 20.0 * s, 20.0 * s)
@@ -1451,6 +1457,7 @@ void fragment() {
 		if tour:
 			link = str(_step.get("link", "Überspringen"))
 			ls = roundi(12.0 * s)
+		link = L.t(link)
 		var lw := lf.get_string_size(link, HORIZONTAL_ALIGNMENT_LEFT, -1, ls).x
 		var base := Vector2(96.0 * s, size.y - 8.0 * s - 3.0 * s)
 		_go = Rect2()
@@ -1458,7 +1465,7 @@ void fragment() {
 			# Rundgang wie im Mockup: links „Überspringen“, Punkte, rechts der grüne Knopf
 			var gf := MockFonts.font("Fredoka", 700)
 			var gs := roundi(15.0 * s)
-			var go := str(_step.get("go", "Weiter"))
+			var go := L.t(str(_step.get("go", "Weiter")))
 			var gw := gf.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, gs).x + 30.0 * s
 			var gh := 32.0 * s
 			_go = Rect2(size.x - 14.0 * s - gw, size.y - 12.0 * s - gh, gw, gh)

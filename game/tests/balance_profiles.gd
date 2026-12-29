@@ -14,7 +14,17 @@ extends RefCounted
 ##                  Level 50 Stufe 20, Level 100 Stufe 32, Level 160 Stufe 43 statt 60),
 ##                  sonst wie durchschnitt (18.12.2026, Regel des Nutzers: mindestens 33 % Siege ab Level 31)
 
-const PROFILES := ["anfaenger", "durchschnitt", "zahlend", "sparsam", "kaeufer"]
+const PROFILES := ["anfaenger", "durchschnitt", "zahlend", "sparsam", "kaeufer", "kaeufer2"]
+const KAEUFER2 := [
+	1, 3, 4, 5, 6, 6, 7, 8, 8, 9, 9, 10, 11, 11, 11, 11, 12, 12, 12, 12,
+	13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 19, 20, 20, 21,
+	21, 22, 22, 22, 23, 23, 23, 24, 24, 25, 25, 25, 26, 26, 26, 27, 27, 27, 28, 28,
+	28, 29, 29, 29, 30, 30, 30, 30, 31, 31, 31, 32, 32, 32, 33, 33, 33, 34, 34, 34,
+	34, 34, 34, 35, 35, 36, 36, 36, 36, 36, 36, 36, 36, 37, 37, 38, 38, 38, 38, 38,
+	38, 38, 38, 39, 39, 40, 40, 40, 40, 40, 40, 40, 40, 41, 42, 42, 42, 42, 42, 42,
+	42, 43, 43, 44, 44, 44, 44, 44, 44, 44, 45, 45, 46, 46, 46, 46, 46, 46, 46, 46,
+	47, 47, 48, 48, 48, 48, 48, 48, 48, 48, 48, 49, 49, 50, 50, 50, 50, 50, 51, 51,
+]
 
 ## Heldenstufe des Profils „kaeufer“ je Level: Spieler mit Prime-Karte, wenn Prime zusätzlich 50 % mehr Gold und
 ## 50 % mehr Heldenkarten aus Kämpfen gibt (Vorschlag vom 23.12.2026), gerechnet mit scripts/economy-sim.py
@@ -132,8 +142,9 @@ static func _apply(save: Node, profile: String, level: int) -> void:
 	if profile.begins_with("sparsam"):
 		var row: Array = SPARSAM[clampi(done, 0, SPARSAM.size() - 1)]
 		hero_lvl = int(row[0])
-	elif profile == "kaeufer":
-		hero_lvl = int(KAEUFER[clampi(done, 0, KAEUFER.size() - 1)])
+	elif profile == "kaeufer" or profile == "kaeufer2":
+		var tab: Array = KAEUFER2 if profile == "kaeufer2" else KAEUFER
+		hero_lvl = int(tab[clampi(done, 0, KAEUFER.size() - 1)])
 		d["prime"] = true
 	elif profile != "anfaenger" and not mp_stand:
 		# Wer zahlt, steht nie hinter einem Nichtzahler (seit den doppelten Heldenkarten lag „sparsam“ bis Level 50 gleichauf

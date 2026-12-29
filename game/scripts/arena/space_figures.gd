@@ -22,6 +22,10 @@ var _shots := {}
 var _slots := 0
 var _acts := 0
 var _fill := BOSS_FILL
+## Boss schon zu Beginn laden (nur im Kampf, nicht in der Vorschau des Startbildschirms)
+var boss_early := true
+var _boss_warm := 0
+var _boss_met := false
 
 
 func _init(cell := 208) -> void:
@@ -120,9 +124,20 @@ func update(sim: SpaceSim, dt: float) -> void:
 		if h.shots != int(_shots[h.id]):
 			_shots[h.id] = h.shots
 			r.shoot()
+	if boss_early and boss == null and sim.boss_id != "" and not runners.is_empty():
+		# Schon zu Beginn laden und ein paar Bilder lang zeichnen (der Ausschnitt ist noch nirgends zu sehen), dann
+		# ausblenden: Beim Auftauchen nach vier Minuten blieb das Spiel sonst kurz stehen
+		add_boss(sim.boss_id)
+		_boss_warm = 4
+	if not sim.boss and boss and boss.visible:
+		_boss_warm -= 1
+		boss.visible = _boss_warm > 0
 	if sim.boss:
 		if boss == null:
 			add_boss(sim.boss_id)
+		if not _boss_met:
+			_boss_met = true
+			boss.visible = true
 			boss.yaw = -sim.boss.face
 		var way := sim.boss.moved
 		sim.boss.moved = Vector2.ZERO

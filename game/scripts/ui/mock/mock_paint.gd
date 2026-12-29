@@ -81,6 +81,7 @@ static func text(view: MockView, ci: CanvasItem, txt: String, r: Rect2, family: 
 
 ## Breite eines Texts in Mockup-Punkten
 static func text_width(txt: String, family: String, weight: int, size: float, ls := 0.0) -> float:
+	txt = L.t(txt)
 	var fs := 64
 	var f := MockFonts.font(family, weight, roundi(ls * 64.0 / size))
 	return f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * size / 64.0

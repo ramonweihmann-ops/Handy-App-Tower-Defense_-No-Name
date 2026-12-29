@@ -66,7 +66,7 @@ func bind() -> void:
 		set_text("10", str(Save.cells_free()))
 		set_text("0", str(Save.cells_stock()))
 		var f := Save.cells_fights()
-		set_text("Das reicht heute noch für 2 Kämpfe.", L.t("Das reicht heute noch für %d %s.") % [f, "Kampf" if f == 1 else "Kämpfe"])
+		set_text("Das reicht heute noch für 2 Kämpfe.", L.f("Das reicht heute noch für %d %s.", [f, "Kampf" if f == 1 else "Kämpfe"]))
 		fit_text("Das reicht heute noch für 2 Kämpfe.", 280.0)
 	_packs()
 
@@ -92,7 +92,7 @@ func _packs() -> void:
 		b.enabled = ok
 		var fights := int(p["cells"]) / MetaData.CELL_COST
 		for pair in [[["5 Zellen", "15 Zellen", "50 Zellen"][k], L.t("%d Zellen") % int(p["cells"])],
-				[["1 Kampf", "3 Kämpfe", "10 Kämpfe"][k], L.t("%d %s") % [fights, "Kampf" if fights == 1 else "Kämpfe"]]]:
+				[["1 Kampf", "3 Kämpfe", "10 Kämpfe"][k], L.f("%d %s", [fights, "Kampf" if fights == 1 else "Kämpfe"])]]:
 			set_text(pair[0], pair[1])
 		# Preis steht im Knopf; nach look_like kommen seine Texte aus dem anderen Zustand (andere Nummern)
 		for t in b.texts():

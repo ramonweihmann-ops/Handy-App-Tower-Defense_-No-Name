@@ -40,7 +40,7 @@ func _init(hero_: String, tier_: String, arena := "", seed_ := 0, boss := "") ->
 	sim.open_with_mobs()
 	sim.cards_due.connect(_cards)
 	sim.hero_due.connect(_join)
-	sim.boss_came.connect(func() -> void: hud.announce(L.t("%s kommt!") % L.t(sim.boss_call())))
+	sim.boss_came.connect(func() -> void: hud.announce(L.f("%s kommt!", L.t(sim.boss_call()))))
 	sim.ended.connect(_ended)
 	sim.sound.connect(func(n: String) -> void: Sfx.play(n))
 
@@ -176,7 +176,7 @@ func _cards() -> void:
 func _join() -> void:
 	Sfx.play("levelup")
 	var w := SpaceCards.new(sim.join_options().map(func(id: String) -> Dictionary: return {"join": id}),
-		L.t("%s GESCHAFFT!") % MpData.time_text(sim.join_time()), "Hol dir Verstärkung")
+		L.f("%s GESCHAFFT!", MpData.time_text(sim.join_time())), "Hol dir Verstärkung")
 	w.picked.connect(func(c: Dictionary) -> void:
 		sim.join(str(c["join"]))
 		Sfx.play("ping")

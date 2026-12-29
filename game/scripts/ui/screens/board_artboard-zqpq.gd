@@ -59,12 +59,12 @@ func bind() -> void:
 	var ready := Save.daily_ready("wheel_date")
 	match phase:
 		"idle":
-			set_text("Heute noch 1 kostenlose Drehung", "Heute noch 1 kostenlose Drehung" if ready else "Nächste kostenlose Drehung in " + until_tomorrow())
+			set_text("Heute noch 1 kostenlose Drehung", "Heute noch 1 kostenlose Drehung" if ready else L.t("Nächste kostenlose Drehung in ") + until_tomorrow())
 			var spin := button("spin")
 			if spin:
 				spin.modulate.a = 1.0 if ready else 0.5
 		"done":
-			set_text("Nächste kostenlose Drehung in 23 Std. 59 Min.", "Nächste kostenlose Drehung in " + until_tomorrow())
+			set_text("Nächste kostenlose Drehung in 23 Std. 59 Min.", L.t("Nächste kostenlose Drehung in ") + until_tomorrow())
 
 
 func handle(b: Dictionary) -> bool:
@@ -138,7 +138,7 @@ func _show_win() -> void:
 	var word: String = SHORT.get(type, "")
 	if type == "stars" and n != 1:
 		word = "Talentsterne"
-	var text := L.t("%s %s") % [num(n), word]
+	var text := L.f("%s %s", [num(n), word])
 	_win.set_text("1.000 Gold", text)
 	_rays = _win.live_image("win_rays")
 	# Das Feld wächst im Mockup mit dem Text: bei längeren Gewinnen breiter zeichnen

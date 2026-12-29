@@ -139,11 +139,11 @@ func _unlock() -> void:
 	var name := str(d.get("name", hero))
 	var price := int(MetaData.hero_price(hero)[1])
 	if Save.price_have(hero) < price:
-		menu.toast("Dafür fehlen noch %s %s" % [MetaData.dots(price - Save.price_have(hero)), MetaData.price_word(hero)])
+		menu.toast(L.f("Dafür fehlen noch %s %s", [MetaData.dots(price - Save.price_have(hero)), MetaData.price_word(hero)]))
 		return
 	if Save.unlock_now(hero):
 		menu.close_board(self)
-		menu.reward_success([{"type": "hero", "hero": hero, "amount": 1, "label": L.t("%s ist jetzt im Team!") % name}], "Neuer Held")
+		menu.reward_success([{"type": "hero", "hero": hero, "amount": 1, "label": L.f("%s ist jetzt im Team!", name)}], "Neuer Held")
 
 
 ## Preisschild für Sternensplitter auf dem Knopf FREISCHALTEN: deckt das Edelstein-Schild des Knopfbilds mit dem
@@ -223,16 +223,16 @@ class Layer:
 		# Bedingung mit Schloss
 		var need := int(MetaData.HERO_UNLOCK.get(b.hero, 0))
 		var premium := MetaData.is_premium(b.hero)
-		var hint := L.t("%s · nur mit Edelsteinen") % MetaData.premium_word(b.hero) if premium else L.t("Kommt mit Level %d · du bist auf Level %d") % [need, Save.max_level()]
+		var hint := L.f("%s · nur mit Edelsteinen", MetaData.premium_word(b.hero)) if premium else L.t("Kommt mit Level %d · du bist auf Level %d") % [need, Save.max_level()]
 		var mode := MetaData.is_mode_hero(b.hero)
 		if mode:
 			var pr := Save.mode_progress(b.hero)
-			hint = L.t("%s · %d/%d") % [MetaData.HERO_MODE_UNLOCK[b.hero]["hint"], mini(int(pr[0]), int(pr[1])), int(pr[1])]
+			hint = L.f("%s · %d/%d", [MetaData.HERO_MODE_UNLOCK[b.hero]["hint"], mini(int(pr[0]), int(pr[1])), int(pr[1])])
 			if str(MetaData.HERO_MODE_UNLOCK[b.hero]["kind"]) == "trophies":
-				hint = L.t("%s · %d/%d Pokale") % [MetaData.HERO_MODE_UNLOCK[b.hero]["hint"], mini(int(pr[0]), int(pr[1])), int(pr[1])]
+				hint = L.f("%s · %d/%d Pokale", [MetaData.HERO_MODE_UNLOCK[b.hero]["hint"], mini(int(pr[0]), int(pr[1])), int(pr[1])])
 		var shard := MetaData.is_shard_hero(b.hero)
 		if shard:
-			hint = L.t("Sternensplitter · %s/%s") % [MetaData.dots(mini(Save.survival_shards(), MetaData.hero_shards(b.hero))), MetaData.dots(MetaData.hero_shards(b.hero))]
+			hint = L.f("Sternensplitter · %s/%s", [MetaData.dots(mini(Save.survival_shards(), MetaData.hero_shards(b.hero))), MetaData.dots(MetaData.hero_shards(b.hero))])
 		var fs := 12.0
 		var tw := b.text_width(hint, "Nunito", 800, fs)
 		var icon := 16.0
@@ -242,13 +242,13 @@ class Layer:
 			draw_texture_rect(b._lock_tex, Rect2(Vector2(x0, cy - icon * 0.5) * s, Vector2(icon, icon) * s), false)
 		b.label(self, hint, Vector2(x0 + icon + 6.0, cy), "Nunito", 800, fs, Color("#ffe27a"), -1)
 		# Beschreibung, umbrochen und mittig
-		var text := L.t("%s Gewinne Level %d, dann ist %s dabei – oder schalte %s gleich frei.") % [d["blurb"], need, d["name"], d["name"]]
+		var text := L.f("%s Gewinne Level %d, dann ist %s dabei – oder schalte %s gleich frei.", [d["blurb"], need, d["name"], d["name"]])
 		if mode:
-			text = L.t("%s %s, dann ist %s dabei – oder schalte %s gleich frei.") % [d["blurb"], MetaData.hero_unlock_sentence(b.hero), d["name"], d["name"]]
+			text = L.f("%s %s, dann ist %s dabei – oder schalte %s gleich frei.", [d["blurb"], MetaData.hero_unlock_sentence(b.hero), d["name"], d["name"]])
 		if shard:
-			text = L.t("%s Sammle im Modus Überleben %s Sternensplitter, dann holst du %s ins Team.") % [d["blurb"], MetaData.dots(MetaData.hero_shards(b.hero)), d["name"]]
+			text = L.f("%s Sammle im Modus Überleben %s Sternensplitter, dann holst du %s ins Team.", [d["blurb"], MetaData.dots(MetaData.hero_shards(b.hero)), d["name"]])
 		if premium:
-			text = L.t("%s %s kämpft nur mit, wenn du %s mit Edelsteinen ins Team holst.") % [d["blurb"], d["name"], "sie" if bool(d.get("heldin", false)) else "ihn"]
+			text = L.f("%s %s kämpft nur mit, wenn du %s mit Edelsteinen ins Team holst.", [d["blurb"], d["name"], "sie" if bool(d.get("heldin", false)) else "ihn"])
 		# höchstens zwei Zeilen (sonst reicht der Text an den Knopf): bei langen Namen etwas kleiner
 		var size_pt := 12.0
 		var lines := b.wrap(text, "Nunito", 700, size_pt, DESC.size.x)
@@ -270,12 +270,14 @@ class Layer:
 # --- Text-Hilfen (Mockup-Punkte) -----------------------------------------------------------
 
 func text_width(txt: String, family: String, weight: int, size_pt: float) -> float:
+	txt = L.t(txt)
 	var fs := maxi(1, roundi(size_pt * s))
 	return MockFonts.font(family, weight).get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / s
 
 
 ## Text mit Ankerpunkt p (Mockup-Punkte): align −1 links, 0 Mitte, 1 rechts; y = Mitte der Zeile
 func label(ci: CanvasItem, txt: String, p: Vector2, family: String, weight: int, size_pt: float, col: Color, align := 0) -> void:
+	txt = L.t(txt)
 	var fs := maxi(1, roundi(size_pt * s))
 	var font := MockFonts.font(family, weight)
 	var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -287,7 +289,7 @@ func label(ci: CanvasItem, txt: String, p: Vector2, family: String, weight: int,
 func wrap(txt: String, family: String, weight: int, size_pt: float, width: float) -> PackedStringArray:
 	var out := PackedStringArray()
 	var line := ""
-	for w in txt.split(" ", false):
+	for w in L.t(txt).split(" ", false):
 		var test := w if line == "" else line + " " + w
 		if line != "" and text_width(test, family, weight, size_pt) > width:
 			out.append(line)

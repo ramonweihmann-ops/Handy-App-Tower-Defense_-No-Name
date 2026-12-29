@@ -283,6 +283,36 @@ func _draw_free_texts() -> void:
 			draw_text(_text_layer, t, off)  # Bildschirmpunkt von Mockup-(0,0)
 
 
+## Fortlaufender Satz aus zwei Texten in einer Zeile (farbiger Anfang, dann der Rest): 1 = Anfang, 2 = Rest, 0 = keins.
+## Nur für Übersetzungen: beide werden an ihrer Nahtstelle ausgerichtet, damit sie sich nicht überlappen.
+func _inline_part(t: Dictionary) -> int:
+	var texts: Array = data.get("texts", [])
+	var at := texts.find(t)
+	if at < 0 or str(t.get("align", "center")) != "center":
+		return 0
+	for step in [1, -1]:
+		if at + step < 0 or at + step >= texts.size():
+			continue
+		var a: Dictionary = t if step == 1 else texts[at - 1]
+		var b: Dictionary = texts[at + 1] if step == 1 else t
+		if a["lines"].size() != 1 or b["lines"].is_empty() or int(a["button"]) >= 0 or int(b["button"]) >= 0:
+			continue
+		var ra: Array = a["lines"][0]["rect"]
+		var rb: Array = b["lines"][0]["rect"]
+		if absf(float(ra[1]) - float(rb[1])) < 1.5 and absf(float(ra[0]) + float(ra[2]) - float(rb[0])) < 1.0:
+			return 1 if step == 1 else 2
+	return 0
+
+
+## Feste Breite aus TRANSLATED_ROOM für den Text im Spiel oder seinen Wortlaut im Mockup, 0 = keine
+func _tight_room(t: Dictionary) -> float:
+	var own := str(_overrides.get(int(t["i"]), ""))
+	if TRANSLATED_ROOM.has(own):
+		return TRANSLATED_ROOM[own]
+	var src := str(t["text"]) if t.has("text") else (str(t["lines"][0]["text"]) if t["lines"].size() == 1 else "")
+	return float(TRANSLATED_ROOM.get(src, 0.0))
+
+
 ## Einen Mockup-Text zeichnen; origin = Bildschirmpunkt, der Mockup-Punkt (0,0) entspricht
 func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 	var i := int(t["i"])
@@ -332,6 +362,28 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 		var c0 := origin + Vector2(r0[0] + r0[2] * 0.5, r0[1] + r0[3] * 0.5) * s
 		ci.draw_set_transform(c0, deg_to_rad(rot), Vector2.ONE)
 		origin -= c0
+	# Überschrift, die im Mockup mittig steht (dort aber links ausgerichtet ist): Übersetzung um dieselbe Mitte
+	var mid_title := false
+	# Text neben einem Zeichen in einem breiten Knopf (Zeile in den Einstellungen): links bündig lassen
+	var row_left := false
+	if L.lang != "de" and align in ["start", "left"] and not _centered.has(i):
+		var r1: Array = lines[0]["rect"]
+		var mid := float(r1[0]) + float(r1[2]) * 0.5
+		mid_title = not in_button and lines.size() == 1 and (absf(mid - W * 0.5) <= 12.0 and float(t["size"]) >= 15.0)
+		if in_button:
+			for b in data.get("buttons", []):
+				if int(b["i"]) == int(t["button"]):
+					row_left = absf(float(b["rect"][0]) + float(b["rect"][2]) * 0.5 - mid) > 16.0
+	if translated and lines.size() > 1 and not _fit_w.has(i):
+		# mehrere Zeilen: alle gleich groß, gemessen an der breitesten Zeile des Mockups
+		var bw := 0.0
+		for ln in lines:
+			bw = maxf(bw, float(ln["rect"][2]))
+		var fmin := maxi(6, roundi(fs * 0.7))
+		for ln in lines:
+			while fs > fmin and font.get_string_size(str(ln["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > bw * TRANSLATED_SLACK * s:
+				fs -= 1
+	var inline := _inline_part(t) if translated and rot == 0.0 else 0
 	for ln in lines:
 		var r: Array = ln["rect"]
 		var txt := str(ln["text"])
@@ -348,10 +400,16 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 			var max_px := float(_fit_w[i]) * s
 			while fs > 6 and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_px:
 				fs -= 1
-		elif line_tr and not _is_stars(txt):
+		elif line_tr and not _is_stars(txt) and not (translated and lines.size() > 1):
 			# übersetzt und breiter als der deutsche Text: etwas Luft lassen, dann kleiner (höchstens auf 70 %)
-			var max_t := rect.size.x * TRANSLATED_SLACK
-			while fs > maxi(6, roundi(fs0 * 0.7)) and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_t:
+			var tight := _tight_room(t) * s
+			var max_t := tight if tight > 0.0 else rect.size.x * (1.1 if mid_title else TRANSLATED_SLACK)
+			while fs > maxi(6, roundi(fs0 * (0.6 if tight > 0.0 else 0.7))) and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_t:
+				fs -= 1
+		var joined := inline == 1 or (inline == 2 and is_same(ln, lines[0]))
+		if joined:
+			var room := rect.size.x - (3.0 * s if inline == 1 else 0.0)
+			while fs > maxi(6, roundi(fs0 * 0.7)) and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 				fs -= 1
 		var asc := font.get_ascent(fs)
 		var desc := font.get_descent(fs)
@@ -360,8 +418,15 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 			_draw_stars(ci, txt, rect, col, sh)
 			continue
 		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		if line_tr:
+			var room := (float(_fit_w[i]) * s if _fit_w.has(i) else (_tight_room(t) if _tight_room(t) > 0.0 else float(r[2]) * TRANSLATED_SLACK) * s) if lines.size() == 1 else W * s
+			L.note_fit(txt, tw / maxf(room, 1.0), fs / maxf(1.0, float(t["size"]) * s))
 		var x := rect.position.x + (rect.size.x - tw) * 0.5
-		if not in_button and (_overrides.has(i) or line_tr) and not _centered.has(i):
+		if joined:
+			x = rect.end.x - 3.0 * s - tw if inline == 1 else rect.position.x
+		elif row_left:
+			x = rect.position.x
+		elif not in_button and not mid_title and (_overrides.has(i) or line_tr) and not _centered.has(i):
 			if align in ["start", "left"]:
 				x = rect.position.x
 			elif align in ["end", "right"]:
@@ -383,6 +448,16 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 
 ## Übersetzte Texte dürfen so viel breiter sein als der deutsche im Mockup, bevor sie kleiner werden
 const TRANSLATED_SLACK := 1.2
+
+## Texte, neben denen im Mockup gleich etwas anderes steht (Knopf, Rand, Schildkante): so breit darf eine Übersetzung
+## höchstens werden (Mockup-Punkte), gesucht über den deutschen Wortlaut im Spiel oder im Mockup
+const TRANSLATED_ROOM := {
+	"+50 % Gold & Heldenkarten": 138.0, "4 statt 3 Karten zur Wahl": 138.0, "1× AM TAG": 56.0,
+	"WOCHEN-EVENT": 104.0, "noch 160 bis Stufe 4": 110.0, "+1, bis 20 je Level": 101.0,
+	"GRATIS-TRUHE · CHANCEN": 222.0, "HELDENTRUHE · CHANCEN": 222.0, "SILBERTRUHE · CHANCEN": 217.0,
+	"GOLDTRUHE · CHANCEN": 212.0, "Stufe 2": 48.0, "TROSTPREIS": 104.0, "KAMPF": 74.0, "NOCHMAL": 118.0, "NEU": 32.0,
+	"Werkstatt": 200.0, "HELD": 38.0, "GEKAUFT": 72.0, "GEHOLT": 72.0, "AKTIV": 72.0, "wird gesucht …": 92.0,
+}
 
 
 ## Übersetzten Text auf so viele Zeilen verteilen, wie das Mockup hat (möglichst gleich lang, Wörter bleiben ganz)

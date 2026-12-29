@@ -27,7 +27,7 @@ func bind() -> void:
 	match str(info.get("mode", "level")):
 		"mp":
 			set_text("Mehrspieler · Platz 2", L.t("Mehrspieler · Platz %d") % int(info.get("place", 1)))
-			set_text("Noch 2:14 · Welle 6", L.t("Noch %s · Welle %d") % [MpData.time_text(maxf(0.0, float(info.get("left", 0.0)))), int(info.get("wave", 1))])
+			set_text("Noch 2:14 · Welle 6", L.f("Noch %s · Welle %d", [MpData.time_text(maxf(0.0, float(info.get("left", 0.0)))), int(info.get("wave", 1))]))
 		"space":
 			set_text("Mehrspieler · Platz 2", L.t("Weltraumschlacht"))
 			set_text("Noch 2:14 · Welle 6", L.t("%s · %s · Stufe %d") % [L.t(SpaceData.TIER[str(info.get("tier", "mittel"))]["name"]),
@@ -37,12 +37,12 @@ func bind() -> void:
 			var st := int(info.get("stage", 1))
 			set_text_center("12", str(mini(st, SurvivalData.LAST_STAGE)) if st <= SurvivalData.LAST_STAGE else "!", 34.0)
 			set_text("Frostnebel", "Überleben")
-			set_text("Level 12 · Welle 3 von 8", L.t("%s · %s") % ["Endphase" if st > SurvivalData.LAST_STAGE else L.t("Stufe %d") % st,
+			set_text("Level 12 · Welle 3 von 8", L.t("%s · %s") % [L.t("Endphase") if st > SurvivalData.LAST_STAGE else L.t("Stufe %d") % st,
 				MpData.time_text(float(info.get("secs", 0.0)))])
 		"time_run":
 			var st := int(info.get("stage", 1))
 			set_text_center("12", str(st), 34.0)
-			set_text("Frostnebel", L.t("Zeitlauf · %s") % L.t(TimeRun.stage_name(st)))
+			set_text("Frostnebel", L.f("Zeitlauf · %s", L.t(TimeRun.stage_name(st))))
 			fit_text("Frostnebel", 230.0)
 			set_text("Level 12 · Welle 3 von 8", L.t("%s · Welle %d von %d") % [TimeRun.time_text(float(info.get("secs", 0.0))),
 				int(info.get("wave", 1)), int(info.get("waves", 1))])

@@ -248,7 +248,7 @@ func text_w(txt: String, family: String, weight: int, size: float) -> float:
 
 ## Missionstext in Zeilen umbrechen; jedes Wort ist eine Liste aus [Text, rot?]
 func _wrap(text: String, goal: int) -> Array:
-	var parts := text.split("%d")
+	var parts := L.t(text).split("%d")
 	var marked := parts[0] + "\u0001" + str(goal) + "\u0002" + (parts[1] if parts.size() > 1 else "")
 	var lines: Array = [[]]
 	var line_w := 0.0
