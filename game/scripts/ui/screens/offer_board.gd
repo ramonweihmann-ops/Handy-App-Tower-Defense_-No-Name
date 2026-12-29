@@ -1,11 +1,11 @@
 class_name OfferBoard
 extends MockScreen
-## Gemeinsame Grundlage der Angebots-Fenster (Champion-Angebote, Starterpaket, Kartentruhe), die
-## vom Hauptbildschirm über die Angebots-Knöpfe links geöffnet werden. Alles wie im Mockup. In der
-## Testphase schenkt der Preis-Knopf das Angebot sofort (menu.gift, MetaData.TEST_OFFERS); ist es
+## Gemeinsame Grundlage der Angebots-Fenster (heute nur noch das Tagesangebot, die
+## anderen Angebote zeigt OfferWindow). Alles wie im Mockup. In der
+## Testphase schenkt der Preis-Knopf das Angebot sofort (menu.gift, Offers); ist es
 ## schon geholt, steht statt des Preises „GEHOLT“ oder „MORGEN“. Roter X-Knopf schließt.
 
-## Angebot der Testphase (Kürzel in MetaData.TEST_OFFERS)
+## Angebot der Testphase (Kürzel in Offers)
 var offer := ""
 
 ## Ursprünglicher Text der Restzeit im Mockup ("" = keine Restzeit)
@@ -25,7 +25,7 @@ func _init(screen_name: String, m: MainMenu) -> void:
 func bind() -> void:
 	if timer_text != "":
 		set_text(timer_text, L.t(timer_prefix) + time_left())
-	var price := str(MetaData.test_offer(offer).get("price", ""))
+	var price := str(Offers.offer(offer).get("price", ""))
 	if price != "":
 		var key := mock_price if mock_price != "" else price
 		set_text(key, price_text())
@@ -36,7 +36,7 @@ func bind() -> void:
 
 ## Aufschrift des Preis-Knopfs: der Preis, oder warum es das Angebot gerade nicht gibt
 func price_text() -> String:
-	return {"once": "GEHOLT", "today": "MORGEN"}.get(Save.gift_block(offer), str(MetaData.test_offer(offer).get("price", "")))
+	return {"once": "GEHOLT", "today": "MORGEN"}.get(Save.gift_block(offer), str(Offers.offer(offer).get("price", "")))
 
 
 func refresh_top() -> void:

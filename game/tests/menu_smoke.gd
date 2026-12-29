@@ -10,6 +10,8 @@ var mp_step := -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Fester Tag ohne „Held der Woche“: sonst wäre jeden Monat eine Woche lang ein Preis 20 % niedriger als erwartet
+	Offers.fake_now = Time.get_unix_time_from_datetime_string("2027-01-06T12:00:00")
 
 
 func _process(_delta: float) -> void:
@@ -433,7 +435,7 @@ func _run() -> bool:
 				Save.data.erase("tut")
 			else:
 				Save.data["tut"] = to_tut
-			var to_name: bool = str(MetaData.test_offer("kartentruhe").get("name", "")) == "Tagesangebot"
+			var to_name: bool = str(Offers.offer("kartentruhe").get("name", "")) == "Tagesangebot"
 			print("SMOKE tagesangebot: fällig ", to_due, " öffnet ", to_open, " nur einmal ", to_again, " name ", to_name)
 			if not (to_due and to_open and to_again and to_name):
 				print("SMOKE FEHLER: tagesangebot")
@@ -531,6 +533,7 @@ func _run() -> bool:
 			shop.show_page("truhen")
 			shop._free_chest()
 			var chest_ok: bool = not save.daily_ready("shop_chest_date")
+			shop = _check_offers(m, shop)
 			# Knöpfe der langen Seite wirklich drücken: Seite und Rahmen zählen getrennt (Meldung 23.12.2026: 39,99 €,
 			# Gratis-Heldenkarte und „i“ der Goldtruhe führten zu „Truhen“)
 			var press_ok := true
@@ -705,7 +708,7 @@ func _sizes(n: Node, depth: int) -> void:
 
 ## Jedes Fenster öffnen, seinen Schließen-/Zurück-Knopf drücken und prüfen, dass es wirklich zu ist
 const CLOSE_LABELS := ["Schließen", "Zurück"]
-const BOARDS := ["Angebot-Lynx.dc.html", "Angebot-Volta.dc.html", "Kartenpaket.dc.html", "Starterpaket.dc.html",
+const BOARDS := ["Kartenpaket.dc.html",
 	"Missionen.dc.html", "Rangliste.dc.html", "Spielmodi.dc.html", "Taegliche-Belohnung.dc.html", "Artboard-zqpq.dc.html",
 	"Artboard-seqx-c6i2.dc.html", "Helden-Meldung.dc.html", "Battle-Pass-Comic.dc.html"]
 
@@ -1037,3 +1040,98 @@ func _picker(main: Node) -> HeroPickBoard:
 		if c is HeroPickBoard:
 			return c
 	return null
+
+
+## Angebots-Karten und Kacheln mit dem Finger: Antippen kauft, Wischen scrollt nur, die Kacheln öffnen ihr Fenster
+func _check_offers(m: MainMenu, shop: Control) -> Control:
+	var bad: Array[String] = []
+	var was: Dictionary = Save.data.duplicate(true)
+	var nw: bool = Save.no_write
+	_clear(m)
+	Save.no_write = true
+	Save.gifts()["week"].erase("woche")
+	shop.show_page("angebote")
+	shop.refresh()
+	var list: OfferList = shop._offers
+	var c: OfferCard = list.card("woche")
+	# Karte in die Mitte holen, dann erst wischen, dann tippen
+	shop._set_scroll(c.position.y / shop.s - 200.0)
+	list._process(0.0)
+	var at: Vector2 = c.get_global_transform() * (c.button_center() * c.k)
+	var scroll0: float = shop._scroll
+	_finger(at, at + Vector2(0, -120))
+	if Save.gift_block("woche") != "" or is_equal_approx(shop._scroll, scroll0):
+		bad.append("Wischen über den Knopf kauft oder scrollt nicht")
+	shop._vel = 0.0
+	at = c.get_global_transform() * (c.button_center() * c.k)
+	_finger(at, at)
+	if Save.gift_block("woche") != "week":
+		bad.append("Antippen der Aktion der Woche kauft nicht")
+	_clear(m)
+	# Champion-Paket: den zweiten Helden wählen und genau den bekommen
+	list = shop._offers
+	c = list.card("champ-gross")
+	if c != null and Offers.missing("champ-gross").size() > 1:
+		var hero: String = Offers.missing("champ-gross")[1]
+		shop._set_scroll(c.position.y / shop.s - 100.0)
+		list._process(0.0)
+		at = c.get_global_transform() * ((c.hits()[hero] as Rect2).get_center() * c.k)
+		_finger(at, at)
+		if c.pick != hero:
+			bad.append("Held lässt sich im Champion-Paket nicht wählen")
+		at = c.get_global_transform() * (c.button_center() * c.k)
+		_finger(at, at)
+		if not Save.hero_unlocked(hero):
+			bad.append("Champion-Paket gibt nicht den gewählten Helden")
+	_clear(m)
+	Save.data = was
+	# Kacheln der Hauptseite: jede öffnet genau ein Fenster
+	m.show_tab("kampf")
+	_clear(m)
+	var home: Control = m._mock
+	home._build_tiles()
+	var n: int = home._tiles.size()
+	for i in n:
+		var tile: OfferTile = home._tiles[i]
+		at = tile.get_global_transform() * (tile.size * 0.5)
+		_finger(at, at)
+		if m._boards.size() != 1:
+			bad.append("Kachel %s öffnet kein Fenster" % tile.id)
+		_clear(m)
+	m.show_tab("shop")
+	Save.no_write = nw
+	print("SMOKE angebote: karten und kacheln (", n, ") ", "ok" if bad.is_empty() and n > 0 else "SMOKE FEHLER: " + ", ".join(bad))
+	return m._mock
+
+
+## Alle Fenster sofort weg (erst verstecken: sonst fangen sie bis zum nächsten Bild noch Berührungen ab)
+func _clear(m: MainMenu) -> void:
+	for b in m._boards.duplicate():
+		(b as Control).hide()
+		m.close_board(b)
+	for b in [m._modal, m._success]:
+		if is_instance_valid(b):
+			(b as Control).hide()
+			b.free()
+	# Alte Reiter warten noch auf das Löschen am Ende des Bildes und lägen sonst über dem neuen
+	for c in m._mock.get_parent().get_children():
+		if c is Control and c != m._mock and c.is_queued_for_deletion():
+			(c as Control).hide()
+
+
+func _finger(from: Vector2, to: Vector2) -> void:
+	var vp := get_viewport()
+	for step_ in 4:
+		var e: InputEventMouse
+		if step_ == 0 or step_ == 3:
+			var b := InputEventMouseButton.new()
+			b.button_index = MOUSE_BUTTON_LEFT
+			b.pressed = step_ == 0
+			e = b
+		else:
+			e = InputEventMouseMotion.new()
+			e.button_mask = MOUSE_BUTTON_MASK_LEFT
+		var p := from.lerp(to, step_ / 3.0)
+		e.position = p
+		e.global_position = p
+		vp.push_input(e, true)

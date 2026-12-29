@@ -101,7 +101,7 @@ static func hero_shards(id: String) -> int:
 
 ## Womit man einen gesperrten Helden sofort holt: ["shards", 2500] oder ["gems", 150]
 static func hero_price(id: String) -> Array:
-	return ["shards", hero_shards(id)] if is_shard_hero(id) else ["gems", hero_gems(id)]
+	return ["shards", hero_shards(id)] if is_shard_hero(id) else ["gems", Offers.hero_gems(id)]
 
 
 ## Name der Währung im Satz: „Sternensplitter“ oder „Edelsteine“
@@ -457,10 +457,9 @@ static func win_cards(level: int) -> int:
 	return int((5 + 0.55 * level) * 2.0)
 
 
-## Heldentruhe im Shop: wächst mit dem Fortschritt, damit ein Kauf immer gleich viel bringt.
-## Seit 05.11.2026 nur für Helden der Aufstellung und deutlich mehr (6 × höchstes Level).
+## Heldentruhe im Shop: Karten aus zwei Siegen für Helden der Aufstellung (seit 29.12.2026, vorher 6 × höchstes Level)
 static func chest_cards(max_level: int) -> int:
-	return 6 * maxi(5, max_level)
+	return Offers.cards(2, max_level)
 const SHOP_ENERGY_COST := 20
 ## Edelstein-Shop (Echtgeld, kommt mit dem Play Store; beim ersten Kauf jedes Pakets doppelt)
 const GEM_PACKS := [
@@ -477,74 +476,14 @@ const GIFT_PHASE := true
 
 ## Echtgeld-Angebote in der Testphase (Entscheidung des Nutzers vom 07.12.2026): Im Test wird nichts mit echtem
 ## Geld bezahlt. Wer auf einen Preis tippt, bekommt das Angebot sofort geschenkt (Save.gift_take). Die Preise bleiben
-## stehen, damit Tester sehen, was ein Angebot später kosten soll.
-## "limit": "once" = einmal (was man auch später nur einmal kauft), "daily" = einmal am Tag.
-## "items": Belohnungen wie in den Mockups der Angebote ("cards" gehen an die Helden der Aufstellung);
-## "unlock": Held, der dazukommt; "flag": Schalter im Spielstand.
-## Preise von Prime (2,99 € für 30 Tage, ohne automatische Verlängerung) und Premium-Pass (4,99 € je Saison):
-## vom Nutzer am 07.12.2026 festgelegt; "term" ergänzt den Preis im Hinweis.
-## Die Edelstein-Pakete (paket0 … paket5) stehen in GEM_PACKS: einmal am Tag, beim ersten Mal doppelt.
-const TEST_OFFERS := {
-	"prime": {"name": "Prime-Karte", "price": "2,99 €", "term": "für 30 Tage", "limit": "once", "flag": "prime"},
-	"pass": {"name": "Premium-Pass", "price": "4,99 €", "term": "je Saison", "limit": "once", "flag": "pass_premium"},
-	"werbefrei": {"name": "Werbefrei", "price": "2,99 €", "limit": "once", "items": [{"type": "gold", "amount": 2000}]},
-	"werbefrei-plus": {"name": "Werbefrei Plus", "price": "6,99 €", "limit": "once",
-		"items": [{"type": "gold", "amount": 10000}, {"type": "gems", "amount": 300}]},
-	# 2× Tempo hat jeder kostenlos, 3× Tempo kostet (Entscheidung des Nutzers vom 08.12.2026).
-	# "tempo_secs": so lange läuft 3× Tempo (-1 = für immer); in der Zeit ist das Angebot „aktiv“, danach wieder zu haben.
-	# Die Edelsteine gibt es nur zum Erstkauf.
-	"tempo0": {"name": "3× Tempo · 24 Std.", "price": "0,49 €", "limit": "tempo", "tempo_secs": 86400, "items": [{"type": "gems", "amount": 20}]},
-	"tempo1": {"name": "3× Tempo · 7 Tage", "price": "1,99 €", "limit": "tempo", "tempo_secs": 604800, "items": [{"type": "gems", "amount": 50}]},
-	"tempo2": {"name": "3× Tempo · für immer", "price": "4,99 €", "limit": "tempo", "tempo_secs": -1, "items": [{"type": "gems", "amount": 100}]},
-	"talentsterne": {"name": "Talentstern-Angebot", "price": "1,99 €", "limit": "daily", "items": [{"type": "stars", "amount": 5}]},
-	"sonder": {"name": "Level-10-Geschenkpaket", "price": "19,99 €", "limit": "once",
-		"items": [{"type": "gems", "amount": 300}, {"type": "gold", "amount": 30000}, {"type": "cards", "amount": 50},
-			{"type": "stars", "amount": 5}]},
-	"lynx": {"name": "Champion-Angebot Lynx", "price": "29,99 €", "limit": "once", "unlock": "lynx",
-		"items": [{"type": "gems", "amount": 750}, {"type": "cards", "amount": 60}]},
-	"volta": {"name": "Champion-Angebot Volta", "price": "9,99 €", "limit": "once", "unlock": "volta",
-		"items": [{"type": "gems", "amount": 300}, {"type": "cards", "amount": 30}]},
-	# Tagesangebot: Preis und Inhalt wechseln je Tag nach dem Monatsplan (daily_deal_tier, DAILY_DEAL_TIERS)
-	"kartentruhe": {"name": "Tagesangebot", "price": "1,99 €", "limit": "daily",
-		"items": [{"type": "cards", "amount": 40}, {"type": "gold", "amount": 3000}, {"type": "gems", "amount": 50}]},
-	# Starterpaket: einmal holen, dann an drei Tagen je eine Belohnung (STARTER_DAYS)
-	"starter": {"name": "Starterpaket Brocken", "price": "1,99 €", "limit": "starter", "unlock": "brocken"},
-}
-## Starterpaket Brocken (Mockup „Starterpaket“): Belohnung je Tag
-const STARTER_DAYS := [
-	[{"type": "hero", "hero": "brocken", "amount": 10}, {"type": "gems", "amount": 50}, {"type": "gold", "amount": 2000}],
-	[{"type": "hero", "hero": "iska", "amount": 20}, {"type": "energy", "amount": 30}],
-	[{"type": "gems", "amount": 100}, {"type": "stars", "amount": 3}],
-]
-
-
-## Angebot der Testphase zu seinem Kürzel (auch die Edelstein-Pakete paket0 … paket5); leer = gibt es nicht
-static func test_offer(id: String) -> Dictionary:
-	if id == "kartentruhe":
-		var deal: Dictionary = TEST_OFFERS[id].duplicate(true)
-		deal.merge(DAILY_DEAL_TIERS[daily_deal_tier()], true)
-		return deal
-	if TEST_OFFERS.has(id):
-		return TEST_OFFERS[id]
-	if id.begins_with("paket") and id.length() == 6 and id.right(1).is_valid_int():
-		var k := int(id.right(1))
-		if k < GEM_PACKS.size():
-			var pack: Dictionary = GEM_PACKS[k]
-			return {"name": L.f("%s Edelsteine", dots(int(pack["gems"]))), "price": str(pack["price"]), "limit": "daily",
-				"first_double": true, "items": [{"type": "gems", "amount": int(pack["gems"])}]}
-	return {}
+## stehen, damit Tester sehen, was ein Angebot später kosten soll. Inhalte, Preise und Aktionen: Offers (offers.gd).
 
 
 ## Tagesangebot (Entscheidung des Nutzers vom 10.12.2026): immer ein kleiner Kauf, mal 1,99 €, mal 2,99 €.
-## Der Preis hängt nur vom Tag ab, nie vom Spieler: Alle sehen am selben Tag dasselbe Angebot. Jeder Inhalt ist
-## etwa 1,4× so viel wert wie ein Edelstein-Paket zum gleichen Geld (1 Karte ≈ 2, 5.000 Gold = 250 Edelsteine).
-const DAILY_DEAL_TIERS := [
-	{"price": "1,99 €", "items": [{"type": "cards", "amount": 40}, {"type": "gold", "amount": 3000}, {"type": "gems", "amount": 50}]},
-	{"price": "2,99 €", "items": [{"type": "cards", "amount": 60}, {"type": "gold", "amount": 5000}, {"type": "gems", "amount": 80}]},
-]
+## Der Preis hängt nur vom Tag ab, nie vom Spieler: Alle sehen am selben Tag dasselbe Angebot. Inhalt: Offers.offer.
 
 
-## Monatsplan des Tagesangebots: Stufe (Index in DAILY_DEAL_TIERS) für jeden Tag des Monats. Jeder Monat wird
+## Monatsplan des Tagesangebots: Stufe (0 = 1,99 €, 1 = 2,99 €) für jeden Tag des Monats. Jeder Monat wird
 ## mit Jahr und Monat als Startwert neu gemischt, also auf jedem Gerät gleich und ohne Server. Etwa ⅓ der Tage
 ## kosten 2,99 €; höchstens 2 Tage am Stück 2,99 € und höchstens 3 Tage am Stück 1,99 €.
 static func daily_deal_plan(year: int, month: int) -> Array:
@@ -603,21 +542,35 @@ static func days_in_month(year: int, month: int) -> int:
 	return 30 if month in [4, 6, 9, 11] else 31
 
 
-## Gold-Shop: zwei Gratis-Pakete am Tag, dann Gold gegen Edelsteine
+## Gold-Shop: zwei Gratis-Pakete am Tag, dann Gold gegen Edelsteine. Seit 29.12.2026 in Siegen („wins“), wächst also mit
+## dem höchsten Level: Edelsteine gegen Gold lohnen sich auf Level 100 so wie auf Level 10.
 const GOLD_PACKS := [
 	{"gold": 200, "daily": "shop_free_date"},
 	{"gold": 500, "daily": "shop_gold_date"},
-	{"gold": 1000, "gems": 60},
-	{"gold": 5000, "gems": 250},
-	{"gold": 15000, "gems": 650},
-	{"gold": 40000, "gems": 1500},
+	{"wins": 1, "gems": 60},
+	{"wins": 4, "gems": 200},
+	{"wins": 12, "gems": 500},
+	{"wins": 30, "gems": 1000},
 ]
-## Tägliche Angebote im Shop: Heldenkarten für drei zufällige eigene Helden, jeden Tag neu
+
+
+static func gold_pack(k: int, max_level: int) -> int:
+	var gp: Dictionary = GOLD_PACKS[k]
+	return Offers.gold(float(gp["wins"]), max_level) if gp.has("wins") else int(gp["gold"])
+
+
+## Tägliche Angebote im Shop: Heldenkarten für drei zufällige eigene Helden, jeden Tag neu. Die beiden für Edelsteine
+## geben die Karten dieses Helden aus einem und aus drei Siegen, mindestens „cards“ (die festen Mengen bis 29.12.2026).
 const DAILY_OFFERS := [
 	{"cards": 5, "gems": 0},
-	{"cards": 20, "gems": 40},
-	{"cards": 60, "gems": 120},
+	{"cards": 20, "wins": 1, "gems": 40},
+	{"cards": 60, "wins": 3, "gems": 120},
 ]
+
+
+static func daily_cards(k: int, max_level: int) -> int:
+	var o: Dictionary = DAILY_OFFERS[k]
+	return maxi(int(o["cards"]), Offers.hero_cards(float(o["wins"]), max_level)) if o.has("wins") else int(o["cards"])
 
 
 ## Gratis-Truhe im Shop (1× am Tag): bis zu so viele Heldenkarten, mehr mit jedem Level

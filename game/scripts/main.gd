@@ -1212,7 +1212,7 @@ func _process(delta: float) -> void:
 				elif parts.size() > 2 and parts[2].begins_with("geschenk:"):
 					# Geschenkte Käufe der Testphase fürs Bild, z. B. --menushot=bild.png,shop,geschenk:paket2 (zeigt die
 					# Erfolgsmeldung); geschenk:paket2+werbefrei:still = nur verbuchen (Shop danach); dahinter optional ein
-					# Fenster oder Unterreiter, z. B. geschenk:starter:still:Starterpaket.dc.html oder
+					# Fenster oder Unterreiter, z. B. geschenk:kartentruhe:still:Kartenpaket.dc.html oder
 					# geschenk:paket0:still:aufladen (ändert den Spielstand)
 					var still := parts[2].get_slice(":", 2) == "still"
 					var extra := parts[2].get_slice(":", 3) if parts[2].get_slice_count(":") > 3 else ""
@@ -1228,6 +1228,16 @@ func _process(delta: float) -> void:
 						menu.show_tab(parts[1])
 					if extra.ends_with(".dc.html"):
 						menu.open_board(extra)
+				elif parts.size() > 2 and parts[2].begins_with("angebot:"):
+					# Angebote fürs Bild: angebot:<Level>[:<Datum JJJJ-MM-TT>][:<Kürzel>] = Hauptseite oder Shop mit diesem Level an
+					# diesem Tag (12 Uhr), mit Kürzel das Fenster dazu, z. B. --menushot=bild.png,kampf,angebot:12:2027-01-02:woche
+					Save.data["max_level"] = clampi(int(parts[2].get_slice(":", 1)), 1, GameData.LEVEL_COUNT)
+					menu.selected_level = int(Save.data["max_level"])
+					if parts[2].get_slice_count(":") > 2:
+						Offers.fake_now = Time.get_unix_time_from_datetime_string(parts[2].get_slice(":", 2) + "T12:00:00")
+					menu.show_tab(parts[1])
+					if parts[2].get_slice_count(":") > 3:
+						menu.open_offer(parts[2].get_slice(":", 3))
 				elif parts.size() > 2 and parts[2].begins_with("aufleveln:"):
 					# „Held aufleveln“ fürs Bild, z. B. --menushot=bild.png,sammlung,aufleveln:volta; mit drittem Teil das
 					# Fähigkeiten-Fenster dazu: aufleveln:volta:supe (Superfähigkeit), :kett oder :luft (Kampfkarten)

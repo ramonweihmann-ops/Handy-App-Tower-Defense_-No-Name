@@ -13,6 +13,11 @@ const BOSS_RECT := Rect2(168, 224, 64, 64)
 const BOSS_PORTRAIT := Rect2(171.5, 229.5, 57, 57)
 
 var _path: PathLayer
+## Angebots-Kacheln links (Fassung B vom 29.12.2026): [große, kleine, kleine] und woraus sie gebaut sind
+var _tiles: Array = []
+var _tiles_key := ""
+## Das Mockup zeigt das Spiel mit Kamera-Leiste (29 Punkte): so viel kleiner ist es dort gezeichnet
+const TILE_ZOOM := 390.0 / 376.6
 ## Goldfläche des Spielen-Knopfs im Startbild (ohne die dunkle Unterkante); in „Spielmodi“ liegt der Knopf genau dort
 const PLAY := Rect2(68.7, 653.7, 251, 51.5)
 
@@ -82,6 +87,32 @@ func bind() -> void:
 		next.modulate.a = 1.0 if (w + 1) * GameData.LEVELS_PER_WORLD < Save.max_level() else 0.35
 	if _path:
 		_path.queue_redraw()
+	_build_tiles()
+
+
+## Kacheln neu anlegen, wenn sich ein Angebot geändert hat (Kauf, neuer Tag, neues Level)
+func _build_tiles() -> void:
+	var big := Offers.home_big()
+	var small := Offers.home_small()
+	var key := "%s|%s|%s|%d|%s" % [big, small, OfferList.key(), Save.starter_days(), L.lang]
+	if _path == null or key == _tiles_key:
+		return
+	_tiles_key = key
+	for t in _tiles:
+		if is_instance_valid(t):
+			t.queue_free()
+	_tiles.clear()
+	if big != "":
+		_add_tile(big, true, Vector2(7.5, 204))
+	for i in small.size():
+		_add_tile(small[i], false, Vector2(11.7, (349.0 if big != "" else 214.0) + i * OfferTile.GAP * TILE_ZOOM))
+
+
+func _add_tile(id: String, big: bool, at: Vector2) -> void:
+	var t := OfferTile.new(id, big)
+	t.on_tap = menu.open_offer
+	place_at(t, Rect2(at, (OfferTile.BIG if big else OfferTile.SMALL) * TILE_ZOOM), true)
+	_tiles.append(t)
 
 
 func handle(b: Dictionary) -> bool:

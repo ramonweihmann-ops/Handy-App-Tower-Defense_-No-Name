@@ -18,7 +18,7 @@ func bind() -> void:
 	fit_text("KARTENTRUHE", 330.0)
 	# Mengen des heutigen Angebots (Mockup: ×80 Karten, ×5.000 Gold, ×100 Edelsteine)
 	var amounts := {}
-	for it in MetaData.test_offer(offer).get("items", []):
+	for it in Offers.offer(offer).get("items", []):
 		amounts[str(it["type"])] = int(it["amount"])
 	for pair in [["×80", "cards"], ["×5.000", "gold"], ["×100", "gems"]]:
 		set_text(pair[0], "×" + MetaData.dots(int(amounts.get(pair[1], 0))))
