@@ -73,6 +73,9 @@ ins Leere). Inhalt: `{"code": <Versionscode des Bundles>, "name": "1.0.x", "note
 - **Update 1.0.7 im Alpha-Test verfügbar seit 27.12.2026** (Code 518066, Stand der Pilot-Version 0.10.73):
   Weltraumschlacht mit elf Helden, neun Bossen, Kometen-Liga, Giftpfeilschütze und Kometling; Bilder bis zum
   Bildschirmrand, neuer Zurückpfeil, Logo für Überleben. Ohne Werbung. `play.json` eingetragen.
+- **Update 1.0.8 im Alpha-Test verfügbar seit 29.12.2026** (Code 522292, Stand der Pilot-Version 0.10.74): Neu mischen,
+  neue Angebote, Kometen-Liga mit Saisons, Englisch, Ladebildschirm, Auswahl hinter SPIELEN, flüssigere Kämpfe. Ohne
+  Werbung, Käufe weiter geschenkt. `play.json` eingetragen.
 
 ## Offen
 

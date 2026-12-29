@@ -10,49 +10,7 @@ So wird er geführt:
 - Die Kurztexte für das Update-Fenster und Google Play stehen in `docs/store/NAECHSTES_UPDATE.md`.
 - Die vollständige Liste aller Arbeitsschritte bis 28.12.2026 steht in `docs/CHANGELOG_VERLAUF.md`.
 
-## Noch nicht veröffentlicht (seit 1.0.7 / 0.10.73)
-
-### Neu
-- 27.12.2026 – **Neu mischen:** Starthelden oder Karten einmal je Kampf frei tauschen, auch im Mehrspieler, in Überleben
-  und in der Weltraumschlacht. Mit eingeschalteter Werbung zusätzlich bis zu zwei Videos je Kampf (Abenteuer, Challenge).
-- 27.12.2026 – **Weltraumschlacht:** eigene Logos für Flinke Stiefel, Magnet und Reparatur; der Magnet zeigt, wie viel
-  weiter er zieht (60, 120, 180 %).
-- 27.12.2026 – **Kometen-Liga mit Saisons:** Rangliste gegen alle Kommandanten, alle 4 Wochen Liga-Finale mit Belohnung,
-  danach Neustart bei null, Abzeichen im Profil. Ab Kristall kosten Niederlagen Kometen.
-- 28.12.2026 – **Englisch:** das ganze Spiel, automatisch nach der Systemsprache, umstellbar in den Einstellungen.
-- 28.12.2026 – **Ladebildschirm** mit dem Namen „Wormhole Heroes“.
-- 28.12.2026 – **SPIELEN** öffnet die Auswahl mit der Kampagne oben und allen Modi darunter; das Symbol „Modi“ entfällt.
-
-- 29.12.2026 – **Angebots-Seite im Shop** komplett neu: große Karten mit goldenem Rand, Glitzern und den Inhalten auf einen
-  Blick. Neue Pakete: Champion-Paket (Held selbst aussuchen; 9,99 € mit Nerd, Biker oder Mister Smoking, 4,99 € mit
-  Lilli, Fünkchen oder Bello), Level-Pakete für Level 10, 30 und 60 (4,99 €, 9,99 €, 14,99 €, bleiben danach kaufbar)
-  und die Helden-Sammlung mit allen sechs Champions (19,99 €; für Helden, die man schon hat, gibt es den Preis in
-  Edelsteinen zurück).
-- 29.12.2026 – **Aktionen mit Ende:** Aktion der Woche für 0,99 € (jeden Montag ein neues Thema: Karten, Gold, Energie,
-  Sterne), Wochenend-Aktion für 2,99 € (Freitag bis Sonntag, Gold und Sterne im Wechsel) und einmal im Monat der Held der
-  Woche für 20 % weniger Edelsteine (Reihenfolge ab Januar: Fünkchen, Lilli, Nerd, Bello, Biker, Mister Smoking).
-- 29.12.2026 – **Hauptseite:** links eine große Kachel für die wichtigste Aktion und zwei kleine darunter, statt der vier
-  alten Kacheln. Was schon gekauft ist oder nicht läuft, verschwindet.
-
-- 29.12.2026 – **„Was ist neu?“** zeigt die Inhalte von 1.0.8 einmal nach dem Update.
-
-### Angepasst
-- 29.12.2026 – **Preise und Mengen der Angebote:** Mengen wachsen mit dem Level (so viel wie eine feste Zahl Siege) und sind
-  überall rund. Starterpaket ohne Brocken, dafür mehr Edelsteine, Gold, Karten und Energie. Tagesangebot, Gold im
-  Shop, tägliche Heldenkarten und Heldentruhe nach derselben Regel. Gold-Preise jetzt 60, 200, 500 und 1.000 Edelsteine.
-- 29.12.2026 – **Prime-Karte** läuft 30 Tage und endet von selbst. Wer sie vorher schon hatte, behält sie. Beim Öffnen des
-  Spiels erscheint jeden dritten Tag sie statt des Tagesangebots, solange sie nicht läuft.
-- 29.12.2026 – „3× Tempo für immer“ trägt das Schild „Bester Preis“ statt „Beliebt“. Lynx- und Volta-Angebot,
-  Geschenkpaket und das alte Starterpaket-Fenster entfallen.
-- 27.12.2026 – Heldenauswahl: Wer zurück ins Menü geht, bekommt die Energie wieder, aber dieselben drei Helden.
-- 27.12.2026 – Challenge: „Mittel“ ab Planet 3 leichter; „Schwer“ auf den Planeten 3, 4 und 13 leichter, auf 9 härter.
-- 27.12.2026 – Weltraumschlacht: „Mittel“ und „Schwer“ etwas härter, Volta stärker.
-
-### Repariert
-- 28.12.2026 – Nachlade-Hänger im Kampf: Effekte werden beim Laden vorbereitet, Monster während der Heldenwahl, der Boss
-  der Weltraumschlacht zu Beginn. Der erste Start nach dem Update lädt dafür länger.
-- 28.12.2026 – Schlachtfeld füllt den ganzen Bildschirm, kein gespiegelter Planet mehr; „TIPPEN!“ steht mittig.
-- 28.12.2026 – Kartenfenster: „Plätze 0/3“ läuft bei langen Heldennamen nicht mehr in den Namen.
+## Noch nicht veröffentlicht (seit 1.0.8 / 0.10.74)
 
 ### Eingebaut, aber für Spieler noch unsichtbar
 - 28.12.2026 – Monats-Event „Zeitlauf“: startet erst mit dem finalen Release bei Google.
@@ -64,6 +22,7 @@ So wird er geführt:
 
 | Datum | Was getestet | Ergebnis |
 |---|---|---|
+| 29.12.2026 | Google prüft 1.0.8 | freigegeben, Update-Hinweis in der App eingeschaltet (`play.json`) |
 | 29.12.2026 | Bundle 1.0.8 (522292) und Pilot 0.10.74 auf GitHub gebaut und geprüft | signiert mit Upload-Schlüssel, keine Werbung, In-App-Update dabei; Test auf dem Handy steht aus |
 | 29.12.2026 | Fenster „Was ist neu?“ für 1.0.8, Deutsch und Englisch als Bild, Übersetzungen in acht Sprachen, danach voller Testlauf | Bilder in Ordnung, alle 29 Abschnitte bestanden |
 | 29.12.2026 | Voller Testlauf vor dem Bundle 1.0.8 (alle 29 Abschnitte, nach der neuen Reihenfolge beim Held der Woche) | alle bestanden, keine Fehlermeldung |
@@ -87,6 +46,56 @@ So wird er geführt:
 „Play“ ist die Ausgabe bei Google Play, „Pilot“ die Ausgabe zum direkten Herunterladen. Bis zum 27.12.2026 stehen hier
 die Texte, die mit der jeweiligen Version herausgingen; das Datum ist der Tag, an dem sie im Projekt eingetragen wurde.
 Für Play 1.0.0 bis 1.0.3 (12. bis 15.12.2026) gibt es keinen eigenen Text, sie entsprechen den Pilot-Ausgaben der Tage.
+
+### Play 1.0.8 und Pilot 0.10.74 – 29.12.2026
+
+#### Neu
+- 27.12.2026 – **Neu mischen:** Starthelden oder Karten einmal je Kampf frei tauschen, auch im Mehrspieler, in Überleben
+  und in der Weltraumschlacht. Mit eingeschalteter Werbung zusätzlich bis zu zwei Videos je Kampf (Abenteuer, Challenge).
+- 27.12.2026 – **Weltraumschlacht:** eigene Logos für Flinke Stiefel, Magnet und Reparatur; der Magnet zeigt, wie viel
+  weiter er zieht (60, 120, 180 %).
+- 27.12.2026 – **Kometen-Liga mit Saisons:** Rangliste gegen alle Kommandanten, alle 4 Wochen Liga-Finale mit Belohnung,
+  danach Neustart bei null, Abzeichen im Profil. Ab Kristall kosten Niederlagen Kometen.
+- 28.12.2026 – **Englisch:** das ganze Spiel, automatisch nach der Systemsprache, umstellbar in den Einstellungen.
+- 28.12.2026 – **Ladebildschirm** mit dem Namen „Wormhole Heroes“.
+- 28.12.2026 – **SPIELEN** öffnet die Auswahl mit der Kampagne oben und allen Modi darunter; das Symbol „Modi“ entfällt.
+
+- 29.12.2026 – **Angebots-Seite im Shop** komplett neu: große Karten mit goldenem Rand, Glitzern und den Inhalten auf einen
+  Blick. Neue Pakete: Champion-Paket (Held selbst aussuchen; 9,99 € mit Nerd, Biker oder Mister Smoking, 4,99 € mit
+  Lilli, Fünkchen oder Bello), Level-Pakete für Level 10, 30 und 60 (4,99 €, 9,99 €, 14,99 €, bleiben danach kaufbar)
+  und die Helden-Sammlung mit allen sechs Champions (19,99 €; für Helden, die man schon hat, gibt es den Preis in
+  Edelsteinen zurück).
+- 29.12.2026 – **Aktionen mit Ende:** Aktion der Woche für 0,99 € (jeden Montag ein neues Thema: Karten, Gold, Energie,
+  Sterne), Wochenend-Aktion für 2,99 € (Freitag bis Sonntag, Gold und Sterne im Wechsel) und einmal im Monat der Held der
+  Woche für 20 % weniger Edelsteine (Reihenfolge ab Januar: Fünkchen, Lilli, Nerd, Bello, Biker, Mister Smoking).
+- 29.12.2026 – **Hauptseite:** links eine große Kachel für die wichtigste Aktion und zwei kleine darunter, statt der vier
+  alten Kacheln. Was schon gekauft ist oder nicht läuft, verschwindet.
+
+- 29.12.2026 – **„Was ist neu?“** zeigt die Inhalte von 1.0.8 einmal nach dem Update.
+
+#### Angepasst
+- 29.12.2026 – **Preise und Mengen der Angebote:** Mengen wachsen mit dem Level (so viel wie eine feste Zahl Siege) und sind
+  überall rund. Starterpaket ohne Brocken, dafür mehr Edelsteine, Gold, Karten und Energie. Tagesangebot, Gold im
+  Shop, tägliche Heldenkarten und Heldentruhe nach derselben Regel. Gold-Preise jetzt 60, 200, 500 und 1.000 Edelsteine.
+- 29.12.2026 – **Prime-Karte** läuft 30 Tage und endet von selbst. Wer sie vorher schon hatte, behält sie. Beim Öffnen des
+  Spiels erscheint jeden dritten Tag sie statt des Tagesangebots, solange sie nicht läuft.
+- 29.12.2026 – „3× Tempo für immer“ trägt das Schild „Bester Preis“ statt „Beliebt“. Lynx- und Volta-Angebot,
+  Geschenkpaket und das alte Starterpaket-Fenster entfallen.
+- 27.12.2026 – Heldenauswahl: Wer zurück ins Menü geht, bekommt die Energie wieder, aber dieselben drei Helden.
+- 27.12.2026 – Challenge: „Mittel“ ab Planet 3 leichter; „Schwer“ auf den Planeten 3, 4 und 13 leichter, auf 9 härter.
+- 27.12.2026 – Weltraumschlacht: „Mittel“ und „Schwer“ etwas härter, Volta stärker.
+
+#### Repariert
+- 28.12.2026 – Nachlade-Hänger im Kampf: Effekte werden beim Laden vorbereitet, Monster während der Heldenwahl, der Boss
+  der Weltraumschlacht zu Beginn. Der erste Start nach dem Update lädt dafür länger.
+- 28.12.2026 – Schlachtfeld füllt den ganzen Bildschirm, kein gespiegelter Planet mehr; „TIPPEN!“ steht mittig.
+- 28.12.2026 – Kartenfenster: „Plätze 0/3“ läuft bei langen Heldennamen nicht mehr in den Namen.
+
+#### Eingebaut, aber für Spieler noch unsichtbar
+- 28.12.2026 – Monats-Event „Zeitlauf“: startet erst mit dem finalen Release bei Google.
+- 28.12.2026 – Sieben weitere Sprachen (Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch,
+  Türkisch): warten auf Freigabe.
+- 23.12.2026 – Werbung und Altersfrage: bleiben aus, bis sie freigegeben sind.
 
 ### Play 1.0.7 – 27.12.2026
 
