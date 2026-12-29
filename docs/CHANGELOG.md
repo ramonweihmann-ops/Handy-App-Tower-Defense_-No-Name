@@ -64,6 +64,7 @@ So wird er geführt:
 
 | Datum | Was getestet | Ergebnis |
 |---|---|---|
+| 29.12.2026 | Bundle 1.0.8 (522292) und Pilot 0.10.74 auf GitHub gebaut und geprüft | signiert mit Upload-Schlüssel, keine Werbung, In-App-Update dabei; Test auf dem Handy steht aus |
 | 29.12.2026 | Fenster „Was ist neu?“ für 1.0.8, Deutsch und Englisch als Bild, Übersetzungen in acht Sprachen, danach voller Testlauf | Bilder in Ordnung, alle 29 Abschnitte bestanden |
 | 29.12.2026 | Voller Testlauf vor dem Bundle 1.0.8 (alle 29 Abschnitte, nach der neuen Reihenfolge beim Held der Woche) | alle bestanden, keine Fehlermeldung |
 | 29.12.2026 | Balance-Labor q1: 1.024 Kämpfe, alte gegen neue Shop-Preise (12 Level Nichtzahler, 9 Bezahler, 11 Highpayer, je 16 Kämpfe; nur Level, an denen die Heldenstufe abweicht) | Balance hält. Siegquote im ersten Versuch alt → neu: Nichtzahler 57 → 56 %, Bezahler 78 → 83 % (Ziel 75–85 %), Highpayer 97 → 99 %. Alle Unterschiede liegen im Zufallsbereich (±10, ±9, ±3 Punkte). Einzelne Level sind mit 16 Kämpfen nur grob gemessen; Level 136 bleibt für Bezahler schwer (50 → 44 %), schon mit den alten Preisen. |

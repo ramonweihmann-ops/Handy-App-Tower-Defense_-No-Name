@@ -4,6 +4,9 @@ Der dauerhafte Changelog mit allem steht in `docs/CHANGELOG.md`; hier stehen nur
 
 1.0.7 / 0.10.73 ist draußen (Texte dazu in `release.json` und `docs/pilot/play.json`). Hier sammelt sich das Nächste.
 
+**Gebaut am 29.12.2026:** Google Play 1.0.8 (Code 522292, Upload-Schlüssel, ohne Werbung) und Pilot 0.10.74. Sobald Google 1.0.8
+freigibt: `docs/pilot/play.json` eintragen, `docs/GOOGLE_PLAY.md` ergänzen, offenen Teil im Changelog unter 1.0.8 stellen.
+
 ## Google Play 1.0.8, Versionshinweise (474 von 500 Zeichen)
 
 ```
