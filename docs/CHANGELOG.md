@@ -22,6 +22,7 @@ So wird er geführt:
 
 | Datum | Was getestet | Ergebnis |
 |---|---|---|
+| 29.12.2026 | Balance-Labor s1: Level 136 genauer, 448 Kämpfe, dazu drei Varianten und die Nachbarlevel 131–140 für Bezahler | Level 136 heute (mit q1 je 80 Kämpfe): Nichtzahler 49 %, Bezahler 62 % (±11), Highpayer 100 % (16 Kämpfe). Varianten für 136, je 32 Kämpfe, Nichtzahler / Bezahler: Leben −15 % 50 / 50 %, Kraftfeld 0,228 → 0,26 47 / 84 %, beides 56 / 81 %. Nachbarn (Bezahler, nur je 16 Kämpfe): 131 75, 132 81, 133 69, 134 62, 135 88, 137 56, 138 88, 139 38, 140 50 %. Im Spiel nichts geändert, Vorschlag: Kraftfeld auf 136 etwas öffnen, 137, 139 und 140 nachmessen |
 | 29.12.2026 | Google prüft 1.0.8 | freigegeben, Update-Hinweis in der App eingeschaltet (`play.json`) |
 | 29.12.2026 | Bundle 1.0.8 (522292) und Pilot 0.10.74 auf GitHub gebaut und geprüft | signiert mit Upload-Schlüssel, keine Werbung, In-App-Update dabei; Test auf dem Handy steht aus |
 | 29.12.2026 | Fenster „Was ist neu?“ für 1.0.8, Deutsch und Englisch als Bild, Übersetzungen in acht Sprachen, danach voller Testlauf | Bilder in Ordnung, alle 29 Abschnitte bestanden |
