@@ -267,7 +267,7 @@ func _calendar() -> void:
 				seen[h] = int(seen.get(h, 0)) + 1
 			last = h
 		_check(seen.size() == 6 and seen.values().max() == 2 and seen.values().min() == 2, "Held der Woche %d ungleich verteilt: %s" % [y, seen])
-	Offers.fake_now = _at("2027-02-24T12:00:00")
+	Offers.fake_now = _at("2027-01-27T12:00:00")
 	_check(Offers.sale_hero() == "fuenkchen" and int(MetaData.hero_price("fuenkchen")[1]) == 440 and int(MetaData.hero_price("nerd")[1]) == 1200,
 		"Fünkchen ist in seiner Woche nicht 20 % billiger")
 	var had := Save.gems()

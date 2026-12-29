@@ -20,8 +20,8 @@ const COLLECTION := ["lilli", "nerd", "fuenkchen", "biker", "bello", "agent"]
 const WEEKS := ["karten", "gold", "energie", "sterne"]
 const WEEK_NAMES := {"karten": "Karten-Woche", "gold": "Gold-Woche", "energie": "Energie-Woche", "sterne": "Sterne-Woche"}
 ## Held der Woche: in der Woche mit dem vierten Montag des Monats 20 % billiger. Jeden Monat ein anderer, also jeder Held
-## genau zweimal im Jahr (Januar und Juli Lilli, Februar und August Fünkchen …), damit der normale Preis echt bleibt.
-const SALE_ORDER := ["lilli", "fuenkchen", "nerd", "bello", "biker", "agent"]
+## genau zweimal im Jahr (Januar und Juli Fünkchen, Februar und August Lilli …), damit der normale Preis echt bleibt.
+const SALE_ORDER := ["fuenkchen", "lilli", "nerd", "bello", "biker", "agent"]
 const SALE_PERCENT := 20
 const DAY := 86400
 

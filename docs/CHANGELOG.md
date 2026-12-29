@@ -30,7 +30,7 @@ So wird er geführt:
   Edelsteinen zurück).
 - 29.12.2026 – **Aktionen mit Ende:** Aktion der Woche für 0,99 € (jeden Montag ein neues Thema: Karten, Gold, Energie,
   Sterne), Wochenend-Aktion für 2,99 € (Freitag bis Sonntag, Gold und Sterne im Wechsel) und einmal im Monat der Held der
-  Woche für 20 % weniger Edelsteine.
+  Woche für 20 % weniger Edelsteine (Reihenfolge ab Januar: Fünkchen, Lilli, Nerd, Bello, Biker, Mister Smoking).
 - 29.12.2026 – **Hauptseite:** links eine große Kachel für die wichtigste Aktion und zwei kleine darunter, statt der vier
   alten Kacheln. Was schon gekauft ist oder nicht läuft, verschwindet.
 
