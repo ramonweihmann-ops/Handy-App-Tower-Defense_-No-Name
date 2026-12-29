@@ -62,6 +62,7 @@ So wird er geführt:
 
 | Datum | Was getestet | Ergebnis |
 |---|---|---|
+| 29.12.2026 | Voller Testlauf vor dem Bundle 1.0.8 (alle 29 Abschnitte, nach der neuen Reihenfolge beim Held der Woche) | alle bestanden, keine Fehlermeldung |
 | 29.12.2026 | Balance-Labor q1: 1.024 Kämpfe, alte gegen neue Shop-Preise (12 Level Nichtzahler, 9 Bezahler, 11 Highpayer, je 16 Kämpfe; nur Level, an denen die Heldenstufe abweicht) | Balance hält. Siegquote im ersten Versuch alt → neu: Nichtzahler 57 → 56 %, Bezahler 78 → 83 % (Ziel 75–85 %), Highpayer 97 → 99 %. Alle Unterschiede liegen im Zufallsbereich (±10, ±9, ±3 Punkte). Einzelne Level sind mit 16 Kämpfen nur grob gemessen; Level 136 bleibt für Bezahler schwer (50 → 44 %), schon mit den alten Preisen. |
 | 29.12.2026 | Labor p1: neue Angebote, 640 Kämpfe, Käufer vorher und nachher, 20 Level von 12 bis 150 | Siege beim ersten Versuch ab Level 33: 79 % vorher, 84 % nachher (Ziel 75 bis 85 %); bis Level 27 unverändert |
 | 29.12.2026 | Labor am Rechner: Antippen und Wischen auf den neuen Angebots-Karten und Kacheln | Wischen kauft nichts, Antippen kauft, gewählter Held kommt an, jede Kachel öffnet ihr Fenster |
