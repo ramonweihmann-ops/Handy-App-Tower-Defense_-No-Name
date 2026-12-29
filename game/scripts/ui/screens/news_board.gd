@@ -5,37 +5,32 @@ extends SurvivalView
 ## Save „news_seen“). Später jederzeit über die Zeile „Was ist neu?“ in den Einstellungen. Der Inhalt lässt sich blättern.
 ## Beim nächsten Update: ID ändern und ENTRIES neu schreiben, sonst nichts.
 
-const ID := "2026-12-weltraumschlacht"
+const ID := "2026-12-angebote"
 ## Abschnitte: [Schild, Farbe, Schrift, Einträge]; Eintrag: [Art, Titel, Text, Bild]. Art: gross (hervorgehobene Karte),
 ## bosse und arenen (Titel, Text und darunter die Bilder aus ROWS), bild (Bild links), text (ohne Bild)
 const ENTRIES := [
 	["Neu", Color("#ffc933"), "rgb(42, 21, 0)", [
-		["gross", "Weltraumschlacht", "Lauf mit dem Finger durch die Arena. Monster kommen von allen Seiten, nach 4 Minuten der Boss. Ab Level 30.", "res://ui/challenge/modus_raumschlacht.webp"],
-		["bosse", "Neun Bosse", "Drei je Schwierigkeit, jeder mit eigenen Angriffen. Wer kommt, entscheidet das Los.", ""],
-		["text", "Pfeile und Kometen", "Giftpfeilschützen schießen aus der Ferne. Kometlinge leuchten auf und rasen dann die rote Bahn entlang.", ""],
-		["arenen", "Drei Arenen", "Neonring, Frostkrater und Lavaschmiede.", ""],
-		["bild", "Elf Helden", "Wer Fünkchen, Bello, Lilli, Nerd, Biker, Mister Smoking oder Jaspa freigeschaltet hat, wählt sie auch hier. Jeder hat einen eigenen Angriff und eigene Karten.", "res://ui/heroes2d/fuenkchen.png"],
-		["bild", "Kometen-Liga", "Sammle Kometen und steige von Bronze bis Legende auf. Deine Heldenstufen zählen dort nicht, alle starten gleich.", "res://ui/liga/liga_gold.webp"],
-		["text", "Doppeltes Tempo", "Oben links neben der Pause schaltest du auf x2 um.", ""],
-		["bild", "Zwei Läufe am Tag frei", "Danach kostet ein Lauf Kampfzellen. Du findest die Weltraumschlacht unter „Spielmodi“.", "res://ui/icons/cells.webp"],
+		["gross", "Neu mischen", "Passen dir Starthelden oder Karten nicht? Tausche sie einmal je Kampf aus, in jedem Modus.", "res://ui/icons/cards.webp"],
+		["bild", "Neue Angebote", "Such dir deinen Champion selbst aus und schau jede Woche nach neuen Aktionen im Shop.", "res://ui/angebote/truhe.webp"],
+		["bild", "Liga mit Saisons", "Steig in der Kometen-Liga auf und hol dir alle 4 Wochen deine Belohnung im Liga-Finale. Zum Start beginnen alle bei null.", "res://ui/liga/saison_truhe.webp"],
+		["text", "Alles hinter SPIELEN", "Tippst du auf SPIELEN, siehst du die Kampagne und alle Spielmodi auf einen Blick.", ""],
+		["text", "Auch auf Englisch", "Das Spiel richtet sich nach der Sprache deines Handys. Umstellen kannst du es in den Einstellungen.", ""],
+		["text", "Neuer Ladebildschirm", "Er trägt jetzt unseren Namen: Wormhole Heroes.", ""],
 	]],
 	["Angepasst", Color("#7fd3ff"), "rgb(6, 38, 60)", [
-		["text", "Bilder bis zum Rand", "Startkarte, Basis und Spielmodi füllen jetzt den ganzen Bildschirm, ohne doppelten Planetenrand.", ""],
-		["bild", "Neues Logo für Überleben", "Zu sehen unter „Spielmodi“.", "res://ui/challenge/modus_ueberleben.webp"],
-		["text", "Neuer Zurückpfeil", "In Spielmodi, Challenge und Überleben.", ""],
-		["text", "Hinweis auf neue Versionen", "Er erscheint jetzt auch, wenn du ins Spiel zurückkehrst.", ""],
+		["bild", "Fairere Challenge", "Die mittleren Kisten sind ab Planet 3 leichter, die schweren auf den Planeten 3, 4 und 13.", "res://ui/challenge/kiste_2.webp"],
+		["bild", "Weltraumschlacht", "Mittel und Schwer sind kniffliger, Volta ist stärker. Flinke Stiefel, Magnet und Reparatur haben eigene Logos.", "res://ui/challenge/modus_raumschlacht.webp"],
+		["text", "Gleiche Heldenauswahl", "Gehst du vor dem Kampf zurück ins Menü, warten dieselben Helden auf dich.", ""],
+		["text", "Prime-Karte", "Sie läuft jetzt 30 Tage. Wer sie schon hatte, behält sie.", ""],
 	]],
 	["Repariert", Color("#9df08e"), "rgb(12, 50, 16)", [
-		["text", "", "Einige Knöpfe im Shop führten zu den Truhen statt zum richtigen Angebot.", ""],
-		["text", "", "Im Fenster gesperrter Helden stand ein weißer Kasten hinter dem Bild.", ""],
+		["text", "", "Kämpfe laufen flüssiger, weil Monster und Effekte vorab geladen werden. Der erste Start nach dem Update dauert dafür etwas länger.", ""],
+		["text", "", "Das Schlachtfeld reicht jetzt sauber bis an alle Bildschirmränder.", ""],
+		["text", "", "Lange Heldennamen verdecken im Kartenfenster nichts mehr.", ""],
 	]],
 ]
 ## Bilderreihen unter einem Eintrag: Bilder, so viele je Reihe, Höhe einer Reihe
-const ROWS := {
-	"bosse": [["res://ui/bosse/welt_24.webp", "res://ui/bosse/welt_05.webp", "res://ui/bosse/welt_03.webp", "res://ui/bosse/welt_30.webp",
-		"res://ui/bosse/welt_04.webp", "res://ui/bosse/welt_18.webp", "res://ui/bosse/welt_10.webp", "res://ui/bosse/welt_31.webp", "res://ui/bosse/welt_09.webp"], 5, 56.0],
-	"arenen": [["res://ui/arena/klein_neon.webp", "res://ui/arena/klein_frost.webp", "res://ui/arena/klein_lava.webp"], 3, 66.0],
-}
+const ROWS := {}
 const SOFT := "rgb(214, 207, 245)"
 const LINE := Color("#7a63e6")
 const HEAD := 76.0

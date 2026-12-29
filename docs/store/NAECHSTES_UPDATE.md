@@ -4,6 +4,29 @@ Der dauerhafte Changelog mit allem steht in `docs/CHANGELOG.md`; hier stehen nur
 
 1.0.7 / 0.10.73 ist draußen (Texte dazu in `release.json` und `docs/pilot/play.json`). Hier sammelt sich das Nächste.
 
+## Google Play 1.0.8, Versionshinweise (474 von 500 Zeichen)
+
+```
+Neu: Neu mischen! Passen dir Starthelden oder Karten nicht, tausche sie einmal je Kampf aus.
+• Shop: Wähle deinen Champion selbst, jede Woche neue Aktionen
+• Kometen-Liga mit Saisons, alle starten bei null
+• SPIELEN zeigt Kampagne und alle Modi
+• Auch auf Englisch
+• Neuer Ladebildschirm
+
+Angepasst: fairere Challenge, kniffligere Weltraumschlacht, Prime läuft 30 Tage.
+
+Repariert: flüssigere Kämpfe, Schlachtfeld bis zum Bildschirmrand. Der erste Start dauert etwas länger.
+```
+
+## Hinweis in der App (`docs/pilot/play.json` erst nach der Freigabe bei Google)
+
+```
+Neu: Neu mischen! Passen dir Starthelden oder Karten nicht, tauschst du sie einmal je Kampf aus. Neue Angebote im Shop: Such dir deinen Champion selbst aus, dazu jede Woche neue Aktionen. Die Kometen-Liga hat Saisons mit Liga-Finale alle 4 Wochen, zum Start beginnen alle bei null. SPIELEN zeigt Kampagne und alle Spielmodi auf einen Blick. Das Spiel gibt es auch auf Englisch. Neuer Ladebildschirm. Angepasst: Fairere Kisten in der Challenge, kniffligere Weltraumschlacht, Prime läuft 30 Tage (wer sie schon hatte, behält sie). Repariert: Kämpfe laufen flüssiger, das Schlachtfeld reicht bis an alle Bildschirmränder. Der erste Start nach dem Update dauert etwas länger.
+```
+
+Im Pilot dazu wie bisher: „Testphase: Alle Käufe sind geschenkt, tippe im Shop einfach auf einen Preis in Euro.“
+
 ## Fertig und noch nicht veröffentlicht
 
 - Heldenauswahl beim Kampfstart: Die drei angebotenen Helden bleiben gleich, bis ein Kampf wirklich beginnt. Wer
