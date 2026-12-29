@@ -7,10 +7,10 @@ sys.path[:0]=[H,N]; sys.dont_write_bytecode=True
 import importlib.util
 sp=importlib.util.spec_from_file_location('entwurf',N+'/bauen.py'); E=importlib.util.module_from_spec(sp); sp.loader.exec_module(E)
 import stand
-FIG=['Entwurf','Bild','3D-Modell','Animation','Im Spiel']; FELD=['Entwurf','Bild','Im Spiel']; REGEL=['Entwurf','Im Spiel']
+FIG=['Entwurf','Bild','3D-Modell','Animation','Im Spiel']; FELD=['Entwurf','Bild','Im Spiel']; PORTAL=['Boss-Porträt','Im Spiel']
 P=[]
 def teil(pid,key,gr,name,text,stufen,img='',link=1):
-    d=dict(id=f'{pid}-{key}',g=gr,n=name,b=text,s=stufen,img=img,i=0,z='pruefen',t=stand.T0,h='')
+    d=dict(id=f'{pid}-{key}',g=gr,n=name,b=text,s=stufen,img=img,i=0,z='pruefen' if pid=='burger' else 'bereit',t=stand.T0,h='')
     d.update(stand.TEILE.get(d['id'],{})); return d
 for p in E.PL:
     q=p['id']; T=[]
@@ -23,11 +23,11 @@ for p in E.PL:
     T.append(teil(q,'hintergrund','Hintergrund','Schlachtfeld',p['stim']+' '+stand.KULISSE[q],FELD))
     T.append(teil(q,'bruecke','Brücke','Brücke und Plattform',stand.BRUECKE[q],FELD))
     T.append(teil(q,'feature','Highlights',p['fe'][0]+' (Feature-Monster)',p['fe'][2],FIG))
-    T.append(teil(q,'eigenheit','Highlights',p['eig'][0]+' (Besonderheit)',p['eig'][1],REGEL))
-    T.append(teil(q,'portal','Portal','Portal','Noch nicht entworfen. Bisher zeigt das Portal im Spiel auf jedem Planeten nur das Bild des Bosses.',FELD))
+    T.append(teil(q,'eigenheit','Highlights',p['eig'][0]+' (Besonderheit)',p['eig'][1],FELD))
+    T.append(teil(q,'portal','Portal','Portal','Das Portal auf dem Abenteuer-Pfad zeigt ein rundes Bild des Bosses. Es entsteht aus dem fertigen 3D-Modell.',PORTAL))
     T.append(teil(q,'mauer','Mauer','Mauer','Die Mauer'+rest[0].rstrip('.')+'.',FELD))
     P.append(dict(id=q,nr=p['nr'],n=p['n'],lv=p['lv'],f=p['sw'][:3],img=[x[3]['img'] for x in p['w'] if x[3]['img']][-1],t=T))
-P.insert(0,stand.wueste(FIG,FELD,REGEL))
+P.insert(0,stand.wueste(FIG,FELD,PORTAL))
 os.makedirs(H+'/seite',exist_ok=True)
 for f in os.listdir(N+'/seite'):
     if f.endswith('.webp'): shutil.copy(f'{N}/seite/{f}',f'{H}/seite/{f}')

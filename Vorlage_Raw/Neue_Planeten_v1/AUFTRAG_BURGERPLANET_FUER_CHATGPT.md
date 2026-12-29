@@ -6,7 +6,11 @@ Planet 18 im Spiel (Level 171–180). Entwurf aller neuen Planeten: `ENTWURF.md`
 - ChatGPT ist kostenlos im bestehenden Konto. Meshy: 9 Figuren zu etwa 30 Credits, dazu Skelette zu je 5, zusammen etwa 300 Credits.
 - Jedes Ergebnis (Bild, 3D-Modell, Animation) prüft der Nutzer, bevor der nächste Schritt beginnt. Credits gibt er vorher frei.
 - Ablage der Bilder: `Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/`
-- Reihenfolge: Prompt 0 bis 9. Prompt 10 erst nach der Auswahl der Entwürfe.
+- ChatGPT lädt die Bilder selbst dorthin hoch (Zweig `claude/monster-agent`) und ergänzt `LIESMICH_CLAUDE.md`.
+- Reihenfolge: Schlachtfeld mit Symbol, dann nach dessen Freigabe die Mauer, dann Monster, Highlight, Boss-Ansichten. Der letzte Prompt
+  kommt erst nach der Auswahl der Entwürfe. Sitzt die Mauer nicht sauber, wird sie nach dem Bild in Blender gebaut (`tools/mauern/`).
+- Portal: kein Bild-Prompt. Das Boss-Porträt entsteht nach dem 3D-Bau aus dem fertigen Modell (Muster `tools/boss_portraits.py`), Vorschau nach
+  `Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/`.
 
 ## Prompt 0 – Start: einmal zu Beginn
 
@@ -36,6 +40,8 @@ Regeln für jedes Figurenbild:
 - Maul geschlossen oder offen mit kräftigen, kurzen Zähnen
 
 Pro Monster bitte zwei Entwürfe nebeneinander auf einem Bild, links „A“ (eher schlicht), rechts „B“ (mutiger, mehr Details). Fang noch nicht an, ich schicke die Aufträge einzeln.
+
+Jeder Auftrag endet mit einem Abschnitt LIEFERUNG: Du lädst die fertigen Bilder selbst auf GitHub hoch (Repository ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name, Zweig claude/monster-agent, Ordner Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/). Sag mir jetzt kurz, ob du auf dieses Repository schreiben kannst.
 ```
 
 ## Prompt 1 – Schlachtfeld und Planetensymbol
@@ -71,9 +77,53 @@ Stil: hochwertiger, stilisierter Comic- und 3D-Spielgrafikstil wie die bisherige
 Ausgabe:
 - Bild 1: burger_planet.png, genau 780 × 1688 Pixel, RGB ohne Transparenz. Liefert die Bildgenerierung ein anderes Format: ohne Verzerren skalieren und so zuschneiden, dass die Brücke auf den Maßen liegt. Danach mit der Schablone prüfen, die Fahrbahnkanten müssen auf etwa ±6 Pixel passen.
 - Bild 2: icon_burger_planet.png, 512 × 512 Pixel, durchsichtiger Hintergrund: ein kleiner runder Planet aus goldbraunem Brötchen mit Sesam, um die Mitte ein Ring aus Salat, Käse und Tomate. Mittig, etwa 8 % Rand, auch bei 60 Punkten Breite gut erkennbar.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: burger_planet.png, icon_burger_planet.png
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 2 – Frittling
+## Prompt 2 – Mauer (erst nach dem abgesegneten Schlachtfeld)
+
+```text
+Das Schlachtfeld „Burgerplanet“ ist freigegeben. Jetzt brauche ich die Mauer dazu. Sie steht am unteren Ende der Brücke und wird von den Helden verteidigt. Die Gegner stehen dahinter, die Helden davor.
+
+Bitte öffnen:
+1. Das freigegebene Schlachtfeld aus diesem Auftrag: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/burger_planet.png (Zweig claude/monster-agent)
+2. Schablone mit den Maßlinien: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Mauer_Referenz/mauer_schablone.png
+3. Lage der Mauer im Kampf, gelb ist der Platz: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Mauer_Referenz/mauer_lage.png
+
+Motiv: gestapelte, dicke Brötchenhälften als Mauerkörper, dazwischen je eine Lage Salat, Käse und dunkles Hacksteak, unten eine Kante aus dunklem Gusseisen. Als Aufbauten sechs kurze, dicke Holzspieße mit kleinen, warm leuchtenden Lampen. Lichtfarbe #ffc45a. Material und Licht passen zum Geländer der Brücke.
+
+Format (genau einhalten, sonst passt die Mauer nicht auf die Brücke):
+- 780 × 260 Pixel, PNG mit durchsichtigem Hintergrund. Geht das nicht sauber, dann einfarbig Magenta #ff00ff ohne Verlauf und ohne Schatten darauf.
+- Das Bild ist der Ausschnitt y 940 bis 1200 des Schlachtfelds.
+- Fuß der Mauer bei y = 228, gerade und waagerecht über die ganze Breite von 0 bis 780.
+- Oberkante des Mauerkörpers etwa bei y = 160.
+- Nur schmale Aufbauten, höchstens 6 bis 8 Stück, dürfen bis y = 110 reichen, damit man die Gegner dahinter noch sieht. Darüber ist alles durchsichtig.
+- Unter y = 228 höchstens ein weicher Schatten bis 12 Pixel.
+- Blick wie im Spiel: von vorn und leicht von oben, die Oberseite ist ein wenig zu sehen.
+
+Stil: gleicher Malstil wie das Schlachtfeld, kräftige Formen, klare Kanten, Comic, nicht fotorealistisch. Mitteldunkel mit Leuchtakzenten, stabil und wertig, nicht überladen, damit Helden und Gegner klar hervorstechen. Keine Schrift, keine Logos, keine Figuren, keine Gesichter. Nichts von Marken oder anderen Spielen nachmachen.
+
+Dazu eine Vorschau: die Mauer auf das ganze Schlachtfeld gelegt (780 × 1688, Mauerbild ab y = 940).
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: mauer_burger.png, vorschau_mauer_burger.png
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
+```
+
+## Prompt 3 – Frittling
 
 ```text
 Monster 1: „Frittling“ – Burgerplanet · Welt 35 Frittenfelder (Level 171–175). Rolle: Schwarm (leicht).
@@ -87,9 +137,18 @@ Aussehen:
 - an den Kanten schmale, orange glühende Streifen, damit man die Hitze sieht; keine Flammen
 Körperbau: Zweibeiner, klein. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: frittling_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 3 – Zwiebelflatterer
+## Prompt 4 – Zwiebelflatterer
 
 ```text
 Monster 2: „Zwiebelflatterer“ – Burgerplanet · Welt 35 Frittenfelder (Level 171–175). Rolle: Normal, fliegend (mittel).
@@ -103,9 +162,18 @@ Aussehen:
 - oben ein kleines, dickes Büschel Zwiebelgrün
 Körperbau: Flieger mit genau zwei Flügeln, keine Beine. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: zwiebelflatterer_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 4 – Käseklotz
+## Prompt 5 – Käseklotz
 
 ```text
 Monster 3: „Käseklotz“ – Burgerplanet · Welt 35 Frittenfelder (Level 171–175). Rolle: Beschützer (stark).
@@ -119,9 +187,18 @@ Aussehen:
 - kurze, stämmige Beine mit Füßen aus dunklem Brot
 Körperbau: Zweibeiner, breit und schwer. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: kaeseklotz_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 5 – Platztomate
+## Prompt 6 – Platztomate
 
 ```text
 Monster 4: „Platztomate“ – Burgerplanet · Welt 36 Grillburg (Level 176–180). Rolle: Explodierer (leicht).
@@ -135,9 +212,18 @@ Aussehen:
 - glänzende, glatte Haut in kräftigem Rot, unten etwas dunkler
 Körperbau: runder Körper auf zwei kurzen Beinen. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: platztomate_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 6 – Würstchenrenner
+## Prompt 7 – Würstchenrenner
 
 ```text
 Monster 5: „Würstchenrenner“ – Burgerplanet · Welt 36 Grillburg (Level 176–180). Rolle: Ansturm (mittel).
@@ -151,9 +237,18 @@ Aussehen:
 - kräftige Beine zum Rennen, große runde Füße aus Brotkruste, Arme aus Wurstgliedern
 Körperbau: Zweibeiner. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: wuerstchenrenner_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 7 – Pfannenpanzer
+## Prompt 8 – Pfannenpanzer
 
 ```text
 Monster 6: „Pfannenpanzer“ – Burgerplanet · Welt 36 Grillburg (Level 176–180). Rolle: Köder (stark).
@@ -167,9 +262,18 @@ Aussehen:
 - Schulterplatten aus Topfdeckeln, Gürtel aus Salat, dicke Arme mit offenen, leeren Händen
 Körperbau: Zweibeiner, breit und schwer. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: pfannenpanzer_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 8 – Limobläser (Feature-Monster)
+## Prompt 9 – Limobläser (Feature-Monster)
 
 ```text
 Feature-Monster: „Limobläser“ – Burgerplanet, beide Welten (Level 171–180). Rolle: Beschützer.
@@ -184,9 +288,50 @@ Aussehen:
 - kurze Beine, dicke Arme, Hände offen und leer
 Körperbau: Zweibeiner. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: limoblaeser_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 9 – Beide Bosse: Ansichten für den 3D-Bau
+## Prompt 10 – Highlight: Ketchup-Rutsche (Vorschlag)
+
+```text
+Der Planet „Burgerplanet“ soll eine Besonderheit auf der Bahn bekommen: „Ketchup-Rutsche“. Auf der Bahn liegen Ketchup-Pfützen. Monster rutschen darauf ein Stück vor und liegen dann kurz auf dem Rücken. Bitte male die Teile, die man dafür auf der Bahn sieht. (Noch ein Vorschlag, ich entscheide nach den Bildern.)
+
+Bitte öffnen: das freigegebene Schlachtfeld Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/burger_planet.png (Zweig claude/monster-agent) und so sieht der Kampf aus: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Planeten_Referenz/kampf_im_spiel.png
+
+Jedes Teil einzeln, als eigenes Bild:
+- ketchup_pfuetze.png: eine flache, dickflüssige Ketchup-Pfütze mit runden, welligen Rändern und zwei breiten Glanzlichtern
+- ketchup_flasche.png: eine umgekippte, dicke rote Quetschflasche ohne Etikett und ohne Schrift, aus deren Öffnung ein dicker Klecks Ketchup liegt
+- ketchup_spritzer.png: ein kleiner, runder Ketchup-Klecks mit drei dicken Ausläufern, für den Moment, in dem ein Monster ausrutscht
+
+Regeln:
+- je 512 × 512 Pixel, PNG mit durchsichtigem Hintergrund, Teil mittig mit etwa 8 % Rand
+- Blick schräg von oben wie im Spiel; flache Teile liegen perspektivisch richtig auf der Bahn
+- Farben passen zum Planeten, heben sich aber klar von der dunklen Fahrbahn und von den Monstern ab
+- große, einfache Formen: im Spiel nur etwa 40 bis 90 Punkte breit
+- kein Boden, kein Schlagschatten, keine Schrift, keine Logos, keine Figuren, keine Gesichter
+- gleicher gemalter Comic-Stil wie das Schlachtfeld
+
+Dazu eine Vorschau: die Teile in Spielgröße auf das Schlachtfeld gelegt.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: ketchup_pfuetze.png, ketchup_flasche.png, ketchup_spritzer.png, vorschau_highlight_burger.png
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
+```
+
+## Prompt 11 – Beide Bosse: Ansichten für den 3D-Bau
 
 ```text
 Die zwei Bosse sind fertig entworfen und werden NICHT neu gestaltet. Ich brauche nur die Ansichten für Meshy (Bild zu 3D).
@@ -205,9 +350,18 @@ burger_gigant_vorn.png, burger_gigant_links.png, burger_gigant_hinten.png
 - die Fahnenstange kürzer und deutlich dicker, die Fahne dick wie eine feste Platte
 - das Burgerzeichen auf Fahne und Gürtelschnalle bleibt so schlicht wie im Original und darf keinem Logo einer Restaurantkette ähneln
 - schlichter heller Hintergrund, keine Schrift, kein Boden, kein Schatten
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: die Dateinamen oben
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 10 – Letzter Schritt: drei Ansichten der gewählten Monster
+## Prompt 12 – Letzter Schritt: drei Ansichten der gewählten Monster
 
 ```text
 Danke! Jetzt bitte von jedem freigegebenen Entwurf die Vorlage für Meshy (Bild zu 3D), je drei einzelne Bilder: 1. von vorn, 2. von der linken Seite (Profil, Blick nach links), 3. von hinten. Ein Monster nach dem anderen, jedes Bild einzeln (keine Collage).
@@ -229,4 +383,13 @@ frittling, zwiebelflatterer, kaeseklotz, platztomate, wuerstchenrenner, pfannenp
 - Zweibeiner in A-Pose, Hände offen mit klar getrennten Fingern, in der Seitenansicht Arme und Beine nicht vor dem Körper verdeckt
 - Zwiebelflatterer: genau zwei Flügel in allen Ansichten
 Wenn du nicht alles auf einmal schaffst, mach nach jedem Monster weiter, sobald ich „weiter“ schreibe.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/
+- Dateien: die Dateinamen oben
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```

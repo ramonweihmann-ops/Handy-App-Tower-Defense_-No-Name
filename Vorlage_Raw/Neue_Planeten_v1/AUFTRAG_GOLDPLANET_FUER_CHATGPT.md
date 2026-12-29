@@ -6,7 +6,11 @@ Planet 20 im Spiel (Level 191–200). Entwurf aller neuen Planeten: `ENTWURF.md`
 - ChatGPT ist kostenlos im bestehenden Konto. Meshy: 9 Figuren zu etwa 30 Credits, dazu Skelette zu je 5, zusammen etwa 300 Credits.
 - Jedes Ergebnis (Bild, 3D-Modell, Animation) prüft der Nutzer, bevor der nächste Schritt beginnt. Credits gibt er vorher frei.
 - Ablage der Bilder: `Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/`
-- Reihenfolge: Prompt 0 bis 9. Prompt 10 erst nach der Auswahl der Entwürfe.
+- ChatGPT lädt die Bilder selbst dorthin hoch (Zweig `claude/monster-agent`) und ergänzt `LIESMICH_CLAUDE.md`.
+- Reihenfolge: Schlachtfeld mit Symbol, dann nach dessen Freigabe die Mauer, dann Monster, Highlight, Boss-Ansichten. Der letzte Prompt
+  kommt erst nach der Auswahl der Entwürfe. Sitzt die Mauer nicht sauber, wird sie nach dem Bild in Blender gebaut (`tools/mauern/`).
+- Portal: kein Bild-Prompt. Das Boss-Porträt entsteht nach dem 3D-Bau aus dem fertigen Modell (Muster `tools/boss_portraits.py`), Vorschau nach
+  `Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/`.
 
 ## Prompt 0 – Start: einmal zu Beginn
 
@@ -36,6 +40,8 @@ Regeln für jedes Figurenbild:
 - Maul geschlossen oder offen mit kräftigen, kurzen Zähnen
 
 Pro Monster bitte zwei Entwürfe nebeneinander auf einem Bild, links „A“ (eher schlicht), rechts „B“ (mutiger, mehr Details). Fang noch nicht an, ich schicke die Aufträge einzeln.
+
+Jeder Auftrag endet mit einem Abschnitt LIEFERUNG: Du lädst die fertigen Bilder selbst auf GitHub hoch (Repository ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name, Zweig claude/monster-agent, Ordner Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/). Sag mir jetzt kurz, ob du auf dieses Repository schreiben kannst.
 ```
 
 ## Prompt 1 – Schlachtfeld und Planetensymbol
@@ -70,9 +76,53 @@ Stil: hochwertiger, stilisierter Comic- und 3D-Spielgrafikstil wie die bisherige
 Ausgabe:
 - Bild 1: gold_planet.png, genau 780 × 1688 Pixel, RGB ohne Transparenz. Liefert die Bildgenerierung ein anderes Format: ohne Verzerren skalieren und so zuschneiden, dass die Brücke auf den Maßen liegt. Danach mit der Schablone prüfen, die Fahrbahnkanten müssen auf etwa ±6 Pixel passen.
 - Bild 2: icon_gold_planet.png, 512 × 512 Pixel, durchsichtiger Hintergrund: ein kleiner runder Planet aus Gold mit eingeprägten Münzrändern, violetten Edelsteinen und einem schmalen Ring aus Münzen, die dicht aneinanderliegen. Mittig, etwa 8 % Rand, auch bei 60 Punkten Breite gut erkennbar.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: gold_planet.png, icon_gold_planet.png
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 2 – Sparschweinchen
+## Prompt 2 – Mauer (erst nach dem abgesegneten Schlachtfeld)
+
+```text
+Das Schlachtfeld „Goldplanet“ ist freigegeben. Jetzt brauche ich die Mauer dazu. Sie steht am unteren Ende der Brücke und wird von den Helden verteidigt. Die Gegner stehen dahinter, die Helden davor.
+
+Bitte öffnen:
+1. Das freigegebene Schlachtfeld aus diesem Auftrag: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/gold_planet.png (Zweig claude/monster-agent)
+2. Schablone mit den Maßlinien: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Mauer_Referenz/mauer_schablone.png
+3. Lage der Mauer im Kampf, gelb ist der Platz: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Mauer_Referenz/mauer_lage.png
+
+Motiv: schwere, abgerundete Goldbarren, versetzt gestapelt wie Mauersteine, dazwischen Fugen aus dunklem violettem Marmor. Als Aufbauten sechs kurze Goldpfosten mit gefassten violetten Edelsteinen, die sanft leuchten. Lichtfarbe #c56bf0. Material und Licht passen zum Geländer der Brücke.
+
+Format (genau einhalten, sonst passt die Mauer nicht auf die Brücke):
+- 780 × 260 Pixel, PNG mit durchsichtigem Hintergrund. Geht das nicht sauber, dann einfarbig Magenta #ff00ff ohne Verlauf und ohne Schatten darauf.
+- Das Bild ist der Ausschnitt y 940 bis 1200 des Schlachtfelds.
+- Fuß der Mauer bei y = 228, gerade und waagerecht über die ganze Breite von 0 bis 780.
+- Oberkante des Mauerkörpers etwa bei y = 160.
+- Nur schmale Aufbauten, höchstens 6 bis 8 Stück, dürfen bis y = 110 reichen, damit man die Gegner dahinter noch sieht. Darüber ist alles durchsichtig.
+- Unter y = 228 höchstens ein weicher Schatten bis 12 Pixel.
+- Blick wie im Spiel: von vorn und leicht von oben, die Oberseite ist ein wenig zu sehen.
+
+Stil: gleicher Malstil wie das Schlachtfeld, kräftige Formen, klare Kanten, Comic, nicht fotorealistisch. Mitteldunkel mit Leuchtakzenten, stabil und wertig, nicht überladen, damit Helden und Gegner klar hervorstechen. Keine Schrift, keine Logos, keine Figuren, keine Gesichter. Nichts von Marken oder anderen Spielen nachmachen.
+
+Dazu eine Vorschau: die Mauer auf das ganze Schlachtfeld gelegt (780 × 1688, Mauerbild ab y = 940).
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: mauer_gold.png, vorschau_mauer_gold.png
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
+```
+
+## Prompt 3 – Sparschweinchen
 
 ```text
 Monster: „Sparschweinchen“ – Goldplanet · Welt 39 Münzhügel (Level 191–195). Rolle: Ansturm (leicht).
@@ -86,9 +136,18 @@ Aussehen:
 - kurzes, dickes Ringelschwänzchen, eng anliegend
 Körperbau: Vierbeiner mit genau vier kurzen Beinen. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: sparschweinchen_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 3 – Schmuckflatterer
+## Prompt 4 – Schmuckflatterer
 
 ```text
 Monster: „Schmuckflatterer“ – Goldplanet · Welt 39 Münzhügel (Level 191–195). Rolle: Anführer, fliegend (mittel).
@@ -102,9 +161,18 @@ Aussehen:
 - oben eine kleine, dicke Goldschleife
 Körperbau: Flieger mit genau zwei Flügeln, keine Beine. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: schmuckflatterer_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 4 – Tresortrampel
+## Prompt 5 – Tresortrampel
 
 ```text
 Monster: „Tresortrampel“ – Goldplanet · Welt 39 Münzhügel (Level 191–195). Rolle: Träger mit Rüstung (stark).
@@ -118,9 +186,18 @@ Aussehen:
 - kräftige runde Nieten an den Ecken
 Körperbau: Zweibeiner, breit und schwer. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: tresortrampel_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 5 – Kronenhüpfer
+## Prompt 6 – Kronenhüpfer
 
 ```text
 Monster: „Kronenhüpfer“ – Goldplanet · Welt 40 Thronsaal (Level 196–200). Rolle: Springer (leicht).
@@ -134,9 +211,18 @@ Aussehen:
 - ein paar kleine, violette Steine, fest gefasst
 Körperbau: kleiner runder Körper auf einem dicken Sprungfuß. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: kronenhuepfer_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 6 – Goldgießer
+## Prompt 7 – Goldgießer
 
 ```text
 Monster: „Goldgießer“ – Goldplanet · Welt 40 Thronsaal (Level 196–200). Rolle: Schütze (mittel).
@@ -150,9 +236,18 @@ Aussehen:
 - orange glühende Fugen an den Unterarmen
 Körperbau: Zweibeiner. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: goldgiesser_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 7 – Prunkgardist
+## Prompt 8 – Prunkgardist
 
 ```text
 Monster: „Prunkgardist“ – Goldplanet · Welt 40 Thronsaal (Level 196–200). Rolle: Köder mit Schale (stark).
@@ -166,9 +261,18 @@ Aussehen:
 - rechte Hand offen und leer, kurze Beine in dicken Goldstiefeln
 Körperbau: Zweibeiner, breit und schwer. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: prunkgardist_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 8 – Goldhamster (Feature-Monster)
+## Prompt 9 – Goldhamster (Feature-Monster)
 
 ```text
 Feature-Monster: „Goldhamster“ – Goldplanet · beide Welten (Level 191–200). Rolle: Dieb.
@@ -182,9 +286,50 @@ Aussehen:
 - kurze Arme und Beine, Hände offen, kleiner Stummelschwanz
 Körperbau: Zweibeiner, klein und rund. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: goldhamster_AB.png (beide Entwürfe nebeneinander)
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 9 – Beide Bosse: Ansichten in zwei Fassungen
+## Prompt 10 – Highlight: Klingende Säulen (Vorschlag)
+
+```text
+Der Planet „Goldplanet“ soll eine Besonderheit auf der Bahn bekommen: „Klingende Säulen“. Ab und zu leuchten die Goldsäulen am Rand auf. Dann springt jeder Schuss auf ein zweites Monster über. Bitte male die Teile, die man dafür auf der Bahn sieht. (Noch ein Vorschlag, ich entscheide nach den Bildern.)
+
+Bitte öffnen: das freigegebene Schlachtfeld Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/gold_planet.png (Zweig claude/monster-agent) und so sieht der Kampf aus: https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/claude/amazing-hypatia-yl59v4/Vorlage_Raw/Planeten_Referenz/kampf_im_spiel.png
+
+Jedes Teil einzeln, als eigenes Bild:
+- goldsaeule_ruhe.png: eine kurze, dicke Goldsäule mit violettem Edelstein oben, matt und ohne Leuchten
+- goldsaeule_leuchtet.png: genau dieselbe Säule in derselben Größe und Haltung, der Edelstein leuchtet hell und die Goldkanten glühen
+- goldklang.png: zwei dicke, goldene Lichtringe ineinander, als Zeichen für den Klang
+
+Regeln:
+- je 512 × 512 Pixel, PNG mit durchsichtigem Hintergrund, Teil mittig mit etwa 8 % Rand
+- Blick schräg von oben wie im Spiel; flache Teile liegen perspektivisch richtig auf der Bahn
+- Farben passen zum Planeten, heben sich aber klar von der dunklen Fahrbahn und von den Monstern ab
+- große, einfache Formen: im Spiel nur etwa 40 bis 90 Punkte breit
+- kein Boden, kein Schlagschatten, keine Schrift, keine Logos, keine Figuren, keine Gesichter
+- gleicher gemalter Comic-Stil wie das Schlachtfeld
+
+Dazu eine Vorschau: die Teile in Spielgröße auf das Schlachtfeld gelegt.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: goldsaeule_ruhe.png, goldsaeule_leuchtet.png, goldklang.png, vorschau_highlight_gold.png
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
+```
+
+## Prompt 11 – Beide Bosse: Ansichten in zwei Fassungen
 
 ```text
 Diese zwei Bosse sind fertig entworfen:
@@ -204,9 +349,18 @@ goldkoenigin_vorn.png, goldkoenigin_links.png, goldkoenigin_hinten.png
 - Goldkönigin: Beine hüftbreit, klare Lücke zwischen den Beinen
 - Umhang und Rock dick und fest, ohne dünne Zipfel
 - schlichter heller Hintergrund, keine Schrift, kein Boden, kein Schatten
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: die Dateinamen oben, dazu die Fassungen als goldgraefin_AB.png und goldkoenigin_AB.png
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```
 
-## Prompt 10 – Letzter Schritt: drei Ansichten der gewählten Figuren
+## Prompt 12 – Letzter Schritt: drei Ansichten der gewählten Figuren
 
 ```text
 Danke! Jetzt bitte von jedem freigegebenen Entwurf die Vorlage für Meshy (Bild zu 3D), je drei einzelne Bilder: 1. von vorn, 2. von der linken Seite (Profil, Blick nach links), 3. von hinten. Eine Figur nach der anderen, jedes Bild einzeln (keine Collage).
@@ -229,4 +383,13 @@ sparschweinchen, schmuckflatterer, tresortrampel, kronenhuepfer, goldgiesser, pr
 - Schmuckflatterer: genau zwei Flügel, Sparschweinchen: genau vier Beine
 - Beutel und Schmelztopf auf dem Rücken von hinten vollständig zeigen
 Wenn du nicht alles auf einmal schaffst, mach nach jeder Figur weiter, sobald ich „weiter“ schreibe.
+
+LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
+- Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
+- Zweig: claude/monster-agent
+- Ordner: Vorlage_Raw/Neue_Planeten_v1/gold_entwurf/
+- Dateien: die Dateinamen oben
+- Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
+Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
+Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.
 ```

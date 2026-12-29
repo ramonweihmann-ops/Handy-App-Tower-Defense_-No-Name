@@ -20,6 +20,26 @@ Entscheidung wirklich dem Nutzer gehört.
 Bild, jedes 3D-Modell, jede Animation, je Monster, Boss und Planet. Ohne sein OK beginnt der nächste Schritt nicht. Schweigen ist
 kein OK. „Stop“ hält alles sofort an.
 
+## Reihenfolge und Prüfungen (Abgleich mit der Haupt-Sitzung, 29.12.2026)
+Erst ein Planet komplett, dann der nächste: Burger, Gurken, Gold, Kristallwespen, Minotaurus.
+1. **Schlachtfeld** mit Brücke und Planetensymbol, feste Maße, Schablone.
+2. **Mauer**, erst nach dem freigegebenen Schlachtfeld: 780 × 260, durchsichtig, Fuß y = 228, Körper bis y = 160, Aufbauten bis y = 110
+   (`Vorlage_Raw/MAUERN_FUER_CHATGPT.md`). Das Bild ist der freizugebende Entwurf; sitzt es nicht sauber, Nachbau in Blender (`tools/mauern/`).
+3. **Monster** A/B, Auswahl durch den Nutzer. **Highlight** (Besonderheit auf der Bahn) als Vorschlag, einzeln freigeben lassen.
+4. **Drei Ansichten** der gewählten Figuren und der Bosse.
+5. **3D** in Meshy nach Freigabe der Figuren und Credits (`Vorlage_Raw/Feature_Monster_v1/meshy/LIESMICH.md`). Dreiecke: leicht 5.000,
+   mittel 7.000, stark 9.000, Boss 10.080; Texturen der Monster 512.
+6. **Skelett und Bewegungen** mit `tools/monsters/`, Beispiele in `Vorlage_Raw/Kinderbosse_v1/bau/`.
+7. **Portal**: Boss-Porträt aus dem fertigen Modell (Muster `tools/boss_portraits.py`, das selbst nach `game/` schreibt; hier nur eine
+   Vorschau unter `Vorlage_Raw/`). Kein Bild-Prompt.
+
+- **Lieferung:** In jedem Prompt stehen Repository, Zweig, Ordner und Dateinamen; ChatGPT lädt selbst hoch und ergänzt `LIESMICH_CLAUDE.md`.
+- **Keine eigenen Zeichnungen als Entwurf.** Gezeigt werden nur Bilder des Nutzers und echte ChatGPT-Bilder, bis dahin Text.
+- **Bilder prüfen, bevor der Nutzer sie sieht:** Schlachtfeld gegen die Schablone (Kanten etwa ±6 Pixel), Monster und Mauer in Spielgröße
+  (30 bis 60 Punkte) auf dem Schlachtfeld, drei Ansichten auf gleiche Figur und Größe, keine schwebenden Teile. Mängel gleich mit
+  fertigem Korrektur-Prompt melden.
+- Dem Nutzer immer klar sagen, wenn er selbst etwas tun muss (Prompts nach ChatGPT kopieren, freigeben).
+
 ## Dashboard (Wunsch des Nutzers vom 29.12.2026)
 Artifact „Planeten-Dashboard“ (`eba4fbaa-41bc-4d83-9f82-bd954747601e`): Status je Planet und je Teil (Monster, Bosse, Hintergrund,
 Brücke, Highlights, Portal, Mauer) und Verlauf mit Datum. Entwürfe mit Bildern und Prompts: Artifact „Neue Planeten“

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#120e20);--ink:light-dark(#241a33,#f3eefb);--soft:light-dark(#5a4f6b,#b9aecb);--line:light-dark(#e2dcec,#372f4d);--flat:light-dark(#f4f0fa,#1e1830);
---pr:light-dark(#8a4b00,#ffc04d);--ok:light-dark(#17703c,#63d792);--ae:light-dark(#b01f35,#ff94a2);--ar:light-dark(#2559b8,#8db8ff);--of:light-dark(#645a75,#a79dba)}
+--pr:light-dark(#8a4b00,#ffc04d);--ok:light-dark(#17703c,#63d792);--ae:light-dark(#b01f35,#ff94a2);--ar:light-dark(#2559b8,#8db8ff);--be:light-dark(#8a3fa8,#d9a0f0);--of:light-dark(#645a75,#a79dba)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -16,7 +16,7 @@ p{margin:0;max-width:66ch}img{display:block;max-width:100%}
 main,header,footer{max-width:860px;margin:auto;padding:0 16px}
 header{padding-top:28px;display:grid;gap:14px}
 .big{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 24px;font-weight:700;font-size:15px;line-height:1.25}.big b{font:400 34px/1 "Lilita One",Nunito,sans-serif;display:block}
-.w b{color:var(--pr)}.g b{color:var(--ok)}.o b{color:var(--of)}
+.w b{color:var(--pr)}.g b{color:var(--ok)}.b b{color:var(--be)}
 button,select,textarea{font:700 16px Nunito,sans-serif;color:var(--ink)}
 button{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -37,7 +37,7 @@ details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px so
 summary{list-style:none;cursor:pointer;padding:10px 0;min-height:48px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
 summary::-webkit-details-marker{display:none}
 summary b{font-weight:800}summary span{font-weight:800;font-size:14px;text-align:right}
-.offen{color:var(--of)}.arbeit{color:var(--ar)}.pruefen{color:var(--pr)}.ok{color:var(--ok)}.aendern{color:var(--ae)}
+.offen{color:var(--of)}.arbeit{color:var(--ar)}.pruefen{color:var(--pr)}.bereit{color:var(--be)}.ok{color:var(--ok)}.aendern{color:var(--ae)}
 .in{padding:2px 0 18px;display:grid;gap:12px}.in img{border-radius:14px;max-height:420px;width:auto}
 .st{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:14px;font-weight:700;color:var(--of)}
 .st .f{color:var(--ok)}.st .n{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:3px}
@@ -66,20 +66,20 @@ dialog form{display:grid;gap:12px}textarea{width:100%;min-height:120px;border:2p
 const P=/*P*/,V=/*V*/,SEITE='https://claude.ai/artifact/YXpMP7bEHj7fLwCg8fmmKM';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const tag=t=>t.length>10?new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):t.split('-').reverse().join('.');
-const ZT={offen:'Noch nicht begonnen',arbeit:'In Arbeit',pruefen:'Wartet auf dich',ok:'Abgesegnet',aendern:'Änderung gewünscht'};
-const GR=['Monster','Bosse','Hintergrund','Brücke','Highlights','Portal','Mauer'],F={ok:'var(--ok)',pruefen:'var(--pr)',arbeit:'var(--ar)',aendern:'var(--ae)',offen:'var(--line)'};
+const ZT={offen:'Noch nicht begonnen',arbeit:'In Arbeit',pruefen:'Wartet auf dich',bereit:'Liegt bereit',ok:'Abgesegnet',aendern:'Änderung gewünscht'};
+const GR=['Monster','Bosse','Hintergrund','Brücke','Highlights','Portal','Mauer'],F={bereit:'var(--be)',ok:'var(--ok)',pruefen:'var(--pr)',arbeit:'var(--ar)',aendern:'var(--ae)',offen:'var(--line)'};
 let db=null,E={},L=[],nur=false,lang=false,auf=new Set(),busy=false,ziel=null;
 // Eine Entscheidung gilt nur für genau die Stufe, zu der sie getroffen wurde, und nur bis zu einer neueren Fassung.
 const akt=x=>{const d=E[x.id];return d&&d.stufe===x.i&&(d.z==='ok'||d.z==='aendern')&&Date.parse(d.t)>Date.parse(x.t)?{...x,z:d.z,t:d.t,w:d.text||'',mein:1}:x};
 const txt=x=>x.z==='offen'?ZT.offen:x.s[x.i]==='Im Spiel'&&x.z==='ok'?'Im Spiel':`${x.s[x.i]}: ${x.z==='aendern'?ZT.aendern:ZT[x.z][0].toLowerCase()+ZT[x.z].slice(1)}`;
 const anteil=x=>(x.i+(x.z==='ok'?1:0))/x.s.length;
-const gesamt=T=>{const n=z=>T.filter(x=>x.z===z).length;if(T.every(x=>x.s[x.i]==='Im Spiel'&&x.z==='ok'))return['ok','Fertig im Spiel'];if(n('aendern'))return['aendern',`${n('aendern')} mal Änderung gewünscht${n('pruefen')?`, ${n('pruefen')} Teile warten auf dich`:''}`];if(n('pruefen'))return['pruefen',`${n('pruefen')} von ${T.length} Teilen warten auf dich`];if(n('arbeit'))return['arbeit','In Arbeit'];return n('offen')?['offen',`${n('offen')} Teile noch nicht begonnen`]:['ok','Alles Vorliegende abgesegnet']};
-function teil(x,p){const link=p.id==='wueste'?'':`<p><a href="${SEITE}#${p.id}">Entwurf mit Bildern und Prompts ansehen</a></p>`;
-return `<details id="t-${x.id}"${auf.has(x.id)?' open':''}><summary><b>${esc(x.n)}</b><span class="${x.z}">${esc(txt(x))}</span></summary><div class="in"><ul class="st">${x.s.map((s,k)=>`<li class="${k<x.i||k===x.i&&x.z==='ok'?'f':k===x.i?'n':''}">${s}</li>`).join('')}</ul>${x.img?`<img src="${x.img}.webp" alt="${esc(x.n)}" loading="lazy">`:''}<p>${esc(x.b)}</p>${x.h?`<p class="hin">${esc(x.h)}</p>`:''}${x.w?`<p class="hin"><b>Dein Wunsch:</b> ${esc(x.w)}</p>`:''}${link}<p class="zeit">Stand vom ${tag(x.t)}</p>${x.z==='pruefen'?`<div class="row"><button type="button" class="j" id="ok-${x.id}" data-ok="${x.id}"${db&&!busy?'':' disabled'}>${x.s[x.i]} absegnen</button><button type="button" id="ae-${x.id}" data-ae="${x.id}"${db&&!busy?'':' disabled'}>Änderung wünschen</button></div>`:x.mein?`<div class="row"><button type="button" id="zu-${x.id}" data-zu="${x.id}"${db&&!busy?'':' disabled'}>Zurücknehmen</button></div>`:''}</div></details>`}
+const gesamt=T=>{const n=z=>T.filter(x=>x.z===z).length;if(T.every(x=>x.s[x.i]==='Im Spiel'&&x.z==='ok'))return['ok','Fertig im Spiel'];if(n('aendern'))return['aendern',`${n('aendern')} mal Änderung gewünscht${n('pruefen')?`, ${n('pruefen')} Teile warten auf dich`:''}`];if(n('pruefen'))return['pruefen',`${n('pruefen')} von ${T.length} Teilen warten auf dich`];if(n('bereit'))return['bereit','Entwurf liegt bereit, kommt später dran'];if(n('arbeit'))return['arbeit','In Arbeit'];return n('offen')?['offen',`${n('offen')} Teile noch nicht begonnen`]:['ok','Alles Vorliegende abgesegnet']};
+function teil(x,p){const link=p.id==='wueste'?'':`<p><a href="${SEITE}#${p.id}">Ganzen Entwurf und Prompts ansehen</a></p>`;
+return `<details id="t-${x.id}"${auf.has(x.id)?' open':''}><summary><b>${esc(x.n)}</b><span class="${x.z}">${esc(txt(x))}</span></summary><div class="in"><ul class="st">${x.s.map((s,k)=>`<li class="${k<x.i||k===x.i&&x.z==='ok'?'f':k===x.i?'n':''}">${s}</li>`).join('')}</ul>${x.img?`<img src="${x.img}.webp" alt="${esc(x.n)}" loading="lazy">`:''}<p>${esc(x.b)}</p>${x.h?`<p class="hin">${esc(x.h)}</p>`:''}${x.w?`<p class="hin"><b>Dein Wunsch:</b> ${esc(x.w)}</p>`:''}${link}<p class="zeit">Stand vom ${tag(x.t)}</p>${x.z==='pruefen'||x.z==='bereit'?`<div class="row"><button type="button" class="j" id="ok-${x.id}" data-ok="${x.id}"${db&&!busy?'':' disabled'}>${x.s[x.i]} absegnen</button><button type="button" id="ae-${x.id}" data-ae="${x.id}"${db&&!busy?'':' disabled'}>Änderung wünschen</button></div>`:x.mein?`<div class="row"><button type="button" id="zu-${x.id}" data-zu="${x.id}"${db&&!busy?'':' disabled'}>Zurücknehmen</button></div>`:''}</div></details>`}
 function zeige(){const fo=document.activeElement?.id;const A=P.map(p=>({...p,t:p.t.map(akt)})),alle=A.flatMap(p=>p.t),n=z=>alle.filter(x=>x.z===z).length;
-$('zahlen').innerHTML=`<span class="w"><b>${n('pruefen')}</b>warten auf dich</span><span class="g"><b>${n('ok')}</b>abgesegnet</span><span class="o"><b>${n('offen')}</b>noch nicht begonnen</span>`;
+$('zahlen').innerHTML=`<span class="w"><b>${n('pruefen')}</b>warten auf dich</span><span class="g"><b>${n('ok')}</b>abgesegnet</span><span class="b"><b>${n('bereit')}</b>liegen bereit</span>`;
 $('planeten').innerHTML=A.map(p=>{const T=nur?p.t.filter(x=>x.z==='pruefen'):p.t;if(!T.length)return'';const [z,g]=gesamt(p.t),pro=Math.round(p.t.reduce((a,x)=>a+anteil(x),0)/p.t.length*100);
-return `<details class="p" id="p-${p.id}"${auf.has(p.id)?' open':''}><summary><div class="kopf"><img src="${p.img}.webp" alt=""><div><h2>${p.n}</h2><p class="lv">Planet ${p.nr} · Level ${p.lv}</p><p class="ges ${z}">${g}</p></div></div><div class="bar" aria-hidden="true">${['ok','arbeit','pruefen','aendern','offen'].map(q=>`<i style="width:${p.t.filter(x=>x.z===q).length/p.t.length*100}%;background:${F[q]}"></i>`).join('')}</div><p class="zeit">${pro} % des Weges bis ins Spiel geschafft</p></summary>${GR.map(k=>{const G=T.filter(x=>x.g===k);return G.length?`<div class="gr"><h3>${k}</h3>${G.map(x=>teil(x,p)).join('')}</div>`:''}).join('')}</details>`}).join('')||'<p style="padding:24px 0">Gerade wartet nichts auf dich.</p>';
+return `<details class="p" id="p-${p.id}"${auf.has(p.id)?' open':''}><summary><div class="kopf"><img src="${p.img}.webp" alt=""><div><h2>${p.n}</h2><p class="lv">Planet ${p.nr} · Level ${p.lv}</p><p class="ges ${z}">${g}</p></div></div><div class="bar" aria-hidden="true">${['ok','arbeit','pruefen','bereit','aendern','offen'].map(q=>`<i style="width:${p.t.filter(x=>x.z===q).length/p.t.length*100}%;background:${F[q]}"></i>`).join('')}</div><p class="zeit">${pro} % des Weges bis ins Spiel geschafft</p></summary>${GR.map(k=>{const G=T.filter(x=>x.g===k);return G.length?`<div class="gr"><h3>${k}</h3>${G.map(x=>teil(x,p)).join('')}</div>`:''}).join('')}</details>`}).join('')||'<p style="padding:24px 0">Gerade wartet nichts auf dich.</p>';
 if(fo&&$(fo)&&document.activeElement===document.body)$(fo).focus();log()}
 function log(){const w=$('vf').value,name=i=>P.find(p=>p.id===i)?.n||'Alle Planeten';
 const X=[...L,...V.map(([t,p,a,x])=>({t,p,a,x}))].filter(e=>!w||e.p===w).map((e,i)=>({e,i})).sort((a,b)=>Date.parse(b.e.t)-Date.parse(a.e.t)||a.i-b.i).map(q=>q.e);

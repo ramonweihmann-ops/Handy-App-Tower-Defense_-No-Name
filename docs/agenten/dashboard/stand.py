@@ -1,7 +1,8 @@
 """Stand der Planeten. Hier pflegt der Monster-Agent, was er getan hat. Freigaben trägt der Nutzer im Dashboard selbst ein;
 nach dem Übernehmen einer Freigabe hier Stufe (i), Zustand (z) und Zeit (t) des Teils weiterstellen.
-i = Nummer der Stufe, z = offen (noch nicht begonnen) | arbeit | pruefen (wartet auf den Nutzer) | ok | aendern, h = Hinweis."""
-T0='2026-12-29T15:39:00Z'; T1='2026-12-29T15:44:00Z'
+i = Nummer der Stufe, z = offen (noch nicht begonnen) | arbeit | bereit (Entwurf liegt vor, Planet kommt später dran) |
+pruefen (wartet auf den Nutzer) | ok | aendern, h = Hinweis."""
+T0='2026-12-29T15:39:00Z'; T1='2026-12-29T15:44:00Z'; T2='2026-12-29T15:52:00Z'
 KULISSE={'burger':'Hügel aus Brötchen und Pommes, dazwischen ein Käsefluss.','gurke':'Haushohe Einmachgläser über einem Becken mit leuchtendem Gurkenwasser.',
  'gold':'Berge aus Münzen, dazwischen fließt flüssiges Gold in die Tiefe.','wespe':'Turmhohe Kristallwaben mit goldenem Honig.','mino':'Ein endloses Labyrinth, dessen Wände bis zum Horizont reichen.'}
 BRUECKE={'burger':'Dunkle, breite Grillplatten aus Eisen. Das Geländer ist Brotkruste mit Käsekante und kleinen Lampen auf Holzspießen.',
@@ -9,10 +10,12 @@ BRUECKE={'burger':'Dunkle, breite Grillplatten aus Eisen. Das Geländer ist Brot
  'gold':'Dunkler violetter Marmor mit goldenem Geländer und violetten Steinen.',
  'wespe':'Dunkle, sechseckige Kristallplatten in Indigo. Das Geländer besteht aus goldenen Waben mit Honig.',
  'mino':'Dunkle, glatt getretene Steinplatten. Das Geländer sind niedrige Labyrinthmauern mit goldenen Ringen.'}
-TEILE={f'{p}-portal':dict(z='offen',h='Kommt als Nächstes dran.') for p in KULISSE}
+TEILE={f'{p}-portal':dict(z='offen',t=T2,h='Beginnt, sobald der große und der kleine Boss als 3D-Modell abgesegnet sind.') for p in KULISSE}
+TEILE.update({f'{p}-mauer':dict(t=T2,h='Das Bild kommt erst nach dem abgesegneten Schlachtfeld, damit beides zusammenpasst.') for p in KULISSE})
+TEILE.update({f'{p}-eigenheit':dict(t=T2,h='Vorschlag. Ob Planeten solche Besonderheiten bekommen, ist noch nicht entschieden.') for p in KULISSE})
 TEILE.update({'gold-boss-klein':dict(t=T1),'gold-boss-gross':dict(t=T1,h='Dein Bild. Im Bild-Schritt bekommst du zwei Fassungen zur Wahl, eine davon mit eigener Frisur und Krone.'),
  'mino-boss-klein':dict(t=T1,h='Mein Vorschlag, noch ohne Bild. Hast du ein eigenes, gilt deins.')})
-def wueste(FIG,FELD,REGEL):
+def wueste(FIG,FELD,PORTAL):
     M=[('monster-11','Wickelwuschel','Leicht. Kleine Mumie, steht einmal wieder auf.'),('monster-12','Krugflatterer','Mittel. Trägt einen Krug, zerbricht er, kommen drei Skarabäen.'),
        ('monster-13','Schatzkrabbler','Stark. Klaut Munition oder lässt einen Schatz fallen.'),('monster-21','Dünenflitzer','Leicht. Flitzt über die Dünen.'),
        ('monster-22','Siegelwandler','Mittel. Siegel-Schild für Monster in der Nähe.'),('monster-23','Stampfwächter','Stark. Stampft an der Mauer, ein Held ist kurz betäubt.')]
@@ -23,13 +26,16 @@ def wueste(FIG,FELD,REGEL):
         f('boss-gross','Bosse','Sandkoloss','Großer Boss. Eingraben: Verschwindet im Sand und taucht weiter vorn auf. Wut – Sandsturm: Die Bahn ist 4 Sekunden verdeckt, Schüsse dort machen halben Schaden.',FIG,2,'arbeit','2026-12-11',G,'wueste_gross'),
         f('hintergrund','Hintergrund','Schlachtfeld','Dünenmeer mit versunkenen Steinfiguren, zwei Sonnen und Mond.',FELD,1,'ok','2026-12-10','Wartet auf den Einbau durch die Haupt-Sitzung.','wueste_feld'),
         f('bruecke','Brücke','Brücke und Plattform','Alte Sandsteinbrücke mit Bandagen und blauen Steinen.',FELD,1,'ok','2026-12-10','Gehört zum selben Bild wie das Schlachtfeld.'),
-        f('eigenheit','Highlights','Sandsturm (Besonderheit)','Im Sandsturm sind Monster im hinteren Teil der Bahn nicht angreifbar.',REGEL,0,'ok','2026-12-16','Im Monster-Baukasten abgestimmt.'),
+        f('eigenheit','Highlights','Sandsturm (Besonderheit)','Im Sandsturm sind Monster im hinteren Teil der Bahn nicht angreifbar.',FELD,0,'offen','2026-12-29','Ob Planeten solche Besonderheiten bekommen, ist noch nicht entschieden.'),
         f('feature','Highlights','Feature-Monster','Für die Wüste gibt es noch keinen Entwurf.',FIG,0,'offen','2026-12-29'),
-        f('portal','Portal','Portal','Die Boss-Bilder für das Portal fehlen noch.',FELD,0,'offen','2026-12-29'),
+        f('portal','Portal','Portal','Die Boss-Bilder für das Portal fehlen noch.',PORTAL,0,'offen','2026-12-29'),
         f('mauer','Mauer','Mauer','Sandsteinmauer passend zur Brücke.',FELD,1,'ok','2026-12-10','Wartet auf den Einbau durch die Haupt-Sitzung.')]
     return dict(id='wueste',nr=17,n='Wüste',lv='161–170',f=['#e8a04a','#b5482f','#3a6ae8'],img='wueste_gross',t=T)
 # Verlauf, neueste oben: (Zeit, Planet, Art, Text). Art: start | aenderung | ok | info
 VERLAUF=[
+ (T2,'','aenderung','Reihenfolge festgelegt: erst der Burgerplanet komplett, danach die anderen vier.'),
+ (T2,'','aenderung','Eigene Bild-Prompts für Mauer und Besonderheit ergänzt. ChatGPT soll die Bilder selbst auf GitHub ablegen.'),
+ (T2,'','aenderung','Meine Skizzen entfernt. Gezeigt werden nur deine Bilder und echte ChatGPT-Bilder.'),
  (T1,'','info','Feste Regel: Du prüfst jedes Ergebnis, bevor der nächste Schritt beginnt.'),
  (T1,'gold','aenderung','Dein Bild ist der große Boss (Goldkönigin). Die schwebende Figur ist jetzt der kleine Boss (Goldgräfin).'),
  (T1,'mino','aenderung','Vorschlag für den kleinen Boss ergänzt: Labyrinthling.'),

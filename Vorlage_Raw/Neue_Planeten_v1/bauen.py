@@ -1,6 +1,7 @@
 """Baut seite/index.html und AUFTRAG_BURGERPLANET_FUER_CHATGPT.md aus den Texten hier."""
 import json, os
 from prompts_rest import REST
+from prompts_zusatz import ergaenze
 from PIL import Image
 H=os.path.dirname(os.path.abspath(__file__))
 for f in os.listdir(H+'/bosse'):
@@ -201,6 +202,8 @@ frittling, zwiebelflatterer, kaeseklotz, platztomate, wuerstchenrenner, pfannenp
 - Zwiebelflatterer: genau zwei Flügel in allen Ansichten
 Wenn du nicht alles auf einmal schaffst, mach nach jedem Monster weiter, sobald ich „weiter“ schreibe.''')]
 REST['burger']=PR
+FELD=dict(burger='burger_planet',gurke='gurken_labor',gold='gold_planet',wespe='wespen_planet',mino='minotaurus_welt')
+for p in PL: REST[p['id']]=ergaenze(p['id'],p['n'],FELD[p['id']],REST[p['id']])
 for p in PL:
     x=REST[p['id']]; n=p['n']
     md=f'''# {n} – Auftrag für ChatGPT, danach Meshy (29.12.2026)
@@ -211,7 +214,11 @@ Planet {p['nr']} im Spiel (Level {p['lv']}). Entwurf aller neuen Planeten: `ENTW
 - ChatGPT ist kostenlos im bestehenden Konto. Meshy: 9 Figuren zu etwa 30 Credits, dazu Skelette zu je 5, zusammen etwa 300 Credits.
 - Jedes Ergebnis (Bild, 3D-Modell, Animation) prüft der Nutzer, bevor der nächste Schritt beginnt. Credits gibt er vorher frei.
 - Ablage der Bilder: `Vorlage_Raw/Neue_Planeten_v1/{p['id']}_entwurf/`
-- Reihenfolge: Prompt 0 bis {len(x)-2}. Prompt {len(x)-1} erst nach der Auswahl der Entwürfe.
+- ChatGPT lädt die Bilder selbst dorthin hoch (Zweig `claude/monster-agent`) und ergänzt `LIESMICH_CLAUDE.md`.
+- Reihenfolge: Schlachtfeld mit Symbol, dann nach dessen Freigabe die Mauer, dann Monster, Highlight, Boss-Ansichten. Der letzte Prompt
+  kommt erst nach der Auswahl der Entwürfe. Sitzt die Mauer nicht sauber, wird sie nach dem Bild in Blender gebaut (`tools/mauern/`).
+- Portal: kein Bild-Prompt. Das Boss-Porträt entsteht nach dem 3D-Bau aus dem fertigen Modell (Muster `tools/boss_portraits.py`), Vorschau nach
+  `Vorlage_Raw/Neue_Planeten_v1/{p['id']}_entwurf/`.
 '''+''.join(f'\n## Prompt {i} – {t}\n\n```text\n{y}\n```\n' for i,(t,y) in enumerate(x))
     open(f"{H}/AUFTRAG_{n.upper()}_FUER_CHATGPT.md",'w').write(md)
 e='# Neue Planeten nach der Wüste – Entwurf (29.12.2026)\n\nAusgangspunkt sind die Boss-Bilder des Nutzers (`bosse/`). Der kleine Boss kommt im fünften, der große im zehnten Level des Planeten.\nDie Nummern folgen der Zählung im Spiel (Schlangenhöhle 16, Wüste 17). Noch nichts davon ist freigegeben.\n'
