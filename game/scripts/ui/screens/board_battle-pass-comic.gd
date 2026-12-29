@@ -141,7 +141,7 @@ func handle(b: Dictionary) -> bool:
 				bind()
 		return true
 	if on == "premium":
-		# In der Testphase geschenkt (MetaData.TEST_OFFERS): Premium-Spur offen, abgeholte Stufen bekommen ihre
+		# In der Testphase geschenkt (Offers): Premium-Spur offen, abgeholte Stufen bekommen ihre
 		# Premium-Belohnung nachträglich
 		if bool(Save.data.get("pass_premium", false)):
 			menu.toast("Die Premium-Spur ist schon offen.")

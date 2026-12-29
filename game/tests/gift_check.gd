@@ -1,9 +1,9 @@
 extends Node
-## Prüft die geschenkten Käufe der Testphase (MetaData.TEST_OFFERS, Save.gift_*):
+## Prüft die geschenkten Käufe der Testphase (Offers, Save.gift_*):
 ##   godot --headless --path game -- --geschenkcheck
 ## Jedes Echtgeld-Angebot schreibt genau das gut, was im Mockup steht; „einmal“ gibt es einmal, „täglich“ einmal am
-## Tag; Edelstein-Pakete beim ersten Mal doppelt; Champion-Angebote schalten den Helden frei; das Starterpaket
-## kommt an drei Tagen; der Premium-Pass zahlt abgeholte Stufen nach; der Zähler im Spielstand stimmt.
+## Tag; Edelstein-Pakete beim ersten Mal doppelt; Champion-Pakete schalten den gewählten Helden frei; das
+## Starterpaket kommt an drei Tagen; Mengen wachsen in Siegen und sind rund; Aktionen folgen dem Kalender; der Premium-Pass zahlt abgeholte Stufen nach; der Zähler im Spielstand stimmt.
 ## Der echte Spielstand bleibt unberührt (eigene Daten, Schreiben aus).
 ## Ausgabe „GESCHENKCHECK ok“ oder „GESCHENKCHECK FEHLER …“.
 
@@ -16,7 +16,9 @@ func _ready() -> void:
 	Save.data = Save.default_data()
 	Save.test_mode = false
 	Save.no_write = true
+	Offers.fake_now = _at("2026-12-30T12:00:00")   # Mittwoch in der Woche mit dem vierten Montag
 	_run()
+	Offers.fake_now = 0
 	Save.data = saved_data
 	Save.test_mode = saved_mode
 	Save.no_write = false
@@ -28,6 +30,10 @@ func _check(ok: bool, msg: String) -> void:
 	if not ok:
 		failed = true
 		print("GESCHENKCHECK FEHLER: ", msg)
+
+
+func _at(when: String) -> int:
+	return Time.get_unix_time_from_datetime_string(when)
 
 
 ## So tun, als sei ein neuer Tag angebrochen
@@ -56,12 +62,15 @@ func _sum(items: Array, type: String) -> int:
 
 func _run() -> void:
 	# Jedes Angebot hat Name, Preis und eine bekannte Grenze; jeder Preis-Knopf im Shop hat ein Angebot
-	for id in MetaData.TEST_OFFERS:
-		var o: Dictionary = MetaData.TEST_OFFERS[id]
-		_check(o.has("name") and o.has("price") and str(o["limit"]) in ["once", "daily", "starter", "tempo"], "Angebot %s unvollständig" % id)
+	for id in Offers.IDS:
+		var o := Offers.offer(id)
+		_check(o.has("name") and str(o["price"]).ends_with(" €") and str(o["limit"]) in ["once", "daily", "week", "weekend", "starter", "tempo",
+			"days", "hero", "all"], "Angebot %s unvollständig" % id)
+	_amounts()
+	_calendar()
 	for k in MetaData.GEM_PACKS.size():
-		_check(not MetaData.test_offer("paket%d" % k).is_empty(), "Edelstein-Paket %d fehlt" % k)
-	_check(MetaData.test_offer("paket9").is_empty() and Save.gift_block("gibtsnicht") == "none", "unbekanntes Angebot wird angenommen")
+		_check(not Offers.offer("paket%d" % k).is_empty(), "Edelstein-Paket %d fehlt" % k)
+	_check(Offers.offer("paket9").is_empty() and Save.gift_block("gibtsnicht") == "none", "unbekanntes Angebot wird angenommen")
 
 	# Edelstein-Paket: beim ersten Mal doppelt, einmal am Tag, danach einfach
 	var gems := Save.gems()
@@ -74,13 +83,6 @@ func _run() -> void:
 	_check(_sum(got, "gems") == 550 and Save.gems() == gems + 1650, "Paket 550: am zweiten Tag nicht einfach")
 	_check(Save.gift_count("paket2") == 2, "Zähler der Pakete stimmt nicht")
 
-	# Einmalige Angebote: Werbefrei Plus (Gold und Edelsteine), danach nie wieder
-	var gold := Save.gold()
-	gems = Save.gems()
-	got = Save.gift_take("werbefrei-plus")
-	_check(Save.gold() == gold + 10000 and Save.gems() == gems + 300 and got.size() == 2, "Werbefrei Plus falsch verbucht")
-	_next_day()
-	_check(Save.gift_block("werbefrei-plus") == "once" and Save.gift_take("werbefrei-plus").is_empty(), "Werbefrei Plus ein zweites Mal")
 	# 3× Tempo: läuft eine Zeit lang, in der Zeit „aktiv“; danach wieder zu haben, Edelsteine nur zum Erstkauf
 	Save.data["tempo3_until"] = 0
 	_check(not Save.tempo3_active(), "3× Tempo ohne Kauf an")
@@ -110,27 +112,45 @@ func _run() -> void:
 	_next_day()
 	_check(Save.gift_block("talentsterne") == "", "Talentsterne am nächsten Tag gesperrt")
 
-	# Geschenkpaket: vier Teile, Karten landen bei Helden
+	# Level-Paket: öffnet sich mit dem Level, bleibt danach kaufbar, einmal
+	Save.data["max_level"] = 9
+	_check(Save.gift_block("level10") == "level" and Save.gift_take("level10").is_empty(), "Level-10-Paket vor Level 10 zu haben")
+	Save.data["max_level"] = 62
+	_check(Save.gift_block("level10") == "" and Save.gift_block("level30") == "" and Save.gift_block("level60") == "", "Level-Pakete auf Level 62 gesperrt")
 	var cards := _cards()
-	gold = Save.gold()
-	got = Save.gift_take("sonder")
-	_check(got.size() == 4 and Save.gold() == gold + 30000 and _cards() == cards + 50, "Geschenkpaket falsch verbucht")
-
-	# Champion-Angebot: Held kommt dazu, Edelsteine und Karten; ein Held, den man schon hat, kommt nicht doppelt
-	_check(not Save.hero_unlocked("lynx"), "Lynx ist im neuen Spielstand schon frei")
+	var gold := Save.gold()
 	gems = Save.gems()
-	cards = _cards()
-	got = Save.gift_take("lynx")
-	_check(Save.hero_unlocked("lynx") and Save.gems() == gems + 750 and _cards() == cards + 60, "Champion-Angebot Lynx falsch verbucht")
-	_check(got.size() == 3 and str(got[0].get("hero", "")) == "lynx", "Lynx fehlt in der Erfolgsmeldung")
-	Save.data["unlocked"].append("volta")
-	got = Save.gift_take("volta")
-	_check(got.size() == 2 and Save.data["unlocked"].count("volta") == 1, "Volta doppelt freigeschaltet")
+	stars = Save.stars()
+	got = Save.gift_take("level10")
+	_check(got.size() == 4 and Save.gold() == gold + Offers.gold(10, 62) and _cards() == cards + Offers.cards(3, 62) and Save.gems() == gems + 400
+		and Save.stars() == stars + 5, "Level-10-Paket falsch verbucht")
+	_check(Save.gift_block("level10") == "once", "Level-10-Paket ein zweites Mal")
+	Save.data["max_level"] = 12
+
+	# Champion-Paket: der gewählte Held kommt dazu und bekommt die Karten; jeden gibt es einmal
+	gems = Save.gems()
+	got = Save.gift_take("champ-gross", "biker")
+	_check(Save.hero_unlocked("biker") and not Save.hero_unlocked("nerd") and Save.gems() == gems + 500
+		and Save.hero_cards("biker") == Offers.hero_cards(6, 12) and str(got[0].get("hero", "")) == "biker", "Champion-Paket mit Biker falsch verbucht")
+	_check(Offers.missing("champ-gross") == ["nerd", "agent"] and Save.gift_block("champ-gross") == "", "Champion-Paket nach dem ersten Kauf gesperrt")
+	Save.gift_take("champ-gross", "biker")   # schon im Team: dann kommt der nächste, nie ein doppelter
+	_check(Save.data["unlocked"].count("biker") == 1 and Save.hero_unlocked("nerd"), "Champion-Paket gibt einen Helden doppelt")
+	Save.gift_take("champ-gross", "agent")
+	_check(Save.gift_block("champ-gross") == "once" and Save.gift_take("champ-gross", "agent").is_empty(), "Champion-Paket ohne Helden zu haben")
+
+	# Helden-Sammlung: alle, die noch fehlen; für die drei, die man hat, der Preis in Edelsteinen zurück
+	gems = Save.gems()
+	got = Save.gift_take("sammlung")
+	_check(Save.gems() == gems + 500 + 3 * 1200 and got.size() == 4 and Offers.missing("sammlung").is_empty(), "Helden-Sammlung falsch verbucht")
+	_check(Save.gift_block("sammlung") == "once" and Save.gift_block("champ-klein") == "once", "Helden-Sammlung oder Champion-Paket danach noch zu haben")
+	for id in Offers.COLLECTION:
+		_check(Save.data["unlocked"].count(id) == 1, "%s nicht genau einmal freigeschaltet" % id)
+		Save.data["unlocked"].erase(id)
 
 	# Tagesangebot: einmal am Tag, Preis und Inhalt nach dem Monatsplan
 	cards = _cards()
-	var deal: Dictionary = MetaData.DAILY_DEAL_TIERS[MetaData.daily_deal_tier()]
-	_check(MetaData.test_offer("kartentruhe")["price"] == deal["price"], "Tagesangebot: falscher Preis für heute")
+	var deal := Offers.offer("kartentruhe")
+	_check(str(deal["price"]) == ["1,99 €", "2,99 €"][MetaData.daily_deal_tier()], "Tagesangebot: falscher Preis für heute")
 	Save.gift_take("kartentruhe")
 	_check(_cards() == cards + _sum(deal["items"], "cards") and Save.gift_block("kartentruhe") == "today", "Tagesangebot falsch verbucht")
 	# Monatsplan: für alle gleich (gleicher Startwert = gleicher Plan), etwa ⅓ der Tage 2,99 €,
@@ -147,28 +167,34 @@ func _run() -> void:
 	_check(MetaData.days_in_month(2028, 2) == 29 and MetaData.days_in_month(2027, 2) == 28, "Februar falsch")
 	print("GIFT tagesangebot heute ", deal["price"], " plan ", plan_ok)
 
-	# Starterpaket: drei Tage, je Tag eine Belohnung, Brocken kommt mit
-	_check(Save.starter_days() == 0 and not Save.hero_unlocked("brocken"), "Starterpaket startet nicht bei null")
-	var brocken := Save.hero_cards("brocken")
+	# Starterpaket: drei Tage, je Tag eine Belohnung
+	_check(Save.starter_days() == 0, "Starterpaket startet nicht bei null")
+	gold = Save.gold()
+	cards = _cards()
 	got = Save.gift_take("starter")
-	_check(Save.hero_unlocked("brocken") and Save.hero_cards("brocken") == brocken + 10 and Save.starter_days() == 1, "Starterpaket Tag 1 falsch")
+	_check(Save.gold() == gold + Offers.gold(3, 12) and _cards() == cards + Offers.cards(2, 12) and _sum(got, "gems") == 150 and Save.starter_days() == 1,
+		"Starterpaket Tag 1 falsch")
 	_check(Save.gift_block("starter") == "today" and Save.gift_take("starter").is_empty(), "Starterpaket zwei Tage auf einmal")
 	_next_day()
-	var iska := Save.hero_cards("iska")
+	_check(Offers.home_big() == "starter", "Starterpaket Tag 2 steht nicht auf der Hauptseite")
 	got = Save.gift_take("starter")
-	_check(Save.hero_cards("iska") == iska + 20 and _sum(got, "energy") == 30 and Save.starter_days() == 2, "Starterpaket Tag 2 falsch")
+	_check(_sum(got, "energy") == 30 and _sum(got, "cards") == Offers.cards(2, 12) and Save.starter_days() == 2, "Starterpaket Tag 2 falsch")
 	_next_day()
 	stars = Save.stars()
 	got = Save.gift_take("starter")
-	_check(Save.stars() == stars + 3 and _sum(got, "gems") == 100 and Save.starter_days() == 3, "Starterpaket Tag 3 falsch")
+	_check(Save.stars() == stars + 3 and _sum(got, "gems") == 150 and Save.starter_days() == 3, "Starterpaket Tag 3 falsch")
 	_next_day()
 	_check(Save.gift_block("starter") == "once" and Save.gift_count("starter") == 1, "Starterpaket ein zweites Mal")
 
-	# Prime: Schalter an, nichts zu zeigen, einmal
+	# Prime: 30 Tage, endet von selbst, danach wieder zu haben; wer es ohne Ende hat, behält es
 	_check(not Save.has_prime() and is_equal_approx(Save.loot_mult(), 1.0), "Prime im neuen Spielstand schon aktiv")
 	got = Save.gift_take("prime")
-	_check(Save.has_prime() and got.is_empty() and Save.gift_block("prime") == "once" and Save.gift_count("prime") == 1, "Prime falsch verbucht")
+	_check(Save.has_prime() and got.is_empty() and Save.gift_block("prime") == "active" and Save.prime_days_left() == 30, "Prime falsch verbucht")
 	_check(is_equal_approx(Save.loot_mult(), 1.5), "Prime bringt nicht +50 % Gold und Heldenkarten")
+	Save.data["prime_until"] = 1
+	_check(not Save.has_prime() and Save.gift_block("prime") == "" and is_equal_approx(Save.loot_mult(), 1.0), "abgelaufenes Prime gilt noch")
+	Save.data.erase("prime_until")
+	_check(Save.has_prime() and Save.prime_days_left() == -1 and Save.gift_block("prime") == "once", "Prime ohne Ende ging verloren")
 
 	# Premium-Pass: abgeholte Stufen bekommen die Premium-Belohnung nachträglich, spätere Stufen beim Abholen
 	Save.data["pass_points"] = 3 * MetaData.PASS_POINTS_PER_LEVEL
@@ -187,3 +213,73 @@ func _run() -> void:
 	Save.data = Save.full_data()
 	_check(Save.gift_block("prime") == "once" and Save.gift_block("pass") == "once", "Testkonto bekommt Prime oder Premium noch einmal")
 	_check(Save.gift_block("paket0") == "", "Testkonto bekommt keine Edelstein-Pakete")
+
+
+## Mengen: in Siegen festgelegt, rund, wachsen mit dem Level; auf Level 12 genau wie im freigegebenen Mockup
+func _amounts() -> void:
+	var want := {"starter": "150 gems 5500 gold 180 cards", "level10": "400 gems 18000 gold 280 cards 5 stars", "champ-gross": "500 gems 18000 gold 140 hero",
+		"champ-klein": "250 gems 9000 gold 70 hero"}
+	for id in want:
+		var o := Offers.offer(id, 12)
+		var parts := PackedStringArray()
+		for it in (o["days"][0] if id == "starter" else o["items"]):
+			parts.append("%d %s" % [it["amount"], it["type"]])
+		_check(" ".join(parts) == want[id], "%s auf Level 12: %s statt %s" % [id, " ".join(parts), want[id]])
+	_check([1, 4, 12, 30].map(func(w: int) -> int: return Offers.gold(w, 12)) == [2000, 7000, 21000, 53000], "Gold-Shop auf Level 12 falsch")
+	_check(MetaData.chest_cards(12) == 180 and MetaData.daily_cards(1, 12) == 20 and MetaData.daily_cards(2, 12) == 70, "Heldentruhe oder tägliche Karten falsch")
+	var before := {}
+	for l in range(1, GameData.LEVEL_COUNT + 1):
+		for id in Offers.IDS:
+			var o := Offers.offer(id, l)
+			var items: Array = (o["days"] as Array).reduce(func(a: Array, d: Array) -> Array: return a + d, []) if o.get("days") is Array else o.get("items", [])
+			for i in items.size():
+				var n := int(items[i]["amount"])
+				var type := str(items[i]["type"])
+				var round_ok: bool = (n % 1000 == 0 if n >= 10000 else n % 500 == 0) if type == "gold" else (n % 10 == 0 if type in ["cards", "hero"] else true)
+				var key := "%s%d" % [id, i]
+				_check(n > 0 and round_ok and n >= int(before.get(key, 0)), "%s auf Level %d: %d %s nicht rund oder kleiner als vorher" % [id, l, n, type])
+				before[key] = n
+
+
+## Kalender: Woche ab Montag, vier Themen reihum, Wochenende Freitag bis Sonntag, Held der Woche einmal im Monat
+func _calendar() -> void:
+	var was := Offers.fake_now
+	Offers.fake_now = _at("2026-12-28T00:00:00")
+	var w := Offers.week()
+	Offers.fake_now -= 1
+	_check(Offers.week() == w - 1 and Offers.weekday() == 6 and Offers.is_weekend(), "Sonntag 23:59 zählt nicht zur alten Woche")
+	var themes := {}
+	for i in 4:
+		Offers.fake_now = _at("2026-12-28T00:00:00") + i * 604800
+		themes[Offers.week_theme()] = true
+	_check(themes.size() == 4, "In vier Wochen nicht alle vier Themen")
+	for pair in [["2026-12-31T23:59:59", false], ["2027-01-01T00:00:00", true], ["2027-01-03T23:59:59", true], ["2027-01-04T00:00:00", false]]:
+		Offers.fake_now = _at(pair[0])
+		_check(Offers.is_weekend() == pair[1] and (Save.gift_block("wochenende") == "off") != pair[1], "Wochenend-Aktion falsch um " + pair[0])
+	# Held der Woche: in jedem Jahr genau zwölf Wochen, jeder Held zweimal; der Preis im Spiel ist dann wirklich niedriger
+	for y in [2027, 2028, 2029]:
+		var seen := {}
+		var last := ""
+		for d in range(7, 365):   # die ersten Tage gehören oft noch zur letzten Woche des Vorjahres
+			Offers.fake_now = _at("%d-01-01T12:00:00" % y) + d * 86400
+			var h := Offers.sale_hero()
+			if h != "" and h != last:
+				seen[h] = int(seen.get(h, 0)) + 1
+			last = h
+		_check(seen.size() == 6 and seen.values().max() == 2 and seen.values().min() == 2, "Held der Woche %d ungleich verteilt: %s" % [y, seen])
+	Offers.fake_now = _at("2027-02-24T12:00:00")
+	_check(Offers.sale_hero() == "fuenkchen" and int(MetaData.hero_price("fuenkchen")[1]) == 440 and int(MetaData.hero_price("nerd")[1]) == 1200,
+		"Fünkchen ist in seiner Woche nicht 20 % billiger")
+	var had := Save.gems()
+	Save.data["gems"] = 440
+	_check(Save.unlock_with_gems("fuenkchen") and Save.gems() == 0, "Fünkchen für 440 Edelsteine nicht zu haben")
+	Save.data["unlocked"].erase("fuenkchen")
+	Save.data["gems"] = had
+	# Aktionen verbuchen: einmal je Woche, danach die nächste
+	Offers.fake_now = _at("2027-01-02T12:00:00")
+	_check(not Save.gift_take("woche").is_empty() and Save.gift_block("woche") == "week", "Aktion der Woche nicht einmal je Woche")
+	_check(not Save.gift_take("wochenende").is_empty() and Save.gift_block("wochenende") == "week", "Wochenend-Aktion nicht einmal je Wochenende")
+	_check(not "wochenende" in [Offers.home_big()] and not "woche" in Offers.home_small(), "Gekaufte Aktion steht noch auf der Hauptseite")
+	Offers.fake_now = _at("2027-01-08T12:00:00")
+	_check(Save.gift_block("woche") == "" and Save.gift_block("wochenende") == "", "Aktionen in der nächsten Woche gesperrt")
+	Offers.fake_now = was

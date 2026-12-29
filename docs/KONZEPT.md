@@ -367,7 +367,10 @@ Start. Wer auf einen Preis in Euro tippt, bekommt das Angebot sofort geschenkt. 
 stehen, damit Tester sehen, was ein Angebot später kosten soll; in der Erfolgsmeldung steht
 „Später im Play Store: <Preis>“, unter den Angeboten „Testphase: Alle Käufe sind geschenkt.“
 
-- **Daten:** `MetaData.TEST_OFFERS` und `STARTER_DAYS`, Edelstein-Pakete aus `GEM_PACKS`.
+- **Stand 29.12.2026:** Alle Angebote, Preise, Mengen und der Kalender der Aktionen stehen in `game/scripts/offers.gd`. Mengen sind
+  in Siegen festgelegt (Gold und Karten aus N Siegen auf dem höchsten Level des Spielers) und gerundet: Karten auf Zehner,
+  Gold auf 500, ab 10.000 auf volle Tausend. Wo die Liste hier unten etwas anderes nennt, gilt `offers.gd`.
+- **Daten:** `Offers.offer`, Edelstein-Pakete aus `GEM_PACKS`.
   **Übergabe:** `Save.gift_take`, Sperre `Save.gift_block`, Anzeige `MainMenu.gift`.
 - **Tempo** (Entscheidung des Nutzers vom 08.12.2026): 2× Tempo hat jeder kostenlos, 3× Tempo kostet
   (24 Std. 0,49 €, 7 Tage 1,99 €, für immer 4,99 €; im Test geschenkt). Solange 3× läuft, steht im Shop

@@ -242,8 +242,19 @@ func full_data() -> Dictionary:
 	return d
 
 
+## Prime läuft 30 Tage und endet von selbst (seit 29.12.2026). prime_until = Ende als Unix-Zeit; 0 = ohne Ende
+## (Testkonto und wer Prime vor dem 29.12.2026 in der Testphase geholt hat).
 func has_prime() -> bool:
-	return bool(data.get("prime", false))
+	var u := int(data.get("prime_until", 0))
+	return bool(data.get("prime", false)) and (u == 0 or u > _now())
+
+
+## Angefangene Tage, die Prime noch läuft; -1 = ohne Ende, 0 = läuft nicht
+func prime_days_left() -> int:
+	if not has_prime():
+		return 0
+	var u := int(data.get("prime_until", 0))
+	return -1 if u == 0 else ceili((u - _now()) / 86400.0)
 
 
 ## Faktor auf Gold und Heldenkarten aus Kämpfen (Abenteuer, Mehrspieler, Challenge-Trostgold): mit Prime +50 %
@@ -388,10 +399,11 @@ func shop_daily_buy(k: int) -> Dictionary:
 	if bool(d["bought"][k]) or not spend("gems", int(offer.get("gems", 0))):
 		return {}
 	var id := str(d["heroes"][k])
-	add_hero_cards(id, int(offer["cards"]))
+	var n := MetaData.daily_cards(k, max_level())
+	add_hero_cards(id, n)
 	d["bought"][k] = true
 	save_game()
-	return {"hero": id, "amount": int(offer["cards"])}
+	return {"hero": id, "amount": n}
 
 
 ## Wartet im Shop etwas Kostenloses? (roter Punkt am Reiter)
@@ -637,7 +649,7 @@ func unlocked_heroes() -> Array[String]:
 func unlock_with_gems(id: String) -> bool:
 	if MetaData.is_shard_hero(id):
 		return false
-	if hero_unlocked(id) or not spend("gems", MetaData.hero_gems(id)):
+	if hero_unlocked(id) or not spend("gems", Offers.hero_gems(id)):
 		return false
 	data["unlocked"].append(id)
 	save_game()
@@ -1510,9 +1522,9 @@ func mark_daily(key: String) -> void:
 	save_game()
 
 
-# --- Geschenkte Käufe in der Testphase (MetaData.TEST_OFFERS, Entscheidung vom 07.12.2026) ----------
+# --- Geschenkte Käufe in der Testphase (Offers.offer, Entscheidung vom 07.12.2026) ----------
 
-## Was sich dieser Spielstand hat schenken lassen: {"count": {Angebot: wie oft}, "day": {Angebot: zuletzt am},
+## Was sich dieser Spielstand hat schenken lassen: {"count": {Angebot: wie oft}, "day": {Angebot: zuletzt am}, "week": {Angebot: zuletzt in Woche},
 ## "starter": {"days": abgeholte Tage, "date": zuletzt am}}. Der Zähler bleibt im Spielstand, damit man nach dem
 ## Test sehen kann, welche Angebote jemand haben wollte.
 func gifts() -> Dictionary:
@@ -1520,7 +1532,7 @@ func gifts() -> Dictionary:
 	if not g is Dictionary:
 		g = {}
 		data["gifts"] = g
-	for k in ["count", "day"]:
+	for k in ["count", "day", "week"]:
 		if not g.get(k) is Dictionary:
 			g[k] = {}
 	if not g.get("starter") is Dictionary:
@@ -1548,27 +1560,41 @@ func starter_days() -> int:
 	return int(gifts()["starter"].get("days", 0))
 
 
-## Warum es das Angebot gerade nicht gibt: "" = zu haben, "once" = schon geholt (gibt es nur einmal),
-## "today" = heute schon geholt (morgen wieder), "none" = kein solches Angebot
+## Warum es das Angebot gerade nicht gibt: "" = zu haben, "once" = schon geholt (gibt es nur einmal), "today" = heute
+## schon geholt (morgen wieder), "week" = diese Woche schon geholt, "active" = läuft noch, "level" = Level noch nicht
+## erreicht, "off" = läuft gerade nicht (Wochenend-Aktion unter der Woche), "none" = kein solches Angebot
 func gift_block(id: String) -> String:
-	var o := MetaData.test_offer(id)
+	var o := Offers.offer(id)
 	if o.is_empty():
 		return "none"
 	var g := gifts()
-	# Prime oder Premium-Pass schon aktiv (z. B. im Testkonto „Alles freigeschaltet“)
-	if o.has("flag") and bool(data.get(str(o["flag"]), false)):
-		return "once"
 	match str(o["limit"]):
 		"tempo":
 			if tempo3_until() == -1:
 				return "once"
 			return "active" if tempo3_active() else ""
+		"days":
+			var left := prime_days_left()
+			return "" if left == 0 else ("once" if left < 0 else "active")
 		"once":
+			# Premium-Pass schon aktiv (z. B. im Testkonto „Alles freigeschaltet“)
+			if o.has("flag") and bool(data.get(str(o["flag"]), false)):
+				return "once"
+			if max_level() < int(o.get("level", 0)):
+				return "level"
 			return "once" if gift_count(id) > 0 else ""
 		"daily":
 			return "today" if str(g["day"].get(id, "")) == today() else ""
+		"week", "weekend":
+			if str(o["limit"]) == "weekend" and not Offers.is_weekend():
+				return "off"
+			return "week" if int(g["week"].get(id, -1)) == Offers.week() else ""
+		"hero":
+			return "once" if Offers.missing(id).is_empty() else ""
+		"all":
+			return "once" if gift_count(id) > 0 or Offers.missing(id).is_empty() else ""
 		"starter":
-			if starter_days() >= MetaData.STARTER_DAYS.size():
+			if starter_days() >= (o["days"] as Array).size():
 				return "once"
 			return "today" if starter_days() > 0 and str(g["starter"].get("date", "")) == today() else ""
 	return "none"
@@ -1576,37 +1602,44 @@ func gift_block(id: String) -> String:
 
 ## Angebot schenken und gutschreiben. Zurück kommen die Belohnungen für die Erfolgsmeldung
 ## ({type, amount} oder Held); leer = gerade nicht zu haben oder (Prime) nichts zum Zeigen.
-func gift_take(id: String) -> Array:
+## pick = gewählter Held eines Champion-Pakets (leer = der erste, den man noch nicht hat).
+func gift_take(id: String, pick := "") -> Array:
 	if gift_block(id) != "":
 		return []
-	var o := MetaData.test_offer(id)
+	var o := Offers.offer(id)
 	var g := gifts()
 	var items: Array = []
 	var first := gift_count(id) == 0
-	# Held, der zum Angebot gehört (nur wenn er noch fehlt)
-	var hero := str(o.get("unlock", ""))
-	if hero != "" and first and not hero_unlocked(hero):
-		data["unlocked"].append(hero)
-		items.append({"type": "hero", "hero": hero, "amount": 1,
-			"label": L.f("%s ist jetzt im Team!", str(GameData.HEROES[hero]["name"]))})
 	var list: Array = o.get("items", [])
-	if str(o["limit"]) == "tempo" and not first:
-		list = []   # Edelsteine nur zum Erstkauf
-	if str(o["limit"]) == "starter":
-		list = MetaData.STARTER_DAYS[starter_days()]
-		g["starter"]["days"] = starter_days() + 1
-		g["starter"]["date"] = today()
+	match str(o["limit"]):
+		"tempo":
+			if not first:
+				list = []   # Edelsteine nur zum Erstkauf
+		"starter":
+			list = o["days"][starter_days()]
+			g["starter"]["days"] = starter_days() + 1
+			g["starter"]["date"] = today()
+		"hero":
+			var free := Offers.missing(id)
+			if not free.has(pick):
+				pick = str(free[0])
+			_gift_hero(pick, items)
+		"all":
+			list = [{"type": "gems", "amount": Offers.collection_gems()}]   # vor dem Freischalten gerechnet
+			for h in Offers.missing(id):
+				_gift_hero(h, items)
 	for it in list:
 		var amount := int(it["amount"])
 		if bool(o.get("first_double", false)) and first:
 			amount *= 2
-		_gift_add(str(it["type"]), amount, str(it.get("hero", "")), items)
+		_gift_add(str(it["type"]), amount, pick, items)
 	if o.has("tempo_secs"):
 		var secs := int(o["tempo_secs"])
 		data["tempo3_until"] = -1 if secs < 0 else _now() + secs
 	match str(o.get("flag", "")):
 		"prime":
 			data["prime"] = true
+			data["prime_until"] = _now() + int(o["days"]) * 86400
 		"pass_premium":
 			# Premium-Spur: Stufen, die schon abgeholt sind, bekommen ihre Premium-Belohnung nachträglich
 			data["pass_premium"] = true
@@ -1620,9 +1653,17 @@ func gift_take(id: String) -> Array:
 	if first or str(o["limit"]) != "starter":
 		g["count"][id] = gift_count(id) + 1
 	g["day"][id] = today()
+	g["week"][id] = Offers.week()
 	save_game()
 	AdRules.bought(str(o.get("price", "0")))
 	return items
+
+
+## Held aus einem Paket freischalten
+func _gift_hero(id: String, items: Array) -> void:
+	data["unlocked"].append(id)
+	items.append({"type": "hero", "hero": id, "amount": 1,
+		"label": L.f("%s ist jetzt im Team!", str(GameData.HEROES[id]["name"]))})
 
 
 func _gift_add(type: String, amount: int, hero: String, items: Array) -> void:

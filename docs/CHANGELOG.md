@@ -23,7 +23,25 @@ So wird er geführt:
 - 28.12.2026 – **Ladebildschirm** mit dem Namen „Wormhole Heroes“.
 - 28.12.2026 – **SPIELEN** öffnet die Auswahl mit der Kampagne oben und allen Modi darunter; das Symbol „Modi“ entfällt.
 
+- 29.12.2026 – **Angebots-Seite im Shop** komplett neu: große Karten mit goldenem Rand, Glitzern und den Inhalten auf einen
+  Blick. Neue Pakete: Champion-Paket (Held selbst aussuchen; 9,99 € mit Nerd, Biker oder Mister Smoking, 4,99 € mit
+  Lilli, Fünkchen oder Bello), Level-Pakete für Level 10, 30 und 60 (4,99 €, 9,99 €, 14,99 €, bleiben danach kaufbar)
+  und die Helden-Sammlung mit allen sechs Champions (19,99 €; für Helden, die man schon hat, gibt es den Preis in
+  Edelsteinen zurück).
+- 29.12.2026 – **Aktionen mit Ende:** Aktion der Woche für 0,99 € (jeden Montag ein neues Thema: Karten, Gold, Energie,
+  Sterne), Wochenend-Aktion für 2,99 € (Freitag bis Sonntag, Gold und Sterne im Wechsel) und einmal im Monat der Held der
+  Woche für 20 % weniger Edelsteine.
+- 29.12.2026 – **Hauptseite:** links eine große Kachel für die wichtigste Aktion und zwei kleine darunter, statt der vier
+  alten Kacheln. Was schon gekauft ist oder nicht läuft, verschwindet.
+
 ### Angepasst
+- 29.12.2026 – **Preise und Mengen der Angebote:** Mengen wachsen mit dem Level (so viel wie eine feste Zahl Siege) und sind
+  überall rund. Starterpaket ohne Brocken, dafür mehr Edelsteine, Gold, Karten und Energie. Tagesangebot, Gold im
+  Shop, tägliche Heldenkarten und Heldentruhe nach derselben Regel. Gold-Preise jetzt 60, 200, 500 und 1.000 Edelsteine.
+- 29.12.2026 – **Prime-Karte** läuft 30 Tage und endet von selbst. Wer sie vorher schon hatte, behält sie. Beim Öffnen des
+  Spiels erscheint jeden dritten Tag sie statt des Tagesangebots, solange sie nicht läuft.
+- 29.12.2026 – „3× Tempo für immer“ trägt das Schild „Bester Preis“ statt „Beliebt“. Lynx- und Volta-Angebot,
+  Geschenkpaket und das alte Starterpaket-Fenster entfallen.
 - 27.12.2026 – Heldenauswahl: Wer zurück ins Menü geht, bekommt die Energie wieder, aber dieselben drei Helden.
 - 27.12.2026 – Challenge: „Mittel“ ab Planet 3 leichter; „Schwer“ auf den Planeten 3, 4 und 13 leichter, auf 9 härter.
 - 27.12.2026 – Weltraumschlacht: „Mittel“ und „Schwer“ etwas härter, Volta stärker.
@@ -44,6 +62,8 @@ So wird er geführt:
 
 | Datum | Was getestet | Ergebnis |
 |---|---|---|
+| 29.12.2026 | Labor p1: neue Angebote, 640 Kämpfe, Käufer vorher und nachher, 20 Level von 12 bis 150 | Siege beim ersten Versuch ab Level 33: 79 % vorher, 84 % nachher (Ziel 75 bis 85 %); bis Level 27 unverändert |
+| 29.12.2026 | Labor am Rechner: Antippen und Wischen auf den neuen Angebots-Karten und Kacheln | Wischen kauft nichts, Antippen kauft, gewählter Held kommt an, jede Kachel öffnet ihr Fenster |
 | 28.12.2026 | Handy: Testversion 1.0.8-test3 (Nachlade-Hänger) | gebaut, Test auf dem Handy steht aus |
 | 28.12.2026 | Labor: Nachlade-Hänger, Level 35, 75 und 125, derselbe Kampf vorher und nachher (ohne Grafikchip) | 10, 15, 12 Hänger vorher, 1, 2, 1 nachher; Laden dauert länger |
 | 28.12.2026 | Handy: Testversion 1.0.8-test2, Neu mischen | klappt mit „Alles freigeschaltet“; ohne ersten Sieg und mit nur drei Helden gibt es den Knopf absichtlich nicht |

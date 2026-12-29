@@ -7,17 +7,18 @@ extends MockScreen
 ## Mit echter Spiellogik: Tagesangebote (Heldenkarten für drei eigene Helden, jeden Tag neu, das erste
 ## gratis), Gratis-Truhe und Heldentruhe, Energie, Gold-Shop (zwei Gratis-Pakete am Tag, dann Gold gegen
 ## Edelsteine). Echtgeld-Angebote (Prime, 3× Tempo, Edelstein-Pakete …) sind in der Testphase
-## geschenkt: Tippen auf den Preis übergibt das Angebot sofort (menu.gift, MetaData.TEST_OFFERS; einmal oder
+## geschenkt: Tippen auf den Preis übergibt das Angebot sofort (menu.gift, Offers; einmal oder
 ## einmal am Tag). Die Preise bleiben stehen. Die Gratis-Heldenkarte kostet ein Video, sobald Werbung an ist (Ads.on).
 ## „Werbefrei“ und „Werbefrei Plus“ sind seit 09.12.2026 aus dem Mockup und dem Shop genommen: Solange es keine
-## Werbung gibt, darf so etwas nicht verkauft werden (Google Play). Die Angebote bleiben in MetaData.TEST_OFFERS.
+## Werbung gibt, darf so etwas nicht verkauft werden (Google Play).
+## Oben auf „Angebote“ stehen seit 29.12.2026 die Angebots-Karten (OfferList), darunter Talentsterne, tägliche Angebote
+## und 3× Tempo aus dem Mockup.
 
 const PAGES := ["angebote", "truhen", "aufladen", "event"]
 ## Zeile unter den Angeboten (im Mockup „Echte Käufe kommen, wenn die App im Play Store ist.“)
 const TEST_LINE := "Testphase: Alle Käufe sind geschenkt."
-## Knöpfe mit Preis in Euro auf der Seite „Angebote“: Knopf -> Angebot (MetaData.TEST_OFFERS)
-const GIFTS := {"#prime": "prime", "Angebot-Lynx.dc.html": "lynx", "sonder": "sonder", "#talentsterne": "talentsterne",
-	"#tempo0": "tempo0", "#tempo1": "tempo1", "#tempo2": "tempo2"}
+## Knöpfe mit Preis in Euro auf der Seite „Angebote“: Knopf -> Angebot (Offers)
+const GIFTS := {"#talentsterne": "talentsterne", "#tempo0": "tempo0", "#tempo1": "tempo1", "#tempo2": "tempo2"}
 ## Inhaltsbereich zwischen Kopfleiste und Reitern (Mockup-Punkte des Rahmens)
 const AREA := Rect2(0, 64, 390, 668)
 ## Höhe unter dem Inhalt (Reiter und Menü) auf den langen Seiten
@@ -26,11 +27,11 @@ const BOTTOM := 112.0
 var page := "angebote"
 var _page_view: MockView
 var _clip: Control
-var _chest: TextureRect
+var _offers: OfferList
+var _offers_key := ""
 var _cards: Array = []     # Tagesangebote: [Karte, Balken] je Angebot
 var _event_cards: Array = []   # Wöchentliches Event: zehn Belohnungskarten
 var _event_bar: EventBar
-var _t := 0.0
 var _scroll := 0.0
 var _vel := 0.0
 var _press := Vector2.ZERO
@@ -64,11 +65,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	_t += delta
-	# Die Truhe wippt leicht, als wollte sie gleich aufspringen
-	if is_instance_valid(_chest):
-		_chest.rotation = sin(_t * 1.7) * 0.05
-		_chest.scale = Vector2.ONE * (1.0 + 0.035 * sin(_t * 3.1))
 	# Nachlaufen nach dem Wischen
 	if not _pressing and absf(_vel) > 5.0:
 		_set_scroll(_scroll + _vel * delta)
@@ -94,7 +90,9 @@ func _build_page() -> void:
 	if is_instance_valid(_page_view):
 		_page_view.queue_free()
 	_page_view = null
-	_chest = null
+	if is_instance_valid(_offers):
+		_offers.queue_free()
+	_offers = null
 	_cards.clear()
 	_event_cards.clear()
 	_event_bar = null
@@ -111,7 +109,8 @@ func _build_page() -> void:
 	v.button_pressed.connect(_on_page_pressed)
 	_page_view = v
 	if page == "angebote":
-		_chest = v.live_image("chest", true)
+		_build_offers()
+		v.place_at(BestPrice.new(), Rect2(291, 584, 92, 24), true)
 		for k in 3:
 			var card := DailyCard.new()
 			var bar := DailyBar.new()
@@ -136,13 +135,31 @@ func _fit_page() -> void:
 		return
 	var v := _page_view
 	v.size = Vector2(W, v.page_h) * s
-	v.position = Vector2(0, (-AREA.position.y - _scroll) * s)
+	v.position = Vector2(0, (-AREA.position.y - _scroll + _offers_h()) * s)
+	if is_instance_valid(_offers):
+		_offers.position = Vector2(0, -_scroll * s)
+		_offers.size = Vector2(W, _offers.height) * s
+		_offers.fit(s)
+
+
+## Höhe der Angebots-Karten über der Seite aus dem Mockup
+func _offers_h() -> float:
+	return _offers.height if is_instance_valid(_offers) else 0.0
+
+
+## Angebots-Karten neu anlegen (beim Öffnen, nach einem Kauf und wenn eine Aktion wechselt)
+func _build_offers() -> void:
+	if is_instance_valid(_offers):
+		_offers.queue_free()
+	_offers = OfferList.new(_gift)
+	_offers_key = OfferList.key()
+	_clip.add_child(_offers)
 
 
 func _max_scroll() -> float:
 	if not is_instance_valid(_page_view):
 		return 0.0
-	return maxf(0.0, _page_view.page_h - AREA.position.y - BOTTOM - AREA.size.y)
+	return maxf(0.0, _page_view.page_h + _offers_h() - AREA.position.y - BOTTOM - AREA.size.y)
 
 
 func _set_scroll(v: float) -> void:
@@ -184,6 +201,8 @@ func _input(e: InputEvent) -> void:
 				if b._down:
 					b._down = false
 					b._squash(1.0)
+			if is_instance_valid(_offers):
+				_offers.release()   # wer wischt, kauft nicht
 		if _dragging:
 			_set_scroll(_press_scroll - (mm.position.y - _press.y) / s)
 			var dt := maxf(0.001, get_process_delta_time())
@@ -218,11 +237,11 @@ func bind() -> void:
 		return
 	match page:
 		"angebote":
-			v.set_text("23 Std. 59 Min.", until_tomorrow())
+			if _offers_key != OfferList.key():
+				_build_offers()
+				_set_scroll(_scroll)
 			v.set_text("Neu in 23 Std. 59 Min.", L.t("Neu in ") + until_tomorrow())
-			# Im Mockup vom Preisband verdeckt (Texte zeichnet das Spiel sonst obenauf)
-			v.hide_text("×50")
-			v.hide_text("×5")
+			v.hide_text("BELIEBT")   # ehrliches Schild „BESTER PREIS“ (BestPrice), Entscheidung vom 29.12.2026
 			var names := ["DUSTY JO", "ISKA", "KÄPT'N MARGOT"]
 			var prices := ["GRATIS", "40", "120"]
 			for k in 3:
@@ -237,7 +256,7 @@ func bind() -> void:
 				_pdim(v, "#tages%d" % k, bought or Save.gems() < int(offer["gems"]))
 				if k < _cards.size():
 					var card: DailyCard = _cards[k][0]
-					card.setup(id, int(offer["cards"]), bought)
+					card.setup(id, MetaData.daily_cards(k, Save.max_level()), bought)
 					(_cards[k][1] as DailyBar).setup(id)
 			v.hide_text("1× AM TAG", bought_all(daily))
 			_pdim(v, "#neu-mischen", bool(daily.get("mixed", false)))
@@ -295,7 +314,8 @@ func bind() -> void:
 			var free_k := 0
 			for k in MetaData.GOLD_PACKS.size():
 				var gp: Dictionary = MetaData.GOLD_PACKS[k]
-				v.set_text(gold_amount[k], num(int(gp["gold"])))
+				v.set_text(gold_amount[k], num(MetaData.gold_pack(k, Save.max_level())))
+				v.center_text(gold_amount[k])
 				if gp.has("daily"):
 					var ready := Save.daily_ready(str(gp["daily"]))
 					v.set_text(_ptext(v, "GRATIS", free_k), "GRATIS" if ready else "MORGEN")
@@ -390,7 +410,7 @@ func handle(b: Dictionary) -> bool:
 		"#tages0", "#tages1", "#tages2":
 			_buy_daily(int(href.right(1)))
 			return true
-		"#prime", "#talentsterne", "#tempo0", "#tempo1", "#tempo2", \
+		"#talentsterne", "#tempo0", "#tempo1", "#tempo2", \
 		"#paket0", "#paket1", "#paket2", "#paket3", "#paket4", "#paket5":
 			_gift(href.trim_prefix("#"))
 			return true
@@ -399,9 +419,6 @@ func handle(b: Dictionary) -> bool:
 		return true
 	if href.begins_with("#gold"):
 		_buy_gold(int(href.right(1)))
-		return true
-	if on == "sonder":
-		_gift("sonder")
 		return true
 	if on == "talent":
 		_gift("talentsterne")
@@ -470,7 +487,7 @@ func _buy_gold(k: int) -> void:
 	if k < 0 or k >= MetaData.GOLD_PACKS.size():
 		return
 	var gp: Dictionary = MetaData.GOLD_PACKS[k]
-	var amount := int(gp["gold"])
+	var amount := MetaData.gold_pack(k, Save.max_level())
 	if gp.has("daily"):
 		if not Save.daily_ready(str(gp["daily"])):
 			menu.toast("Heute schon abgeholt. Morgen gibt es wieder Gold!")
@@ -537,8 +554,8 @@ func _buy_energy() -> void:
 
 
 ## Echtgeld-Angebot in der Testphase: sofort geschenkt (einmal oder einmal am Tag)
-func _gift(id: String) -> void:
-	if menu.gift(id):
+func _gift(id: String, pick := "") -> void:
+	if menu.gift(id, pick):
 		refresh()
 
 
@@ -550,10 +567,9 @@ func _gift_state(v: MockView, key: String, id: String) -> void:
 	if b == null:
 		return
 	for t in v.texts_of_button(int(b.info["i"])):
-		# nur der Preis (bei Prime bleibt der Knopftext „JETZT BEITRETEN“)
 		if str(t["text"]).ends_with("€"):
 			# Tagesangebot: Preis wechselt je Tag (MetaData.daily_deal_tier), sonst der Preis aus dem Mockup
-			var price := str(MetaData.test_offer(id).get("price", t["text"])) if id == "kartentruhe" else str(t["text"])
+			var price := str(Offers.offer(id).get("price", t["text"])) if id == "kartentruhe" else str(t["text"])
 			v.set_text(int(t["i"]), {"once": "GEHOLT", "today": "MORGEN", "active": "AKTIV"}.get(block, price))
 
 
@@ -597,6 +613,20 @@ static func until_tomorrow() -> String:
 	var t := Time.get_time_dict_from_system()
 	var left := 86400 - (int(t["hour"]) * 3600 + int(t["minute"]) * 60 + int(t["second"]))
 	return L.t("%d Std. %d Min.") % [left / 3600, (left % 3600) / 60]
+
+
+## Schild „BESTER PREIS“ an „3× Tempo für immer“ (Mockup vom 29.12.2026, statt „BELIEBT“)
+class BestPrice:
+	extends Control
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var k := size.x / 92.0
+		OfferPaint.box(self, k, Rect2(0, 0, 92, 24), 9, Color.WHITE)
+		OfferPaint.box(self, k, Rect2(2, 2, 88, 20), 7, Color("#ffd45a"), Color("#f0a01a"))
+		OfferPaint.text(self, k, L.t("BESTER PREIS"), 46, 12, 11, Color("#5a2000"), 0, 80, "Nunito", 800, [])
 
 
 ## Heldenkarte im Tagesangebot (wie im Mockup): Bild des Helden, unten „×5“; gekauft: blasser mit Haken

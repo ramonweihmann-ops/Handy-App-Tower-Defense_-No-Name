@@ -517,15 +517,34 @@ func open_board(href: String) -> void:
 const DAILY_OFFER_KEY := "offer_popup_date"
 
 
+## Fenster zu einem Angebot (Kachel auf der Hauptseite)
+func open_offer(id: String) -> void:
+	match id:
+		"kartentruhe":
+			open_board("Kartenpaket.dc.html")
+		"held":
+			HeroLockBoard.hero = Offers.sale_hero()
+			open_board("Helden-Meldung.dc.html")
+		_:
+			var b := OfferWindow.new(self, id)
+			_boards.append(b)
+			add_child(b)
+
+
+## Jeden dritten Tag zeigt das Spiel beim Öffnen die Prime-Karte statt des Tagesangebots, solange sie nicht läuft
+func prime_offer_day() -> bool:
+	return posmod(floori(Offers.now() / 86400.0), 3) == 0 and Save.gift_block("prime") == ""
+
+
 func daily_offer_due() -> bool:
-	return not Tutorial.active() and Save.daily_ready(DAILY_OFFER_KEY) and Save.gift_block("kartentruhe") == ""
+	return not Tutorial.active() and Save.daily_ready(DAILY_OFFER_KEY) and (prime_offer_day() or Save.gift_block("kartentruhe") == "")
 
 
 func maybe_show_daily_offer() -> bool:
 	if not Tutorial.enabled or not _boards.is_empty() or not daily_offer_due():
 		return false
 	Save.mark_daily(DAILY_OFFER_KEY)
-	open_board("Kartenpaket.dc.html")
+	open_offer("prime" if prime_offer_day() else "kartentruhe")
 	return true
 
 
@@ -800,9 +819,10 @@ func _next_success() -> void:
 		_next_success())
 
 
-## Echtgeld-Angebot in der Testphase: Tippen auf den Preis schenkt es sofort (MetaData.TEST_OFFERS,
-## Save.gift_take). Der spätere Preis steht im Kasten der Erfolgsmeldung. true = übergeben.
-func gift(id: String) -> bool:
+## Echtgeld-Angebot in der Testphase: Tippen auf den Preis schenkt es sofort (Offers,
+## Save.gift_take). Der spätere Preis steht im Kasten der Erfolgsmeldung. pick = gewählter Held eines
+## Champion-Pakets. true = übergeben.
+func gift(id: String, pick := "") -> bool:
 	match Save.gift_block(id):
 		"once":
 			toast("Schon geholt. Dieses Geschenk gibt es einmal.")
@@ -811,12 +831,23 @@ func gift(id: String) -> bool:
 			toast("Heute schon geholt. Morgen wieder!")
 			return false
 		"active":
-			toast("3× Tempo läuft schon. Wenn die Zeit um ist, kannst du es wieder holen.")
+			toast("Deine Prime-Karte läuft noch. Wenn sie endet, kannst du sie wieder holen." if id == "prime"
+				else "3× Tempo läuft schon. Wenn die Zeit um ist, kannst du es wieder holen.")
+			return false
+		"week":
+			toast("Schon geholt. Am Wochenende gibt es eine neue Aktion!" if id == "wochenende"
+				else "Diese Woche schon geholt. Am Montag kommt ein neues Thema!")
+			return false
+		"level":
+			toast(L.t("Dieses Paket öffnet sich mit Level %d.") % int(Offers.offer(id)["level"]))
+			return false
+		"off":
+			toast("Diese Aktion läuft nur am Wochenende.")
 			return false
 		"none":
 			return false
-	var o := MetaData.test_offer(id)
-	var items := Save.gift_take(id)
+	var o := Offers.offer(id)
+	var items := Save.gift_take(id, pick)
 	Sfx.play("reward")
 	var later := L.f("Später im Play Store: %s", str(o["price"]))
 	if o.has("term"):
@@ -830,7 +861,7 @@ func gift(id: String) -> bool:
 	elif items.is_empty():
 		match str(o.get("flag", "")):
 			"prime":
-				info("Prime-Karte", L.f("Geschenkt in der Testphase! Jeder Kampf bringt ab jetzt 50 %% mehr Gold und Heldenkarten, und du wählst aus vier statt drei Fähigkeitskarten.\n%s.", later), "gems")
+				info("Prime-Karte", L.f("Geschenkt in der Testphase! Jeder Kampf bringt ab jetzt 50 %% mehr Gold und Heldenkarten, und du wählst aus vier statt drei Fähigkeitskarten. Nach 30 Tagen endet sie von selbst.\n%s.", later), "gems")
 			"pass_premium":
 				info("Premium-Pass", L.f("Geschenkt in der Testphase! Die Premium-Spur ist offen: Jede Stufe gibt ab jetzt zusätzlich die Premium-Belohnung.\n%s.", later), "gems")
 	return true

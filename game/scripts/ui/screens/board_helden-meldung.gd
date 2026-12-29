@@ -95,11 +95,11 @@ func bind() -> void:
 	for b in buttons():
 		if str(b.info.get("href", "")) == "Artboard-seqx.dc.html" and str(b.info.get("label", "")) == "":
 			b.modulate.a = 1.0 if Save.price_have(hero) >= int(MetaData.hero_price(hero)[1]) else 0.6
-	set_text("150", str(MetaData.hero_gems(hero)))
+	set_text("150", str(Offers.hero_gems(hero)))
 	# Preis in Sternensplittern: Der Edelstein steckt im Knopfbild, deshalb kommt ein eigenes Preisschild darüber
 	var shard := MetaData.is_shard_hero(hero)
 	hide_text("150", shard)
-	shift_text("150", 2.5 if MetaData.hero_gems(hero) >= 1000 else 0.0)   # vierstellig: Abstand zum Edelstein
+	shift_text("150", 2.5 if Offers.hero_gems(hero) >= 1000 else 0.0)   # vierstellig: Abstand zum Edelstein
 	shift_text("FREISCHALTEN", -9.5 if shard else 0.0)
 	for b in buttons():
 		if str(b.info.get("href", "")) == "Artboard-seqx.dc.html" and str(b.info.get("label", "")) == "":

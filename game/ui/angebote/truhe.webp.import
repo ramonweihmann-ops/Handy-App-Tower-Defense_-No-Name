@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bg6gowkd1mqab"
-path="res://.godot/imported/main_btn1.webp-b95b1246c7ae2f8276125214d14760fd.ctex"
+uid="uid://dd0an2xbx21uw"
+path="res://.godot/imported/truhe.webp-1f5543f2bb2d69c8a2783b0511c5f20e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui_mock/starterpaket/main_btn1.webp"
-dest_files=["res://.godot/imported/main_btn1.webp-b95b1246c7ae2f8276125214d14760fd.ctex"]
+source_file="res://ui/angebote/truhe.webp"
+dest_files=["res://.godot/imported/truhe.webp-1f5543f2bb2d69c8a2783b0511c5f20e.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

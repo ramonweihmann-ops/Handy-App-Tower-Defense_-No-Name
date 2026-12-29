@@ -1,4 +1,4 @@
-# Nächstes Update: Texte (Stand 28.12.2026)
+# Nächstes Update: Texte (Stand 29.12.2026)
 
 Der dauerhafte Changelog mit allem steht in `docs/CHANGELOG.md`; hier stehen nur die kurzen Texte.
 
@@ -42,6 +42,10 @@ Der dauerhafte Changelog mit allem steht in `docs/CHANGELOG.md`; hier stehen nur
 - Englisch: Das ganze Spiel gibt es auch auf Englisch. Es richtet sich nach der Systemsprache des Handys (Deutsch bleibt
   Deutsch, alle anderen Sprachen spielen Englisch); in den Einstellungen lässt sie sich umstellen.
   Textvorschlag: „Neu: Das Spiel gibt es jetzt auch auf Englisch. Umstellen kannst du es in den Einstellungen.“
+- Angebote: Shop-Seite „Angebote“ und Kacheln auf der Hauptseite neu, neue Pakete (Champion-Paket mit Held nach Wahl,
+  Level-Pakete, Helden-Sammlung), Aktion der Woche, Wochenend-Aktion, Held der Woche. Prime läuft jetzt 30 Tage.
+  Im Test bleibt alles geschenkt.
+  Textvorschlag: „Neu: Der Shop funkelt! Such dir deinen Champion selbst aus und schau jede Woche nach neuen Aktionen.“
 
 ## Nicht erwähnt
 
