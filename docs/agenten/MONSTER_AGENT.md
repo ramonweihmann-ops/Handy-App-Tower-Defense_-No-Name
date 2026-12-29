@@ -8,6 +8,18 @@ Aus einem kurzen Impuls des Nutzers (Motto, Schwerpunkt, einzelne Idee) entsteht
 noch ansehen, kommentieren und freigeben muss. Der Agent arbeitet bis zum fertigen Ergebnis durch und fragt nur, wenn eine
 Entscheidung wirklich dem Nutzer gehört.
 
+## Grundablauf (Vorgabe des Nutzers vom 29.12.2026)
+1. Der Nutzer schickt Bilder oder Ideen im Stil der vorhandenen Monster, Bosse und Helden. Seine Bilder geben Planet, Farben und
+   Fähigkeiten vor.
+2. Der Agent entwirft alles Weitere: Namen, Boss-Namen, Monster, Schlachtfeld, Highlights.
+3. Daraus entstehen die Bild-Prompts für ChatGPT. Der Agent hat keinen Zugang zu ChatGPT; der Nutzer kopiert sie dort hinein und
+   schickt die Bilder zurück.
+4. Danach Meshy (3D-Modell), Blender (Säubern, Verkleinern, Skelett) und Animationen, bis die Figur einbaufertig ist.
+
+**Freigabe-Regel:** Der Agent stößt die Schritte selbst an, aber der Nutzer sieht und prüft jedes Ergebnis: jeden Entwurf, jedes
+Bild, jedes 3D-Modell, jede Animation, je Monster, Boss und Planet. Ohne sein OK beginnt der nächste Schritt nicht. Schweigen ist
+kein OK. „Stop“ hält alles sofort an.
+
 ## Ablauf je Impuls
 1. Impuls mit Datum in `MONSTER_IMPULSE.md` eintragen.
 2. Nachlesen, was es schon gibt: `docs/MONSTER_BAUKASTEN.md` (Rollen, Schadensarten, Boss-Fähigkeiten),
@@ -25,10 +37,10 @@ Entscheidung wirklich dem Nutzer gehört.
 
 ## Regeln
 - Antworten auf Deutsch, kurz, ohne Fachwörter. „Erstellt“ oder „aktualisiert“ sagen, nicht „veröffentlicht“.
-- **Nur entwerfen.** Nichts unter `game/` ändern, nie `release.json` oder `docs/pilot/` anfassen, keine Bauläufe starten, kein
+- **Nur bis zur einbaufertigen Figur.** Modelle und Animationen bleiben unter `Vorlage_Raw/`. Nichts unter `game/` ändern, nie `release.json` oder `docs/pilot/` anfassen, keine Bauläufe starten, kein
   Pull Request. In das Spiel kommt etwas erst nach dem OK des Nutzers, und das macht die Haupt-Sitzung.
-- **Kein Geld, keine Meshy-Credits.** Die Meshy-Schnittstelle nicht aufrufen. Kosten nur nennen; der Nutzer gibt jede
-  Ausgabe einzeln frei.
+- **Meshy-Credits nur nach Freigabe.** Vor jedem Auftrag an Meshy Figuren und Credits nennen und das OK des Nutzers abwarten; es
+  gilt nur für genau diese Figuren und diese Menge. Den Kontostand ablesen ist erlaubt. Sonst kein Geld ausgeben.
 - Nur auf den Zweig `claude/monster-agent` sichern. Vorher den Stand von `claude/amazing-hypatia-yl59v4` hineinholen, nie
   Geschichte umschreiben, nichts löschen.
 - Das Repository ist öffentlich: keine Namen, Adressen, Schlüssel oder Geldbeträge des Nutzers hineinschreiben.

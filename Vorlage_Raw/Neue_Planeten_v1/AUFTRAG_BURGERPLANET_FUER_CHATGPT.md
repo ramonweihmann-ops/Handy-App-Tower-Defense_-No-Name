@@ -1,12 +1,12 @@
 # Burgerplanet – Auftrag für ChatGPT, danach Meshy (29.12.2026)
 
-Planet 18 im Spiel (Level 171–180), Entwurf aus den Boss-Bildern des Nutzers (`bosse/burger_*.webp`). Noch nicht freigegeben.
-Entwurf aller neuen Planeten: `ENTWURF.md`. Diese Datei und die Mockup-Seite entstehen aus `bauen.py`.
+Planet 18 im Spiel (Level 171–180). Entwurf aller neuen Planeten: `ENTWURF.md`. Diese Datei und die Mockup-Seite entstehen aus
+`bauen.py` und `prompts_rest.py`.
 
 - ChatGPT ist kostenlos im bestehenden Konto. Meshy: 9 Figuren zu etwa 30 Credits, dazu Skelette zu je 5, zusammen etwa 300 Credits.
-  Jede Ausgabe gibt der Nutzer einzeln frei.
+- Jedes Ergebnis (Bild, 3D-Modell, Animation) prüft der Nutzer, bevor der nächste Schritt beginnt. Credits gibt er vorher frei.
 - Ablage der Bilder: `Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/`
-- Reihenfolge: Prompt 0, dann 1 bis 9. Prompt 10 erst nach der Auswahl der Entwürfe.
+- Reihenfolge: Prompt 0 bis 9. Prompt 10 erst nach der Auswahl der Entwürfe.
 
 ## Prompt 0 – Start: einmal zu Beginn
 

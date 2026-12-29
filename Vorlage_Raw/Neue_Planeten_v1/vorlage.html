@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Neue Planeten</title>
-<meta name="claude:search" content="Mockup-Seite für ein Handyspiel: fünf neue Planeten (Burgerplanet, Gurkenwahnsinn, Goldplanet, Kristallwespenplanet, Minotauruswelt), entworfen aus fertigen Boss-Bildern. Je Planet Farben, Schlachtfeld, Monster, Feature-Monster und Boss-Fähigkeiten. Für den Burgerplaneten zusätzlich Skizzen und Bild-Prompts mit Kopier-Knopf. Bunt, für Handybreite.">
+<meta name="claude:search" content="Mockup-Seite für ein Handyspiel: fünf neue Planeten (Burgerplanet, Gurkenwahnsinn, Goldplanet, Kristallwespenplanet, Minotauruswelt), entworfen aus fertigen Boss-Bildern. Je Planet Farben, Schlachtfeld, Monster, Feature-Monster und Boss-Fähigkeiten. Dazu Bild-Prompts mit Kopier-Knopf und Skizzen für den Burgerplaneten. Bunt, für Handybreite.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap">
 <style>
@@ -39,7 +39,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #7b
 details{border-top:2px solid light-dark(#0002,#fff3)}
 summary{cursor:pointer;font-weight:800;padding:13px 0;min-height:48px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Nunito,sans-serif;background:var(--bg);padding:14px;border-radius:12px;margin:10px 0 16px}
-button{font:800 16px Nunito,sans-serif;min-height:46px;padding:0 20px;border:0;border-radius:12px;background:light-dark(#b01f35,#ffa15c);color:light-dark(#fff,#2a1206);cursor:pointer}
+button{font:800 16px Nunito,sans-serif;min-height:46px;padding:0 20px;border:0;border-radius:12px;background:var(--a);color:light-dark(#fff,#1a1020);cursor:pointer}
 li{margin-bottom:8px;max-width:66ch}ul{margin:0;padding-left:20px}
 .scene{margin:0 -16px}.scene svg{width:100%;height:auto}
 @media(min-width:800px){.worlds{grid-template-columns:1fr 1fr}.top{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}.scene{margin:0}.scene svg{border-radius:18px;max-height:620px}.nav{max-width:760px}}
@@ -48,22 +48,23 @@ li{margin-bottom:8px;max-width:66ch}ul{margin:0;padding-left:20px}
 <h1>Fünf neue Planeten aus deinen Bossen</h1>
 <p>Planet, Farben, Monster und Fähigkeiten richten sich nach deinen Bildern. Der kleine Boss kommt im fünften, der große im zehnten Level jedes Planeten.</p>
 <nav class="nav" id="nav"></nav>
-<p><b>Zuerst der Burgerplanet:</b> Er ist fertig ausgearbeitet, mit Skizzen und Bild-Prompts. Die anderen vier bekommen ihre Prompts nach deinem OK.</p>
+<p><b>Du prüfst jeden Schritt:</b> Entwurf, Bild, 3D-Modell und Animation siehst du zuerst. Erst nach deinem OK geht es weiter, und auch Meshy-Credits gibst du vorher frei.</p>
+<p><b>Jetzt dran:</b> die Entwürfe prüfen, am besten zuerst den Burgerplaneten. Unter jedem Planeten stehen die Bild-Prompts für ChatGPT.</p>
 </div></header>
 <main id="main"></main>
 <section class="end" id="offen"><div class="in">
 <h2>Offen und gut zu wissen</h2>
 <ul>
-<li><b>Zwei Boss-Bilder fehlen:</b> der kleine Boss vom Goldplaneten und der kleine Boss der Minotauruswelt. Ich erfinde dafür nichts.</li>
-<li><b>Goldkönigin:</b> Frisur, Krone und Ohrringe erinnern an eine bekannte Prinzessin aus einem anderen Spiel. Vor dem 3D-Bau würde ich Haare und Krone deutlich ändern lassen, damit es keinen Ärger mit Rechten gibt.</li>
+<li><b>Ein Boss-Bild fehlt:</b> der kleine Boss der Minotauruswelt. Der „Labyrinthling“ ist nur mein Vorschlag. Hast du ein eigenes Bild, gilt deins.</li>
+<li><b>Goldgräfin und Goldkönigin:</b> Frisur, Krone und Ohrringe erinnern an eine bekannte Prinzessin aus einem anderen Spiel. Der Prompt zeigt deshalb je zwei Fassungen: dein Original und eine mit eigener Frisur und Krone. Du wählst.</li>
 <li><b>Nummern:</b> Im Spiel ist die Schlangenhöhle Planet 16 und die Wüste Planet 17. Deine Reihenfolge bleibt gleich, jede Nummer ist hier nur um eins höher.</li>
 <li><b>Wüste:</b> Dein Sandkoloss-Bild passt zum Boss, der schon fertig gebaut ist. Dort fehlt nur noch der Einbau ins Spiel.</li>
-<li><b>Kosten:</b> Der Burgerplanet braucht neun 3D-Modelle, geschätzt etwa 300 Meshy-Credits. Alle fünf Planeten zusammen lägen bei etwa 1.500. Ausgegeben ist nichts.</li>
+<li><b>Kosten:</b> Der Burgerplanet braucht neun 3D-Modelle, geschätzt etwa 300 Meshy-Credits. Alle fünf Planeten zusammen lägen bei etwa 1.500. Im Konto sind gerade 6 Credits, neue gibt es am 14. Januar. Ausgegeben ist nichts.</li>
 <li><b>Stärke:</b> Leben und Schaden legt später das Balance-Labor fest.</li>
 </ul></div></section>
 <script>
 {
-const PL=/*PL*/,PR=/*PR*/,O='#2b1b3a';
+const PL=/*PL*/,PRS=/*PR*/,O='#2b1b3a';
 const F=(x,y,s=1,b='#5e1622',m=1)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke-width="2"><ellipse cx="-9" rx="7.5" ry="8.5" fill="#fff"/><ellipse cx="9" rx="7.5" ry="8.5" fill="#fff"/><circle cx="-7" cy="1.5" r="3.6" fill="${O}" stroke="none"/><circle cx="7" cy="1.5" r="3.6" fill="${O}" stroke="none"/><path d="M-19-12L-3-6V-1L-19-6ZM19-12L3-6V-1L19-6Z" fill="${b}"/>${m?`<path d="M-8 14Q0 22 8 14Z" fill="#7a1230"/><path d="M-5 14.5h4v3.5z" fill="#fff" stroke="none"/>`:''}</g>`;
 const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,e=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`,r=(x,y,w,h,f,q=6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,l=(d,k,w=5)=>`<path d="${d}" fill="none" stroke="${k}" stroke-width="${w}"/>`;
 const G={
@@ -91,11 +92,11 @@ const life=x=>x==='Normal'?'':` · ${x}`;
 document.getElementById('main').innerHTML=PL.map((q,k)=>{const s=q.id==='burger';
 const intro=`<div class="b"><p class="nr">Planet ${q.nr} · Level ${q.lv}</p><h2>${q.n}</h2><div class="sw" aria-hidden="true">${q.sw.map(x=>`<i style="background:${x}"></i>`).join('')}</div><p>${q.stim}</p><p>${q.feld}</p><p><b>${q.eig[0]}:</b> ${q.eig[1]}</p></div>`;
 return `<section class="m ${q.id}" id="${q.id}"><div class="in">${s?`<div class="top b"><div class="scene">${scene()}</div>${intro}</div>`:intro}
-<div class="worlds">${q.w.map(([n,lv,ms,b],j)=>`<div class="w"><h3>Welt ${35+2*k+j}: ${n}</h3>${b?`<div class="boss"><img src="${b.img}.webp" alt="Boss ${b.n}" loading="lazy"><h4>${j?'Großer':'Kleiner'} Boss: ${b.n}</h4><p><b>${b.a[0]}:</b> ${b.a[1]}</p><p><b>Wut – ${b.b[0]}:</b> ${b.b[1]}</p></div>`:`<p class="leer">Hier fehlt noch dein Bild vom kleinen Boss. Die Fähigkeiten entwerfe ich, sobald es da ist.</p>`}<div class="mon">${ms.map(a=>`<div${s?' class="s"':''}>${s?S(a[0]):''}<p><b>${a[0]}</b><em>${a[1]} · ${a[2]} · ${a[3]}${life(a[4])}</em>${a[5]}</p></div>`).join('')}</div></div>`).join('')}</div>
+<div class="worlds">${q.w.map(([n,lv,ms,b],j)=>`<div class="w"><h3>Welt ${35+2*k+j}: ${n}</h3>${b?`<div class="boss">${b.img?`<img src="${b.img}.webp" alt="Boss ${b.n}" loading="lazy">`:'<p class="leer">Mein Vorschlag, noch ohne Bild</p>'}<h4${b.img?'':' style="margin-top:14px"'}>${j?'Großer':'Kleiner'} Boss: ${b.n}</h4><p><b>${b.a[0]}:</b> ${b.a[1]}</p><p><b>Wut – ${b.b[0]}:</b> ${b.b[1]}</p></div>`:''}<div class="mon">${ms.map(a=>`<div${s?' class="s"':''}>${s?S(a[0]):''}<p><b>${a[0]}</b><em>${a[1]} · ${a[2]} · ${a[3]}${life(a[4])}</em>${a[5]}</p></div>`).join('')}</div></div>`).join('')}</div>
 <div class="b"><h3>Feature-Monster</h3><div class="fe${s?' s':''}">${s?S(q.fe[0]):''}<p><b>${q.fe[0]}</b><em>${q.fe[1]}</em>${q.fe[2]}</p></div></div>
 <div class="b"><h3>Warum es sich neu anfühlt</h3><p class="why">${q.why}</p></div>
-${s?`<div class="b" id="prompts"><h3>Bild-Prompts für ChatGPT</h3><p>In dieser Reihenfolge einzeln abschicken. Der letzte kommt erst dran, wenn du je Monster Entwurf A oder B gewählt hast.</p><div>${PR.map((x,i)=>`<details><summary>${i}. ${x[0]}</summary><button type="button" id="kopie-${i}" data-i="${i}">Prompt kopieren</button><pre id="prompt-${i}"></pre></details>`).join('')}</div></div>`:''}</div></section>`}).join('');
-PR.forEach((x,i)=>document.getElementById('prompt-'+i).textContent=x[1]);
-document.querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click',async()=>{const i=b.dataset.i;try{await navigator.clipboard.writeText(PR[i][1]);b.textContent='Kopiert'}catch(_){getSelection().selectAllChildren(document.getElementById('prompt-'+i));b.textContent='Text ist markiert, bitte kopieren'}setTimeout(()=>b.textContent='Prompt kopieren',2500)}));
+<div class="b" id="prompts-${q.id}"><h3>Bild-Prompts für ChatGPT</h3><p>In dieser Reihenfolge einzeln abschicken. Der letzte kommt erst dran, wenn du die Entwürfe geprüft und je Figur A oder B gewählt hast.</p><div>${PRS[q.id].map((x,i)=>`<details><summary>${i}. ${x[0]}</summary><button type="button" id="kopie-${q.id}-${i}" data-t="prompt-${q.id}-${i}">Prompt kopieren</button><pre id="prompt-${q.id}-${i}"></pre></details>`).join('')}</div></div></div></section>`}).join('');
+for(const k in PRS)PRS[k].forEach((x,i)=>document.getElementById(`prompt-${k}-${i}`).textContent=x[1]);
+document.querySelectorAll('button[data-t]').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.t);try{await navigator.clipboard.writeText(t.textContent);b.textContent='Kopiert'}catch(_){getSelection().selectAllChildren(t);b.textContent='Text ist markiert, bitte kopieren'}setTimeout(()=>b.textContent='Prompt kopieren',2500)}));
 }
 </script></body></html>

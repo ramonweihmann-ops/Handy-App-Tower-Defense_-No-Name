@@ -1,5 +1,6 @@
 """Baut seite/index.html und AUFTRAG_BURGERPLANET_FUER_CHATGPT.md aus den Texten hier."""
 import json, os
+from prompts_rest import REST
 from PIL import Image
 H=os.path.dirname(os.path.abspath(__file__))
 for f in os.listdir(H+'/bosse'):
@@ -43,7 +44,8 @@ dict(id='gold',nr=20,lv='191–200',n='Goldplanet',sw=['#ffc21f','#c57a12','#8b1
  eig=('Klingende Säulen','Ab und zu leuchten die Goldsäulen am Rand auf. Dann springt jeder Schuss auf ein zweites Monster über.'),
  w=[('Münzhügel','191–195',[('Sparschweinchen','leicht','Ansturm','Nahkampf','Normal','Nimmt Anlauf und rempelt mit klimperndem Bauch gegen die Mauer.'),
    ('Schmuckflatterer','mittel','Anführer','Nahkampf','Fliegend','Eine Brosche mit Flügeln, die andere Monster antreibt.'),
-   ('Tresortrampel','stark','Träger','Nahkampf','Rüstung','Ein Tresor auf Beinen. Geht die Tür auf, springen zwei Sparschweinchen heraus.')],None),
+   ('Tresortrampel','stark','Träger','Nahkampf','Rüstung','Ein Tresor auf Beinen. Geht die Tür auf, springen zwei Sparschweinchen heraus.')],
+   dict(img='gold_klein',n='Goldgräfin',a=('Münzwirbel','Münzen kreisen um sie, jede schluckt genau einen Treffer. Sind alle weg, steht sie ohne Schutz da. Viele schnelle Schüsse helfen.'),b=('Goldsog','Ihr Wirbel zieht alle Monster in der Nähe dicht um sie herum. Sie schirmen die Gräfin ab, aber Flächenschaden trifft nun alle auf einmal.'))),
   ('Thronsaal','196–200',[('Kronenhüpfer','leicht','Springer','Fluch','Normal','Eine freche kleine Krone. Ein Held macht kurz weniger Schaden.'),
    ('Goldgießer','mittel','Schütze','Brand','Normal','Schleudert mit der Kelle glühendes Gold an die Mauer.'),
    ('Prunkgardist','stark','Köder','Nahkampf','Schale','Sein polierter Goldschild zieht Schüsse an, bis er zerbricht.')],
@@ -70,7 +72,8 @@ dict(id='mino',nr=22,lv='211–220',n='Minotauruswelt',sw=['#d6129a','#f0dcd6','
  eig=('Abzweigungen','Manche Monster verschwinden in Seitengängen und kommen weiter vorn oder weiter hinten wieder heraus.'),
  w=[('Irrgarten','211–215',[('Rempelkalb','leicht','Ansturm','Nahkampf','Wiederkehr','Stolpert, steht einmal wieder auf und rennt weiter.'),
    ('Fadenflatterer','mittel','Köder','Störung','Fliegend','Ein Garnknäuel mit Flügeln, in dem sich die Schüsse verheddern.'),
-   ('Wandwandler','stark','Beschützer','Nahkampf','Wiederkehr','Ein Stück Labyrinthwand auf Beinen, das sich einmal wieder aufbaut.')],None),
+   ('Wandwandler','stark','Beschützer','Nahkampf','Wiederkehr','Ein Stück Labyrinthwand auf Beinen, das sich einmal wieder aufbaut.')],
+   dict(img='',n='Labyrinthling',a=('Sackgasse','Er mauert eine Hälfte der Bahn zu. Alle Monster drängen sich auf der anderen Seite, dort trifft Flächenschaden besonders gut.'),b=('Abpraller','Er rollt sich ein und prallt zwischen den Geländern hin und her nach vorn. Jeder Aufprall kostet ihn selbst Leben.'))),
   ('Stierarena','216–220',[('Disteling','leicht','Schwarm','Fluch','Normal','Drei stachelige Disteln. Ein gepikster Held macht kurz weniger Schaden.'),
    ('Hornbläser','mittel','Anführer','Fluch','Normal','Sein Horn treibt die Monster an und verunsichert einen Helden.'),
    ('Arenastier','stark','Wüterich','Blitz','Rüstung','Unter halbem Leben wird er wild, sein Aufprall betäubt kurz einen Helden.')],
@@ -197,25 +200,28 @@ frittling, zwiebelflatterer, kaeseklotz, platztomate, wuerstchenrenner, pfannenp
 - Zweibeiner in A-Pose, Hände offen mit klar getrennten Fingern, in der Seitenansicht Arme und Beine nicht vor dem Körper verdeckt
 - Zwiebelflatterer: genau zwei Flügel in allen Ansichten
 Wenn du nicht alles auf einmal schaffst, mach nach jedem Monster weiter, sobald ich „weiter“ schreibe.''')]
-md='''# Burgerplanet – Auftrag für ChatGPT, danach Meshy (29.12.2026)
+REST['burger']=PR
+for p in PL:
+    x=REST[p['id']]; n=p['n']
+    md=f'''# {n} – Auftrag für ChatGPT, danach Meshy (29.12.2026)
 
-Planet 18 im Spiel (Level 171–180), Entwurf aus den Boss-Bildern des Nutzers (`bosse/burger_*.webp`). Noch nicht freigegeben.
-Entwurf aller neuen Planeten: `ENTWURF.md`. Diese Datei und die Mockup-Seite entstehen aus `bauen.py`.
+Planet {p['nr']} im Spiel (Level {p['lv']}). Entwurf aller neuen Planeten: `ENTWURF.md`. Diese Datei und die Mockup-Seite entstehen aus
+`bauen.py` und `prompts_rest.py`.
 
 - ChatGPT ist kostenlos im bestehenden Konto. Meshy: 9 Figuren zu etwa 30 Credits, dazu Skelette zu je 5, zusammen etwa 300 Credits.
-  Jede Ausgabe gibt der Nutzer einzeln frei.
-- Ablage der Bilder: `Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/`
-- Reihenfolge: Prompt 0, dann 1 bis 9. Prompt 10 erst nach der Auswahl der Entwürfe.
-'''+''.join(f'\n## Prompt {i} – {t}\n\n```text\n{x}\n```\n' for i,(t,x) in enumerate(PR))
-open(H+'/AUFTRAG_BURGERPLANET_FUER_CHATGPT.md','w').write(md)
+- Jedes Ergebnis (Bild, 3D-Modell, Animation) prüft der Nutzer, bevor der nächste Schritt beginnt. Credits gibt er vorher frei.
+- Ablage der Bilder: `Vorlage_Raw/Neue_Planeten_v1/{p['id']}_entwurf/`
+- Reihenfolge: Prompt 0 bis {len(x)-2}. Prompt {len(x)-1} erst nach der Auswahl der Entwürfe.
+'''+''.join(f'\n## Prompt {i} – {t}\n\n```text\n{y}\n```\n' for i,(t,y) in enumerate(x))
+    open(f"{H}/AUFTRAG_{n.upper()}_FUER_CHATGPT.md",'w').write(md)
 e='# Neue Planeten nach der Wüste – Entwurf (29.12.2026)\n\nAusgangspunkt sind die Boss-Bilder des Nutzers (`bosse/`). Der kleine Boss kommt im fünften, der große im zehnten Level des Planeten.\nDie Nummern folgen der Zählung im Spiel (Schlangenhöhle 16, Wüste 17). Noch nichts davon ist freigegeben.\n'
 for k,p in enumerate(PL):
     e+=f"\n## {p['nr']} {p['n']} (Level {p['lv']})\n\n{p['stim']}\n\n{p['feld']}\n\n**Eigenheit – {p['eig'][0]}:** {p['eig'][1]}\n"
     for j,(wn,wl,ms,b) in enumerate(p['w']):
         e+=f"\n### Welt {35+2*k+j} · {wn} (Level {wl})\n\n| Monster | Stärke | Rolle | Schaden | Leben | Verhalten |\n|---|---|---|---|---|---|\n"+''.join('| '+' | '.join(m)+' |\n' for m in ms)
-        e+=(f"\n**Boss {b['n']}** (`bosse/{b['img']}.webp`): {b['a'][0]} – {b['a'][1]}  \n**Wutphase ab halbem Leben:** {b['b'][0]} – {b['b'][1]}\n" if b else '\n**Boss:** Bild des kleinen Bosses fehlt noch.\n')
+        e+=(f"\n**Boss {b['n']}** ({'`bosse/'+b['img']+'.webp`' if b['img'] else 'Vorschlag, noch ohne Bild'}): {b['a'][0]} – {b['a'][1]}  \n**Wutphase ab halbem Leben:** {b['b'][0]} – {b['b'][1]}\n" if b else '\n**Boss:** Bild des kleinen Bosses fehlt noch.\n')
     e+=f"\n**Feature-Monster {p['fe'][0]}** ({p['fe'][1]}): {p['fe'][2]}\n\n**Warum neu:** {p['why']}\n"
 open(H+'/ENTWURF.md','w').write(e)
 t=open(H+'/vorlage.html').read()
 j=lambda x:json.dumps(x,ensure_ascii=False).replace('</','<\\/')
-open(H+'/seite/index.html','w').write(t.replace('/*PL*/',j(PL)).replace('/*PR*/',j(PR)))
+open(H+'/seite/index.html','w').write(t.replace('/*PL*/',j(PL)).replace('/*PR*/',j(REST)))

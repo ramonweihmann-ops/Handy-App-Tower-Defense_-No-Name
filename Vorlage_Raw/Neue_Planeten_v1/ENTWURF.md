@@ -87,7 +87,8 @@ Die Brücke ist dunkler violetter Marmor mit goldenen Kanten, daneben ragen Berg
 | Schmuckflatterer | mittel | Anführer | Nahkampf | Fliegend | Eine Brosche mit Flügeln, die andere Monster antreibt. |
 | Tresortrampel | stark | Träger | Nahkampf | Rüstung | Ein Tresor auf Beinen. Geht die Tür auf, springen zwei Sparschweinchen heraus. |
 
-**Boss:** Bild des kleinen Bosses fehlt noch.
+**Boss Goldgräfin** (`bosse/gold_klein.webp`): Münzwirbel – Münzen kreisen um sie, jede schluckt genau einen Treffer. Sind alle weg, steht sie ohne Schutz da. Viele schnelle Schüsse helfen.  
+**Wutphase ab halbem Leben:** Goldsog – Ihr Wirbel zieht alle Monster in der Nähe dicht um sie herum. Sie schirmen die Gräfin ab, aber Flächenschaden trifft nun alle auf einmal.
 
 ### Welt 40 · Thronsaal (Level 196–200)
 
@@ -154,7 +155,8 @@ Die Brücke führt aus dunklen Steinplatten mitten durch ein endloses Labyrinth,
 | Fadenflatterer | mittel | Köder | Störung | Fliegend | Ein Garnknäuel mit Flügeln, in dem sich die Schüsse verheddern. |
 | Wandwandler | stark | Beschützer | Nahkampf | Wiederkehr | Ein Stück Labyrinthwand auf Beinen, das sich einmal wieder aufbaut. |
 
-**Boss:** Bild des kleinen Bosses fehlt noch.
+**Boss Labyrinthling** (Vorschlag, noch ohne Bild): Sackgasse – Er mauert eine Hälfte der Bahn zu. Alle Monster drängen sich auf der anderen Seite, dort trifft Flächenschaden besonders gut.  
+**Wutphase ab halbem Leben:** Abpraller – Er rollt sich ein und prallt zwischen den Geländern hin und her nach vorn. Jeder Aufprall kostet ihn selbst Leben.
 
 ### Welt 44 · Stierarena (Level 216–220)
 
