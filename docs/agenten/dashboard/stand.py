@@ -15,6 +15,13 @@ TEILE.update({f'{p}-mauer':dict(t=T2,h='Das Bild kommt erst nach dem abgesegnete
 TEILE.update({f'{p}-eigenheit':dict(t=T2,h='Vorschlag. Ob Planeten solche Besonderheiten bekommen, ist noch nicht entschieden.') for p in KULISSE})
 TEILE.update({'gold-boss-klein':dict(t=T1),'gold-boss-gross':dict(t=T1,h='Dein Bild. Im Bild-Schritt bekommst du zwei Fassungen zur Wahl, eine davon mit eigener Frisur und Krone.'),
  'mino-boss-klein':dict(t=T1,h='Mein Vorschlag, noch ohne Bild. Hast du ein eigenes, gilt deins.')})
+# Burgerplanet: Entwurf vom Nutzer im Gespräch abgesegnet (29.12.2026, „Burger-Entwurf passt“)
+B='2026-12-29T17:03:00Z'
+_P={'monster-11':3,'monster-12':4,'monster-13':5,'monster-21':6,'monster-22':7,'monster-23':8,'feature':9,'eigenheit':10,'boss-klein':11,'boss-gross':11,'mauer':2}
+for _k,_n in _P.items(): TEILE['burger-'+_k]=dict(i=0,z='ok',t=B,h=f'Als Nächstes kommt das Bild, dafür ist Prompt {_n} da.')
+TEILE['burger-mauer']['h']='Das Bild (Prompt 2) kommt erst nach dem abgesegneten Schlachtfeld, damit beides zusammenpasst.'
+TEILE['burger-eigenheit']['h']='Die Idee ist abgesegnet. Ob sie wirklich ins Spiel kommt, entscheidest du nach den Bildern (Prompt 10).'
+for _k in ('hintergrund','bruecke'): TEILE['burger-'+_k]=dict(i=1,z='arbeit',t=B,h='Jetzt dran: Prompt 0 und Prompt 1 in ChatGPT kopieren. Sobald das Bild da ist, prüfe ich die Maße.')
 def wueste(FIG,FELD,PORTAL):
     M=[('monster-11','Wickelwuschel','Leicht. Kleine Mumie, steht einmal wieder auf.'),('monster-12','Krugflatterer','Mittel. Trägt einen Krug, zerbricht er, kommen drei Skarabäen.'),
        ('monster-13','Schatzkrabbler','Stark. Klaut Munition oder lässt einen Schatz fallen.'),('monster-21','Dünenflitzer','Leicht. Flitzt über die Dünen.'),
@@ -33,6 +40,8 @@ def wueste(FIG,FELD,PORTAL):
     return dict(id='wueste',nr=17,n='Wüste',lv='161–170',f=['#e8a04a','#b5482f','#3a6ae8'],img='wueste_gross',t=T)
 # Verlauf, neueste oben: (Zeit, Planet, Art, Text). Art: start | aenderung | ok | info
 VERLAUF=[
+ (B,'burger','ok','Abgesegnet: der ganze Entwurf (Monster, Bosse, Schlachtfeld, Brücke, Highlights und Mauer).'),
+ (B,'burger','start','Bilder gestartet: zuerst das Schlachtfeld mit Brücke und Planetensymbol.'),
  (T2,'','aenderung','Reihenfolge festgelegt: erst der Burgerplanet komplett, danach die anderen vier.'),
  (T2,'','aenderung','Eigene Bild-Prompts für Mauer und Besonderheit ergänzt. ChatGPT soll die Bilder selbst auf GitHub ablegen.'),
  (T2,'','aenderung','Meine Skizzen entfernt. Gezeigt werden nur deine Bilder und echte ChatGPT-Bilder.'),
