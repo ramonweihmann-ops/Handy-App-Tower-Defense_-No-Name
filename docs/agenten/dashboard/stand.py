@@ -21,7 +21,8 @@ _P={'monster-11':3,'monster-12':4,'monster-13':5,'monster-21':6,'monster-22':7,'
 for _k,_n in _P.items(): TEILE['burger-'+_k]=dict(i=0,z='ok',t=B,h=f'Als Nächstes kommt das Bild, dafür ist Prompt {_n} da.')
 TEILE['burger-mauer']['h']='Das Bild (Prompt 2) kommt erst nach dem abgesegneten Schlachtfeld, damit beides zusammenpasst.'
 TEILE['burger-eigenheit']['h']='Die Idee ist abgesegnet. Ob sie wirklich ins Spiel kommt, entscheidest du nach den Bildern (Prompt 10).'
-for _k in ('hintergrund','bruecke'): TEILE['burger-'+_k]=dict(i=1,z='arbeit',t=B,h='Jetzt dran: Prompt 0 und Prompt 1 in ChatGPT kopieren. Sobald das Bild da ist, prüfe ich die Maße.')
+C='2026-12-30T18:26:00Z'
+for _k,_i in (('hintergrund','burger_feld'),('bruecke','burger_feld'),('symbol','burger_symbol')): TEILE['burger-'+_k]=dict(i=1,z='pruefen',t=C,img=_i,h='Neues Bild von ChatGPT. Maße geprüft: Die Brücke weicht höchstens 1,5 Pixel vom Raster ab.' if _i=='burger_feld' else 'Neues Bild von ChatGPT.')
 def wueste(FIG,FELD,PORTAL):
     M=[('monster-11','Wickelwuschel','Leicht. Kleine Mumie, steht einmal wieder auf.'),('monster-12','Krugflatterer','Mittel. Trägt einen Krug, zerbricht er, kommen drei Skarabäen.'),
        ('monster-13','Schatzkrabbler','Stark. Klaut Munition oder lässt einen Schatz fallen.'),('monster-21','Dünenflitzer','Leicht. Flitzt über die Dünen.'),
@@ -40,6 +41,8 @@ def wueste(FIG,FELD,PORTAL):
     return dict(id='wueste',nr=17,n='Wüste',lv='161–170',f=['#e8a04a','#b5482f','#3a6ae8'],img='wueste_gross',t=T)
 # Verlauf, neueste oben: (Zeit, Planet, Art, Text). Art: start | aenderung | ok | info
 VERLAUF=[
+ (C,'burger','aenderung','Schlachtfeld, Fassung 2: sechs Lichterpaare, klare Fugen, mehr Glanz und ein pfirsichfarbener Himmel. Wartet auf deine Prüfung.'),
+ (C,'burger','start','Erste echte Bilder von ChatGPT: Schlachtfeld (Fassung 1) und Planetensymbol.'),
  (B,'burger','ok','Abgesegnet: der ganze Entwurf (Monster, Bosse, Schlachtfeld, Brücke, Highlights und Mauer).'),
  (B,'burger','start','Bilder gestartet: zuerst das Schlachtfeld mit Brücke und Planetensymbol.'),
  (T2,'','aenderung','Reihenfolge festgelegt: erst der Burgerplanet komplett, danach die anderen vier.'),

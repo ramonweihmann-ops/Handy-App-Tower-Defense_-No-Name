@@ -7,6 +7,11 @@ H=os.path.dirname(os.path.abspath(__file__))
 for f in os.listdir(H+'/bosse'):
     if f.startswith('wueste'): continue
     im=Image.open(f'{H}/bosse/{f}').convert('RGB'); im.thumbnail((760,760)); im.save(f'{H}/seite/{f}',quality=82)
+# Fertige Bilder aus ChatGPT: Planet -> [(Datei, Ziel, Unterschrift, größte Kante)]
+BILDER={'burger':[('burger_entwurf/burger_planet.png','burger_feld.webp','Schlachtfeld mit Brücke, Fassung 2',1688),('burger_entwurf/icon_burger_planet.png','burger_symbol.webp','Planetensymbol',400),('burger_entwurf/fassung_1/burger_planet.png','burger_feld_1.webp','Zum Vergleich: Fassung 1',1000)]}
+for L in BILDER.values():
+    for q,z,_,k in L:
+        im=Image.open(H+'/'+q); im=im.convert('RGBA' if im.mode=='RGBA' else 'RGB'); im.thumbnail((k,k)); im.save(f'{H}/seite/{z}',quality=86)
 RAW='https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/'
 ALT=RAW+'claude/amazing-hypatia-yl59v4/Vorlage_Raw/'; NEU=RAW+'claude/monster-agent/Vorlage_Raw/Neue_Planeten_v1/bosse/'
 # Monster: (Name, Stärke, Rolle, Schaden, Leben, Text)
@@ -231,4 +236,5 @@ for k,p in enumerate(PL):
 open(H+'/ENTWURF.md','w').write(e)
 t=open(H+'/vorlage.html').read()
 j=lambda x:json.dumps(x,ensure_ascii=False).replace('</','<\\/')
+for p in PL: p['bilder']=[(z,u) for _,z,u,_ in BILDER.get(p['id'],[])]
 open(H+'/seite/index.html','w').write(t.replace('/*PL*/',j(PL)).replace('/*PR*/',j(REST)))

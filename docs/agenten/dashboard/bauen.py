@@ -21,6 +21,7 @@ for p in E.PL:
     rest=m2.split('. ',1)
     bruecke,_,kul=a.partition(', ')
     T.append(teil(q,'hintergrund','Hintergrund','Schlachtfeld',p['stim']+' '+stand.KULISSE[q],FELD))
+    T.append(teil(q,'symbol','Hintergrund','Planetensymbol','Der kleine Planet für die Planeten-Auswahl.',FELD))
     T.append(teil(q,'bruecke','Brücke','Brücke und Plattform',stand.BRUECKE[q],FELD))
     T.append(teil(q,'feature','Highlights',p['fe'][0]+' (Feature-Monster)',p['fe'][2],FIG))
     T.append(teil(q,'eigenheit','Highlights',p['eig'][0]+' (Besonderheit)',p['eig'][1],FELD))
