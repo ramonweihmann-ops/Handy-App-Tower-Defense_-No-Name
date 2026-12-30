@@ -77,6 +77,8 @@ Ausgabe:
 - Bild 1: gold_planet.png, genau 780 × 1688 Pixel, RGB ohne Transparenz. Liefert die Bildgenerierung ein anderes Format: ohne Verzerren skalieren und so zuschneiden, dass die Brücke auf den Maßen liegt. Danach mit der Schablone prüfen, die Fahrbahnkanten müssen auf etwa ±6 Pixel passen.
 - Bild 2: icon_gold_planet.png, 512 × 512 Pixel, durchsichtiger Hintergrund: ein kleiner runder Planet aus Gold mit eingeprägten Münzrändern, violetten Edelsteinen und einem schmalen Ring aus Münzen, die dicht aneinanderliegen. Mittig, etwa 8 % Rand, auch bei 60 Punkten Breite gut erkennbar.
 
+WICHTIG – Designstruktur der bestehenden Planeten einhalten: Bild 4 ist der Maßstab. Der neue Planet soll aussehen, als gehöre er schon immer in diese Reihe. Gleicher Aufbau (Brücke mittig, Kulisse links und rechts, Himmel oben, ruhige dunkle Plattform unten), gleiches Raster der Fahrbahn aus wenigen breiten Platten mit Querfugen, gleich breite Geländer mit Lichtern in regelmäßigen Abständen, gleicher Malstil und Detailgrad. Neu sind nur Thema, Material und Farben.
+
 LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
 - Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
 - Zweig: claude/monster-agent
@@ -137,6 +139,8 @@ Aussehen:
 Körperbau: Vierbeiner mit genau vier kurzen Beinen. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
 
+WICHTIG – Designstruktur der bestehenden Monster einhalten: Halte dich eng an die Stilbilder vom Anfang. Gleicher Körperaufbau in wenigen großen Formen, gleiche Augen und Brauen, gleiche Kanten, gleicher Detailgrad und gleiche Oberfläche. Neu sind nur Motiv und Farben.
+
 LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
 - Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
 - Zweig: claude/monster-agent
@@ -161,6 +165,8 @@ Aussehen:
 - oben eine kleine, dicke Goldschleife
 Körperbau: Flieger mit genau zwei Flügeln, keine Beine. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+WICHTIG – Designstruktur der bestehenden Monster einhalten: Halte dich eng an die Stilbilder vom Anfang. Gleicher Körperaufbau in wenigen großen Formen, gleiche Augen und Brauen, gleiche Kanten, gleicher Detailgrad und gleiche Oberfläche. Neu sind nur Motiv und Farben.
 
 LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
 - Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
@@ -187,6 +193,8 @@ Aussehen:
 Körperbau: Zweibeiner, breit und schwer. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
 
+WICHTIG – Designstruktur der bestehenden Monster einhalten: Halte dich eng an die Stilbilder vom Anfang. Gleicher Körperaufbau in wenigen großen Formen, gleiche Augen und Brauen, gleiche Kanten, gleicher Detailgrad und gleiche Oberfläche. Neu sind nur Motiv und Farben.
+
 LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
 - Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
 - Zweig: claude/monster-agent
@@ -211,6 +219,8 @@ Aussehen:
 - ein paar kleine, violette Steine, fest gefasst
 Körperbau: kleiner runder Körper auf einem dicken Sprungfuß. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+WICHTIG – Designstruktur der bestehenden Monster einhalten: Halte dich eng an die Stilbilder vom Anfang. Gleicher Körperaufbau in wenigen großen Formen, gleiche Augen und Brauen, gleiche Kanten, gleicher Detailgrad und gleiche Oberfläche. Neu sind nur Motiv und Farben.
 
 LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
 - Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
@@ -237,6 +247,8 @@ Aussehen:
 Körperbau: Zweibeiner. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
 
+WICHTIG – Designstruktur der bestehenden Monster einhalten: Halte dich eng an die Stilbilder vom Anfang. Gleicher Körperaufbau in wenigen großen Formen, gleiche Augen und Brauen, gleiche Kanten, gleicher Detailgrad und gleiche Oberfläche. Neu sind nur Motiv und Farben.
+
 LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
 - Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
 - Zweig: claude/monster-agent
@@ -262,6 +274,8 @@ Aussehen:
 Körperbau: Zweibeiner, breit und schwer. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
 
+WICHTIG – Designstruktur der bestehenden Monster einhalten: Halte dich eng an die Stilbilder vom Anfang. Gleicher Körperaufbau in wenigen großen Formen, gleiche Augen und Brauen, gleiche Kanten, gleicher Detailgrad und gleiche Oberfläche. Neu sind nur Motiv und Farben.
+
 LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
 - Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name
 - Zweig: claude/monster-agent
@@ -286,6 +300,8 @@ Aussehen:
 - kurze Arme und Beine, Hände offen, kleiner Stummelschwanz
 Körperbau: Zweibeiner, klein und rund. Ganzer Körper, schlichter heller Hintergrund, keine Schrift, kein Boden.
 Zwei Entwürfe A und B.
+
+WICHTIG – Designstruktur der bestehenden Monster einhalten: Halte dich eng an die Stilbilder vom Anfang. Gleicher Körperaufbau in wenigen großen Formen, gleiche Augen und Brauen, gleiche Kanten, gleicher Detailgrad und gleiche Oberfläche. Neu sind nur Motiv und Farben.
 
 LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nichts herunterladen muss.
 - Repository: ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name

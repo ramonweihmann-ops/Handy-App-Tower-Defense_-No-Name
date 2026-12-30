@@ -41,6 +41,8 @@ Erst ein Planet komplett, dann der nächste: Burger, Gurken, Gold, Kristallwespe
 
 - **Lieferung:** In jedem Prompt stehen Repository, Zweig, Ordner und Dateinamen; ChatGPT lädt selbst hoch und ergänzt `LIESMICH_CLAUDE.md`.
 - **Keine eigenen Zeichnungen als Entwurf.** Gezeigt werden nur Bilder des Nutzers und echte ChatGPT-Bilder, bis dahin Text.
+- **Bestehende Designstruktur (Vorgabe des Nutzers vom 30.12.2026):** Neue Planeten, Mauern, Monster und Bosse halten sich eng an Aufbau,
+  Raster, Malstil und Detailgrad der vorhandenen. Neu sind nur Motiv, Material und Farben. Vor dem Zeigen neben die vorhandenen legen.
 - **Bilder prüfen, bevor der Nutzer sie sieht:** Schlachtfeld gegen die Schablone (Kanten etwa ±6 Pixel), Monster und Mauer in Spielgröße
   (30 bis 60 Punkte) auf dem Schlachtfeld, drei Ansichten auf gleiche Figur und Größe, keine schwebenden Teile. Mängel gleich mit
   fertigem Korrektur-Prompt melden.

@@ -35,6 +35,12 @@ LIEFERUNG: Bitte lade die fertigen Bilder selbst auf GitHub hoch, damit ich nich
 - Dazu LIESMICH_CLAUDE.md ergänzen (nicht überschreiben): je Datei Motiv, Größe, Besonderheiten und der verwendete Bildprompt.
 Ändere sonst nichts im Repository. Geht das Hochladen nicht, sag es mir deutlich und gib mir die Bilder einzeln zum Herunterladen.
 Zeig mir die Bilder zusätzlich hier im Gespräch. Nur die eingebaute Bildgenerierung im bestehenden Konto verwenden, keine kostenpflichtigen Dienste.'''
+RASTER_FELD="""
+
+WICHTIG – Designstruktur der bestehenden Planeten einhalten: Bild 4 ist der Maßstab. Der neue Planet soll aussehen, als gehöre er schon immer in diese Reihe. Gleicher Aufbau (Brücke mittig, Kulisse links und rechts, Himmel oben, ruhige dunkle Plattform unten), gleiches Raster der Fahrbahn aus wenigen breiten Platten mit Querfugen, gleich breite Geländer mit Lichtern in regelmäßigen Abständen, gleicher Malstil und Detailgrad. Neu sind nur Thema, Material und Farben."""
+RASTER_FIGUR="""
+
+WICHTIG – Designstruktur der bestehenden Monster einhalten: Halte dich eng an die Stilbilder vom Anfang. Gleicher Körperaufbau in wenigen großen Formen, gleiche Augen und Brauen, gleiche Kanten, gleicher Detailgrad und gleiche Oberfläche. Neu sind nur Motiv und Farben."""
 def ergaenze(pid,name,feld,L):
     """L = Prompts in alter Reihenfolge (Start, Schlachtfeld, Figuren …, Ansichten, Schluss)"""
     m,licht=MAUER[pid]; e,wirkung,teile=HIGH[pid]
@@ -76,11 +82,11 @@ Regeln:
 
 Dazu eine Vorschau: die Teile in Spielgröße auf das Schlachtfeld gelegt.'''+liefern(pid,', '.join(d+'.png' for d,_ in teile)+f', vorschau_highlight_{pid}.png'))
     out=[(L[0][0],L[0][1]+f'\n\nJeder Auftrag endet mit einem Abschnitt LIEFERUNG: Du lädst die fertigen Bilder selbst auf GitHub hoch (Repository {REPO}, Zweig claude/monster-agent, Ordner Vorlage_Raw/Neue_Planeten_v1/{pid}_entwurf/). Sag mir jetzt kurz, ob du auf dieses Repository schreiben kannst.'),
-         (L[1][0],L[1][1]+liefern(pid,f'{feld}.png, icon_{feld}.png')),mauer]
+         (L[1][0],L[1][1]+RASTER_FELD+liefern(pid,f'{feld}.png, icon_{feld}.png')),mauer]
     n=len(L)
     for i,(t,x) in enumerate(L[2:],2):
         if i==n-1: out.append((t,x+liefern(pid,'die Dateinamen oben')))
         elif 'Ansichten' in t:
             out.append(high); out.append((t,x+liefern(pid,'die Dateinamen oben'+(', dazu die Fassungen als goldgraefin_AB.png und goldkoenigin_AB.png' if pid=='gold' else ''))))
-        else: out.append((t,x+liefern(pid,slug(t.replace('Kleiner Boss: ',''))+'_AB.png (beide Entwürfe nebeneinander)')))
+        else: out.append((t,x+RASTER_FIGUR+liefern(pid,slug(t.replace('Kleiner Boss: ',''))+'_AB.png (beide Entwürfe nebeneinander)')))
     return out
