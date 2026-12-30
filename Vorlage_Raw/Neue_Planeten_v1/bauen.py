@@ -8,9 +8,12 @@ for f in os.listdir(H+'/bosse'):
     if f.startswith('wueste'): continue
     im=Image.open(f'{H}/bosse/{f}').convert('RGB'); im.thumbnail((760,760)); im.save(f'{H}/seite/{f}',quality=82)
 # Fertige Bilder aus ChatGPT: Planet -> [(Datei, Ziel, Unterschrift, größte Kante)]
-BILDER={'burger':[('burger_entwurf/burger_planet.png','burger_feld.webp','Schlachtfeld mit Brücke, Fassung 2',1688),('burger_entwurf/icon_burger_planet.png','burger_symbol.webp','Planetensymbol',400),('burger_entwurf/fassung_1/burger_planet.png','burger_feld_1.webp','Zum Vergleich: Fassung 1',1000)]}
+BILDER={'burger':[('burger_entwurf/burger_planet.png','burger_feld.webp','Schlachtfeld mit Brücke, Fassung 2',1688),('burger_entwurf/icon_burger_planet.png','burger_symbol.webp','Planetensymbol',400),('burger_entwurf/fassung_1/burger_planet.png','burger_feld_1.webp','Zum Vergleich: Fassung 1',1000)]
+ +[(f'burger_entwurf/{d}_AB.png',f'burger_{d}.webp',u,1200) for d,u in (('frittling','Frittling'),('zwiebelflatterer','Zwiebelflatterer'),('kaeseklotz','Käseklotz'),('platztomate','Platztomate'),('wuerstchenrenner','Würstchenrenner'),('pfannenpanzer','Pfannenpanzer'),('limoblaeser','Limobläser (Feature-Monster)'))]
+ +[('burger_entwurf/vorschau_spielgroesse.png','burger_vorschau.webp','Alle Monster in Spielgröße auf dem Schlachtfeld, links A und rechts B',1580)]}
 for L in BILDER.values():
     for q,z,_,k in L:
+        if not os.path.exists(H+'/'+q): continue
         im=Image.open(H+'/'+q); im=im.convert('RGBA' if im.mode=='RGBA' else 'RGB'); im.thumbnail((k,k)); im.save(f'{H}/seite/{z}',quality=86)
 RAW='https://raw.githubusercontent.com/ramonweihmann-ops/Handy-App-Tower-Defense_-No-Name/'
 ALT=RAW+'claude/amazing-hypatia-yl59v4/Vorlage_Raw/'; NEU=RAW+'claude/monster-agent/Vorlage_Raw/Neue_Planeten_v1/bosse/'
@@ -236,5 +239,5 @@ for k,p in enumerate(PL):
 open(H+'/ENTWURF.md','w').write(e)
 t=open(H+'/vorlage.html').read()
 j=lambda x:json.dumps(x,ensure_ascii=False).replace('</','<\\/')
-for p in PL: p['bilder']=[(z,u) for _,z,u,_ in BILDER.get(p['id'],[])]
+for p in PL: p['bilder']=[(z,u) for q,z,u,_ in BILDER.get(p['id'],[]) if os.path.exists(H+'/'+q)]
 open(H+'/seite/index.html','w').write(t.replace('/*PL*/',j(PL)).replace('/*PR*/',j(REST)))

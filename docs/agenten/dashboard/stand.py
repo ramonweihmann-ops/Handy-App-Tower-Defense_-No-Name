@@ -23,6 +23,11 @@ TEILE['burger-mauer']['h']='Das Bild (Prompt 2) kommt erst nach dem abgesegneten
 TEILE['burger-eigenheit']['h']='Die Idee ist abgesegnet. Ob sie wirklich ins Spiel kommt, entscheidest du nach den Bildern (Prompt 10).'
 C='2026-12-30T18:26:00Z'
 for _k,_i in (('hintergrund','burger_feld'),('bruecke','burger_feld'),('symbol','burger_symbol')): TEILE['burger-'+_k]=dict(i=1,z='pruefen',t=C,img=_i,h='Neues Bild von ChatGPT. Maße geprüft: Die Brücke weicht höchstens 1,5 Pixel vom Raster ab.' if _i=='burger_feld' else 'Neues Bild von ChatGPT.')
+# Monsterbilder A/B (30.12.2026); e = Empfehlung des Agenten
+M='2026-12-30T18:31:00Z'
+for _k,_d,_e in (('monster-11','frittling','A: klare Form, gut zu animieren.'),('monster-12','zwiebelflatterer','A: ruhiger, bleibt auch klein gut erkennbar.'),('monster-13','kaeseklotz','B: Die Schilde sieht man besser.'),
+ ('monster-21','platztomate','B: Die glühenden Risse zeigen sofort, dass sie platzt.'),('monster-22','wuerstchenrenner','B: Sesam und Grillstreifen machen ihn lebendiger.'),('monster-23','pfannenpanzer','EMPF_PFANNE'),('feature','limoblaeser','B: Das Blasrohr ist kräftiger.')):
+    TEILE['burger-'+_k]=dict(i=1,z='pruefen',t=M,img='burger_'+_d,wahl=1,h='Links A, rechts B. Meine Empfehlung ist '+_e)
 def wueste(FIG,FELD,PORTAL):
     M=[('monster-11','Wickelwuschel','Leicht. Kleine Mumie, steht einmal wieder auf.'),('monster-12','Krugflatterer','Mittel. Trägt einen Krug, zerbricht er, kommen drei Skarabäen.'),
        ('monster-13','Schatzkrabbler','Stark. Klaut Munition oder lässt einen Schatz fallen.'),('monster-21','Dünenflitzer','Leicht. Flitzt über die Dünen.'),
@@ -41,6 +46,8 @@ def wueste(FIG,FELD,PORTAL):
     return dict(id='wueste',nr=17,n='Wüste',lv='161–170',f=['#e8a04a','#b5482f','#3a6ae8'],img='wueste_gross',t=T)
 # Verlauf, neueste oben: (Zeit, Planet, Art, Text). Art: start | aenderung | ok | info
 VERLAUF=[
+ (M,'burger','start','Bilder aller sieben Monster sind da, je in zwei Varianten. Warten auf deine Wahl.'),
+ (M,'burger','aenderung','Pfannenpanzer vor dem Zeigen neu gestaltet: Er ist jetzt klar ein Hacksteak-Stapel.'),
  (C,'burger','aenderung','Schlachtfeld, Fassung 2: sechs Lichterpaare, klare Fugen, mehr Glanz und ein pfirsichfarbener Himmel. Wartet auf deine Prüfung.'),
  (C,'burger','start','Erste echte Bilder von ChatGPT: Schlachtfeld (Fassung 1) und Planetensymbol.'),
  (B,'burger','ok','Abgesegnet: der ganze Entwurf (Monster, Bosse, Schlachtfeld, Brücke, Highlights und Mauer).'),
