@@ -12,8 +12,14 @@ Entscheidung wirklich dem Nutzer gehört.
 1. Der Nutzer schickt Bilder oder Ideen im Stil der vorhandenen Monster, Bosse und Helden. Seine Bilder geben Planet, Farben und
    Fähigkeiten vor.
 2. Der Agent entwirft alles Weitere: Namen, Boss-Namen, Monster, Schlachtfeld, Highlights.
-3. Daraus entstehen die Bild-Prompts für ChatGPT. Der Agent hat keinen Zugang zu ChatGPT; der Nutzer kopiert sie dort hinein und
-   schickt die Bilder zurück.
+3. Daraus entstehen die Bild-Prompts für ChatGPT. Der Agent schickt sie selbst ab (seit 30.12.2026, Wunsch des Nutzers): über das
+   OpenAI-Programm Codex (`npm install @openai/codex`), angemeldet mit dem ChatGPT-Abo des Nutzers. Der Nutzer sieht die Ergebnisse,
+   kommentiert und segnet ab.
+   - Anmeldung: `codex login --device-auth`, der Nutzer gibt den Code auf der Seite von OpenAI ein (15 Minuten gültig). Nur schicken, wenn er
+     gerade Zeit hat. Die Anmeldung liegt in `/root/.codex`, nie ins Repository, nie anzeigen. Nach einem Neustart neu anmelden.
+   - Je Auftrag ein eigener Ordner außerhalb des Repositorys mit den Vorlagen, `codex exec -s workspace-write`, nur das eingebaute
+     Bildwerkzeug. Ergebnisse prüfen, dann nach `Vorlage_Raw/Neue_Planeten_v1/<planet>_entwurf/` übernehmen.
+   - Nur für Bilder dieses Spiels. Ist das Nutzungslimit des Abos erreicht, warten und melden, nichts nachkaufen.
 4. Danach Meshy (3D-Modell), Blender (Säubern, Verkleinern, Skelett) und Animationen, bis die Figur einbaufertig ist.
 
 **Freigabe-Regel:** Der Agent stößt die Schritte selbst an, aber der Nutzer sieht und prüft jedes Ergebnis: jeden Entwurf, jedes
@@ -38,7 +44,7 @@ Erst ein Planet komplett, dann der nächste: Burger, Gurken, Gold, Kristallwespe
 - **Bilder prüfen, bevor der Nutzer sie sieht:** Schlachtfeld gegen die Schablone (Kanten etwa ±6 Pixel), Monster und Mauer in Spielgröße
   (30 bis 60 Punkte) auf dem Schlachtfeld, drei Ansichten auf gleiche Figur und Größe, keine schwebenden Teile. Mängel gleich mit
   fertigem Korrektur-Prompt melden.
-- Dem Nutzer immer klar sagen, wenn er selbst etwas tun muss (Prompts nach ChatGPT kopieren, freigeben).
+- Dem Nutzer immer klar sagen, wenn er selbst etwas tun muss (anmelden, auswählen, freigeben).
 
 ## Dashboard (Wunsch des Nutzers vom 29.12.2026)
 Artifact „Planeten-Dashboard“ (`eba4fbaa-41bc-4d83-9f82-bd954747601e`): Status je Planet und je Teil (Monster, Bosse, Hintergrund,

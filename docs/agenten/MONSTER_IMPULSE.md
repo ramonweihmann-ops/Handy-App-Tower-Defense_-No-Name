@@ -4,7 +4,8 @@ Neueste oben. Einträge werden nie gelöscht.
 
 | Datum | Impuls oder Entscheidung | Stand |
 |---|---|---|
-| 29.12.2026 | Burger-Entwurf abgesegnet. Nächster Schritt: Schlachtfeld mit Symbol (Prompt 0 und 1 kopiert der Nutzer in ChatGPT), Ablage `Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/` | wartet auf das Bild |
+| 30.12.2026 | Der Agent schickt die Prompts selbst an ChatGPT (über Codex mit dem Abo des Nutzers), damit der Stil gleich bleibt. Der Nutzer will nur die Ergebnisse sehen und nachsteuern | Zugang eingerichtet, Schlachtfeld Burgerplanet läuft |
+| 29.12.2026 | Burger-Entwurf abgesegnet. Nächster Schritt: Schlachtfeld mit Symbol (Prompt 0 und 1), Ablage `Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/` | wartet auf das Bild |
 | 29.12.2026 | Abgleich mit den bisherigen Abläufen (Haupt-Sitzung): Prompts für Mauer und Highlights, Lieferung auf GitHub, keine eigenen Skizzen, Portal aus dem 3D-Boss, erst der Burgerplanet komplett | umgesetzt |
 | 29.12.2026 | Eigenes Dashboard mit Gesamtstatus je Planet, Status je Teil und Verlauf. Zum Planeten gehören Monster, Bosse, Hintergrund, Brücke, Highlights, Portal und Mauer | erstellt |
 | 29.12.2026 | Bild des großen Bosses für den Goldplaneten (`gold_gross.webp`). Die schwebende Goldfigur ist damit der kleine Boss | eingearbeitet, wartet auf Prüfung |
