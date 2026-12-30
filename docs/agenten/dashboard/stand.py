@@ -24,9 +24,9 @@ TEILE['burger-eigenheit']['h']='Die Idee ist abgesegnet. Ob sie wirklich ins Spi
 C='2026-12-30T18:26:00Z'
 for _k,_i in (('hintergrund','burger_feld'),('bruecke','burger_feld'),('symbol','burger_symbol')): TEILE['burger-'+_k]=dict(i=1,z='pruefen',t=C,img=_i,h='Neues Bild von ChatGPT. Maße geprüft: Die Brücke weicht höchstens 1,5 Pixel vom Raster ab.' if _i=='burger_feld' else 'Neues Bild von ChatGPT.')
 # Monsterbilder A/B (30.12.2026); e = Empfehlung des Agenten
-M='2026-12-30T18:31:00Z'
+M='2026-12-30T18:33:00Z'
 for _k,_d,_e in (('monster-11','frittling','A: klare Form, gut zu animieren.'),('monster-12','zwiebelflatterer','A: ruhiger, bleibt auch klein gut erkennbar.'),('monster-13','kaeseklotz','B: Die Schilde sieht man besser.'),
- ('monster-21','platztomate','B: Die glühenden Risse zeigen sofort, dass sie platzt.'),('monster-22','wuerstchenrenner','B: Sesam und Grillstreifen machen ihn lebendiger.'),('monster-23','pfannenpanzer','EMPF_PFANNE'),('feature','limoblaeser','B: Das Blasrohr ist kräftiger.')):
+ ('monster-21','platztomate','B: Die glühenden Risse zeigen sofort, dass sie platzt.'),('monster-22','wuerstchenrenner','B: Sesam und Grillstreifen machen ihn lebendiger.'),('monster-23','pfannenpanzer','B: Die roten Griffe und die kräftige Pfanne fallen als Köder mehr auf.'),('feature','limoblaeser','B: Das Blasrohr ist kräftiger.')):
     TEILE['burger-'+_k]=dict(i=1,z='pruefen',t=M,img='burger_'+_d,wahl=1,h='Links A, rechts B. Meine Empfehlung ist '+_e)
 def wueste(FIG,FELD,PORTAL):
     M=[('monster-11','Wickelwuschel','Leicht. Kleine Mumie, steht einmal wieder auf.'),('monster-12','Krugflatterer','Mittel. Trägt einen Krug, zerbricht er, kommen drei Skarabäen.'),

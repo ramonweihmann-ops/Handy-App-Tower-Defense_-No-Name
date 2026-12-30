@@ -93,3 +93,23 @@ Create 1536x1024 landscape game model sheet, exactly TWO equally tall separate o
 ## Korrektur mit dem Erstentwurf als Bildvorlage
 
 Preserve this exact pair of designs, colors, poses and white background, 1536x1024. Correct layout: uniformly shrink the entire right character B by 6 percent anchored at feet so both characters are EXACTLY the same total height, tops of both straws aligned horizontally, shoe bottoms aligned horizontally. Leave a clear white gap between the two characters' fingertips. Keep full bodies and all margins. No text, no shadows.
+
+# Pfannenpanzer
+
+Links steht A, rechts B. Als Stilvorlagen dienten `vorlagen/3_stil_monster.png` und `vorlagen/5_kaeseklotz_gleiche_reihe.png`.
+
+## Bildprompt
+
+Erzeuge ein einziges Querformat 1536 × 1024 Pixel, zwei gleich große vollständige 3D-Spielfiguren nebeneinander auf reinweißem Hintergrund, gleiche Standhöhe und Helmoberkante, mittig pro Bildhälfte, sauberer weißer Abstand. Keine Beschriftung, kein Boden, keine Schlagschatten, keine Effekte, keine schwebenden Teile. Übernimm aus der Monsterübersicht die stilisierten Formen und aus dem Käseklotz die Bildaufteilung, Augen, kantig abgerundeten Brauen und Materialqualität. Eigenständiger kindgerechter Gegner Pfannenpanzer für Burgerplaneten, schwere breite Köder-Einheit, lesbar als kleines Handyspiel-Icon. Wenige große leicht facettierte Formen, satte Farben, weiche Eigenverschattung.
+
+Die Silhouette ist ein niedriger breiter Stapel aus genau drei sehr dicken runden flachen gebratenen Hacksteaks. Mittlere Scheibe am breitesten. Jede Scheibe seitlich klar sichtbar mit grober dunkelbrauner Bratkruste und markant eingebranntem dunklem Rautengrillgitter. Zwei dicke leuchtend gelbe Schichten Schmelzkäse quellen zwischen den Steaks in großen runden Tropfen heraus. Kein menschlicher Körper, keine Haut, kein Hals, keine Schultern, Taille oder Muskeln, kein Rock, keinerlei Grün oder Blätter. Direkt in der oberen Scheibe große weiße Comicaugen mit dunklen Pupillen, streng nach innen geneigte dicke orangegelbe Käsebrauen und ein breiter grimmiger Mund mit zwei kurzen elfenbeinfarbenen Zwiebelhauern. Tief sitzender umgedrehter blanker silberner Kochtopf als Helm mit zwei dicken seitlichen Bügelgriffen.
+
+Zentraler Blickfang vor den unteren beiden Scheiben ist eine große kreisrunde spiegelblank polierte helle Eisenbratpfanne mit breitem Rand, deutlichem Glanzlicht und kurzem dickem Griff schräg nach rechts oben neben dem Gesicht. Zwei breite tomatenrote Gurte befestigen die Pfanne sichtbar am Stapel, einer je Seite. Die Pfanne lässt beidseits viel Grillkruste sichtbar.
+
+Strikte Vorderansicht, A-Pose, kurze dicke Arme aus runden goldorangen Sesambrötchenstücken etwa 40 Grad nach außen unten abgespreizt. Luft zwischen Armen und Rumpf. Leere offene rote Ofenhandschuhe mit dicker cremefarbener Stulpe, Handflächen nach vorne, pro Hand genau vier klar gespreizte dicke Finger insgesamt inklusive Daumen. Kurze stämmige goldbraune Brotsäulen als Beine mit deutlicher weißer Lücke dazwischen, halbe Brötchen als breite Füße. Keine Streifen an Gliedmaßen. Dunkelbraun ausschließlich für Fleisch. Alles massiv, nichts dünn. Keine Marken.
+
+Links A schlicht mit glattem Topf und glattem Pfannenspiegel, einfachen geraden Gurten. Rechts B mutiger mit besonders massiven roten Topfgriffen, kräftig ausgestelltem Metallrand, markanteren Käsebrauen, keckem breitem Zähnefletschen, diagonal gespannten roten Gurten mit großen goldenen Nieten und mächtig gestuftem konzentrischem Pfannenrand um eine blanke silberne Mitte. Beide gleich groß.
+
+## Korrekturprompt für das erste Ergebnis
+
+Überarbeite dieses Bild behutsam mit exakt derselben Aufteilung, 1536 × 1024, weiß. Wichtigste Korrektur: Rechts die komplette Zahnreihe entfernen und wie links genau zwei kurze cremeweiße dreieckige Zwiebelhauer aus den Mundwinkeln nach oben ragen lassen, dazwischen ein breiter dunkler grimmiger Mund. Links ebenfalls den dunklen Mundspalt zwischen den Hauern sichtbar machen. Bei beiden genau DREI dicke Steaks mit nur ZWEI gelben Käsefugen, die unterste Scheibe nach oben bis direkt unter die zweite Käsefuge ausdehnen, dritte Käsefuge entfernen. Steaks etwas gröber mit unregelmäßig knuspriger Bratkruste und kräftig dunklem Grillgitter. Beide Figuren gleich groß und etwas kleiner im Bild, Arme etwas weiter nach außen spreizen für deutliche weiße Lücken zwischen roten Handschuhen und Körper sowie zwischen beiden Figuren. Behalte die vier Finger pro Hand, alle anderen Formen, Farben, Pfannen und Helme und die gleiche 3D-Comic-Optik bei. Kein Schatten, keine Schrift.
