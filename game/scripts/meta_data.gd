@@ -471,7 +471,7 @@ const GEM_PACKS := [
 	{"gems": 5500, "price": "39,99 €"},
 ]
 ## Solange true, sind alle Echtgeld-Angebote geschenkt. Beim Start der echten Käufe auf false setzen: dann gilt auch die
-## Werbefreiheit nur noch für echte Käufe (AdRules.is_free).
+## Werbefreiheit nur noch für echte Käufe (AdRules.is_free), und „Kostenlos auffüllen“ (Save.free_refill) verschwindet.
 const GIFT_PHASE := true
 
 ## Echtgeld-Angebote in der Testphase (Entscheidung des Nutzers vom 07.12.2026): Im Test wird nichts mit echtem

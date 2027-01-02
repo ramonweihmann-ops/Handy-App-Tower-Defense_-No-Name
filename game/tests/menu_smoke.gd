@@ -713,6 +713,49 @@ const BOARDS := ["Kartenpaket.dc.html",
 	"Artboard-seqx-c6i2.dc.html", "Helden-Meldung.dc.html", "Battle-Pass-Comic.dc.html"]
 
 
+## Testphase: großer Knopf „Kostenlos auffüllen“ in beiden Fenstern, füllt wirklich auf (auch bei erreichter Tagesgrenze),
+## nimmt nichts weg und verschwindet, wenn die Testphase endet
+func _free_refill(m: MainMenu) -> Array[String]:
+	var bad: Array[String] = []
+	var was: bool = Save.free_refill
+	var data: Dictionary = Save.data.duplicate(true)
+	for dev in [false, true]:
+		Save.dev_tools = dev
+		for on in [true, false]:
+			Save.free_refill = on
+			for case in [[0, 0, 0], [99999, 50, MetaData.CELL_STOCK_DAY]]:
+				Save.data["energy"] = case[0]
+				Save.cells().merge({"free": 0, "stock": case[1], "used": case[2]}, true)
+				for href in ["Energie.dc.html", "Kampfzellen.dc.html"]:
+					m.open_board(href)
+					var w := m._boards[-1] as ComicWindow
+					var b: FreeRefillButton = w.get("_refill_btn")
+					var name := "%s frei=%s werkzeuge=%s %s" % [href, on, dev, case]
+					if (b != null) != on:
+						bad.append(name + ": Knopf falsch")
+					elif on:
+						if w.button("Testphase: kostenlos auffüllen").visible:
+							bad.append(name + ": zwei Knöpfe")
+						for press in [true, false]:
+							var ev := InputEventMouseButton.new()
+							ev.button_index = MOUSE_BUTTON_LEFT
+							ev.pressed = press
+							ev.position = b.size * 0.5
+							b._gui_input(ev)
+						if href.begins_with("Energie") and Save.energy() != maxi(case[0], Save.energy_max()):
+							bad.append(name + ": Energie %d" % Save.energy())
+						if href.begins_with("Kampf") and (Save.cells_free() != MetaData.CELL_DAILY or Save.cells_stock() != case[1] \
+								or Save.cells_block() != ""):
+							bad.append(name + ": Zellen %s" % Save.cells())
+						if m._boards.has(w):
+							bad.append(name + ": Fenster bleibt offen")
+					m.close_all_boards()
+	Save.free_refill = was
+	Save.dev_tools = false
+	Save.data = data
+	return bad
+
+
 ## Testwerkzeuge versteckt (Save.dev_tools aus): kein Testkonto in den Einstellungen, keine Testkarte, kein kostenloses
 ## Auffüllen; siebenmal auf die Versionszeile getippt zeigt sie wieder
 func _check_dev_tools(m: MainMenu) -> void:
@@ -748,6 +791,7 @@ func _check_dev_tools(m: MainMenu) -> void:
 		if tb != null and tb.visible:
 			bad.append(href + ": kostenlos auffüllen sichtbar")
 		m.close_all_boards()
+	bad.append_array(_free_refill(m))
 	m.open_board("Spielmodi.dc.html")
 	if m._boards[-1].get("_test_btn") != null:
 		bad.append("Testkarte sichtbar")

@@ -3,7 +3,7 @@ extends ComicWindow
 ## Fenster „Kampfzellen“ (Ausdauer des Mehrspielers) nach den Mockups „Kampfzellen“ und „Kampfzellen · Leer“ (Export
 ## ui_mock/kampfzellen, Zustände main, aus und leer): heute geschenkt und Vorrat, Regeln, drei Pakete zum Nachladen,
 ## (Testphase) kostenlos auffüllen. Geht heute kein Kampf mehr, zeigt das Fenster „Für heute aufgebraucht“ mit der Zeit
-## bis Mitternacht. Ein Paket, das gerade nicht geht (zu wenig Edelsteine, Vorrat voll), sieht aus wie im Zustand „aus“.
+## bis Mitternacht. In der Testphase (Save.free_refill) steht unten der große Knopf „Kostenlos auffüllen“. Ein Paket, das gerade nicht geht (zu wenig Edelsteine, Vorrat voll), sieht aus wie im Zustand „aus“.
 
 ## Zeile „Testphase: kostenlos auffüllen“ (Testwerkzeug, nur mit Save.dev_tools): ohne sie ist das Fenster um den
 ## Bereich zwischen der Zeile „Höchstens … Zellen“ und dem unteren Rand niedriger (Mockup-Punkte)
@@ -13,6 +13,7 @@ const TEST_BTN := "Testphase: kostenlos auffüllen"
 
 var _cells: Array[TextureRect] = []
 var _sec := 0.0
+var _refill_btn: FreeRefillButton
 
 
 func _init(m: MainMenu) -> void:
@@ -25,11 +26,16 @@ func _ready() -> void:
 		var tr := live_image(id)
 		if tr:
 			_cells.append(tr)
-	if not Save.dev_tools:
+	if Save.free_refill or not Save.dev_tools:
 		var tb := button(TEST_BTN)
 		if tb:
 			tb.visible = false
-		stretch(TEST_END, TEST_TOP - TEST_END)
+		if Save.free_refill:
+			_refill_btn = FreeRefillButton.make(self)
+			place_at(_refill_btn, Rect2(34, 672, 322, 52), true)
+			_refill_btn.pressed.connect(_fill_free)
+		else:
+			stretch(TEST_END, TEST_TOP - TEST_END)
 	bind()
 
 
@@ -109,6 +115,14 @@ func _pack_button(k: int) -> MockButton:
 	return null
 
 
+func _fill_free() -> void:
+	var m := menu
+	Save.cells_fill()
+	close()
+	m.toast("Kampfzellen aufgefüllt (Testphase)")
+	m._refresh_boards()
+
+
 func handle(b: Dictionary) -> bool:
 	var i := int(b.get("i", -1))
 	if i >= 1 and i <= MetaData.CELL_PACKS.size():
@@ -120,13 +134,6 @@ func handle(b: Dictionary) -> bool:
 		m._refresh_boards()
 		return true
 	if is_btn(b, TEST_BTN) and Save.dev_tools:
-		var c := Save.cells()
-		c["free"] = MetaData.CELL_DAILY
-		c["used"] = 0
-		Save.save_game()
-		var m := menu
-		close()
-		m.toast("Kampfzellen aufgefüllt (Testphase)")
-		m._refresh_boards()
+		_fill_free()
 		return true
 	return super(b)

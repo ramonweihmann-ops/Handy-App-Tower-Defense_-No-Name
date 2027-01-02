@@ -16,6 +16,9 @@ var no_write := false
 ## Play (Merkmal „play“) versteckt, in der Pilot-Ausgabe sichtbar. Umschalten: in den Einstellungen siebenmal auf die
 ## Versionszeile tippen. Gilt für das Gerät, nicht für den Spielstand.
 var dev_tools := true
+## Testphase: Energie und Kampfzellen kostenlos auffüllen (FreeRefillButton), für alle, auch in der Ausgabe für Google Play.
+## Endet zusammen mit den geschenkten Käufen. Variable statt Konstante, damit die Tests beide Fälle prüfen.
+var free_refill: bool = MetaData.GIFT_PHASE
 ## Balance-Labor: Im Test wird ein Spielerprofil (Stufen, Upgrades, Helden) nachgestellt.
 ## Dann gelten die Werte aus data statt der neutralen Testwerte; gespeichert wird trotzdem nichts.
 var sim := false
@@ -433,6 +436,20 @@ func _update_energy() -> void:
 func energy() -> int:
 	_update_energy()
 	return int(data["energy"])
+
+
+## Testphase: Energie auf den vollen Stand; was darüber liegt (Belohnungen), bleibt
+func energy_fill() -> void:
+	data["energy"] = maxi(energy(), energy_max())
+	save_game()
+
+
+## Testphase: die geschenkten Kampfzellen des Tages neu, die Tagesgrenze für den Vorrat beginnt von vorn
+func cells_fill() -> void:
+	var c := cells()
+	c["free"] = maxi(int(c["free"]), MetaData.CELL_DAILY)
+	c["used"] = 0
+	save_game()
 
 
 ## Sekunden bis zum nächsten Energiepunkt (0, wenn voll).

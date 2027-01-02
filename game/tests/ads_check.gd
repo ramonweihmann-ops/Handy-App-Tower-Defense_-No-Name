@@ -174,6 +174,11 @@ func _videos() -> void:
 	_fresh()
 	Save.data["energy"] = 3
 	AdRules.count_fight(30)
+	Save.free_refill = true
+	menu.open_energy()
+	_check((menu._boards[-1] as EnergyBoard)._ad == null, "Video neben dem kostenlosen Auffüllen")
+	menu.close_all_boards()
+	Save.free_refill = false   # ab hier wie nach der Testphase
 	menu.open_energy()
 	var board := menu._boards[-1] as EnergyBoard
 	board._ad.pressed.emit()
@@ -185,6 +190,7 @@ func _videos() -> void:
 	board.bind()
 	_check(not board._ad.visible, "Energie-Knopf trotz verbrauchtem Kontingent")
 	board.close()
+	Save.free_refill = MetaData.GIFT_PHASE
 	_fresh()
 	menu.sub_tab["upgrades"] = "talente"
 	menu.show_tab("upgrades")

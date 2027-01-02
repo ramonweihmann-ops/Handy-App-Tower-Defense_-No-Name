@@ -2,7 +2,8 @@ class_name EnergyBoard
 extends ComicWindow
 ## Fenster „Energie“ nach dem freigegebenen Mockup „Energie“ (Export ui_mock/energie): Stand mit Balken, Zeit bis zur
 ## nächsten Energie, Regeln, „Auffüllen“ für Edelsteine und (Testwerkzeug, nur mit Save.dev_tools) kostenlos auffüllen;
-## ohne das Testwerkzeug ist das Fenster um diese Zeile niedriger.
+## ohne das Testwerkzeug ist das Fenster um diese Zeile niedriger. In der Testphase (Save.free_refill) steht statt beidem
+## der große Knopf „Kostenlos auffüllen“ (FreeRefillButton).
 
 ## Zeile „Testphase: kostenlos auffüllen“ im Mockup: von unter „Auffüllen“ bis über den unteren Rand (Mockup-Punkte)
 const TEST_TOP := 592.0
@@ -15,6 +16,7 @@ var _bar_full := 0.0   # Breite des ganzen Balkens (Mockup-Punkte); das Mockup z
 var _pad := 0.0        # Rand um den Balken im Bild (Schatten)
 var _sec := 0.0
 var _ad: AdButton
+var _refill_btn: FreeRefillButton
 
 
 func _init(m: MainMenu) -> void:
@@ -38,17 +40,31 @@ func _ready() -> void:
 		_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		place_at(_bar, Rect2(ir[0], ir[1], ir[2], ir[3]))
 		_bar_id = str(_placed.find_key(_bar))
-	if not Save.dev_tools:
+	var test_row: bool = Save.dev_tools and not Save.free_refill
+	if not test_row:
 		var tb := button(TEST_BTN)
 		if tb:
 			tb.visible = false
 		stretch(TEST_END, TEST_TOP - TEST_END)
-	if Ads.on:
+	if Save.free_refill:
+		button("Auffüllen").visible = false
+		_refill_btn = FreeRefillButton.make(self)
+		place_at(_refill_btn, Rect2(34, 556.5, 322, 51), true)
+		_refill_btn.pressed.connect(_fill_free)
+	elif Ads.on:
 		# freier Platz zwischen Regeln und „Auffüllen“; ohne Testzeile sitzt alles um deren halbe Höhe tiefer
 		_ad = AdButton.make("+%d ENERGIE" % AdRules.ENERGY, "")
-		place_at(_ad, Rect2(34, 462 + (0.0 if Save.dev_tools else (TEST_END - TEST_TOP) * 0.5), 322, 60), true)
+		place_at(_ad, Rect2(34, 462 + (0.0 if test_row else (TEST_END - TEST_TOP) * 0.5), 322, 60), true)
 		_ad.pressed.connect(func() -> void: Ads.video(_refill))
 	bind()
+
+
+func _fill_free() -> void:
+	var m := menu
+	Save.energy_fill()
+	close()
+	m.toast("Energie aufgefüllt (Testphase)")
+	m.show_tab(m.current_tab)
 
 
 ## Nach dem freiwilligen Video: 5 Energie, geteiltes Tageskontingent mit „Energie zurück“
@@ -105,10 +121,6 @@ func handle(b: Dictionary) -> bool:
 		m.buy_energy()
 		return true
 	if is_btn(b, TEST_BTN) and Save.dev_tools:
-		Save.data["energy"] = Save.energy_max()
-		Save.save_game()
-		close()
-		m.toast("Energie aufgefüllt (Testphase)")
-		m.show_tab(m.current_tab)
+		_fill_free()
 		return true
 	return super(b)

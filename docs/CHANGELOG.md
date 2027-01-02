@@ -34,6 +34,10 @@ So wird er geführt:
   lässt die Zahl golden aufleuchten. Nur die Anzeige ist neu, der Schaden bleibt gleich.
 
 ### Menüs
+- 02.01.2027 – Testphase: großer grüner Knopf „Kostenlos auffüllen“ in den Fenstern „Energie“ und „Kampfzellen“ (freigegeben),
+  so oft man möchte, auch in der Ausgabe für Google Play. Bei der Energie ersetzt er das Auffüllen für Edelsteine, bei den
+  Kampfzellen steht er unter den Paketen und hebt auch die Tagesgrenze auf. Der Vorrat bleibt unverändert. Beim Start der
+  echten Käufe verschwindet er von selbst (`GIFT_PHASE`).
 - 02.01.2027 – Kleine Schriften angehoben: aus 10 bis 11,5 Punkt werden meist 12, in engen Feldern 11 oder 10. Felder und
   Bilder bleiben gleich groß.
 - 02.01.2027 – Einstellungen: Der Schalter „Kampfeffekte“ heißt jetzt „Alle | Weniger“ statt „Neu | Bisher“. „Weniger Effekte“
@@ -55,6 +59,7 @@ So wird er geführt:
 
 | Datum | Was getestet | Ergebnis |
 |---|---|---|
+| 02.01.2027 | Labor: „Kostenlos auffüllen“ leer, voll und bei erreichter Tagesgrenze, mit und ohne Testwerkzeuge, während und nach der Testphase; Bilder auf Deutsch, Französisch, Portugiesisch und Türkisch | Füllt in jedem Fall auf und nimmt nichts weg, nach der Testphase ist der Knopf weg. Volle Testreihe (29 Abschnitte) grün. Auf dem Handy noch nicht getestet |
 | 02.01.2027 | Volle Testreihe (29 Abschnitte) mit den zwei geführten Kämpfen und übersetzten Kartentexten | Alle 29 Abschnitte grün, keine Skriptfehler |
 | 02.01.2027 | Labor: beide geführten Kämpfe automatisch ganz durchgespielt, dazu alle Starthelden, eine Niederlage mit Neustart, alle Sperren und 191 Kartentexte in neun Sprachen | Jeder Hinweis kommt von selbst und in der geplanten Welle, die Symbiose klappt mit Dusty Jo, Iska und Brocken. Funde, gleich behoben: Der Energiekern war erst in Welle 4 voll, und Kartentexte blieben in anderen Sprachen deutsch. Auf dem Handy noch nicht getestet |
 | 02.01.2027 | Prüfbilder aller neuen Hinweise auf Deutsch, einzelne auch auf Englisch, Französisch, Spanisch, Niederländisch, Polnisch, Portugiesisch und Türkisch | Hand und Rahmen verdecken in der Kartenwahl keine Schrift, die Blase steht dort immer unter „Nehmen“ |

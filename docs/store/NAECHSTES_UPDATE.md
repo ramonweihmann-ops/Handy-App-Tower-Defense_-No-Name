@@ -8,6 +8,7 @@ sammelt sich das Nächste.
 ## Fertig und noch nicht veröffentlicht
 
 - Neuer Einstieg: Die ersten zwei Kämpfe zeigen dir alles Wichtige, bis zur ersten Symbiose mit Volta und Kalle.
+- Testphase: Energie und Kampfzellen kannst du jetzt kostenlos auffüllen, so oft du möchtest.
 - Aufgeräumter Kopfbereich im Kampf mit großem Tempo-Knopf. Dein Tempo bleibt für den nächsten Kampf gemerkt.
 - Schadenszahlen zählen jetzt je Monster zusammen, statt sich zu stapeln.
 - Viele kleine Texte sind größer und besser lesbar.
