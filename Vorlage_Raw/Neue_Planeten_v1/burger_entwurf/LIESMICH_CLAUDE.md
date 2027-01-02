@@ -257,3 +257,101 @@ Beide Figuren exakt wie Bild 1 erhalten, einschließlich Proportionen, Haltung, 
 Links A: völlig sauberer Übergang vom schlichten dicken cremefarbenen Deckelrand direkt zum gestreiften Becher, komplett trocken.
 
 Rechts B: derselbe saubere Übergang, nur an zwei getrennten Stellen kommt direkt unter dem cremefarbenen Rand glänzende orange Limo hervor und läuft flach an der Becherwand herunter wie dickflüssiger geschmolzener Käse. Ein längerer flacher Tropfen seitlich links und ein kürzerer rechts, oben breit angesetzt und unten weich gerundet, fest anliegend mit Glanzlicht. Dazwischen gut sichtbare freie Becherstreifen. Kein durchgehendes oranges Band. Gesicht frei lassen.
+
+
+# Meshy-Ansichten
+
+Die Vorderansichten stammen direkt aus `vorlagen/1_frittling.png` und `vorlagen/2_kaeseklotz.png`. Für sie war kein Prompt nötig. Alle Figuren sind auf 800 Pixel Höhe skaliert und im quadratischen Ausschnitt zentriert. Im Profil ist der sichtbare Arm nach hinten geführt, damit der Rumpf frei bleibt.
+
+## frittling_links.png
+
+Referenz `1_frittling.png`
+
+Render this exact approved 3D mobile game character rotated to a strict orthographic 90 degree side view facing screen LEFT. Pure profile, one eye only, feet aligned in depth pointing left. Swing near arm diagonally down and backwards towards screen right so hand clears body and torso stays visible. Preserve original proportions, chunky bevels, colors, materials, stance, A pose, open empty hands with three distinct fingers plus thumb. Tall slim golden french fry, full glossy red ketchup pompadour covering entire top including back with identical swept crest, bright glowing narrow yellow stripes running down beveled edges, golden angular hands and feet. Single centered full body, square canvas with comfortable margins, flat pure white background, no floor or cast shadow, no text or props.
+
+## frittling_hinten.png
+
+Referenz `1_frittling.png`
+
+Render this exact approved 3D mobile game character rotated to a strict orthographic 180 degree rear view, back facing camera symmetrically, no facial features, backs of hands visible, left-right details mirrored relative to front. Preserve original proportions, chunky bevels, colors, materials, stance, A pose, open empty hands with three distinct fingers plus thumb. Tall slim golden french fry, full glossy red ketchup pompadour covering entire top including back with identical swept crest, bright glowing narrow yellow stripes running down beveled edges, golden angular hands and feet. Single centered full body, square canvas with comfortable margins, flat pure white background, no floor or cast shadow, no text or props.
+
+## kaeseklotz_links.png
+
+Referenz `2_kaeseklotz.png`
+
+Render this exact approved 3D mobile game character rotated to a strict orthographic 90 degree side view facing screen LEFT. Pure profile, one eye only, feet aligned in depth pointing left. Swing near arm diagonally down and backwards towards screen right so hand clears body and torso stays visible. Preserve original proportions, chunky bevels, colors, materials, stance, A pose, open empty hands with three distinct fingers plus thumb. Wide squat cheese block, orange molten cheese topping drapes down upper back like a short cape with rounded drips, round recessed cheese holes in lower back, round thick yellow cheese shields each with three holes on both forearms, brown hands and brown shoes. Single centered full body, square canvas with comfortable margins, flat pure white background, no floor or cast shadow, no text or props.
+
+Korrektur am ersten Ergebnis
+
+Keep this exact left-facing profile, same character and proportions. Move the arm back towards screen right, extending diagonally down-right from the rear edge of the shoulder so the entire cheese shield and open hand are beyond the back outline with a clear white gap between shield and torso. Keep four spread digits. Preserve all other details, white background and full body framing.
+
+## kaeseklotz_hinten.png
+
+Referenz `2_kaeseklotz.png`
+
+Render this exact approved 3D mobile game character rotated to a strict orthographic 180 degree rear view, back facing camera symmetrically, no facial features, backs of hands visible, left-right details mirrored relative to front. Preserve original proportions, chunky bevels, colors, materials, stance, A pose, open empty hands with three distinct fingers plus thumb. Wide squat cheese block, orange molten cheese topping drapes down upper back like a short cape with rounded drips, round recessed cheese holes in lower back, round thick yellow cheese shields each with three holes on both forearms, brown hands and brown shoes. Single centered full body, square canvas with comfortable margins, flat pure white background, no floor or cast shadow, no text or props.
+
+Korrektur am ersten Ergebnis
+
+Edit only the two brown shoes in this exact rear view. Remove the orange shoelaces completely, leaving plain smooth brown heels. Preserve everything else exactly including proportions and white background.
+
+
+
+# Meshy-Vorlagen
+
+Die Frontbilder stammen direkt aus den jeweiligen Originalen. Alle Bilder wurden mit weißem Rand auf 1024 × 1024 px eingepasst. Die Profile zeigen den Arm nach hinten versetzt, damit der Rumpf frei bleibt. Seiten und Rücken sind aus den Frontbildern abgeleitet. Kleine Unterschiede bei Armansatz, Blättern und Glanzlichtern sind möglich.
+
+## platztomate_links.png
+
+Referenz `1_platztomate.png`
+
+Square single full body orthographic 3D turnaround render. Rotate the exact supplied toy model 90 degrees to strict side profile facing screen LEFT. Exactly one visible eye in silhouette view, feet align in depth. Near arm slopes down and slightly backwards toward screen right to keep torso readable, open relaxed separated fingers. Preserve original proportions, colors, materials, chunky limbs and A stance exactly. Same spherical glossy red tomato, leafy green star crown with broad curved pointed leaves, short red legs and red shoes. One yellow glowing zigzag fissure on visible flank just behind bulging cheek. Centered isolated pure white background, no shadows, no floor, no text, no props, no cropped parts, no floating pieces. 
+
+Profilkorrektur am ersten Entwurf
+
+Edit only the arm pose in this exact left profile. Swing the visible arm backwards toward screen RIGHT so the entire open hand with four separated digits is OUTSIDE the body silhouette to the right against white, clear of the torso. Arm goes diagonally right and down from the rear edge of the body, keep fingertips at same height. Keep identical proportions, body, face, foot, colors and framing. No shadows or text. Remove raised rings at shoulder and wrist, simple smooth short plain red arm.
+
+## platztomate_hinten.png
+
+Referenz `1_platztomate.png`
+
+Square single full body orthographic 3D turnaround render. Rotate the exact supplied toy model 180 degrees to straight symmetric BACK view. No face visible. Preserve arm angles and exact silhouette including open empty hands with three separated fingers and one thumb per hand, show backs of hands. Preserve original proportions, colors, materials, chunky limbs and A stance exactly. Same spherical glossy red tomato, leafy green star crown with broad curved pointed leaves, short red legs and red shoes. Plain smooth round red back, exactly one small glowing yellow zigzag fissure near right flank. Centered isolated pure white background, no shadows, no floor, no text, no props, no cropped parts, no floating pieces. 
+
+
+## wuerstchenrenner_links.png
+
+Referenz `2_wuerstchenrenner.png`
+
+Square single full body orthographic 3D turnaround render. Rotate the exact supplied toy model 90 degrees to strict side profile facing screen LEFT. Exactly one visible eye in silhouette view, feet align in depth. Near arm slopes down and slightly backwards toward screen right to keep torso readable, open relaxed separated fingers. Preserve original proportions, colors, materials, chunky limbs and A stance exactly. Same hot dog with orange bun wrapping continuously across back like a jacket, pale inner bread trim along front opening, mustard exclusively on front barely visible along left edge. Red headband with small simple red knot at rear, three rounded sausage lobes above. Yellow wristbands and ankle cuffs, orange shoes with cream soles. Centered isolated pure white background, no shadows, no floor, no text, no props, no cropped parts, no floating pieces. 
+
+Profilkorrektur am ersten Entwurf
+
+Edit only the arm pose in this exact left profile. Swing the visible arm backwards toward screen RIGHT so the entire open hand with four separated digits is OUTSIDE the body silhouette to the right against white, clear of the torso. Arm goes diagonally right and down from the rear edge of the body, keep fingertips at same height. Keep identical proportions, body, face, foot, colors and framing. No shadows or text.
+
+## wuerstchenrenner_hinten.png
+
+Referenz `2_wuerstchenrenner.png`
+
+Square single full body orthographic 3D turnaround render. Rotate the exact supplied toy model 180 degrees to straight symmetric BACK view. No face visible. Preserve arm angles and exact silhouette including open empty hands with three separated fingers and one thumb per hand, show backs of hands. Preserve original proportions, colors, materials, chunky limbs and A stance exactly. Same hot dog with orange bun wrapping continuously across back like a jacket, pale inner bread trim along front opening, mustard exclusively on front completely invisible. Red headband with small simple red knot at rear, three rounded sausage lobes above. Yellow wristbands and ankle cuffs, orange shoes with cream soles. Centered isolated pure white background, no shadows, no floor, no text, no props, no cropped parts, no floating pieces. 
+
+
+
+
+# Pfannenpanzer für Meshy
+
+## Vorn
+Original aus `vorlagen/1_pfannenpanzer.png`, quadratisch zugeschnitten und skaliert. Kein Bildprompt.
+
+## Links
+Erster Durchgang mit der Frontvorlage
+
+Create a square single orthographic strict 90 degree side profile facing LEFT, exactly one eye in silhouette at far left, one pot loop centered on visible helmet side, one foot visible pointing left. Front skillet seen edge-on at left. Sweep near arm diagonally DOWN and BACK toward right into white space so the open glove is entirely behind the body contour, leaving burger stack clearly exposed. Far arm hidden of this exact approved 3D game model. Preserve height ratios, colors, materials, silhouette. Inverted silver cooking pot with two side handles. Exactly THREE round thick grilled meat patties with dark diamond sear marks and exactly TWO bright yellow melted cheese layers between them continuing around back. Upper patty is the head. Red belt wraps horizontally around lower body. Orange sesame arms, cream cuffs, red gloves with clearly separated three fingers and thumb each, open empty hands. Short orange legs and sesame shoes. Full body centered on pure white background with margins, no text, no ground or shadow, no extra objects.
+
+Korrektur mit dem ersten Profil und der Frontvorlage
+
+Correct the first image. The character MUST have a large bright RED open glove with four clearly separated rounded digits attached to the cream cuff, exactly like the rightmost hand in second reference. Move the whole orange arm and cuff to the RIGHT so shoulder attaches at the rightmost outline of the burger and entire arm projects diagonally down-right OUTSIDE the body into white space, hand fully visible against white, fingers down, fingertips level with bottom of meat. Keep strict left-facing profile. Match second reference proportions: slightly wider burger, shorter pot. Keep everything else. Square pure white full body isolated no shadow.
+
+## Hinten
+Mit der Frontvorlage
+
+Create a square single orthographic straight rear view, perfectly symmetrical, same A pose, backs of open gloves visible. No facial features, no skillet on back. Match front side edges exactly. One continuous straight horizontal red belt across back at identical height, no crossing straps, no buckle of this exact approved 3D game model. Preserve height ratios, colors, materials, silhouette. Inverted silver cooking pot with two side handles. Exactly THREE round thick grilled meat patties with dark diamond sear marks and exactly TWO bright yellow melted cheese layers between them continuing around back. Upper patty is the head. Red belt wraps horizontally around lower body. Orange sesame arms, cream cuffs, red gloves with clearly separated three fingers and thumb each, open empty hands. Short orange legs and sesame shoes. Full body centered on pure white background with margins, no text, no ground or shadow, no extra objects.

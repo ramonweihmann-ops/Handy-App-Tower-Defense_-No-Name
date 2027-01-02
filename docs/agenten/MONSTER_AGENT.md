@@ -42,7 +42,7 @@ Erst ein Planet komplett, dann der nächste: Burger, Gurken, Gold, Kristallwespe
 8. **Test im Spiel** (Wunsch des Nutzers vom 02.01.2027): So früh wie möglich in eine Testversion, damit er die Figuren auf dem Handy prüft.
    Den Einbau und die Testversion macht die Haupt-Sitzung. Erst nach seinem OK dort geht etwas live.
 
-Einzelne OKs in dieser Reihenfolge: Entwurf, Bild, 3D-Modell, Animation, Test im Spiel, Live.
+Einzelne OKs in dieser Reihenfolge: Entwurf, Bild, Ansichten, 3D-Modell, Animation, Test im Spiel, Live.
 
 - **Lieferung:** In jedem Prompt stehen Repository, Zweig, Ordner und Dateinamen; ChatGPT lädt selbst hoch und ergänzt `LIESMICH_CLAUDE.md`.
 - **Keine eigenen Zeichnungen als Entwurf.** Gezeigt werden nur Bilder des Nutzers und echte ChatGPT-Bilder, bis dahin Text.

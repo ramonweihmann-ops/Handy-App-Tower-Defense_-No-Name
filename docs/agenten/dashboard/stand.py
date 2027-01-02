@@ -35,17 +35,19 @@ for _k,_d in (('11','frittling'),('13','kaeseklotz'),('21','platztomate'),('22',
 TEILE['burger-monster-12']=dict(i=1,z='pruefen',t=D,img='burger_zwiebel2',wahl=1,h='Neu nach deinem Kommentar: rote Zwiebel mit Ringen, auch die Flügel sind jetzt Zwiebelstücke. Links A, rechts B. Meine Empfehlung ist A, die Zwiebelform ist klarer.')
 TEILE['burger-mauer']=dict(i=1,z='pruefen',t=D,img='burger_mauer_feld',h='Maße geprüft. Der Aufbau mit Pfeilern in gleichen Abständen folgt den bestehenden Mauern.')
 TEILE['burger-eigenheit']=dict(i=1,z='pruefen',t=D,img='burger_ketchup',h='Vorschlag: Pfütze, Flasche und Spritzer. Sagst du Nein, lassen wir die Besonderheit einfach weg.')
-for _k,_d in (('boss-klein','burger_bengel_3'),('boss-gross','burger_gigant_3')): TEILE['burger-'+_k]=dict(i=1,z='pruefen',t=D,img=_d,h='Dein Boss in drei Ansichten für den 3D-Bau. Gestaltung unverändert, nur die Arme sind abgespreizt und die Hände offen.')
+for _k,_d in (('boss-klein','burger_bengel_3'),('boss-gross','burger_gigant_3')): TEILE['burger-'+_k]=dict(i=2,z='pruefen',t=D,img=_d,h='Dein Boss in drei Ansichten für den 3D-Bau. Gestaltung unverändert, nur die Arme sind abgespreizt und die Hände offen.')
 TEILE['burger-feature']=dict(i=1,z='pruefen',t='2027-01-02T14:47:00Z',img='burger_limo2',wahl=1,h='Nach deinem Wunsch auf Grundlage von A, die orangen Kugeln sind weg. Links A ganz schlicht, rechts B mit etwas herauslaufender Limo. Meine Empfehlung ist A.')
+for _k,_d in (('11','frittling'),('13','kaeseklotz'),('21','platztomate'),('22','wuerstchenrenner'),('23','pfannenpanzer')):
+    TEILE['burger-monster-'+_k]=dict(i=2,z='pruefen',t='2027-01-02T14:49:00Z',img=f'burger_{_d}_3',h='Variante A von vorn, von der Seite und von hinten. Das ist die Vorlage für das 3D-Modell.')
 def wueste(FIG,FELD,PORTAL):
     M=[('monster-11','Wickelwuschel','Leicht. Kleine Mumie, steht einmal wieder auf.'),('monster-12','Krugflatterer','Mittel. Trägt einen Krug, zerbricht er, kommen drei Skarabäen.'),
        ('monster-13','Schatzkrabbler','Stark. Klaut Munition oder lässt einen Schatz fallen.'),('monster-21','Dünenflitzer','Leicht. Flitzt über die Dünen.'),
        ('monster-22','Siegelwandler','Mittel. Siegel-Schild für Monster in der Nähe.'),('monster-23','Stampfwächter','Stark. Stampft an der Mauer, ein Held ist kurz betäubt.')]
     f=lambda k,g,n,b,s,i,z,t,h='',img='':dict(id='wueste-'+k,g=g,n=n,b=b,s=s,i=i,z=z,t=t,h=h,img=img)
     G='Figur und Bewegungen sind gebaut. Dein OK dafür finde ich nirgends eingetragen, das klärt die Haupt-Sitzung.'
-    T=[f(k,'Monster',n,b,FIG,2,'arbeit','2026-12-11',G) for k,n,b in M]
-    T+=[f('boss-klein','Bosse','Mumie','Kleiner Boss. Bandagenfessel: Wickelt einen Helden 3 Sekunden ein. Wut – Wiederkehr: Steht einmal mit halbem Leben wieder auf.',FIG,2,'arbeit','2026-12-12',G,'wueste_klein'),
-        f('boss-gross','Bosse','Sandkoloss','Großer Boss. Eingraben: Verschwindet im Sand und taucht weiter vorn auf. Wut – Sandsturm: Die Bahn ist 4 Sekunden verdeckt, Schüsse dort machen halben Schaden.',FIG,2,'arbeit','2026-12-11',G,'wueste_gross'),
+    T=[f(k,'Monster',n,b,FIG,3,'arbeit','2026-12-11',G) for k,n,b in M]
+    T+=[f('boss-klein','Bosse','Mumie','Kleiner Boss. Bandagenfessel: Wickelt einen Helden 3 Sekunden ein. Wut – Wiederkehr: Steht einmal mit halbem Leben wieder auf.',FIG,3,'arbeit','2026-12-12',G,'wueste_klein'),
+        f('boss-gross','Bosse','Sandkoloss','Großer Boss. Eingraben: Verschwindet im Sand und taucht weiter vorn auf. Wut – Sandsturm: Die Bahn ist 4 Sekunden verdeckt, Schüsse dort machen halben Schaden.',FIG,3,'arbeit','2026-12-11',G,'wueste_gross'),
         f('hintergrund','Hintergrund','Schlachtfeld','Dünenmeer mit versunkenen Steinfiguren, zwei Sonnen und Mond.',FELD,1,'ok','2026-12-10','Wartet auf den Einbau durch die Haupt-Sitzung.','wueste_feld'),
         f('bruecke','Brücke','Brücke und Plattform','Alte Sandsteinbrücke mit Bandagen und blauen Steinen.',FELD,1,'ok','2026-12-10','Gehört zum selben Bild wie das Schlachtfeld.'),
         f('eigenheit','Highlights','Sandsturm (Besonderheit)','Im Sandsturm sind Monster im hinteren Teil der Bahn nicht angreifbar.',FELD,0,'offen','2026-12-29','Ob Planeten solche Besonderheiten bekommen, ist noch nicht entschieden.'),
@@ -55,6 +57,7 @@ def wueste(FIG,FELD,PORTAL):
     return dict(id='wueste',nr=17,n='Wüste',lv='161–170',f=['#e8a04a','#b5482f','#3a6ae8'],img='wueste_gross',t=T)
 # Verlauf, neueste oben: (Zeit, Planet, Art, Text). Art: start | aenderung | ok | info
 VERLAUF=[
+ ('2027-01-02T14:49:00Z','burger','start','Ansichten der fünf abgesegneten Monster sind da. Neue eigene Stufe „Ansichten“ vor dem 3D-Modell.'),
  ('2027-01-02T14:47:00Z','burger','aenderung','Limobläser überarbeitet: Die orangen Kugeln unter dem Deckel sind weg. Wartet auf deine Wahl.'),
  (D,'burger','aenderung','Zwiebelflatterer neu gestaltet: jetzt klar eine rote Zwiebel. Wartet auf deine Wahl.'),
  (D,'burger','start','Neu zum Prüfen: Mauer, Ansichten beider Bosse und Ketchup-Rutsche.'),
