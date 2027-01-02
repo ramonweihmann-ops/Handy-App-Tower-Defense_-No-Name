@@ -113,3 +113,133 @@ Links A schlicht mit glattem Topf und glattem Pfannenspiegel, einfachen geraden 
 ## Korrekturprompt für das erste Ergebnis
 
 Überarbeite dieses Bild behutsam mit exakt derselben Aufteilung, 1536 × 1024, weiß. Wichtigste Korrektur: Rechts die komplette Zahnreihe entfernen und wie links genau zwei kurze cremeweiße dreieckige Zwiebelhauer aus den Mundwinkeln nach oben ragen lassen, dazwischen ein breiter dunkler grimmiger Mund. Links ebenfalls den dunklen Mundspalt zwischen den Hauern sichtbar machen. Bei beiden genau DREI dicke Steaks mit nur ZWEI gelben Käsefugen, die unterste Scheibe nach oben bis direkt unter die zweite Käsefuge ausdehnen, dritte Käsefuge entfernen. Steaks etwas gröber mit unregelmäßig knuspriger Bratkruste und kräftig dunklem Grillgitter. Beide Figuren gleich groß und etwas kleiner im Bild, Arme etwas weiter nach außen spreizen für deutliche weiße Lücken zwischen roten Handschuhen und Körper sowie zwischen beiden Figuren. Behalte die vier Finger pro Hand, alle anderen Formen, Farben, Pfannen und Helme und die gleiche 3D-Comic-Optik bei. Kein Schatten, keine Schrift.
+
+
+# Zwiebelflatterer – Burgerplanet
+
+Links A, rechts B. Beide Durchgänge erfolgten ausschließlich mit dem eingebauten Bildwerkzeug.
+
+## Bildprompt
+
+Referenzbilder aus `vorlagen` waren `3_stil_monster.png` und `6_platztomate_gleiche_reihe.png`.
+
+Erzeuge ein einzelnes Querformat 1536 × 1024 px, zwei eigenständige Entwürfe des Zwiebelflatterers für ein kindgerechtes Tower-Defense-Handyspiel auf dem Burgerplaneten. Nutze die Monsterübersicht als 3D-Stilreferenz und die Platztomate als engste Vorlage für Oberfläche, Augen, Brauen, Detailgrad und Paar-Komposition. Wenige große rundliche, leicht facettierte Volumen, satte Farben, weiche modellierte Lichter, hochwertige einfache 3D-Spielfiguren. Keine Schrift, keine Buchstaben, keine Marken. Rein weißer Hintergrund ohne Boden oder Schlagschatten. Beide Flieger vollständig frontal, gleich groß und auf gleicher Höhe, zentriert bei 25% und 75% der Bildbreite, mit einem breiten weißen Zwischenraum zwischen den Flügelspitzen, nichts angeschnitten.
+
+Beide sind auf den ersten Blick auch als winziges Icon eine ROTE ZWIEBEL. Dominanter praller Zwiebelkörper, unten kugelig breit, oben geschwungen zusammenlaufend in einen kurzen dicken leicht verdrehten spitzen Zwiebelhals. Viel glänzende violettrote Schale sichtbar, wenige breite hellere geschwungene Längsstreifen von der Spitze abwärts. Vorne ist ein großes kreisrundes Stück der Schale flach abgeschnitten, sodass man das cremeweiße Zwiebelfleisch mit drei deutlichen dicken konzentrischen violetten Ringen am Rand sieht. Im hellen Zentrum große schadenfrohe weiße Comicaugen mit dunklen Pupillen und Lichtpunkten, kräftige dunkelviolette schräge Brauen, freches schiefes Grinsen mit zwei kurzen Zähnchen. An jedem unteren Lid sitzt fest eine einzige dicke hellblaue undurchsichtige Träne.
+
+Pro Figur genau ZWEI weit ausgebreitete, leicht nach oben gerichtete Flügel, links und rechts oben kräftig angewachsen. Jeder Flügel ist eine einzelne dicke HALBE Zwiebelscheibe mit gerader Schnittkante und rundem Außenbogen, breite konzentrische Halbkreise abwechselnd cremeweiß und violett, violettrote Schalenkante. Keine Federn, kein Salat, keinerlei Blätter. Seitlich unten zwei kurze dicke cremefarbene C-förmige Zwiebelring-Greifärmchen mit Öffnungen nach innen. Mittig unten ein kurzes helles Wurzelbärtchen aus fünf dicken abgerundeten Zapfen. Keine Beine oder Füße, keine Fäden, Fühler, losen Teile, Effekte oder Transparenz.
+
+Links A schlicht, glatte runde Schale, einfache klare Streifen und ganz ohne Grün. Rechts B mutiger mit stärker gedrehter Spitze, plastisch überlappenden Schalenbahnen, stärker reliefierten Flügelringen und besonders keckem Grinsen, nur ganz oben ein winziger dicker grüner Trieb. Beide klar dieselbe Monsterart.
+
+## Überarbeitung des ersten Bildes
+
+Bearbeite dieses Bild sehr gezielt. Gleiche Figuren, gleicher Stil, gleiche Farben, gleiche Gesichter, Tränen, je fünf Wurzeln und Greifarme. Auf BEIDEN cremefarbenen Gesichtsflächen müssen DREI klar getrennte dicke violette konzentrische Kreislinien sichtbar sein, füge also jeweils einen weiteren vollständigen violetten Ring hinzu. Beide Figuren proportional etwas kleiner auf weißem Hintergrund anordnen, sodass zwischen ihren Flügelspitzen in der Mitte mindestens 120 Pixel reines Weiß bleiben. Gleiche Gesamthöhe beider Figuren, links den Zwiebelhals etwas spitzer und leicht gedreht, rechts den grünen Trieb verkleinern. Format 1536 × 1024, keine Schrift, kein Boden, kein Schatten.
+
+
+# Mauer des Burgerplaneten
+
+## Messwerte
+
+Alle Koordinaten zählen ab 0 von links oben. Kanten bezeichnen Pixelgrenzen.
+
+- mauer_burger.png hat 780 × 260 Pixel, RGBA. Sichtbar sind die Zeilen 110 bis 227. Der Fuß endet bei y = 228. Die letzte sichtbare Zeile hat über alle 780 Pixel Alpha 250–255. Kein Schlagschatten.
+- Pfeilermitten bei x = 0, 130, 260, 390, 520, 650 und 780. Die Randpfeiler sind halb sichtbar. Der mittlere Zuschnitt jedes Moduls ist 62 Pixel breit. Einzelne Salatblätter ragen seitlich darüber hinaus.
+- Laternenspitze bei y = 110, Brötchendeckel etwa y = 140 (bei x = 110 ab y = 141), Zwischenstück bei x = 65 ab y = 162. Eisenkante einschließlich Lichtstreifen ab y = 215.
+- vorschau_mauer_burger.png hat 780 × 1688 Pixel. Die Mauer liegt auf 2_schlachtfeld.png bei (0, 940). Die Spitzen beginnen bei y = 1050, der Fuß endet bei y = 1168.
+
+## Herstellung
+
+Das eingebaute Bildwerkzeug erhielt 1_mauer_fassung_1.png und 4_bestehende_mauern.png in dieser Reihenfolge. Aus dem Ergebnis wurde ein Abschnitt von Käsefuge zu Käsefuge freigestellt, in Teilbereichen skaliert und für die Randpfeiler um eine halbe Modulbreite versetzt. Alle sechs Wiederholungen verwenden dasselbe Motiv. Die Lichtfarbe #ffc45a war eine Promptvorgabe. Das Glas zeigt einen Helligkeitsverlauf.
+
+## Bildprompt
+
+Create a transparent wide landscape game sprite. Redesign reference 1 following the alternating architecture of a SINGLE row of reference 2. Draw just a short sample stretch for seamless cropping: THREE identical tall burger pillars with TWO lower connecting walls between them. Strictly horizontal straight orthographic front view slightly from above, no convergence. Proportions in units: pillar width 62, gap filled by lower wall width 68, total height 118. Each projecting tall square burger tower has bottom bun, thick grilled beef patty, cheddar, green leaf lettuce and domed golden sesame bun cap at height 88, crowned with one tiny squat glowing bronze lantern height 30 warm #ffc45a. Each recessed lower connecting section height 66 is a horizontal toasted bun with visible lettuce and cheese, one small softly glowing molten cheese drip in its center. Continuous straight dark cast iron plinth height 13 across entire bottom with regular bronze rivets and very thin warm luminous stripe. Polished stylized 3D casual game art matching first reference but darker, restrained caramel tones and muted highlights. Clear bold silhouettes. No scenery, floor, text, logos, characters or faces.
+
+
+# Ketchup-Rutsche
+
+Alle Einzelbilder sind transparente RGBA-PNGs mit 512 × 512 Pixeln. Die Vorschau zeigt das Schlachtfeld bei 390 × 844 Punkten wie in der Kampfreferenz. Die Breite bezieht sich auf das sichtbare Motiv. Der Rand beträgt an der längeren Achse rund 8 % je Seite.
+
+| Datei | Motiv in px (Alpha ≥ 128) | Rand links / oben / rechts / unten in px | Vorschau in Punkten (Breite) |
+|---|---|---|---|
+| ketchup_pfuetze.png | 430 × 179 | 41 / 166 / 41 / 167 | 86 |
+| ketchup_flasche.png | 430 × 389 | 41 / 61 / 41 / 62 | 68 |
+| ketchup_spritzer.png | 429 × 389 | 41 / 61 / 42 / 62 | 44 |
+ 
+## Bildprompts
+
+Stilvorlage für alle drei Bilder war `vorlagen/1_schlachtfeld.png`. Die Kampfreferenz `vorlagen/2_kampf_im_spiel.png` diente zur Größenkontrolle.
+
+### Pfütze
+
+Paint ONE isolated mobile game sprite on transparent alpha, square. Match the reference's polished painterly cartoon food rendering, warm golden rim light. No scenery, ground, shadow, writing, faces, logos or loose droplets. Simple chunky silhouette legible at 45px. Oblique view from above looking down onto track. Ketchup is bright warm tomato vermilion with luminous orange edges, delicious thick glossy sauce, never dark or bloody. Center fully visible with clear margins. One flat wide foreshortened ketchup puddle, about twice as wide as tall, irregular softly scalloped wavy rounded perimeter, shallow syrupy lip. Exactly TWO broad cream curved specular highlights on smooth surface, no other spots.
+
+### Flasche
+
+Paint ONE isolated mobile game sprite on transparent alpha, square. Match the reference's polished painterly cartoon food rendering, warm golden rim light. No scenery, ground, shadow, writing, faces, logos or loose droplets. Simple chunky silhouette legible at 45px. Oblique view from above looking down onto track. Ketchup is bright warm tomato vermilion with luminous orange edges, delicious thick glossy sauce, never dark or bloody. Center fully visible with clear margins. One toppled squat fat plain red plastic ketchup squeeze bottle lying diagonally on its side, base upper left, small golden yellow screw-on cone nozzle pointing lower right touching a thick rounded dollop of ketchup coming out onto track. No label or markings.
+
+### Spritzer
+
+Paint ONE isolated mobile game sprite on transparent alpha, square. Match the reference's polished painterly cartoon food rendering, warm golden rim light. No scenery, ground, shadow, writing, faces, logos or loose droplets. Simple chunky silhouette legible at 45px. Oblique view from above looking down onto track. Ketchup is bright warm tomato vermilion with luminous orange edges, delicious thick glossy sauce, never dark or bloody. Center fully visible with clear margins. One small roundish ketchup splat with exactly THREE thick short blunt round-ended arms radiating from the central round blob like a playful asymmetric Y. Flat foreshortened impact splash. All connected, no satellite dots. Big creamy glints.
+
+
+# Burgergigant für Meshy
+
+Drei RGB-PNGs mit je 1024 × 1024 Pixeln. Die Übersicht zeigt sie in Originalgröße nebeneinander (3072 × 1024 Pixel).
+
+| Ansicht | Breite | Höhe mit Fahne | Oberkante y | Fußlinie y |
+|---|---:|---:|---:|---:|
+| vorn | 957 | 852 | 86 | 937 |
+| links | 636 | 852 | 86 | 937 |
+| hinten | 958 | 852 | 86 | 937 |
+
+Alle Angaben in Pixeln, ab null von oben links gezählt, beide Randzeilen eingeschlossen. Gemessen an den gespeicherten Einzelbildern mit Blauwert unter 220 zur Abgrenzung vom weißen Hintergrund.
+
+Die Front basiert auf vorlagen/2_burger_gigant.webp. Für Profil und Rücken diente die erzeugte Front als Referenz. Im Profil schwingt der Arm nach hinten, damit die Schichten sichtbar bleiben. Der rückwärtige Tuchknoten ist aus der Vorlage abgeleitet. Einzelne Sesamkörner und Käsetropfen variieren zwischen den Ansichten. Die Nachbearbeitung beschränkte sich auf Zuschnitt, proportionale Skalierung, Platzierung auf Weiß und Montage.
+
+## Bildprompts
+
+### vorn
+
+Meshy orthographic model reference. Repose this exact Burgergigant 3D sculpt. Preserve its stylized faceted finish, colors, tiny head, massive shoulders, huge pale sesame bun belly, stubby legs, all original layers, red gingham scarf, red sleeves and chunky burger cuffs. Hip-width stance, arms angled down 40 degrees away from torso in A pose, open relaxed hands with three thick distinctly spread fingers and a separate thumb on each hand. Short stout thick golden flagpole and rigid thick red swallowtail flag plate. Keep original simple generic gold burger pictogram on flag and front buckle. No brand. Thick attached cheese and lettuce. Remove all floating food, crumbs, particles and effects. Pure white uniform background without floor or cast shadows. No text. Single full figure entirely in frame including fingertips and flag, white margins. Strict straight FRONT view at mid-body height, symmetrical, palms forward, no foreshortening. Keep glowing angry eyes.
+
+### links
+
+Meshy orthographic model reference. Repose this exact Burgergigant 3D sculpt. Preserve its stylized faceted finish, colors, tiny head, massive shoulders, huge pale sesame bun belly, stubby legs, all original layers, red gingham scarf, red sleeves and chunky burger cuffs. Hip-width stance, arms angled down 40 degrees away from torso in A pose, open relaxed hands with three thick distinctly spread fingers and a separate thumb on each hand. Short stout thick golden flagpole and rigid thick red swallowtail flag plate. Keep original simple generic gold burger pictogram on flag and front buckle. No brand. Thick attached cheese and lettuce. Remove all floating food, crumbs, particles and effects. Pure white uniform background without floor or cast shadows. No text. Single full figure entirely in frame including fingertips and flag, white margins. Rotate exactly 90 degrees for strict SIDE PROFILE facing LEFT, one eye, one foot visible, flag seen edge-on as narrow red strip behind thick pole. Swing visible arm backwards diagonally down and RIGHT behind back silhouette so entire belly and belt layers remain clearly visible, hand entirely outside torso. No far arm visible.
+
+### hinten
+
+Meshy orthographic model reference. Repose this exact Burgergigant 3D sculpt. Preserve its stylized faceted finish, colors, tiny head, massive shoulders, huge pale sesame bun belly, stubby legs, all original layers, red gingham scarf, red sleeves and chunky burger cuffs. Hip-width stance, arms angled down 40 degrees away from torso in A pose, open relaxed hands with three thick distinctly spread fingers and a separate thumb on each hand. Short stout thick golden flagpole and rigid thick red swallowtail flag plate. Keep original simple generic gold burger pictogram on flag and front buckle. No brand. Thick attached cheese and lettuce. Remove all floating food, crumbs, particles and effects. Pure white uniform background without floor or cast shadows. No text. Single full figure entirely in frame including fingertips and flag, white margins. Rotate reference exactly 180 degrees for strict REAR view, same framing and silhouette. Flag now points LEFT. Backs of hands. No eyes or buckle visible. Scarf tied in small neat knot behind neck.
+
+
+# Burger-Bengel für Meshy
+
+Alle Ansichten sind RGB-PNGs mit 1024 × 1024 px. Die Übersicht zeigt sie von vorn, im Linksprofil und von hinten mit jeweils 1024 px Breite. Die Vorlage zeigt nur die Figur von schräg vorn. Der Knoten hinten ist ergänzt. Im Profil ist der Arm nach hinten versetzt, damit die Schichten sichtbar bleiben.
+
+## Messwerte
+
+Gemessen am fertigen Bild inklusive Fahne, Ursprung links oben, Koordinaten ab 0 einschließlich beider Randpixel. Als Figur zählen Pixel mit mindestens einem RGB-Kanal unter 230. Proportional skaliert und auf Weiß gesetzt.
+
+| Ansicht | x-Bereich | Oberkante y | Fußlinie y | Höhe in px |
+|---|---|---|---|---|
+| vorn | 37–987 | 40 | 983 | 944 |
+| links | 253–937 | 40 | 983 | 944 |
+| hinten | 35–989 | 40 | 983 | 944 |
+
+## Bildprompts im eingebauten Bildwerkzeug
+
+### Vorn aus vorlagen/1_burger_bengel.webp
+
+Square single orthographic FRONT view for Meshy. Rotate this exact Burger-Bengel toy to directly face camera, symmetrical neutral A pose. Preserve original squat build, faceted warm 3D style, all layers, colors, angry yellow eyes, triangular red white gingham scarf pointing toward viewer right, stubby legs hip width. Arms angled out 40 degrees from vertical, both brown hands OPEN palms forward with three chunky clearly separated slightly spread fingers pointing down plus one thumb each. Keep bun cuffs. Shorten flagpole and make very thick with ball cap, solid thick red swallowtail plate flag extending right. Same minimal flat generic yellow hamburger pictogram on flag and buckle. Thick attached cheese and lettuce. Full silhouette with margins. Pure white seamless background, no floor or cast shadow, no floating bits or lights, no text.
+
+### Profil aus Frontansicht, erster Entwurf
+
+Square single orthographic strict SIDE PROFILE facing LEFT, rotated 90 degrees, one eye, one foot visible, flag exactly edge-on behind stout pole. Swing the near arm diagonally BACK toward image right so hand and cuff are behind the torso silhouette, keeping body layers clearly visible, open hand with separated fingers. Rotate this exact 3D toy for Meshy. Preserve proportions, squat body, layer order and thickness, same A pose arms 40 degrees from vertical, open hands three chunky spread fingers plus thumb each, identical colors, materials, short thick pole with ball cap, thick attached ingredients. Center full figure with margins, pure white background without shadows, no floor, no floating debris or lights, no text.
+
+### Profil aus erstem Entwurf, finale Korrektur
+
+Edit this exact left-facing profile render. Move the whole visible arm attachment to the very BACK edge of the shoulder (rightmost edge of the body in image), extending diagonally down RIGHT at 40 degrees from vertical, so the entire bun cuff and open hand are OUTSIDE the body outline to the right with white gap from waist. Reveal uninterrupted thick green lettuce and dripping cheese layers all the way to the back. Keep three separated fingers plus one thumb. Keep identical head, torso, boot, flag edge, scale, white background without any shadow or text.
+
+### Rücken aus Frontansicht
+
+Square single orthographic BACK view, rotated exactly 180 degrees, no eyes or buckle, plain brown belt from behind, gingham scarf tied in a small neat knot at back, flag extending to viewer LEFT with same yellow burger icon, backs of hands visible. Rotate this exact 3D toy for Meshy. Preserve proportions, squat body, layer order and thickness, same A pose arms 40 degrees from vertical, open hands three chunky spread fingers plus thumb each, identical colors, materials, short thick pole with ball cap, thick attached ingredients. Center full figure with margins, pure white background without shadows, no floor, no floating debris or lights, no text.

@@ -8,10 +8,15 @@ for f in os.listdir(H+'/bosse'):
     if f.startswith('wueste'): continue
     im=Image.open(f'{H}/bosse/{f}').convert('RGB'); im.thumbnail((760,760)); im.save(f'{H}/seite/{f}',quality=82)
 # Fertige Bilder aus ChatGPT: Planet -> [(Datei, Ziel, Unterschrift, größte Kante)]
-BILDER={'burger':[('burger_entwurf/burger_planet.png','burger_feld.webp','Schlachtfeld mit Brücke, Fassung 2',1688),('burger_entwurf/icon_burger_planet.png','burger_symbol.webp','Planetensymbol',400),('burger_entwurf/fassung_1/burger_planet.png','burger_feld_1.webp','Zum Vergleich: Fassung 1',1000)]
- +[(f'burger_entwurf/{d}_AB.png',f'burger_{d}.webp',u,1200) for d,u in (('frittling','Frittling'),('zwiebelflatterer','Zwiebelflatterer'),('kaeseklotz','Käseklotz'),('platztomate','Platztomate'),('wuerstchenrenner','Würstchenrenner'),('pfannenpanzer','Pfannenpanzer'),('limoblaeser','Limobläser (Feature-Monster)'))]
- +[('burger_entwurf/vorschau_spielgroesse.png','burger_vorschau.webp','Alle Monster in Spielgröße auf dem Schlachtfeld, links A und rechts B',1580)]}
-for L in BILDER.values():
+_b='burger_entwurf/'
+BILDER={'burger':{'Neu zum Prüfen':[(_b+'zwiebelflatterer_AB.png','burger_zwiebel2.webp','Zwiebelflatterer, neu: links A, rechts B',1200),
+  (_b+'vorschau_mauer_burger.png','burger_mauer_feld.webp','Mauer auf dem Schlachtfeld, mit drei Monstern dahinter',1688),(_b+'mauer_burger.png','burger_mauer.webp','Mauer einzeln',780),
+  (_b+'ansichten/burger_bengel_uebersicht.png','burger_bengel_3.webp','Burger-Bengel: vorn, Seite, hinten für den 3D-Bau',1800),(_b+'ansichten/burger_gigant_uebersicht.png','burger_gigant_3.webp','Burgergigant: vorn, Seite, hinten für den 3D-Bau',1800),
+  (_b+'ketchup_uebersicht.png','burger_ketchup.webp','Ketchup-Rutsche: Pfütze, Flasche, Spritzer',1200),(_b+'vorschau_highlight_burger.png','burger_ketchup_feld.webp','Ketchup in Spielgröße auf der Bahn',844)],
+ 'In Überarbeitung':[(_b+'limoblaeser_AB.png','burger_limoblaeser.webp','Limobläser: Variante A, die orangen Kugeln kommen weg',1200)],
+ 'Abgesegnet':[(_b+'burger_planet.png','burger_feld.webp','Schlachtfeld mit Brücke, Fassung 2',1688),(_b+'icon_burger_planet.png','burger_symbol.webp','Planetensymbol',400)]
+  +[(_b+f'gewaehlt/{d}_A.png',f'burger_{d}_A.webp',u+', Variante A',900) for d,u in (('frittling','Frittling'),('kaeseklotz','Käseklotz'),('platztomate','Platztomate'),('wuerstchenrenner','Würstchenrenner'),('pfannenpanzer','Pfannenpanzer'))]}}
+for L in [l for g in BILDER.values() for l in g.values()]:
     for q,z,_,k in L:
         if not os.path.exists(H+'/'+q): continue
         im=Image.open(H+'/'+q); im=im.convert('RGBA' if im.mode=='RGBA' else 'RGB'); im.thumbnail((k,k)); im.save(f'{H}/seite/{z}',quality=86)
@@ -239,5 +244,5 @@ for k,p in enumerate(PL):
 open(H+'/ENTWURF.md','w').write(e)
 t=open(H+'/vorlage.html').read()
 j=lambda x:json.dumps(x,ensure_ascii=False).replace('</','<\\/')
-for p in PL: p['bilder']=[(z,u) for q,z,u,_ in BILDER.get(p['id'],[]) if os.path.exists(H+'/'+q)]
+for p in PL: p['bilder']=[[g,[(z,u) for q,z,u,_ in l if os.path.exists(H+'/'+q)]] for g,l in BILDER.get(p['id'],{}).items()]
 open(H+'/seite/index.html','w').write(t.replace('/*PL*/',j(PL)).replace('/*PR*/',j(REST)))

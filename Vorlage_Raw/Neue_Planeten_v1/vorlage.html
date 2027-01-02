@@ -49,7 +49,7 @@ li{margin-bottom:8px;max-width:66ch}ul{margin:0;padding-left:20px}
 <p>Planet, Farben, Monster und Fähigkeiten richten sich nach deinen Bildern. Der kleine Boss kommt im fünften, der große im zehnten Level jedes Planeten.</p>
 <nav class="nav" id="nav"></nav>
 <p><b>Du prüfst jeden Schritt:</b> Entwurf, Bild, 3D-Modell und Animation siehst du zuerst. Erst nach deinem OK geht es weiter, und auch Meshy-Credits gibst du vorher frei.</p>
-<p><b>Zuerst kommt der Burgerplanet</b> komplett durch alle Schritte, danach die anderen vier. Schlachtfeld, Planetensymbol und alle sieben Monster sind da und warten auf deine Prüfung. Gezeigt werden nur deine Bilder und echte Bilder von ChatGPT.</p>
+<p><b>Zuerst kommt der Burgerplanet</b> komplett durch alle Schritte, danach die anderen vier. Schlachtfeld, Planetensymbol und fünf Monster sind abgesegnet. Neu zum Prüfen sind die Zwiebel, die Mauer, die Boss-Ansichten und die Ketchup-Rutsche. Gezeigt werden nur deine Bilder und echte Bilder von ChatGPT.</p>
 </div></header>
 <main id="main"></main>
 <section class="end" id="offen"><div class="in">
@@ -73,7 +73,7 @@ document.getElementById('nav').innerHTML=PL.map(q=>`<a href="#${q.id}"><img src=
 const life=x=>x==='Normal'?'':` · ${x}`;
 document.getElementById('main').innerHTML=PL.map((q,k)=>{
 const intro=`<div class="b"><p class="nr">Planet ${q.nr} · Level ${q.lv}</p><h2>${q.n}</h2><div class="sw" aria-hidden="true">${q.sw.map(x=>`<i style="background:${x}"></i>`).join('')}</div><p>${q.stim}</p><p>${q.feld}</p><p><b>${q.eig[0]}</b> (Vorschlag)<b>:</b> ${q.eig[1]}</p></div>`;
-return `<section class="m ${q.id}" id="${q.id}"><div class="in">${intro}${q.bilder.length?`<div class="b"><h3>Neue Bilder zum Prüfen</h3><div class="gal">${q.bilder.slice(0,3).map(bild).join('')}</div></div><div class="b"><h3>Monster zur Auswahl</h3><p>Links ist immer A, rechts B.</p><div class="gal zwei">${q.bilder.slice(3).map(bild).join('')}</div></div>`:''}
+return `<section class="m ${q.id}" id="${q.id}"><div class="in">${intro}${q.bilder.map(([g,l])=>`<div class="b"><h3>${g}</h3><div class="gal zwei">${l.map(bild).join('')}</div></div>`).join('')}
 <div class="worlds">${q.w.map(([n,lv,ms,b],j)=>`<div class="w"><h3>Welt ${35+2*k+j}: ${n}</h3>${b?`<div class="boss">${b.img?`<img src="${b.img}.webp" alt="Boss ${b.n}" loading="lazy">`:'<p class="leer">Mein Vorschlag, noch ohne Bild</p>'}<h4${b.img?'':' style="margin-top:14px"'}>${j?'Großer':'Kleiner'} Boss: ${b.n}</h4><p><b>${b.a[0]}:</b> ${b.a[1]}</p><p><b>Wut – ${b.b[0]}:</b> ${b.b[1]}</p></div>`:''}<div class="mon">${ms.map(a=>`<div><p><b>${a[0]}</b><em>${a[1]} · ${a[2]} · ${a[3]}${life(a[4])}</em>${a[5]}</p></div>`).join('')}</div></div>`).join('')}</div>
 <div class="b"><h3>Feature-Monster</h3><div class="fe"><p><b>${q.fe[0]}</b><em>${q.fe[1]}</em>${q.fe[2]}</p></div></div>
 <div class="b"><h3>Warum es sich neu anfühlt</h3><p class="why">${q.why}</p></div>
