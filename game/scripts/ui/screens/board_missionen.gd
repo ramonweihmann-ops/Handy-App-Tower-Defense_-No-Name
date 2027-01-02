@@ -323,7 +323,7 @@ func draw_rows(ci: CanvasItem) -> void:
 		elif int(r["prog"]) > 0:
 			var w := maxf(10.0, TEXT_W * float(r["prog"]) / float(r["goal"]))
 			draw_piece(ci, tex("fill_2"), info("fill_2"), Rect2(track.position, Vector2(w, 16)), 5.0)
-		label(ci, "%d/%d" % [int(r["prog"]), int(r["goal"])], track, "Nunito", 800, 11, "rgb(255, 255, 255)")
+		label(ci, "%d/%d" % [int(r["prog"]), int(r["goal"])], track, "Nunito", 800, 12, "rgb(255, 255, 255)")
 		# Knopf
 		if _row_btn.size() < 2:
 			continue
@@ -361,9 +361,9 @@ func draw_chests(ci: CanvasItem) -> void:
 		if k == 4:
 			draw_piece(ci, tex("chest_4"), info("chest_4"), r)
 			if claimable():
-				label(ci, "Öffnen!", Rect2(cx - 30, 244, 60, 15), "Nunito", 800, 11, "rgb(29, 122, 58)")
+				label(ci, "Öffnen!", Rect2(cx - 30, 244, 60, 15), "Nunito", 800, 12, "rgb(29, 122, 58)")
 			else:
-				label(ci, "100", Rect2(cx - 30, 244, 60, 15), "Nunito", 800, 11, C_LIGHT)
+				label(ci, "100", Rect2(cx - 30, 244, 60, 15), "Nunito", 800, 12, C_LIGHT)
 			continue
 		var reached := p >= int(CHEST_PTS[k])
 		var tid := "chest" if reached else "chest_2"
@@ -425,7 +425,7 @@ func draw_popup(ci: CanvasItem) -> void:
 		var name: String = ITEM_NAMES.get(type, MetaData.REWARD_NAMES.get(type, type))
 		if type == "stars" and int(it["amount"]) > 1:
 			name = "Talentsterne"
-		label(ci, name, Rect2(r.position.x, 360, w, 14), "Nunito", 700, 10, "rgb(207, 200, 240)")
+		label(ci, name, Rect2(r.position.x, 360, w, 14), "Nunito", 700, 12, "rgb(207, 200, 240)")
 
 
 ## Missionszeilen und Truhen-Leiste; Antippen der Zeilen-Knöpfe

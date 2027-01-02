@@ -174,11 +174,11 @@ func _cell(ci: CanvasItem, p: int, t: int, r: Rect2) -> void:
 	var low := Rect2(r.position.x + 24, r.position.y + 85, 64, 16)
 	match state:
 		"done":
-			label(ci, "geöffnet", low, 11, "rgb(157, 240, 142)", "center", "Nunito", 800)
+			label(ci, "geöffnet", low, 12, "rgb(157, 240, 142)", "center", "Nunito", 800)
 			_tick(ci, r.position + Vector2(r.size.x - 5, 5))
 		"open":
 			box(ci, low, 8, Color("#ffc933"))
-			label(ci, "spielen", low, 11, "rgb(59, 32, 0)", "center", "Nunito", 800)
+			label(ci, "spielen", low, 12, "rgb(59, 32, 0)", "center", "Nunito", 800)
 		_:
 			label(ci, "gesperrt", low, 11, DIM, "center", "Nunito", 800)
 			_lock(ci, r.position + Vector2(r.size.x - 6, 4), 1.0)
@@ -235,7 +235,7 @@ func _window(ci: CanvasItem, p: int, t: int) -> void:
 		var c := Rect2(32 + i * 110.0, y + 60, 105, 52)
 		box(ci, c, 11, Color("#1a1149"))
 		label(ci, facts[i][0], Rect2(c.position + Vector2(4, 6), Vector2(97, 22)), 16)
-		label(ci, facts[i][1], Rect2(c.position + Vector2(4, 28), Vector2(97, 17)), 11.5, "rgb(207, 200, 240)", "center", "Nunito", 700)
+		label(ci, facts[i][1], Rect2(c.position + Vector2(4, 28), Vector2(97, 17)), 12, "rgb(207, 200, 240)", "center", "Nunito", 700)
 	y += 122.0
 	if done:
 		para(ci, "Diese Kiste ist schon geöffnet. Ein weiterer Sieg bringt Gold.", Rect2(40, y, 310, 40), 14, "rgb(207, 200, 240)", "center")

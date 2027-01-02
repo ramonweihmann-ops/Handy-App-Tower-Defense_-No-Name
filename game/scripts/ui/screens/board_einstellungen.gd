@@ -1,7 +1,7 @@
 class_name SettingsBoard
 extends ComicWindow
 ## Fenster „Einstellungen“ nach dem freigegebenen Mockup „Einstellungen“ (Export ui_mock/einstellungen): Musik, Kampftöne,
-## Menütöne und Alle Töne (Schalter, Kampf- und Menütöne seit 13.12.2026), Darstellung Hoch/Sparsam, Kampfeffekte Neu/Bisher, Testkonto (zwei getrennte Spielstände), Spielstand
+## Menütöne und Alle Töne (Schalter, Kampf- und Menütöne seit 13.12.2026), Darstellung Hoch/Sparsam, Kampfeffekte Alle/Weniger, Testkonto (zwei getrennte Spielstände), Spielstand
 ## zurücksetzen, nach Updates suchen, Version. Die Schalter kommen aus zwei Export-Zuständen: „main“ (alles an bzw. die
 ## erste Wahl) und „aus“ (alles aus bzw. die zweite Wahl). „Datenschutz“ kommt erst mit dem Online-Modus.
 ## Der Abschnitt „Testphase“ (Testkonto) ist ein Testwerkzeug: ohne Save.dev_tools fehlt er, das Fenster ist entsprechend
@@ -135,6 +135,12 @@ func secret_tap() -> void:
 
 
 func bind() -> void:
+	# Kampfeffekte: „Alle“ oder „Weniger“ statt „Neu“ und „Bisher“, damit klar ist, was der Schalter tut (02.01.2027)
+	for pair in [["Neu", "Alle", 39.0], ["Bisher", "Weniger", 53.0]]:
+		var i := int(text_info(pair[0])["i"])
+		for k in [i, ALT_TEXT + i]:   # auch die Beschriftung im anderen Schalterzustand (look_like)
+			set_text(k, pair[1])
+			fit_text(k, pair[2])
 	_look("sndFlip", bool(Save.data.get("sound", true)))
 	_look("musFlip", bool(Save.data.get("music", true)))
 	_look("kmpFlip", Sfx.battle_sound_on())
@@ -180,7 +186,7 @@ func handle(b: Dictionary) -> bool:
 				Save.save_game()
 				menu.quality_changed.emit()
 		"fxA", "fxB":
-			# Kampfeffekte: Bildfolgen (Standard, „Neu“) oder die bisherigen einfachen Effekte
+			# Kampfeffekte: Bildfolgen (Standard, „Alle“) oder die bisherigen einfachen Effekte
 			Save.data["fx_stil"] = "bilder" if str(b["on"]) == "fxA" else "bisher"
 			Save.data.erase("fx_bilder")
 			Save.save_game()

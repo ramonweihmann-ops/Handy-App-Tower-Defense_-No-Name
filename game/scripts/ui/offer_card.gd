@@ -389,7 +389,7 @@ class Top:
 		OfferPaint.box(self, k, r, 18, Color("#2c2070"))
 		OfferPaint.border(self, k, r, 18, Color("#6f5fc4"), 2.0)
 		OfferPaint.text(self, k, L.upper(L.t(str(card._o["name"]))), 88, 27, 15, Color("#cfc4ff"), 0, 160, "Fredoka", 700, [])
-		OfferPaint.text(self, k, L.t("öffnet sich mit Level %d") % int(card._o["level"]), 88, 48, 11, Color("#cfc4ff"), 0, 160, "Nunito", 800, [])
+		OfferPaint.text(self, k, L.t("öffnet sich mit Level %d") % int(card._o["level"]), 88, 48, 12, Color("#cfc4ff"), 0, 160, "Nunito", 800, [])
 
 
 ## Bewegte Teile: schwebende Symbole, Preis-Knopf, Funkeln

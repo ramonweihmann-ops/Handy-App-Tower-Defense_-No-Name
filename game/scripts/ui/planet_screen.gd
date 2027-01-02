@@ -152,7 +152,7 @@ func _draw_layer(ci: CanvasItem) -> void:
 			continue
 		var r: Rect2 = _live[id]
 		MockPaint.rrect(ci, Rect2(r.position * s, r.size * s), 8 * s, _dark)
-		MockPaint.text(self, ci, L.t("WELT %d") % (w0 + k + 1), r, "Nunito", 800, 10, "rgb(255, 255, 255)")
+		MockPaint.text(self, ci, L.t("WELT %d") % (w0 + k + 1), r, "Nunito", 800, 12, "rgb(255, 255, 255)")
 	if not _live.has("row"):
 		return
 	var c := _row_center()

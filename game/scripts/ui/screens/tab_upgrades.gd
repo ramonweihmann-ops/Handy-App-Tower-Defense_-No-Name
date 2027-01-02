@@ -1040,7 +1040,7 @@ class BoosterPanel:
 			_box(Rect2(c.position, c.size), Color(0, 0, 0, 0), 14, Color(0, 0, 0, 0), 0, Color("#ffd56a"), 1.5)
 			var chip := Rect2(c.position + Vector2(6, 30), Vector2(_text_w("IM KAMPF", 9.0) + 12, 14))
 			_box(chip, Color("#2f8a3a"), 8, Color(0, 0, 0, 0), 0, Color("#b6ffcf"), 1.5)
-			_text("IM KAMPF", chip.get_center().x, chip.get_center().y, "Nunito", 800, 9.0, Color.WHITE)
+			_text("IM KAMPF", chip.get_center().x, chip.get_center().y, "Nunito", 800, 10.0, Color.WHITE)
 		if not open:
 			# gesperrt: Symbol abgedunkelt, Knopf mit Schloss und „Ab Level N“
 			_box(Rect2(c.position + Vector2(40, 22), Vector2(88, 66)), Color(0.17, 0.13, 0.31, 0.6), 12)

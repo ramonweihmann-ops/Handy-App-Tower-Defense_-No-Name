@@ -313,6 +313,18 @@ func _tight_room(t: Dictionary) -> float:
 	return float(TRANSLATED_ROOM.get(src, 0.0))
 
 
+## Kleine Schriften der Mockups anheben, damit sie auf dem Handy gut lesbar sind (Tester-Rückmeldung, freigegeben
+## 02.01.2027). Felder und Bilder bleiben gleich groß. Ganz kleine Zeilen stehen in engen Kästchen und wachsen nur auf
+## 10, gesperrte Überschriften auf 11, alles andere auf 12 Mockup-Punkte. Selbst gezeichnete Texte (MockPaint.text)
+## nennen ihre Größe selbst, denn viele werden dort an ihren Platz angepasst.
+static func readable(size: float, letter_spacing := 0.0) -> float:
+	if size >= 12.0:
+		return size
+	if size < 9.5:
+		return maxf(size, 10.0)
+	return maxf(size, 11.0) if letter_spacing > 0.0 and size < 11.0 else 12.0
+
+
 ## Einen Mockup-Text zeichnen; origin = Bildschirmpunkt, der Mockup-Punkt (0,0) entspricht
 func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 	var i := int(t["i"])
@@ -349,7 +361,10 @@ func draw_text(ci: CanvasItem, t: Dictionary, origin: Vector2) -> void:
 			lines = [{"rect": [x0, (r0[1] + r1[1]) * 0.5, x1 - x0, r0[3]], "text": " ".join(parts)}]
 		else:
 			lines = [{"rect": lines[0]["rect"], "text": " ".join(parts)}]
-	var fs := maxi(1, roundi(float(t["size"]) * s))
+	var pt := float(t["size"])
+	if int(t.get("i", -1)) >= 0:
+		pt = readable(pt, float(t.get("ls", 0.0)))
+	var fs := maxi(1, roundi(pt * s))
 	var font := MockFonts.font(str(t["family"]), int(t["weight"]), roundi(float(t.get("ls", 0.0)) * s))
 	var col: Color = _colors.get(i, MockFonts.color(str(t["color"])))
 	col.a *= float(t.get("opacity", 1.0))

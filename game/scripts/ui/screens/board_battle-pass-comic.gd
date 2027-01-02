@@ -262,7 +262,7 @@ class Head:
 			MockPaint.rrect(self, Rect2((fr.position + Vector2(6, 1.5)) * s, Vector2(maxf(0.0, fr.size.x - 12), 2) * s), 1 * s, Color(1, 1, 1, 0.5))
 		var txt := L.t("Stufe %d · %d/%d") % [Save.pass_level(), Save.pass_progress(), MetaData.PASS_POINTS_PER_LEVEL]
 		var cx: float = r.position.x + maxf(r.size.x * prog, 110.0) * 0.5
-		bd.text_at(self, txt, Vector2(cx, r.get_center().y), "Fredoka", 700, 11.5, Color("#4a2000") if prog > 0.3 else Color.WHITE)
+		bd.text_at(self, txt, Vector2(cx, r.get_center().y), "Fredoka", 700, 12, Color("#4a2000") if prog > 0.3 else Color.WHITE)
 		var m := Save.missions()
 		var ids: Array = m["ids"]
 		for k in mini(3, ids.size()):

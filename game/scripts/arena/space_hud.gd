@@ -98,7 +98,7 @@ func paint(ci: CanvasItem) -> void:
 	var w := maxf(50.0, MockPaint.text_width(txt, "Fredoka", 700, 15) + 24.0)
 	box(ci, Rect2(376 - w, 69, w, 44), 12, DARK)
 	label(ci, txt, Rect2(376 - w, 71, w, 22), 15)
-	label(ci, "besiegt", Rect2(376 - w, 91, w, 16), 11, "rgb(203, 194, 240)", "center", "Nunito", 700)
+	label(ci, "besiegt", Rect2(376 - w, 91, w, 16), 12, "rgb(203, 194, 240)", "center", "Nunito", 700)
 	# Boss
 	if sim.boss:
 		label(ci, sim.boss_name(), Rect2(14, 126, 362, 20), 15, TEXT, "center", "Fredoka", 700, "0px 2px 0px #1a1238")

@@ -12,6 +12,24 @@ So wird er geführt:
 
 ## Noch nicht veröffentlicht (seit 1.0.8 / 0.10.74)
 
+### Kampf
+- 02.01.2027 – Neuer Kopfbereich (Fassung A, freigegeben): Pause links, Level und Wellenbalken in der Mitte, ein großer
+  Tempo-Knopf mit der Beschriftung „Tempo“ rechts, das Gold darunter. Nichts überlappt mehr das Kartensymbol.
+- 02.01.2027 – Das gewählte Tempo gilt auch im nächsten Kampf (×3 nur, solange man es hat; nicht im Mehrspieler und nicht in
+  der Weltraumschlacht).
+- 02.01.2027 – Schadenszahlen: Treffer auf dasselbe Monster zählen in einer Zahl hoch, statt sich zu stapeln. Ein Volltreffer
+  lässt die Zahl golden aufleuchten. Nur die Anzeige ist neu, der Schaden bleibt gleich.
+
+### Menüs
+- 02.01.2027 – Kleine Schriften angehoben: aus 10 bis 11,5 Punkt werden meist 12, in engen Feldern 11 oder 10. Felder und
+  Bilder bleiben gleich groß.
+- 02.01.2027 – Einstellungen: Der Schalter „Kampfeffekte“ heißt jetzt „Alle | Weniger“ statt „Neu | Bisher“. „Weniger Effekte“
+  passt nicht auf den schmalen Knopf.
+
+### Behoben
+- 02.01.2027 – Rundgang im Hauptmenü, Station „Angebote“: Der Rahmen umfasst jetzt die ganzen Kacheln (seit den neuen
+  Kacheln vom 29.12. schnitt er sie an), und der Text nennt den Preis statt einer Laufzeit, die dort nicht mehr steht.
+
 ### Eingebaut, aber für Spieler noch unsichtbar
 - 28.12.2026 – Monats-Event „Zeitlauf“: startet erst mit dem finalen Release bei Google.
 - 28.12.2026 – Sieben weitere Sprachen (Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch,
@@ -22,6 +40,9 @@ So wird er geführt:
 
 | Datum | Was getestet | Ergebnis |
 |---|---|---|
+| 02.01.2027 | Entwurf „Die ersten zwei Kämpfe führen durch alles“ als Bilder in einer Testkopie (Superfähigkeit, Luftschlag, Volta und Kalle als Verstärkung, Symbiose Frostblitz) | Auf der Seite gezeigt, wartet auf Freigabe. Fund: Dusty Jo, Iska und Brocken haben untereinander keine Symbiose, in den ersten zwei Kämpfen ist sie bisher nicht möglich |
+| 02.01.2027 | Volle Testreihe (29 Abschnitte) mit neuem Kopfbereich, zusammengefassten Schadenszahlen und größeren Schriften | Alle 29 Abschnitte grün, keine Skriptfehler. Neu dabei: automatische Prüfung für Kopfbereich, Schadenszahlen und gemerktes Tempo |
+| 02.01.2027 | Labor: Textmessung in allen neun Sprachen auf 14 Bildschirmen (rund 7.700 Texte), Kampfbilder in Deutsch, Französisch, Spanisch, Portugiesisch, Polnisch und Türkisch | Kein Text läuft aus dem Bild, keine neue Überlappung durch die größere Schrift. Der längste Titel im Kopfbereich passt. Auf den Heldenkarten war „Gagner le niveau 1“ knapp am Rand und hat jetzt mehr Abstand |
 | 02.01.2027 | Labor: Vorschläge zur Tester-Rückmeldung als echte Spielbilder in einer Testkopie (kostenloses Auffüllen, neuer Kopfbereich im Kampf in zwei Fassungen, zusammengefasste Schadenszahlen, drei Karten-Hinweise, größere Schriften) | Kopfbereich ohne Überlappung, längster Titel aller neun Sprachen passt. Schriften: rund 800 deutsche Texte auf 18 Bildschirmen gemessen, keine neue Überlappung, nichts läuft aus dem Bild. Kleinste Texte heute: „TEMPO“ im Kampf und Kartenzahlen im Beute-Fenster mit 8 Punkt. Im Spiel nichts geändert, wartet auf Freigabe |
 | 01.01.2027 | Tester-Rückmeldung (12 Punkte und ein Hinweis) am Spielstand 1.0.8 geprüft: Prüfbilder, Regeln und Schriftgrößen | 4 Punkte stimmen (Spielgrenzen, kleine Schrift, viele Währungen, unruhige Effekte), 3 teilweise (Laden, Upgrades, Karten-Tutorial), 1 gibt es schon (Tempo ×2), 4 Lob. Fund: Der Knopf „Testphase: kostenlos auffüllen“ für Energie und Kampfzellen ist in der Google-Ausgabe versteckt; Schadenszahlen stapeln sich bei Strahlwaffen. Ladezeit auf dem Handy nicht gemessen. Im Spiel nichts geändert, Updatekatalog mit 9 Punkten vorgelegt |
 | 30.12.2026 | Balance-Labor s2: Level 136, 137, 139 und 140 genauer, 800 Kämpfe auf GitHub (213 davon zusätzlich im Container gerechnet, alle mit gleichem Ausgang), mit s1 und q1 zusammengezählt | Nichtzahler / Bezahler. Heute: 136 49 / 62 %, 137 30 / 62 %, 139 55 / 61 %, 140 65 / 61 % (±11 bis 15). Kraftfeld +14 %: 136 (0,26) 53 / 83 %, 137 (0,28) 60 / 72 %, 139 (0,287) 60 / 72 %, 140 (0,307) 60 / 88 %. Kraftfeld +25 %: 137 (0,307) 48 / 80 %, 139 (0,315) 62 / 80 %, 140 (0,336) 80 / 90 %. Highpayer nicht gemessen. Im Spiel nichts geändert, Vorschlag: 136 auf 0,26, 137 auf 0,307, 139 auf 0,315, 140 auf 0,307 |

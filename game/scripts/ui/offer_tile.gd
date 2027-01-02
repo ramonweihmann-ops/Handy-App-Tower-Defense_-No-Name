@@ -5,7 +5,7 @@ extends Control
 
 const BIG := Vector2(92, 108)
 const SMALL := Vector2(56, 50)
-const GAP := 74.0        # Abstand der kleinen Kacheln
+const GAP := 79.0        # Abstand der kleinen Kacheln
 ## Funkelnde Sterne: Stelle auf der Kachel (Anteil), Verzögerung, Größe
 const STARS := [[0.03, 0.72, 0.0, 13.0], [0.97, 0.88, 0.6, 13.0], [0.66, 0.01, 1.2, 16.0], [0.30, 0.99, 1.7, 13.0], [1.0, 0.30, 2.1, 10.0]]
 
@@ -141,7 +141,7 @@ class Top:
 				p.text(self, k, "−" + L.percent(str(Offers.SALE_PERCENT)), c.x, c.y, 14, OfferPaint.BROWN, 0, 40, "Fredoka", 700, [])
 			var line := tile.price_line()
 			var gem := tile.id == "held"
-			var w := p.text(self, k, line, 46.0 + (7.0 if gem else 0.0), 119, 11.5, OfferPaint.CREAM, 0, 108, "Nunito", 800, [[1.0, Color(0, 0, 0, 0.6)]])
+			var w := p.text(self, k, line, 46.0 + (7.0 if gem else 0.0), 119, 12, OfferPaint.CREAM, 0, 108, "Nunito", 800, [[1.0, Color(0, 0, 0, 0.6)]])
 			if gem:
 				p.image(self, k, p.icon("gems"), 46.0 - w * 0.5 - 1.0, 113, 12)
 			return
@@ -161,12 +161,12 @@ class Top:
 			p.image(self, k, p.icon(ex[1]), 43, 26, 19)
 		var tag := L.t(str(o.get("tag", "")))
 		if tag != "":
-			var tw := minf(p.width(tag, 10, "Nunito", 800), 50.0)
-			var r := Rect2(-8, -11, tw + 13.0, 16)
-			p.box(self, k, r, 8, Color.WHITE)
-			p.box(self, k, r.grow(-1.5), 6.5, Color("#ef2f45"))
-			p.text(self, k, tag, r.get_center().x, r.get_center().y, 10, Color.WHITE, 0, tw, "Nunito", 800, [])
-		p.text(self, k, tile.price_line(), 28, 58, 11, OfferPaint.CREAM, 0, 74, "Nunito", 800, [[1.0, Color(0, 0, 0, 0.6)]])
+			var tw := minf(p.width(tag, 12, "Nunito", 800), 50.0)
+			var r := Rect2(-8, -12, tw + 13.0, 18)
+			p.box(self, k, r, 9, Color.WHITE)
+			p.box(self, k, r.grow(-1.5), 7.5, Color("#ef2f45"))
+			p.text(self, k, tag, r.get_center().x, r.get_center().y, 12, Color.WHITE, 0, tw, "Nunito", 800, [])
+		p.text(self, k, tile.price_line(), 28, 58, 12, OfferPaint.CREAM, 0, 74, "Nunito", 800, [[1.0, Color(0, 0, 0, 0.6)]])
 
 
 class Live:

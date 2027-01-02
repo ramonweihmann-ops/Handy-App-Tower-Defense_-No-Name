@@ -1,4 +1,4 @@
-# Nächstes Update: Texte (Stand 29.12.2026)
+# Nächstes Update: Texte (Stand 02.01.2027)
 
 Der dauerhafte Changelog mit allem steht in `docs/CHANGELOG.md`; hier stehen nur die kurzen Texte.
 
@@ -7,7 +7,9 @@ sammelt sich das Nächste.
 
 ## Fertig und noch nicht veröffentlicht
 
-Noch nichts.
+- Aufgeräumter Kopfbereich im Kampf mit großem Tempo-Knopf. Dein Tempo bleibt für den nächsten Kampf gemerkt.
+- Schadenszahlen zählen jetzt je Monster zusammen, statt sich zu stapeln.
+- Viele kleine Texte sind größer und besser lesbar.
 
 ## Nicht erwähnt
 

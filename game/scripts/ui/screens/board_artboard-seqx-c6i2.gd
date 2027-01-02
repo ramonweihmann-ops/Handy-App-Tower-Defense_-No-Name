@@ -372,11 +372,11 @@ func _draw_card_level(ci: CanvasItem, b: MockButton, origin: Vector2) -> void:
 	var a := str(lvl)
 	var c := "/%d" % mx
 	var wa := MockPaint.text_width(a, "Fredoka", 700, 12)
-	var wc := MockPaint.text_width(c, "Fredoka", 700, 9.5)
+	var wc := MockPaint.text_width(c, "Fredoka", 700, 11)
 	var x := tab.get_center().x - (wa + wc) * 0.5
 	MockPaint.text(self, ci, a, Rect2(x, tab.position.y, wa, tab.size.y), "Fredoka", 700, 12,
 		GOLD_TEXT if lvl >= mx else "rgb(255, 255, 255)", "rgba(20, 10, 60, 0.55) 0px 1.5px 0px", 0.0, origin)
-	MockPaint.text(self, ci, c, Rect2(x + wa, tab.position.y + 1.2, wc, tab.size.y), "Fredoka", 700, 9.5,
+	MockPaint.text(self, ci, c, Rect2(x + wa, tab.position.y + 1.2, wc, tab.size.y), "Fredoka", 700, 11,
 		"rgb(185, 179, 224)", "", 0.0, origin)
 	var pill := Rect2(x0 + 2, y0 + 91.5, 80, 21)
 	var ready := Save.can_level_skill(hero, kind)
@@ -773,7 +773,7 @@ func draw_skill(ci: CanvasItem, ov: MockView) -> void:
 	var parts: Array = ULT_TEXT[hero].slice(0, 3) if _skill == "supe" else Hero.skill_parts(fam, n, 1, now)
 	_draw_rich(ci, Rect2(51, 428, 288, 70), parts)
 	# Stärke wie die Werte unten auf dem Heldenbildschirm
-	MockPaint.text(self, ci, "STÄRKE", Rect2(0, 499, W, 13), "Fredoka", 700, 11, "rgb(104, 207, 185)", "", 0.5)
+	MockPaint.text(self, ci, "STÄRKE", Rect2(0, 499, W, 13), "Fredoka", 700, 12, "rgb(104, 207, 185)", "", 0.5)
 	var box := Rect2(115, 514, 160, 27)
 	MockPaint.rrect(ci, Rect2(box.position * s, box.size * s), 7 * s, Color(20 / 255.0, 16 / 255.0, 56 / 255.0))
 	var a := L.t("+%d %%") % roundi((now - 1.0) * 100.0)
@@ -790,7 +790,7 @@ func draw_skill(ci: CanvasItem, ov: MockView) -> void:
 		ci.draw_colored_polygon(PackedVector2Array([Vector2(x, cy - 5) * s, Vector2(x + 8, cy) * s, Vector2(x, cy + 5) * s]), Color("#3a7dff"))
 		MockPaint.text(self, ci, b, Rect2(x + 14.0, box.position.y, wb, box.size.y), "Fredoka", 700, 15, "rgb(125, 255, 138)")
 	var grow := "Mehr Schaden, länger aktiv" if _skill == "supe" else String(SKILL_GROW.get(fam, ["", ""])[n - 1])
-	MockPaint.text(self, ci, grow, Rect2(40, 545, W - 80, 15), "Fredoka", 600, 11, "rgb(185, 179, 224)")
+	MockPaint.text(self, ci, grow, Rect2(40, 545, W - 80, 15), "Fredoka", 600, 12, "rgb(185, 179, 224)")
 
 
 ## Knopf unten im Fenster: Kaufen (grün, Münze und Preis), gesperrt (grau, ab Heldenstufe) oder ausgebaut (gold)

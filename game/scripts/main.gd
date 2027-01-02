@@ -1946,9 +1946,12 @@ func _on_hero_picked(id: String) -> void:
 			mp_match = Save.mp_find(level, _mp_seed, id)
 		_mp_curve.clear()
 		_apply_speed(1)
+	else:
+		_use_last_tempo()
 	if _autotest:
 		tempo = clampi(_test_tempo, 1, 3) if _test_tempo > 0 else 1
 		_apply_speed(tempo)
+		hud.set_tempo(tempo)
 	battle.start()
 	plasma.active = true
 	if _test_boost:
@@ -2507,6 +2510,17 @@ func _toggle_tempo() -> void:
 		return
 	else:
 		tempo = tempo % (3 if Save.tempo3_active() else 2) + 1
+	_apply_speed(tempo)
+	hud.set_tempo(tempo)
+	if not mp:
+		Save.data["tempo"] = tempo
+		Save.save_game()
+
+
+## Kampfbeginn: Das zuletzt gewählte Tempo gilt weiter (Tester-Rückmeldung, freigegeben 02.01.2027). ×3 nur, solange
+## der Spieler es hat, sonst ×2. Im Mehrspieler läuft die Zeit für alle gleich.
+func _use_last_tempo() -> void:
+	tempo = clampi(int(Save.data.get("tempo", 1)), 1, 3 if Save.dev_tools or Save.tempo3_active() else 2)
 	_apply_speed(tempo)
 	hud.set_tempo(tempo)
 

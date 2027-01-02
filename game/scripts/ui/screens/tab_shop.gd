@@ -626,7 +626,7 @@ class BestPrice:
 		var k := size.x / 92.0
 		OfferPaint.box(self, k, Rect2(0, 0, 92, 24), 9, Color.WHITE)
 		OfferPaint.box(self, k, Rect2(2, 2, 88, 20), 7, Color("#ffd45a"), Color("#f0a01a"))
-		OfferPaint.text(self, k, L.t("BESTER PREIS"), 46, 12, 11, Color("#5a2000"), 0, 80, "Nunito", 800, [])
+		OfferPaint.text(self, k, L.t("BESTER PREIS"), 46, 12, 12, Color("#5a2000"), 0, 80, "Nunito", 800, [])
 
 
 ## Heldenkarte im Tagesangebot (wie im Mockup): Bild des Helden, unten „×5“; gekauft: blasser mit Haken

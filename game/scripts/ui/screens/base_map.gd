@@ -341,7 +341,7 @@ func _vignette(c: Vector2, sz: Vector2) -> void:
 ## Stufen-Schild „St. 2“ (oben links an p): Verlauf #6a5ad8 → #43349e, weißer Rand, Schatten 0 2px
 func _plaque(p: Vector2, txt: String, m: float) -> void:
 	txt = L.t(txt)
-	var fs := maxi(6, roundi(11 * m))
+	var fs := maxi(6, roundi(12 * m))
 	var w := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 14 * m + 3 * m
 	var h := 11 * 1.2 * m + 2 * m + 3 * m
 	var r := Rect2(p, Vector2(w, h))
@@ -384,15 +384,15 @@ func _build_button(c: Vector2, m: float) -> void:
 	draw_string(_font, Vector2(x + 19 * m, base), L.t("BAUEN"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#4a2000"))
 
 
-## Schloss mit Bedingung darunter (Mitte des Blocks c), Schrift 10 Punkte mit Schatten
+## Schloss mit Bedingung darunter (Mitte des Blocks c), Schrift 11 Punkte mit Schatten (12 wäre breiter als das Schild)
 func _lock(c: Vector2, txt: String, m: float) -> void:
 	txt = L.t(txt)
 	var f2 := MockFonts.font("Nunito", 800)
-	var fs := maxi(6, roundi(10 * m))
+	var fs := maxi(6, roundi(11 * m))
 	var top := c.y - 18 * m
 	if _lock_tex:
 		draw_texture_rect(_lock_tex, Rect2(Vector2(c.x - 11 * m, top - 1 * m), Vector2(22, 22) * m), false)
 	var tw := f2.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var base := top + 22 * m + 10 * m
+	var base := top + 22 * m + 11 * m
 	draw_string(f2, Vector2(c.x - tw * 0.5, base + 1 * m), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.BLACK)
 	draw_string(f2, Vector2(c.x - tw * 0.5, base), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#e8e2ff"))

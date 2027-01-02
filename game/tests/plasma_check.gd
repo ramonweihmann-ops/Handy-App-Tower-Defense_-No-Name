@@ -3,6 +3,8 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path game -- --plasmacheck
 ## Schildtext (+, −, MAX), MAX ohne Flackern, ohne Gegner kein Verbrauch, und die Abstände: Das Schild steht frei zwischen
 ## Magazinleisten und Kabel, das Kabel hält Abstand zum Ladering der Booster und zum Energiekern, auch beim Schwingen.
+## Dazu der Kopfbereich (freigegeben 02.01.2027): Teile überlappen sich nicht, Schadenszahlen zählen je Monster hoch, das
+## gewählte Tempo gilt im nächsten Kampf weiter (×3 nur, solange der Spieler es hat).
 ## Ausgabe „PLASMACHECK ok“ oder „PLASMACHECK FEHLER …“.
 
 const LEISTEN_UNTEN := 715.5                       # Unterkante der Magazinleisten der Helden
@@ -36,9 +38,45 @@ func _ready() -> void:
 	_check(oben - KABEL_HALB - schild.y >= 4.0, "Schild zu nah am Kabel: %.1f" % (oben - KABEL_HALB - schild.y))
 	for n in frei:
 		_check(frei[n] >= 2.0, "Kabel zu nah an %s: %.1f" % [n, frei[n]])
+	_kopf()
 	print("PLASMA Abstände: Leisten %.1f, Kabel %.1f, Ringe %s" % [schild.x - LEISTEN_UNTEN, oben - KABEL_HALB - schild.y, frei])
 	print("PLASMACHECK ", "FEHLER" if failed else "ok")
 	get_tree().quit(1 if failed else 0)
+
+
+func _kopf() -> void:
+	var teile := {"Pause": BattleHud.PAUSE_RECT, "Platte": BattleHud.HEAD_RECT, "Tempo": BattleHud.TEMPO_RECT,
+		"Gold": Rect2(250, BattleHud.GOLD_TOP, 130, 26)}
+	for a in teile:
+		for b in teile:
+			_check(a == b or not (teile[a] as Rect2).intersects(teile[b]), "Kopfbereich: %s liegt auf %s" % [a, b])
+	_check(BattleHud.HEAD_RECT.encloses(BattleHud.WAVE_BAR), "Wellenbalken ragt aus der Platte")
+	var main: Node = get_parent()
+	var hud: BattleHud = main.hud
+	# Schadenszahlen: dasselbe Monster zählt hoch, ein anderes bekommt eine eigene Zahl
+	hud._floaters.clear()
+	hud.add_floater(Vector3.ZERO, 100.0, false)
+	hud.add_floater(Vector3(0.2, 0, 0), 50.0, true)
+	hud.add_floater(Vector3(3, 0, 0), 7.0, false)
+	hud.add_floater(Vector3(3, 0, 0), 0.4, false)
+	_check(hud._floaters.size() == 2, "Schadenszahlen: %d statt 2" % hud._floaters.size())
+	_check(float(hud._floaters[0]["sum"]) == 150.0 and float(hud._floaters[0]["gold"]) > 0.0, "Schadenszahl zählt nicht hoch oder leuchtet nicht")
+	hud._floaters.clear()
+	# Tempo: bleibt für den nächsten Kampf gemerkt
+	var tools := Save.dev_tools
+	Save.dev_tools = false
+	for x in [[0, 1], [1, 1], [2, 2], [3, 2]]:
+		Save.data["tempo"] = x[0]
+		main._use_last_tempo()
+		_check(main.tempo == x[1] and hud._tempo == x[1], "Tempo %d gemerkt, im Kampf ×%d" % [x[0], main.tempo])
+	Save.dev_tools = true
+	Save.data["tempo"] = 3
+	main._use_last_tempo()
+	_check(main.tempo == 3, "×3 wird nicht gemerkt")
+	Save.dev_tools = tools
+	Save.data.erase("tempo")
+	main._use_last_tempo()
+	_check(main.tempo == 1, "ohne Wahl nicht ×1")
 
 
 func _check(ok: bool, msg: String) -> void:

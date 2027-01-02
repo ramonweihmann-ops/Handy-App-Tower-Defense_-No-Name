@@ -258,7 +258,7 @@ func _draw_heroes(ci: CanvasItem, front: bool) -> void:
 			var b := Color("#3fbf3a") if ready or maxed else Color("#3a8cff")
 			MockPaint.rrect_h(ci, _px(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y))), 6 * s, a, b)
 		MockPaint.border(ci, _px(bar), 6 * s, Color(1, 1, 1, 0.18), 1 * s)
-		MockPaint.text(self, ci, "MAX" if maxed else "%d/%d" % [have, need], bar, "Nunito", 800, 8.5, "rgb(255, 255, 255)")
+		MockPaint.text(self, ci, "MAX" if maxed else "%d/%d" % [have, need], bar, "Nunito", 800, 10, "rgb(255, 255, 255)")
 		var label := "Aufwertbar!" if ready else String(GameData.HEROES[id]["name"])
 		var lr := Rect2(col.position.x - 6, y + 21, col.size.x + 12, 14)
 		var size := 10.0
@@ -281,7 +281,7 @@ func _draw_doubled(ci: CanvasItem) -> void:
 	var l1 := "VERDOPPELT!"
 	var l2 := L.t("Gold und Heldenkarten ×2 · noch %d× heute") % Save.videos_left()
 	var w1 := MockPaint.text_width(l1, "Fredoka", 700, 19)
-	var w2 := MockPaint.text_width(l2, "Nunito", 800, 11)
+	var w2 := MockPaint.text_width(l2, "Nunito", 800, 12)
 	var x0 := r.get_center().x - (36.0 + maxf(w1, w2)) * 0.5
 	var c := Vector2(x0 + 13, r.get_center().y)
 	ci.draw_circle(c * s, 12 * s, Color("#3fbf3a"))
@@ -289,19 +289,19 @@ func _draw_doubled(ci: CanvasItem) -> void:
 	var tick := PackedVector2Array([(c + Vector2(-5.5, 0.5)) * s, (c + Vector2(-1.5, 4.5)) * s, (c + Vector2(5.5, -3.5)) * s])
 	ci.draw_polyline(tick, Color.WHITE, 3 * s, true)
 	MockPaint.text(self, ci, l1, Rect2(x0 + 36, 611.5, w1, 21), "Fredoka", 700, 19, "rgb(182, 255, 138)")
-	MockPaint.text(self, ci, l2, Rect2(x0 + 36, 632.5, w2, 12), "Nunito", 800, 11, "rgb(216, 255, 208)")
+	MockPaint.text(self, ci, l2, Rect2(x0 + 36, 632.5, w2, 12), "Nunito", 800, 12, "rgb(216, 255, 208)")
 	# „×2“-Marke oben rechts an der Gold-Kachel
-	var bw := MockPaint.text_width("×2", "Fredoka", 700, 11) + 13.0
+	var bw := MockPaint.text_width("×2", "Fredoka", 700, 12) + 13.0
 	var badge := Rect2(128.0 - bw, 318.5, bw, 18)
 	MockPaint.rrect(ci, _px(badge), 8 * s, Color("#7dff8a"))
 	MockPaint.border(ci, _px(badge), 8 * s, Color("#145a2e"), 1.5 * s)
-	MockPaint.text(self, ci, "×2", badge, "Fredoka", 700, 11, "rgb(15, 61, 18)")
+	MockPaint.text(self, ci, "×2", badge, "Fredoka", 700, 12, "rgb(15, 61, 18)")
 	# Überschrift „HELDENKARTEN ×2“ (×2 in Grün)
-	var wa := MockPaint.text_width("HELDENKARTEN ", "Nunito", 800, 11, 0.88)
-	var wb := MockPaint.text_width("×2", "Nunito", 800, 11, 0.88)
+	var wa := MockPaint.text_width("HELDENKARTEN ", "Nunito", 800, 12, 0.88)
+	var wb := MockPaint.text_width("×2", "Nunito", 800, 12, 0.88)
 	var hx := r.get_center().x - (wa + wb) * 0.5
-	MockPaint.text(self, ci, "HELDENKARTEN ", Rect2(hx, 424, wa, 15), "Nunito", 800, 11, "rgb(207, 200, 240)", "", 0.88)
-	MockPaint.text(self, ci, "×2", Rect2(hx + wa, 424, wb, 15), "Nunito", 800, 11, "rgb(125, 255, 138)", "", 0.88)
+	MockPaint.text(self, ci, "HELDENKARTEN ", Rect2(hx, 424, wa, 15), "Nunito", 800, 12, "rgb(207, 200, 240)", "", 0.88)
+	MockPaint.text(self, ci, "×2", Rect2(hx + wa, 424, wb, 15), "Nunito", 800, 12, "rgb(125, 255, 138)", "", 0.88)
 
 
 ## Wellen-Leiste der Niederlage: erreichte Wellen orange, der Rest dunkel

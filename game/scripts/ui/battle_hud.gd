@@ -1,7 +1,7 @@
 class_name BattleHud
 extends MockView
-## Kampfanzeige nach dem Mockup „Kampf · 2 Helden“: Kopfleiste (Pause, Welt/Level, Wellen-Balken,
-## Tempo, Gold), Schild-Balken an der Mauer, unten Batterie, Kabel und Generator (plasma_view.gd),
+## Kampfanzeige nach dem Mockup „Kampf · 2 Helden“: Kopfbereich (Pause, Welt/Level, Wellen-Balken, Kartensymbol,
+## Tempo, Gold; Fassung A vom 02.01.2027, gezeichnet in HudLayer._draw_head), Schild-Balken an der Mauer, unten Batterie, Kabel und Generator (plasma_view.gd),
 ## zwei Booster und der Energiekern. An jedem Helden: Stufe, Magazin, „TIPPEN!“,
 ## wenn die Superfähigkeit bereit ist. Dazu Lebensbalken der Gegner und Schadenszahlen.
 ## Panels und Knöpfe kommen als Bilder aus dem Mockup (ui_mock/kampf_hud), Balken, Ringe
@@ -12,9 +12,24 @@ signal tempo_pressed
 signal booster_pressed(index: int)
 
 const MAX_FLOATERS := 40
+## Schadenszahlen: Treffer in diesem Umkreis (Meter) zählen zur selben Zahl, solange sie noch steht
+const FLOATER_NEAR := 0.95
+## So lange leuchtet die Zahl nach einem kritischen Treffer golden
+const FLOATER_GOLD := 0.45
 ## Farben der Helden für Magazin und Ring (wie im Mockup: Dusty cyan, Iska lila)
 const HERO_COLORS := [Color(0.44, 0.88, 1.0), Color(0.75, 0.54, 1.0), Color(1.0, 0.71, 0.24), Color(0.49, 1.0, 0.54)]
-const TEMPO_RECT := Rect2(338, 12, 42, 36)
+## Kopfbereich: Jedes Teil hat seinen eigenen Platz, nichts liegt übereinander. Auch der Rundgang (tutorial.gd)
+## richtet sich nach diesen Maßen.
+const PAUSE_RECT := Rect2(10, 12, 44, 42)
+const HEAD_RECT := Rect2(60, 8, 256, 51)
+const TEMPO_RECT := Rect2(322, 12, 58, 42)
+const WAVE_BAR := Rect2(68, 33, 216, 20)
+const CARD_AT := Vector2(302, 43)
+const GOLD_TOP := 64.0
+## Kopfleiste im Anzeigebild (Seite y 11..83 im Mockup): wird seit Fassung A nicht mehr gezeigt
+const OLD_HEAD_BOTTOM := 83.0
+## Münze im Anzeigebild (Bildpunkte)
+const COIN_REGION := Rect2(974, 148, 50, 51)
 ## Mauerleiste mit den Pfosten (Seite y 551..584 im Mockup): steht als Fläche in der 3D-Szene zwischen Mauer und
 ## Champions, damit große Champions (z. B. Brocken mit erhobenem Werfer) davor stehen und nicht abgeschnitten werden
 const RAIL_TOP := 551.0
@@ -67,6 +82,8 @@ var _surv := false
 var _run := 0
 ## Kartensymbol am Ende des Wellenbalkens springt kurz auf, wenn nach einer Welle die Kartenwahl kommt
 var _card_pop := 0.0
+var _title := ""
+var _wave_text := ""
 const CARD_POP := 0.7
 
 
@@ -91,7 +108,12 @@ func _ready() -> void:
 	button_pressed.connect(_on_button)
 	for b in buttons():
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
-	# Tempo-Feld oben rechts ist im Mockup kein Knopf: unsichtbare Fläche darüber
+	var pause := button("Pause")
+	pause.info = pause.info.duplicate()
+	pause.info["rect"] = [PAUSE_RECT.position.x, PAUSE_RECT.position.y, PAUSE_RECT.size.x, PAUSE_RECT.size.y]
+	pause.draw_body = _draw_pause
+	pause.fit()
+	# Der Tempo-Knopf wird gezeichnet (HudLayer): unsichtbare Fläche darüber
 	var tempo := Control.new()
 	tempo.mouse_filter = Control.MOUSE_FILTER_STOP
 	tempo.gui_input.connect(func(e: InputEvent) -> void:
@@ -102,8 +124,17 @@ func _ready() -> void:
 	_icons = BoosterIcons.new()
 	_icons.hud = self
 	place_at(_icons, Rect2(0, 0, W, H), true)
-	for key in ["80%", "PLASMA", "52", "/ 80", "VERBRAUCH PRO SEK.", "−3/s", "−2/s", "−5/s", "NACHLADEN", "+4", "/s", "Booster"]:
+	for key in ["80%", "PLASMA", "52", "/ 80", "VERBRAUCH PRO SEK.", "−3/s", "−2/s", "−5/s", "NACHLADEN", "+4", "/s", "Booster",
+			"Schleim-Welt · Level 7", "Welle 3/7", "x1", "TEMPO", "480"]:
 		hide_text(key)
+
+
+## Pause-Knopf in der Form des Tempo-Knopfs
+func _draw_pause(b: MockButton, _origin: Vector2) -> void:
+	MockPaint.rrect(b, Rect2(Vector2(0, 3) * s, b.size), 13.0 * s, Color("#3a2391"))
+	MockPaint.rrect(b, Rect2(Vector2.ZERO, b.size), 13.0 * s, Color("#8b6bff"), Color("#5b3fd6"))
+	for x in [14.0, 24.0]:
+		MockPaint.rrect(b, Rect2(Vector2(x, 12) * s, Vector2(6, 18) * s), 2.0 * s, Color.WHITE)
 
 
 func _on_button(b: Dictionary) -> void:
@@ -172,24 +203,24 @@ func set_mp_state(rows: Array, left: float, wave: int) -> void:
 func _update_title() -> void:
 	if _surv:
 		var secs := battle.elapsed if battle else 0.0
-		set_text("Schleim-Welt · Level 7", L.f("Überleben · %s", SurvivalData.stage_name(secs)))
+		_title = L.f("Überleben · %s", SurvivalData.stage_name(secs))
 		var nxt := SurvivalData.next_stage_in(secs)
-		set_text("Welle 3/7", L.f("%s · nächste Stufe %s", [SurvivalData.time_text(secs), SurvivalData.time_text(nxt)]) if nxt > 0.0 \
-			else L.f("%s · jede Minute ein Boss", SurvivalData.time_text(secs)))
+		_wave_text = L.f("%s · nächste Stufe %s", [SurvivalData.time_text(secs), SurvivalData.time_text(nxt)]) if nxt > 0.0 \
+			else L.f("%s · jede Minute ein Boss", SurvivalData.time_text(secs))
 		_wave = int(SurvivalData.stage_progress(secs) * 1000.0)
 		_total = 1000
 		return
 	if _mp:
-		set_text("Schleim-Welt · Level 7", L.f("%s · Station %d", [GameData.world_name(_level), _level]))
+		_title = L.f("%s · Station %d", [GameData.world_name(_level), _level])
 	elif _run > 0:
-		set_text("Schleim-Welt · Level 7", L.f("Zeitlauf · %s", L.t(TimeRun.stage_name(_run))))
-		set_text("Welle 3/7", L.f("%s · Welle %d/%d", [TimeRun.time_text(battle.elapsed if battle else 0.0), _wave, _total]))
+		_title = L.f("Zeitlauf · %s", L.t(TimeRun.stage_name(_run)))
+		_wave_text = L.f("%s · Welle %d/%d", [TimeRun.time_text(battle.elapsed if battle else 0.0), _wave, _total])
 		return
 	elif GameData.challenge > 0:
-		set_text("Schleim-Welt · Level 7", L.f("%s · Challenge %s", [L.t(ChallengeData.planet_name(ChallengeData.planet_of(_level))), L.t(ChallengeData.NAMES[GameData.challenge])]))
+		_title = L.f("%s · Challenge %s", [L.t(ChallengeData.planet_name(ChallengeData.planet_of(_level))), L.t(ChallengeData.NAMES[GameData.challenge])])
 	else:
-		set_text("Schleim-Welt · Level 7", L.f("%s · Level %d", [GameData.world_name(_level), _level]))
-	set_text("Welle 3/7", L.t("Welle %d/%d") % [_wave, _total])
+		_title = L.f("%s · Level %d", [GameData.world_name(_level), _level])
+	_wave_text = L.t("Welle %d/%d") % [_wave, _total]
 
 
 func set_xp(_xp: int, _needed: int) -> void:
@@ -232,7 +263,6 @@ func set_booster_ready(i: int, ratio: float, secs := 0.0) -> void:
 
 func set_tempo(tempo: int) -> void:
 	_tempo = tempo
-	set_text("x1", "x%d" % tempo)
 
 
 func set_next_wave(_text: String) -> void:
@@ -245,19 +275,31 @@ func show_banner(text: String, dur := 1.6) -> void:
 	_banner_t = dur
 
 
+## Schadenszahl: Jedes Monster hat eine Zahl, die mit jedem Treffer hochzählt, statt vieler kleiner übereinander
+## (Tester-Rückmeldung, freigegeben 02.01.2027). Nur die Anzeige, der Schaden selbst bleibt gleich.
 func add_floater(pos: Vector3, amount: float, crit: bool) -> void:
 	if amount < 1.0:
 		return
+	# nicht weglassen: hält die Zufallsfolge des Kampfes gleich (Vergleichbarkeit im Balance-Labor)
+	randf_range(-0.3, 0.3)
+	for f in _floaters:
+		if (f["at"] as Vector3).distance_to(pos) < FLOATER_NEAR:
+			f["sum"] = float(f["sum"]) + amount
+			f["at"] = pos
+			f["t"] = minf(float(f["t"]), 0.12)
+			if crit:
+				f["gold"] = FLOATER_GOLD
+			return
 	if _floaters.size() >= MAX_FLOATERS:
 		_floaters.pop_front()
-	_floaters.append({"pos": pos + Vector3(randf_range(-0.3, 0.3), 0.2, 0),
-		"text": ("KRIT %d!" if crit else "%d") % int(round(amount)), "crit": crit, "t": 0.0})
+	_floaters.append({"at": pos, "sum": amount, "gold": FLOATER_GOLD if crit else 0.0, "t": 0.0})
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	for f in _floaters:
 		f["t"] = float(f["t"]) + delta
+		f["gold"] = float(f["gold"]) - delta
 	_floaters = _floaters.filter(func(f: Dictionary) -> bool: return float(f["t"]) < 0.8)
 	_banner_t = maxf(0.0, _banner_t - delta)
 	_card_pop = maxf(0.0, _card_pop - delta)
@@ -267,7 +309,6 @@ func _process(delta: float) -> void:
 		plasma_view.setze(battle.ammo.total(), battle.ammo.cap, plasma.rate_per_sec(), plasma_use())
 	else:
 		plasma_view.visible = false
-	set_text("480", MockScreen.num(Save.gold()))
 	if _surv or _run > 0:
 		_update_title()
 	_layer.queue_redraw()
@@ -278,7 +319,7 @@ func _process(delta: float) -> void:
 ## Mauerleiste aus den Bildstreifen der Anzeige herausnehmen (sie wird in der 3D-Szene gezeichnet). Für Felder mit
 ## eigener Mauer zusätzlich den Lichtschleier darüber (522..551): der Schildbalken wird dann einzeln gezeichnet.
 func _split_rail() -> void:
-	_bg_rows.rows = _bg_rows.rows.filter(func(r: Array) -> bool: return float(r[0]) < PANEL_TOP)
+	_bg_rows.rows = _bg_rows.rows.filter(func(r: Array) -> bool: return float(r[0]) < PANEL_TOP and float(r[1]) > OLD_HEAD_BOTTOM)
 	_rows_rail = _cut_rows(_bg_rows.rows, RAIL_TOP, true)
 	_rows_wall = _cut_rows(_bg_rows.rows, WALL_CUT_TOP, false)
 	for r in _bg_rows.rows:
@@ -489,8 +530,6 @@ class HudLayer:
 	## Volle Breite eines Balkens (im Mockup ist er nur teilweise gefüllt)
 	func _orig_width(id: String) -> float:
 		match id:
-			"wave_fill":
-				return 272.0
 			"shield_fill":
 				return 132.0
 		return hud.live_rect(id).size.x
@@ -500,8 +539,7 @@ class HudLayer:
 		if b == null:
 			return
 		# Wellen-Fortschritt, Schild, Plasma
-		_bar("wave_fill", float(hud._wave) / maxf(1.0, hud._total), Color("ff9f1c"), Color("ffe27a"))
-		_draw_card_icon()
+		_draw_head()
 		hud.draw_shield_frame(self)
 		var fr := b.fence_hp / maxf(1.0, b.fence_max)
 		var low := fr <= 0.35
@@ -513,6 +551,47 @@ class HudLayer:
 			_draw_mp()
 		_draw_banner()
 
+	func _box(r: Rect2, rad: float, top: Color, bot := Color(0, 0, 0, -1)) -> void:
+		MockPaint.rrect(self, Rect2(r.position * hud.s, r.size * hud.s), rad * hud.s, top, bot if bot.a >= 0.0 else top)
+
+	func _label(txt: String, r: Rect2, size: float, shadow := "0px 1px 2px rgba(0,0,0,0.6)") -> void:
+		MockPaint.text(hud, self, txt, r, "Fredoka", 700, size, "rgb(255, 255, 255)", shadow)
+
+	## Kopfbereich (Fassung A, freigegeben 02.01.2027): Titel und Wellenbalken auf einer ruhigen Platte zwischen Pause
+	## und Tempo, das Gold als eigenes Schild darunter. Der Pause-Knopf zeichnet sich selbst (_draw_pause).
+	func _draw_head() -> void:
+		_box(BattleHud.HEAD_RECT, 14, Color(0.10, 0.07, 0.26, 0.72))
+		# Titel: lange Namen (auch in anderen Sprachen) werden nur so viel kleiner, wie nötig
+		var room := BattleHud.HEAD_RECT.size.x - 8.0
+		var tw := MockPaint.text_width(hud._title, "Fredoka", 700, 14)
+		_label(hud._title, Rect2(64, 12.5, room, 17), 14.0 * minf(1.0, room / maxf(1.0, tw)))
+		# Wellenbalken
+		var bar := BattleHud.WAVE_BAR
+		_box(bar.grow(1.5), 11.5, Color(1, 1, 1, 0.30))
+		_box(bar, 10, Color("#1b1440"))
+		var done := clampf(float(hud._wave) / maxf(1.0, hud._total), 0.0, 1.0)
+		if done > 0.0:
+			_box(Rect2(bar.position + Vector2(2, 2), Vector2(maxf(16.0, (bar.size.x - 4.0) * done), 16)), 8, Color("#ffd766"), Color("#ff9f1c"))
+		room = bar.size.x - 12.0
+		tw = MockPaint.text_width(hud._wave_text, "Fredoka", 700, 12)
+		_label(hud._wave_text, Rect2(bar.position + Vector2(6, 2.5), Vector2(room, 15)), 12.0 * minf(1.0, room / maxf(1.0, tw)), "0px 1px 2px rgba(20,8,50,0.9)")
+		_draw_card_icon()
+		# Tempo: violett bei ×1, grün, solange es schneller läuft
+		var r := BattleHud.TEMPO_RECT
+		var fast := hud._tempo > 1
+		_box(Rect2(r.position + Vector2(0, 3), r.size), 13, Color("#1f7a2a") if fast else Color("#3a2391"))
+		_box(r, 13, Color("#8cf06b") if fast else Color("#8b6bff"), Color("#3fbf3a") if fast else Color("#5b3fd6"))
+		_label("×%d" % hud._tempo, Rect2(r.position + Vector2(0, 2), Vector2(r.size.x, 24)), 20, "0px 1px 2px rgba(0,0,0,0.45)")
+		_label("Tempo", Rect2(r.position + Vector2(0, 24.5), Vector2(r.size.x, 14)), 11, "0px 1px 2px rgba(0,0,0,0.45)")
+		# Gold
+		var gold := MockScreen.num(Save.gold())
+		var w := MockPaint.text_width(gold, "Fredoka", 700, 14) + 40.0
+		var g := Rect2(BattleHud.TEMPO_RECT.end.x - w, BattleHud.GOLD_TOP, w, 26)
+		_box(g, 13, Color(0.10, 0.07, 0.26, 0.85))
+		if hud._bg_rows.texture:
+			draw_texture_rect_region(hud._bg_rows.texture, Rect2(_p(g.position + Vector2(6, 5)), _p(Vector2(16, 16))), BattleHud.COIN_REGION)
+		_label(gold, Rect2(g.position + Vector2(26, 4.5), Vector2(w - 36.0, 17)), 14)
+
 	## Kartensymbol am Ende des Wellenbalkens: Nach jeder geschafften Welle gibt es eine Karte (Erfahrungsanzeige,
 	## Entscheidung 20.12.2026: kein eigener Erfahrungsbalken, die Karten kommen weiter je Welle). In der letzten Welle
 	## blass, denn danach endet der Kampf. Beim Wellenwechsel springt es kurz auf.
@@ -521,9 +600,9 @@ class HudLayer:
 		var a := 0.5 if last else 1.0
 		var t := clampf(hud._card_pop / BattleHud.CARD_POP, 0.0, 1.0)
 		var k := 1.0 + 0.4 * sin(t * PI)
-		var c := _p(Vector2(328, 39))
-		var w := _s(14.0) * k
-		var h := _s(20.0) * k
+		var c := _p(BattleHud.CARD_AT)
+		var w := _s(16.0) * k
+		var h := _s(23.0) * k
 		var sb := StyleBoxFlat.new()
 		sb.set_corner_radius_all(maxi(1, roundi(_s(2.5) * k)))
 		sb.set_border_width_all(maxi(1, roundi(_s(1.4))))
@@ -567,7 +646,7 @@ class HudLayer:
 			MockPaint.rrect(self, Rect2((r.position + Vector2(0, 3)) * s, r.size * s), 7 * s, sh)
 			MockPaint.rrect(self, Rect2(r.position * s, r.size * s), 7 * s, top, bot)
 			var tc := "rgba(255, 247, 234, %.2f)" % a
-			MockPaint.text(hud, self, str(e["place"]), Rect2(11, y + 6, 10, 14), "Fredoka", 700, 10, tc, "0px 1px 0px #1a0f3a")
+			MockPaint.text(hud, self, str(e["place"]), Rect2(10, y + 5, 12, 16), "Fredoka", 700, 12, tc, "0px 1px 0px #1a0f3a")
 			MpPaint.avatar(self, Vector2(32, y + 13) * s, 22 * s, str(e["hero"]), Color(1, 1, 1, a), 2 * s, out)
 			var kills := str(int(e["kills"]))
 			var kw := MockPaint.text_width(kills, "Fredoka", 700, 12)
@@ -575,13 +654,13 @@ class HudLayer:
 			MockPaint.text(hud, self, kills, Rect2(kx, y + 5, kw, 16), "Fredoka", 700, 12, tc)
 			MpPaint.skull(self, Rect2((kx - 14) * s, (y + 7) * s, 12 * s, 12 * s))
 			var name_w := kx - 16.0 - 47.0
-			var name := _fit_text(str(e["name"]), name_w, 9)
+			var name := _fit_text(str(e["name"]), name_w, 10)
 			if out:
 				var ly := y + 3.0
-				_left_text(name, Vector2(47, ly), name_w, 9, tc)
-				_left_text(L.f("RAUS · %s", MpData.time_text(float(e["secs"]))), Vector2(47, ly + 11), name_w, 7, "rgba(255, 208, 214, %.2f)" % a, "Nunito", 800)
+				_left_text(name, Vector2(47, ly - 0.5), name_w, 10, tc)
+				_left_text(L.f("RAUS · %s", MpData.time_text(float(e["secs"]))), Vector2(47, ly + 11), name_w, 8.5, "rgba(255, 208, 214, %.2f)" % a, "Nunito", 800)
 			else:
-				_left_text(name, Vector2(47, y + 8), name_w, 9, tc)
+				_left_text(name, Vector2(47, y + 7), name_w, 10, tc)
 			y += 29.0
 		# Restzeit
 		var t := MpData.time_text(hud._mp_left)
@@ -594,10 +673,10 @@ class HudLayer:
 		MockPaint.text(hud, self, t, Rect2(pill.position.x + 27, 139, tw, 20), "Fredoka", 700, 15, "rgb(255, 247, 234)")
 		# Boss-Hinweis
 		var tag := hud._mp_tag
-		var gw := MockPaint.text_width(tag, "Nunito", 800, 10)
-		var tr := Rect2(380.0 - (gw + 16), 168, gw + 16, 18)
+		var gw := MockPaint.text_width(tag, "Nunito", 800, 12)
+		var tr := Rect2(380.0 - (gw + 16), 168, gw + 16, 20)
 		MockPaint.rrect(self, Rect2(tr.position * s, tr.size * s), 8 * s, Color(1.0, 0.416, 0.478, 0.85))
-		MockPaint.text(hud, self, tag, Rect2(tr.position.x + 8, 170, gw, 14), "Nunito", 800, 10, "rgb(255, 247, 234)")
+		MockPaint.text(hud, self, tag, Rect2(tr.position.x + 8, 170, gw, 16), "Nunito", 800, 12, "rgb(255, 247, 234)")
 
 	## Text linksbündig ab p (Mockup-Punkte), höchstens w breit
 	func _left_text(txt: String, p: Vector2, w: float, size: float, color: String, family := "Fredoka", weight := 700) -> void:
@@ -871,20 +950,20 @@ class HudLayer:
 			arc.append(c + Vector2(cos(a) * rx, sin(a) * ry))
 		draw_polyline(arc, arc_col, _s(3.5), true)
 
-	## Schadenszahlen: weiß mit dunklem Rand, Krit groß in Gold
+	## Schadenszahlen: weiß mit dunklem Rand, nach einem kritischen Treffer kurz größer und golden
 	func _draw_floaters(b: Battle) -> void:
 		var cam := b.camera
 		var font := MockFonts.font("Fredoka", 700)
 		for f in hud._floaters:
 			var t: float = f["t"]
-			var p3: Vector3 = f["pos"] + Vector3(0, t * 1.6, 0)
+			var p3: Vector3 = f["at"] + Vector3(0, 0.25 + t * 1.6, 0)
 			if cam.is_position_behind(p3):
 				continue
 			var p := _screen(cam, p3)
-			var crit: bool = f["crit"]
-			var fs := roundi(_s(19.0 if crit else 13.0))
+			var crit := float(f["gold"]) > 0.0
+			var fs := roundi(_s(18.0 if crit else 15.0))
 			var a := clampf(1.7 - t * 2.0, 0.0, 1.0)
-			var txt := L.t(f["text"])
+			var txt := MockScreen.num(roundi(float(f["sum"])))
 			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			var pos := p + Vector2(-tw * 0.5, 0)
 			draw_string_outline(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, roundi(_s(4)), Color(0.35, 0.1, 0.0, a) if crit else Color(0.05, 0.03, 0.15, a))

@@ -278,7 +278,7 @@ func _draw_open_card(ci: CanvasItem, id: String) -> void:
 	var lvl := Save.hero_level(id)
 	var pl := Rect2(pr.get_center().x - 31.0, pr.end.y - 14.0, 62.0, 23.0)
 	_part(ci, "stufe_plakette", pl)
-	_text(ci, L.t("Stufe %d") % lvl, pl, "Fredoka", 700, 11.5, "rgb(74, 32, 0)")
+	_text(ci, L.t("Stufe %d") % lvl, pl, "Fredoka", 700, 12, "rgb(74, 32, 0)")
 	if Save.can_level_hero(id) or Save.any_skill_ready(id):
 		_part(ci, "hinweispunkt", Rect2(pr.end.x - 13.0, pr.position.y - 5.0, 18, 18))
 	_text(ci, _short_name(id), Rect2(p.x - 6.0, pr.end.y + 12.0, c.size.x + 12.0, 18), "Fredoka", 700, 14, "rgb(255, 255, 255)", "rgb(26, 15, 58) 0px 2px 0px")
@@ -286,17 +286,17 @@ func _draw_open_card(ci: CanvasItem, id: String) -> void:
 	var label_r := Rect2(p.x - 6.0, pr.end.y + 46.0, c.size.x + 12.0, 14)
 	if lvl >= MetaData.HERO_MAX_LEVEL:
 		_bar(ci, bar, 1.0, "fortschritt_gruen")
-		_text(ci, "Höchste Stufe", label_r, "Nunito", 800, 10.5, "rgb(125, 255, 138)")
+		_text(ci, "Höchste Stufe", label_r, "Nunito", 800, 12, "rgb(125, 255, 138)")
 		return
 	var have := Save.hero_cards(id)
 	var need := MetaData.hero_cards_needed(lvl)
 	var ratio := float(have) / float(need)
 	if have >= need:
 		_bar(ci, bar, 1.0, "fortschritt_gruen")
-		_text(ci, L.t("%d/%d · bereit") % [have, need], label_r, "Nunito", 800, 10.5, "rgb(125, 255, 138)")
+		_text(ci, L.t("%d/%d · bereit") % [have, need], label_r, "Nunito", 800, 12, "rgb(125, 255, 138)")
 	else:
 		_bar(ci, bar, ratio, "fortschritt_gold" if ratio >= 0.5 else "fortschritt_cyan")
-		_text(ci, L.t("%d/%d Karten") % [have, need], label_r, "Nunito", 800, 10.5, "rgb(232, 226, 255)")
+		_text(ci, L.t("%d/%d Karten") % [have, need], label_r, "Nunito", 800, 12, "rgb(232, 226, 255)")
 
 
 func _draw_locked_card(ci: CanvasItem, id: String) -> void:
@@ -307,7 +307,7 @@ func _draw_locked_card(ci: CanvasItem, id: String) -> void:
 	_part(ci, "plus", Rect2(pr.end.x - 19.0, pr.position.y + 3.0, 16, 16))
 	var name := _short_name(id)
 	_text(ci, name, Rect2(p.x, p.y + 110.0, c.size.x, 20), "Fredoka", 700, 12.0 if name.length() > 10 else 15.0, "rgb(255, 226, 122)", "rgb(58, 26, 128) 0px 2px 0px")
-	_text(ci, MetaData.premium_word(id) if MetaData.is_premium(id) else MetaData.hero_unlock_text(id), Rect2(p.x + 6.0, p.y + 132.0, c.size.x - 12.0, 14), "Nunito", 800, 10.5, "rgb(255, 211, 77)")
+	_text(ci, MetaData.premium_word(id) if MetaData.is_premium(id) else MetaData.hero_unlock_text(id), Rect2(p.x + 8.0, p.y + 132.0, c.size.x - 16.0, 14), "Nunito", 800, 12, "rgb(255, 211, 77)")
 	var have := Save.hero_cards(id)
 	var need := MetaData.hero_cards_needed(1)
 	var br := Rect2(p.x + 10.0, p.y + 156.0, c.size.x - 20.0, 15.0)
@@ -315,7 +315,7 @@ func _draw_locked_card(ci: CanvasItem, id: String) -> void:
 		_bar(ci, br, float(have) / float(need), "fortschritt_cyan")
 	else:
 		_part(ci, "zaehler_dunkel", br)
-	_text(ci, L.t("%d/%d Karten") % [have, need], br, "Nunito", 800, 10, "rgb(255, 255, 255)")
+	_text(ci, L.t("%d/%d Karten") % [have, need], br, "Nunito", 800, 12, "rgb(255, 255, 255)")
 	# Freischalten mit Edelsteinen (Jaspa: mit Sternensplittern): grüner Knopf (genug davon) oder gesperrter Knopf
 	var kr := _buy_rect(id)
 	var price: Array = MetaData.hero_price(id)

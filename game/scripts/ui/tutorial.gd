@@ -35,7 +35,6 @@ const CREAM := Color("fff4d8")
 const LILAC := Color("d9d2f0")
 const DIM_A := 0.62
 ## Tempo-Feld oben rechts in der Kampfanzeige (Mockup-Punkte)
-const TEMPO_RECT := Rect2(334, 9, 50, 44)
 
 ## Aus in Prüfbildern und automatischen Tests (dort darf nichts den Bildschirm verdecken)
 static var enabled := true
@@ -274,9 +273,9 @@ func _kampf_stops(hud: BattleHud) -> Array:
 			"b": "Monster kommen durch das Wurmloch, deine Helden halten sie auf. Ich zeige dir kurz, was wo ist."},
 		{"holes": [_hole(hud, 4, 526, 382, 32, 10)], "y": 340.0, "t": "Das ist dein Schild.",
 			"b": "Erreichen Monster die Mauer, verliert er Kraft. Ist er leer, ist der Kampf verloren."},
-		{"holes": [_hole(hud, 52, 8, 286, 44, 12)], "y": 86.0, "t": "Oben siehst du die Wellen.",
+		{"holes": [_hole(hud, 58, 6, 260, 55, 15)], "y": 100.0, "t": "Oben siehst du die Wellen.",
 			"b": "Übersteh alle Wellen, dann hast du das Level geschafft."},
-		{"holes": [_hole(hud, 7, 9, 42, 42, 21), _hole(hud, 334, 9, 50, 44, 12)], "y": 86.0, "t": "Pause und Tempo.",
+		{"holes": [_hole(hud, 7, 9, 50, 51, 15), _hole(hud, 319, 9, 64, 51, 15)], "y": 100.0, "t": "Pause und Tempo.",
 			"b": "Links hältst du das Spiel an, dort stellst du auch Musik und Töne ein. Rechts schaltest du auf doppeltes Tempo."},
 		{"holes": [_hole(hud, 3, 717, 304, 79, 12), _hole(hud, 310, 717, 77, 111, 12)], "y": 480.0, "hand": false, "t": "Plasma ist eure Munition.",
 			"b": "Der Generator füllt die Batterie, deine Helden verbrauchen sie. Die Zahl am Kabel zeigt dir, ob gerade Plasma dazukommt oder weniger wird."},
@@ -519,8 +518,8 @@ func _menu_stops(home: MockView) -> Array:
 			"b": "Mit jedem Sieg sammelst du Pass-Punkte und schaltest hier Belohnungen frei."},
 		{"holes": [_hole(home, 318, 192, 66, 246, 16)], "y": 520.0, "t": "Täglich vorbeischauen lohnt sich.",
 			"b": "Rechts: tägliche Belohnung, Glücksrad, Missionen und Shop."},
-		{"holes": [_hole(home, 9, 198, 64, 292, 16)], "y": 520.0, "t": "Angebote.",
-			"b": "Links stehen Sonderangebote. Darunter siehst du, wie lange sie noch gelten."},
+		{"holes": [_hole(home, 2, 196, 106, 306, 16)], "y": 520.0, "t": "Angebote.",
+			"b": "Links stehen Sonderangebote. Darunter siehst du den Preis."},
 		{"holes": [_hole(home, 6, 762, 378, 82, 16)], "y": 520.0, "t": "Unten wechselst du die Bereiche.",
 			"b": "Shop, Helden, Kampf, Upgrades und Basis. Schauen wir uns zuerst deinen Helden an!", "go": "Zu den Helden"},
 	]
@@ -749,8 +748,9 @@ func _tip_def(id: String, keep: bool) -> Dictionary:
 		var fast := int(main.tempo) > 1
 		if not keep and (fast or main.battle.elapsed < tip_tempo_secs):
 			return {}
-		var dt := _tip_dict(id, _view_rect(main.hud, TEMPO_RECT), "Zu langsam?", "Oben rechts geht's doppelt so schnell.")
+		var dt := _tip_dict(id, _view_rect(main.hud, BattleHud.TEMPO_RECT), "Zu langsam?", "Oben rechts geht's doppelt so schnell.")
 		dt["battle"] = true
+		dt["y"] = 100.0   # unter dem Gold, damit es lesbar bleibt
 		dt["followed"] = fast
 		return dt
 	# alle weiteren Tipps erst nach dem Tutorial, im Menü und ohne offenes Fenster
