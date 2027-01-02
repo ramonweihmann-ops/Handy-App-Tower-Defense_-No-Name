@@ -36,6 +36,7 @@ TEILE['burger-monster-12']=dict(i=1,z='pruefen',t=D,img='burger_zwiebel2',wahl=1
 TEILE['burger-mauer']=dict(i=1,z='pruefen',t=D,img='burger_mauer_feld',h='Maße geprüft. Der Aufbau mit Pfeilern in gleichen Abständen folgt den bestehenden Mauern.')
 TEILE['burger-eigenheit']=dict(i=1,z='pruefen',t=D,img='burger_ketchup',h='Vorschlag: Pfütze, Flasche und Spritzer. Sagst du Nein, lassen wir die Besonderheit einfach weg.')
 for _k,_d in (('boss-klein','burger_bengel_3'),('boss-gross','burger_gigant_3')): TEILE['burger-'+_k]=dict(i=1,z='pruefen',t=D,img=_d,h='Dein Boss in drei Ansichten für den 3D-Bau. Gestaltung unverändert, nur die Arme sind abgespreizt und die Hände offen.')
+TEILE['burger-feature']=dict(i=1,z='pruefen',t='2027-01-02T14:47:00Z',img='burger_limo2',wahl=1,h='Nach deinem Wunsch auf Grundlage von A, die orangen Kugeln sind weg. Links A ganz schlicht, rechts B mit etwas herauslaufender Limo. Meine Empfehlung ist A.')
 def wueste(FIG,FELD,PORTAL):
     M=[('monster-11','Wickelwuschel','Leicht. Kleine Mumie, steht einmal wieder auf.'),('monster-12','Krugflatterer','Mittel. Trägt einen Krug, zerbricht er, kommen drei Skarabäen.'),
        ('monster-13','Schatzkrabbler','Stark. Klaut Munition oder lässt einen Schatz fallen.'),('monster-21','Dünenflitzer','Leicht. Flitzt über die Dünen.'),
@@ -54,6 +55,7 @@ def wueste(FIG,FELD,PORTAL):
     return dict(id='wueste',nr=17,n='Wüste',lv='161–170',f=['#e8a04a','#b5482f','#3a6ae8'],img='wueste_gross',t=T)
 # Verlauf, neueste oben: (Zeit, Planet, Art, Text). Art: start | aenderung | ok | info
 VERLAUF=[
+ ('2027-01-02T14:47:00Z','burger','aenderung','Limobläser überarbeitet: Die orangen Kugeln unter dem Deckel sind weg. Wartet auf deine Wahl.'),
  (D,'burger','aenderung','Zwiebelflatterer neu gestaltet: jetzt klar eine rote Zwiebel. Wartet auf deine Wahl.'),
  (D,'burger','start','Neu zum Prüfen: Mauer, Ansichten beider Bosse und Ketchup-Rutsche.'),
  (D,'burger','start','3D-Ansichten der fünf abgesegneten Monster begonnen, Limobläser wird überarbeitet.'),

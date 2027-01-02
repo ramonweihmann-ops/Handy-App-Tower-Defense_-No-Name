@@ -243,3 +243,17 @@ Edit this exact left-facing profile render. Move the whole visible arm attachmen
 ### Rücken aus Frontansicht
 
 Square single orthographic BACK view, rotated exactly 180 degrees, no eyes or buckle, plain brown belt from behind, gingham scarf tied in a small neat knot at back, flag extending to viewer LEFT with same yellow burger icon, backs of hands visible. Rotate this exact 3D toy for Meshy. Preserve proportions, squat body, layer order and thickness, same A pose arms 40 degrees from vertical, open hands three chunky spread fingers plus thumb each, identical colors, materials, short thick pole with ball cap, thick attached ingredients. Center full figure with margins, pure white background without shadows, no floor, no floating debris or lights, no text.
+
+# Limobläser A und B
+
+Bild 1 ist die Figur, Bilder 2 und 3 sind die Stilvorlagen aus `vorlagen/`. Beide Varianten entstanden gemeinsam im eingebauten Bildwerkzeug.
+
+## Gemeinsamer Bildprompt
+
+Erstelle ein einziges Querformat 1536 × 1024, zwei möglichst identische Kopien von Bild 1 nebeneinander auf reinweißem Hintergrund. Zentren bei 25 und 75 Prozent der Breite, deutlicher weißer Abstand zwischen den Händen der beiden Figuren, beide gleich groß ca. 865 Pixel hoch, gleiche Standlinie. Ganze Körper frontal von Strohhalm bis Schuhsohlen mit Rand. Bilder 2 und 3 nur als Stilreferenz für die plastische 3D-Spielfigur. Keine Beschriftung, Buchstaben, Logos, Trennlinien, Bodenfläche, Schlagschatten oder schwebenden Elemente.
+
+Beide Figuren exakt wie Bild 1 erhalten, einschließlich Proportionen, Haltung, rot-creme längsgestreiftem konischen Becher, rotem Deckel mit dickem cremefarbenem Rand, dickem rot-creme geknicktem Blasrohr nach rechts, grimmigen Augen, roten Brauen, aufgeblähten hellen Backen mit kleinem gespitztem O-Mund, Zitronenscheibe hinten links, gestreiften Armen, offenen braunen Händen, roten Beinen und braunen Schuhen. Einzige Änderung bei beiden: den kompletten Kranz oranger Kugeln ersatzlos entfernen, die Becherstreifen direkt bis unter den Deckel fortsetzen. Keine Kugeln, Blasen oder Schaum.
+
+Links A: völlig sauberer Übergang vom schlichten dicken cremefarbenen Deckelrand direkt zum gestreiften Becher, komplett trocken.
+
+Rechts B: derselbe saubere Übergang, nur an zwei getrennten Stellen kommt direkt unter dem cremefarbenen Rand glänzende orange Limo hervor und läuft flach an der Becherwand herunter wie dickflüssiger geschmolzener Käse. Ein längerer flacher Tropfen seitlich links und ein kürzerer rechts, oben breit angesetzt und unten weich gerundet, fest anliegend mit Glanzlicht. Dazwischen gut sichtbare freie Becherstreifen. Kein durchgehendes oranges Band. Gesicht frei lassen.

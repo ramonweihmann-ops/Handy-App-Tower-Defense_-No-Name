@@ -9,11 +9,11 @@ for f in os.listdir(H+'/bosse'):
     im=Image.open(f'{H}/bosse/{f}').convert('RGB'); im.thumbnail((760,760)); im.save(f'{H}/seite/{f}',quality=82)
 # Fertige Bilder aus ChatGPT: Planet -> [(Datei, Ziel, Unterschrift, größte Kante)]
 _b='burger_entwurf/'
-BILDER={'burger':{'Neu zum Prüfen':[(_b+'zwiebelflatterer_AB.png','burger_zwiebel2.webp','Zwiebelflatterer, neu: links A, rechts B',1200),
+BILDER={'burger':{'Neu zum Prüfen':[(_b+'limoblaeser_AB.png','burger_limo2.webp','Limobläser, neu ohne Kugeln: links A, rechts B mit Limotropfen',1200),
+  (_b+'zwiebelflatterer_AB.png','burger_zwiebel2.webp','Zwiebelflatterer, neu: links A, rechts B',1200),
   (_b+'vorschau_mauer_burger.png','burger_mauer_feld.webp','Mauer auf dem Schlachtfeld, mit drei Monstern dahinter',1688),(_b+'mauer_burger.png','burger_mauer.webp','Mauer einzeln',780),
   (_b+'ansichten/burger_bengel_uebersicht.png','burger_bengel_3.webp','Burger-Bengel: vorn, Seite, hinten für den 3D-Bau',1800),(_b+'ansichten/burger_gigant_uebersicht.png','burger_gigant_3.webp','Burgergigant: vorn, Seite, hinten für den 3D-Bau',1800),
   (_b+'ketchup_uebersicht.png','burger_ketchup.webp','Ketchup-Rutsche: Pfütze, Flasche, Spritzer',1200),(_b+'vorschau_highlight_burger.png','burger_ketchup_feld.webp','Ketchup in Spielgröße auf der Bahn',844)],
- 'In Überarbeitung':[(_b+'limoblaeser_AB.png','burger_limoblaeser.webp','Limobläser: Variante A, die orangen Kugeln kommen weg',1200)],
  'Abgesegnet':[(_b+'burger_planet.png','burger_feld.webp','Schlachtfeld mit Brücke, Fassung 2',1688),(_b+'icon_burger_planet.png','burger_symbol.webp','Planetensymbol',400)]
   +[(_b+f'gewaehlt/{d}_A.png',f'burger_{d}_A.webp',u+', Variante A',900) for d,u in (('frittling','Frittling'),('kaeseklotz','Käseklotz'),('platztomate','Platztomate'),('wuerstchenrenner','Würstchenrenner'),('pfannenpanzer','Pfannenpanzer'))]}}
 for L in [l for g in BILDER.values() for l in g.values()]:
