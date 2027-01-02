@@ -7,9 +7,11 @@ sammelt sich das Nächste.
 
 ## Fertig und noch nicht veröffentlicht
 
+- Neuer Einstieg: Die ersten zwei Kämpfe zeigen dir alles Wichtige, bis zur ersten Symbiose mit Volta und Kalle.
 - Aufgeräumter Kopfbereich im Kampf mit großem Tempo-Knopf. Dein Tempo bleibt für den nächsten Kampf gemerkt.
 - Schadenszahlen zählen jetzt je Monster zusammen, statt sich zu stapeln.
 - Viele kleine Texte sind größer und besser lesbar.
+- Kartentexte sind jetzt auch auf Englisch vollständig übersetzt.
 
 ## Nicht erwähnt
 

@@ -12,6 +12,19 @@ So wird er geführt:
 
 ## Noch nicht veröffentlicht (seit 1.0.8 / 0.10.74)
 
+### Einstieg
+- 02.01.2027 – Die ersten zwei Kämpfe führen durch alles (freigegeben). Kampf 1: Schild, Wellen und Plasma (drei Stationen
+  statt sieben), Karte 1 sicher mit einem zweiten Helden, Energiekern in Welle 2, Karte 2 gestellt (Superfähigkeit, gleich
+  danach antippen), Karte 3 mit Hinweis auf die Stufen-Kästchen, Luftschlag ab Welle 4, Reparatur ab Welle 5. Kampf 2: Volta und
+  Kalle helfen für diesen einen Kampf aus, Hinweis auf Pause und Tempo, Karte 1, 3 und 5 gestellt (Kettenblitz,
+  Frostsplitter, Symbiose Frostblitz).
+- 02.01.2027 – Bei den vier gestellten Karten lässt sich nur die leuchtende nehmen, ohne „Neu mischen“. Die anderen sieben
+  sind eine freie Wahl. Nach einer Niederlage kommt derselbe Ablauf noch einmal. „Ohne Hilfe spielen“ beendet alles.
+- 02.01.2027 – Im ersten Kampf ist der Energiekern in Welle 2 sicher bereit (von selbst wäre er erst in Welle 4 voll).
+- 02.01.2027 – Die Basis wird schon nach dem zweiten Sieg erklärt, direkt nach den Upgrades (vorher nach dem dritten).
+- 02.01.2027 – Zehn spätere Einzeltipps entfallen, weil der Einstieg sie abdeckt (Luftangriff, Medipack, Tempo, Munition,
+  Talente, Lager, Tagesbelohnung, Glücksrad, Missionen, Battle Pass). Es bleiben „Challenge“ und „weitere Spielmodi“.
+
 ### Kampf
 - 02.01.2027 – Neuer Kopfbereich (Fassung A, freigegeben): Pause links, Level und Wellenbalken in der Mitte, ein großer
   Tempo-Knopf mit der Beschriftung „Tempo“ rechts, das Gold darunter. Nichts überlappt mehr das Kartensymbol.
@@ -29,6 +42,8 @@ So wird er geführt:
 ### Behoben
 - 02.01.2027 – Rundgang im Hauptmenü, Station „Angebote“: Der Rahmen umfasst jetzt die ganzen Kacheln (seit den neuen
   Kacheln vom 29.12. schnitt er sie an), und der Text nennt den Preis statt einer Laufzeit, die dort nicht mehr steht.
+- 02.01.2027 – Kartenwahl in anderen Sprachen: Die Wirkung vieler Karten stand weiter auf Deutsch, auch im Englischen von
+  1.0.8 („Schaden +20 %.“). Jetzt sind alle 191 geprüften Karten in allen neun Sprachen übersetzt, das prüft ein Test.
 
 ### Eingebaut, aber für Spieler noch unsichtbar
 - 28.12.2026 – Monats-Event „Zeitlauf“: startet erst mit dem finalen Release bei Google.
@@ -40,6 +55,9 @@ So wird er geführt:
 
 | Datum | Was getestet | Ergebnis |
 |---|---|---|
+| 02.01.2027 | Volle Testreihe (29 Abschnitte) mit den zwei geführten Kämpfen und übersetzten Kartentexten | Alle 29 Abschnitte grün, keine Skriptfehler |
+| 02.01.2027 | Labor: beide geführten Kämpfe automatisch ganz durchgespielt, dazu alle Starthelden, eine Niederlage mit Neustart, alle Sperren und 191 Kartentexte in neun Sprachen | Jeder Hinweis kommt von selbst und in der geplanten Welle, die Symbiose klappt mit Dusty Jo, Iska und Brocken. Funde, gleich behoben: Der Energiekern war erst in Welle 4 voll, und Kartentexte blieben in anderen Sprachen deutsch. Auf dem Handy noch nicht getestet |
+| 02.01.2027 | Prüfbilder aller neuen Hinweise auf Deutsch, einzelne auch auf Englisch, Französisch, Spanisch, Niederländisch, Polnisch, Portugiesisch und Türkisch | Hand und Rahmen verdecken in der Kartenwahl keine Schrift, die Blase steht dort immer unter „Nehmen“ |
 | 02.01.2027 | Entwurf „Die ersten zwei Kämpfe führen durch alles“ als Bilder in einer Testkopie (Superfähigkeit, Luftschlag, Volta und Kalle als Verstärkung, Symbiose Frostblitz) | Auf der Seite gezeigt, wartet auf Freigabe. Fund: Dusty Jo, Iska und Brocken haben untereinander keine Symbiose, in den ersten zwei Kämpfen ist sie bisher nicht möglich |
 | 02.01.2027 | Volle Testreihe (29 Abschnitte) mit neuem Kopfbereich, zusammengefassten Schadenszahlen und größeren Schriften | Alle 29 Abschnitte grün, keine Skriptfehler. Neu dabei: automatische Prüfung für Kopfbereich, Schadenszahlen und gemerktes Tempo |
 | 02.01.2027 | Labor: Textmessung in allen neun Sprachen auf 14 Bildschirmen (rund 7.700 Texte), Kampfbilder in Deutsch, Französisch, Spanisch, Portugiesisch, Polnisch und Türkisch | Kein Text läuft aus dem Bild, keine neue Überlappung durch die größere Schrift. Der längste Titel im Kopfbereich passt. Auf den Heldenkarten war „Gagner le niveau 1“ knapp am Rand und hat jetzt mehr Abstand |

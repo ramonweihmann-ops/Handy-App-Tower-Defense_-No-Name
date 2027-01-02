@@ -210,9 +210,9 @@ func _ready() -> void:
 func _tut_stage() -> void:
 	var stage := Tutorial.shot_stage
 	Tutorial.setup_stage(stage)
-	if stage in ["wahl", "kern", "karte", "sieg", "super", "tipp-luftangriff", "tipp-medipack", "tipp-tempo"] \
-			or stage.begins_with("r-kampf"):
-		start_level(1)
+	if stage in ["wahl", "kern", "karte", "sieg", "super"] or stage.begins_with("k-") or stage.begins_with("r-kampf") \
+			or Tutorial.shot_second(stage):
+		start_level(2 if Tutorial.shot_second(stage) else 1)
 		return
 	show_menu()
 	await _frames(5)
@@ -233,10 +233,8 @@ func _tut_stage() -> void:
 		"bau":
 			menu.show_tab("basis")
 			menu.open_building("01")
-		"fertig", "tipp-lager":
+		"fertig":
 			menu.show_tab("basis")
-		"tipp-munition", "tipp-talente":
-			menu.show_tab("upgrades")
 		_:
 			if stage.begins_with("r-upgrades"):
 				menu.show_tab("upgrades")
@@ -944,6 +942,7 @@ func _use_booster(i: int) -> void:
 	if state != "battle" or i >= _boosters.size() or _booster_cd[i] > 0.0 or not battle.running:
 		return
 	var id := _boosters[i]
+	Tutorial.note_booster(self, id)
 	var lvl := Save.booster_level(id)
 	var power := MetaData.booster_power(lvl)
 	match id:
@@ -1940,6 +1939,12 @@ func _on_hero_picked(id: String) -> void:
 	Tutorial.note_hero(id)
 	battle.add_hero(id)
 	cards_taken.append("start:" + id)
+	Tutorial.fight_starts(self)
+	if Tutorial.guided(self) == 2:
+		# Zweiter geführter Kampf: Volta und Kalle helfen aus, damit die Symbiose sicher gezeigt werden kann
+		for g in Tutorial.GUESTS:
+			if not battle.has_hero(g) and battle.heroes.size() < Battle.MAX_HEROES:
+				battle.add_hero(g, true)
 	state = "battle"
 	if mp:
 		if mp_match == null:
@@ -2059,7 +2064,10 @@ func _open_card_pick() -> void:
 	if state != "battle" or pending_levelups <= 0 or not battle.running:
 		return
 	# Prime: 4 statt 3 Karten zur Auswahl
-	var cards := _roll_cards(4 if Save.has_prime() and time_run == 0 else 3)
+	var n := 4 if Save.has_prime() and time_run == 0 else 3
+	# Geführte Kämpfe: manche Karten sind gestellt, dann lässt sich nur diese eine nehmen
+	var staged := _staged_cards(n)
+	var cards := staged if not staged.is_empty() else _guide_cards(_roll_cards(n))
 	if cards.is_empty():
 		pending_levelups = 0
 		return
@@ -2074,10 +2082,56 @@ func _open_card_pick() -> void:
 	# keine Fanfare: die Karten blättern sich mit je einem „Fluff“ auf (CardPick, Wunsch 15.12.2026)
 	var pick := CardPick.new(cards, _card_wave, pending_levelups <= _extra_cards)
 	pick.picked.connect(_on_card_picked)
-	if not Tutorial.first_fight() and _other_cards(cards):
+	if not staged.is_empty():
+		pick.only = STAGED_AT
+	elif not Tutorial.first_fight() and _other_cards(cards):
 		pick.mix = mix
 		pick.reroll.connect(func() -> void: pick.deal_new(_roll_cards(pick.cards.size(), _keys(pick.cards))))
 	_set_screen(pick)
+
+
+## Platz der gestellten Karte: in der Mitte, dort ist sie gleich ausgewählt
+const STAGED_AT := 1
+
+
+## Gestellte Karte der geführten Kämpfe (Tutorial.staged_card) zwischen zwei gewöhnlichen; leer = freie Wahl
+func _staged_cards(n: int) -> Array:
+	var key := Tutorial.staged_card(self)
+	if key == "":
+		return []
+	var pool := _card_pool(true)
+	var found := pool.filter(func(c: Dictionary) -> bool: return str(c["key"]) == key)
+	if found.is_empty():
+		return []
+	# daneben nichts, was erst später erklärt wird oder besonders verlockend ist
+	pool = pool.filter(func(c: Dictionary) -> bool:
+		var k := str(c["key"])
+		return c["kind"] not in ["add_hero", "symbiosis"] and not k.ends_with(":ult") and not k.ends_with(":special"))
+	pool.shuffle()
+	var cards := pool.slice(0, n - 1)
+	cards.insert(mini(STAGED_AT, cards.size()), found[0])
+	return cards
+
+
+## Erster geführter Kampf: Karte 1 hat sicher einen zweiten Helden dabei, Karte 3 eine Karte mit weiterer Stufe
+func _guide_cards(cards: Array) -> Array:
+	if Tutorial.guided(self) != 1 or cards.size() < 2:
+		return cards
+	var keys := _keys(cards)
+	if _card_wave == 1:
+		var heroes := _card_pool().filter(func(c: Dictionary) -> bool: return c["kind"] == "add_hero")
+		if not heroes.is_empty() and not cards.any(func(c: Dictionary) -> bool: return c["kind"] == "add_hero"):
+			cards[cards.size() - 1] = heroes[0]
+	elif _card_wave == 3:
+		var more := _card_pool().filter(func(c: Dictionary) -> bool: return int(c["stars"]) > 0)
+		# lieber eine gewöhnliche Karte als noch einmal die Superfähigkeit
+		more.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return not str(a["key"]).ends_with(":ult") and str(b["key"]).ends_with(":ult"))
+		if not more.is_empty():
+			var at := keys.find(str(more[0]["key"]))
+			if at >= 0:
+				cards[at] = cards[STAGED_AT]
+			cards[STAGED_AT] = more[0]
+	return cards
 
 
 ## Kartenwahl im automatischen Test: grob wie ein vernünftiger Spieler.
@@ -2137,8 +2191,8 @@ func _on_card_picked(card: Dictionary) -> void:
 		_open_card_pick.call_deferred()
 
 
-## Alle Karten, die gerade kommen können
-func _card_pool() -> Array:
+## Alle Karten, die gerade kommen können. all: auch die, die in den geführten Kämpfen erst später dran sind
+func _card_pool(all := false) -> Array:
 	var pool: Array = []
 	var heroes_ok := not CardRules.has("held5") or _card_wave >= CardRules.HERO_FROM_WAVE \
 		or battle.mode == "mp" or battle.level < CardRules.HELD5_FROM_LEVEL
@@ -2152,7 +2206,8 @@ func _card_pool() -> Array:
 	pool.append(_card_repair())
 	if CardRules.has("symbiose"):
 		pool.append_array(_symbiosis_cards())
-	return pool.filter(func(c: Dictionary) -> bool: return int(c["stars"]) < int(c["max"]) and bool(c.get("available", true)))
+	return pool.filter(func(c: Dictionary) -> bool: return int(c["stars"]) < int(c["max"]) and bool(c.get("available", true)) \
+		and (all or not Tutorial.card_blocked(self, str(c["key"]))))
 
 
 static func _keys(cards: Array) -> Array:
@@ -2277,7 +2332,7 @@ func _hero_cards(h: Hero) -> Array:
 		for n in [1, 2]:
 			var sk: Array = Hero.SKILLS[h.family()][n - 1]
 			var next := mini(h.skill(n) + 1, 3)
-			stats.append(["skill%d" % n, sk[0], String(sk[1]) % Hero.skill_value(h.family(), n, next, h.sm(n)), 3])
+			stats.append(["skill%d" % n, sk[0], L.f(str(sk[1]), Hero.skill_value(h.family(), n, next, h.sm(n))), 3])
 	stats.append(["ult", ult[0], ult_desc, Hero.ULT_MAX])
 	for s in stats:
 		var mod: String = s[0]

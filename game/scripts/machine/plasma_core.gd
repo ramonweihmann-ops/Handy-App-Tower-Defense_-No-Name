@@ -149,6 +149,11 @@ func core_ratio() -> float:
 	return clampf(1.0 - _manual_cd / core_total(), 0.0, 1.0)
 
 
+## Energiekern sofort voll (Kennenlernen im ersten Kampf)
+func fill_core() -> void:
+	_manual_cd = 0.0
+
+
 func core_ready() -> bool:
 	return active and _manual_cd <= 0.0
 

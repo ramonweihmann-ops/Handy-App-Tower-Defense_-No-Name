@@ -1,9 +1,13 @@
 class_name Tutorial
 extends CanvasLayer
-## Geführter Einstieg nach dem freigegebenen Mockup „Tutorial 1–6“ (Plan: Vorlage_Raw/Tutorial_v1/
-## TUTORIAL_ABLAUF.md): Kein langes Tutorial am Anfang, sondern über die ersten drei Kämpfe wird der
-## Spieler zu genau einem neuen Bereich geführt und führt den Schritt einmal selbst aus
-## (Helden aufleveln, Tech-Werft ausbauen, Gebäude ausbauen).
+## Geführter Einstieg (freigegeben am 02.01.2027, „Die ersten zwei Kämpfe führen durch alles“; davor Mockup „Tutorial
+## 1–6“): In den ersten zwei Kämpfen kommt jede Erklärung einmal, zwischen den Kämpfen und direkt nach dem zweiten die
+## Menüs (Helden aufleveln, Tech-Werft ausbauen, Gebäude ausbauen).
+## Kampf 1 (Level 1): Schild, Wellen, Plasma; Karte 1 mit einem zweiten Helden; Welle 2 Energiekern; Karte 2 gestellt
+## (Superfähigkeit, gleich antippen); Karte 3 Stufen-Kästchen; Welle 4 Luftschlag; Welle 5 Reparatur.
+## Kampf 2 (Level 2): Volta und Kalle helfen aus, Pause und Tempo; Karte 1, 3 und 5 gestellt (Kettenblitz,
+## Frostsplitter, Symbiose Frostblitz). Bei gestellten Karten lässt sich nur die leuchtende nehmen, alle anderen sind
+## eine echte Wahl. Wer verliert, bekommt denselben Ablauf noch einmal. Regeln: guided(), staged_card(), card_blocked().
 ##
 ## Aussehen: Abdunklung mit Lichtkegel auf das Ziel, pulsierende Zeigerhand, Hinweisblase mit Pip
 ## als Erzähler und „Schritt N von 5“. Bei Pflichtschritten geht nur das Ziel (und „Ohne Hilfe
@@ -13,18 +17,18 @@ extends CanvasLayer
 ## Fehlbetrag, damit der Knopf sicher klappt (freigegeben am 05.11.2026).
 ## Fortschritt in Save.data["tut"]; „Spielstand zurücksetzen“ startet die Führung neu.
 ##
-## Freiwillige Tipps (freigegebenes Mockup „Tutorial · freiwillige Tipps“): keine Abdunklung, nichts
-## gesperrt, Schild „Tipp“ und unten „Alles klar“. Ein Tipp kommt nie wieder, sobald man ihm gefolgt ist
-## (Ziel angetippt) oder „Alles klar“ getippt hat; ignoriert erscheint er höchstens TIP_MAX_SHOWS-mal.
-## Immer nur ein Tipp, nie während eines Pflichtschritts; im Kampf nach TIP_BATTLE_SECS wieder weg.
+## Freiwillige Tipps: nur noch für Dinge, die erst später aufgehen (Challenge, weitere Spielmodi). Schild „Tipp“ und
+## unten „Alles klar“, nichts ist gesperrt. Ein Tipp kommt nie wieder, sobald man ihm gefolgt ist (Ziel angetippt) oder
+## „Alles klar“ getippt hat; ignoriert erscheint er höchstens TIP_MAX_SHOWS-mal.
 ## Wer im Tutorial „Ohne Hilfe spielen“ wählt, bekommt auch keine Tipps.
 ##
 ## Rundgänge (freigegeben 14.12.2026, Seite „Tutorial-Leitfaden“): Bevor ein neuer Bereich geübt wird,
 ## stellt Pip ihn in wenigen Stationen vor (Begrüßung, Kampfbildschirm vor der ersten Welle, Hauptmenü
-## nach Sieg 1, Upgrades nach Sieg 2, Basislager nach Sieg 3, Lager im Gebäudefenster). Mehrere Stellen
+## nach Sieg 1, Upgrades und Basislager nach Sieg 2, Lager im Gebäudefenster). Mehrere Stellen
 ## leuchten gemeinsam auf, alles andere ist gesperrt; weiter geht es mit dem grünen Knopf,
 ## „Überspringen“ beendet nur den Rundgang. Die Superfähigkeit wird beim ersten „TIPPEN!“ über einem
-## Helden einmal als Pflichtschritt gezeigt; bis dahin ist in der Kartenwahl immer eine Superkarte dabei.
+## Helden einmal als Pflichtschritt gezeigt; bis dahin ist in der Kartenwahl immer eine Superkarte dabei
+## (im ersten geführten Kampf erst ab Karte 2).
 
 const W := 390.0
 const H := 844.0
@@ -38,14 +42,25 @@ const DIM_A := 0.62
 
 ## Aus in Prüfbildern und automatischen Tests (dort darf nichts den Bildschirm verdecken)
 static var enabled := true
-const TIP_ORDER := ["luftangriff", "medipack", "tempo", "munition", "talente", "lager",
-	"challenge", "taeglich", "gluecksrad", "missionen", "battlepass", "spielmodi"]
+const TIP_ORDER := ["challenge", "spielmodi"]
 const TIP_MAX_SHOWS := 2
-const TIP_BATTLE_SECS := 6.0
-## Tipp „Luftangriff“: so viele Gegner gleichzeitig auf dem Feld (Prüfbilder setzen es herab)
-static var tip_crowd := 6
-## Tipp „Tempo“: frühestens nach so vielen Sekunden im Kampf (Prüfbilder setzen es herab)
-static var tip_tempo_secs := 25.0
+## Schritte der geführten Kämpfe: Nach einer Niederlage kommen sie noch einmal (fight_starts)
+const FIGHT_FLAGS := [[], ["tour_kampf", "card", "core", "ult", "stufe", "luft", "heil"], ["tour_hilfe"]]
+## Verstärkung im zweiten Kampf: nur für diesen Kampf, freigeschaltet werden beide mit dem Sieg in Level 2
+const GUESTS := ["volta", "kalle"]
+## Gestellte Karten: Überschrift und Text („*“ = Superfähigkeit des ersten Helden)
+const STAGED := {
+	"*": ["Diese Karte bringt eine Superfähigkeit.", "Nimm sie, gleich probieren wir sie aus."],
+	"volta:special": ["Jeder Held hat eine Spezialfähigkeit.", "Nimm Voltas Kettenblitz. Gleich brauchen wir ihn."],
+	"kalle:special": ["Jetzt ist Kalle an der Reihe.", "Nimm Kalles Frostsplitter. Dann passen beide zusammen."],
+	"sym:frostblitz": ["Zwei Kräfte, ein neuer Angriff.", "Voltas Blitz und Kalles Frost verbinden sich."],
+}
+## Sprechblase in der Kartenwahl: ganz unten, damit Karten und NEHMEN frei bleiben
+const CARD_Y := 700.0
+## Luftschlag vorstellen: so viele Gegner gleichzeitig auf dem Feld (Prüfbilder setzen es herab)
+static var guide_crowd := 4
+## Ruhe zwischen zwei Hinweisen im Kampf (Sekunden im Kampf)
+const GUIDE_REST := 5.0
 ## Prüfbild eines Schritts (--tutshot=pfad.png,abschnitt): Spielstand nachstellen, Bild speichern
 static var shot_path := ""
 static var shot_stage := ""
@@ -53,10 +68,8 @@ static var shot_stage := ""
 const SHOT_KEY := {"start": "play1", "auswahl": "go1", "wahl": "pick", "kern": "core", "karte": "card", "super": "ult",
 	"sieg": "result", "reiter": "nav#helden", "heldkarte": "herocard", "aufleveln": "levelup",
 	"kampf2": "play4", "tech": "tech", "basis": "base01", "bau": "build01", "fertig": "done",
-	"tipp-luftangriff": "tip:luftangriff", "tipp-medipack": "tip:medipack", "tipp-munition": "tip:munition",
-	"tipp-talente": "tip:talente", "tipp-lager": "tip:lager", "tipp-taeglich": "tip:taeglich",
-	"tipp-gluecksrad": "tip:gluecksrad", "tipp-missionen": "tip:missionen", "tipp-battlepass": "tip:battlepass",
-	"tipp-spielmodi": "tip:spielmodi", "tipp-challenge": "tip:challenge", "tipp-tempo": "tip:tempo"}
+	"k-super": "staged", "k-stufe": "stufe", "k-luft": "luft", "k-heil": "heil", "k-blitz": "staged", "k-frost": "staged",
+	"k-symbiose": "staged", "tipp-spielmodi": "tip:spielmodi", "tipp-challenge": "tip:challenge"}
 
 var main: Node   # main.gd
 var _root: Control
@@ -74,10 +87,9 @@ var _focused := false  # Basislager einmal auf die Kommandozentrale gezoomt
 var _note := ""        # Geschenk zum aktuellen Schritt („Geschenk: +8 Karten“)
 var _gift_key := ""
 var _tip := ""          # gerade gezeigter freiwilliger Tipp
-var _tip_arg := ""      # z. B. das Gebäude beim Tipp „Lager einsammeln“
-var _tip_t := 0.0
 var _tip_cool := ""     # nach einem Tipp: auf diesem Bildschirm keinen weiteren zeigen
 var _battle_no := 0
+var _guide_at := -99.0   # Kampfzeit des letzten Hinweises
 var _tex := {}
 
 
@@ -143,12 +155,73 @@ static func note_hero(id: String) -> void:
 		Save.save_game()
 
 
+## Welcher geführte Kampf läuft gerade? 1 oder 2, sonst 0 (Abenteuer Level 1 vor dem ersten, Level 2 vor dem zweiten Sieg)
+static func guided(m: Node) -> int:
+	if not active() or m.mp or m.hard or m.survival or m.time_run > 0 or m.challenge > 0 or not m.test_run.is_empty():
+		return 0
+	if m.level == _wins() + 1 and m.level <= 2:
+		return m.level
+	return 0
+
+
+## Ein geführter Kampf beginnt (auch noch einmal nach einer Niederlage): alle seine Hinweise wieder von vorn
+static func fight_starts(m: Node) -> void:
+	if shot_path != "":
+		return
+	for k in FIGHT_FLAGS[guided(m)]:
+		Save.data["tut"].erase(k)
+
+
+## Gestellte Karte nach dieser Welle (Schlüssel) oder "". Was schon da ist, wird nicht noch einmal gestellt.
+static func staged_card(m: Node) -> String:
+	var mods := {}
+	for h in m.battle.heroes:
+		mods[h.id] = h.mods
+	match guided(m):
+		1:
+			if m._card_wave >= 2 and not m.battle.heroes.any(func(h: Hero) -> bool: return h.ult_level() > 0):
+				return m.battle.heroes[0].id + ":ult"
+		2:
+			if not (mods.has("volta") and mods.has("kalle")):
+				return ""
+			if int(mods["volta"]["special"]) == 0:
+				return "volta:special"
+			if int(mods["kalle"]["special"]) == 0:
+				return "kalle:special" if m._card_wave >= 3 else ""
+			if m._card_wave >= 5 and not m.battle.symbioses.has("frostblitz"):
+				return "sym:frostblitz"
+	return ""
+
+
+## Diese Karte kommt erst später dran und wird bis dahin nicht ausgelost
+static func card_blocked(m: Node, key: String) -> bool:
+	match guided(m):
+		1:
+			return key.ends_with(":ult") and not m.battle.heroes.any(func(h: Hero) -> bool: return h.ult_level() > 0)
+		2:
+			if key.begins_with("sym:"):
+				return not m.battle.symbioses.has("frostblitz")
+			if key == "kalle:special":
+				return m.battle.heroes.any(func(h: Hero) -> bool: return h.id == "kalle" and int(h.mods["special"]) == 0)
+	return false
+
+
+## Der Spieler hat Luftschlag oder Reparatur selbst entdeckt: dann kommt der Hinweis darauf nicht mehr
+static func note_booster(m: Node, id: String) -> void:
+	var k := str({"luftangriff": "luft", "medipack": "heil"}.get(id, ""))
+	if k != "" and guided(m) == 1:
+		Save.data["tut"][k] = true
+
+
 ## Hilfe beenden (Abschluss oder „Ohne Hilfe spielen“)
 func finish(no_help := false) -> void:
 	_tut()["done"] = true
 	if no_help:
 		_tut()["no_help"] = true   # auch keine freiwilligen Tipps
 	Save.save_game()
+	var pick = main.get("_screen") if main else null
+	if pick is CardPick:
+		(pick as CardPick).only = -1   # gestellte Karte: wieder freie Wahl
 	_unpause()
 	_show({})
 
@@ -207,16 +280,19 @@ func _process(delta: float) -> void:
 	var st: String = main.state
 	if _prev_state == "hero_select" and st == "battle":
 		_battle_no += 1
+		_guide_at = -99.0
 		if on:
 			_flag("picked")
-	if on and _prev_state == "cards" and st != "cards":
-		_flag("card")
+			if shot_path == "":
+				_tour_i.clear()
+	if on and _prev_state == "cards" and st != "cards" and _key in ["card", "stufe"]:
+		_flag(_key)
 	_prev_state = st
-	var step := _resolve(delta) if on else {}
+	var step := _resolve() if on else {}
 	if step.is_empty():
 		step = _ult_step()
 	if step.is_empty() and tips_on():
-		step = _tip_step(delta)
+		step = _tip_step()
 	elif _tip != "":
 		_tip = ""   # ein Pflichtschritt geht vor
 	_show(step)
@@ -228,7 +304,7 @@ func _process(delta: float) -> void:
 		_animate()
 
 
-func _resolve(delta: float) -> Dictionary:
+func _resolve() -> Dictionary:
 	var t := _tut()
 	var wins := _wins()
 	if bool(main.get("mp")) or bool(main.get("hard")):
@@ -239,12 +315,9 @@ func _resolve(delta: float) -> Dictionary:
 				return {"key": "pick", "n": 2, "pose": "winken", "y": 636.0, "mode": "none",
 					"title": "Wähle deinen ersten Helden.", "body": "Jeder Held kann die Station schützen."}
 		"battle":
-			if wins == 0:
-				return _battle_step(t, delta)
+			return _battle_step(t, guided(main))
 		"cards":
-			if wins == 0 and not bool(t.get("card", false)):
-				return {"key": "card", "n": 2, "pose": "zeigen", "y": 646.0, "mode": "none",
-					"title": "Wähle eine Karte für dein Team.", "body": "Nimm einen Helden oder eine Verbesserung."}
+			return _card_step(t, guided(main))
 		"result":
 			return _result_step(wins)
 		"menu":
@@ -252,37 +325,99 @@ func _resolve(delta: float) -> Dictionary:
 	return {}
 
 
-func _battle_step(t: Dictionary, _delta: float) -> Dictionary:
-	var pl: PlasmaCore = main.plasma
+func _battle_step(t: Dictionary, g: int) -> Dictionary:
 	var hud: BattleHud = main.hud
-	if not bool(t.get("tour_kampf", false)) and main.battle.running:
+	if g == 0 or not main.battle.running:
+		return {}
+	if g == 2:
+		# kurz warten, bis alle drei an ihrem Platz stehen
+		return {} if bool(t.get("tour_hilfe", false)) or main.battle.elapsed < 1.0 else _tour("hilfe", _hilfe_stops(hud), {"n": 4, "pause": true})
+	if not bool(t.get("tour_kampf", false)):
 		return _tour("kampf", _kampf_stops(hud), {"n": 2, "pause": true})
-	if not bool(t.get("core", false)) and pl.core_ready() and main.battle.running:
+	if _key in ["core", "luft", "heil"]:
+		pass   # steht schon: bleibt, bis der Spieler tippt
+	elif main.battle.elapsed < _guide_at + GUIDE_REST or _key == "ult":
+		return {}
+	var wave: int = main.battle.wave
+	var foes: int = main.battle.enemies.size()
+	if not bool(t.get("core", false)) and wave >= 2 and (_key == "core" or foes > 0):
+		# von selbst wäre er erst in Welle 4 voll; beim Kennenlernen ist er in Welle 2 bereit
+		main.plasma.fill_core()
 		var b := _hud_core(hud)
 		if b:
 			return {"key": "core", "n": 2, "pose": "zeigen", "target": b.get_global_rect(), "circle": true,
 				"mode": "catch", "pause": true, "action": _core_tap,
-				"title": "Der Energiekern ist bereit!", "body": "Tippe darauf und hol dir Plasma."}
+				"title": "Der Energiekern ist bereit!", "body": "Tippe darauf: Er füllt dein Plasma und deine Helden feuern kurz viel schneller."}
+	if not bool(t.get("luft", false)) and (_key == "luft" or wave >= 4 and foes >= guide_crowd or wave >= 5 and foes >= 2):
+		var d := _booster_step("luftangriff", "luft", "Viele Gegner auf einmal?", "Probiere den Luftangriff aus.")
+		if not d.is_empty():
+			return d
+	if not bool(t.get("heil", false)) and (_key == "heil" or wave >= 5 and foes > 0):
+		return _booster_step("medipack", "heil", "So heilst du deinen Schild.", "Tippe auf die Reparatur.")
+	return {}
+
+
+## Luftschlag oder Reparatur einmal selbst auslösen (Kampf hält an), sobald geladen
+func _booster_step(id: String, key: String, title: String, body: String) -> Dictionary:
+	var i: int = (main._boosters as Array).find(id)
+	var b := _hud_booster(main.hud, i)
+	if b == null or float(main._booster_cd[i]) > 0.0:
+		return {}
+	return {"key": key, "n": 2, "pose": "zeigen", "target": b.get_global_rect(), "circle": true, "mode": "catch", "pause": true,
+		"action": _booster_tap.bind(i, key), "title": title, "body": body}
+
+
+func _booster_tap(i: int, key: String) -> void:
+	_unpause()
+	_guide_at = main.battle.elapsed
+	main._use_booster(i)
+	_flag(key)
+
+
+## Hinweise in der Kartenwahl der geführten Kämpfe: gestellte Karte, erste Karte, Stufen-Kästchen
+func _card_step(t: Dictionary, g: int) -> Dictionary:
+	var pick = main.get("_screen")
+	if g == 0 or not pick is CardPick:
+		return {}
+	var cp := pick as CardPick
+	var n := 2 if g == 1 else 4
+	if cp.only >= 0:
+		var k := str(cp.cards[cp.only]["key"])
+		var txt: Array = STAGED["*"] if k.ends_with(":ult") else STAGED.get(k, ["", ""])
+		return {"key": "staged:" + k, "n": n, "pose": "zeigen", "y": CARD_Y, "mode": "none", "glow": true, "hand_at": Vector2(0.88, 0.46),
+			"holes": [[cp.screen_rect(cp.slot_rect(cp.only)), 16.0 * cp.s], [cp.screen_rect(CardPick.OK_RECT.grow(4.0)), 18.0 * cp.s]],
+			"title": txt[0], "body": txt[1]}
+	if g == 1 and not bool(t.get("card", false)):
+		return {"key": "card", "n": n, "pose": "zeigen", "y": CARD_Y, "mode": "none",
+			"title": "Wähle eine Karte für dein Team.", "body": "Nimm einen Helden oder eine Verbesserung."}
+	if g == 1 and not bool(t.get("stufe", false)) and main._card_wave >= 3:
+		var level := cp.level_rect()
+		return {"key": "stufe", "n": n, "pose": "zeigen", "y": CARD_Y, "mode": "none", "dim": false, "hand": false,
+			"holes": [] if level.size == Vector2.ZERO else [[cp.screen_rect(level), 10.0 * cp.s]],
+			"title": "Die Kästchen zeigen die Stufe einer Karte.", "body": "Nimmst du sie noch einmal, wird sie stärker."}
 	return {}
 
 
 ## Rundgang Kampfbildschirm (vor der ersten Welle, der Kampf wartet)
 func _kampf_stops(hud: BattleHud) -> Array:
 	return [
-		{"y": 300.0, "pose": "winken", "t": "Willkommen auf der Station!",
-			"b": "Monster kommen durch das Wurmloch, deine Helden halten sie auf. Ich zeige dir kurz, was wo ist."},
 		{"holes": [_hole(hud, 4, 526, 382, 32, 10)], "y": 340.0, "t": "Das ist dein Schild.",
 			"b": "Erreichen Monster die Mauer, verliert er Kraft. Ist er leer, ist der Kampf verloren."},
 		{"holes": [_hole(hud, 58, 6, 260, 55, 15)], "y": 100.0, "t": "Oben siehst du die Wellen.",
 			"b": "Übersteh alle Wellen, dann hast du das Level geschafft."},
-		{"holes": [_hole(hud, 7, 9, 50, 51, 15), _hole(hud, 319, 9, 64, 51, 15)], "y": 100.0, "t": "Pause und Tempo.",
-			"b": "Links hältst du das Spiel an, dort stellst du auch Musik und Töne ein. Rechts schaltest du auf doppeltes Tempo."},
 		{"holes": [_hole(hud, 3, 717, 304, 79, 12), _hole(hud, 310, 717, 77, 111, 12)], "y": 480.0, "hand": false, "t": "Plasma ist eure Munition.",
-			"b": "Der Generator füllt die Batterie, deine Helden verbrauchen sie. Die Zahl am Kabel zeigt dir, ob gerade Plasma dazukommt oder weniger wird."},
-		{"holes": [_hole(hud, 160, 775, 70, 70, 35)], "y": 500.0, "t": "Das ist der Energiekern.",
-			"b": "Er lädt sich langsam auf. Ist er voll, tippe darauf: Er füllt dein Plasma und deine Helden feuern kurz viel schneller."},
-		{"holes": [_hole(hud, 91, 785, 54, 54, 27), _hole(hud, 245, 785, 54, 54, 27)], "y": 500.0, "t": "Wird es mal eng?",
-			"b": "Links wirft der Luftschlag Bomben auf die Bahn. Rechts heilt die Reparatur deinen Schild. Danach laden beide wieder auf.",
+			"b": "Der Generator füllt die Batterie, deine Helden verbrauchen sie. Die Zahl am Kabel zeigt dir, ob gerade Plasma dazukommt oder weniger wird.",
+			"go": "Los geht's!"},
+	]
+
+
+## Zweiter Kampf: die Verstärkung, danach Pause und Tempo (vor der ersten Welle, der Kampf wartet)
+func _hilfe_stops(hud: BattleHud) -> Array:
+	return [
+		{"holes": [_hole(hud, 8, 552, 374, 168, 16)], "y_end": 538.0, "hand": false, "pose": "winken", "t": "Volta und Kalle helfen dir heute aus.",
+			"b": "Zu dritt könnt ihr eure Kräfte verbinden."},
+		{"holes": [_hole(hud, 7, 9, 50, 51, 15), _hole(hud, 319, 9, 64, 51, 15)], "y": 100.0, "t": "Pause und Tempo.",
+			"b": "Links hältst du das Spiel an, dort stellst du auch Musik und Töne ein. Rechts schaltest du auf doppeltes Tempo.",
 			"go": "Los geht's!"},
 	]
 
@@ -309,7 +444,7 @@ func _ult_step() -> Dictionary:
 			"mode": "catch", "pause": true, "action": _ult_tap.bind(h),
 			"title": "Dein Held ist bereit für seine Superfähigkeit!", "body": "Tippe auf ihn."}
 		if active():
-			d["n"] = clampi(_wins() + 2, 2, 5)
+			d["n"] = [2, 4, 5][clampi(_wins(), 0, 2)]
 		else:
 			d["chip"] = "Neu"
 		return d
@@ -318,6 +453,7 @@ func _ult_step() -> Dictionary:
 
 func _ult_tap(h: Hero) -> void:
 	_unpause()
+	_guide_at = main.battle.elapsed
 	_flag("ult")
 	if is_instance_valid(h) and h.activate_ult():
 		main.hud.show_banner(L.t(Hero.ULTS[h.family()][0]) + "!")
@@ -340,6 +476,7 @@ func _hud_core(hud: BattleHud) -> MockView.MockButton:
 
 func _core_tap() -> void:
 	_unpause()
+	_guide_at = main.battle.elapsed
 	main.plasma.try_manual_pull()
 	_flag("core")
 
@@ -352,7 +489,7 @@ func _result_step(wins: int) -> Dictionary:
 	var b := (r as ResultScreen).button("Main.dc.html")
 	if b == null:
 		return {}
-	var n := 3 if wins == 1 else (4 if wins == 2 else 5)
+	var n := 3 if wins == 1 else 5
 	return {"key": "result%d" % wins, "n": n, "pose": "freuen", "target": b.get_global_rect(), "mode": "pass",
 		"title": "Geschafft! Das ist deine Beute.", "body": "Tippe auf Zum Menü."} if wins > 1 else \
 		{"key": "result1", "n": 3, "pose": "freuen", "target": b.get_global_rect(), "mode": "pass", "y": 570.0,
@@ -383,8 +520,6 @@ func _menu_step(wins: int) -> Dictionary:
 		return _play_step(menu, top, 4, "Teste deinen stärkeren Helden.", "Tippe auf Spielen.", "zeigen")
 	if Save.tech_count() == 0:
 		return _tech_step(menu, top)
-	if wins == 2:
-		return _play_step(menu, top, 5, "Die Station ist stärker geworden.", "Starte den nächsten Kampf.", "zeigen")
 	if not _base_done():
 		return _base_step(menu, top)
 	if top is BuildingWindow and not bool(t.get("tour_lager", false)):
@@ -467,7 +602,7 @@ func _tech_step(menu: MainMenu, top: Control) -> Dictionary:
 		if u.talents or is_instance_valid(u._ammo):
 			return {}
 		if not bool(_tut().get("tour_upgrades", false)):
-			return _tour("upgrades", _upgrade_stops(u), {"n": 4})
+			return _tour("upgrades", _upgrade_stops(u), {"n": 5})
 		if Save.tech_state(u.selected) != "open":
 			# ein ausbaubares Modul vorauswählen (das günstigste offene)
 			for a in MetaData.TECH_AREAS:
@@ -477,10 +612,10 @@ func _tech_step(menu: MainMenu, top: Control) -> Dictionary:
 						u.select(str(t["id"]))
 			if Save.tech_state(u.selected) != "open":
 				return {}
-		return {"key": "tech:" + u.selected, "n": 4, "pose": "zeigen", "y": 330.0, "target": _view_rect(u, UpgradesTab.BUILD),
+		return {"key": "tech:" + u.selected, "n": 5, "pose": "zeigen", "y": 330.0, "target": _view_rect(u, UpgradesTab.BUILD),
 			"mode": "pass", "title": "Tippe auf Ausbauen.", "body": "Diese Verbesserung bleibt dir erhalten.",
 			"gift": _gift_tech.bind(u)}
-	return _nav_step(menu, "#upgrades", 4, "Jetzt stärken wir die Station.", "Öffne Upgrades.")
+	return _nav_step(menu, "#upgrades", 5, "Jetzt stärken wir die Station.", "Öffne Upgrades.")
 
 
 func _base_step(menu: MainMenu, top: Control) -> Dictionary:
@@ -538,7 +673,7 @@ func _upgrade_stops(u: UpgradesTab) -> Array:
 	]
 
 
-## Rundgang Basislager (nach Sieg 3, Karte auf die Kommandozentrale gezoomt); Gebäude aus der Karte
+## Rundgang Basislager (nach Sieg 2, Karte auf die Kommandozentrale gezoomt); Gebäude aus der Karte
 func _basis_stops(tab: BaseTab, map: BaseMap) -> Array:
 	var s := tab.s
 	var b := func(id: String, rad: float) -> Array:
@@ -593,9 +728,12 @@ func _tour(tour: String, stops: Array, extra := {}) -> Dictionary:
 	var last := i == stops.size() - 1
 	var holes: Array = st.get("holes", [])
 	var d := {"key": "tour:%s:%d" % [tour, i], "tour": tour, "idx": i, "count": stops.size(), "mode": "tour",
-		"holes": holes, "hand": not holes.is_empty() and bool(st.get("hand", true)), "y": float(st["y"]), "title": st["t"], "body": st["b"],
+		"holes": holes, "hand": not holes.is_empty() and bool(st.get("hand", true)), "title": st["t"], "body": st["b"],
 		"pose": str(st.get("pose", "freuen" if last and stops.size() > 1 else "zeigen")),
 		"go": str(st.get("go", "Fertig" if last else "Weiter"))}
+	for k in ["y", "y_end"]:   # Lage der Blase: Oberkante oder Unterkante
+		if st.has(k):
+			d[k] = float(st[k])
 	d.merge(extra, true)
 	return d
 
@@ -680,17 +818,14 @@ func tip_close() -> void:
 	_show({})
 
 
-func _tip_step(delta: float) -> Dictionary:
+func _tip_step() -> Dictionary:
 	if _tip != "":
 		var cur := _tip_def(_tip, true)
 		if cur.is_empty():
 			_tip_end(false)       # Bildschirm gewechselt: später noch einmal
 		elif bool(cur.get("followed", false)):
 			_tip_end(true)        # befolgt: nie wieder
-		elif bool(cur.get("battle", false)) and _tip_t > TIP_BATTLE_SECS:
-			_tip_end(false)
 		else:
-			_tip_t += delta
 			return cur
 		return {}
 	var ctx := _ctx()
@@ -705,7 +840,6 @@ func _tip_step(delta: float) -> Dictionary:
 		if st.is_empty() or bool(st.get("followed", false)):
 			continue
 		_tip = id
-		_tip_t = 0.0
 		_tips()[id] = int(_tips().get(id, 0)) + 1
 		Save.save_game()
 		return st
@@ -720,41 +854,8 @@ func _tip_dict(id: String, target: Rect2, title: String, body: String, pose := "
 ## Ein Tipp: Ziel und Texte, oder {} wenn er hier gerade nicht passt. keep: läuft schon (Auslöser egal),
 ## dann meldet "followed", ob der Spieler ihm gefolgt ist.
 func _tip_def(id: String, keep: bool) -> Dictionary:
-	var st := str(main.state)
-	match id:
-		"luftangriff", "medipack":
-			if st != "battle" or bool(main.get("mp")) or _wins() < 1 or not main.battle.running:
-				return {}
-			var i: int = (main._boosters as Array).find(id)
-			var b := _hud_booster(main.hud, i)
-			if i < 0 or b == null:
-				return {}
-			var ready := float(main._booster_cd[i]) <= 0.0
-			if not keep:
-				if not ready:
-					return {}
-				if id == "luftangriff" and main.battle.enemies.size() < tip_crowd:
-					return {}
-				if id == "medipack" and main.battle.fence_hp >= main.battle.fence_max * 0.7:
-					return {}
-			var d := _tip_dict(id, b.get_global_rect(), "Viele Gegner auf einmal?", "Probiere den Luftangriff aus.", "zeigen", true) \
-				if id == "luftangriff" else _tip_dict(id, b.get_global_rect(), "Dein Schild braucht Hilfe.", "Mit dem Medipack heilst du es.", "zeigen", true)
-			d["battle"] = true
-			d["followed"] = not ready
-			return d
-	if id == "tempo":
-		if st != "battle" or bool(main.get("mp")) or _wins() < 1 or not main.battle.running:
-			return {}
-		var fast := int(main.tempo) > 1
-		if not keep and (fast or main.battle.elapsed < tip_tempo_secs):
-			return {}
-		var dt := _tip_dict(id, _view_rect(main.hud, BattleHud.TEMPO_RECT), "Zu langsam?", "Oben rechts geht's doppelt so schnell.")
-		dt["battle"] = true
-		dt["y"] = 100.0   # unter dem Gold, damit es lesbar bleibt
-		dt["followed"] = fast
-		return dt
-	# alle weiteren Tipps erst nach dem Tutorial, im Menü und ohne offenes Fenster
-	if active() or st != "menu":
+	# erst nach dem Tutorial, im Menü und ohne offenes Fenster
+	if active() or str(main.state) != "menu":
 		return {}
 	var menu: MainMenu = main.menu
 	if not menu.visible or is_instance_valid(menu._modal) or is_instance_valid(menu._success):
@@ -763,66 +864,15 @@ func _tip_def(id: String, keep: bool) -> Dictionary:
 	for b in menu._boards:
 		if is_instance_valid(b) and not b.is_queued_for_deletion():
 			top = b
-	match id:
-		"munition", "talente":
-			if not menu._mock is UpgradesTab:
-				return {}
-			var u := menu._mock as UpgradesTab
-			if id == "munition":
-				if keep and is_instance_valid(u._ammo):
-					return {"followed": true}
-				if top != null or u.talents or is_instance_valid(u._ammo):
-					return {}
-				return _tip_dict(id, _view_rect(u, UpgradesTab.AMMO_BUTTON), "Hier verbesserst du dein Plasma.", "Das hilft dir in jedem Kampf.")
-			if keep and u.talents:
-				return {"followed": true}
-			if top != null or u.talents or not (keep or Save.can_draw_talent()):
-				return {}
-			var tb := u.button("Upgrades-Talente-Neu.dc.html")
-			if tb == null:
-				return {}
-			return _tip_dict(id, tb.get_global_rect(), "Mit Sternen erhältst du Talente.", "Hier findest du sie.")
-		"lager":
-			if not menu._mock is BaseTab or top != null:
-				return {}
-			var map := (menu._mock as BaseTab).map
-			if map == null:
-				return {}
-			if not keep:
-				_tip_arg = ""
-				for d in BaseData.BUILDINGS:
-					if bool(map._cache.get(d["id"], {}).get("ready", false)):
-						_tip_arg = str(d["id"])
-						break
-				if _tip_arg == "":
-					return {}
-			if keep and not bool(map._cache.get(_tip_arg, {}).get("ready", false)):
-				return {"followed": true}
-			var m := map._zoom / BaseMap.K
-			var c := map.get_global_rect().position + map._bubble_center(_tip_arg, m)
-			var r := 16.5 * m
-			return _tip_dict(id, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), "Hier wartet Nachschub.", "Tippe auf die Blase und sammle ihn ein.", "zeigen", true)
-	# Tipps auf dem Abenteuer-Pfad: Knopf, Fenster (Teil des Skriptnamens), Auslöser
+	# Auslöser und Fenster (Teil des Skriptnamens); beide zeigen auf den großen Spielen-Knopf
 	var spec := {}
 	match id:
-		"taeglich":
-			spec = {"label": "Tägliche Belohnung", "board": "taegliche-belohnung", "on": Save.daily_ready("daily_date"),
-				"title": "Dein tägliches Geschenk wartet.", "body": "Du kannst es hier abholen.", "pose": "winken"}
-		"gluecksrad":
-			spec = {"label": "Glücksrad", "board": "artboard-zqpq", "on": Save.daily_ready("wheel_date"),
-				"title": "Eine kostenlose Drehung wartet.", "body": "Du findest sie hier."}
-		"missionen":
-			spec = {"label": "Missionen", "board": "missionen", "on": menu.mission_ready(),
-				"title": "Du hast eine Aufgabe geschafft.", "body": "Hier wartet deine Belohnung.", "pose": "freuen"}
-		"battlepass":
-			spec = {"href": "#pass", "board": "battle-pass", "on": not Save.pass_claimable().is_empty(),
-				"title": "Deine Pass-Punkte zählen hier.", "body": "Schau dir deine Belohnungen an."}
 		"challenge":
 			# neuer Modus (22.12.2026): mit Abdunklung und Schild „Neu“, sobald er offen ist und noch keine Kiste gespielt wurde
-			spec = {"play": true, "board": "spielmodi", "on": Save.challenge_unlocked() and int(Save.chal()["games"]) == 0,
+			spec = {"board": "spielmodi", "on": Save.challenge_unlocked() and int(Save.chal()["games"]) == 0,
 				"title": "Schau mal, die Challenge ist da!", "body": "Knacke drei Kisten auf jedem Planeten.", "pose": "winken", "new": true}
 		"spielmodi":
-			spec = {"play": true, "board": "spielmodi", "on": _wins() >= 5 and int(Save.mp()["games"]) == 0,
+			spec = {"board": "spielmodi", "on": _wins() >= 5 and int(Save.mp()["games"]) == 0,
 				"title": "Lust auf eine neue Herausforderung?", "body": "Hier findest du weitere Spielmodi.", "pose": "winken"}
 		_:
 			return {}
@@ -835,10 +885,7 @@ func _tip_def(id: String, keep: bool) -> Dictionary:
 		return {"followed": true}
 	if not bool(spec["on"]) or not menu._mock is HomeScreen:
 		return {}
-	var hb: MockView.MockButton = _find(menu._mock, "#kampf", 600.0, 740.0) if spec.has("play") else null
-	for b in menu._mock.buttons():
-		if (spec.has("label") and str(b.info.get("label", "")) == spec["label"]) or (spec.has("href") and str(b.info.get("href", "")) == spec["href"]):
-			hb = b
+	var hb: MockView.MockButton = _find(menu._mock, "#kampf", 600.0, 740.0)
 	if hb == null:
 		return {}
 	var tip := _tip_dict(id, hb.get_global_rect(), spec["title"], spec["body"], str(spec.get("pose", "zeigen")))
@@ -870,45 +917,54 @@ static func setup_stage(stage: String) -> void:
 		return
 	var wins := 0
 	var tour := ""   # Rundgang, der im Bild zu sehen sein soll (alle anderen gelten als gesehen)
+	var second := shot_second(stage)
 	if stage.begins_with("r-"):
 		tour = stage.get_slice("-", 1)
-		stage = {"start": "start", "kampf": "kern", "menu": "reiter", "upgrades": "tech", "basis": "basis",
+		stage = {"start": "start", "kampf": "kern", "hilfe": "kampf2", "menu": "reiter", "upgrades": "tech", "basis": "basis",
 			"lager": "fertig"}.get(tour, stage)
 	match stage:
 		"reiter", "heldkarte", "aufleveln", "kampf2":
 			wins = 1
-		"tech":
+		"tech", "basis", "bau", "fertig":
 			wins = 2
-		"basis", "bau", "fertig":
-			wins = 3
+	if second:
+		wins = 1
 	for n in range(1, wins + 1):
 		Save.data["won_levels"].append("N%d" % n)
 	Save.data["max_level"] = wins + 1
 	var hero: String = Save.squad()[0]
 	var t := {"hero": hero}
-	for k in ["start", "kampf", "menu", "upgrades", "basis", "lager"]:
+	for k in ["start", "kampf", "hilfe", "menu", "upgrades", "basis", "lager"]:
 		if k != tour:
 			t["tour_" + k] = true
 	if stage not in ["start", "wahl"]:
 		t.merge({"picked": true})
-	if stage in ["karte", "sieg"] or wins > 0:
-		t.merge({"core": true})
-	if stage in ["karte", "sieg"] or wins > 0:
-		t.merge({"card": true})
-	if stage != "super":
+	if stage not in ["start", "wahl", "kern"]:
+		t["core"] = true
+	if stage not in ["start", "wahl", "kern", "karte"]:
+		t["card"] = true
+	if stage not in ["super", "k-super"]:
 		t["ult"] = true
+	if stage == "k-heil":
+		t["luft"] = true
+	guide_crowd = 1
 	Save.data["tut"] = t
-	if stage == "kampf2" or wins >= 2:
+	if stage == "kampf2" or second or wins >= 2:
 		Save.data["heroes"][hero]["level"] = 2
-	if wins >= 3:
+	if stage in ["basis", "bau", "fertig"]:
 		Save.data["tech"] = ["shield1"]
 	if stage == "fertig":
 		Save.base()["01"] = {"level": 2, "stock": 40.0, "time": int(Time.get_unix_time_from_system())}
 
 
+## Prüfbild im zweiten geführten Kampf (Level 2)?
+static func shot_second(stage: String) -> bool:
+	return stage in ["k-blitz", "k-frost", "k-symbiose"] or stage.begins_with("r-hilfe")
+
+
 ## Tipp-Prüfbild: Tutorial erledigt, alle anderen Tipps schon gesehen, Auslöser erfüllt
 static func _setup_tip(id: String) -> void:
-	var wins := 1 if id in ["luftangriff", "medipack", "tempo"] else 5
+	var wins := 5
 	for n in range(1, wins + 1):
 		Save.data["won_levels"].append("N%d" % n)
 	Save.data["max_level"] = wins + 1
@@ -917,20 +973,8 @@ static func _setup_tip(id: String) -> void:
 		if o != id:
 			tips[o] = -1
 	Save.data["tut"] = {"done": true, "tips": tips, "ult": true}
-	tip_crowd = 1
-	tip_tempo_secs = 1.0
-	match id:
-		"challenge":
-			Save.data["max_level"] = 12
-		"lager":
-			Save.base()["01"] = {"level": 1, "stock": 999.0, "time": int(Time.get_unix_time_from_system())}
-		"missionen":
-			var m := Save.missions()
-			var mid: String = m["ids"][0]
-			m["progress"][mid] = int(Save.mission_def(mid)["goal"])
-		"battlepass":
-			Save.data["pass_points"] = 500
-
+	if id == "challenge":
+		Save.data["max_level"] = 12
 
 var _shot_t := 0.0
 
@@ -945,8 +989,22 @@ func _shot(delta: float) -> void:
 	elif st == "battle" and main.battle.elapsed > 2.0:
 		match shot_stage:
 			"kern":
+				main.battle.wave = 2
 				main.plasma._manual_cd = 0.0
-			"karte":
+			"k-luft", "k-heil":
+				main.battle.wave = 4 if shot_stage == "k-luft" else 5
+				for i in main._booster_cd.size():
+					main._booster_cd[i] = 0.0
+			"karte", "k-super", "k-stufe", "k-blitz", "k-frost", "k-symbiose":
+				var guest := func(i: int) -> Dictionary: return main.battle.heroes[i].mods
+				if shot_stage in ["k-frost", "k-symbiose"]:
+					guest.call(1)["special"] = 1
+				if shot_stage == "k-symbiose":
+					guest.call(2)["special"] = 1
+				if shot_stage == "k-stufe":
+					guest.call(0)["ult"] = 1
+					guest.call(0)["damage"] = 1
+				main._card_wave = {"k-super": 2, "k-stufe": 3, "k-frost": 3, "k-symbiose": 5}.get(shot_stage, 1)
 				main.pending_levelups = 1
 				main._open_card_pick()
 			"sieg":
@@ -955,11 +1013,6 @@ func _shot(delta: float) -> void:
 				var h: Hero = main.battle.heroes[0]
 				h.mods["ult"] = 1
 				h._ult_cd = 0.0
-			"tipp-luftangriff", "tipp-medipack":
-				for i in main._booster_cd.size():
-					main._booster_cd[i] = 0.0
-				if shot_stage == "tipp-medipack":
-					main.battle.fence_hp = minf(main.battle.fence_hp, main.battle.fence_max * 0.5)
 	var want: String = SHOT_KEY.get(shot_stage, "?")
 	if shot_stage.begins_with("r-"):
 		# Rundgang: gleich zur gewünschten Station springen
@@ -1084,7 +1137,7 @@ func _show(step: Dictionary) -> void:
 	_shade.mode = str(step.get("mode", "pass"))
 	_shade.set_holes(holes,
 		DIM_A * (0.75 if _shade.mode == "close" else 1.0) if bool(step.get("dim", true)) else 0.0, 2.0 * s,
-		s if bool(step.get("tip", false)) else 0.0)
+		s if bool(step.get("tip", false)) or bool(step.get("glow", false)) else 0.0)
 	# Hinweisblase: über dem Ziel, wenn es in der unteren Hälfte liegt, sonst darunter
 	var d := Rect2((target.position - off) / s, target.size / s)
 	_bubble.setup(step, s)
@@ -1092,7 +1145,9 @@ func _show(step: Dictionary) -> void:
 	var flip := has_target and d.end.y > 770.0
 	var by := 150.0
 	if step.has("y"):
-		by = float(step["y"])
+		by = minf(float(step["y"]), H - 8.0 - bh)   # lange Sprachen: nie unten aus dem Bild
+	elif step.has("y_end"):
+		by = float(step["y_end"]) - bh
 	elif has_target:
 		if d.get_center().y > 422.0:
 			by = d.position.y - PAD - 12.0 - bh - (40.0 if flip else 0.0)
@@ -1107,7 +1162,12 @@ func _show(step: Dictionary) -> void:
 		var hs := 50.0 * s
 		var tip: Vector2
 		_hand.flip_h = false
-		if flip:
+		if step.has("hand_at"):
+			# feste Stelle im Ziel (Anteil), damit die Hand keine Schrift verdeckt
+			tip = target.position + target.size * (step["hand_at"] as Vector2)
+			_hand.flip_v = false
+			_hand.pivot_offset = Vector2(0.14, 0.1) * hs
+		elif flip:
 			tip = target.position + Vector2(target.size.x * 0.5 + target.size.x * 0.3, target.size.y * 0.2)
 			_hand.flip_v = true
 			_hand.pivot_offset = Vector2(0.14, 0.9) * hs

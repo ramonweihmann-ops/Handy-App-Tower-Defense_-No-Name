@@ -81,7 +81,10 @@ var mix: Reroll
 var mix_button: RerollButton
 ## Gerade läuft ein Video: nichts antippbar
 var locked := false
+## Gestellte Karte der geführten Kämpfe: nur diese lässt sich wählen und nehmen; -1 = freie Wahl
+var only := -1
 var _tex := {}
+var _level_row := Rect2()   # beim Zeichnen gemerkt (level_rect)
 ## Aufblättern (Wunsch 15.12.2026): die Karten erscheinen schnell nacheinander, jede mit einem „Fluff“
 const DEAL_DELAY := 0.11
 const DEAL_TIME := 0.2
@@ -173,6 +176,16 @@ func slot_rect(i: int) -> Rect2:
 	return Rect2(x0 + i * (w + TILE_GAP), ROW_Y, w, TILE_H)
 
 
+## Rechteck in Mockup-Punkten -> Bildschirm
+func screen_rect(r: Rect2) -> Rect2:
+	return Rect2(get_global_rect().position + off + r.position * s, r.size * s)
+
+
+## Zeile „Kästchen, Stufe 1 → 2 von 3“ im Detailfeld der gewählten Karte (Mockup-Punkte); leer, wenn sie keine Stufen hat
+func level_rect() -> Rect2:
+	return _level_row
+
+
 # --- Was auf einer Karte steht ----------------------------------------------------------------
 
 ## Alles, was die Karte zeigt: Kategorie, Titel, Kurztitel, Wirkung, Motiv, Held, Stufen
@@ -181,7 +194,7 @@ func face(c: Dictionary) -> Dictionary:
 	var key: String = c.get("key", "")
 	var f := {"title": str(c.get("title", "")), "short": str(c.get("title", "")), "hero": "", "new": false,
 		"stars": int(c.get("stars", 0)), "max": int(c.get("max", 1)), "emblem": str(c.get("emblem", "")),
-		"text": " ".join(str(c.get("desc", "")).split("\n")),
+		"text": " ".join(L.t(str(c.get("desc", ""))).split("\n")),   # erst übersetzen, unten kommt ein Punkt dazu
 		"meister": str(c.get("meister", "")), "slots": int(c.get("slots", -1)),
 		"image": _first([KARTEN_DIR + key.replace(":", "_") + ".webp", IMAGES.get(key, "")])}
 	match kind:
@@ -341,6 +354,7 @@ func _draw_tile(i: int) -> void:
 
 
 func _draw_panel(c: Dictionary) -> void:
+	_level_row = Rect2()
 	var f := face(c)
 	var cat: Array = CATS[f["cat"]]
 	var col: Color = cat[1]
@@ -416,6 +430,7 @@ func _draw_panel(c: Dictionary) -> void:
 		var pc := _p(pl.get_center())
 		draw_string(pf, Vector2(pc.x - lw * 0.5, pc.y + (pf.get_ascent(fs) - pf.get_descent(fs)) * 0.5), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color8(74, 32, 0))
 	elif not f.get("once", false):
+		_level_row = Rect2(x - 5, row_y - 2.5, 0, 20)
 		var dw := _dots(f, Vector2(x, row_y + 7.5), false)
 		var sf := _font("Nunito", 800, 11)
 		var sx := x + dw + 8
@@ -424,6 +439,7 @@ func _draw_panel(c: Dictionary) -> void:
 		sx = _text_left(sf, a, sx, row_y, 11, TEXT_SIDE)
 		_arrow(Vector2(sx + 3, row_y + 8.5), 9, TEXT_SIDE)
 		sx = _text_left(sf, b, sx + 15, row_y, 11, TEXT_SIDE)
+		_level_row.size.x = sx + 7 - _level_row.position.x
 		if f["meister"] != "":
 			# Plakette: goldener Rand, Stern und MEISTER in Gold
 			var mw := _symbol_label_width("MEISTER", sf, 11) + 16
@@ -793,6 +809,11 @@ func _gui_input(e: InputEvent) -> void:
 	if _age < _deal_end() and shot_age < 0.0:
 		# Antippen während des Aufblätterns: gleich alles zeigen, das Antippen zählt trotzdem
 		_age = _deal_end()
+	if only >= 0 and only < cards.size():
+		_sel = only
+		if OK_RECT.grow(4).has_point(p) or slot_rect(only).grow(3).has_point(p):
+			picked.emit(cards[only])
+		return
 	if OK_RECT.grow(4).has_point(p) and _sel < cards.size():
 		picked.emit(cards[_sel])
 		return
