@@ -4,6 +4,8 @@ Neueste oben. Einträge werden nie gelöscht.
 
 | Datum | Impuls oder Entscheidung | Stand |
 |---|---|---|
+| 02.01.2027 | 3D-Modelle und Animationen einzeln absegnen, danach so früh wie möglich in einer Testversion im Spiel prüfen, erst dann live | als feste Stufe aufgenommen |
+| 02.01.2027 | Kommentar: Zwiebelflatterer ist nicht als Zwiebel zu erkennen, wirkt wie ein Salatblatt | neuer Entwurf angefangen, vom Nutzer angehalten |
 | 30.12.2026 | Stark an den bestehenden Designstrukturen orientieren und das Raster einhalten | als Regel und in allen Prompts ergänzt |
 | 30.12.2026 | Der Agent schickt die Prompts selbst an ChatGPT (über Codex mit dem Abo des Nutzers), damit der Stil gleich bleibt. Der Nutzer will nur die Ergebnisse sehen und nachsteuern | Zugang läuft; Schlachtfeld Fassung 2 und Planetensymbol des Burgerplaneten warten auf die Prüfung des Nutzers |
 | 29.12.2026 | Burger-Entwurf abgesegnet. Nächster Schritt: Schlachtfeld mit Symbol (Prompt 0 und 1), Ablage `Vorlage_Raw/Neue_Planeten_v1/burger_entwurf/` | wartet auf das Bild |

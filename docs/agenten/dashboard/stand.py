@@ -46,6 +46,7 @@ def wueste(FIG,FELD,PORTAL):
     return dict(id='wueste',nr=17,n='Wüste',lv='161–170',f=['#e8a04a','#b5482f','#3a6ae8'],img='wueste_gross',t=T)
 # Verlauf, neueste oben: (Zeit, Planet, Art, Text). Art: start | aenderung | ok | info
 VERLAUF=[
+ ('2027-01-02T14:40:00Z','','info','Neue Stufe „Test im Spiel“: Du prüfst jede Figur in einer Testversion, bevor etwas live geht.'),
  (M,'burger','start','Bilder aller sieben Monster sind da, je in zwei Varianten. Warten auf deine Wahl.'),
  (M,'burger','aenderung','Pfannenpanzer vor dem Zeigen neu gestaltet: Er ist jetzt klar ein Hacksteak-Stapel.'),
  (C,'burger','aenderung','Schlachtfeld, Fassung 2: sechs Lichterpaare, klare Fugen, mehr Glanz und ein pfirsichfarbener Himmel. Wartet auf deine Prüfung.'),

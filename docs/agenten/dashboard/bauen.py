@@ -7,7 +7,7 @@ sys.path[:0]=[H,N]; sys.dont_write_bytecode=True
 import importlib.util
 sp=importlib.util.spec_from_file_location('entwurf',N+'/bauen.py'); E=importlib.util.module_from_spec(sp); sp.loader.exec_module(E)
 import stand
-FIG=['Entwurf','Bild','3D-Modell','Animation','Im Spiel']; FELD=['Entwurf','Bild','Im Spiel']; PORTAL=['Boss-Porträt','Im Spiel']
+T2L=['Test im Spiel','Live']; FIG=['Entwurf','Bild','3D-Modell','Animation']+T2L; FELD=['Entwurf','Bild']+T2L; PORTAL=['Boss-Porträt']+T2L
 P=[]
 def teil(pid,key,gr,name,text,stufen,img='',link=1):
     d=dict(id=f'{pid}-{key}',g=gr,n=name,b=text,s=stufen,img=img,i=0,z='pruefen' if pid=='burger' else 'bereit',t=stand.T0,h='')
